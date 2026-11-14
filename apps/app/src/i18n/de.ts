@@ -63,6 +63,7 @@ import { projectSteps } from "./messages/projectSteps";
 import { projectCalendar } from "./messages/projectCalendar";
 import { projectFiles } from "./messages/projectFiles";
 import { projectJsy } from "./messages/projectJsy";
+import { projectDev } from "./messages/projectDev";
 import { projectPlan } from "./messages/projectPlan";
 import { projectHub } from "./messages/projectHub";
 import { projectRequests } from "./messages/projectRequests";
@@ -141,6 +142,7 @@ export const de = {
   projectCalendar: projectCalendar.de,
   projectFiles: projectFiles.de,
   projectJsy: projectJsy.de,
+  projectDev: projectDev.de,
   projectPlan: projectPlan.de,
   projectHub: projectHub.de,
   projectRequests: projectRequests.de,

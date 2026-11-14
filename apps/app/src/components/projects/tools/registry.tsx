@@ -18,6 +18,7 @@ import { LinksTool } from "./LinksTool";
 import { RequestsTool } from "./RequestsTool";
 import { TeamTool } from "./TeamTool";
 import { ActivityTool } from "./ActivityTool";
+import { DevelopmentTool } from "./DevelopmentTool";
 
 const AgentTool = dynamic(() => import("./AgentTool").then((m) => m.AgentTool));
 
@@ -38,4 +39,5 @@ export const TOOL_REGISTRY: Record<ToolKind, (p: ToolProps) => JSX.Element> = {
   team: TeamTool,
   activity: ActivityTool,
   agent: (props) => <AgentTool {...props} />,
+  development: DevelopmentTool,
 };
