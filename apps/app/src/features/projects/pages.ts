@@ -1,22 +1,22 @@
 // Pages are named stacks of tool instances. Pure facts and checks shared by the reducer, rights and UI.
 import type { PageIconKey, ProjectPage, ReducedProject, ToolInstance, ToolKind } from "./types";
 
-export const TOOL_KINDS = ["overview", "board", "list", "calendar", "timeline", "milestones", "results", "files", "doc", "checklist", "table", "links", "requests", "team", "activity", "agent"] as const satisfies readonly ToolKind[];
+export const TOOL_KINDS = ["overview", "board", "list", "calendar", "timeline", "milestones", "results", "files", "doc", "checklist", "table", "links", "requests", "team", "activity", "agent", "development"] as const satisfies readonly ToolKind[];
 export const SINGLE_KINDS: readonly ToolKind[] = ["overview", "agent"];
 export const PAGE_ICON_KEYS = ["home", "board", "list", "calendar", "timeline", "flag", "target", "folder", "link", "inbox", "people", "pulse", "doc", "checklist", "table", "star", "chat", "box"] as const satisfies readonly PageIconKey[];
 export const EVENT_BUDGET = 12_000;
 export const fitsEvent = (payload: unknown): boolean => JSON.stringify(payload).length <= EVENT_BUDGET;
-export const NOT_SYNCED_PREFIXES = ["project.page.", "project.tool.", "project.milestone.", "project.form.", "project.step.checklist", "project.step.commented"] as const;
+export const NOT_SYNCED_PREFIXES = ["project.page.", "project.tool.", "project.form.", "project.step.checklist", "project.step.commented"] as const;
 export const kicksJira = (type: string): boolean => type.startsWith("project.") && !NOT_SYNCED_PREFIXES.some((prefix) => type.startsWith(prefix));
 
 export const TOOL_GROUPS = [
   { title: "projectPages.groupSteps", kinds: ["board", "list", "calendar", "timeline", "milestones"] },
   { title: "projectPages.groupWrite", kinds: ["doc", "files", "links", "checklist", "table"] },
   { title: "projectPages.groupCollect", kinds: ["requests", "results"] },
-  { title: "projectPages.groupProject", kinds: ["overview", "team", "activity", "agent"] },
+  { title: "projectPages.groupProject", kinds: ["overview", "team", "activity", "agent", "development"] },
 ] as const satisfies readonly { title: string; kinds: readonly ToolKind[] }[];
 
-export const isJiraTool = (kind: ToolKind): boolean => (["board", "list", "calendar", "timeline"] as readonly ToolKind[]).includes(kind);
+export const isJiraTool = (kind: ToolKind): boolean => (["board", "list", "calendar", "timeline", "milestones"] as readonly ToolKind[]).includes(kind);
 export const LIMITS = { pages: 24, tools: 24, titleMin: 1, titleMax: 60, removedDays: 30 } as const;
 
 const defaultPage = (id: string, title: string, icon: PageIconKey, kinds: ToolKind[]): ProjectPage => ({
