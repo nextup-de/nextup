@@ -14,7 +14,8 @@ vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ act: {
 vi.mock("@/components/projects/parts", () => ({ useRights: () => rights, useSend: () => vi.fn(() => true) }));
 vi.mock("@/components/projects/steps/StepPanel", () => ({ StepPanel: () => null }));
 vi.mock("@/components/projects/steps/CreateStepDialog", () => ({ CreateStepDialog: (props: { preset?: unknown }) => { dialogs.presets.push(props.preset); return null; } }));
-vi.mock("@/lib/use-url-id", () => ({ useIdInUrl: () => undefined, useUrlId: () => null }));
+const urlId = vi.hoisted(() => ({ calls: 0 }));
+vi.mock("@/lib/use-url-id", () => ({ useIdInUrl: () => { urlId.calls += 1; }, useUrlId: () => { urlId.calls += 1; return null; } }));
 
 const { Development } = await import("@/components/projects/dev/Development");
 const { PullPanel } = await import("@/components/projects/dev/PullPanel");
@@ -180,5 +181,13 @@ describe("DEV development", () => {
     expect(keepAfter(kept, { state: "not-configured", reason: "connector" }, scope)).toBeNull();
     expect(keepAfter(kept, { state: "not-configured", reason: "disabled" }, scope)).toBeNull();
     expect(keepAfter(null, { state: "offline" }, scope)).toBeNull();
+  });
+});
+
+describe("DEV development panel", () => {
+  it("opens its step panel from local state and never reads or writes ?step=", () => {
+    urlId.calls = 0;
+    render(ok());
+    expect(urlId.calls).toBe(0);
   });
 });
