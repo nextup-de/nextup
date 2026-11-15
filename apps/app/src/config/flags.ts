@@ -65,6 +65,13 @@ export const FLAGS = {
     added: "2026-11-13",
     removeBy: "2027-03-31",
   },
+  github: {
+    description: "The Development tool with GitHub: offered once the company has connected a GitHub App",
+    owner: "Kevin",
+    defaults: { demo: true, sandbox: true, pilot: false, live: false },
+    added: "2026-11-14",
+    removeBy: "2027-06-30",
+  },
   // server/scheduler/life.ts: the generated demo company keeps living (features/demo/life)
   musterwerkLife: {
     description: "Musterwerk only: each working day new ideas come in, colleagues decide them around the promise and yes ideas become projects that move. Nobody gets mail from it",
