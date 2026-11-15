@@ -1,0 +1,6 @@
+/* The GitHub block's own bits; everything else is the shared Connectors.module.css. */
+.key { box-sizing: border-box; width: 100%; min-height: 120px; padding: 8px 12px; border: 1px solid var(--nh-line); border-radius: 6px; background: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--nh-fs-sm); color: var(--nh-ink); resize: vertical; }
+.key:focus { outline: none; border-color: var(--nh-brand); box-shadow: 0 0 0 3px var(--nh-brand-tint); }
+.key:disabled { background: var(--nh-surface); color: var(--nh-mute); }
+.keyState { display: block; margin-top: 4px; }
+.danger { color: #b3261e; }
