@@ -6,6 +6,7 @@ import { addToolOptions, TOOL_GLYPH } from "@/features/projects/page-view";
 import { canAddTool, pagesOf } from "@/features/projects/pages";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
+import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useRights } from "../parts";
 import { usePageActs } from "./usePageActs";
 import styles from "./PageView.module.css";
@@ -16,6 +17,7 @@ export type AddToolMenuProps = { p: ReducedProject; page: ProjectPage; jira: Jir
 /** Shared by every insertion point; placement uses the following tool's stable id. */
 export function AddToolMenu({ p, page, jira, agent, index, onClose }: AddToolMenuProps) {
   const t = useT();
+  const { flag } = useDemo();
   const { addStep: editor } = useRights(p);
   const acts = usePageActs(p);
   const [query, setQuery] = useState("");
@@ -31,7 +33,7 @@ export function AddToolMenu({ p, page, jira, agent, index, onClose }: AddToolMen
   if (!editor) return null;
   const pages = pagesOf(p, { agent });
   const name = (kind: ToolKind) => t(`projectPages.tool${kind[0].toUpperCase()}${kind.slice(1)}` as MessageKey);
-  const options = addToolOptions(pages, page, { query, jiraOn: jira.state !== "off", agent, label: name });
+  const options = addToolOptions(pages, page, { query, jiraOn: jira.state !== "off", agent, github: flag("github"), label: name });
   const before = page.tools[index - 1];
   const after = page.tools[index];
   const toolName = (tool: ProjectPage["tools"][number]) => tool.title ?? name(tool.kind);
