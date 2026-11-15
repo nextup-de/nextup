@@ -7,7 +7,6 @@ import type { ReducedProject } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
 import type { MessageKey } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
-import { useIdInUrl } from "@/lib/use-url-id";
 import { useRights } from "../parts";
 import { CreateStepDialog } from "../steps/CreateStepDialog";
 import { StepPanel } from "../steps/StepPanel";
@@ -37,7 +36,6 @@ export function Development({ p, answer, stale = null, jira, ids, onLink, onRetr
   const repository = projectRepo(p);
   const [connect, setConnect] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  useIdInUrl(open, setOpen, "step");
   useEffect(() => {
     const listen = (event: Event) => { if (connectIsMine((event as CustomEvent<DevConnectDetail>).detail, ids)) setConnect(true); };
     window.addEventListener(DEV_CONNECT_EVENT, listen);
