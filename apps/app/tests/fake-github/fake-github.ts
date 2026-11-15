@@ -49,7 +49,9 @@ export async function startFakeGithub(options: FakeGithubOptions = {}) {
   const deploymentStatuses = new Map<number, FakeDeploymentStatus[]>();
   const alerts: Record<"code-scanning" | "dependabot", FakeAlert[]> = { "code-scanning": [], dependabot: [] };
   const denied = new Map<Section, number>();
-  const permissions = new Set<string>();
+  const READ_ALL: Record<string, string> = { metadata: "read", pull_requests: "read", checks: "read", statuses: "read", deployments: "read", security_events: "read", vulnerability_alerts: "read" };
+  let installationPermissions: Record<string, string> = { ...READ_ALL };
+  let extraRepositories = 0;
 
   const valid = new Map<string, number>(); // token -> expiry ms
   let counter = 0;
@@ -117,6 +119,15 @@ export async function startFakeGithub(options: FakeGithubOptions = {}) {
     const auth = req.headers.authorization ?? "";
     const bearer = auth.startsWith("Bearer ") ? auth.slice(7) : "";
 
+    // The App's own endpoints, signed with the App JWT.
+    if (req.method === "GET" && (url.pathname === "/app" || /^\/app\/installations\/\d+$/.test(url.pathname))) {
+      const bad = verifyJwt(bearer);
+      if (bad) return json(res, 401, { message: bad });
+      if (url.pathname === "/app") return json(res, 200, { id: Number(appId), slug: "fake-app", name: "Fake App" });
+      if (url.pathname !== `/app/installations/${installationId}`) return json(res, 404, { message: "Not Found" });
+      return json(res, 200, { id: Number(installationId), app_id: Number(appId), permissions: installationPermissions });
+    }
+
     const mint = new RegExp(`^/app/installations/(\\d+)/access_tokens$`).exec(url.pathname);
     if (mint && req.method === "POST") {
       const bad = verifyJwt(bearer);
@@ -129,11 +140,15 @@ export async function startFakeGithub(options: FakeGithubOptions = {}) {
       const token = `ghs_fake${++counter}`;
       const expiresAt = now() + tokenSeconds * 1000;
       valid.set(token, expiresAt);
-      return json(res, 201, { token, expires_at: new Date(expiresAt).toISOString() });
+      return json(res, 201, { token, expires_at: new Date(expiresAt).toISOString(), permissions: installationPermissions });
     }
 
     const expiry = valid.get(bearer);
     if (expiry === undefined || expiry <= now()) return json(res, 401, { message: "Bad credentials" });
+    if (req.method === "GET" && url.pathname === "/installation/repositories") {
+      const names = repoVisible ? [`${owner}/${name}`] : [];
+      return json(res, 200, { total_count: names.length + (repoVisible ? extraRepositories : 0), repositories: names.map((full_name) => ({ full_name })) });
+    }
     const m = new RegExp(`^/repos/([^/]+)/([^/]+)(/.*)?$`).exec(url.pathname);
     if (!m || !repoVisible || m[1].toLowerCase() !== owner.toLowerCase() || m[2].toLowerCase() !== name.toLowerCase()) return json(res, 404, { message: "Not Found" });
     const rest = m[3] ?? "";
@@ -227,7 +242,9 @@ export async function startFakeGithub(options: FakeGithubOptions = {}) {
     redirectNext(n: number, to: string) { redirect = { n, to }; },
     /** The `next` Link of every page points at `url` (another host or path). */
     hostileLink(url: string | null) { hostile = url; },
-    permissions,
+    /** What the installation holds (a test can give it write access) and how many more repositories it sees. */
+    setInstallationPermissions(p: Record<string, string>) { installationPermissions = p; },
+    setExtraRepositories(n: number) { extraRepositories = n; },
     state() { return { pulls: pulls.length, deployments: deployments.length, alerts: { "code-scanning": alerts["code-scanning"].length, dependabot: alerts.dependabot.length }, mints, requests: requests.length }; },
     close: () => new Promise<void>((ok) => { server.closeAllConnections?.(); server.close(() => ok()); }),
   };

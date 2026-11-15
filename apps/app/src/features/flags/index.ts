@@ -11,6 +11,7 @@
 import { FLAGS, type FlagKey } from "@/config/flags";
 import { orDemo } from "@/lib/db/client";
 import { companyForFlags, flagOverrides } from "@/lib/db/flags";
+import { githubConnected } from "@/lib/db/github";
 import { loadCompanyRules } from "@/lib/db/rules";
 import { flagStates, resolveFlags } from "./resolve";
 
@@ -32,7 +33,8 @@ export async function flagsFor(slug: string): Promise<Flags> {
       const resolved = resolveFlags(FLAGS, company.stage, await flagOverrides(company.id));
       // The company's own loop steps narrow the rollout flags: both must be on (LOOP D12).
       const { steps } = await loadCompanyRules(company.id);
-      return { ...resolved, discussion: resolved.discussion && steps.discussion, projects: resolved.projects && steps.projects };
+      // The GitHub tool is offered once the company has an App connected, switched on and with its key.
+      return { ...resolved, discussion: resolved.discussion && steps.discussion, projects: resolved.projects && steps.projects, github: resolved.github && (await githubConnected(company.id)) };
     },
     () => resolveFlags(FLAGS, "demo", {}),
   );
