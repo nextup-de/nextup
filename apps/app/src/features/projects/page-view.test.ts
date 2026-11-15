@@ -31,7 +31,7 @@ it("PGB tool menu: a viewer is offered no changing item", () => {
 });
 
 it("PGB add tool: lists every kind with its tag when the company has Jira, no tags without", () => {
-  const withJira = addToolOptions([three], three, { query: "", jiraOn: true, agent: true });
+  const withJira = addToolOptions([three], three, { query: "", jiraOn: true, agent: true, github: true });
   expect(withJira.map((o) => o.kind)).toEqual([...TOOL_KINDS]);
   expect(withJira.filter((o) => o.tag === "jira").map((o) => o.kind)).toEqual(["board", "list", "calendar", "timeline", "milestones"]);
   expect(withJira.filter((o) => o.tag === "nextup")).toHaveLength(TOOL_KINDS.length - 5);
@@ -65,4 +65,12 @@ it("PGB tool menu: drop and step targets name the tool to go before", async () =
   expect(stepBefore(three, "a", "down")).toBe("c");
   expect(stepBefore(three, "b", "down")).toBeNull();
   expect(stepBefore(three, "a", "up")).toBeUndefined();
+});
+
+it("DEV picker: the development tool is hidden with the github flag off and listed with it on", () => {
+  const off = addToolOptions([three], three, { query: "", jiraOn: false, agent: true });
+  expect(off.map((o) => o.kind)).not.toContain("development");
+  expect(off).toHaveLength(TOOL_KINDS.length - 1);
+  expect(addToolOptions([three], three, { query: "", jiraOn: false, agent: true, github: false }).some((o) => o.kind === "development")).toBe(false);
+  expect(addToolOptions([three], three, { query: "", jiraOn: false, agent: true, github: true }).some((o) => o.kind === "development")).toBe(true);
 });

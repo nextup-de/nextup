@@ -31,11 +31,12 @@ export type AddToolOption = { kind: ToolKind; tag: "jira" | "nextup" | null; tak
 export function addToolOptions(
   pages: readonly ProjectPage[],
   _page: ProjectPage,
-  { query, jiraOn, agent, label }: { query: string; jiraOn: boolean; agent: boolean; label?: (kind: ToolKind) => string },
+  { query, jiraOn, agent, github = false, label }: { query: string; jiraOn: boolean; agent: boolean; github?: boolean; label?: (kind: ToolKind) => string },
 ): AddToolOption[] {
   const needle = query.trim().toLowerCase();
   return TOOL_KINDS
     .filter((kind) => agent || kind !== "agent")
+    .filter((kind) => github || kind !== "development")
     .filter((kind) => !needle || kind.includes(needle) || (label?.(kind) ?? "").toLowerCase().includes(needle))
     .map((kind) => ({
       kind,
