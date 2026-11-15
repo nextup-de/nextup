@@ -99,7 +99,7 @@ describe("DEV development", () => {
     expect(none).toContain(t("projectDev.link"));
     const linked = dialog("nextup/line-alerts");
     expect(linked).toContain(t("projectDev.connected"));
-    expect(linked).toContain(t("projectDev.linkRepository"));
+    expect(linked).toContain(t("projectDev.replaceRepository"));
     expect(linked).not.toContain(t("projectDev.repositoryAddress"));
     rights.link = false;
     const reader = dialog(null, { state: "not-configured", reason: "repository" });

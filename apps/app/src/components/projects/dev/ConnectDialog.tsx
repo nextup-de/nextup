@@ -48,10 +48,10 @@ export function ConnectDialog({ p, answer, repository, onClose, onLinked }: Prop
             ? <form onSubmit={(e) => { e.preventDefault(); submit(); }} className={dialog.details}>
               <label htmlFor="dev-repo-address">{t("projectDev.repositoryAddress")}</label>
               <input id="dev-repo-address" ref={first} className="nh-input" value={address} onChange={(e) => { setAddress(e.target.value); setInvalid(false); }} aria-invalid={invalid || undefined} maxLength={300} />
-              {invalid && <span className={dialog.error} role="alert">{t("projectDev.repositoryAddress")}</span>}
+              {invalid && <span className={dialog.error} role="alert">{t("projectDev.repositoryInvalid")}</span>}
               <div><button type="submit" className="nh-btn nh-btn-primary nh-btn-sm" disabled={!address.trim()}>{t("projectDev.link")}</button></div>
             </form>
-            : <div><button type="button" className="nh-btn nh-btn-secondary nh-btn-sm" onClick={() => setEditing(true)}>{t("projectDev.linkRepository")}</button></div>)
+            : <div><button type="button" className="nh-btn nh-btn-secondary nh-btn-sm" onClick={() => setEditing(true)}>{t("projectDev.replaceRepository")}</button></div>)
           : repository === null && <p className={styles.hintText}>{t("projectDev.noRepositoryHint", { name: p.lead })}</p>}
         <p className={styles.hintText}>{t("projectDev.readOnly")}</p>
         <p className={styles.hintText}>{t("projectDev.accessModel")}</p>
