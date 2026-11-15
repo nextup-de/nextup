@@ -9,7 +9,7 @@ import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ editor: true }));
-vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: mocks.editor }) }));
+vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: mocks.editor, check: () => ({ ok: mocks.editor }) }) }));
 vi.mock("@/components/projects/draft/useProjectHints", () => ({ useProjectHints: () => ({ stepHints: [] }) }));
 vi.mock("@/components/projects/page/ToolSection", () => ({ ToolSection: () => null }));
 vi.mock("@/components/projects/page/BrowserPagesImport", () => ({ BrowserPagesImport: () => null }));
@@ -65,7 +65,7 @@ it("FIL page head: a page with an unknown first tool shows its title only", () =
   expect(html).toContain(">Notes</h1>");
   expect(html).not.toContain("browse/KAN");
   expect(html).not.toContain(t("projectPages.addStep"));
-  const c = { p, jira: synced, t, editor: true, title: "X", onAddStep: vi.fn(), onFilesUpload: vi.fn(), onFilesSource: vi.fn() } as HeadProps;
+  const c = { p, jira: synced, t, editor: true, title: "X", onAddStep: vi.fn(), onFilesUpload: vi.fn(), onFilesSource: vi.fn(), canConnect: false, onDevConnect: vi.fn() } as HeadProps;
   expect(headOf("requests", c)).toEqual({ title: "X" });
   expect(headOf(undefined, c)).toEqual({ title: "X" });
   expect(headOf("overview", c)).toEqual({ title: "X" });

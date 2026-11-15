@@ -9,7 +9,8 @@ import { I18nProvider } from "@/i18n/client";
 import { AddToolMenu } from "@/components/projects/page/AddToolMenu";
 
 const t = createT("en");
-const rights = vi.hoisted(() => ({ editor: true }));
+const rights = vi.hoisted(() => ({ editor: true, github: false }));
+vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ flag: (key: string) => key === "github" && rights.github }) }));
 vi.mock("@/components/projects/page/usePageActs", () => ({ usePageActs: () => ({}) }));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: rights.editor }) }));
 

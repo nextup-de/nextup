@@ -4,6 +4,7 @@ import type { PageHeadProps } from "@/components/ui/elements/PageHead";
 import type { ReducedProject, ToolKind } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
 import type { MessageKey } from "@/i18n";
+import { projectRepo } from "@/features/github/repo";
 import { filesHead } from "../files/head";
 
 /** The node in the page header where the first tool puts its filter row. */
@@ -24,6 +25,10 @@ export type HeadProps = {
   /** The Files page: its list reads these as window events (a part of the Files page, not of the page header). */
   onFilesUpload: () => void;
   onFilesSource: () => void;
+  /** Who may append project.linked (the lead or a manager): the verdict of the real rights, never the addStep one (plan DEV D15). */
+  canConnect: boolean;
+  /** Opens the Connect dialog of the Development tool on this page; the page scopes the event by project, page and tool. */
+  onDevConnect: () => void;
 };
 
 /** The Jira pill and 'Open in Jira ↗' of a step tool: only while the project's JiraRow is synced (D10). */
@@ -39,6 +44,19 @@ function jiraHead({ jira, t, title, editor, onAddStep }: HeadProps): PageHeadPro
   };
 }
 
+/** The Development page: GitHub is where its data comes from, so the pill names GitHub and the repository, and never says all data syncs. */
+function developmentHead({ p, t, title, canConnect, onDevConnect }: HeadProps): PageHeadProps {
+  const repo = projectRepo(p);
+  return {
+    title,
+    ...(repo ? {
+      source: { system: "github", label: t("projectDev.headPill"), key: repo.name, state: "ok" as const },
+      open: { label: t("projectDev.openInGithub"), href: repo.url },
+    } : {}),
+    ...(canConnect ? { primary: { label: t("projectDev.headConnect"), onClick: onDevConnect } } : {}),
+  };
+}
+
 export const TOOL_HEADS: Partial<Record<ToolKind, (c: HeadProps) => PageHeadProps>> = {
   overview: ({ title }) => ({ title }),
   board: jiraHead,
@@ -46,6 +64,7 @@ export const TOOL_HEADS: Partial<Record<ToolKind, (c: HeadProps) => PageHeadProp
   calendar: jiraHead,
   timeline: jiraHead,
   milestones: jiraHead,
+  development: developmentHead,
   files: ({ p, t, title, editor, onFilesUpload, onFilesSource }) => ({ ...filesHead(p, t, { onUpload: onFilesUpload, canUpload: editor, onOpenSource: onFilesSource }), title }),
 };
 

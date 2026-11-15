@@ -110,7 +110,7 @@ function WizardDialog({ p, onClose, onCreated, preselect, jira }: AddPageDialogP
       {state.step === 1 ? <div className={s.body}>
         <div className={s.picker}><p>{t("projectPages.pickToolsHint")}{hasJira && <> {t("projectPages.jiraPickerHint", { project: jira.projectKey! })}</>}</p>
           {TOOL_GROUPS.map((group) => <section key={group.title}><h3>{t(group.title as MessageKey)}</h3><div className={s.tiles}>
-            {group.kinds.filter((kind) => kind !== "agent" || flag("agent")).map((kind) => {
+            {group.kinds.filter((kind) => (kind !== "agent" || flag("agent")) && (kind !== "development" || flag("github") || preselect?.kind === "development")).map((kind) => {
               const index = state.picks.findIndex((pick) => pick.kind === kind);
               const exists = SINGLE_KINDS.includes(kind) && pages.some((page) => page.tools.some((tool) => tool.kind === kind && tool.id !== preselect?.toolId));
               return <button key={kind} type="button" className={s.tile} aria-pressed={index >= 0} disabled={exists} title={exists ? t("projectPages.alreadyInProject") : undefined} onClick={() => dispatch({ type: index >= 0 ? "unpick" : "pick", kind })}>

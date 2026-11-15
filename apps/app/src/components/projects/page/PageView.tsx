@@ -2,6 +2,7 @@
 import { Fragment, useState } from "react";
 import type { ProjectPage, ReducedProject } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
+import { DEV_CONNECT_EVENT, type DevConnectDetail } from "@/features/github/types";
 import { DEFAULT_PAGES, isJiraTool } from "@/features/projects/pages";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
@@ -13,6 +14,7 @@ import { CreateStepDialog } from "../steps/CreateStepDialog";
 import { BrowserPagesImport } from "./BrowserPagesImport";
 import { ToolSection } from "./ToolSection";
 import { AddToolMenu } from "./AddToolMenu";
+
 import styles from "./PageView.module.css";
 
 /** The events the Files page listens for: its page header lives above it, so it asks by event. */
@@ -23,7 +25,9 @@ export type PageViewProps = { p: ReducedProject; page: ProjectPage; jira: JiraRo
 
 export function PageView({ p, page, jira, agent }: PageViewProps) {
   const t = useT();
-  const { addStep: editor } = useRights(p);
+  const { addStep: editor, check } = useRights(p);
+  // Connecting a tool appends project.linked: that verdict decides, not the one for adding a step.
+  const canConnect = check("project.linked", { system: "github", url: "https://github.com/acme/probe" }).ok;
   const { stepHints } = useProjectHints(p);
   const [stepOpen, setStepOpen] = useState(false);
   const [addAt, setAddAt] = useState<number | null>(null);
@@ -33,7 +37,7 @@ export function PageView({ p, page, jira, agent }: PageViewProps) {
   const allSynced = page.tools.length > 0 && page.tools.every((tool) => isJiraTool(tool.kind)) && p.sync?.system === "jira" && p.sync.on;
   const onAddAt = (index: number) => { if (editor) setAddAt(index); };
   return <div className={styles.page}>
-    <PageHead {...headOf(page.tools[0]?.kind, { p, jira, t, editor, title, onAddStep: () => setStepOpen(true), onFilesUpload: () => window.dispatchEvent(new CustomEvent(FILES_UPLOAD)), onFilesSource: () => window.dispatchEvent(new CustomEvent(FILES_SOURCE)) })}>
+    <PageHead {...headOf(page.tools[0]?.kind, { p, jira, t, editor, title, onAddStep: () => setStepOpen(true), onFilesUpload: () => window.dispatchEvent(new CustomEvent(FILES_UPLOAD)), onFilesSource: () => window.dispatchEvent(new CustomEvent(FILES_SOURCE)), canConnect, onDevConnect: () => window.dispatchEvent(new CustomEvent<DevConnectDetail>(DEV_CONNECT_EVENT, { detail: { projectId: p.id, pageId: page.id, toolId: page.tools[0]?.id ?? "" } })) })}>
       {page.tools.length > 0 && <p className={styles.summary}>
         {t("projectPages.toolsCount", { count: page.tools.length })} · {page.tools.map(name).join(", ")}
         {allSynced && <> · <span className={styles.sync}>⟳ {t("projectPages.allSyncedWithJira")}</span></>}
