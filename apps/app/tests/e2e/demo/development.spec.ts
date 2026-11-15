@@ -80,11 +80,10 @@ test("DEV acceptance: a lead links a repository and reads the pull requests of t
     await expect(panel.getByText("1 approvals seen")).toBeVisible();
     await panel.getByRole("button", { name: "Open step" }).click();
     await expect(panel).toHaveCount(0);
-    await expect(page).toHaveURL(/step=/);
-    // On a mixed page every section that shows steps reacts to ?step=, so the same panel is mounted more than once.
-    await expect(page.getByRole("dialog", { name: "Two-week trial with the Ulm technicians" }).first()).toBeVisible();
+    // The Development tool opens the step from its own state: one dialog, although List and Development both show steps.
+    await expect(page.getByRole("dialog", { name: "Two-week trial with the Ulm technicians" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page).not.toHaveURL(/step=/);
+    await expect(page.getByRole("dialog", { name: "Two-week trial with the Ulm technicians" })).toHaveCount(0);
   });
 
   await test.step("Make it a step on the security finding opens the create dialog with its text; the new step is on the board", async () => {
