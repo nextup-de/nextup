@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { consoleCompany } from "@/server/console-guard";
 import { JiraBlock } from "@/components/admin/connectors/JiraBlock";
+import { GithubBlock } from "@/components/admin/connectors/GithubBlock";
+import { githubStatus } from "@/components/admin/connectors/views";
 import { M365Block } from "@/components/admin/connectors/M365Block";
 import { AiBlock } from "@/components/admin/connectors/AiBlock";
 import { DirectoryBlock } from "@/components/admin/connectors/DirectoryBlock";
@@ -21,6 +23,7 @@ export default async function ConnectorsPage() {
   const strip = [
     { id: "m365", name: t("adminConnectors.m365Title"), status: m365Status(data.m365) },
     { id: "jira", name: t("adminConnectors.jiraTitle"), status: jiraStatus(data.jira) },
+    { id: "github", name: "GitHub", status: githubStatus(data.github) },
     { id: "ai", name: t("adminConnectors.aiTitle"), status: aiStatus(data.ai) },
     { id: "directory", name: t("adminConnectors.dirTitle"), status: directoryStatus(data.directory) },
   ];
@@ -39,6 +42,7 @@ export default async function ConnectorsPage() {
       </header>
       <M365Block view={data.m365} readOnly={readOnly} />
       <JiraBlock view={data.jira} readOnly={readOnly} />
+      <GithubBlock view={data.github} readOnly={readOnly} />
       <AiBlock view={data.ai} readOnly={readOnly} />
       <DirectoryBlock view={data.directory} readOnly={readOnly} />
     </div>

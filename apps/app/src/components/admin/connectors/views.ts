@@ -47,6 +47,42 @@ export function jiraBlockView(row: JiraRowFacts | null, vault: boolean): JiraBlo
   };
 }
 
+export type GithubRowFacts = {
+  settings: { appId: number; installationId: number } | null;
+  on: boolean;
+  hasKey: boolean;
+  lastError: string | null;
+};
+
+/** What the GitHub block knows: the two ids as text for the form, and only whether a key is saved - never the key. */
+export type GithubBlockView = {
+  configured: boolean;
+  on: boolean;
+  appId: string;
+  installationId: string;
+  hasKey: boolean;
+  lastError: string | null;
+  vaultOk: boolean;
+};
+
+export function githubBlockView(row: GithubRowFacts | null, vault: boolean): GithubBlockView {
+  return {
+    configured: row !== null && row.hasKey && row.settings !== null,
+    on: row?.on === true,
+    appId: row?.settings ? String(row.settings.appId) : "",
+    installationId: row?.settings ? String(row.settings.installationId) : "",
+    hasKey: row?.hasKey === true,
+    lastError: row?.lastError ?? null,
+    vaultOk: vault,
+  };
+}
+
+export function githubStatus(v: GithubBlockView): "on" | "off" | "needs" | "error" {
+  if (v.lastError) return "error";
+  if (v.on && v.configured) return "on";
+  return v.configured ? "off" : "needs";
+}
+
 /** Counts and times only: who is connected is never shown (BetrVG §87). */
 export type M365BlockView = { on: boolean; connected: number; lastSearchAt: string | null; microsoft: boolean; vault: boolean };
 
