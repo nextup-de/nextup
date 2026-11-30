@@ -225,6 +225,7 @@ dl.panel > dt:first-of-type, dl.panel > dd:first-of-type { border-top: 0; }
 }
 @media (max-width: 760px) {
   .side { min-width: 0; flex-basis: 100%; order: -1; }
+  .side:has(> [data-bar="true"]) { display: contents; } /* its moves are the bar at the bottom (YourMove `bar`) */
   .card { padding: var(--nh-sp-18) var(--nh-sp-16); }
   .title { font-size: var(--nh-fs-2xl); }
   dl.panel { grid-template-columns: 96px minmax(0, 1fr); }

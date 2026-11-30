@@ -109,7 +109,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
       {steps ? <div className={styles.mainCol}>{steps}{card}</div> : card}
 
       <aside className={styles.side}>
-        <YourMove status={wait ?? status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} />
+        <YourMove status={wait ?? status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} bar={stepMoves !== undefined} />
       </aside>
     </div>
   );

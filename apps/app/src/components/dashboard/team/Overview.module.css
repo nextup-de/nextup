@@ -626,6 +626,7 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
 .ideaGrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--nh-sp-16); align-items: start; }
 .ideaMain { display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
 .ideaSide { position: sticky; top: 0; min-width: 0; }
+@media (max-width: 760px) { .ideaSide:has(> [data-bar="true"]) { display: contents; } } /* the moves are the bar at the bottom (YourMove `bar`) */
 @media (max-width: 1020px) {
   .ideaGrid { grid-template-columns: minmax(0, 1fr); }
   .ideaSide { position: static; order: -1; }

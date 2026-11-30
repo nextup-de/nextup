@@ -33,3 +33,31 @@
 .option:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 .note { margin: 0; font-size: var(--nh-fs-sm); line-height: 1.45; color: var(--nh-ink-2); }
 .error { margin: 0; font-size: var(--nh-fs-sm); color: var(--nh-danger); }
+
+/* The phone's bar (Paper "Phone · Inbox idea", "· More sheet"): only below 760px; the card it stands for is not drawn there. */
+.phoneBar, .barSpace { display: none; }
+@media (max-width: 760px) {
+  .card[data-bar="true"] { display: none; }
+  .barSpace { display: block; height: 80px; }
+  .phoneBar {
+    display: flex; gap: var(--nh-sp-8); position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+    padding: var(--nh-sp-16) var(--nh-sp-16) calc(var(--nh-sp-16) + env(safe-area-inset-bottom)); background: var(--nh-card); border-top: 1px solid var(--nh-line-soft);
+  }
+  .phoneBar > :first-child { flex: 1; }
+  .barMore { flex: none; padding-inline: var(--nh-sp-24); }
+}
+.sheetBack { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / 0.3); }
+.sheet {
+  position: fixed; z-index: 51; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  padding: var(--nh-sp-8) var(--nh-sp-16) calc(var(--nh-sp-16) + env(safe-area-inset-bottom)); background: var(--nh-card);
+  border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.12);
+}
+.grip { align-self: center; width: 36px; height: 4px; margin-bottom: var(--nh-sp-8); border-radius: var(--radius-full); background: var(--nh-line-2); }
+.sheetItem {
+  display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-12) var(--nh-sp-4); border: 0; border-bottom: 1px solid var(--nh-line-soft);
+  background: none; text-align: left; cursor: pointer; font: inherit;
+}
+.sheetLabel { font-size: var(--nh-fs-lg); line-height: var(--nh-lh-lg); font-weight: 600; color: var(--nh-ink); }
+.sheetItem[data-danger="true"] .sheetLabel { color: var(--nh-danger); }
+.sheetSub { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); }
+.sheetCancel { margin-top: var(--nh-sp-16); }

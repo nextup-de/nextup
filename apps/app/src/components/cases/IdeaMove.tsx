@@ -37,7 +37,7 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const view = caseApprovalView(c, S, me);
 
   // On the viewer's desk: the desk's decision, the moves the inbox shows. A pending review forwards and never says yes (plan GAT): its block is the move then.
-  if (desk && !view.review?.pending) return <YourMove status={desk.wait ?? desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={desk.moves ?? deskMoves(desk.brief, desk.onDecide)} name="desk" />;
+  if (desk && !view.review?.pending) return <YourMove status={desk.wait ?? desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={desk.moves ?? deskMoves(desk.brief, desk.onDecide)} name="desk" bar={desk.moves !== undefined} />;
   // An approver with a step open: the vote. It is answered on the server (D8), so a demo without one draws none.
   if (serverMode && view.myStep) {
     const latest = view.runs[0];
