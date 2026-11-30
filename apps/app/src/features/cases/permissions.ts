@@ -12,6 +12,8 @@ import { mayLink, mayMerge } from "./links";
 import type { EventPayload } from "./events";
 import type { State } from "./reducer";
 import { onDeskOf } from "./selectors";
+import { APPROVAL_STEPS_MAX, approvalCount, STEP_KINDS, STEP_TEXT_MAX, STEP_TITLE_MAX, stepAnswerer, stepRound, TRIAL_MAX_DAYS, TRIAL_RESULT_MAX, yesBlockedBy } from "./steps";
+import { COST_EUR_MAX } from "@/features/approvals/types";
 import { canOpen, unitsOf, type VisCtx } from "./visibility";
 import { createT, DEFAULT_LOCALE, type Locale, type MessageKey, type T } from "@/i18n";
 import {
@@ -127,8 +129,11 @@ export function mayAppend(
       // done or stopped (rights PR, 25 Nov 2026). A no or a withdrawal freezes it; nobody else
       // writes it, whatever they may open.
       if (!kase) return no(t, "cases.permNoCase");
-      if (kase.withdrawn || (kase.decided && kase.decided.answer !== "yes")) return no(t, "cases.permIdeaDecided");
-      if (kase.decided) {
+      if (kase.withdrawn) return no(t, "cases.permIdeaDecided");
+      // A no is not final (30 Nov 2026): the raiser changes the idea to send it again.
+      if (kase.decided?.answer === "no") {
+        if (!isRaiser(kase)) return no(t, "cases.permReviseOwner");
+      } else if (kase.decided) {
         const project = state.projects.find((p) => p.sources.includes(kase.id));
         const raiser = isRaiser(kase) && (project?.status === "planning" || project?.status === "running");
         if (userId === null || !(project?.leadUserId === userId || raiser)) return no(t, "cases.permReviseLead");
@@ -189,6 +194,10 @@ export function mayAppend(
       return mayDecide({ ...(ev.payload as EventPayload), answer: "yes" }, kase, state, t, userId, true);
     }
 
+    case ev.type.startsWith("case.step."):
+      if (!kase) return no(t, "cases.permNoCase");
+      return mayStep(ev.type, ev.payload as EventPayload, kase, state, t, userId, isManager || onMyDesk(kase));
+
     case ev.type === "case.merged":
     case ev.type === "case.linked": {
       // A duplicate is closed into another case, or two cases are marked as related (D17): the desk's holders, the escalated role and
@@ -229,6 +238,12 @@ export function mayAppend(
     case ev.type === "case.reopened": {
       // A no that comes back on its date is the clock's (it writes without mayAppend); a person only sends a stopped project's idea back (D16).
       if (!kase) return no(t, "cases.permNoCase");
+      // A rejected idea goes back to its raiser, who may change it and send it again for a new judgement (30 Nov 2026). Not while a second look is open.
+      if (ev.payload.why === "resent") {
+        if (!isRaiser(kase)) return no(t, "cases.permResendRaiser");
+        if (kase.status !== "decided" || kase.decided?.answer !== "no" || (kase.appeal !== null && kase.appeal.decided === null)) return no(t, "cases.permResendNotRejected");
+        return OK;
+      }
       if (ev.payload.why !== "stopped") return no(t, "cases.permReopenWhy");
       const project = state.projects.find((p) => p.status === "stopped" && p.sources.includes(kase.id));
       if (!project || kase.status !== "decided" || kase.decided?.answer !== "yes" || kase.decided.projectId !== project.id) return no(t, "cases.permReopenStopped");
@@ -252,6 +267,8 @@ export function mayAppend(
       const viewer = { ...me, userId };
       const ctx = { seats: state.seats, projects: state.projects, ...access };
       if (!canOpen(kase, { me: viewer, role: actor.role, unitIds: unitsOf(viewer, access) }, ctx)) return no(t, "cases.permNoCase");
+      // A step's own chat: the step must be one of this case's.
+      if (ev.type === "case.commented" && ev.payload.stepId !== undefined && !kase.steps.some((s) => s.id === ev.payload.stepId)) return no(t, "cases.permStepNone");
       return ev.type === "case.commented" && afterLastDay(kase, state) ? no(t, "cases.permLastDay") : OK;
     }
 
@@ -287,6 +304,11 @@ function mayDecide(pl: EventPayload, kase: State["cases"][number], state: State,
     if (!reasoned.ok) return reasoned;
   }
   // A plain yes: not while the raise is in review, and not where approvals apply - only 'Yes, if approved' is (GAT D13, D20).
+  // The desk's yes comes last (30 Nov 2026): every step of this round done or removed, and no approval that said no.
+  if (pl.answer !== "no") {
+    const blocked = yesBlockedBy(kase);
+    if (blocked !== null) return no(t, blocked === "no" ? "cases.permStepSaidNo" : "cases.permStepsOpen");
+  }
   if (pl.answer !== "no" && !provisional) {
     if (kase.review?.state === "pending") return no(t, "approvals.permReviewNoYes");
     if (yesNeedsApproval(kase, state)) return no(t, "approvals.permNeedsApproval");
@@ -307,24 +329,25 @@ function mayDecide(pl: EventPayload, kase: State["cases"][number], state: State,
 }
 
 /**
- * The no of plan NOR (D17): a category, a reason of the company's fewest characters, what would make it a yes, the day it comes back
- * and, for Already solved or in work, the case or project that covers it. Written by a person, on the app and the Teams card alike.
+ * The no of plan NOR (D17) as Kevin slimmed it on 30 Nov 2026 (Reject): a reason of the company's fewest characters and what would make
+ * it a yes are required; the category and the day it comes back are optional, and a category that needs a day or a link still needs it.
+ * For Already solved or in work, the case or project that covers it. Written by a person, on the app and the Teams card alike.
  * That the link exists and the person may open it is checked at the server's boundary (server/actions/append/case.ts), which has
  * the database: this reduced state holds only a slice of the log.
  */
 function mayNo(pl: EventPayload, kase: State["cases"][number], state: State, t: T): Verdict {
   const category = pl.category;
-  if (typeof category !== "string" || !(NO_CATEGORIES as readonly string[]).includes(category)) return no(t, "cases.permNoCategory");
+  if (category !== undefined && !(typeof category === "string" && (NO_CATEGORIES as readonly string[]).includes(category))) return no(t, "cases.permNoCategory");
   const min = state.rules.noReasonMin;
   const reason = typeof pl.reason === "string" ? pl.reason.trim() : "";
   if (reason.length < min) return no(t, "cases.permNoReasonShort", { n: min });
   if (typeof pl.reason === "string" && pl.reason.length > REASON_MAX) return no(t, "cases.permNoReasonLong", { n: REASON_MAX });
-  if (pl.changeIf !== undefined && !(typeof pl.changeIf === "string" && pl.changeIf.length <= CHANGE_IF_MAX)) return no(t, "cases.permChangeIf", { n: CHANGE_IF_MAX });
+  if (!(typeof pl.changeIf === "string" && pl.changeIf.trim().length > 0 && pl.changeIf.length <= CHANGE_IF_MAX)) return no(t, "cases.permChangeIf", { n: CHANGE_IF_MAX });
   const day = pl.revisitDay;
   if (day !== undefined) {
-    if (!revisitAllowed(category as (typeof NO_CATEGORIES)[number])) return no(t, "cases.permRevisitNotAllowed");
+    if (category !== undefined && !revisitAllowed(category as (typeof NO_CATEGORIES)[number])) return no(t, "cases.permRevisitNotAllowed");
     if (!(typeof day === "number" && Number.isInteger(day) && day > state.day && day <= state.day + REVISIT_MAX_AHEAD)) return no(t, "cases.permRevisitRange", { n: REVISIT_MAX_AHEAD });
-  } else if (revisitRequired(category as (typeof NO_CATEGORIES)[number])) return no(t, "cases.permRevisitNeeded");
+  } else if (category !== undefined && revisitRequired(category as (typeof NO_CATEGORIES)[number])) return no(t, "cases.permRevisitNeeded");
   if (category === "not-now" && kase.notNowInRow >= NOT_NOW_MAX_IN_ROW) return no(t, "cases.permNotNowLimit", { n: NOT_NOW_MAX_IN_ROW });
   if (category === "duplicate") {
     const link = pl.duplicateOf;
@@ -359,4 +382,65 @@ function mayPass(pl: EventPayload, kase: State["cases"][number], state: State, t
   }
   if (pl.dueDay !== undefined && pl.dueDay !== passDueDay(kase, state.day)) return no(t, "cases.permPassDue");
   return OK;
+}
+
+/**
+ * The steps before the desk's yes (Kevin, 30 Nov 2026, features/cases/steps.ts). While the idea waits for its judgement:
+ * - added: the desk (its holders, the escalated seat, managers), never during a review; at most APPROVAL_STEPS_MAX approvals a round. An approval
+ *   asks a person who holds a seat, never the raiser or the one adding it; a question goes to the raiser; a check and a trial name a person, a
+ *   trial its name and end day; an own step its name.
+ * - answered: the step's person (an own step without one: whoever added it). An approval says yes or no and may change its mind; any other kind is
+ *   done once. A no, a question's answer and a trial's result carry their text.
+ * - reminded: the desk or whoever added it, while the step is open; once a day.
+ * - removed: the desk or whoever added it; an approval that said no stays, nobody overrules it.
+ */
+function mayStep(type: string, pl: EventPayload, kase: State["cases"][number], state: State, t: T, userId: string | null, desk: boolean): Verdict {
+  if (kase.decided !== null || kase.withdrawn !== null || !(kase.status === "open" || kase.status === "discussion" || kase.status === "asked")) return no(t, "cases.permStepClosed");
+  const text = (v: unknown, max: number, required: boolean): boolean =>
+    v === undefined ? !required : typeof v === "string" && v.length <= max && (!required || v.trim().length > 0);
+  if (type === "case.step.added") {
+    if (!desk) return no(t, "cases.permDeskOnly");
+    if (kase.review?.state === "pending") return no(t, "approvals.permReviewNoYes");
+    const kind = pl.stepKind;
+    if (typeof kind !== "string" || !(STEP_KINDS as readonly string[]).includes(kind)) return no(t, "cases.permStepKind");
+    if (!text(pl.title, STEP_TITLE_MAX, kind === "own" || kind === "trial")) return no(t, "cases.permStepTitle", { n: STEP_TITLE_MAX });
+    const asked = pl.toUserId;
+    if (kind === "own") return asked === undefined || asked === null || asked === userId ? OK : no(t, "cases.permStepPerson");
+    if (kind === "ask") return kase.fromUserId !== null && asked === kase.fromUserId ? OK : no(t, "cases.permStepAskRaiser");
+    if (typeof asked !== "string" || asked === "" || asked.length > 64) return no(t, "cases.permStepPerson");
+    if (kind === "approval") {
+      if (approvalCount(kase) >= APPROVAL_STEPS_MAX) return no(t, "cases.permStepApprovalsMax", { n: APPROVAL_STEPS_MAX });
+      if (asked === kase.fromUserId || asked === userId || !state.seats.some((s) => s.userId === asked)) return no(t, "cases.permStepApprover");
+      const eur = pl.amountEur;
+      return eur === undefined || eur === null || (Number.isInteger(eur) && eur >= 0 && eur <= COST_EUR_MAX) ? OK : no(t, "approvals.permCostRange");
+    }
+    if (kind === "trial") {
+      const end = pl.endDay;
+      return typeof end === "number" && Number.isInteger(end) && end > state.day && end <= state.day + TRIAL_MAX_DAYS ? OK : no(t, "cases.permStepTrialEnd", { n: TRIAL_MAX_DAYS });
+    }
+    return OK;
+  }
+  const step = kase.steps.find((s) => s.id === pl.stepId);
+  if (!step || step.removed !== null || step.round !== stepRound(kase)) return no(t, "cases.permStepNone");
+  const adder = userId !== null && step.byUserId === userId;
+  if (type === "case.step.answered") {
+    if (userId === null || stepAnswerer(step) !== userId) return no(t, "cases.permStepAnswerWho");
+    const said = pl.stepAnswer;
+    if (step.kind === "approval") {
+      if (said !== "yes" && said !== "no") return no(t, "cases.permStepAnswer");
+      if (step.answer?.answer === said) return no(t, "cases.permStepAnswered");
+      return text(pl.text, STEP_TEXT_MAX, said === "no") ? OK : no(t, "cases.permStepNoWhy", { n: STEP_TEXT_MAX });
+    }
+    if (said !== "done") return no(t, "cases.permStepAnswer");
+    if (step.answer !== null) return no(t, "cases.permStepAnswered");
+    if (step.kind === "trial") return text(pl.text, TRIAL_RESULT_MAX, true) ? OK : no(t, "cases.permStepTrialResult", { n: TRIAL_RESULT_MAX });
+    return text(pl.text, STEP_TEXT_MAX, step.kind === "ask") ? OK : no(t, "cases.permStepText", { n: STEP_TEXT_MAX });
+  }
+  if (!(desk || adder)) return no(t, "cases.permDeskOnly");
+  if (type === "case.step.reminded") {
+    if (step.answer !== null) return no(t, "cases.permStepAnswered");
+    return step.reminded.includes(state.day) ? no(t, "cases.permStepRemindedToday") : OK;
+  }
+  if (type === "case.step.removed") return step.kind === "approval" && step.answer?.answer === "no" ? no(t, "cases.permStepNoStays") : OK;
+  return no(t, "cases.permNotAllowed");
 }

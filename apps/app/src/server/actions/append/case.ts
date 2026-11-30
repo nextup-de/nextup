@@ -5,6 +5,7 @@
 // person's to see; a merge and a link name a second case the person must be able to open, and the note of a merge is cut; a case that
 // another case was merged into is not merged on itself (D25).
 // It runs before mayAppend, which then checks the stamped payload against the same state.
+import { approverName } from "@/features/approvals/approvers";
 import { mayFollow, MERGE_NOTE_MAX } from "@/features/cases/links";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { stampNor, type SeatAboveFn } from "@/features/cases/stamp";
@@ -128,6 +129,20 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
     if (typeof link !== "string" || link.length < 1 || link.length > 64 || link === c.target) return refuse("cases.permDuplicateTarget");
     if (!(await mayLinkTo(c.companyId, { userId: c.viewer.userId, role: c.viewer.role as Role }, link))) return refuse("cases.permDuplicateTarget");
     return { ok: true, payload: c.payload };
+  }
+
+  // A step before the desk's yes (30 Nov 2026): a question always goes to the raiser, and an approval names its person by their seat,
+  // whatever the client sent. mayAppend then checks the stamped payload.
+  if (c.type === "case.step.added" && kase) {
+    const payload = { ...c.payload };
+    if (payload.stepKind === "ask") {
+      payload.toUserId = kase.fromUserId;
+      payload.to = kase.from;
+    } else if (payload.stepKind === "approval" && typeof payload.toUserId === "string") {
+      const name = approverName(c.state.seats, payload.toUserId);
+      if (name) payload.to = name;
+    }
+    return { ok: true, payload };
   }
 
   if (!STAMPED.includes(c.type) || !kase) return { ok: true, payload: c.payload };

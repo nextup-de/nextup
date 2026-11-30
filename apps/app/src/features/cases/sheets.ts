@@ -42,7 +42,7 @@ export type NoSheet = {
   /** The `case.decided` payload of D17; only while ok. */
   payload: () => EventPayload | null;
 };
-export type NoProblem = "category" | "reason" | "reasonLong" | "changeIf" | "revisit" | "revisitUnneeded" | "ref";
+export type NoProblem = "category" | "reason" | "reasonLong" | "changeIfMissing" | "changeIf" | "revisit" | "revisitUnneeded" | "ref";
 
 /**
  * The No sheet of a case (D17): the categories with what they need, whether what was typed can be sent, and the payload.
@@ -69,6 +69,8 @@ export function noSheet(
   if (!picked) problems.push("category");
   if (reason.length < rules.noReasonMin) problems.push("reason");
   if (reason.length > REASON_MAX) problems.push("reasonLong");
+  // What would make it a yes is required since Kevin slimmed the no into Reject (30 Nov 2026).
+  if (changeIf.length === 0) problems.push("changeIfMissing");
   if (changeIf.length > CHANGE_IF_MAX) problems.push("changeIf");
   if (picked) {
     const validDay = day !== null && Number.isInteger(day) && day > today && day <= today + REVISIT_MAX_AHEAD;
@@ -82,7 +84,7 @@ export function noSheet(
     categories, picked, problems, ok,
     payload: () => !ok || !picked ? null : {
       answer: "no", category: picked.id, reason,
-      ...(changeIf ? { changeIf } : {}),
+      changeIf,
       ...(picked.date !== "none" && day !== null ? { revisitDay: day } : {}),
       ...(picked.needsRef && input.duplicateOf ? { duplicateOf: input.duplicateOf } : {}),
     },

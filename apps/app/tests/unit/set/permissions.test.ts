@@ -312,7 +312,7 @@ describe("SET rights", () => {
 });
 
 describe("SET yes payload", () => {
-  const kase = { id: "c1", decided: false, status: "open" } as const;
+  const kase = { id: "c1", decided: false, status: "open", steps: [], reopens: [] } as const;
   const decide = (payload: Record<string, unknown>, actor: Actor = manager, projects: ReducedProject[] = []) =>
     mayAppend(actor, { type: "case.decided", target: "c1", payload: { answer: "yes", ...payload } }, { ...state(...projects), cases: [kase] } as unknown as State);
   const yes = { projectId: "p_new", lead: "L. Brandt", leadUserId: "u_lb" };

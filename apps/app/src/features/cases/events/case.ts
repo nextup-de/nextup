@@ -2,6 +2,7 @@
 // only case events carry. NOR and SEE write here; the composer (../events.ts) is closed. A field that more than one
 // file uses (why, to, text, note, title, ...) lives in CorePayload in ../events.ts. Types only come from the composer.
 import type { NoCategory } from "../no";
+import type { StepAnswer, StepKind } from "../steps";
 import type { RouteProposal, Visibility } from "../events";
 
 /** The case.* types the app may append, in the order of APP_EVENT_TYPES. case.unanswered, case.building and case.shipped are not here: see CaseAreaEventType. */
@@ -9,6 +10,7 @@ export const CASE_EVENT_TYPES = [
   "case.raised", "case.read", "case.decided", "case.handed", "case.asked", "case.answered", "case.override",
   "case.affected", "case.unaffected", "case.commented", "case.discussion", "case.invited", "case.revised",
   "case.checkin", "case.withdrawn", "case.reopened", "case.appealed", "case.appeal.decided", "case.invite.declined", "case.merged", "case.linked",
+  "case.step.added", "case.step.answered", "case.step.reminded", "case.step.removed",
 ] as const;
 
 /** Every case.* type, with the fields it carries; the app list above plus the internal case.unanswered (the clock's) and case.folder (the folder job's) and the seed-only case.building and case.shipped. */
@@ -24,7 +26,7 @@ export type CaseAreaEventType =
   | "case.asked" // { text }
   | "case.answered" // { text }
   | "case.withdrawn" // { note? }  the raiser takes back an idea nobody decided yet (decision Q1.14): archived, no decision
-  | "case.reopened" // { why: 'revisit'|'stopped', dueDay?, toRoleHolderId? }  the case is open on a desk again (plan NOR, D12). revisit: only the clock writes it, on the revisit day of a no. stopped: written by RES when a stopped project's idea goes back (D16). A second look that is not upheld reopens the case through case.appeal.decided, not through this event
+  | "case.reopened" // { why: 'revisit'|'stopped'|'resent', dueDay?, toRoleHolderId? }  the case is open on a desk again (plan NOR, D12). revisit: only the clock writes it, on the revisit day of a no. stopped: written by RES when a stopped project's idea goes back (D16). resent: the raiser sends a rejected idea again for a new judgement (30 Nov 2026); its earlier steps stay as history. A second look that is not upheld reopens the case through case.appeal.decided, not through this event
   | "case.appealed" // { text, toRoleHolderId? }  the raiser asks for a second look at a no, once per case (D18); the server sets the desk (toRoleHolderId)
   | "case.appeal.decided" // { uphold, reason }  the second look's answer: uphold true keeps the no, final; uphold false reopens the case (D18)
   | "case.invite.declined" // { why? }  an invited person says the discussion is not for them: off the list, no view item (D14)
@@ -37,7 +39,12 @@ export type CaseAreaEventType =
   | "case.override" // { proposed, chosen }  (route ids)
   | "case.affected" // { why? }  the actor says the problem hits them too - a lead says why (read from the log by selectors; the reducer ignores it)
   | "case.unaffected" // - withdraws that
-  | "case.commented"; // { text, rescore? }  rescore: the text is new information and corrects the score
+  | "case.commented" // { text, rescore?, stepId? }  rescore: the text is new information and corrects the score; stepId: said in that step's own chat
+  // The steps before the desk's yes (Kevin, 30 Nov 2026, nextup#1046; features/cases/steps.ts). stepId = the case.step.added event's id.
+  | "case.step.added" // { stepKind, title?, to?, toUserId?, amountEur?, endDay? }  the desk asks for something before it decides; approval: yes/no with an optional amount (at most 3); ask: the raiser (stamped by the server); trial: name, person, end day; own: the desk's own
+  | "case.step.answered" // { stepId, stepAnswer, text? }  the step's person answers: an approval yes or no (it may change its answer until the idea is decided), any other kind done; a trial's text is its one-line result
+  | "case.step.reminded" // { stepId }  someone reminds the step's person by hand, or the clock after STEP_REMIND_DAYS
+  | "case.step.removed"; // { stepId }  the desk takes a step off; an approval that said no stays (nobody overrules it)
 
 // Compile-time: every app type is a member of the area's union.
 const _appTypesAreMembers: readonly CaseAreaEventType[] = CASE_EVENT_TYPES;
@@ -87,4 +94,9 @@ export type CaseAreaPayload = {
   // The raiser sees the whole way (plan SEE)
   follows?: string; // case.raised: the id of the case this one follows up
   into?: string; // case.merged: the id of the case this one is closed into
+  // The steps before the desk's yes (30 Nov 2026)
+  stepKind?: StepKind; // case.step.added
+  stepAnswer?: StepAnswer; // case.step.answered
+  amountEur?: number | null; // case.step.added, kind approval: whole euros, 0-100000000; null or absent: no amount
+  endDay?: number; // case.step.added, kind trial: the day it ends
 };

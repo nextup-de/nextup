@@ -76,6 +76,22 @@ const ROWS: { group: string; rows: Row[] }[] = [
       { label: "Revise an idea after its yes (the project's Idea page)", type: "case.revised", target: "c_a", payload: { body: "Version 2" } },
     ],
   },
+  {
+    // Kevin, 30 Nov 2026 (nextup#1046): T. Vogel's desk holds J. Schmidt's idea c_b and asked C. Ilg to check something and H. Sander to approve.
+    group: "The idea before its yes: steps, yes and reject",
+    rows: [
+      { label: "Add a step (a check with someone)", type: "case.step.added", target: "c_b", payload: { stepKind: "check", title: "Which line?", toUserId: "u_ci", to: "C. Ilg" } },
+      { label: "Ask for an approval (yes or no, with an amount)", type: "case.step.added", target: "c_b", payload: { stepKind: "approval", toUserId: "u_lb", to: "L. Brandt", amountEur: 8000 } },
+      { label: "Answer a check asked of the team member", type: "case.step.answered", target: "c_b", payload: { stepId: "st_check", stepAnswer: "done", text: "Line 3" } },
+      { label: "Answer an approval asked of the team leader", type: "case.step.answered", target: "c_b", payload: { stepId: "st_appr", stepAnswer: "yes" } },
+      { label: "Remind the person a step asks", type: "case.step.reminded", target: "c_b", payload: { stepId: "st_check" } },
+      { label: "Remove a step", type: "case.step.removed", target: "c_b", payload: { stepId: "st_check" } },
+      { label: "Say yes while a step is open", type: "case.decided", target: "c_b", payload: { answer: "yes" }, nobody: true },
+      { label: "Reject: a reason and what would make it a yes", type: "case.decided", target: "c_b", payload: { answer: "no", reason: "The budget for this year is already spent on the new line.", changeIf: "A cheaper way to do it" } },
+      { label: "Revise a rejected idea", type: "case.revised", target: "c_rej", payload: { body: "Version 2" } },
+      { label: "Send a rejected idea again", type: "case.reopened", target: "c_rej", payload: { why: "resent" } },
+    ],
+  },
 ];
 
 /** The fixture: J. Schmidt raised c_a, it got its yes with L. Brandt leading, C. Ilg is on the team, a sponsor was accepted. */
@@ -88,6 +104,10 @@ function fixture(): State {
     ev("project.step.added", "L. Brandt", "p_one", { stepId: "s2", text: "C. Ilg's step", owner: "C. Ilg", ownerUserId: "u_ci" }, 11),
     ev("project.step.added", "L. Brandt", "p_one", { stepId: "s3", text: "The lead's step", owner: "L. Brandt", ownerUserId: "u_lb" }, 11),
     raised("c_b"),
+    { ...ev("case.step.added", "T. Vogel", "c_b", { stepKind: "check", title: "Which line?", toUserId: "u_ci", to: "C. Ilg" }, 12), id: "st_check" },
+    { ...ev("case.step.added", "T. Vogel", "c_b", { stepKind: "approval", toUserId: "u_hs", to: "H. Sander" }, 12), id: "st_appr" },
+    raised("c_rej"),
+    ev("case.decided", "T. Vogel", "c_rej", { answer: "no", reason: "The budget for this year is already spent on the new line.", changeIf: "Next year" }, 12),
   ];
   const state = stateOf(events, DAY);
   state.managerUserIds = PEOPLE.filter((w) => w.role === "manager").map((w) => w.userId);

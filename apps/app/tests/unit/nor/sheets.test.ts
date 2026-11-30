@@ -13,7 +13,9 @@ const RULES = { noReasonMin: 40 };
 const REASON = "The budget for this year is already spent on the new line, sorry.";
 const TODAY = 400;
 const base = { id: "c_a", notNowInRow: 0 };
-const input = (over: NoInput = {}): NoInput => ({ category: "no-fit", reason: REASON, ...over });
+// What would make it a yes is required since Kevin slimmed the no into Reject (30 Nov 2026).
+const IF = "A cheaper way to do it";
+const input = (over: NoInput = {}): NoInput => ({ category: "no-fit", reason: REASON, changeIf: IF, ...over });
 
 describe("NOR no sheet", () => {
   it("offers the six categories, and hides Not now after two in a row", () => {
@@ -34,8 +36,9 @@ describe("NOR no sheet", () => {
     });
   });
 
-  it("requires a category and a reason of noReasonMin characters, as the company sets it", () => {
-    expect(noSheet(base, RULES, TODAY).problems).toEqual(["category", "reason"]);
+  it("requires a category, a reason of noReasonMin characters, as the company sets it, and what would make it a yes", () => {
+    expect(noSheet(base, RULES, TODAY).problems).toEqual(["category", "reason", "changeIfMissing"]);
+    expect(noSheet(base, RULES, TODAY, input({ changeIf: "  " })).problems).toEqual(["changeIfMissing"]);
     expect(noSheet(base, RULES, TODAY, input({ reason: "x".repeat(39) })).problems).toEqual(["reason"]);
     expect(noSheet(base, RULES, TODAY, input({ reason: "x".repeat(40) })).ok).toBe(true);
     // The company's rule counts, and spaces around the reason do not.
@@ -72,12 +75,12 @@ describe("NOR no sheet", () => {
     expect(dup("p_one").ok).toBe(true);
   });
 
-  it("builds the NOR no payload: category, reason, and only the optional fields that were given", () => {
-    expect(noSheet(base, RULES, TODAY, input({ category: "not-feasible", reason: `  ${REASON}  ` })).payload()).toEqual({ answer: "no", category: "not-feasible", reason: REASON });
+  it("builds the NOR no payload: category, reason, what would make it a yes, and only the optional fields that were given", () => {
+    expect(noSheet(base, RULES, TODAY, input({ category: "not-feasible", reason: `  ${REASON}  ` })).payload()).toEqual({ answer: "no", category: "not-feasible", reason: REASON, changeIf: IF });
     expect(noSheet(base, RULES, TODAY, input({ category: "not-now", changeIf: " A quote under 5000 ", revisitDay: TODAY + 20 })).payload())
       .toEqual({ answer: "no", category: "not-now", reason: REASON, changeIf: "A quote under 5000", revisitDay: TODAY + 20 });
     expect(noSheet(base, RULES, TODAY, input({ category: "duplicate", duplicateOf: "c_other" }), ["c_other"]).payload())
-      .toEqual({ answer: "no", category: "duplicate", reason: REASON, duplicateOf: "c_other" });
+      .toEqual({ answer: "no", category: "duplicate", reason: REASON, changeIf: IF, duplicateOf: "c_other" });
     // Nothing is sent that the sheet would not accept.
     expect(noSheet(base, RULES, TODAY, input({ reason: "short" })).payload()).toBeNull();
     // A date typed before another category was picked is not carried along.

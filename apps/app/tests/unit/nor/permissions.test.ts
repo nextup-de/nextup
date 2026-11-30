@@ -60,7 +60,8 @@ const decision = (over: Partial<NonNullable<ReducedCase["decided"]>> = {}): NonN
 
 describe("NOR rights no", () => {
   const { state } = world();
-  const no = (over: EventPayload = {}): EventPayload => ({ answer: "no", category: "no-fit", reason: REASON, ...over });
+  // What would make it a yes is required since Kevin slimmed the no into Reject (30 Nov 2026); the category is optional.
+  const no = (over: EventPayload = {}): EventPayload => ({ answer: "no", category: "no-fit", reason: REASON, changeIf: "A cheaper way to do it", ...over });
 
   it("accepts the case.decided no payload of D17, for every category the desk may pick", () => {
     expect(yes(owner, "case.decided", no(), state)).toBe(true);
@@ -76,8 +77,9 @@ describe("NOR rights no", () => {
     expect(yes(owner, "case.decided", { answer: "yes", projectId: "p_one", lead: "Lead", leadUserId: "u_lead", draft: true, title: "P" }, state)).toBe(true);
   });
 
-  it("refuses a no without a category, an old-shape no and an unknown category", () => {
-    expect(errorOf(owner, "case.decided", { answer: "no", reason: REASON }, state)).toBe("Pick why you say no.");
+  it("takes a no without a category (Reject, 30 Nov 2026), refuses an old-shape no and an unknown category", () => {
+    expect(yes(owner, "case.decided", { answer: "no", reason: REASON, changeIf: "A cheaper way to do it" }, state)).toBe(true);
+    expect(yes(owner, "case.decided", { answer: "no", reason: REASON, changeIf: "Next year", revisitDay: TODAY + 20 }, state)).toBe(true);
     expect(yes(owner, "case.decided", { answer: "no", reason: "wrong department", note: "Ask again in spring" }, state)).toBe(false);
     expect(yes(owner, "case.decided", { answer: "no" }, state)).toBe(false);
     for (const category of ["maybe", "wrong-department", "no-time", "", 7, null]) expect(yes(owner, "case.decided", no({ category: category as never }), state), String(category)).toBe(false);
@@ -97,7 +99,9 @@ describe("NOR rights no", () => {
     expect(errorOf(owner, "case.decided", no({ reason: "short" }), { ...state, rules: { ...state.rules, noReasonMin: 120 } })).toContain("at least 120 characters");
   });
 
-  it("limits what would make it a yes to 400 characters", () => {
+  it("needs what would make it a yes, in at most 400 characters", () => {
+    expect(errorOf(owner, "case.decided", no({ changeIf: undefined }), state)).toBe("Say in one line what would make it a yes, at most 400 characters.");
+    expect(yes(owner, "case.decided", no({ changeIf: "   " }), state)).toBe(false);
     expect(yes(owner, "case.decided", no({ changeIf: "y".repeat(400) }), state)).toBe(true);
     expect(yes(owner, "case.decided", no({ changeIf: "y".repeat(401) }), state)).toBe(false);
     expect(yes(owner, "case.decided", no({ changeIf: 5 as never }), state)).toBe(false);
@@ -359,7 +363,7 @@ describe("NOR rights appeal reopen and stamps", () => {
       expect(errorOf(who, type, payload, after.state), `${type} after`).toContain("The discussion has ended");
     }
     // A decision, a pass and a question are still allowed.
-    expect(yes(owner, "case.decided", { answer: "no", category: "no-fit", reason: REASON }, after.state)).toBe(true);
+    expect(yes(owner, "case.decided", { answer: "no", category: "no-fit", reason: REASON, changeIf: "A cheaper way to do it" }, after.state)).toBe(true);
     expect(yes(owner, "case.handed", pass("s_other"), after.state)).toBe(true);
     expect(yes(owner, "case.asked", { text: "Which line?" }, after.state)).toBe(true);
     // A case that is not in a discussion has no last day.

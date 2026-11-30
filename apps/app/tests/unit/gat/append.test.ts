@@ -40,7 +40,7 @@ const run = (steps: ApprovalStep[], over: Partial<CaseApprovals> = {}): CaseAppr
 
 const kase = (over: Record<string, unknown> = {}) => ({
   id: "c1", routeId: "r1", assigneeRoleId: "role_desk", assigneeSeatId: "seat_desk", cost: { eur: 9000, basis: "quotes", day: 3, by: "D. Desk", byUserId: "u_desk" },
-  decided: null, approvals: null, approvalRuns: [], openingRunId: null, ...over,
+  decided: null, approvals: null, approvalRuns: [], openingRunId: null, steps: [], ...over,
 });
 const stateOf = (cases: Record<string, unknown>[], config: ApprovalConfig = CONFIG): State =>
   ({ day: 20, cases, projects: [{ id: "p_exists" }], ideas: [], problems: [], ledger: {}, rules: { fastLaneEur: 1000 }, seats: SEATS, routes: ROUTES, approvals: { ...config, roles: ROLES } }) as unknown as State;

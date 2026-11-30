@@ -123,6 +123,7 @@ async function openNoSheet(page: Page, title: string) {
 async function sendNo(page: Page, category: RegExp, reason: string, withDate: boolean): Promise<string | null> {
   await page.getByRole("button", { name: category }).first().click();
   await page.getByLabel(/Your reason, which/).fill(reason);
+  await page.getByLabel(/What would make it a yes/).fill("A cheaper way to do it");
   let sent: string | null = null;
   if (withDate) {
     for (const date of nextDays(8)) {
@@ -202,6 +203,7 @@ test.describe("NOR acceptance: a no has a reason, a date and a second look", () 
       await page.getByLabel(/Your reason, which/).fill("Too early.");
       await expect(page.getByRole("button", { name: /Write the reason \(\d+ characters\)/ })).toBeDisabled();
       await page.getByLabel(/Your reason, which/).fill(REASON_NOT_NOW);
+      await page.getByLabel(/What would make it a yes/).fill("A cheaper way to do it");
       await expect(page.getByRole("button", { name: "Pick the date it comes back" })).toBeDisabled(); // not now needs its date
       expect(await eventsOf("case.decided", notNow), "nothing was written for a refused no").toHaveLength(0);
 

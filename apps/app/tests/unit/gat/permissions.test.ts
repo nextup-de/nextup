@@ -38,7 +38,7 @@ const kase = (over: Partial<ReducedCase> = {}): ReducedCase => ({
   id: "c1", seed: false, kind: "idea", title: "Idea", body: "", from: "J. Raiser", fromDept: "", fromUserId: "u_raiser", assigneeSeatId: "s_q1", assigneeRoleId: "quality", routeId: "r1",
   assignee: "Q", raisedDay: 0, reason: "", upside: "", linkedIdea: null, status: "open", read: null, decided: null, withdrawn: null, question: null, handed: [], building: null, shipped: null,
   override: null, discussion: null, versions: [], decisions: [], passes: 0, notNowInRow: 0, appeal: null, reopens: [], cycleStartDay: 0, dueFloor: null, reopenSeq: null, decidedSeq: null,
-  follows: null, followedBy: [], sameAs: null, related: [], merged: null, mergedIn: [], links: [], review: pending, cost: null, approvals: null, approvalRuns: [], openingRunId: null,
+  follows: null, followedBy: [], sameAs: null, related: [], merged: null, mergedIn: [], links: [], review: pending, cost: null, approvals: null, approvalRuns: [], openingRunId: null, steps: [],
   pausedDays: 0, pausedSince: null, history: [], route: null, age: 0, clock: 0, open: true, archived: false, overdue: false, dueDay: 5, escalated: null,
   ...over,
 } as unknown as ReducedCase);
@@ -58,7 +58,7 @@ const REVIEW_PAYLOADS: [string, Record<string, unknown>][] = [
   ["case.asked", { text: "Which line is it?" }],
   ["case.merged", { into: "c2" }],
   ["case.linked", { to: "c2" }],
-  ["case.decided", { answer: "no", category: "no-fit", reason: NO }],
+  ["case.decided", { answer: "no", category: "no-fit", reason: NO, changeIf: "Budget next year" }],
   ["case.override", { proposed: "r1", chosen: "r2" }],
   ["case.handed", { to: "s_desk", toRoleHolderId: "s_desk", why: "It belongs to the desk" }],
 ];
@@ -84,12 +84,12 @@ it("GAT permissions allows review actions to review holders", () => {
   // a manager reviews too; someone with no part in it does not
   expect(ask(actor("u_mgr", "manager"), "case.reviewed", { outcome: "forward" })).toEqual({ ok: true });
   refusedWith(ask(actor("u_fin"), "case.reviewed", { outcome: "forward" }), "approvals.permReviewOnly");
-  refusedWith(ask(actor("u_fin"), "case.decided", { answer: "no", category: "no-fit", reason: NO }), "approvals.permReviewOnly");
+  refusedWith(ask(actor("u_fin"), "case.decided", { answer: "no", category: "no-fit", reason: NO, changeIf: "Budget next year" }), "approvals.permReviewOnly");
   // the review's forward is a forward: no other outcome, and never the clock's flag from a person
   refusedWith(ask(holder, "case.reviewed", { outcome: "reject" }), "approvals.permReviewOnly");
   refusedWith(ask(holder, "case.reviewed", { outcome: "forward", auto: true }), "approvals.permReviewOnly");
   // outside a review the existing rules hold: a desk holder's no on an ordinary case goes through
-  expect(ask(actor("u_q1"), "case.decided", { answer: "no", category: "no-fit", reason: NO }, kase({ review: null }))).toEqual({ ok: true });
+  expect(ask(actor("u_q1"), "case.decided", { answer: "no", category: "no-fit", reason: NO, changeIf: "Budget next year" }, kase({ review: null }))).toEqual({ ok: true });
 });
 
 it("GAT permissions refuses a yes during review or when approvals apply", () => {
@@ -109,14 +109,14 @@ it("GAT permissions refuses a yes during review or when approvals apply", () => 
   // only the desk (or a manager) may say it; a stranger may not
   refusedWith(ask(actor("u_fin"), "case.provisional", { ...yes, approvals: [] }, forwarded, rule), "cases.permDeskOnly");
   // a no is never held back by approvals
-  expect(ask(actor("u_desk"), "case.decided", { answer: "no", category: "no-fit", reason: NO }, forwarded, rule)).toEqual({ ok: true });
+  expect(ask(actor("u_desk"), "case.decided", { answer: "no", category: "no-fit", reason: NO, changeIf: "Budget next year" }, forwarded, rule)).toEqual({ ok: true });
 });
 
 it("GAT permissions refuses a persons decision on a case in approval", () => {
   const waiting = kase({ status: "approval", review: null, assigneeSeatId: "s_desk", assigneeRoleId: "desk" });
   for (const who of [actor("u_desk"), actor("u_mgr", "manager"), actor("u_plant")]) {
     refusedWith(ask(who, "case.decided", { answer: "yes", projectId: "p_x", lead: "L", draft: true }, waiting), "approvals.permNotProvisional");
-    refusedWith(ask(who, "case.decided", { answer: "no", category: "no-fit", reason: NO }, waiting), "approvals.permNotProvisional");
+    refusedWith(ask(who, "case.decided", { answer: "no", category: "no-fit", reason: NO, changeIf: "Budget next year" }, waiting), "approvals.permNotProvisional");
   }
 });
 

@@ -29,6 +29,8 @@ const clockHanded = (why: unknown): MessageKey =>
 
 const isNewCategory = (c: unknown): c is NoCategory => (NO_CATEGORIES as readonly unknown[]).includes(c);
 
+const STEP_KIND_KEY = { approval: "dashboard.stepApproval", check: "dashboard.stepCheck", ask: "dashboard.stepAsk", trial: "dashboard.stepTrial", own: "dashboard.stepOwn" } as const;
+
 export function timelineSentence(e: CaseEvent, t: T, facts: TimelineFacts): string {
   const p = e.payload;
   const actor = actorLabel(e, facts.labels);
@@ -71,7 +73,7 @@ export function timelineSentence(e: CaseEvent, t: T, facts: TimelineFacts): stri
     // The reasoned no's second look and the way back to a desk (plan NOR, D12, D18).
     case "case.appealed": return p.text ? t("dashboard.evAppealedText", { actor, text: p.text }) : t("dashboard.evAppealed", { actor });
     case "case.appeal.decided": return t(p.uphold ? "dashboard.evAppealKept" : "dashboard.evAppealReopened", { actor }) + reason(p.reason);
-    case "case.reopened": return t(p.why === "revisit" ? "dashboard.evReopenedRevisit" : p.why === "stopped" ? "dashboard.evReopenedStopped" : "dashboard.evReopened");
+    case "case.reopened": return p.why === "resent" ? t("dashboard.evReopenedResent", { actor }) : t(p.why === "revisit" ? "dashboard.evReopenedRevisit" : p.why === "stopped" ? "dashboard.evReopenedStopped" : "dashboard.evReopened");
     // Review, cost and approvals (plan GAT, D14, D18, D21, D22).
     case "case.reviewed":
       if (p.auto) return t("dashboard.evReviewedAuto");
@@ -93,6 +95,15 @@ export function timelineSentence(e: CaseEvent, t: T, facts: TimelineFacts): stri
         + (p.approvalAnswer === "back" || p.approvalAnswer === "no" ? reason(p.reason) : "")
         + (typeof p.present === "number" ? " " + t("dashboard.evPresent", { n: p.present }) : "");
     }
+    // The steps before the desk's yes (30 Nov 2026).
+    case "case.step.added": {
+      const kind = t(STEP_KIND_KEY[p.stepKind ?? "own"]);
+      const what = p.title ? `${kind}: ${p.title}` : kind;
+      return p.to ? t("dashboard.evStepAddedTo", { actor, step: what, to: p.to }) : t("dashboard.evStepAdded", { actor, step: what });
+    }
+    case "case.step.answered": return t(p.stepAnswer === "yes" ? "dashboard.evStepYes" : p.stepAnswer === "no" ? "dashboard.evStepNo" : "dashboard.evStepDone", { actor }) + quote(p.text);
+    case "case.step.reminded": return t("dashboard.evStepReminded", { actor });
+    case "case.step.removed": return t("dashboard.evStepRemoved", { actor });
     default: return actor + " · " + e.type;
   }
 }
