@@ -1,6 +1,6 @@
 // The notices under the inbox list (features/inbox/notices.ts): each one opens something, and none repeats a row above.
 import { describe, expect, it } from "vitest";
-import { noticesBesideItems, noticeView } from "@/features/inbox/notices";
+import { needsYou, noticesBesideItems, noticeView } from "@/features/inbox/notices";
 import type { InboxItem } from "@/features/inbox";
 
 const row = (over: Partial<Parameters<typeof noticeView>[0]> = {}) =>
@@ -24,5 +24,13 @@ describe("noticesBesideItems", () => {
   it("hides a notice about a row of the list, keeps the rest", () => {
     const list = [noticeView(row()), noticeView(row({ id: "n2", data: { subjectId: "c_2" } })), noticeView(row({ id: "n3", data: null }))];
     expect(noticesBesideItems(list, [item]).map((n) => n.id)).toEqual(["n2", "n3"]);
+  });
+});
+
+// The bell (Paper "Notifications · interactions"): only what asks something of me counts and comes first.
+describe("INB the bell's Needs you", () => {
+  it("counts reminders, a question, a pass to me, an idea sent again and a step asked of me; not what only happened", () => {
+    for (const t of ["reminder.deadline", "reminder.step", "loop.case.asked", "loop.case.handed", "loop.case.reopened", "loop.case.step.added", "loop.case.step.reminded"]) expect(needsYou(t), t).toBe(true);
+    for (const t of ["loop.case.decided", "loop.case.step.answered", "loop.project.started", "loop.case.revised"]) expect(needsYou(t), t).toBe(false);
   });
 });

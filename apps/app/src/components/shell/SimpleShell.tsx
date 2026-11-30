@@ -14,6 +14,8 @@ import { ideaHomeOf, inboxTotal, mineRows } from "@/components/dashboard/derive"
 import { useT } from "@/i18n/client";
 import { AreaFrame } from "./AreaFrame";
 import { NavSearch, navLabel } from "./NavSearch";
+import { NoticeBell } from "./NoticeBell";
+import type { NoticeView } from "@/features/inbox/notices";
 import { decisionsWaiting } from "@/features/metrics";
 import { DevPanel } from "./DevPanel";
 import { Ground } from "./Ground";
@@ -26,7 +28,8 @@ const IDEA_AREA = { section: "inbox", tab: "inbox" } as const;
 // A raiser whose bar has no Inbox finds an opened idea under Ideas › Mine instead (derive.ts ideaHomeOf).
 const MINE_AREA = { section: "ideas", tab: "mine" } as const;
 
-export function SimpleShell({ children }: { children: React.ReactNode }) {
+/** `notices`: the viewer's in-app notices for the bell, loaded by the layout; absent without a database (a demo company stores none). */
+export function SimpleShell({ children, notices }: { children: React.ReactNode; notices?: NoticeView[] }) {
   const ctx = useDemo();
   const t = useT();
   const { tenant, role, persona, actor, email, pop, setPop, togglePop, sheet, toast, logout, D } = ctx;
@@ -114,6 +117,7 @@ export function SimpleShell({ children }: { children: React.ReactNode }) {
         )}</NavSearch>
 
         <div className={styles.right}>
+          {notices && <NoticeBell notices={notices} />}
           <button type="button" className={styles.avatar} data-open={pop === "me" ? "true" : undefined} onClick={() => togglePop("me")} aria-label={t("shell.profile")} title={who.name + " · " + who.line}>
             {who.ini}
           </button>

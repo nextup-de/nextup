@@ -1,0 +1,39 @@
+/* The bell and its panel (Paper "Notifications · interactions"): the same quiet button as search, a brown count only for what needs you, a dot for
+   something new; the panel a white card under the bar, two groups, one line per thing. */
+.wrap { position: relative; }
+.bell {
+  position: relative; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: var(--nh-fill);
+  color: var(--nh-ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.bell:hover { background: var(--nh-fill-2); }
+.bell:focus-visible, .row:focus-visible, .link:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+.count {
+  position: absolute; top: calc(-1 * var(--nh-sp-4)); right: calc(-1 * var(--nh-sp-4)); min-width: 18px; height: 18px; padding: 0 var(--nh-sp-4);
+  border-radius: var(--radius-full); background: var(--nh-warn); color: var(--nh-on-brand);
+  display: inline-flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700;
+}
+.new { position: absolute; top: var(--nh-sp-6); right: var(--nh-sp-6); width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--nh-brand); }
+
+.panel {
+  position: absolute; z-index: 40; top: calc(100% + var(--nh-sp-8)); right: 0; width: 380px; max-width: calc(var(--nh-screen-w) - var(--nh-sp-24));
+  background: var(--nh-card); border-radius: var(--radius-md); box-shadow: var(--nh-card-shadow), 0 12px 32px rgb(0 0 0 / 0.12);
+  padding: var(--nh-sp-16) var(--nh-sp-8) var(--nh-sp-8); display: flex; flex-direction: column; gap: var(--nh-sp-4);
+}
+.head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 var(--nh-sp-8) var(--nh-sp-6); }
+.title { font-size: var(--nh-fs-md); line-height: var(--nh-lh-md); font-weight: 600; color: var(--nh-ink); }
+.group { margin: var(--nh-sp-8) var(--nh-sp-8) var(--nh-sp-2); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600; color: var(--nh-mute); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.row {
+  width: 100%; display: flex; gap: var(--nh-sp-10); align-items: flex-start; padding: var(--nh-sp-8); border: 0; border-radius: var(--radius-sm);
+  background: none; text-align: left; text-decoration: none; color: inherit; cursor: pointer; font: inherit;
+}
+.row:hover { background: var(--nh-fill); }
+.dot { flex: none; width: 6px; height: 6px; margin-top: var(--nh-sp-6); border-radius: var(--radius-full); }
+.dot[data-on="true"] { background: var(--nh-brand); }
+.rowMain { min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); }
+.rowSubject { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); font-weight: 600; color: var(--nh-ink); overflow-wrap: anywhere; }
+.rowText { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs-text); color: var(--nh-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { margin: var(--nh-sp-24) var(--nh-sp-8); text-align: center; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); }
+.foot { display: flex; justify-content: space-between; padding: var(--nh-sp-10) var(--nh-sp-8) var(--nh-sp-2); border-top: 1px solid var(--nh-line-soft); margin-top: var(--nh-sp-4); }
+.link { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-ink-2); text-decoration: none; }
+.link:hover { color: var(--nh-ink); }
