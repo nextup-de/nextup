@@ -37,7 +37,7 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const view = caseApprovalView(c, S, me);
 
   // On the viewer's desk: the desk's decision, the moves the inbox shows. A pending review forwards and never says yes (plan GAT): its block is the move then.
-  if (desk && !view.review?.pending) return <YourMove status={desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={deskMoves(desk.brief, desk.onDecide)} name="desk" />;
+  if (desk && !view.review?.pending) return <YourMove status={desk.wait ?? desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={desk.moves ?? deskMoves(desk.brief, desk.onDecide)} name="desk" />;
   // An approver with a step open: the vote. It is answered on the server (D8), so a demo without one draws none.
   if (serverMode && view.myStep) {
     const latest = view.runs[0];
@@ -67,6 +67,13 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   if (approval.returned !== null && !resent && mayResendApproval({ userId: me.userId }, c)) {
     status = <span data-testid="approver-returned">{t("approvals.returnedLine", { name: approval.returned.by, reason: approval.returned.reason })}</span>;
     moves.push({ key: "resend", label: t("approvals.resend"), testId: "approver-resend", onSelect: () => { setResent(true); act.provisional(c.id, { resend: true }); showToast(t("approvals.resent")); } });
+    rec = "resend";
+  }
+  // A rejected idea is back with its raiser (Kevin, 30 Nov 2026): the reason and what would make it a yes, and the way to send it again after changing it.
+  if (mine && c.decided?.answer === "no" && c.withdrawn === null && !(c.appeal !== null && c.appeal.decided === null)) {
+    status = <span data-testid="idea-rejected">{t("inbox.rejectedLine", { name: c.decided.by, reason: c.decided.reason })}</span>;
+    quote = c.decided.changeIf ? t("inbox.rejectedIf", { text: c.decided.changeIf }) : null;
+    if (!resent) moves.push({ key: "resend", label: t("inbox.resend"), testId: "idea-resend", onSelect: () => { setResent(true); act.resend(c.id); showToast(t("inbox.resent")); } });
     rec = "resend";
   }
   if (mine && !c.decided && (c.open || c.status === "asked")) moves.push({ key: "withdraw", label: t("dashboard.detailWithdraw"), testId: "case-withdraw", onSelect: () => open("withdraw") });

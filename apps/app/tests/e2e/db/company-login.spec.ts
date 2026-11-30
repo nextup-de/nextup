@@ -78,7 +78,7 @@ test.describe.serial("a new company, from its codes to a decided case", () => {
     const row = leader.getByRole("main").getByText(title).first();
     await expect(row).toBeVisible();
     await row.click();
-    await (await yourMove(leader, "Ask a question")).click();
+    await (await yourMove(leader, "Send back")).click();
     await confirmSheet(leader, "Which fitter - from line 2 or from maintenance?", "Send the question");
 
     await member.goto(`/${SLUG}/team`);
@@ -88,7 +88,7 @@ test.describe.serial("a new company, from its codes to a decided case", () => {
     await leader.reload();
     // The open case is in the address (?id=), so the reload lands on it; a click on its row would close it.
     await expect(leader.getByRole("main").getByText(title).first()).toBeVisible();
-    await leader.getByRole("button", { name: "Yes, do it" }).click();
+    await leader.getByRole("button", { name: "Set up project" }).click();
     // Projects are on by default, so the yes opens a sheet that names who sets the draft up.
     await leader.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
 

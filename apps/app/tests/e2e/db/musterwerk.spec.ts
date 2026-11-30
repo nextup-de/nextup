@@ -137,7 +137,7 @@ test.describe.serial("TST acceptance: Musterwerk scenario suite", () => {
     const row = desk.getByRole("main").getByText(TITLE).first();
     await expect(row).toBeVisible();
     await row.click();
-    await (await yourMove(desk, "Ask a question")).click();
+    await (await yourMove(desk, "Send back")).click();
     await confirmSheet(desk, "Which shift, and since when does the pressure drop?", "Send the question");
 
     const member = await signIn(browser, raiser);
@@ -147,7 +147,7 @@ test.describe.serial("TST acceptance: Musterwerk scenario suite", () => {
 
     await desk.reload();
     await expect(desk.getByRole("main").getByText(TITLE).first()).toBeVisible();
-    await desk.getByRole("button", { name: "Yes, do it" }).click();
+    await desk.getByRole("button", { name: "Set up project" }).click();
     await desk.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
 
     await member.reload();

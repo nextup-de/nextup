@@ -71,6 +71,8 @@ export function mayReviseIdea(
 ): boolean {
   if (userId === null || c.withdrawn) return false;
   if (c.decided === null) return c.fromUserId === userId;
+  // A no is not final (30 Nov 2026): the raiser changes the idea to send it again.
+  if (c.decided.answer === "no") return c.fromUserId === userId;
   const project = c.decided.answer === "yes" ? projects.find((p) => p.sources.includes(c.id)) : undefined;
   if (!project) return false;
   return project.leadUserId === userId || (c.fromUserId === userId && (project.status === "planning" || project.status === "running"));

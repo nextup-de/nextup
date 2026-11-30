@@ -28,6 +28,8 @@ export const NAV_SIMPLE: Record<Role, SimpleNavItem[]> = {
   member: [
     { label: "Raise", href: "/raise" },
     { label: "Progress", href: "/ideas" },
+    // Kevin, 30 Nov 2026 (nextup#1046): the Inbox is what needs me - a step asked of a member, a question - so it shows while something waits.
+    { label: "Inbox", href: "/inbox", count: "inbox", hideWhenEmpty: true },
     { label: "Projects", href: "/projects", flag: "projects" },
     { label: "Overview", href: "/overview", unlessFlag: "projects" },
     { label: "Explore", href: "/feed" },

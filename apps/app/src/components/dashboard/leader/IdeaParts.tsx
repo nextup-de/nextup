@@ -11,6 +11,10 @@ import { avatarTone } from "@/lib/avatar";
 import { DeptChip } from "@/components/ui/elements";
 import { sortMoves, type Moves } from "@/components/inbox/YourMove";
 import { useT } from "@/i18n/client";
+import type { T } from "@/i18n";
+import type { ReducedCase, State } from "@/features/cases/reducer";
+import { missingRuleApprovals } from "@/features/cases/rule-steps";
+import { yesBlockedBy } from "@/features/cases/steps";
 
 export type IdeaHeader = { id: string; kind: "idea" | "case"; title: string; badge: string; tone: BadgeTone; raised: string };
 export type FeedEntry = { name: string; role: string; text: string; when: string; mine: boolean; person: Person | null }; // person: their card, when they are on the org chart
@@ -24,6 +28,9 @@ export type IdeaProps = {
   onDecide: (key: string) => void; // a key of brief.actions
   onComment?: (text: string) => void; // comments are live (cases); absent = the box says "coming soon"
   onClose: () => void;
+  /** The desk's moves on a new idea (stepsDeskMoves), in place of the ones its brief gives; `wait` says why Set up project waits. */
+  moves?: Moves;
+  wait?: string | null;
 };
 /** `quote`: what the raiser answered, `changed`: the version they revised it to. Both stand in "Your move". */
 export type StatusNote = { label: string; lines: string[]; quote?: string | null; changed?: string | null };
@@ -281,6 +288,27 @@ export function AiBrief({ brief, srcId, children }: { brief: IdeaBrief; srcId: s
 
 // The moves of an opened item for "Your move": only the live ones (a decision that needs an event that does not exist yet
 // is not drawn), the one the brief recommends filled.
+/**
+ * The desk's moves on a new idea (Paper "KEEP · Inbox idea", Kevin 30 Nov 2026): Set up project comes last - the filled button, off while a step
+ * is open, an approval said no or the rules' approvals are not steps yet, and `wait` says which; Send back and Reject beside it; Pass on and any
+ * other move of the brief (Discuss first) under More. Every key opens the sheet the desk's decision had (onDecide).
+ */
+export function stepsDeskMoves(c: Pick<ReducedCase, "steps" | "reopens" | "assigneeRoleId" | "assigneeSeatId" | "routeId" | "cost" | "fromUserId" | "approvals" | "approvalRuns">, state: Pick<State, "approvals" | "rules" | "seats">, brief: IdeaBrief, onDecide: (k: string) => void, t: T): { moves: Moves; wait: string | null } {
+  const blocked = yesBlockedBy(c);
+  const wait = blocked === "no" ? t("inbox.decideAfterNo") : blocked === "open" ? t("inbox.decideAfterSteps") : missingRuleApprovals(c, state).length > 0 ? t("inbox.decideAfterRules") : null;
+  const on = (key: string) => () => onDecide(key);
+  const known = new Set(["yes", "no", "ask", "hand"]);
+  return {
+    wait,
+    moves: {
+      primary: { key: "yes", label: t("inbox.decideSetUp"), disabled: wait !== null, testId: "decide-setup", onSelect: on("yes") },
+      quiet: [{ key: "ask", label: t("inbox.decideSendBack"), testId: "decide-send-back", onSelect: on("ask") }, { key: "no", label: t("inbox.decideReject"), danger: true, testId: "decide-reject", onSelect: on("no") }],
+      more: [{ key: "hand", label: t("inbox.decidePassOn"), testId: "decide-pass-on", onSelect: on("hand") },
+        ...brief.actions.filter((a) => a.live && !known.has(a.key)).map((a) => ({ key: a.key, label: a.label, danger: a.danger, onSelect: on(a.key) }))],
+    },
+  };
+}
+
 export function deskMoves(brief: IdeaBrief, onDecide: (k: string) => void): Moves {
   return sortMoves(brief.actions.filter((d) => d.live).map((d) => ({ key: d.key, label: d.label, danger: d.danger, onSelect: () => onDecide(d.key) })), brief.rec);
 }

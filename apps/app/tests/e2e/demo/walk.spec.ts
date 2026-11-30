@@ -70,7 +70,7 @@ test("an idea becomes a running project, and every screen on the way has one nex
   });
 
   await test.step("the desk says yes: the sheet asks one thing and has one filled button", async () => {
-    await (await yourMove(page, /^Yes, do it/)).click();
+    await (await yourMove(page, "Set up project")).click();
     const sheet = page.getByRole("dialog", { name: "Yes, do it" });
     await expect(sheet).toBeVisible();
     await oneMove(page, /^Say yes/, "the yes sheet");

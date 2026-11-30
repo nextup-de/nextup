@@ -9,6 +9,8 @@ import { askedForView, deskCases, inboxIdeas } from "@/components/dashboard/deri
 import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
 import type { IdeaBrief } from "@/features/ideas/brief";
 import { cameBack } from "@/features/cases/case-actions";
+import { onStepsWay } from "@/features/cases/rule-steps";
+import { stepsDeskMoves } from "@/components/dashboard/leader/IdeaParts";
 import { costEurOf, fastLane, roundState, withDiscussion } from "@/features/cases/discussion";
 import { readableComment } from "@/features/cases/notice";
 import { raisedWith } from "@/features/cases/rows";
@@ -104,22 +106,25 @@ export function useOpenItem(cid: string | null, close: () => void): IdeaProps | 
     : brief.rec === "hand" && route ? t("leader.whyHand", { type: route.type })
     : brief.rec === "discuss" ? (cost === null ? t("leader.whyCostUnknown") : t("leader.whyCostAbove", { cost: formatEuro(locale, cost), limit: formatEuro(locale, S.rules.fastLaneEur) }))
     : brief.rec === "checkin" ? t("leader.whyCheckin") : null;
+  const onDecide = (key: string) => {
+    if (key === "yes" && projects) openSheet("accept", sc.id);
+    else if (key === "yes") { act.decide(sc.id, "yes"); showToast(t("leader.toastYes", { n: sc.clock, name: sc.from })); }
+    else if (key === "no") openSheet("no", sc.id);
+    else if (key === "hand") openSheet("hand", sc.id, { picked: handTo });
+    else if (key === "ask") openSheet("ask", sc.id);
+    else if (key === "discuss" || key === "checkin" || key === "invite") openSheet(key, sc.id);
+  };
+  // A new idea open on this desk (30 Nov 2026), not in a discussion round: Set up project comes last, after its steps (stepsDeskMoves).
+  const steps = !viewing && projects && sc.status === "open" && brief.actions.length > 0 && onStepsWay(sc) ? stepsDeskMoves(sc, S, brief, onDecide, t) : null;
   return {
-    idea, onClose: close, brief, advice: adviceOf(brief, why),
+    idea, onClose: close, brief, advice: steps ? null : adviceOf(brief, why), ...(steps ? { moves: steps.moves, wait: steps.wait } : {}),
     feed: commentsOn(log, sc.id).map((m) => readableComment(m, t)).map((m) => ({ name: isMe(m.byUserId) ? t("leader.you") : m.by, role: m.rescore ? t("leader.newInformation") : t("leader.comment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId), person: personOrNull(m.by, m.byUserId) })),
     status: talkNote ?? (!q ? null : {
       ...(back ? { quote: back.text, changed: back.version === null ? null : t("leader.cameBackVersion", { version: back.version }) } : {}),
       label: q.answer ? t("leader.answeredBy", { name: sc.from }) : q.unanswered !== null ? t("leader.noAnswer", { name: sc.from }) : t("leader.questionOut"),
       lines: [t("leader.youAsked", { text: q.text || t("leader.oneQuestion"), day: f(q.day) }), ...(q.answer && !back ? [t("leader.answerLine", { text: q.answer.text, day: f(q.answer.day) })] : q.unanswered !== null ? [t("leader.noAnswerLine", { day: f(q.unanswered) })] : [])],
     }),
-    onDecide: (key: string) => {
-      if (key === "yes" && projects) openSheet("accept", sc.id);
-      else if (key === "yes") { act.decide(sc.id, "yes"); showToast(t("leader.toastYes", { n: sc.clock, name: sc.from })); }
-      else if (key === "no") openSheet("no", sc.id);
-      else if (key === "hand") openSheet("hand", sc.id, { picked: handTo });
-      else if (key === "ask") openSheet("ask", sc.id);
-      else if (key === "discuss" || key === "checkin" || key === "invite") openSheet(key, sc.id);
-    },
+    onDecide,
     onComment: (text: string) => act.comment(sc.id, text),
   };
 }

@@ -51,6 +51,7 @@ import { applyIdeaEdits, applyPageEdits, ideaContent } from "@/features/ideas/ed
 import { useIdeaEdits } from "./ideaEditsPreview";
 import { useOpenItem } from "@/components/inbox/useOpenItem";
 import { IdeaMove } from "@/components/cases/IdeaMove";
+import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
 import { seesRouting } from "@/features/cases/routing-trail";
 
@@ -344,7 +345,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);
       phoneCase = (
         <OverviewPhone key={c.id} idea={ideaProps} chats={chats} yourMove={yourMove(row)} move={<IdeaMove c={c} desk={deskItem} />}
-          after={<CaseDetailView key={"case-" + c.id} caseId={c.id} raiserInactive={raiserInactive} embedded />}
+          after={<><IdeaSteps key={"steps-" + c.id} c={c} /><CaseDetailView key={"case-" + c.id} caseId={c.id} raiserInactive={raiserInactive} embedded /></>}
           nav={{ index: at, count: ids.length, onPrev: () => at > 0 && openCase(ids[at - 1]), onNext: () => at < ids.length - 1 && openCase(ids[at + 1]) }} />
       );
     } else {
@@ -363,6 +364,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                 {view === "idea" && (inPage ? <OverviewIdea key={c.id} {...ideaProps} /> : (
                   <div className={s.ideaGrid}>
                     <div className={s.ideaMain}>
+                      {/* The steps before the desk's yes (Paper "KEEP · Inbox idea · steps open"): above the idea, as the desk works them. */}
+                      <IdeaSteps key={"steps-" + c.id} c={c} />
                       <OverviewIdea key={c.id} {...ideaProps} />
                       {/* The idea's one page (Kevin, 16 Nov 2026): under the card, what only the case view had - the approval line,
                           routing, cost and the history. */}

@@ -19,7 +19,7 @@ test("the Set up window adds pages and asks people, and sends nothing before Sav
   await viewAs(page, "Team leader");
   await expect(page).toHaveURL(/\/acme\/inbox$/);
   await page.getByTestId("inbox-row").filter({ hasText: SHOWN }).click();
-  await (await yourMove(page, /^Yes, do it/)).click();
+  await (await yourMove(page, "Set up project")).click();
   await page.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: /^Say yes/ }).click();
   await page.getByRole("link", { name: /^Open P-\d+$/ }).click();
   await expect(page).toHaveURL(/\/acme\/projects\/p_/);

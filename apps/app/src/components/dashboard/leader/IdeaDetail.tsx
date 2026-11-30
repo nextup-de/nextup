@@ -16,7 +16,8 @@ import { useT } from "@/i18n/client";
 
 export type { FeedEntry, IdeaHeader } from "./IdeaParts";
 
-export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose }: IdeaProps) {
+/** `steps`: the steps before the desk's yes (components/cases/IdeaSteps), above the idea in its column (Paper "KEEP · Inbox idea"). */
+export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose, moves: stepMoves, wait, steps }: IdeaProps & { steps?: React.ReactNode }) {
   const t = useT();
   const uid = useId();
   const [aff, setAff] = useState<string | null>(null); // "author" | "d:<dept id>" | "p:<name>" | "f:<feed index>"
@@ -35,77 +36,80 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
   const toggle = (key: string) => { setAff((a) => (a === key ? null : key)); setMember(null); };
   const hasAffects = brief.depts.length > 0 || brief.people.length > 0;
   const hasDetails = hasAffects || !!brief.context || brief.prompts.length > 0 || brief.files.length > 0;
-  const moves = deskMoves(brief, onDecide);
+  const moves = stepMoves ?? deskMoves(brief, onDecide);
   // With no move of their own (a view asked of them), commenting is what the viewer has to do now: that fold stands open.
   const commentIsTheMove = !moves.primary && moves.quiet.length === 0 && moves.more.length === 0 && !!onComment;
   const happened = status?.lines ?? [];
 
+  const card = (
+        <article className={`${styles.card} ${styles.main}`}>
+          <div className={styles.head}>
+            <div className={styles.authorWrap} data-aff="1">
+              <button type="button" className={styles.author} data-on={aff === "author" ? "true" : undefined} onClick={() => toggle("author")} title={t("leader.viewPerson", { name: brief.author.name })} aria-expanded={aff === "author"}>
+                <span className={styles.authorAvatar} data-avatar={avatarTone(brief.author.name)}>{initialsOf(brief.author.name)}</span>
+                <span className={styles.authorText}>
+                  <span className={styles.authorName}>{brief.author.name}</span>
+                  <span className={styles.authorLine}>{t("leader.authorLine", { role: brief.author.role, raised: idea.raised })}</span>
+                </span>
+              </button>
+              {aff === "author" && <div className={styles.pop}><PersonCard p={brief.author} /></div>}
+            </div>
+            <span className={styles.badge} data-tone={idea.tone}>{idea.badge}</span>
+            <button type="button" className={styles.close} onClick={onClose} title={t("leader.backToInbox")} aria-label={t("leader.backToInbox")}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <h1 className={styles.title}>{idea.title}</h1>
+          <Clamped text={brief.description} />
+          {advice ? <p className={styles.advice} data-testid="idea-advice"><Sparkle size={12} /><span>{advice}</span></p> : null}
+
+          <div className={styles.folds}>
+            {hasDetails && (
+              <Fold summary={t("leader.details")} name="details">
+                {hasAffects && (
+                  <div className={`${styles.section} ${styles.affects}`}>
+                    <span className={styles.label}>{t("leader.affects")}</span>
+                    <div className={styles.chips}>
+                      {brief.depts.map((d) => <DeptChip key={d.id} d={d} on={aff === "d:" + d.id} member={aff === "d:" + d.id ? member : null} author={brief.author.name} onToggle={() => toggle("d:" + d.id)} onMember={setMember} />)}
+                      {brief.people.map((p) => <PersonChip key={p.name} p={p} on={aff === "p:" + p.name} author={brief.author.name} onToggle={() => toggle("p:" + p.name)} />)}
+                    </div>
+                  </div>
+                )}
+                {(brief.context || brief.prompts.length > 0) && (
+                  <div className={styles.section}>
+                    <span className={styles.label}>{t("leader.context")}</span>
+                    {brief.context && <p className={styles.para}>{brief.context}</p>}
+                    {brief.prompts.length > 0 && <dl className={styles.panel}>{brief.prompts.map((p) => <PanelRow key={p.label} k={p.label}>{p.text}</PanelRow>)}</dl>}
+                  </div>
+                )}
+                {brief.files.length > 0 && (
+                  <div className={styles.section}>
+                    <span className={styles.label}>{t("leader.attachments")}</span>
+                    <FileRows files={brief.files} />
+                  </div>
+                )}
+              </Fold>
+            )}
+            <Fold summary={t("leader.whatAiFound")} name="ai">
+              <AiBrief brief={brief} srcId={uid + "-ai"}><ScoreRows scores={brief.scores} srcId={uid + "-score"} /></AiBrief>
+            </Fold>
+            <Fold summary={t("leader.commentsFold")} meta={feed.length > 0 ? feed.length : undefined} name="comments" open={commentIsTheMove}>
+              <FeedBody brief={brief} feed={feed} open={aff?.startsWith("f:") ? Number(aff.slice(2)) : null} onPerson={(i) => toggle("f:" + i)} onComment={onComment} />
+            </Fold>
+            {happened.length > 0 && (
+              <Fold summary={t("leader.whatHappened")} name="happened">
+                <ul className={styles.happened}>{happened.map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </Fold>
+            )}
+          </div>
+        </article>
+  );
   return (
     <div className={styles.detail}>
-      <article className={`${styles.card} ${styles.main}`}>
-        <div className={styles.head}>
-          <div className={styles.authorWrap} data-aff="1">
-            <button type="button" className={styles.author} data-on={aff === "author" ? "true" : undefined} onClick={() => toggle("author")} title={t("leader.viewPerson", { name: brief.author.name })} aria-expanded={aff === "author"}>
-              <span className={styles.authorAvatar} data-avatar={avatarTone(brief.author.name)}>{initialsOf(brief.author.name)}</span>
-              <span className={styles.authorText}>
-                <span className={styles.authorName}>{brief.author.name}</span>
-                <span className={styles.authorLine}>{t("leader.authorLine", { role: brief.author.role, raised: idea.raised })}</span>
-              </span>
-            </button>
-            {aff === "author" && <div className={styles.pop}><PersonCard p={brief.author} /></div>}
-          </div>
-          <span className={styles.badge} data-tone={idea.tone}>{idea.badge}</span>
-          <button type="button" className={styles.close} onClick={onClose} title={t("leader.backToInbox")} aria-label={t("leader.backToInbox")}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <h1 className={styles.title}>{idea.title}</h1>
-        <Clamped text={brief.description} />
-        {advice ? <p className={styles.advice} data-testid="idea-advice"><Sparkle size={12} /><span>{advice}</span></p> : null}
-
-        <div className={styles.folds}>
-          {hasDetails && (
-            <Fold summary={t("leader.details")} name="details">
-              {hasAffects && (
-                <div className={`${styles.section} ${styles.affects}`}>
-                  <span className={styles.label}>{t("leader.affects")}</span>
-                  <div className={styles.chips}>
-                    {brief.depts.map((d) => <DeptChip key={d.id} d={d} on={aff === "d:" + d.id} member={aff === "d:" + d.id ? member : null} author={brief.author.name} onToggle={() => toggle("d:" + d.id)} onMember={setMember} />)}
-                    {brief.people.map((p) => <PersonChip key={p.name} p={p} on={aff === "p:" + p.name} author={brief.author.name} onToggle={() => toggle("p:" + p.name)} />)}
-                  </div>
-                </div>
-              )}
-              {(brief.context || brief.prompts.length > 0) && (
-                <div className={styles.section}>
-                  <span className={styles.label}>{t("leader.context")}</span>
-                  {brief.context && <p className={styles.para}>{brief.context}</p>}
-                  {brief.prompts.length > 0 && <dl className={styles.panel}>{brief.prompts.map((p) => <PanelRow key={p.label} k={p.label}>{p.text}</PanelRow>)}</dl>}
-                </div>
-              )}
-              {brief.files.length > 0 && (
-                <div className={styles.section}>
-                  <span className={styles.label}>{t("leader.attachments")}</span>
-                  <FileRows files={brief.files} />
-                </div>
-              )}
-            </Fold>
-          )}
-          <Fold summary={t("leader.whatAiFound")} name="ai">
-            <AiBrief brief={brief} srcId={uid + "-ai"}><ScoreRows scores={brief.scores} srcId={uid + "-score"} /></AiBrief>
-          </Fold>
-          <Fold summary={t("leader.commentsFold")} meta={feed.length > 0 ? feed.length : undefined} name="comments" open={commentIsTheMove}>
-            <FeedBody brief={brief} feed={feed} open={aff?.startsWith("f:") ? Number(aff.slice(2)) : null} onPerson={(i) => toggle("f:" + i)} onComment={onComment} />
-          </Fold>
-          {happened.length > 0 && (
-            <Fold summary={t("leader.whatHappened")} name="happened">
-              <ul className={styles.happened}>{happened.map((l, i) => <li key={i}>{l}</li>)}</ul>
-            </Fold>
-          )}
-        </div>
-      </article>
+      {steps ? <div className={styles.mainCol}>{steps}{card}</div> : card}
 
       <aside className={styles.side}>
-        <YourMove status={status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} />
+        <YourMove status={wait ?? status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} />
       </aside>
     </div>
   );

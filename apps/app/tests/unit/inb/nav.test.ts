@@ -24,8 +24,8 @@ describe("INB nav", () => {
 
   it("every Inbox entry of the rail and the simple nav points to /inbox", () => {
     const entries = [...NAV, ...Object.values(NAV_SIMPLE).flat()].filter((n) => n.label === "Inbox");
-    expect(entries.length).toBe(1 + 2);
-    expect(entries.map((n) => n.href)).toEqual(["/inbox", "/inbox", "/inbox"]);
+    expect(entries.length).toBe(1 + 3); // the rail, and the member's, leader's and manager's simple bar
+    expect(entries.map((n) => n.href)).toEqual(["/inbox", "/inbox", "/inbox", "/inbox"]);
     expect([...NAV, ...Object.values(NAV_SIMPLE).flat()].some((n) => n.href === "/leader")).toBe(false);
     for (const role of ["leader", "manager"] as const) expect(navFor(role).map((n) => n.href)).toContain("/inbox");
     expect(navFor("member").map((n) => n.href)).not.toContain("/inbox");
@@ -39,9 +39,10 @@ describe("INB nav", () => {
     }
   });
 
-  it("a member's bar is Raise, Progress, Projects, Explore; a leader's Raise, Inbox, Projects, Explore", () => {
+  // Kevin, 30 Nov 2026 (nextup#1046): a member's Inbox is in the bar while something waits for them (a step asked of them), with its count.
+  it("a member's bar is Raise, Progress, Projects, Explore, with the Inbox while something waits; a leader's Raise, Inbox, Projects, Explore", () => {
     expect(hrefs("member", 0)).toEqual(["/raise", "/ideas", "/projects", "/feed"]);
-    expect(hrefs("member", 3)).not.toContain("/inbox");
+    expect(hrefs("member", 3)).toEqual(["/raise", "/ideas", "/inbox", "/projects", "/feed"]);
     expect(visibleSimpleNav("member", on, { inbox: 0, decisions: 0 }).map((n) => n.label)).toEqual(["Raise", "Progress", "Projects", "Explore"]);
     expect(visibleSimpleNav("leader", on, { inbox: 0, decisions: 0 }).map((n) => n.label)).toEqual(["Raise", "Inbox", "Projects", "Explore"]);
   });
@@ -49,7 +50,7 @@ describe("INB nav", () => {
   it("only items that say hideWhenEmpty can disappear for lack of a count", () => {
     for (const role of ROLES) {
       const hidden = NAV_SIMPLE[role].filter((n) => n.hideWhenEmpty).map((n) => n.href);
-      expect(hidden).toEqual([]);
+      expect(hidden).toEqual(role === "member" ? ["/inbox"] : []);
       const shown = visibleSimpleNav(role, on, { inbox: 0, decisions: 0 }).map((n) => n.href);
       for (const n of NAV_SIMPLE[role].filter((x) => !x.hideWhenEmpty && (!x.unlessFlag))) expect(shown).toContain(n.href);
     }

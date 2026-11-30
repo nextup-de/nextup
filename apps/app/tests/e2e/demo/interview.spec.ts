@@ -137,8 +137,8 @@ test("the interview script: employee raises, team leader finds it, manager sees 
     // What the AI found is one fold under the text (quiet screens, DESIGN_RULES §9).
     await expect(leader.getByTestId("fold").filter({ hasText: "What the AI found" })).toBeVisible();
     const decision = leader.getByRole("region", { name: "Your move" });
-    for (const name of [/^Yes, do it/, "No, and why"]) await expect(decision.getByRole("button", { name })).toBeVisible();
-    await expect(await yourMove(leader, "Ask a question")).toBeVisible(); // in view or under More
+    for (const name of ["Set up project", "Reject"]) await expect(decision.getByRole("button", { name })).toBeVisible();
+    await expect(await yourMove(leader, "Send back")).toBeVisible(); // in view or under More
   });
 
   await test.step("manager: the Dashboard", async () => {

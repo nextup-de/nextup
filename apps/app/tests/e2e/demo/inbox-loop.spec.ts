@@ -37,13 +37,13 @@ test("a raised problem goes round the whole loop", async ({ page }) => {
   });
 
   await test.step("the leader asks one question and the clock pauses", async () => {
-    await (await yourMove(page, "Ask a question")).click();
+    await (await yourMove(page, "Send back")).click();
     // Confirm stays a hint until there is a question to send.
     await expect(sheet(page).getByRole("button", { name: "Type the question" })).toBeVisible();
     await confirmSheet(page, "Which shift - early or late?", "Send the question");
     // "Your move" says the question is out (the chip says the clock is paused; quiet screens, DESIGN_RULES §9).
     await expect(page.getByTestId("your-move")).toContainText("Your question is out");
-    await expect(page.getByRole("button", { name: "Yes, do it" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Set up project" })).toHaveCount(0);
   });
 
   await test.step("the employee sees the question and answers it", async () => {
@@ -58,8 +58,8 @@ test("a raised problem goes round the whole loop", async ({ page }) => {
   await test.step("the leader says no, with a reason", async () => {
     await viewAs(page, "Team leader");
     await page.getByRole("main").getByText(SHOWN).first().click();
-    await expect(page.getByRole("button", { name: "Yes, do it" })).toBeVisible();
-    await page.getByRole("button", { name: "No, and why" }).click();
+    await expect(page.getByRole("button", { name: "Set up project" })).toBeVisible();
+    await page.getByRole("button", { name: "Reject" }).click();
     await expect(sheet(page).getByRole("button", { name: "Pick a reason" })).toBeVisible();
     // A category, then the reason; the sheet is ready only with both (the button names what is missing).
     await sheet(page).getByRole("button", { name: /No budget this year/ }).click();

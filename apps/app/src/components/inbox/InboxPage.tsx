@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
 import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
+import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { inboxItems, type InboxAsk, type InboxItem, type InboxKind } from "@/features/inbox";
 import { noticesBesideItems, type NoticeView } from "@/features/inbox/notices";
 import { deskLoads } from "@/features/overload/load";
@@ -41,7 +42,7 @@ const KIND: Record<Exclude<InboxKind, "case">, MessageKey> = {
   idea: "inbox.kindIdea", view: "inbox.kindView", question: "inbox.kindQuestion", confirm: "inbox.kindConfirm",
   reward: "inbox.kindReward", move: "inbox.kindMove", lead: "inbox.kindLead", invitation: "inbox.kindInvitation", approval: "inbox.kindApproval",
   stalled: "inbox.kindStalled", vacant: "inbox.kindVacant", update: "inbox.kindUpdate", appeal: "inbox.kindAppeal",
-  help: "inbox.kindHelp", baseline: "inbox.kindBaseline", suggestion: "inbox.kindSuggestion", comment: "inbox.kindComment",
+  help: "inbox.kindHelp", baseline: "inbox.kindBaseline", suggestion: "inbox.kindSuggestion", comment: "inbox.kindComment", step: "inbox.answerStep",
 };
 /** Why a case is back on the list (plan NOR, D26). */
 const CAUSE: Record<NonNullable<InboxItem["cause"]>, MessageKey> = {
@@ -202,7 +203,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   if (isOpen && phone) {
     return (
       <div className={styles.page}>
-        <IdeaDetail key={detail.idea.id} {...detail} />
+        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} />
       </div>
     );
   }
