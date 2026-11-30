@@ -23,7 +23,9 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import type { NoCategory } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
-import { approvalDay, pickApprovers, provisionalPayload, type DeskYes } from "./approval";
+import { currentSteps } from "@/features/cases/steps";
+import { approvalDay, type DeskYes } from "./approval";
+import { askSteps, resendDay, stepsDay, yesPayload } from "./steps";
 import { ideasFor } from "./catalog";
 import { draftDay, ideaByTitle, planAndStart } from "./draft";
 import { impactOf, resultDay } from "./result";
@@ -78,10 +80,13 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
   const members = people.filter((p) => p.role === "member" && !humans.has(p.id));
   const raisers = members.length ? members : people.filter((p) => !humans.has(p.id));
   // A demo account is named approver of one idea at a time: nobody else answers for them, so a second one would only pile up.
-  const asked = new Set(state.cases.flatMap((c) => (c.approvals?.parallel === true && !c.approvals.done ? c.approvals.steps.filter((s) => s.state === "pending").map((s) => s.userId ?? "") : [])));
+  const asked = new Set([
+    ...state.cases.flatMap((c) => (c.approvals?.parallel === true && !c.approvals.done ? c.approvals.steps.filter((s) => s.state === "pending").map((s) => s.userId ?? "") : [])),
+    ...state.cases.flatMap((c) => (c.decided === null ? currentSteps(c).filter((s) => s.answer === null && s.kind === "approval").map((s) => s.toUserId ?? "") : [])),
+  ]);
   const mayAsk = (userId: string): boolean => simulated(ctx, userId) !== null || (focus.has(userId) && !asked.has(userId));
 
-  // 1. The open cases: read, then decided shortly before the promise. A yes asks its approvers (approval.ts).
+  // 1. The open cases: read; shortly before the promise the desk asks its steps or decides; once every step is done it says yes (steps.ts).
   for (const c of state.cases) {
     if (!c.open || c.decided || c.withdrawn) continue;
     const route = c.assigneeSeatId ? routeByHolder.get(c.assigneeSeatId) : undefined;
@@ -94,16 +99,20 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
     const r = rngOf(`${slug}:${iso}:${c.id}`);
     const age = today - c.raisedDay;
     if (c.read === null && age >= 1 && r.chance(0.7)) at(`${c.id}:read`, "case.read", owner, c.id);
+    const yesOf = (): DeskYes => ({ projectId: `${slug}-lp-${c.id.slice(slug.length + 1)}`, lead: leadOf(c, owner, r, ctx), title: c.title, raiserNote: RAISER_NOTE });
+    if (currentSteps(c).length > 0) {
+      stepsDay(c, state, owner, ctx, yesOf);
+      continue;
+    }
     const due = age >= promiseDays + 3 || (age >= promiseDays - 1 && r.chance(0.45));
     if (!due) continue;
     const idea = old ? null : ideaByTitle(c.title);
     if (idea && r.chance(0.6)) {
-      const yes: DeskYes = { projectId: `${slug}-lp-${c.id.slice(slug.length + 1)}`, lead: leadOf(c, owner, r, ctx), title: idea.title, raiserNote: RAISER_NOTE };
-      const approvers = pickApprovers(c, state, owner, r, mayAsk);
-      for (const s of approvers) if (s.userId && focus.has(s.userId)) asked.add(s.userId);
-      if (approvers.length > 0) at(`${c.id}:yes`, "case.provisional", owner, c.id, provisionalPayload(c, today, yes, approvers));
-      // Nobody to ask (no other unit has a head): the plain yes opens the draft at once, as the yes sheet does without approvers.
-      else at(`${c.id}:yes`, "case.decided", owner, c.id, { answer: "yes", draft: true, projectId: yes.projectId, lead: yes.lead.name, leadUserId: yes.lead.id, title: yes.title, raiserNote: yes.raiserNote });
+      // The desk asks its approvers (and sometimes a colleague) as steps before it decides (30 Nov 2026).
+      const steps = askSteps(c, state, owner, r, ctx, mayAsk);
+      for (const u of steps.approvers) if (focus.has(u)) asked.add(u);
+      // Nobody to ask (no other unit has a head): the yes opens the draft at once.
+      if (steps.total === 0) at(`${c.id}:yes`, "case.decided", owner, c.id, yesPayload(yesOf()));
     } else if (old && r.chance(0.7)) {
       at(`${c.id}:yes`, "case.decided", owner, c.id, { answer: "yes", note: "Ist erledigt, danke für den Hinweis." });
     } else {
@@ -112,8 +121,10 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
     }
   }
 
-  // 2. The ideas after the desk's yes: the approvers answer, the last yes opens the draft, a returned idea is sent again or taken back.
+  // 2. Ideas of the old way (a run started before 30 Nov 2026): the approvers answer, the last yes opens the draft, a returned idea is sent again or
+  // taken back. And a rejected idea of the new way: its raiser changes it and sends it again.
   for (const c of state.cases) if (c.status === "approval" && c.withdrawn === null) approvalDay(c, ctx);
+  for (const c of state.cases) if (c.status === "decided" && c.withdrawn === null) resendDay(c, ctx);
 
   // 3. The projects: a draft is set up and started; a project is planned, started, worked step by step, finished, measured.
   for (const p of state.projects) {
@@ -130,7 +141,8 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
   // 4. New ideas: 2 to 4 a day, none the same as one still open. (One waiting on its approvers does not hold its title back: with three
   // ideas a desk in the catalogue, the desks would run dry and the demo accounts would miss their daily discussion.)
   const r = rngOf(`${slug}:${iso}:raise`);
-  const openTitles = new Set(state.cases.filter((c) => c.open).map((c) => c.title));
+  // An idea waiting on its steps is past the desk's first look, as one in approval was: its title may come again.
+  const openTitles = new Set(state.cases.filter((c) => c.open && currentSteps(c).length === 0).map((c) => c.title));
   const staffed = routes.filter((x) => x.owner);
   const weighted = staffed.flatMap((x) => (humans.has(x.owner!.id) ? [x, x, x] : [x]));
   const count = r.int(2, 4);

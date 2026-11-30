@@ -10,6 +10,8 @@ import { canOpen, standingOn, versionsOf } from "@/components/dashboard/derive";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { peopleOf } from "@/components/projects/parts";
 import { yesSheetModel } from "@/features/approvals/yes-sheet";
+import { missingRuleApprovals, onStepsWay } from "@/features/cases/rule-steps";
+import { yesBlockedBy } from "@/features/cases/steps";
 import { checkinDraft, inviteSuggestions, roundState, versionText, type InviteSuggestion } from "@/features/cases/discussion";
 import { checkinSheet } from "@/features/cases/sheets";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -306,7 +308,13 @@ function AcceptSheet({ c }: { c: ReducedCase }) {
   const model = yesSheetModel(c, S, byHand, joined ? { projectId: joined.id, title: joined.title } : null, locale, { seats: S.seats, deciderUserId: actorUserId, raiserUserId: c.fromUserId });
   const addable = S.approvals.roles.filter((r) => r.id !== c.assigneeRoleId && !byHand.includes(r.id) && !model.approvers.some((a) => a.roleId === r.id));
   const roleName = (id: string) => S.approvals.roles.find((r) => r.id === id)?.title ?? id;
-  const ok = !!lead;
+  // The steps before the yes (30 Nov 2026): on a new idea the yes comes last, once every step is done and the rules' approvals are steps;
+  // 'Yes, if approved' and approvers added here belong to old ideas only.
+  const stepsWay = onStepsWay(c);
+  const owed = stepsWay ? missingRuleApprovals(c, S) : [];
+  const blocked = stepsWay ? yesBlockedBy(c) : null;
+  const ok = !!lead && owed.length === 0 && blocked === null;
+  const addOwed = () => { for (const a of owed) act.addStep(c.id, { stepKind: "approval", toUserId: a.userId, to: a.name, ...(a.amountEur !== null ? { amountEur: a.amountEur } : {}) }); };
   // The decider first, then the route's owner and deputy, then the rest of the directory.
   const first = [actorUserId, seatUser(c.route?.ownerSeatId), seatUser(c.route?.deputySeatId)].filter((x): x is string => x !== null && people.some((p) => p.userId === x));
   const order = [...new Set([...first, ...people.map((p) => p.userId)])];
@@ -338,8 +346,8 @@ function AcceptSheet({ c }: { c: ReducedCase }) {
     // The yes asks one thing, who sets it up (decision of 10 Nov); the facts the yes depends on stay in view, the choices fold behind More.
     <Frame label={t("shell.acceptLabel")}
       actions={<>
-        {!model.onlyIfApproved && <Btn kind={ok ? "accent" : "disabled"} onClick={confirm}>{ok ? t("shell.acceptSend") : t("shell.acceptName")}</Btn>}
-        {(model.onlyIfApproved || byHand.length > 0) && <Btn kind={ok && model.provisional ? (model.onlyIfApproved ? "accent" : "muted") : "disabled"} onClick={confirmProvisional}>{ok ? t("approvals.yesIfApproved") : t("shell.acceptName")}</Btn>}
+        {(stepsWay || !model.onlyIfApproved) && <Btn kind={ok ? "accent" : "disabled"} onClick={confirm}>{ok ? t("shell.acceptSend") : lead ? t(blocked === "no" ? "shell.acceptStepNo" : blocked === "open" ? "shell.acceptStepsOpen" : "shell.acceptRulesOwed") : t("shell.acceptName")}</Btn>}
+        {!stepsWay && (model.onlyIfApproved || byHand.length > 0) && <Btn kind={ok && model.provisional ? (model.onlyIfApproved ? "accent" : "muted") : "disabled"} onClick={confirmProvisional}>{ok ? t("approvals.yesIfApproved") : t("shell.acceptName")}</Btn>}
         <Btn fixed onClick={closeSheet}>{t("shell.cancel")}</Btn>
       </>}>
       <label className={base.textLabel} htmlFor="accept-lead">{t("shell.acceptLead")}</label>
@@ -347,8 +355,14 @@ function AcceptSheet({ c }: { c: ReducedCase }) {
         {order.map((id) => { const p = people.find((x) => x.userId === id)!; return <option key={id} value={id}>{p.name}{roleOf(id, p.name) ? " · " + roleOf(id, p.name) : ""}</option>; })}
       </select>
       {leadId !== actorUserId && <div className={styles.none}>{t("shell.acceptLeadHint")}</div>}
-      {model.onlyIfApproved && <div className={styles.none} data-testid="yes-only-if-approved">{t("approvals.onlyIfApproved")}</div>}
-      {model.approvers.length > 0 && (
+      {stepsWay && owed.length > 0 && (
+        <div className={styles.approvers} data-testid="yes-rules-owed">
+          <div className={styles.none}>{t("shell.acceptRulesAsk", { list: owed.map((a) => a.name).join(", ") })}</div>
+          <Btn kind="muted" onClick={addOwed}>{t("shell.acceptRulesAdd")}</Btn>
+        </div>
+      )}
+      {!stepsWay && model.onlyIfApproved && <div className={styles.none} data-testid="yes-only-if-approved">{t("approvals.onlyIfApproved")}</div>}
+      {!stepsWay && model.approvers.length > 0 && (
         <div className={styles.approvers} data-testid="yes-approvers">
           <div className={styles.none}>{t("approvals.approversNeeded", { list: model.approvers.map((a) => a.label).join(", ") })}</div>
           {model.noBudgetCheck && <div className={styles.none}>{t("approvals.noBudgetCheck")}</div>}
@@ -365,12 +379,12 @@ function AcceptSheet({ c }: { c: ReducedCase }) {
           </select>
         </>
       )}
-      {byHand.length > 0 && (
+      {!stepsWay && byHand.length > 0 && (
         <div className={styles.points} aria-label={t("approvals.addApprover")}>
           {byHand.map((id) => <button key={id} type="button" className={styles.point} data-on="true" onClick={() => setByHand(byHand.filter((x) => x !== id))}>{roleName(id)} ×</button>)}
         </div>
       )}
-      {addable.length > 0 && (
+      {!stepsWay && addable.length > 0 && (
         <>
           <label className={base.textLabel} htmlFor="accept-approver">{t("approvals.addApprover")}</label>
           <select id="accept-approver" className={`nh-input nh-select ${styles.field}`} value="" onChange={(e) => { if (e.target.value) setByHand([...byHand, e.target.value]); }}>

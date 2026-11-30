@@ -59,6 +59,17 @@ export type CaseActs = {
   provisional: (caseId: string, p: EventPayload) => void;
   /** One answer of the current step of an approval run (D22). `fields`: dueRev, step, reason, conditions, present, and a no's category, changeIf and revisitDay. */
   answerApproval: (caseId: string, runId: string, stepId: string, answer: "yes" | "conditions" | "back" | "no", fields?: ApprovalAnswerFields) => void;
+  // The steps before the desk's yes (30 Nov 2026, features/cases/steps.ts): thin wrappers over emit.
+  /** The desk adds a step: `stepKind` with its title, person (toUserId, to), amount or end day. */
+  addStep: (caseId: string, p: EventPayload) => void;
+  /** The step's person answers: an approval yes or no, any other kind done; `text` is the reason, the answer or the trial's result. */
+  answerStep: (caseId: string, stepId: string, stepAnswer: "yes" | "no" | "done", text?: string) => void;
+  remindStep: (caseId: string, stepId: string) => void;
+  removeStep: (caseId: string, stepId: string) => void;
+  /** A line in a step's own chat. */
+  stepComment: (caseId: string, stepId: string, text: string) => void;
+  /** The raiser sends a rejected idea again for a new judgement. */
+  resend: (caseId: string) => void;
 };
 
 export type ApprovalAnswerFields = Pick<EventPayload, "dueRev" | "step" | "reason" | "conditions" | "present" | "category" | "changeIf" | "revisitDay">;
@@ -115,5 +126,11 @@ export function caseActs(d: ActDeps): CaseActs {
     cost: (caseId, eur, basis) => emit("case.costed", caseId, { eur, basis }),
     provisional: (caseId, p) => emit("case.provisional", caseId, p),
     answerApproval: (caseId, runId, stepId, answer, fields = {}) => emit("case.approval", caseId, { ...fields, runId, stepId, approvalAnswer: answer }),
+    addStep: (caseId, p) => emit("case.step.added", caseId, p),
+    answerStep: (caseId, stepId, stepAnswer, text) => emit("case.step.answered", caseId, { stepId, stepAnswer, ...(text?.trim() ? { text: text.trim() } : {}) }),
+    remindStep: (caseId, stepId) => emit("case.step.reminded", caseId, { stepId }),
+    removeStep: (caseId, stepId) => emit("case.step.removed", caseId, { stepId }),
+    stepComment: (caseId, stepId, text) => emit("case.commented", caseId, { text, stepId }),
+    resend: (caseId) => emit("case.reopened", caseId, { why: "resent" }),
   };
 }

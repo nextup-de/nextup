@@ -1,16 +1,14 @@
-// Musterwerk's working day on the way from idea to project of 16 Nov 2026 (features/demo/life/approval.ts, draft.ts): the desk's yes asks one to three
-// named approvers, they answer on later days, one no returns the idea to its raiser who sends it again or takes it back, only the last yes opens the
-// draft, and the draft is set up by its lead before it starts. Sixty working days played through the reducer, every event checked against the rights
-// the app checks when a person writes it.
+// Musterwerk's working day on the way from idea to project since 30 Nov 2026 (Kevin, nextup#1046; features/demo/life/steps.ts, draft.ts): the desk
+// asks one to three approvers, and sometimes a colleague, as steps before it decides; they answer on later days; the desk's yes comes last and opens
+// the draft, which its lead sets up before it starts. An approver's no makes the desk reject the idea with what would make it a yes; its raiser
+// changes it and sends it again. Sixty working days played through the reducer, every event checked against the rights the app checks.
 import { describe, expect, it } from "vitest";
-import { mayAnswerStep } from "@/features/approvals/rights";
-import { ideaApprovalStatus } from "@/features/approvals/status";
-import { APPROVER_REMIND_DAYS, type ApprovalStepInput } from "@/features/approvals/types";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import type { Role } from "@/config/roles";
 import type { CaseEvent, EventLog } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
+import { currentSteps, STEP_REMIND_DAYS, yesBlockedBy } from "@/features/cases/steps";
 import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { approvalDues } from "@/features/clock/kinds/approval";
 import { LOCAL_SEED } from "@/features/demo";
@@ -70,25 +68,32 @@ const actor = (userId: string) => {
 };
 
 describe("Musterwerk's ideas on the way to a project", () => {
-  it("asks one to three named approvers with the desk's yes, never the desk, the raiser or a real person", () => {
-    const asks = ofType("case.provisional").filter((e) => e.payload.resend !== true);
-    expect(asks.length).toBeGreaterThan(10);
-    for (const e of asks) {
-      const steps = e.payload.approvals as ApprovalStepInput[];
-      const kase = run.state.cases.find((c) => c.id === e.targetId)!;
-      expect(steps.length).toBeGreaterThanOrEqual(1);
-      expect(steps.length).toBeLessThanOrEqual(3);
-      expect(e.payload).toMatchObject({ parallel: true, draft: true, stepDueDay: e.day + APPROVER_REMIND_DAYS, leadUserId: expect.any(String) });
-      for (const s of steps) {
-        expect(s.userId).toBeDefined();
-        expect([e.actorUserId, kase.fromUserId, REAL]).not.toContain(s.userId);
-      }
+  const adds = ofType("case.step.added");
+  /** The approval steps the desk asked, per idea and round. */
+  const rounds = new Map<string, typeof adds>();
+  for (const e of adds.filter((x) => x.payload.stepKind === "approval")) {
+    const kase = run.state.cases.find((c) => c.id === e.targetId)!;
+    const key = `${e.targetId}:${kase.steps.find((s) => s.id === e.id)!.round}`;
+    rounds.set(key, [...(rounds.get(key) ?? []), e]);
+  }
+
+  it("asks one to three approvers as steps, never the desk, the raiser or a real person, and sometimes a colleague to check", () => {
+    expect(rounds.size).toBeGreaterThan(10);
+    for (const asked of rounds.values()) {
+      expect(asked.length).toBeGreaterThanOrEqual(1);
+      expect(asked.length).toBeLessThanOrEqual(3);
+      const kase = run.state.cases.find((c) => c.id === asked[0].targetId)!;
+      for (const e of asked) expect([e.actorUserId, kase.fromUserId, REAL]).not.toContain(e.payload.toUserId);
     }
-    // Heads of other units and the plant manager are asked, in runs of different sizes.
-    expect(new Set(asks.map((e) => (e.payload.approvals as ApprovalStepInput[]).length))).toEqual(new Set([1, 2, 3]));
-    expect(asks.some((e) => (e.payload.approvals as ApprovalStepInput[]).some((s) => s.userId === plant.id))).toBe(true);
-    // A desk's yes never decides an idea of the catalogue directly any more: only the settle operation does, after the last yes.
-    expect(ofType("case.decided").filter((e) => e.payload.answer === "yes" && e.payload.projectId !== undefined).every((e) => e.actor === "system:approvals" && e.actorUserId === null)).toBe(true);
+    // Rounds of one and of two; three only when the plant manager (a demo account, asked one idea at a time) is free.
+    const sizes = new Set([...rounds.values()].map((x) => x.length));
+    expect(sizes).toContain(1);
+    expect(sizes).toContain(2);
+    expect(adds.some((e) => e.payload.toUserId === plant.id)).toBe(true);
+    expect(adds.some((e) => e.payload.stepKind === "check")).toBe(true);
+    // Nothing starts the old approval run any more.
+    expect(ofType("case.provisional")).toEqual([]);
+    expect(ofType("case.approval")).toEqual([]);
   });
 
   it("writes only what the person it is written as may write, and never writes as a real person or a demo account", () => {
@@ -97,26 +102,18 @@ describe("Musterwerk's ideas on the way to a project", () => {
     for (const d of run.days) {
       for (const e of d.events) {
         const state = reduce(SEED, { events: log, day: d.day } as EventLog);
-        const check = `${e.type} ${e.idemKey}`;
-        if (e.type === "case.approval") {
-          const kase = state.cases.find((c) => c.id === e.targetId)!;
-          expect(mayAnswerStep(actor(e.actorUserId!), kase, state, { runId: e.payload.runId!, stepId: e.payload.stepId!, dueRev: e.payload.dueRev! }), check).toBe(true);
-        } else if (e.actorUserId === null) {
-          // The settle operation: only once every approver of the run said yes.
-          const kase = state.cases.find((c) => c.id === e.targetId)!;
-          expect(kase.approvals?.steps.every((s) => s.state === "yes" || s.state === "conditions"), check).toBe(true);
-        } else if (e.type !== "case.raised") {
-          expect(mayAppend(actor(e.actorUserId), { type: e.type, target: e.targetId, payload: e.payload }, state), check).toEqual({ ok: true });
-        }
+        if (e.type !== "case.raised") expect(mayAppend(actor(e.actorUserId!), { type: e.type, target: e.targetId, payload: e.payload }, state), `${e.type} ${e.idemKey}`).toEqual({ ok: true });
         log.push(toEvent(e, d.day));
       }
     }
   });
 
-  it("opens the draft only with the last yes, and its lead sets it up before it starts", () => {
-    const settles = ofType("case.decided").filter((e) => e.actor === "system:approvals");
-    expect(settles.length).toBeGreaterThan(5);
-    for (const e of settles) {
+  it("says yes only once every step is done, which opens the draft; its lead sets it up before it starts", () => {
+    const yeses = ofType("case.decided").filter((e) => e.payload.answer === "yes" && e.payload.projectId !== undefined);
+    expect(yeses.length).toBeGreaterThan(5);
+    for (const e of yeses) {
+      const before = run.days.find((d) => d.day === e.day)!.before.cases.find((c) => c.id === e.targetId)!;
+      expect(yesBlockedBy(before)).toBeNull();
       const p = run.state.projects.find((x) => x.id === e.payload.projectId)!;
       expect(p.draft).toBe(true);
       expect(p.openedDay).toBe(e.day);
@@ -130,49 +127,49 @@ describe("Musterwerk's ideas on the way to a project", () => {
       expect(p.invites.length + p.memberUserIds.length).toBeGreaterThan(0);
       expect(p.startedDay! - p.openedDay).toBeGreaterThanOrEqual(3); // set up over several working days, not at once
     }
-    // A lead other than the desk takes it first; a sponsor confirms the number baseline (a reward is possible by default).
     expect(ofType("project.lead.answered").length).toBeGreaterThan(3);
     expect(ofType("project.baseline.confirmed").length).toBeGreaterThan(3);
     expect(started.some((p) => p.sponsorUserId !== null)).toBe(true);
   });
 
-  it("sends some ideas back with a reason; their raisers send them again to the same approvers or take them back", () => {
-    const noes = ofType("case.approval").filter((e) => e.payload.approvalAnswer === "no");
+  it("an approver's no makes the desk reject the idea with what would make it a yes; its raiser changes it and sends it again", () => {
+    const noes = ofType("case.step.answered").filter((e) => e.payload.stepAnswer === "no");
     expect(noes.length).toBeGreaterThan(2);
-    for (const e of noes) expect((e.payload.reason as string).length).toBeGreaterThanOrEqual(8);
-    const resends = ofType("case.provisional").filter((e) => e.payload.resend === true);
+    for (const e of noes) expect((e.payload.text as string).length).toBeGreaterThanOrEqual(8);
+    const rejects = ofType("case.decided").filter((e) => e.payload.answer === "no" && noes.some((n) => n.targetId === e.targetId && n.day < e.day));
+    expect(rejects.length).toBeGreaterThan(1);
+    for (const e of rejects) expect((e.payload.changeIf as string).length).toBeGreaterThan(0);
+    const resends = ofType("case.reopened").filter((e) => e.payload.why === "resent");
     expect(resends.length).toBeGreaterThan(0);
     for (const e of resends) {
       const kase = run.state.cases.find((c) => c.id === e.targetId)!;
       expect(e.actorUserId).toBe(kase.fromUserId);
-      const returned = kase.approvalRuns.filter((r) => r.parallel && r.since < e.day && r.returned).at(-1)!;
-      expect((e.payload.approvals as ApprovalStepInput[]).map((s) => s.userId)).toEqual(returned.steps.map((s) => s.userId));
-      expect(e.payload.stepDueDay).toBe(e.day + APPROVER_REMIND_DAYS);
-      // The raiser added to the idea first, the same day.
       expect(written.some((x) => x.type === "case.revised" && x.targetId === e.targetId && x.day === e.day)).toBe(true);
     }
-    expect(ofType("case.withdrawn").length).toBeGreaterThan(0);
   });
 
-  it("has slow approvers the clock reminds once, and asks a demo account one idea at a time", () => {
-    // A step the simulation answers only after the clock's reminder fell due on it.
-    const reminded = run.days.flatMap((d) => approvalDues(d.before, d.day, () => null).map((due) => (due.stepId ?? "").split("@")[0]));
-    const answeredLate = ofType("case.approval").filter((e) => reminded.includes(e.payload.stepId as string));
+  it("has slow people the clock reminds once, and asks a demo account one idea at a time", () => {
+    const reminded = run.days.flatMap((d) => approvalDues(d.before, d.day, () => null).filter((due) => due.kind === "step").map((due) => due.stepId ?? ""));
+    const answeredLate = ofType("case.step.answered").filter((e) => reminded.includes(e.payload.stepId as string));
     expect(answeredLate.length).toBeGreaterThan(0);
+    for (const e of answeredLate) {
+      const st = run.state.cases.find((c) => c.id === e.targetId)!.steps.find((s) => s.id === e.payload.stepId)!;
+      expect(e.day - st.day).toBeGreaterThan(STEP_REMIND_DAYS);
+    }
     for (const d of run.days) {
-      const waiting = d.before.cases.flatMap((c) => c.approvals?.steps.filter((s) => s.state === "pending" && s.userId === plant.id) ?? []);
+      const waiting = d.before.cases.flatMap((c) => (c.decided === null ? currentSteps(c).filter((s) => s.kind === "approval" && s.answer === null && s.toUserId === plant.id) : []));
       expect(waiting.length, `day ${d.day}`).toBeLessThanOrEqual(1);
     }
   });
 
-  it("keeps every stage in view: on a desk, waiting on approvers, sent back, a draft in setup, running", () => {
+  it("keeps every stage in view: on a desk, waiting on steps, rejected and back with its raiser, a draft in setup, running", () => {
     for (const d of run.days.filter((x) => x.day >= 20)) {
       const s = d.before;
-      const status = (c: State["cases"][number]) => ideaApprovalStatus(c, s);
       const stages = {
         desk: s.cases.some((c) => c.open && c.decided === null && c.assigneeSeatId !== "seat_2"),
-        waiting: s.cases.some((c) => status(c).state === "pending" && status(c).approved > 0 && status(c).waitingOn.length > 0),
-        back: s.cases.some((c) => status(c).state === "returned"),
+        waiting: s.cases.some((c) => c.decided === null && currentSteps(c).some((st) => st.answer === null)),
+        // A reject is not final: every rejected idea is back with its raiser, who may change it and send it again.
+        back: s.cases.some((c) => c.decided?.answer === "no" && c.withdrawn === null),
         setup: s.projects.some((p) => p.draft && p.status === "planning"),
         running: s.projects.some((p) => p.status === "running"),
       };

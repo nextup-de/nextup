@@ -471,7 +471,7 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
         c.steps.push({
           id: ev.id, kind: kind as StepKind, title: (pl.title ?? "").trim().slice(0, STEP_TITLE_MAX), to: (pl.to ?? "").trim(), toUserId: typeof pl.toUserId === "string" ? pl.toUserId : null,
           amountEur: amount, endDay: kind === "trial" && Number.isInteger(pl.endDay) ? (pl.endDay as number) : null, round: stepRound(c),
-          day: d, by: ev.actor, byUserId: uid, byRule: uid === null && ev.actor.startsWith("system:rules"), answer: null, answers: [], reminded: [], removed: null,
+          day: d, by: ev.actor, byUserId: uid, byRule: byClock(ev), answer: null, answers: [], reminded: [], removed: null,
         });
         c.history.push(ev);
         break;
@@ -765,6 +765,9 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
             if (pl.kind === "approval" && pl.check === 2 && typeof pl.toRoleHolderId === "string") step.seatId = pl.toRoleHolderId;
             else if (pl.kind === "council" && typeof pl.dueDay === "number") step.dueDay = pl.dueDay;
           }
+          // A step before the desk's yes that waited STEP_REMIND_DAYS: the clock reminded its person (30 Nov 2026).
+          const st = pl.kind === "step" ? c.steps.find((s) => s.id === pl.stepId) : undefined;
+          if (st && st.answer === null && st.removed === null && typeof pl.dueDay === "number") st.reminded.push(pl.dueDay);
         }
         break;
       }
