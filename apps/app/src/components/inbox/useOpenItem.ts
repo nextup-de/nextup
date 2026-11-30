@@ -8,7 +8,8 @@ import { useDemo } from "@/components/dashboard/DemoProvider";
 import { askedForView, deskCases, inboxIdeas } from "@/components/dashboard/derive";
 import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
 import type { IdeaBrief } from "@/features/ideas/brief";
-import { cameBack } from "@/features/cases/case-actions";
+import { caseActions, cameBack } from "@/features/cases/case-actions";
+import { ideaPath } from "@/features/ideas/page-path";
 import { onStepsWay } from "@/features/cases/rule-steps";
 import { stepsDeskMoves } from "@/components/dashboard/leader/IdeaParts";
 import { costEurOf, fastLane, roundState, withDiscussion } from "@/features/cases/discussion";
@@ -112,10 +113,11 @@ export function useOpenItem(cid: string | null, close: () => void): IdeaProps | 
     else if (key === "no") openSheet("no", sc.id);
     else if (key === "hand") openSheet("hand", sc.id, { picked: handTo });
     else if (key === "ask") openSheet("ask", sc.id);
-    else if (key === "discuss" || key === "checkin" || key === "invite") openSheet(key, sc.id);
+    else if (key === "discuss" || key === "checkin" || key === "invite" || key === "merge") openSheet(key, sc.id);
+    else if (key === "copy") void navigator.clipboard?.writeText(window.location.origin + ctx.href(ideaPath(sc.id))).then(() => showToast(t("inbox.decideCopied")), () => undefined);
   };
   // A new idea open on this desk (30 Nov 2026), not in a discussion round: Set up project comes last, after its steps (stepsDeskMoves).
-  const steps = !viewing && projects && sc.status === "open" && brief.actions.length > 0 && onStepsWay(sc) ? stepsDeskMoves(sc, S, brief, onDecide, t) : null;
+  const steps = !viewing && projects && sc.status === "open" && brief.actions.length > 0 && onStepsWay(sc) ? stepsDeskMoves(sc, S, brief, onDecide, t, { merge: caseActions(sc, me, ctx.role, S, (id) => S.cases.some((x) => x.id === id)).merge }) : null;
   return {
     idea, onClose: close, brief, advice: steps ? null : adviceOf(brief, why), ...(steps ? { moves: steps.moves, wait: steps.wait } : {}),
     feed: commentsOn(log, sc.id).map((m) => readableComment(m, t)).map((m) => ({ name: isMe(m.byUserId) ? t("leader.you") : m.by, role: m.rescore ? t("leader.newInformation") : t("leader.comment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId), person: personOrNull(m.by, m.byUserId) })),

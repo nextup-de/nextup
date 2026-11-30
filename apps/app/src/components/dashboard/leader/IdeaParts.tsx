@@ -293,17 +293,20 @@ export function AiBrief({ brief, srcId, children }: { brief: IdeaBrief; srcId: s
  * is open, an approval said no or the rules' approvals are not steps yet, and `wait` says which; Send back and Reject beside it; Pass on and any
  * other move of the brief (Discuss first) under More. Every key opens the sheet the desk's decision had (onDecide).
  */
-export function stepsDeskMoves(c: Pick<ReducedCase, "steps" | "reopens" | "assigneeRoleId" | "assigneeSeatId" | "routeId" | "cost" | "fromUserId" | "approvals" | "approvalRuns">, state: Pick<State, "approvals" | "rules" | "seats">, brief: IdeaBrief, onDecide: (k: string) => void, t: T): { moves: Moves; wait: string | null } {
+export function stepsDeskMoves(c: Pick<ReducedCase, "steps" | "reopens" | "assigneeRoleId" | "assigneeSeatId" | "routeId" | "cost" | "fromUserId" | "approvals" | "approvalRuns">, state: Pick<State, "approvals" | "rules" | "seats">, brief: IdeaBrief, onDecide: (k: string) => void, t: T, opts: { merge?: boolean } = {}): { moves: Moves; wait: string | null } {
   const blocked = yesBlockedBy(c);
   const wait = blocked === "no" ? t("inbox.decideAfterNo") : blocked === "open" ? t("inbox.decideAfterSteps") : missingRuleApprovals(c, state).length > 0 ? t("inbox.decideAfterRules") : null;
   const on = (key: string) => () => onDecide(key);
-  const known = new Set(["yes", "no", "ask", "hand"]);
+  const known = new Set(["yes", "no", "ask", "hand", "merge", "copy"]);
   return {
     wait,
     moves: {
       primary: { key: "yes", label: t("inbox.decideSetUp"), disabled: wait !== null, testId: "decide-setup", onSelect: on("yes") },
       quiet: [{ key: "ask", label: t("inbox.decideSendBack"), testId: "decide-send-back", onSelect: on("ask") }, { key: "no", label: t("inbox.decideReject"), danger: true, testId: "decide-reject", onSelect: on("no") }],
+      // The ⋯ menu (Paper "Inbox · ⋯ more menu"): Pass on, Merge with another idea, then the idea's link.
       more: [{ key: "hand", label: t("inbox.decidePassOn"), testId: "decide-pass-on", onSelect: on("hand") },
+        ...(opts.merge ? [{ key: "merge", label: t("inbox.decideMerge"), testId: "decide-merge", onSelect: on("merge") }] : []),
+        { key: "copy", label: t("inbox.decideCopyLink"), testId: "decide-copy-link", onSelect: on("copy") },
         ...brief.actions.filter((a) => a.live && !known.has(a.key)).map((a) => ({ key: a.key, label: a.label, danger: a.danger, onSelect: on(a.key) }))],
     },
   };

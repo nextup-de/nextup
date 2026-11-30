@@ -42,6 +42,7 @@ export function handCandidates(
 }
 /** The pass sheet's pseudo-option "Not mine"; a seat id is never this. */
 const BACK = "back";
+const UP = "__up__"; // the hand sheet's Send up option
 
 /** The first thing missing on the No sheet, as the primary button says it. */
 function noPrompt(t: T, problems: readonly NoProblem[], min: number): string {
@@ -187,12 +188,14 @@ export function InputSheet() {
   } else if (sheet.kind === "hand" && c) {
     const route = c.route;
     const cands = handCandidates(route, seed.routes, seed.seats, ctx.me, t, deptName);
-    const input = { seatId: sheet.picked === BACK ? null : sheet.picked, back: sheet.picked === BACK, why: text };
+    const input = { seatId: sheet.picked === BACK || sheet.picked === UP ? null : sheet.picked, back: sheet.picked === BACK, up: sheet.picked === UP, why: text };
     const pass = passSheet(c, ctx.me, ctx.role === "manager", S.day, { seats: seed.seats, routes: seed.routes, roles: seed.roles }, input);
     const notMine = pass.notMine ? { id: BACK, label: t("shell.handNotMine"), sub: t("shell.handNotMineSub", { from: pass.notMine.from }) } : null;
-    const pickedLabel = sheet.picked === BACK ? pass.notMine?.from ?? "" : cands.find((x) => x.id === sheet.picked)?.label ?? "";
+    // Send up (Paper "Inbox · Pass on dialog"): to the seat above the desk, for when it is bigger than the team.
+    const upOption = pass.upChoice ? { id: UP, label: t("shell.handUpOption", { name: pass.upChoice.label }), sub: t("shell.handUpOptionSub") } : null;
+    const pickedLabel = sheet.picked === BACK ? pass.notMine?.from ?? "" : sheet.picked === UP ? pass.upChoice?.label ?? "" : cands.find((x) => x.id === sheet.picked)?.label ?? "";
     const why = text.length >= 8;
-    if (pass.mode === "up") {
+    if (pass.mode === "up" && sheet.picked !== UP) {
       // After two passes by people: no seat list, it goes to the seat above the desk (the server sets the seat, D13).
       m = {
         eyebrow: t("shell.handUpEyebrow"), title: "", sub: t("shell.handUpSub", { from: c.from }),
@@ -206,9 +209,9 @@ export function InputSheet() {
       const picked = !!sheet.picked;
       m = {
         eyebrow: t("shell.handEyebrow"), title: "", sub: t("shell.handSub", { from: c.from }),
-        options: [...(notMine ? [notMine] : []), ...cands], textLabel: t("shell.handWhy"), placeholder: t("shell.handPlaceholder"),
-        ok: pass.ok, primaryLabel: !picked ? t("shell.handPick") : !why ? t("shell.handSayWhy") : t(pass.mode === "back" ? "shell.handSendBack" : "shell.handPassTo", { name: pickedLabel }), primaryKind: "accent",
-        onConfirm: () => { const payload = pass.payload(); if (!payload) return; act.pass(c.id, payload); done(t(pass.mode === "back" ? "shell.handDoneBack" : "shell.handDone", { name: pickedLabel, from: c.from })); },
+        options: [...(notMine ? [notMine] : []), ...(upOption ? [upOption] : []), ...cands], textLabel: t("shell.handWhy"), placeholder: t("shell.handPlaceholder"),
+        ok: pass.ok, primaryLabel: !picked ? t("shell.handPick") : !why ? t("shell.handSayWhy") : pass.mode === "up" ? t("shell.handSendUp") : t(pass.mode === "back" ? "shell.handSendBack" : "shell.handPassTo", { name: pickedLabel }), primaryKind: "accent",
+        onConfirm: () => { const payload = pass.payload(); if (!payload) return; act.pass(c.id, payload); done(t(pass.mode === "up" ? "shell.handDoneUp" : pass.mode === "back" ? "shell.handDoneBack" : "shell.handDone", { name: pickedLabel, from: c.from })); },
       };
     }
   } else if (sheet.kind === "assign" && i) {
