@@ -55,8 +55,8 @@ describe("REG notices split", () => {
     expect(approval.APPROVAL_LOOP_TYPES).toEqual(["case.reviewed", "case.provisional", "case.approval"]);
     expect(approval.APPROVAL_LOOP_TEMPLATES).toEqual(["loop.case.reviewed", "loop.case.provisional", "loop.case.approval"]);
     expect(approval.APPROVAL_LOOP_MAIL_TYPES).toEqual(["case.reviewed", "case.provisional", "case.approval"]);
-    expect(approval.APPROVAL_REMINDER_KINDS).toEqual(["review", "approval", "council"]);
-    expect(approval.APPROVAL_DUTY_TEMPLATES).toEqual(["reminder.review", "reminder.approval", "reminder.council"]);
+    expect(approval.APPROVAL_REMINDER_KINDS).toEqual(["review", "approval", "council", "step"]); // step: a step before the yes (30 Nov 2026)
+    expect(approval.APPROVAL_DUTY_TEMPLATES).toEqual(["reminder.review", "reminder.approval", "reminder.council", "reminder.step"]);
     // The agent area (plan AGT): one loop notice, an accepted Unblock; no reminders, no duty notices.
     expect(agent.AGENT_LOOP_TYPES).toEqual(["agent.accepted"]);
     expect(agent.AGENT_LOOP_TEMPLATES).toEqual(["loop.agent.accepted"]);

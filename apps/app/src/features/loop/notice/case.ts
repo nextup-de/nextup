@@ -6,7 +6,7 @@ import { byClock } from "@/features/clock/actor";
 import { dateOfWorkday } from "@/features/clock/calendar";
 import { projectLabel } from "@/features/projects/selectors";
 import type { T } from "@/i18n";
-import { inDays, type NoticeBuilder, type NoticeBuilders } from "./shared";
+import { inDays, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
 
 /** A working-day number as the company's date, laid out the way the reader's language writes it; "day N" where the company has no calendar (the demo). */
 function dateOf(t: T, state: Pick<State, "clock">, day: number): string {
@@ -73,6 +73,41 @@ const caseCheckinNotice: NoticeBuilder = ({ state, kase, send, caseLink, authorO
     "", caseLink(kase),
   ];
   for (const who of [authorOf(kase), ...stillInvited(kase, invitedOf(kase))]) send(who, (t) => t("mail.checkinSubject", { title: kase.title }), lines);
+};
+
+// ── The steps before the desk's yes (30 Nov 2026) ─────────────────────────────────────────────────────────────
+
+/** The step this event wrote or touched, as the reducer kept it; undefined when the reducer ignored the event. */
+const stepOfEvent = (kase: NoticeCtx["kase"], id: string | undefined) => kase?.steps?.find((s) => s.id === id);
+
+/** A step asks someone: its person hears what is asked of them and by whom (an own step asks nobody). */
+const caseStepAddedNotice: NoticeBuilder = ({ ev, kase, send, caseLink }) => {
+  const st = stepOfEvent(kase, ev.id);
+  if (!kase || !st || st.kind === "own" || st.toUserId === null) return;
+  send(st.toUserId, (t) => t(st.kind === "approval" ? "mail.stepAskedApprovalSubject" : "mail.stepAskedSubject", { title: kase.title }), (t) => [
+    t(st.kind === "approval" ? "mail.stepAskedApproval" : st.kind === "trial" ? "mail.stepAskedTrial" : "mail.stepAsked", { actor: ev.actor }),
+    "", `  ${kase.title}`, ...(st.title ? ["", `  ${st.title}`] : []), "", t("mail.stepOpen", { url: caseLink(kase) }),
+  ]);
+};
+
+/** Someone reminded a step's person by hand. */
+const caseStepRemindedNotice: NoticeBuilder = ({ ev, kase, send, caseLink }) => {
+  const st = stepOfEvent(kase, ev.payload?.stepId);
+  if (!kase || !st || st.answer !== null || st.toUserId === null) return;
+  send(st.toUserId, (t) => t("mail.stepReminderSubject", { title: kase.title }), (t) => [t("mail.stepReminderBody", { by: ev.actor }), "", t("mail.stepOpen", { url: caseLink(kase) })]);
+};
+
+/** A step's answer goes to the desk and to whoever added the step: a yes, a no with its reason, or done with its answer. */
+const caseStepAnsweredNotice: NoticeBuilder = ({ ev, kase, send, caseLink, deskOf }) => {
+  const st = stepOfEvent(kase, ev.payload?.stepId);
+  const a = st?.answer;
+  if (!kase || !st || !a || a.text !== (ev.payload?.text ?? "").trim()) return;
+  const key = a.answer === "yes" ? "mail.stepAnsweredYes" : a.answer === "no" ? "mail.stepAnsweredNo" : "mail.stepAnsweredDone";
+  for (const who of [...deskOf(kase.assigneeSeatId), st.byUserId]) {
+    send(who, (t) => t("mail.stepAnsweredSubject", { title: kase.title }), (t) => [
+      t(key, { actor: ev.actor }), ...(a.text ? ["", `  ${a.text}`] : []), "", t("mail.stepOpen", { url: caseLink(kase) }),
+    ]);
+  }
 };
 
 const caseAskedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, authorOf }) => {
@@ -316,4 +351,7 @@ export const CASE_NOTICES: NoticeBuilders = {
   "case.appeal.decided": caseAppealDecidedNotice,
   "case.override": caseOverrideNotice,
   "case.revised": caseRevisedNotice,
+  "case.step.added": caseStepAddedNotice,
+  "case.step.answered": caseStepAnsweredNotice,
+  "case.step.reminded": caseStepRemindedNotice,
 };

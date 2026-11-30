@@ -4,6 +4,18 @@ import { defineMessages } from "../define";
 
 export const mail = defineMessages({
   en: {
+    stepAskedSubject: "Asked of you: {title}",
+    stepAskedApprovalSubject: "Your approval is asked: {title}",
+    stepAsked: "{actor} asks you something before they decide this idea:",
+    stepAskedApproval: "{actor} asks you to approve this idea before they decide it:",
+    stepAskedTrial: "{actor} asks you to run a trial before they decide this idea:",
+    stepOpen: "Answer it on the idea: {url}",
+    stepReminderSubject: "Waiting for you: {title}",
+    stepReminderBody: "{by} is still waiting for your answer to a step on this idea.",
+    stepAnsweredSubject: "A step was answered: {title}",
+    stepAnsweredYes: "{actor} approved.",
+    stepAnsweredNo: "{actor} did not approve:",
+    stepAnsweredDone: "{actor} answered:",
     // ── features/cases/notice.ts
     dayNumber: "day {day}",
     noticeHello: "Hello",
@@ -202,6 +214,18 @@ export const mail = defineMessages({
     aiBudgetWhy: "You get this mail because you look after NextUp for {company}. It comes once per level and month.",
   },
   de: {
+    stepAskedSubject: "An Sie gefragt: {title}",
+    stepAskedApprovalSubject: "Ihre Freigabe ist gefragt: {title}",
+    stepAsked: "{actor} fragt Sie etwas, bevor über diese Idee entschieden wird:",
+    stepAskedApproval: "{actor} bittet Sie um eine Freigabe, bevor über diese Idee entschieden wird:",
+    stepAskedTrial: "{actor} bittet Sie um einen Test, bevor über diese Idee entschieden wird:",
+    stepOpen: "Antworten Sie auf der Idee: {url}",
+    stepReminderSubject: "Wartet auf Sie: {title}",
+    stepReminderBody: "{by} wartet noch auf Ihre Antwort zu einem Schritt dieser Idee.",
+    stepAnsweredSubject: "Ein Schritt wurde beantwortet: {title}",
+    stepAnsweredYes: "{actor} hat freigegeben.",
+    stepAnsweredNo: "{actor} hat nicht freigegeben:",
+    stepAnsweredDone: "{actor} hat geantwortet:",
     dayNumber: "Tag {day}",
     noticeHello: "Hallo",
     noticeIntro: "jemand hat das eingereicht, und es liegt bei Ihnen auf dem Tisch:",

@@ -10,6 +10,7 @@ export const CASE_LOOP_TYPES = [
   "case.discussion", "case.invited", "case.checkin", "case.decided",
   "case.asked", "case.answered", "case.unanswered", "case.handed", "case.withdrawn",
   "case.reopened", "case.appealed", "case.appeal.decided", "case.override", "case.revised",
+  "case.step.added", "case.step.answered", "case.step.reminded",
 ] as const satisfies readonly CaseEventType[];
 
 /** The loop templates of the case events, as the profile's switches name them. */
@@ -21,6 +22,7 @@ export const CASE_FOLLOWS: Record<string, string> = {
   "loop.case.unanswered": "loop.case.decided", "loop.case.withdrawn": "loop.case.decided",
   "loop.case.reopened": "loop.case.decided", "loop.case.appealed": "loop.case.decided", "loop.case.appeal.decided": "loop.case.decided",
   "loop.case.override": "loop.case.decided", "loop.case.revised": "loop.case.decided",
+  "loop.case.step.added": "loop.case.decided", "loop.case.step.answered": "loop.case.decided", "loop.case.step.reminded": "loop.case.decided",
   "reminder.question": "reminder.deadline", "reminder.triage": "reminder.deadline",
   "reminder.appeal": "reminder.deadline", "reminder.view": "reminder.checkin",
 };
