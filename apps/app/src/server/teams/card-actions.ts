@@ -121,6 +121,8 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
       if (!category) return refused(t("teams.errorNoCategory"));
       const min = state.rules.noReasonMin;
       if (!submit.text || submit.text.length < min) return refused(t("teams.errorReasonShort", { n: min }));
+      // What would make it a yes is required since the no became Reject (Kevin, 30 Nov 2026).
+      if (!submit.changeIf?.trim()) return refused(t("teams.errorNoChangeIf"));
       if (category === "not-now" && kase && kase.notNowInRow >= NOT_NOW_MAX_IN_ROW) return refusedOpen(t("teams.errorNotNowLimit"));
       let revisitDay: number | undefined;
       if (submit.revisitDay) {
@@ -130,7 +132,7 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
         revisitDay = day;
       } else if (category === "not-now") return refused(t("teams.errorNoRevisit"));
       type = "case.decided";
-      payload = { answer: "no", category, reason: submit.text, ...(submit.changeIf ? { changeIf: submit.changeIf } : {}), ...(revisitDay !== undefined ? { revisitDay } : {}) };
+      payload = { answer: "no", category, reason: submit.text, changeIf: submit.changeIf.trim(), ...(revisitDay !== undefined ? { revisitDay } : {}) };
       outcome = "no";
     } else {
       if (!submit.text) return refused(t("teams.errorNoQuestion"));

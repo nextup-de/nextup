@@ -141,7 +141,7 @@ describe("TST core loop", () => {
     expect(await send(people.owner, "case.answered", "core-loop", { text: "me" })).toMatchObject({ ok: false }); // only the raiser answers
     expect(await send(people.raiser, "case.answered", "core-loop", { text: "Late shift, line B." })).toEqual({ ok: true });
     expect(await send(people.raiser, "case.decided", "core-loop", { answer: "yes", reason: "mine" })).toMatchObject({ ok: false });
-    expect(await send(people.owner, "case.decided", "core-loop", { answer: "no", category: "no-fit", reason: "Covered by the yard system and the maintenance plan that is already running." })).toEqual({ ok: true });
+    expect(await send(people.owner, "case.decided", "core-loop", { answer: "no", category: "no-fit", reason: "Covered by the yard system and the maintenance plan that is already running.", changeIf: "A cheaper way to do it" })).toEqual({ ok: true });
     const c = await caseOf("core-loop");
     expect(c.decided).toMatchObject({ answer: "no" });
     expect(c.open).toBe(false);

@@ -161,7 +161,7 @@ describe("TMS acceptance", () => {
     expect(await db.outboxMessage.count({ where: { companyId, recipientUserId: holderId, channel: "mail", template: "reminder.deadline" } })).toBe(0);
 
     // 4. The holder answers no on the card: one case.decided with the reason.
-    const answer = { ...envelope(HOLDER_AAD, "personal"), type: "message", value: { kind: "answer", caseId: "c_tmsz-r1", cardId: "card-1", answer: "no", category: "no-budget", text: "Too costly this quarter, the budget for tools is already spent." } };
+    const answer = { ...envelope(HOLDER_AAD, "personal"), type: "message", value: { kind: "answer", caseId: "c_tmsz-r1", cardId: "card-1", answer: "no", category: "no-budget", text: "Too costly this quarter, the budget for tools is already spent.", changeIf: "A cheaper way to do it" } };
     expect((await post(answer)).status).toBe(200);
     const decided = await db.caseEvent.findMany({ where: { companyId, type: "case.decided", targetId: "c_tmsz-r1" } });
     expect(decided).toHaveLength(1);
