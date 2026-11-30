@@ -347,7 +347,7 @@ describe("NOR Teams no", () => {
     await no("tn-reopen", { category: "no-fit", text: REASON });
     const rows = await events("case.decided", "tn-reopen");
     expect(rows).toHaveLength(2);
-    expect(rows[1].payload).toEqual({ answer: "no", category: "no-fit", reason: REASON });
+    expect(rows[1].payload).toEqual({ answer: "no", category: "no-fit", reason: REASON, changeIf: "A cheaper way to do it" });
     expect(lastCardText()).toContain("You said no");
   });
 
