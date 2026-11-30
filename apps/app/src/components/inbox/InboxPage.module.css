@@ -55,7 +55,19 @@
 /* Holders' triage and bulk (plan OVL-U1, D20, D21): the banner for a desk at triage or above, the selection toggle and the bar, and the pinned line. */
 .triage { display: flex; flex-wrap: wrap; gap: var(--nh-sp-4) var(--nh-sp-12); margin: 0 0 var(--nh-sp-12); padding: var(--nh-sp-10) var(--nh-sp-14); border-radius: 10px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); font-size: var(--nh-fs-md); font-weight: 600; }
 .triageLate { font-weight: 500; }
-.toolbar { display: flex; justify-content: flex-end; margin: 0 0 var(--nh-sp-8); }
+.toolbar { display: flex; justify-content: flex-end; align-items: center; gap: var(--nh-sp-8); margin: 0 0 var(--nh-sp-8); }
+/* To review | Following (Paper 3BIH-0): a sunk strip, the picked tab white and raised; only drawn while Following has something. */
+.tabs { margin-right: auto; display: flex; gap: var(--nh-sp-2); padding: var(--nh-sp-4); border-radius: var(--radius-sm); background: var(--nh-fill); }
+.tab { height: 32px; padding: 0 var(--nh-sp-16); border: 0; border-radius: var(--radius-xs); background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink-2); display: inline-flex; align-items: center; gap: var(--nh-sp-6); }
+.tab[aria-selected="true"] { background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.tab:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+.tabCount { font-weight: 500; color: var(--nh-mute-2); }
+.tab, .tools .tool { white-space: nowrap; }
+@media (max-width: 760px) {
+  .toolbar { flex-wrap: wrap; }
+  .tabs { flex-basis: 100%; }
+  .tab { flex: 1; justify-content: center; }
+}
 .select { height: 32px; padding-inline: var(--nh-sp-12); border: 0; border-radius: 8px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; }
 .select[aria-pressed="true"] { background: var(--nh-brand); color: var(--nh-on-brand); }
 .select:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
