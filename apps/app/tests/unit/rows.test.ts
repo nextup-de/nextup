@@ -76,6 +76,7 @@ describe("Overview step and status", () => {
     const steps = overviewSteps(c, (d) => "day " + d, true);
     expect(steps.map((s) => s.tone)).toEqual(["done", "done", "back", "todo", "todo"]);
     expect(steps[2].label).toBe("Sent back");
-    expect(steps[2].sub).toBe(`${c.question?.by} · day ${c.question?.day}`);
+    expect(steps[2].sub).toBe(""); // who and when are in the raiser's box under the line
+    expect(overviewSteps(c, (d) => "day " + d, false)[2].sub).toBe(`${c.question?.by} · day ${c.question?.day}`);
   });
 });

@@ -457,8 +457,9 @@ export function overviewSteps(c: ReducedCase, f: DayFmt, mine: boolean, locale: 
   // before the yes are a stage of their own between the desk and the decision, and a yes that opened a project ends in "Project".
   if (!c.steps) return base;
   const desk = base[2];
-  if (c.status === "asked" && c.question) base[2] = { label: t("cases.overviewSentBack"), sub: t("cases.subBy", { name: c.question.by, date: f(c.question.day) }), tone: "back" };
-  else if (dec?.answer === "no" && dec.category !== null) base[2] = { label: t("cases.overviewNotTakenOn"), sub: t("cases.subBy", { name: dec.by, date: f(dec.day) }), tone: "off" };
+  // Who and when stand in the raiser's box under the line (components/cases/RaiserStatus): for the raiser the stage only names it (DESIGN_RULES §9).
+  if (c.status === "asked" && c.question) base[2] = { label: t("cases.overviewSentBack"), sub: mine ? "" : t("cases.subBy", { name: c.question.by, date: f(c.question.day) }), tone: "back" };
+  else if (dec?.answer === "no" && dec.category !== null) base[2] = { label: t("cases.overviewNotTakenOn"), sub: mine ? "" : t("cases.subBy", { name: dec.by, date: f(dec.day) }), tone: "off" };
   const steps = currentSteps(c);
   if (steps.length > 0) {
     const waiting = steps.find((s) => s.answer === null || s.answer.answer === "no");
