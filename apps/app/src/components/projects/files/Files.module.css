@@ -31,3 +31,10 @@
 .ideaCrumbs { padding-top: var(--nh-sp-16); font-size: var(--nh-fs-md); line-height: var(--nh-lh-md); color: var(--nh-mute); }
 .ideaCrumb { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--nh-mute); }
 .ideaCrumb[aria-current="page"] { color: var(--nh-ink); font-weight: 600; }
+/* The idea folder's tools (Paper "Progress · idea · Files"): search, list or grid, and Add. */
+.ideaTools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8); }
+.ideaSearch { flex: 1 1 200px; min-width: 0; height: 34px; padding: 0 var(--nh-sp-12); border: 0; border-radius: var(--radius-sm); background: var(--nh-surface); font: inherit; font-size: var(--nh-fs-sm); color: var(--nh-ink); }
+.ideaViews { display: inline-flex; gap: var(--nh-sp-2); padding: var(--nh-sp-2); border-radius: var(--radius-sm); background: var(--nh-surface); }
+.ideaView { height: 30px; padding: 0 var(--nh-sp-10); border: 0; border-radius: var(--radius-xs); background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); color: var(--nh-mute); }
+.ideaView[aria-pressed="true"] { background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.ideaSending { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); }
