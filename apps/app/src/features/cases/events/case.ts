@@ -11,6 +11,7 @@ export const CASE_EVENT_TYPES = [
   "case.affected", "case.unaffected", "case.commented", "case.discussion", "case.invited", "case.revised",
   "case.checkin", "case.withdrawn", "case.reopened", "case.appealed", "case.appeal.decided", "case.invite.declined", "case.merged", "case.linked",
   "case.step.added", "case.step.answered", "case.step.reminded", "case.step.removed",
+  "case.followed", "case.unfollowed",
 ] as const;
 
 /** Every case.* type, with the fields it carries; the app list above plus the internal case.unanswered (the clock's) and case.folder (the folder job's) and the seed-only case.building and case.shipped. */
@@ -42,6 +43,8 @@ export type CaseAreaEventType =
   | "case.commented" // { text, rescore?, stepId? }  rescore: the text is new information and corrects the score; stepId: said in that step's own chat
   // The steps before the desk's yes (Kevin, 30 Nov 2026, nextup#1046; features/cases/steps.ts). stepId = the case.step.added event's id.
   | "case.step.added" // { stepKind, title?, to?, toUserId?, amountEur?, endDay? }  the desk asks for something before it decides; approval: yes/no with an optional amount (at most 3); ask: the raiser (stamped by the server); trial: name, person, end day; own: the desk's own
+  | "case.followed" // {}  the actor follows the idea: it shows under Following in their Inbox until it is decided (Kevin, 1 Dec 2026). Read from the log, never reduced
+  | "case.unfollowed" // {}  the actor stops following it
   | "case.step.answered" // { stepId, stepAnswer, text? }  the step's person answers: an approval yes or no (it may change its answer until the idea is decided), any other kind done; a trial's text is its one-line result
   | "case.step.reminded" // { stepId }  someone reminds the step's person by hand, or the clock after STEP_REMIND_DAYS
   | "case.step.removed"; // { stepId }  the desk takes a step off; an approval that said no stays (nobody overrules it)

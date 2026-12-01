@@ -41,7 +41,7 @@ export type StopProjectInput = z.input<typeof Input>;
 export type StopProjectOutcome = { ok: true; reopened: string[]; skipped: string[] } | { ok: false; error: string };
 
 /** What does not change who may reopen what: a clock fact, a comment, a read mark. */
-const IRRELEVANT = ["clock.due", "project.commented", "case.commented", "case.read", "case.affected", "case.unaffected"];
+const IRRELEVANT = ["clock.due", "project.commented", "case.commented", "case.read", "case.affected", "case.unaffected", "case.followed", "case.unfollowed"];
 
 /**
  * The id of the stop event, scoped to the company, the project, the person and the operation: another person's request id, another

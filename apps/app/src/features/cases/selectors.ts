@@ -5,7 +5,7 @@ import { holdsRole, type Me } from "@/features/auth/identity";
 import type { SeatRow } from "@/features/auth/identity";
 import type { NoticeChannel } from "./notice";
 import { byNotice } from "@/features/notify/notice-actor";
-import type { EventLog } from "./events";
+import type { CaseEvent, EventLog } from "./events";
 import { noCategoryOf, type AnyNoCategory } from "./no";
 import { expectedByDay } from "./raiser-view";
 import type { ReducedCase, ReducedIdea, State } from "./reducer";
@@ -76,6 +76,18 @@ export type Comment = { id: string; by: string; byUserId?: string | null; text: 
  * with the day they said it or the case was merged. `mergedIn` is the reducer's own list when the caller has it; without it the merges are read
  * from the log: a merge counts when its case was still undecided, not withdrawn and not merged before, and points at this case.
  */
+/** The ideas this person follows (case.followed, not taken back by case.unfollowed; Kevin, 1 Dec 2026), in the order they followed them. */
+export function followedBy(log: { readonly events: readonly CaseEvent[] }, userId: string | null): string[] {
+  if (userId === null) return [];
+  const out: string[] = [];
+  for (const e of log.events) {
+    if (e.actorUserId !== userId || e.target === null) continue;
+    if (e.type === "case.followed" && !out.includes(e.target)) out.push(e.target);
+    if (e.type === "case.unfollowed") { const i = out.indexOf(e.target); if (i >= 0) out.splice(i, 1); }
+  }
+  return out;
+}
+
 export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly { id: string; userId: string | null; day: number }[]): Affected[] {
   const out: Affected[] = [];
   for (const e of log.events) {

@@ -2,7 +2,7 @@
 // adds it here, never to DemoProvider.tsx.
 import { appendEvent, newId, type EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
-import { affectedOn } from "@/features/cases/selectors";
+import { affectedOn, followedBy } from "@/features/cases/selectors";
 import { isSampleId, SAMPLE_PREFIX } from "@/features/demo/sample-data";
 import { acceptPayload, type AcceptPerson } from "@/features/projects/accept";
 import { updateLog } from "@/lib/demo-log";
@@ -21,6 +21,7 @@ export type CaseActs = {
   /** The raiser takes back an idea nobody decided yet (decision Q1.14); `note` is the optional line why. */
   withdraw: (id: string, note: string) => void;
   override: (id: string, proposed: string | null, chosen: string) => void;
+  follow: (caseId: string) => boolean; // follow an idea or stop (Kevin, 1 Dec 2026) - true when now following
   affect: (caseId: string, why?: string) => boolean; // "this affects me too" (+ why, from a lead) - true when added, false when withdrawn
   comment: (caseId: string, text: string) => void;
   rescore: (caseId: string, text: string) => void; // new information: the score is re-evaluated with it
@@ -87,6 +88,20 @@ export function caseActs(d: ActDeps): CaseActs {
     answer: (id, text) => emit("case.answered", id, { text }),
     withdraw: (id, note) => emit("case.withdrawn", id, note ? { note } : {}),
     override: (id, proposed, chosen) => emit("case.override", id, { proposed, chosen }),
+    follow: (caseId) => {
+      // As affect: decided against the log as it is at that moment, so a double click toggles cleanly.
+      if (serverMode) {
+        const on = !followedBy(log, actorUserId).includes(caseId);
+        emit(on ? "case.followed" : "case.unfollowed", caseId, {});
+        return on;
+      }
+      let on = true;
+      updateLog(slug, (prev) => {
+        on = !followedBy(prev, actorUserId).includes(caseId);
+        return appendEvent(prev, { type: on ? "case.followed" : "case.unfollowed", actor, actorUserId, target: caseId, payload: {} });
+      });
+      return on;
+    },
     affect: (caseId, why) => {
       // Decided against the log as it is at that moment, so a double click toggles cleanly.
       if (serverMode) {

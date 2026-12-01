@@ -361,26 +361,26 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
 function FollowingList({ rows, latestFirst }: { rows: FollowingRow[]; latestFirst: boolean }) {
   const t = useT();
   const { href, f } = useDemo();
-  const list = latestFirst ? rows : [...rows].sort((a, b) => b.waiting.days - a.waiting.days);
+  const list = latestFirst ? rows : [...rows].sort((a, b) => (b.waiting?.days ?? 0) - (a.waiting?.days ?? 0));
   if (list.length === 0) return <SectionCard name="inbox-following-empty"><p className={styles.empty}>{t("inbox.followingNone")}</p></SectionCard>;
   return (
     <SectionCard name="inbox-following">
       <ul className={styles.list}>
         {list.map((r) => {
-          const st = r.waiting.step;
-          const what = st.title ? `${st.to}: ${st.title}` : st.to;
+          const st = r.waiting?.step ?? null;
+          const what = st === null ? "" : st.title ? `${st.to || r.from}: ${st.title}` : st.to || r.from;
           return (
             <li key={r.caseId}>
               <Link href={href(ideaPath(r.caseId))} className={styles.row} data-testid="inbox-following-row">
                 <PersonFace name={r.from} />
                 <span className={styles.rowMain}>
                   <span className={styles.rowTitle}>{r.title}</span>
-                  <span className={styles.rowFrom}>{[r.from, r.fromDept, t("inbox.followingDone", { done: r.done, n: r.total })].filter(Boolean).join(" · ")}</span>
-                  <span className={styles.rowText}>{r.said ? <><b>{r.said.by}:</b> {r.said.text}</> : t("inbox.followingWaiting", { what })}</span>
+                  <span className={styles.rowFrom}>{[r.from, r.fromDept, r.total > 0 ? t("inbox.followingDone", { done: r.done, n: r.total }) : ""].filter(Boolean).join(" · ")}</span>
+                  <span className={styles.rowText}>{r.said ? <><b>{r.said.by}:</b> {r.said.text}</> : st === null ? t("inbox.followingDecision") : t("inbox.followingWaiting", { what })}</span>
                 </span>
                 <span className={styles.rowSide}>
                   <span className={styles.rowDay}>{f(r.updatedDay)}</span>
-                  <span className={styles.badge}>{st.kind === "trial" && st.endDay !== null ? t("inbox.followingUntil", { date: f(st.endDay) }) : r.waiting.days === 0 ? t("inbox.followingToday") : t("inbox.followingDays", { n: r.waiting.days })}</span>
+                  {r.waiting && st && <span className={styles.badge}>{st.kind === "trial" && st.endDay !== null ? t("inbox.followingUntil", { date: f(st.endDay) }) : r.waiting.days === 0 ? t("inbox.followingToday") : t("inbox.followingDays", { n: r.waiting.days })}</span>}
                 </span>
               </Link>
             </li>

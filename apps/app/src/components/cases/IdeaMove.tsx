@@ -16,7 +16,7 @@ import { ideaApprovalStatus } from "@/features/approvals/status";
 import { caseActions } from "@/features/cases/case-actions";
 import { followHref } from "@/features/cases/links";
 import type { ReducedCase } from "@/features/cases/reducer";
-import { affectedOn } from "@/features/cases/selectors";
+import { affectedOn, followedBy } from "@/features/cases/selectors";
 import { isPrivateIdea } from "@/features/cases/visibility";
 import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
@@ -50,6 +50,7 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const actions = caseActions(c, me, role, S);
   const approval = ideaApprovalStatus(c, S);
   const meToo = me.userId !== null && affectedOn(log, c.id).some((a) => a.userId === me.userId);
+  const following = followedBy(log, me.userId).includes(c.id);
   const routes = actions.moveToDesk ? seed.routes.filter((r) => r.id !== c.route?.id) : [];
   const moves: Move[] = [];
   let rec = "";
@@ -81,6 +82,10 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   if (c.open && lead) moves.push(meToo
     ? { key: "affects", label: "✓ " + t("dashboard.detailAffects"), onSelect: () => { act.affect(c.id); showToast(t("dashboard.detailWithdrawn")); } }
     : { key: "affects", label: t("dashboard.detailAffects"), onSelect: () => open("why") });
+  // Follow an idea someone else raised, while it waits for its decision (Kevin, 1 Dec 2026): it shows under Following in the Inbox.
+  if (!mine && me.userId !== null && c.decided === null && c.withdrawn === null && c.status !== "merged") moves.push(following
+    ? { key: "followIdea", label: "✓ " + t("inbox.followIdeaOn"), testId: "idea-unfollow", onSelect: () => { act.follow(c.id); showToast(t("inbox.followIdeaOff")); } }
+    : { key: "followIdea", label: t("inbox.followIdea"), testId: "idea-follow", onSelect: () => { act.follow(c.id); showToast(t("inbox.followIdeaDone")); } });
   if (c.open && !lead) moves.push({ key: "rescore", label: t("dashboard.detailReevaluate"), onSelect: () => open("why") });
   if (routes.length > 0) moves.push({ key: "desk", label: t("loopCase.moveDesk"), testId: "case-move-desk", onSelect: () => open("desk") });
   // A closed one: start a better idea from it, or raise a follow-up.

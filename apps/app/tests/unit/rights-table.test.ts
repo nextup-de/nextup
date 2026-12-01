@@ -74,6 +74,9 @@ const ROWS: { group: string; rows: Row[] }[] = [
     rows: [
       { label: "Revise an open idea", type: "case.revised", target: "c_b", payload: { body: "Version 2" } },
       { label: "Revise an idea after its yes (the project's Idea page)", type: "case.revised", target: "c_a", payload: { body: "Version 2" } },
+      // Kevin, 1 Dec 2026: anyone who may open an undecided idea may follow it; it shows under Following in their Inbox.
+      { label: "Follow an idea", type: "case.followed", target: "c_b", payload: {} },
+      { label: "Stop following an idea", type: "case.unfollowed", target: "c_b", payload: {} },
     ],
   },
   {

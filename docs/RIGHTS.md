@@ -52,6 +52,8 @@ project grew from it, T. Vogel (route owner, a manager here) said yes, L. Brandt
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Revise an open idea `case.revised` | — | — | — | — | ✓ | — | — | — | — | — |
 | Revise an idea after its yes (the project's Idea page) `case.revised` | ✓ | — | — | — | ✓ | — | — | — | — | — |
+| Follow an idea `case.followed` | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Stop following an idea `case.unfollowed` | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 
 ### The idea before its yes: steps, yes and reject
 
