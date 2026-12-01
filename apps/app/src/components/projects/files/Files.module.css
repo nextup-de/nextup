@@ -27,3 +27,7 @@
 @media (width < 900px) { .files { flex-direction: column; } .side { flex-basis: auto; width: auto; padding: var(--nh-sp-20); } }
 /* An idea's Files page (IdeaFilesView): the head and the two cards, clear of the bar above. */
 .ideaPage { display: flex; flex-direction: column; gap: var(--nh-sp-12); padding-top: var(--nh-sp-16); }
+/* Where you are in the idea's folder (Paper "Progress · idea · Files": ideas › the idea's folder): a quiet trail over the list. */
+.ideaCrumbs { padding-top: var(--nh-sp-16); font-size: var(--nh-fs-md); line-height: var(--nh-lh-md); color: var(--nh-mute); }
+.ideaCrumb { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--nh-mute); }
+.ideaCrumb[aria-current="page"] { color: var(--nh-ink); font-weight: 600; }

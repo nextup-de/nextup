@@ -11,6 +11,7 @@
 // `linkCases` (the static demo): every case has its own address, /cases/<id> - a row goes there, ✕ comes
 // back - and that page is this view with `caseId` open. Otherwise the open case stays on this page and
 // the address says what it is: /idea?id=<id>, the same page. Closing goes back to where the table was.
+import { IdeaFolderView } from "@/components/projects/files/IdeaFolderView";
 import { conversationsOf } from "@/features/cases/conversations";
 import type { CaseStep } from "@/features/cases/steps";
 import { formatEuro } from "@/i18n/format";
@@ -396,7 +397,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                     <div className={s.ideaMore}><IdeaSide key={"side-" + c.id} c={c} /></div>
                   </div>
                 ))}
-                {view === "files" && <IdeaFilesView items={ideaProps.files} folder={c.folder} />}
+                {/* The idea's own SharePoint folder, read as the viewer (Kevin, 1 Dec 2026); without one, or in the demo, what was raised with it. */}
+                {view === "files" && (ctx.serverMode && c.folder ? <IdeaFolderView caseId={c.id} folder={c.folder} /> : <IdeaFilesView items={ideaProps.files} folder={c.folder} />)}
                 {view === "added" && addedPage && <CustomPageView storeId={ideaPagesId(c.id)} page={addedPage} editor={editsPages} />}
               </div>
             )}
