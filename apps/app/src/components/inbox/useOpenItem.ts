@@ -2,6 +2,8 @@
 // The item that is open in the inbox, in the one shape IdeaDetail / IdeaDetailPhone take: its brief, the feed, what is
 // already in motion and where each decision goes. The same facts the leader inbox shows (components/dashboard/leader/
 // InboxView), read from the same context, so a decide item behaves the same wherever it opens.
+import { exportHtml } from "@/features/ideas/export";
+import { ideaExport } from "@/features/ideas/idea-export";
 import { backFrom } from "@/features/cases/back";
 import { holdsRole } from "@/features/auth/identity";
 import { useState } from "react";
@@ -115,6 +117,15 @@ export function useOpenItem(cid: string | null, close: () => void): IdeaProps | 
     else if (key === "hand") openSheet("hand", sc.id, { picked: handTo });
     else if (key === "ask") openSheet("ask", sc.id);
     else if (key === "discuss" || key === "checkin" || key === "invite" || key === "merge") openSheet(key, sc.id);
+    // The idea as the A4 sheet a draft exports (features/ideas/export.ts), in the browser's print dialog: "Save as PDF" there.
+    else if (key === "pdf") {
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.write(exportHtml(ideaExport({ kind: sc.kind, title: sc.title, fromDept: sc.fromDept }, brief, f(sc.raisedDay), { goesTo: sc.assignee || null })));
+        w.document.close(); w.focus();
+        setTimeout(() => w.print(), 300);
+      }
+    }
     else if (key === "copy") void navigator.clipboard?.writeText(window.location.origin + ctx.href(ideaPath(sc.id))).then(() => showToast(t("inbox.decideCopied")), () => undefined);
   };
   // A new idea open on this desk (30 Nov 2026), not in a discussion round: Set up project comes last, after its steps (stepsDeskMoves).

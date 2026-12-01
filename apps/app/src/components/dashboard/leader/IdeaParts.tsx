@@ -297,7 +297,7 @@ export function stepsDeskMoves(c: Pick<ReducedCase, "from" | "steps" | "reopens"
   const blocked = yesBlockedBy(c);
   const wait = blocked === "no" ? t("inbox.decideAfterNo") : blocked === "open" ? t("inbox.decideAfterSteps") : missingRuleApprovals(c, state).length > 0 ? t("inbox.decideAfterRules") : null;
   const on = (key: string) => () => onDecide(key);
-  const known = new Set(["yes", "no", "ask", "hand", "merge", "copy"]);
+  const known = new Set(["yes", "no", "ask", "hand", "merge", "copy", "pdf"]);
   return {
     wait,
     moves: {
@@ -306,10 +306,11 @@ export function stepsDeskMoves(c: Pick<ReducedCase, "from" | "steps" | "reopens"
         { key: "ask", label: t("inbox.decideSendBack"), sub: t("inbox.decideSendBackSub", { name: c.from }), testId: "decide-send-back", onSelect: on("ask") },
         { key: "no", label: t("inbox.decideReject"), sub: t("inbox.decideRejectSub", { name: c.from }), danger: true, testId: "decide-reject", onSelect: on("no") },
       ],
-      // The ⋯ menu (Paper "Inbox · ⋯ more menu"): Pass on, Merge with another idea, then the idea's link.
+      // The ⋯ menu (Paper "Inbox · ⋯ more menu"): Pass on, Merge with another idea, then the idea's link and the idea as a PDF.
       more: [{ key: "hand", label: t("inbox.decidePassOn"), sub: t("inbox.decidePassOnSub"), testId: "decide-pass-on", onSelect: on("hand") },
         ...(opts.merge ? [{ key: "merge", label: t("inbox.decideMerge"), sub: t("inbox.decideMergeSub"), testId: "decide-merge", onSelect: on("merge") }] : []),
         { key: "copy", label: t("inbox.decideCopyLink"), testId: "decide-copy-link", onSelect: on("copy") },
+        { key: "pdf", label: t("inbox.decideExportPdf"), testId: "decide-export-pdf", onSelect: on("pdf") },
         ...brief.actions.filter((a) => a.live && !known.has(a.key)).map((a) => ({ key: a.key, label: a.label, danger: a.danger, onSelect: on(a.key) }))],
     },
   };
