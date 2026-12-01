@@ -28,6 +28,8 @@ export type Decision = {
   answer: "yes" | "no"; reason: string; note: string; by: string; day: number; projectId?: string | null; lead?: string | null; byUserId?: string | null;
   // The reasoned no (plan NOR): the category of a no, what would make it a yes, the day it comes back, the case or project it duplicates.
   category: AnyNoCategory | null; changeIf: string; revisitDay: number | null; duplicateOf: string | null;
+  // A no that thanks the raiser in Explore, with its reason (30 Nov 2026); absent on a yes and on older decisions.
+  thanked?: boolean;
 };
 /** `fromSeatId`: the seat the case came from (Not mine goes back to it); `back` and `up`: the pass was Not mine / Send up (plan NOR, D13). */
 export type HandOver = { from: string; fromUserId: string | null; to: string; toSeatId: string | null; why: string; day: number; fromSeatId: string | null; back: boolean; up: boolean };
@@ -318,6 +320,7 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
           projectId: project ? project.id : c.decided?.projectId ?? null, lead: project ? project.lead : c.decided?.lead ?? null,
           category, changeIf: (pl.changeIf ?? "").trim(), revisitDay: Number.isInteger(pl.revisitDay) ? (pl.revisitDay as number) : null,
           duplicateOf: typeof pl.duplicateOf === "string" && pl.duplicateOf !== "" ? pl.duplicateOf : null,
+          ...(answer === "no" && pl.thank === true ? { thanked: true } : {}),
         };
         c.notNowInRow = category === "not-now" ? c.notNowInRow + 1 : 0;
         endReview(c);

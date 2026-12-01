@@ -17,7 +17,7 @@ export const CASE_EVENT_TYPES = [
 export type CaseAreaEventType =
   | "case.raised" // { title, body, routeId, assignee, assigneeRoleHolderId?, fromDept, kind?, reason?, upside?, affected?, attachments?, proposal?, visibility?, seenBy?, follows? }  follows: the case this one follows up (plan SEE, D15); proposal.sameAs / proposal.related: the cases the raise looked like (D16)
   | "case.read" // -
-  | "case.decided" // yes: { answer: 'yes', note?, projectId?, lead?, leadUserId?, title?, draft?, raiserNote? }  a yes with projectId opens (or joins) that project; draft: true opens it as a draft (plan SET, D8). no: { answer: 'no', category, reason, changeIf?, revisitDay?, duplicateOf? } (plan NOR, D17); an old no carries the picked id in `reason` and the text in `note`
+  | "case.decided" // yes: { answer: 'yes', note?, projectId?, lead?, leadUserId?, title?, draft?, raiserNote? }  a yes with projectId opens (or joins) that project; draft: true opens it as a draft (plan SET, D8). no: { answer: 'no', category, reason, changeIf?, revisitDay?, duplicateOf?, thank? } (plan NOR, D17); an old no carries the picked id in `reason` and the text in `note`
   | "case.discussion" // { invited, invitedUserIds?, missing }  "Discuss first": round 1 starts (docs/plans/2026-10-15_idea-to-project.md)
   | "case.invited" // { invited, invitedUserIds? }  more people asked for their view
   | "case.revised" // { body, title?, overall? }  the raiser's next version; the reducer numbers it
@@ -87,6 +87,7 @@ export type CaseAreaPayload = {
   changeIf?: string; // case.decided no: what would make it a yes, up to 400 characters
   revisitDay?: number; // case.decided no: the working day it comes back (not-now: required)
   duplicateOf?: string; // case.decided no, category duplicate: the case or project it is a duplicate of
+  thank?: true; // case.decided no: thank the raiser in Explore, with the reason (Kevin, 30 Nov 2026, nextup#1046)
   back?: boolean; // case.handed: Not mine, back to the seat it came from
   up?: boolean; // case.handed: Send up, to the seat above
   keepsQuestion?: boolean; // case.handed: the open question stays open for the new holder

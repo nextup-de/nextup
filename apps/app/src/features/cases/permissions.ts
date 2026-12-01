@@ -357,6 +357,7 @@ function mayNo(pl: EventPayload, kase: State["cases"][number], state: State, t: 
     const link = pl.duplicateOf;
     if (!(typeof link === "string" && link.length >= 1 && link.length <= 64) || link === kase.id) return no(t, "cases.permDuplicateTarget");
   } else if (pl.duplicateOf !== undefined) return no(t, "cases.permDuplicateNotAllowed");
+  if (pl.thank !== undefined && pl.thank !== true) return no(t, "cases.permThank");
   return OK;
 }
 
