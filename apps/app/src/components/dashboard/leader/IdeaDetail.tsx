@@ -69,7 +69,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
               what the AI found under the other; the comments and what happened stay folded below (DESIGN_RULES §9). */}
           <div className={styles.tabs} role="tablist" aria-label={t("team.ideaShow")}>
             <button type="button" role="tab" className={styles.tab} aria-selected={mode === "idea"} onClick={() => setMode("idea")} data-testid="idea-tab-idea">{t("team.ideaTab")}</button>
-            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "ai"} onClick={() => setMode("ai")} data-testid="idea-tab-ai"><Sparkle size={11} />{t("team.ideaTabAi")}</button>
+            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "ai"} onClick={() => setMode("ai")} data-testid="idea-tab-ai"><Sparkle size={11} />{t("team.ideaTabAi")}{brief.score !== null ? <span className={styles.tabScore}>{brief.score}</span> : null}</button>
           </div>
           {mode === "idea" ? (hasDetails && <div className={styles.tabBody} role="tabpanel">
               {hasAffects && (
