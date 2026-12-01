@@ -60,8 +60,11 @@ test("the Set up window adds pages and asks people, and sends nothing before Sav
   // The name and the start day: another start needs a why, and the heading shows the new name.
   await open.click();
   await win.getByLabel("Name", { exact: true }).fill("Tool cart, press 3");
-  const start = win.getByLabel("Starts in (days)");
-  await start.fill(String(Number(await start.inputValue()) + 3));
+  // The start is a date (Paper "Set up · 1 start date"); the demo's clock counts calendar days.
+  const start = win.getByTestId("setup-start-date");
+  const later = new Date(`${await start.inputValue()}T12:00:00Z`);
+  later.setUTCDate(later.getUTCDate() + 3);
+  await start.fill(later.toISOString().slice(0, 10));
   const save = win.getByRole("button", { name: "Save", exact: true });
   await expect(save).toBeDisabled();
   await win.getByLabel("Why").fill("Waiting for the cart");

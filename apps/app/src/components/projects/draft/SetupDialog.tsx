@@ -11,6 +11,9 @@ import { addablePages, canAddTool, hasDefaultTitle, LIMITS, pagesOf, TOOL_KINDS 
 import { isHandle } from "@/features/projects/views";
 import { toolIcon } from "@/features/projects/page-wizard";
 import { hasClosedAudience } from "@/features/cases/visibility";
+import { affectedOn } from "@/features/cases/selectors";
+import { dayOfDate } from "@/features/cases/sheets";
+import { dateOfWorkday } from "@/features/clock/calendar";
 import type { InviteRole, ProjectPage, ReducedProject, ToolKind } from "@/features/projects/types";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
@@ -35,7 +38,7 @@ export function SetupDialog({ p, onClose }: { p: ReducedProject; onClose: () => 
 }
 
 function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
-  const { act, f, flag, seed, showToast, S } = useDemo();
+  const { act, flag, seed, showToast, S, log } = useDemo();
   const t = useT();
   const { check } = useRights(p);
   const send = useSend(p);
@@ -46,17 +49,24 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
   const ready: Page[] = addablePages(there, gone, { agent }).map((x) => ({ key: x.id, pageId: x.id, title: x.title, icon: x.icon, kinds: x.tools.map((tool) => tool.kind) }));
   const mayPages = check("project.page.added", { pageId: "probe", title: "-", icon: "doc", tools: [] }).ok;
   const mayInvite = check("project.invited", { userId: "-", role: "member" }).ok;
-  // The name, and the start in days from today: what the lead may change before the start (rights PR #1042).
+  // The name, and the start as a date (Paper "KEEP · Set up project · popup", "Set up · 1 start date"): what the lead may change before the
+  // start (rights PR #1042). The date is the company's working day, as the No sheet reads one (features/cases/sheets.ts dayOfDate).
   const mayName = check("project.renamed", { title: p.title }).ok;
   const mayStart = p.startDay !== null && check("project.start.moved", { dueDay: S.day + 1, why: "-" }).ok;
   const [title, setTitle] = useState(p.title);
-  const [inDays, setInDays] = useState(p.startDay === null ? "" : String(p.startDay - S.day));
+  const [today] = useState(() => new Date());
+  const isoOf = (day: number): string => {
+    if (S.clock.mode === "workdays") { try { return dateOfWorkday(day, S.clock.calendar); } catch { /* no working day: fall through */ } }
+    const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12) + (day - S.day) * 864e5);
+    return d.toISOString().slice(0, 10);
+  };
+  const [startIso, setStartIso] = useState(p.startDay === null ? "" : isoOf(p.startDay));
   const [why, setWhy] = useState("");
-  const days = Math.floor(Number(inDays));
-  const startDay = inDays.trim() !== "" && Number.isFinite(days) ? S.day + days : null;
+  const startDay = startIso === "" ? null : dayOfDate(startIso, S.clock, today, S.day);
+  const days = startDay === null ? Number.NaN : startDay - S.day;
   const named = title.trim() !== "" && title.trim() !== p.title;
   const moved = startDay !== null && startDay !== p.startDay;
-  const startBad = moved && (days < 1 || startDay > p.openedDay + START_MOVE_DAYS);
+  const startBad = (startIso !== "" && startDay === null) || (moved && (days < 1 || startDay > p.openedDay + START_MOVE_DAYS));
   // The proposal is made once, for a draft that has no page of its own yet.
   const [pages, setPages] = useState<Page[]>(() => (there.length <= 3 && mayPages ? ready.filter((x) => PROPOSED.has(x.key)) : []));
   const [guests, setGuests] = useState<Guest[]>([]);
@@ -105,14 +115,18 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
   const hits = q ? people.filter((x) => !taken.has(x.userId) && x.name.toLowerCase().includes(q)).slice(0, 5) : [];
 
   // Who raised the idea or commented on it under their own name; a handle names nobody, so it suggests nobody.
-  const spoke = new Map<string, "setupRaised" | "setupCommented">();
+  const spoke = new Map<string, "setupRaised" | "setupCommented" | "setupSupported">();
   for (const c of S.cases.filter((x) => p.sources.includes(x.id))) {
     for (const e of c.history) {
       const why = e.type === "case.raised" ? "setupRaised" : e.type === "case.commented" ? "setupCommented" : null;
       if (why && e.actorUserId && !isHandle(e.actor) && !(isHandle(c.from) && e.actorUserId === c.fromUserId) && !spoke.has(e.actorUserId)) spoke.set(e.actorUserId, why);
     }
   }
+  // And who stands behind it in Explore (Paper "Set up · 5b suggested from the feed").
+  for (const id of p.sources) for (const a of affectedOn(log, id)) if (a.userId && !spoke.has(a.userId)) spoke.set(a.userId, "setupSupported");
   const suggested = q ? [] : people.filter((x) => spoke.has(x.userId) && !taken.has(x.userId)).slice(0, 5);
+  // "Add all as Viewer": everyone suggested, as followers who read along.
+  const askAll = () => change(() => { setGuests([...guests, ...suggested.map((x) => ({ ...x, role: "follower" as InviteRole }))]); setFind(""); });
   const ask = (x: { userId: string; name: string }) => change(() => { setGuests([...guests, { ...x, role: "member" }]); setFind(""); });
 
   const addOwn = () => {
@@ -174,10 +188,10 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
               {mayStart && (
                 <div className={styles.start}>
                   <label className={styles.field}>
-                    <span>{t("projectDraft.setupStartIn")}</span>
-                    <input className={`nh-input ${styles.days}`} type="number" min={1} inputMode="numeric" value={inDays} onChange={(e) => change(() => setInDays(e.target.value))} />
+                    <span>{t("projectDraft.setupStart")}</span>
+                    <input className={`nh-input ${styles.date}`} type="date" min={isoOf(S.day + 1)} max={isoOf(p.openedDay + START_MOVE_DAYS)} value={startIso} onChange={(e) => change(() => setStartIso(e.target.value))} data-testid="setup-start-date" />
                   </label>
-                  {startDay !== null && !startBad && <span className={styles.sub}>{f(startDay)}</span>}
+                  {startDay !== null && !startBad && <span className={styles.sub}>{t("projectDraft.setupStartIn2", { days })}</span>}
                   {startBad && <span className="nh-error" role="alert">{t("projectDraft.setupStartBad", { days: START_MOVE_DAYS })}</span>}
                   {moved && !startBad && (
                     <label className={`${styles.field} ${styles.grow}`}>
@@ -244,7 +258,8 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
               )}
               {suggested.length > 0 && (
                 <ul className={styles.chips} aria-label={t("projectDraft.setupSuggested")}>
-                  {suggested.map((x) => <li key={x.userId}><button type="button" className={styles.pick} onClick={() => ask(x)}>+ {x.name} · {t(spoke.get(x.userId) === "setupRaised" ? "projectDraft.setupRaised" : "projectDraft.setupCommented")}</button></li>)}
+                  {suggested.map((x) => <li key={x.userId}><button type="button" className={styles.pick} onClick={() => ask(x)}>+ {x.name} · {t(`projectDraft.${spoke.get(x.userId) ?? "setupCommented"}`)}</button></li>)}
+                  {suggested.length > 1 && <li><button type="button" className={styles.pick} onClick={askAll} data-testid="setup-add-all">{t("projectDraft.setupAddAll", { n: suggested.length })}</button></li>}
                 </ul>
               )}
               {q !== "" && hits.length === 0 && <p className={styles.sub}>{t("projectDraft.setupNobody")}</p>}
