@@ -60,6 +60,7 @@
     "loop.case.checkin",
     "loop.case.decided",
     "loop.case.discussion",
+    "loop.case.following",
     "loop.case.handed",
     "loop.case.invited",
     "loop.case.override",
@@ -157,7 +158,8 @@
     "loop.person.away": "loop.case.decided",
     "loop.desk.overloaded": "loop.case.decided",
     "loop.desk.covered": "loop.case.decided",
-    "loop.desk.cleared": "loop.case.decided"
+    "loop.desk.cleared": "loop.case.decided",
+    "loop.case.following": "loop.case.decided"
   },
   "reminderKinds": [
     "appeal",

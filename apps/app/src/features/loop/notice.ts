@@ -33,7 +33,8 @@ type Args = { ev: EventArg; state: State; people: Person[]; baseUrl: string };
  * opens (Kevin, 16 Nov 2026: a notice that can only be marked read is a dead end): the decision bar of an idea for its desk,
  * else the case or project it is about, else the first address of the app in its text; null when it names none.
  */
-export type LoopNotice = { userId: string; to: string | null; subject: string; text: string; link: string | null };
+/** `template`: when it is not `loop.<event type>` - a follower's copy (loop.case.following). */
+export type LoopNotice = { userId: string; to: string | null; subject: string; text: string; link: string | null; template?: string };
 
 /** One language for all mails, or the language of each recipient by address. */
 export type MailLocale = Locale | ((email: string) => Locale);
@@ -63,7 +64,7 @@ export function loopNotices({ ev, state, people, baseUrl }: { ev: EventArg; stat
   const out: LoopNotice[] = [];
   const seen = new Set<string>();
   // Subjects and lines are built per recipient, in that recipient's language.
-  const send = (who: string | null | undefined, subject: (t: T) => string, lines: (t: T) => string[]) => {
+  const send = (who: string | null | undefined, subject: (t: T) => string, lines: (t: T) => string[], template?: string) => {
     const p = find(who);
     // Never to whoever did it, never twice to one person.
     if (!p || (ev.actorUserId && who === ev.actorUserId) || seen.has(p.id)) return;
@@ -74,7 +75,7 @@ export function loopNotices({ ev, state, people, baseUrl }: { ev: EventArg; stat
     const body = [`${p.name},`, "", ...lines(t)].join("\n");
     const text = decides ? body.split(caseLink(kase)).join(decideLink(kase)) : body;
     const link = decides ? decideLink(kase) : kase ? caseLink(kase) : project ? projectLink(project) : firstAppLink(text);
-    out.push({ userId: p.id, to: p.email || null, subject: subject(t), text, link });
+    out.push({ userId: p.id, to: p.email || null, subject: subject(t), text, link, ...(template ? { template } : {}) });
   };
   const caseLink = (c: ReducedCase) => `${baseUrl}/cases/${encodeURIComponent(c.id)}`;
   const decideLink = (c: ReducedCase) => `${baseUrl}/idea?id=${encodeURIComponent(c.id)}`;

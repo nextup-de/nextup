@@ -336,6 +336,42 @@ const caseOverrideNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink
   ]);
 };
 
+/** The template of a follower's copy: its own, so the bell keeps it under "Earlier" and the profile can switch it (Kevin, 1 Dec 2026). */
+export const FOLLOWING_TEMPLATE = "loop.case.following";
+
+/**
+ * Everyone who follows the idea hears what moved, once the event took effect: a step added or answered, the decision, the idea sent again.
+ * One line, never the reasons the desk wrote for the raiser. Sent after the event's own notice, so a follower who is also on the desk or
+ * the raiser gets only that one.
+ */
+const followersHear = (line: (c: NoticeCtx) => ((t: T) => string) | null): NoticeBuilder => (c) => {
+  const { kase, send, caseLink } = c;
+  const said = kase?.followers?.length ? line(c) : null;
+  if (!kase || !said) return;
+  for (const who of kase.followers ?? []) {
+    send(who, (t) => t("mail.ideaFollowSubject", { title: kase.title }), (t) => [said(t), "", `  ${kase.title}`, "", t("mail.ideaFollowOpen", { url: caseLink(kase) })], FOLLOWING_TEMPLATE);
+  }
+};
+const FOLLOW_LINES: NoticeBuilders = {
+  "case.step.added": followersHear(({ ev, kase }) => {
+    const st = stepOfEvent(kase, ev.id);
+    return st ? (t) => t("mail.ideaFollowStepAdded", { actor: ev.actor, step: st.title || st.to }) : null;
+  }),
+  "case.step.answered": followersHear(({ ev, kase }) => {
+    const st = stepOfEvent(kase, ev.payload?.stepId);
+    if (!st?.answer || st.answer.text !== (ev.payload?.text ?? "").trim()) return null;
+    return (t) => t("mail.ideaFollowStepAnswered", { actor: ev.actor, step: st.title || st.to });
+  }),
+  "case.decided": followersHear(({ ev, kase }) => {
+    const d = kase?.decided;
+    if (!d || (ev.actorUserId ?? null) !== d.byUserId) return null;
+    return (t) => t(d.answer === "yes" ? "mail.ideaFollowYes" : "mail.ideaFollowNo", { actor: ev.actor });
+  }),
+  "case.reopened": followersHear(({ ev, pl }) => (pl.why === "resent" ? (t) => t("mail.ideaFollowResent", { actor: ev.actor }) : null)),
+};
+/** An event's own notice, then its followers' copy. */
+const andFollowers = (type: keyof typeof FOLLOW_LINES, own: NoticeBuilder): NoticeBuilder => (c) => { own(c); FOLLOW_LINES[type]?.(c); };
+
 export const CASE_NOTICES: NoticeBuilders = {
   "case.discussion": viewAskedNotice,
   "case.invited": viewAskedNotice,
@@ -345,13 +381,13 @@ export const CASE_NOTICES: NoticeBuilders = {
   "case.unanswered": caseUnansweredNotice,
   "case.withdrawn": caseWithdrawnNotice,
   "case.handed": caseHandedNotice,
-  "case.decided": caseDecidedNotice,
-  "case.reopened": (c) => { const why = c.pl.why; if (why === "revisit" || why === "stopped" || why === "resent") cameBack(why)(c); },
+  "case.decided": andFollowers("case.decided", caseDecidedNotice),
+  "case.reopened": andFollowers("case.reopened", (c) => { const why = c.pl.why; if (why === "revisit" || why === "stopped" || why === "resent") cameBack(why)(c); }),
   "case.appealed": caseAppealedNotice,
   "case.appeal.decided": caseAppealDecidedNotice,
   "case.override": caseOverrideNotice,
   "case.revised": caseRevisedNotice,
-  "case.step.added": caseStepAddedNotice,
-  "case.step.answered": caseStepAnsweredNotice,
+  "case.step.added": andFollowers("case.step.added", caseStepAddedNotice),
+  "case.step.answered": andFollowers("case.step.answered", caseStepAnsweredNotice),
   "case.step.reminded": caseStepRemindedNotice,
 };
