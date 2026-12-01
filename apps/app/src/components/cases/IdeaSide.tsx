@@ -57,7 +57,7 @@ function FeedCard({ c }: { c: ReducedCase }) {
       {may && (
         <form className={styles.post} onSubmit={(e) => { e.preventDefault(); post(); }}>
           <input className={styles.input} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("inbox.sideAddComment")} aria-label={t("inbox.sideAddComment")} />
-          <button type="submit" className={`nh-btn nh-btn-primary ${styles.postBtn}`} disabled={!text.trim()}>{t("inbox.sidePost")}</button>
+          <button type="submit" className={`nh-btn nh-btn-ghost ${styles.postBtn}`} disabled={!text.trim()}>{t("inbox.sidePost")}</button>
         </form>
       )}
     </section>
