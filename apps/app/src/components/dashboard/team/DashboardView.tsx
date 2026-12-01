@@ -356,7 +356,14 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
             profileOf={profileOf}
             more={conversationsOf(c, log, me.userId, nameOfUser).map((cv) => ({
               id: cv.id, name: cv.name, lines: cv.lines,
-              sub: cv.kind === "with" ? t("team.chatsWith") : stepSub(cv.step),
+              sub: cv.kind === "with" ? t("team.chatsWith") : roleTitleOf(cv.userId) || stepSub(cv.step),
+              ...(cv.kind === "step" ? {
+                aside: stepSub(cv.step),
+                opening: {
+                  line: t("team.chatsStepStarted", { by: cv.step.by }), day: cv.step.day,
+                  card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: c.body, by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
+                },
+              } : {}),
               onSend: (text: string) => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text) : act.talk(c.id, cv.userId, text)),
             }))}
             start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined}

@@ -38,7 +38,12 @@ export type OverviewChatsProps = {
   /** Start a conversation with someone about the idea: the people to pick from, and the first message. Absent: no such row. */
   start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
-export type MoreThread = { id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number }[]; onSend: (text: string) => void };
+export type MoreThread = {
+  id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number }[]; onSend: (text: string) => void;
+  /** A step's conversation (Paper "Messages · funding chat"): the step on the right of the head, and how it began - who started it, and the idea as a card. */
+  aside?: string;
+  opening?: { line: string; day: number; card: { kicker: string; title: string; text: string; by: string; href: string } };
+};
 
 const PILL: Partial<Record<OverviewStatus, { pill: MessageKey; tone?: "amber" | "green" }>> = {
   move: { pill: "team.chatsNeedsInfo", tone: "amber" }, asked: { pill: "team.chatsNeedsInfo", tone: "amber" }, replied: { pill: "team.chatsReplied", tone: "green" },
@@ -156,6 +161,7 @@ export function OverviewChats(p: OverviewChatsProps) {
           <span className={s.name3}>{cur.name}</span>
           <span className={s.role}>{cur.sub}</span>
         </div>
+        {other?.aside && <span className={s.threadAside}>{other.aside}</span>}
       </div>
 
       {list && (
@@ -225,6 +231,15 @@ export function OverviewChats(p: OverviewChatsProps) {
       {other && (
         <div key={other.id} className={s.div78}>
           <div className={s.div79} ref={bodyRef}>
+            {other.opening && <>
+              <span className={s.system}>{p.f(other.opening.day)} · {other.opening.line}</span>
+              <div className={s.ideaCard} data-testid="chat-idea-card">
+                <span className={s.ideaKicker}>{other.opening.card.kicker}</span>
+                <span className={s.ideaTitle}>{other.opening.card.title}</span>
+                <span className={s.ideaText}>{other.opening.card.text}</span>
+                <span className={s.ideaFoot}><span>{other.opening.card.by}</span><a href={other.opening.card.href} className={s.ideaOpen}>{t("team.chatsOpenIdea")}</a></span>
+              </div>
+            </>}
             {other.lines.map((e) => {
               if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day));
               return (
