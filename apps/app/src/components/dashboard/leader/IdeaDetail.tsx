@@ -41,6 +41,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
   // With no move of their own (a view asked of them), commenting is what the viewer has to do now: that fold stands open.
   const commentIsTheMove = !moves.primary && moves.quiet.length === 0 && moves.more.length === 0 && !!onComment;
   const happened = status?.lines ?? [];
+  const [mode, setMode] = useState<"idea" | "ai">("idea");
 
   const card = (
         <article className={`${styles.card} ${styles.main}`}>
@@ -64,36 +65,42 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
           <Clamped text={brief.description} />
           {advice ? <p className={styles.advice} data-testid="idea-advice"><Sparkle size={12} /><span>{advice}</span></p> : null}
 
-          <div className={styles.folds}>
-            {hasDetails && (
-              <Fold summary={t("leader.details")} name="details">
-                {hasAffects && (
-                  <div className={`${styles.section} ${styles.affects}`}>
-                    <span className={styles.label}>{t("leader.affects")}</span>
-                    <div className={styles.chips}>
-                      {brief.depts.map((d) => <DeptChip key={d.id} d={d} on={aff === "d:" + d.id} member={aff === "d:" + d.id ? member : null} author={brief.author.name} onToggle={() => toggle("d:" + d.id)} onMember={setMember} />)}
-                      {brief.people.map((p) => <PersonChip key={p.name} p={p} on={aff === "p:" + p.name} author={brief.author.name} onToggle={() => toggle("p:" + p.name)} />)}
-                    </div>
+          {/* Idea | AI (Paper "KEEP · Inbox idea · steps open", "· AI reading"; Kevin, 1 Dec 2026): the idea as raised stands open under its tab,
+              what the AI found under the other; the comments and what happened stay folded below (DESIGN_RULES §9). */}
+          <div className={styles.tabs} role="tablist" aria-label={t("team.ideaShow")}>
+            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "idea"} onClick={() => setMode("idea")} data-testid="idea-tab-idea">{t("team.ideaTab")}</button>
+            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "ai"} onClick={() => setMode("ai")} data-testid="idea-tab-ai"><Sparkle size={11} />{t("team.ideaTabAi")}</button>
+          </div>
+          {mode === "idea" ? (hasDetails && <div className={styles.tabBody} role="tabpanel">
+              {hasAffects && (
+                <div className={`${styles.section} ${styles.affects}`}>
+                  <span className={styles.label}>{t("leader.affects")}</span>
+                  <div className={styles.chips}>
+                    {brief.depts.map((d) => <DeptChip key={d.id} d={d} on={aff === "d:" + d.id} member={aff === "d:" + d.id ? member : null} author={brief.author.name} onToggle={() => toggle("d:" + d.id)} onMember={setMember} />)}
+                    {brief.people.map((p) => <PersonChip key={p.name} p={p} on={aff === "p:" + p.name} author={brief.author.name} onToggle={() => toggle("p:" + p.name)} />)}
                   </div>
-                )}
-                {(brief.context || brief.prompts.length > 0) && (
-                  <div className={styles.section}>
-                    <span className={styles.label}>{t("leader.context")}</span>
-                    {brief.context && <p className={styles.para}>{brief.context}</p>}
-                    {brief.prompts.length > 0 && <dl className={styles.panel}>{brief.prompts.map((p) => <PanelRow key={p.label} k={p.label}>{p.text}</PanelRow>)}</dl>}
-                  </div>
-                )}
-                {brief.files.length > 0 && (
-                  <div className={styles.section}>
-                    <span className={styles.label}>{t("leader.attachments")}</span>
-                    <FileRows files={brief.files} />
-                  </div>
-                )}
-              </Fold>
-            )}
-            <Fold summary={t("leader.whatAiFound")} name="ai">
+                </div>
+              )}
+              {(brief.context || brief.prompts.length > 0) && (
+                <div className={styles.section}>
+                  <span className={styles.label}>{t("leader.context")}</span>
+                  {brief.context && <p className={styles.para}>{brief.context}</p>}
+                  {brief.prompts.length > 0 && <dl className={styles.panel}>{brief.prompts.map((p) => <PanelRow key={p.label} k={p.label}>{p.text}</PanelRow>)}</dl>}
+                </div>
+              )}
+              {brief.files.length > 0 && (
+                <div className={styles.section}>
+                  <span className={styles.label}>{t("leader.attachments")}</span>
+                  <FileRows files={brief.files} />
+                </div>
+              )}
+          </div>) : (
+            <div className={styles.tabBody} role="tabpanel" data-name="ai">
               <AiBrief brief={brief} srcId={uid + "-ai"}><ScoreRows scores={brief.scores} srcId={uid + "-score"} /></AiBrief>
-            </Fold>
+            </div>
+          )}
+
+          <div className={styles.folds}>
             <Fold summary={t("leader.commentsFold")} meta={feed.length > 0 ? feed.length : undefined} name="comments" open={commentIsTheMove}>
               <FeedBody brief={brief} feed={feed} open={aff?.startsWith("f:") ? Number(aff.slice(2)) : null} onPerson={(i) => toggle("f:" + i)} onComment={onComment} />
             </Fold>
