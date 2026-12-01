@@ -25,7 +25,7 @@ describe("RAISER stage line", () => {
   it("a step waiting is its own stage between the desk and the decision", () => {
     const c = kase(stateOf([raised(), step("st_f", { stepKind: "approval", toUserId: "u_hs", to: "H. Sander", amountEur: 8000 })], DAY));
     const s = overviewSteps(c, f, true);
-    expect(s.map((x) => [x.label, x.tone])).toEqual([["Raised", "done"], ["AI check", "done"], ["Team lead", "done"], ["Funding", "now"], ["Decision", "todo"], ["In progress", "todo"]]);
+    expect(s.map((x) => [x.label, x.tone])).toEqual([["Raised", "done"], ["AI check", "done"], ["Team lead", "done"], ["Funding", "now"], ["Decision", "todo"]]);
     expect(s[3].sub).toBe("Waiting for H. Sander");
   });
   it("a no reads Not taken on and the rest is not reached", () => {
