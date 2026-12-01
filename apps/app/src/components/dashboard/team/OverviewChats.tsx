@@ -31,7 +31,12 @@ export type OverviewChatsProps = {
   feed: FeedComment[];
   onComment: (text: string) => void;
   profileOf: (userId: string | null, name: string) => Opener; // null: no card for this one (no user id)
+  /** The idea's other conversations (Kevin, 1 Dec 2026): each step's chat with its person, and the people someone talked to about it. */
+  more?: MoreThread[];
+  /** Start a conversation with someone about the idea: the people to pick from, and the first message. Absent: no such row. */
+  start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
+export type MoreThread = { id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number }[]; onSend: (text: string) => void };
 
 const PILL: Partial<Record<OverviewStatus, { pill: MessageKey; tone?: "amber" | "green" }>> = {
   move: { pill: "team.chatsNeedsInfo", tone: "amber" }, asked: { pill: "team.chatsNeedsInfo", tone: "amber" }, replied: { pill: "team.chatsReplied", tone: "green" },
@@ -52,7 +57,8 @@ const AiMark = () => <span className={s.aiLogo} aria-hidden="true" />;
 
 export function OverviewChats(p: OverviewChatsProps) {
   const t = useT();
-  const [thread, setThread] = useState("desk"); // "desk" | "ai" | "feed"
+  const [thread, setThread] = useState("desk"); // "desk" | "ai" | "feed" | a MoreThread's id | "start"
+  const [startWith, setStartWith] = useState("");
   const [list, setList] = useState(false);
   const [draft, setDraft] = useState("");
   const [commentDraft, setCommentDraft] = useState("");
@@ -80,12 +86,24 @@ export function OverviewChats(p: OverviewChatsProps) {
   const last = p.entries[p.entries.length - 1];
   const pill = PILL[p.status];
   const counts = t("team.chatsSupporters", { count: p.supporters }) + " · " + t("team.chatsComments", { count: p.feed.length });
+  const more = p.more ?? [];
   const threads = [
     { id: "desk", kind: "person", name: p.talk.name, sub: p.talk.sub, preview: last ? lineOf(t, last) : t("team.chatsNoResponse"), when: last ? p.f(last.day) : "", unread: p.yourMove },
+    ...more.map((m) => { const l = m.lines[m.lines.length - 1]; return { id: m.id, kind: "person", name: m.name, sub: m.sub, preview: l ? l.text : m.sub, when: l ? p.f(l.day) : "", unread: false }; }),
     { id: "ai", kind: "ai", name: t("team.chatsAiName"), sub: t("team.chatsAiSub"), preview: t("team.chatsAiSub"), when: "", unread: false },
     { id: "feed", kind: "feed", name: t("team.chatsFromFeed"), sub: counts, preview: counts, when: "", unread: false },
   ];
-  const cur = threads.find((x) => x.id === thread) ?? threads[0];
+  const starting = thread === "start" && p.start !== undefined;
+  const cur = starting ? { id: "start", kind: "start", name: t("team.chatsStart"), sub: t("team.chatsStartSub"), preview: "", when: "", unread: false } : threads.find((x) => x.id === thread) ?? threads[0];
+  const other = more.find((m) => m.id === thread) ?? null;
+  const sendOther = () => { const text = draft.trim(); if (!text || !other) return; other.onSend(text); setDraft(""); };
+  const sendStart = () => {
+    const text = draft.trim();
+    if (!text || !startWith || !p.start) return;
+    p.start.onStart(startWith, text);
+    setDraft("");
+    setThread("with:" + startWith);
+  };
   const mineBubble = (key: string, text: React.ReactNode, when: string) => (
     <div key={key} className={s.div83}><div className={s.text4}>{text}</div><span className={s.when3}>{when}</span></div>
   );
@@ -112,7 +130,7 @@ export function OverviewChats(p: OverviewChatsProps) {
           <svg className={s.svg5} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
           {p.yourMove && thread !== "desk" && <span className={s.backCount}>1</span>}
         </button>
-        <span className={s.threadProfile} data-kind={cur.kind} data-avatar={cur.kind === "person" ? avatarTone(cur.name) : undefined}>{cur.kind === "feed" ? <FeedIcon /> : cur.kind === "ai" ? <AiMark /> : initialsOf(cur.name)}</span>
+        <span className={s.threadProfile} data-kind={cur.kind} data-avatar={cur.kind === "person" ? avatarTone(cur.name) : undefined}>{cur.kind === "feed" ? <FeedIcon /> : cur.kind === "ai" ? <AiMark /> : cur.kind === "start" ? "+" : initialsOf(cur.name)}</span>
         <div className={s.div74}>
           <span className={s.name3}>{cur.name}</span>
           <span className={s.role}>{cur.sub}</span>
@@ -140,6 +158,12 @@ export function OverviewChats(p: OverviewChatsProps) {
                 </span>
               </button>
             ))}
+            {p.start && (
+              <button type="button" className={s.onClick} data-on={thread === "start" ? "true" : undefined} onClick={() => pick("start")} data-testid="chats-start">
+                <span className={s.initials3} data-kind="start">+</span>
+                <span className={s.chatsStartRow}>{t("team.chatsStart")}</span>
+              </button>
+            )}
           </div>
         </>
       )}
@@ -174,6 +198,61 @@ export function OverviewChats(p: OverviewChatsProps) {
             )}
           </div>
           {composer}
+        </div>
+      )}
+
+      {other && (
+        <div key={other.id} className={s.div78}>
+          <div className={s.div79} ref={bodyRef}>
+            {other.lines.map((e) => {
+              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day));
+              return (
+                <div key={e.id} className={s.div80}>
+                  <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>
+                  <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{p.f(e.day)}</span></div>
+                </div>
+              );
+            })}
+            {other.lines.length === 0 && (
+              <div className={s.div84}><span className={s.span13} /><span className={s.span14}>{t("team.chatsNothingSaid", { name: other.name })}</span></div>
+            )}
+          </div>
+          <div className={s.div88}>
+            <div className={s.div91}>
+              <div className={s.div92}>
+                <textarea className={s.textarea4} value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} placeholder={t("team.chatsMessagePh", { name: other.name })} aria-label={t("team.chatsMessage", { name: other.name })}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendOther(); } }} />
+              </div>
+              <div className={s.div2}>
+                <span className={s.label} />
+                <button type="button" className={s.sendDesk} data-live={draft.trim() ? "true" : undefined} onClick={sendOther} title={t("team.chatsSend")} aria-label={t("team.chatsSend")}><Send /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {starting && p.start && (
+        <div key="start" className={s.div78}>
+          <div className={s.div79}>
+            <label className={s.chatsStartLabel} htmlFor="chats-start-with">{t("team.chatsStartWith")}</label>
+            <select id="chats-start-with" className={s.chatsStartPick} value={startWith} onChange={(e) => setStartWith(e.target.value)} data-testid="chats-start-with">
+              <option value="">{t("team.chatsStartPick")}</option>
+              {p.start.people.map((x) => <option key={x.userId} value={x.userId}>{x.name}</option>)}
+            </select>
+          </div>
+          <div className={s.div88}>
+            <div className={s.div91}>
+              <div className={s.div92}>
+                <textarea className={s.textarea4} value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} placeholder={t("team.chatsStartPh")} aria-label={t("team.chatsStartPh")}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendStart(); } }} />
+              </div>
+              <div className={s.div2}>
+                <span className={s.label} />
+                <button type="button" className={s.sendDesk} data-live={draft.trim() && startWith ? "true" : undefined} onClick={sendStart} title={t("team.chatsSend")} aria-label={t("team.chatsSend")}><Send /></button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

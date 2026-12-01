@@ -156,7 +156,7 @@ describe("REG demo acts split", () => {
     it("exposes exactly the case acts, none of the core ones", () => {
       expect(Object.keys(caseActs(deps().d)).sort()).toEqual(
         ["accept", "affect", "answer", "answerApproval", "appeal", "answerAppeal", "ask", "checkin", "comment", "cost", "declineInvite", "decide", "discuss", "hand", "invite", "link", "merge", "no", "override", "pass", "provisional", "raise", "raiseDraft", "read", "rescore", "review", "revise", "withdraw",
-          "addStep", "answerStep", "remindStep", "removeStep", "stepComment", "resend", "follow"].sort());
+          "addStep", "answerStep", "remindStep", "removeStep", "stepComment", "resend", "follow", "talk"].sort());
     });
   });
 

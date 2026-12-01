@@ -11,6 +11,9 @@
 // `linkCases` (the static demo): every case has its own address, /cases/<id> - a row goes there, ✕ comes
 // back - and that page is this view with `caseId` open. Otherwise the open case stays on this page and
 // the address says what it is: /idea?id=<id>, the same page. Closing goes back to where the table was.
+import { conversationsOf } from "@/features/cases/conversations";
+import type { CaseStep } from "@/features/cases/steps";
+import { formatEuro } from "@/i18n/format";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -338,13 +341,24 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
         } : null,
       };
     }
+    // The idea's other conversations (Kevin, 1 Dec 2026): a step's chat is named by what the step asks; anyone on the org chart may be talked to.
+    const nameOfUser = (userId: string) => seed.seats.find((x) => x.userId === userId)?.label ?? null;
+    const stepSub = (st: CaseStep) => st.kind === "approval" ? (st.amountEur !== null ? t("team.chatsStepFunding", { amount: formatEuro(ctx.locale, st.amountEur) }) : t("team.chatsStepApproval"))
+      : st.kind === "check" ? t("team.chatsStepCheck", { title: st.title }) : st.kind === "trial" ? t("team.chatsStepTrial", { title: st.title }) : t("team.chatsStepAsk");
+    const talkable = [...new Map(seed.seats.filter((x) => x.userId && x.userId !== me.userId).map((x) => [x.userId as string, { userId: x.userId as string, name: x.label }])).values()];
     const chats = (
           <OverviewChats key={c.id} me={me} talk={talk} status={row.status} yourMove={yourMove(row)} entries={deskThread(c, log, seed.seats)} f={f}
             canAnswer={canAnswer} onSend={(text) => (canAnswer ? act.answer(c.id, text) : act.comment(c.id, text))}
             supporters={brief.feed.supporters} sentiment={brief.feed.sentiment}
             feed={commentsOn(log, c.id).filter((m) => !m.rescore).map((m) => ({ name: isMe(m.byUserId) ? t("team.dashYou") : m.by, userId: m.byUserId ?? null, role: isMe(m.byUserId) ? t("team.dashYou") : roleTitleOf(m.byUserId ?? null) || t("team.dashComment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId) }))}
             onComment={(text) => act.comment(c.id, text)}
-            profileOf={profileOf} />
+            profileOf={profileOf}
+            more={conversationsOf(c, log, me.userId, nameOfUser).map((cv) => ({
+              id: cv.id, name: cv.name, lines: cv.lines,
+              sub: cv.kind === "with" ? t("team.chatsWith") : stepSub(cv.step),
+              onSend: (text: string) => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text) : act.talk(c.id, cv.userId, text)),
+            }))}
+            start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined} />
     );
     if (phone && !inPage) {
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);

@@ -272,6 +272,9 @@ export function mayAppend(
       if (!canOpen(kase, { me: viewer, role: actor.role, unitIds: unitsOf(viewer, access) }, ctx)) return no(t, "cases.permNoCase");
       // A step's own chat: the step must be one of this case's.
       if (ev.type === "case.commented" && ev.payload.stepId !== undefined && !kase.steps.some((s) => s.id === ev.payload.stepId)) return no(t, "cases.permStepNone");
+      // A conversation about the idea (Kevin, 1 Dec 2026): with one other person, by user id, never with oneself and never inside a step's chat.
+      const w = ev.payload.withUserId;
+      if (ev.type === "case.commented" && w !== undefined && (typeof w !== "string" || w === "" || w.length > 64 || w === userId || ev.payload.stepId !== undefined)) return no(t, "cases.permConversation");
       return ev.type === "case.commented" && afterLastDay(kase, state) ? no(t, "cases.permLastDay") : OK;
     }
 

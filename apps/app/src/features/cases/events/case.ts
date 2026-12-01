@@ -88,6 +88,7 @@ export type CaseAreaPayload = {
   // The reasoned no (plan NOR)
   category?: NoCategory; // case.decided no: why not (D17); reason is the text
   changeIf?: string; // case.decided no: what would make it a yes, up to 400 characters
+  withUserId?: string; // case.commented: a conversation about the idea with this person (Kevin, 1 Dec 2026), not a comment for everyone
   revisitDay?: number; // case.decided no: the working day it comes back (not-now: required)
   duplicateOf?: string; // case.decided no, category duplicate: the case or project it is a duplicate of
   thank?: true; // case.decided no: thank the raiser in Explore, with the reason (Kevin, 30 Nov 2026, nextup#1046)

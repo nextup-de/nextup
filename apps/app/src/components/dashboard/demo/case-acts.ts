@@ -24,6 +24,7 @@ export type CaseActs = {
   follow: (caseId: string) => boolean; // follow an idea or stop (Kevin, 1 Dec 2026) - true when now following
   affect: (caseId: string, why?: string) => boolean; // "this affects me too" (+ why, from a lead) - true when added, false when withdrawn
   comment: (caseId: string, text: string) => void;
+  talk: (caseId: string, withUserId: string, text: string) => void; // a conversation about the idea with one person (Kevin, 1 Dec 2026)
   rescore: (caseId: string, text: string) => void; // new information: the score is re-evaluated with it
   // The discussion stage (docs/plans/2026-10-15_idea-to-project.md)
   // `invited` are the labels shown, `invitedUserIds` who is asked (the ids decide, IDN/D2).
@@ -117,6 +118,7 @@ export function caseActs(d: ActDeps): CaseActs {
       return added;
     },
     comment: (caseId, text) => emit("case.commented", caseId, { text }),
+    talk: (caseId, withUserId, text) => emit("case.commented", caseId, { text, withUserId }),
     rescore: (caseId, text) => emit("case.commented", caseId, { text, rescore: true }),
     discuss: (caseId, invited, missing, invitedUserIds) => emit("case.discussion", caseId, { invited, invitedUserIds, missing }),
     invite: (caseId, invited, invitedUserIds) => emit("case.invited", caseId, { invited, invitedUserIds }),

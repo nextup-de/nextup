@@ -116,8 +116,9 @@ export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly { 
   return out;
 }
 
+/** The idea's comments for everyone: a step's chat and a conversation with one person (case.commented stepId / withUserId) are not among them. */
 export const commentsOn = (log: EventLog, caseId: string): Comment[] =>
-  log.events.filter((e) => e.target === caseId && e.type === "case.commented").map((e) => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, rescore: !!e.payload.rescore,
+  log.events.filter((e) => e.target === caseId && e.type === "case.commented" && e.payload.stepId === undefined && e.payload.withUserId === undefined).map((e) => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, rescore: !!e.payload.rescore,
     notice: byNotice(e) ? (e.payload.channel === "teams" ? "teams" : "mail") : null }));
 
 // New information posted since the case was raised - each one re-evaluates the score (scoring: `updates`).
