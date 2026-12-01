@@ -30,6 +30,12 @@ test("the Set up window adds pages and asks people, and sends nothing before Sav
   await expect(win.getByTestId("setup-page")).toHaveCount(3);
   await expect(win.getByLabel("Name", { exact: true })).toHaveValue(/tool cart/i);
 
+  // A page's ⋯ menu (Paper "Set up · 2 page menu"): the first cannot move up; Remove page takes it out.
+  await win.getByTestId("setup-page-menu").first().click();
+  await expect(win.getByRole("menuitem", { name: "Move up" })).toBeDisabled();
+  await win.getByTestId("setup-page-remove").click();
+  await expect(win.getByTestId("setup-page")).toHaveCount(2);
+
   // A page of its own, a person, another role; closing asks first and then sends nothing.
   await win.getByRole("button", { name: "+ Own page" }).click();
   await win.getByLabel("Name of the page").fill("Notes");

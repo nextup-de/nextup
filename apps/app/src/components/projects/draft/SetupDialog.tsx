@@ -72,7 +72,9 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [touched, setTouched] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [naming, setNaming] = useState<{ title: string; kinds: ToolKind[] } | null>(null);
+  // A page being written: a new one, or (`key`) one of the list being renamed or given other tools (Paper "Set up · 2 page menu").
+  const [naming, setNaming] = useState<{ title: string; kinds: ToolKind[]; key?: string } | null>(null);
+  const [menu, setMenu] = useState<string | null>(null); // the page whose ⋯ menu is open
   const [find, setFind] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,6 +135,8 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
     if (!naming) return;
     const title = naming.title.trim();
     if (!title || !naming.kinds.length) return;
+    const edit = naming.key;
+    if (edit) { change(() => { setPages(pages.map((x) => (x.key === edit ? { ...x, title, icon: toolIcon[naming.kinds[0]], kinds: naming.kinds } : x))); setNaming(null); }); return; }
     const key = "own" + n.current++;
     change(() => { setPages([...pages, { key, title, icon: toolIcon[naming.kinds[0]], kinds: naming.kinds }]); setNaming(null); });
   };
@@ -212,12 +216,24 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
               </ul>
               {pages.length > 0 && (
                 <ul className={styles.rows}>
-                  {pages.map((x) => (
+                  {pages.map((x, i) => (
                     <li key={x.key} className={styles.row} data-testid="setup-page">
                       <Glyph icon={x.icon} />
                       <span className={styles.name}>{nameOf(x)}</span>
                       <span className={styles.tools}>{x.kinds.map((kind) => <span key={kind} className={styles.tool}>{t(toolKey(kind))}</span>)}</span>
-                      <button type="button" className={styles.x} aria-label={t("projectDraft.setupRemove", { name: nameOf(x) })} onClick={() => change(() => setPages(pages.filter((y) => y.key !== x.key)))}>×</button>
+                      <span className={styles.menuWrap}>
+                        <button type="button" className={styles.x} aria-label={t("projectDraft.setupPageMenu", { name: nameOf(x) })} aria-haspopup="menu" aria-expanded={menu === x.key} onClick={() => setMenu(menu === x.key ? null : x.key)} data-testid="setup-page-menu">⋯</button>
+                        {menu === x.key && (
+                          <span className={styles.menu} role="menu">
+                            <button type="button" role="menuitem" className={styles.menuItem} onClick={() => { setMenu(null); setNaming({ title: nameOf(x), kinds: x.kinds, key: x.key }); }}>{t("projectDraft.setupRename")}</button>
+                            <button type="button" role="menuitem" className={styles.menuItem} onClick={() => { setMenu(null); setNaming({ title: nameOf(x), kinds: x.kinds, key: x.key }); }}>{t("projectDraft.setupChangeTools")}</button>
+                            <button type="button" role="menuitem" className={styles.menuItem} disabled={i === 0} onClick={() => { setMenu(null); change(() => { const next = [...pages]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; setPages(next); }); }}>{t("projectDraft.setupMoveUp")}</button>
+                            <button type="button" role="menuitem" className={styles.menuItem} disabled={i === pages.length - 1} onClick={() => { setMenu(null); change(() => { const next = [...pages]; [next[i + 1], next[i]] = [next[i], next[i + 1]]; setPages(next); }); }}>{t("projectDraft.setupMoveDown")}</button>
+                            <span className={styles.menuLine} role="separator" />
+                            <button type="button" role="menuitem" className={styles.menuItem} data-danger="true" onClick={() => { setMenu(null); change(() => setPages(pages.filter((y) => y.key !== x.key))); }} data-testid="setup-page-remove">{t("projectDraft.setupRemovePage")}</button>
+                          </span>
+                        )}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -232,7 +248,7 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
                     })}
                   </span>
                   <span className={styles.actions}>
-                    <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" disabled={!naming.title.trim() || !naming.kinds.length} onClick={addOwn}>{t("projects.add")}</button>
+                    <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" disabled={!naming.title.trim() || !naming.kinds.length} onClick={addOwn}>{t(naming.key ? "projectDraft.setupApply" : "projects.add")}</button>
                     <button type="button" className={styles.quiet} onClick={() => setNaming(null)}>{t("common.cancel")}</button>
                   </span>
                 </div>
