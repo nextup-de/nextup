@@ -372,7 +372,29 @@ const FOLLOW_LINES: NoticeBuilders = {
 /** An event's own notice, then its followers' copy. */
 const andFollowers = (type: keyof typeof FOLLOW_LINES, own: NoticeBuilder): NoticeBuilder => (c) => { own(c); FOLLOW_LINES[type]?.(c); };
 
+/**
+ * A message to someone about the idea (Kevin, 1 Dec 2026): in a conversation with one person, that person hears it; in a step's chat, the
+ * other side - the step's person when someone else wrote, else whoever added the step. The message itself, and the way to answer.
+ */
+const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink }) => {
+  const text = (pl.text ?? "").trim();
+  if (!kase || !text) return;
+  const writer = ev.actorUserId ?? null;
+  let to: string | null = null;
+  if (typeof pl.withUserId === "string") to = pl.withUserId;
+  else if (typeof pl.stepId === "string") {
+    const st = stepOfEvent(kase, pl.stepId);
+    if (!st) return;
+    to = st.toUserId !== null && st.toUserId !== writer ? st.toUserId : st.byUserId;
+  }
+  if (to === null) return;
+  send(to, (t) => t("mail.messageSubject", { name: ev.actor, title: kase.title }), (t) => [
+    t("mail.messageIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.messageOpen", { url: caseLink(kase) }),
+  ]);
+};
+
 export const CASE_NOTICES: NoticeBuilders = {
+  "case.commented": caseCommentedNotice,
   "case.discussion": viewAskedNotice,
   "case.invited": viewAskedNotice,
   "case.checkin": caseCheckinNotice,

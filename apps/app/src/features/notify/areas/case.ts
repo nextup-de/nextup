@@ -11,6 +11,8 @@ export const CASE_LOOP_TYPES = [
   "case.asked", "case.answered", "case.unanswered", "case.handed", "case.withdrawn",
   "case.reopened", "case.appealed", "case.appeal.decided", "case.override", "case.revised",
   "case.step.added", "case.step.answered", "case.step.reminded",
+  // A message in a step's chat or in a conversation about the idea reaches the other side (Kevin, 1 Dec 2026); a comment for everyone mails no one.
+  "case.commented",
 ] as const satisfies readonly CaseEventType[];
 
 /** The loop templates of the case events, as the profile's switches name them; and loop.case.following, what moved on an idea one follows
@@ -24,7 +26,7 @@ export const CASE_FOLLOWS: Record<string, string> = {
   "loop.case.reopened": "loop.case.decided", "loop.case.appealed": "loop.case.decided", "loop.case.appeal.decided": "loop.case.decided",
   "loop.case.override": "loop.case.decided", "loop.case.revised": "loop.case.decided",
   "loop.case.step.added": "loop.case.decided", "loop.case.step.answered": "loop.case.decided", "loop.case.step.reminded": "loop.case.decided",
-  "loop.case.following": "loop.case.decided",
+  "loop.case.following": "loop.case.decided", "loop.case.commented": "loop.case.decided",
   "reminder.question": "reminder.deadline", "reminder.triage": "reminder.deadline",
   "reminder.appeal": "reminder.deadline", "reminder.view": "reminder.checkin",
 };

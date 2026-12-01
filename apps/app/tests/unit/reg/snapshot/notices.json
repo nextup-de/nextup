@@ -7,6 +7,7 @@
     "case.approval",
     "case.asked",
     "case.checkin",
+    "case.commented",
     "case.decided",
     "case.discussion",
     "case.handed",
@@ -58,6 +59,7 @@
     "loop.case.approval",
     "loop.case.asked",
     "loop.case.checkin",
+    "loop.case.commented",
     "loop.case.decided",
     "loop.case.discussion",
     "loop.case.following",
@@ -159,7 +161,8 @@
     "loop.desk.overloaded": "loop.case.decided",
     "loop.desk.covered": "loop.case.decided",
     "loop.desk.cleared": "loop.case.decided",
-    "loop.case.following": "loop.case.decided"
+    "loop.case.following": "loop.case.decided",
+    "loop.case.commented": "loop.case.decided"
   },
   "reminderKinds": [
     "appeal",
@@ -215,6 +218,7 @@
     "case.approval",
     "case.asked",
     "case.checkin",
+    "case.commented",
     "case.decided",
     "case.discussion",
     "case.handed",
