@@ -30,6 +30,8 @@ export type OverviewIdeaProps = {
   wait: { text: string; pct: number; tone: "open" | "late" | "done" };
   /** The answer-by panel under the card names the desk and the date (AnswerPromise): the card leaves its desk row out (DESIGN_RULES §9). */
   deskBelow?: boolean;
+  /** Under the stage line, in place of the desk row: what came back to the raiser and what they can do (components/cases/RaiserStatus). */
+  status?: React.ReactNode;
   brief: IdeaBrief;
   files: IdeaFile[];
   added: { text: string; when: string }[]; // new information since it was raised
@@ -153,7 +155,8 @@ export function OverviewIdea(p: OverviewIdeaProps) {
               </div>
             ))}
           </div>
-          {!p.deskBelow && <div className={s.div30}>
+          {p.status}
+          {!p.status && !p.deskBelow && <div className={s.div30}>
             <span className={s.dept}>{t("team.ideaOnDeskOf")}</span>
             <span className={s.deskProfile}>
               <span className={s.initials2} data-avatar={avatarTone(desk.role ?? "")}>{initialsOf(desk.role ?? "?")}</span>

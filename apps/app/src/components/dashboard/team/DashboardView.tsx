@@ -52,6 +52,8 @@ import { useIdeaEdits } from "./ideaEditsPreview";
 import { useOpenItem } from "@/components/inbox/useOpenItem";
 import { IdeaMove } from "@/components/cases/IdeaMove";
 import { IdeaSide } from "@/components/cases/IdeaSide";
+import { RaiserStatus } from "@/components/cases/RaiserStatus";
+import { raiserBox } from "@/features/cases/raiser-box";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
 import { seesRouting } from "@/features/cases/routing-trail";
@@ -290,6 +292,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
       // A problem says so where the idea says who raised it (DESIGN_RULES §2: told apart by a label); the band of old is gone.
       id: c.id, title: c.title, raised: f(c.raisedDay), dept: (c.kind === "problem" ? t("team.ideaKindProblem") + " · " : "") + (row.mine ? "" : c.from + " · ") + c.fromDept,
       steps: overviewSteps(c, f, row.mine, ctx.locale), desk, deskBelow: !inPage && seesRouting(c, me, role) && !c.withdrawn,
+      // What came back to the raiser, with its moves (Paper "KEEP · Progress · sent back / not taken on / now a project").
+      status: row.mine && !inPage && raiserBox(c) ? <RaiserStatus c={c} box={raiserBox(c)!} /> : undefined,
       wait: {
         text: !running(row) ? t("team.dashWaitAnswered", { n: row.clock }) : late ? t("team.dashWaitLate", { n: row.clock, days: P }) : t(row.paused ? "team.dashWaitOpenPaused" : "team.dashWaitOpen", { n: row.clock, days: P }),
         pct: Math.min(100, (row.clock / P) * 100), tone: !running(row) ? "done" : late ? "late" : "open",

@@ -421,6 +421,13 @@
 .badge[data-tone="replied"] { color: var(--nh-ok); background: var(--nh-ok-tint); }
 .div28 { background: var(--nh-progress-open); box-shadow: none; animation: affGrow 600ms cubic-bezier(.2,.8,.2,1) backwards; }
 .div28[data-tone="done"] { background: var(--nh-progress-done); }
+/* Sent back (amber), not taken on (grey), now a project (green): Paper "KEEP · Progress · sent back / not taken on / now a project". */
+.div28[data-tone="back"] { background: var(--nh-warn); }
+.div28[data-tone="off"] { background: var(--nh-mute-2); }
+.div28[data-tone="project"] { background: var(--nh-ok); }
+.label2[data-tone="back"] { color: var(--nh-warn); font-weight: 700; }
+.label2[data-tone="off"] { color: var(--nh-ink); font-weight: 700; }
+.label2[data-tone="project"] { color: var(--nh-ok); font-weight: 700; }
 .div28[data-tone="now"] { background: var(--nh-progress-doing); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nh-brand) 15%, transparent); animation: affGrow 600ms cubic-bezier(.2,.8,.2,1) backwards, affPulse 2.4s ease-in-out 700ms infinite; }
 .label2 { font-weight: 600; color: var(--nh-mute); }
 .label2[data-tone="done"] { color: var(--nh-ink); }
