@@ -623,11 +623,14 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
 
 /* The idea's one page with "Your move" beside it (DESIGN_RULES §9): the idea and what only the case view had on the left, the move on the right,
    staying in view while the left scrolls. A phone gets OverviewPhone, which puts the move on top. */
-.ideaGrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--nh-sp-16); align-items: start; }
-.ideaMain { display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
-.ideaSide { position: sticky; top: 0; min-width: 0; }
+.ideaGrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: var(--nh-sp-16); align-items: start; }
+.ideaMain { grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
+.ideaSide { min-width: 0; }
+.ideaMore { grid-column: 2; display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
 @media (max-width: 760px) { .ideaSide:has(> [data-bar="true"]) { display: contents; } } /* the moves are the bar at the bottom (YourMove `bar`) */
 @media (max-width: 1020px) {
-  .ideaGrid { grid-template-columns: minmax(0, 1fr); }
-  .ideaSide { position: static; order: -1; }
+  .ideaGrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ideaMain { grid-row: auto; }
+  .ideaSide { order: -1; }
+  .ideaMore { grid-column: auto; }
 }

@@ -17,7 +17,8 @@ import { useT } from "@/i18n/client";
 export type { FeedEntry, IdeaHeader } from "./IdeaParts";
 
 /** `steps`: the steps before the desk's yes (components/cases/IdeaSteps), above the idea in its column (Paper "KEEP · Inbox idea"). */
-export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose, moves: stepMoves, wait, steps }: IdeaProps & { steps?: React.ReactNode }) {
+/** `side`: the cards under Your move (components/cases/IdeaSide: From the feed, History; Paper "KEEP · Inbox idea · steps open"). */
+export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose, moves: stepMoves, wait, steps, side }: IdeaProps & { steps?: React.ReactNode; side?: React.ReactNode }) {
   const t = useT();
   const uid = useId();
   const [aff, setAff] = useState<string | null>(null); // "author" | "d:<dept id>" | "p:<name>" | "f:<feed index>"
@@ -110,6 +111,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
 
       <aside className={styles.side}>
         <YourMove status={wait ?? status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} bar={stepMoves !== undefined} />
+        {side}
       </aside>
     </div>
   );

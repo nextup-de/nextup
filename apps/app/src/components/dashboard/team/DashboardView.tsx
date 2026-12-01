@@ -51,6 +51,7 @@ import { applyIdeaEdits, applyPageEdits, ideaContent } from "@/features/ideas/ed
 import { useIdeaEdits } from "./ideaEditsPreview";
 import { useOpenItem } from "@/components/inbox/useOpenItem";
 import { IdeaMove } from "@/components/cases/IdeaMove";
+import { IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
 import { seesRouting } from "@/features/cases/routing-trail";
@@ -373,6 +374,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                       <CasePlanPanel caseId={c.id} />
                     </div>
                     <aside className={s.ideaSide}><IdeaMove key={"move-" + c.id} c={c} desk={deskItem} /></aside>
+                    {/* From the feed and History (Paper "Progress · idea · Progress page"): under the moves, after the idea on a narrow screen. */}
+                    <div className={s.ideaMore}><IdeaSide key={"side-" + c.id} c={c} /></div>
                   </div>
                 ))}
                 {view === "files" && <IdeaFilesView items={ideaProps.files} folder={c.folder} />}
