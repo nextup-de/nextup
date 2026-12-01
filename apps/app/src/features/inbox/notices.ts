@@ -4,7 +4,8 @@ import { ideaPath } from "@/features/ideas/page-path";
 import type { InboxItem } from "./types";
 
 /** A notice as the page shows it: plain values, so it crosses from the server page. `subjectId` is the case or project it is about. */
-export type NoticeView = { id: string; template: string; subject: string; text: string; link: string | null; subjectId: string | null; createdAt: string; read: boolean };
+/** `eventId`: the event a loop notice was about (its sender is that event's actor); null for a reminder or the digest. */
+export type NoticeView = { id: string; template: string; subject: string; text: string; link: string | null; subjectId: string | null; eventId: string | null; createdAt: string; read: boolean };
 
 type Row = { id: string; template: string; subject: string; text: string; link: string | null; data?: unknown; createdAt: Date; readAt: Date | null };
 
@@ -21,7 +22,8 @@ export function noticeView(n: Row): NoticeView {
   const subjectId = subjectOf(n.data);
   const area = n.template.startsWith("loop.case.") ? "cases" : n.template.startsWith("loop.project.") ? "projects" : null;
   const link = n.link ?? (subjectId && area === "cases" ? ideaPath(subjectId) : subjectId && area ? `/projects/${encodeURIComponent(subjectId)}` : null);
-  return { id: n.id, template: n.template, subject: n.subject, text: n.text, link, subjectId, createdAt: n.createdAt.toISOString(), read: n.readAt !== null };
+  const ev = n.data && typeof n.data === "object" ? (n.data as { eventId?: unknown }).eventId : undefined;
+  return { id: n.id, template: n.template, subject: n.subject, text: n.text, link, subjectId, eventId: typeof ev === "string" ? ev : null, createdAt: n.createdAt.toISOString(), read: n.readAt !== null };
 }
 
 /** The notices that ask something of me (the bell's "Needs you" and its count, Paper "Notifications · from idea to project"): every reminder, a

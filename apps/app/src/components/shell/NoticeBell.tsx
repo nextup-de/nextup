@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
+import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
+import { avatarTone } from "@/lib/avatar";
 import { needsYou, type NoticeView } from "@/features/inbox/notices";
 import { useT } from "@/i18n/client";
 import { markNoticesReadAction } from "@/server/actions/notices";
@@ -15,7 +17,9 @@ import styles from "./NoticeBell.module.css";
 const SHOWN = 8;
 
 export function NoticeBell({ notices }: { notices: NoticeView[] }) {
-  const { tenant, href, pop, setPop, togglePop } = useDemo();
+  const { tenant, href, pop, setPop, togglePop, log } = useDemo();
+  // Who it came from (Paper "Notifications · interactions" 2): the actor of the event a notice was about, as the log has it.
+  const senderOf = (n: NoticeView): string | null => { const e = n.eventId ? log.events.find((x) => x.id === n.eventId) : undefined; return e && !e.actor.startsWith("system:") ? e.actor : null; };
   const t = useT();
   const router = useRouter();
   const [readIds, setReadIds] = useState<ReadonlySet<string>>(new Set());
@@ -45,6 +49,7 @@ export function NoticeBell({ notices }: { notices: NoticeView[] }) {
     const body = (
       <>
         <span className={styles.dot} data-on={isRead(n) ? undefined : "true"} aria-hidden="true" />
+        {senderOf(n) ? <span className={styles.face} data-avatar={avatarTone(senderOf(n) ?? "")} aria-hidden="true">{initialsOf(senderOf(n) ?? "")}</span> : <span className={styles.face} data-none="true" aria-hidden="true" />}
         <span className={styles.rowMain}>
           <span className={styles.rowSubject}>{n.subject}</span>
           <span className={styles.rowText}>{n.text.split("\n").find((l) => l.trim() && !/^[A-ZÄÖÜ][^,]{0,40},$/.test(l.trim())) ?? ""}</span>
@@ -53,10 +58,14 @@ export function NoticeBell({ notices }: { notices: NoticeView[] }) {
     );
     const go = () => { if (!isRead(n)) mark([n.id]); setPop(null); };
     return (
-      <li key={n.id}>
+      <li key={n.id} className={styles.item}>
         {n.link && n.link.startsWith("/") ? <Link href={href(n.link)} className={styles.row} onClick={go} data-testid="bell-row">{body}</Link>
           : n.link ? <a href={n.link} className={styles.row} onClick={go} data-testid="bell-row">{body}</a>
           : <button type="button" className={styles.row} onClick={go} data-testid="bell-row">{body}</button>}
+        {/* Hover: mark it read without opening it (Paper "Notifications · interactions" 3). */}
+        {!isRead(n) && <button type="button" className={styles.check} onClick={() => mark([n.id])} title={t("inbox.markRead")} aria-label={t("inbox.markRead")} data-testid="bell-mark-one">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7" /></svg>
+        </button>}
       </li>
     );
   };
