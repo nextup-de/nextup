@@ -39,7 +39,7 @@ test("the Set up window adds pages and asks people, and sends nothing before Sav
   // A page of its own, a person, another role; closing asks first and then sends nothing.
   await win.getByRole("button", { name: "+ Own page" }).click();
   await win.getByLabel("Name of the page").fill("Notes");
-  await win.getByRole("button", { name: "Doc", exact: true }).click();
+  await win.getByRole("button", { name: /^Doc\b/ }).click(); // a tile: its name, then its line
   await win.getByRole("button", { name: "Add", exact: true }).click();
   await win.getByLabel("Find a person").first().fill("a");
   const first = win.getByRole("list", { name: "Find a person" }).getByRole("button").first();
