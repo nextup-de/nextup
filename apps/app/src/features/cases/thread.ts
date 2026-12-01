@@ -11,7 +11,10 @@ import { commentsOn } from "./selectors";
 export type ThreadEntry =
   | { t: "asked" | "answered" | "said"; id: string; by: string; byUserId: string | null; text: string; day: number }
   | { t: "decided"; id: string; by: string; byUserId: string | null; answer: "yes" | "no"; reason: string; note: string; day: number }
-  | { t: "handed"; id: string; by: string; byUserId: string | null; to: string; why: string; day: number; auto: boolean };
+  | { t: "handed"; id: string; by: string; byUserId: string | null; to: string; why: string; day: number; auto: boolean }
+  /** A line between the messages (Paper "Progress · idea · Messages"): a new version of the idea, a step added before the yes. */
+  | { t: "revised"; id: string; by: string; byUserId: string | null; version: number; day: number }
+  | { t: "step"; id: string; by: string; byUserId: string | null; title: string; to: string; day: number; approval: "funding" | "approval" | null };
 
 export type DeskPerson = { userId: string; name: string };
 
@@ -35,8 +38,11 @@ export function deskThread(c: ReducedCase, log: EventLog, seats: readonly SeatRo
   // [place in the log, the entry] - the log's order breaks ties within a day; seed history comes first.
   const at = new Map(log.events.map((e, i) => [e.id, i]));
   const out: [number, ThreadEntry][] = [];
+  let version = 1;
   for (const e of c.history) {
     const p = e.payload, base = { id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, day: e.day }, i = at.get(e.id) ?? -1;
+    if (e.type === "case.revised") out.push([i, { ...base, t: "revised", version: ++version }]);
+    else if (e.type === "case.step.added") { const st = c.steps?.find((s) => s.id === e.id); if (st) out.push([i, { ...base, t: "step", title: st.title, to: st.to, approval: st.kind !== "approval" ? null : st.amountEur !== null ? "funding" : "approval" }]); }
     if (e.type === "case.asked") out.push([i, { ...base, t: "asked", text: p.text ?? "" }]);
     else if (e.type === "case.answered") out.push([i, { ...base, t: "answered", text: p.text ?? "" }]);
     else if (e.type === "case.decided") out.push([i, { ...base, t: "decided", answer: p.answer ?? "yes", reason: p.reason ?? "", note: p.note ?? "" }]);

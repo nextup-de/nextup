@@ -175,7 +175,7 @@ export function OverviewChats(p: OverviewChatsProps) {
               <div className={s.div10}><span className={s.label} /><span className={s.label9} data-tone={pill.tone}>{t(pill.pill)}</span></div>
             )}
             {p.entries.map((e) => {
-              if (e.t === "handed") return <span key={e.id} className={s.system}>{lineOf(t, e)} · {p.f(e.day)}</span>;
+              if (e.t === "handed" || e.t === "revised" || e.t === "step") return <span key={e.id} className={s.system}>{lineOf(t, e, p.me.userId)} · {p.f(e.day)}</span>;
               if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, lineOf(t, e), p.f(e.day));
               const open = p.profileOf(e.byUserId, e.by);
               return (
@@ -317,8 +317,14 @@ export function OverviewChats(p: OverviewChatsProps) {
   );
 }
 
-// One line for a thread entry - also the switcher's preview.
-function lineOf(t: T, e: ThreadEntry): string {
+// One line for a thread entry - also the switcher's preview. `me`: the viewer, named "You" in a line about what they did.
+function lineOf(t: T, e: ThreadEntry, me: string | null = null): string {
+  const who = me !== null && e.byUserId === me ? t("team.dashYou") : e.by;
+  if (e.t === "revised") return t("team.chatsRevised", { by: who, v: e.version });
+  if (e.t === "step") {
+    const title = e.title || (e.approval === "funding" ? t("cases.overviewFunding") : e.approval === "approval" ? t("cases.overviewApproval") : "");
+    return title ? t("team.chatsStepAdded", { by: who, title, to: e.to }) : t("team.chatsStepAddedTo", { by: who, to: e.to });
+  }
   if (e.t === "decided") return e.note || (e.answer === "yes" ? t("team.chatsYes") : t("team.chatsNo") + (e.reason ? " " + t("team.chatsReason", { reason: e.reason }) : ""));
   if (e.t === "handed") return e.auto ? t("team.chatsMissed", { by: e.by, to: e.to }) : e.why ? t("team.chatsHandedWhy", { by: e.by, to: e.to, why: e.why }) : t("team.chatsHanded", { by: e.by, to: e.to });
   return e.text;
