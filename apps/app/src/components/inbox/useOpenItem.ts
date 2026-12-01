@@ -2,6 +2,7 @@
 // The item that is open in the inbox, in the one shape IdeaDetail / IdeaDetailPhone take: its brief, the feed, what is
 // already in motion and where each decision goes. The same facts the leader inbox shows (components/dashboard/leader/
 // InboxView), read from the same context, so a decide item behaves the same wherever it opens.
+import { backFrom } from "@/features/cases/back";
 import { holdsRole } from "@/features/auth/identity";
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
@@ -118,12 +119,14 @@ export function useOpenItem(cid: string | null, close: () => void): IdeaProps | 
   };
   // A new idea open on this desk (30 Nov 2026), not in a discussion round: Set up project comes last, after its steps (stepsDeskMoves).
   const steps = !viewing && projects && sc.status === "open" && brief.actions.length > 0 && onStepsWay(sc) ? stepsDeskMoves(sc, S, brief, onDecide, t, { merge: caseActions(sc, me, ctx.role, S, (id) => S.cases.some((x) => x.id === id)).merge }) : null;
+  const backShown = steps !== null && backFrom(sc) !== null;
   return {
     idea, onClose: close, brief, advice: steps ? null : adviceOf(brief, why), ...(steps ? { moves: steps.moves, wait: steps.wait } : {}),
     feed: commentsOn(log, sc.id).map((m) => readableComment(m, t)).map((m) => ({ name: isMe(m.byUserId) ? t("leader.you") : m.by, role: m.rescore ? t("leader.newInformation") : t("leader.comment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId), person: personOrNull(m.by, m.byUserId) })),
     status: talkNote ?? (!q ? null : {
-      ...(back ? { quote: back.text, changed: back.version === null ? null : t("leader.cameBackVersion", { version: back.version }) } : {}),
-      label: q.answer ? t("leader.answeredBy", { name: sc.from }) : q.unanswered !== null ? t("leader.noAnswer", { name: sc.from }) : t("leader.questionOut"),
+      // On the steps way the answer stands in "Back from …" above the steps (components/cases/IdeaSteps): Your move keeps only its moves.
+      ...(back && !backShown ? { quote: back.text, changed: back.version === null ? null : t("leader.cameBackVersion", { version: back.version }) } : {}),
+      label: backShown ? "" : q.answer ? t("leader.answeredBy", { name: sc.from }) : q.unanswered !== null ? t("leader.noAnswer", { name: sc.from }) : t("leader.questionOut"),
       lines: [t("leader.youAsked", { text: q.text || t("leader.oneQuestion"), day: f(q.day) }), ...(q.answer && !back ? [t("leader.answerLine", { text: q.answer.text, day: f(q.answer.day) })] : q.unanswered !== null ? [t("leader.noAnswerLine", { day: f(q.unanswered) })] : [])],
     }),
     onDecide,
