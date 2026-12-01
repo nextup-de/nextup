@@ -27,7 +27,10 @@ export function NoticeBell({ notices }: { notices: NoticeView[] }) {
   const box = useRef<HTMLDivElement>(null);
   const open = pop === "bell";
   const isRead = (n: NoticeView) => n.read || readIds.has(n.id);
-  const needs = notices.filter((n) => needsYou(n.template) && !isRead(n));
+  const { S, me } = useDemo();
+  // A pass to another desk asks the new desk, not the raiser: the raiser's copy sits under "Earlier" (Paper "Notifications · from idea to project").
+  const raisersPass = (n: NoticeView) => n.template === "loop.case.handed" && me.userId !== null && S.cases.some((c) => c.id === n.subjectId && c.fromUserId === me.userId);
+  const needs = notices.filter((n) => needsYou(n.template) && !raisersPass(n) && !isRead(n));
   const unread = notices.some((n) => !isRead(n));
   const earlier = notices.filter((n) => !needs.includes(n)).slice(0, Math.max(0, SHOWN - needs.length));
 

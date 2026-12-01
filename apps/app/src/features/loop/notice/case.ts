@@ -393,7 +393,20 @@ const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink }) =>
   ]);
 };
 
+/** A merge (Paper "Notifications · from idea to project"): both raisers hear which idea theirs was joined with; each opens the idea it joined. */
+const caseMergedNotice: NoticeBuilder = ({ ev, state, kase, send, caseLink, authorOf }) => {
+  const m = kase?.merged;
+  const into = m ? state.cases.find((x) => x.id === m.into) : undefined;
+  if (!kase || !m || !into || (ev.actorUserId ?? null) !== m.byUserId) return;
+  for (const [who, other] of [[authorOf(kase), into], [authorOf(into), kase]] as const) {
+    send(who, (t) => t("mail.mergedSubject", { title: into.title }), (t) => [
+      t("mail.mergedIntro", { actor: ev.actor, other: other.title }), ...(m.note ? ["", `  ${m.note}`] : []), "", t("mail.mergedOpen", { url: caseLink(into) }),
+    ]);
+  }
+};
+
 export const CASE_NOTICES: NoticeBuilders = {
+  "case.merged": caseMergedNotice,
   "case.commented": caseCommentedNotice,
   "case.discussion": viewAskedNotice,
   "case.invited": viewAskedNotice,

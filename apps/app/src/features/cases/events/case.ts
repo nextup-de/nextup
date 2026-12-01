@@ -31,7 +31,7 @@ export type CaseAreaEventType =
   | "case.appealed" // { text, toRoleHolderId? }  the raiser asks for a second look at a no, once per case (D18); the server sets the desk (toRoleHolderId)
   | "case.appeal.decided" // { uphold, reason }  the second look's answer: uphold true keeps the no, final; uphold false reopens the case (D18)
   | "case.invite.declined" // { why? }  an invited person says the discussion is not for them: off the list, no view item (D14)
-  | "case.merged" // { into, note? }  the desk closes this undecided case as a duplicate of `into` (plan SEE, D17): status merged, no notice, no unmerge
+  | "case.merged" // { into, note? }  the desk closes this undecided case as a duplicate of `into` (plan SEE, D17): status merged, no unmerge. Both raisers hear it (Kevin, 30 Nov 2026, nextup#1046: Paper "Notifications · from idea to project")
   | "case.linked" // { to }  the desk marks this case and `to` (the other case's id) as related: both stay as they are, no unlink (plan SEE, D17)
   | "case.folder" // { system: 'sharepoint', url }  the idea's own SharePoint folder; internal: only the folder job appends it, as actor system:files (server/files/auto-folder.ts)
   | "case.unanswered" // {}  the raiser did not answer in time: the case is open on the desk again. internal: only the scheduler appends it, as actor system:clock (features/clock/due.ts)

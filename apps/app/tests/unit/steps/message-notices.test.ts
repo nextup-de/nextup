@@ -26,6 +26,7 @@ const ev = (type: CaseEventType, actor: string, payload: EventPayload = {}, day 
 const raised = ev("case.raised", "J. Schmidt", { kind: "idea", title: "Shorter changeover", body: "x", routeId: "r1", assignee: "T. Vogel", assigneeRoleHolderId: "s_tv" }, 0);
 const STEP = ev("case.step.added", "T. Vogel", { stepKind: "check", title: "Which line?", toUserId: "u_hs", to: "H. Sander" }, 1, "st_c");
 const notices = (events: CaseEvent[]) => loopNotices({ ev: events[events.length - 1], state: reduce(SEED, { events: [raised, ...events], day: 5 }), people, baseUrl: "https://acme.sellux.ch" });
+const raised2: CaseEvent = { ...ev("case.raised", "C. Ilg", { kind: "idea", title: "Batch record typed twice", body: "y", routeId: "r1", assignee: "T. Vogel", assigneeRoleHolderId: "s_tv" }, 0), target: "c_n" };
 
 describe("MESSAGE notices", () => {
   it("a conversation reaches its person, with the message", () => {
@@ -41,5 +42,15 @@ describe("MESSAGE notices", () => {
   it("a comment for everyone mails no one; the bell counts a message as for you", () => {
     expect(notices([ev("case.commented", "C. Ilg", { text: "Count me in." })])).toEqual([]);
     expect(needsYou("loop.case.commented")).toBe(true);
+  });
+});
+
+describe("MERGE notices", () => {
+  it("both raisers hear which idea theirs was joined with", () => {
+    const merged: CaseEvent = { ...ev("case.merged", "T. Vogel", { into: "c_m" }, 2), target: "c_n" };
+    const out = loopNotices({ ev: merged, state: reduce(SEED, { events: [raised, raised2, merged], day: 5 }), people, baseUrl: "https://acme.sellux.ch" });
+    expect(out.map((x) => x.userId).sort()).toEqual(["u_ci", "u_js"]);
+    expect(out.find((x) => x.userId === "u_ci")?.text).toContain("T. Vogel joined your idea with “Shorter changeover”.");
+    expect(out.find((x) => x.userId === "u_js")?.text).toContain("“Batch record typed twice”");
   });
 });
