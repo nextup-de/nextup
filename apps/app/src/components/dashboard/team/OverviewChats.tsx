@@ -115,7 +115,8 @@ export function OverviewChats(p: OverviewChatsProps) {
   const more = p.more ?? [];
   const threads = [
     { id: "desk", kind: "person", name: p.talk.name, sub: p.talk.sub, preview: last ? lineOf(t, last) : t("team.chatsNoResponse"), when: last ? p.f(last.day) : "", unread: p.yourMove },
-    ...more.map((m) => { const l = m.lines[m.lines.length - 1]; return { id: m.id, kind: "person", name: m.name, sub: m.sub, preview: l ? l.text : m.sub, when: l ? p.f(l.day) : "", unread: false }; }),
+    // Each conversation says why it exists (Paper "Messages · interactions" 7): a step's name, or "About this idea".
+    ...more.map((m) => { const l = m.lines[m.lines.length - 1]; return { id: m.id, kind: "person", name: m.name, sub: m.sub, preview: m.aside ?? m.sub, when: l ? p.f(l.day) : "", unread: false }; }),
     { id: "ai", kind: "ai", name: t("team.chatsAiName"), sub: t("team.chatsAiSub"), preview: t("team.chatsAiSub"), when: "", unread: false },
     { id: "feed", kind: "feed", name: t("team.chatsFromFeed"), sub: counts, preview: counts, when: "", unread: false },
   ];
