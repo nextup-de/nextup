@@ -76,7 +76,8 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const [searching, setSearching] = useState(false);
   const [latestFirst, setLatestFirst] = useState(false);
   // The Following tab (Kevin, 30 Nov 2026): the ideas where I added a step that waits on someone else. No tab strip while it is empty (§6).
-  const [tab, setTab] = useState<"review" | "following">("review");
+  // null: not picked yet - To review, or Following while nothing waits to review (a member who only follows ideas, Kevin 1 Dec 2026).
+  const [tab, setTab] = useState<"review" | "following" | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const detail = useOpenItem(cid, () => setCid(null));
   const isOpen = cid !== null && detail !== null;
@@ -146,7 +147,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   };
   const listed = items.filter(matches);
   const following = followingOf(S, me.userId, ctx.log.events);
-  const onFollowing = tab === "following" && following.length > 0;
+  const onFollowing = following.length > 0 && (tab === "following" || (tab === null && items.length === 0));
   const inOrder = (list: InboxItem[]) => latestFirst
     ? [...list].sort((a, b) => (caseOf(b)?.raisedDay ?? -Infinity) - (caseOf(a)?.raisedDay ?? -Infinity))
     : list;
