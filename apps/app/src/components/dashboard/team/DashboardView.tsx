@@ -359,7 +359,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
               sub: cv.kind === "with" ? t("team.chatsWith") : stepSub(cv.step),
               onSend: (text: string) => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text) : act.talk(c.id, cv.userId, text)),
             }))}
-            start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined} />
+            start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined}
+            seenKey={me.userId !== null ? `nh.chatsSeen.${tenant.slug}.${me.userId}.${c.id}` : undefined} />
     );
     if (phone && !inPage) {
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);

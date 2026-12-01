@@ -33,6 +33,8 @@ export type OverviewChatsProps = {
   profileOf: (userId: string | null, name: string) => Opener; // null: no card for this one (no user id)
   /** The idea's other conversations (Kevin, 1 Dec 2026): each step's chat with its person, and the people someone talked to about it. */
   more?: MoreThread[];
+  /** Where this browser keeps how much of each conversation the viewer has seen (per company, person and idea); absent: no unread counts. */
+  seenKey?: string;
   /** Start a conversation with someone about the idea: the people to pick from, and the first message. Absent: no such row. */
   start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
@@ -75,7 +77,26 @@ export function OverviewChats(p: OverviewChatsProps) {
 
   useEffect(() => { const b = bodyRef.current; if (b) b.scrollTop = b.scrollHeight; }, [p.entries.length, thread]);
 
-  const pick = (id: string) => { setThread(id); closeList(); setDraft(""); };
+  // Unread (Paper "Messages · switch conversation": a count per conversation): what others wrote since the viewer last opened it. Kept in this
+  // browser, per company, person and idea - there is no "seen" fact on the server yet.
+  const fromOthers = (id: string): number => {
+    const mine = (by: string | null) => p.me.userId !== null && by === p.me.userId;
+    if (id === "desk") return p.entries.filter((e) => (e.t === "said" || e.t === "asked" || e.t === "answered" || e.t === "decided") && !mine(e.byUserId)).length;
+    const m = (p.more ?? []).find((x) => x.id === id);
+    return m ? m.lines.filter((l) => !mine(l.byUserId)).length : 0;
+  };
+  const [seen, setSeen] = useState<Record<string, number>>(() => {
+    if (!p.seenKey || typeof window === "undefined") return {};
+    try { return JSON.parse(window.localStorage.getItem(p.seenKey) ?? "{}") as Record<string, number>; } catch { return {}; }
+  });
+  const markSeen = (...ids: string[]) => {
+    if (!p.seenKey) return;
+    const next = { ...seen, ...Object.fromEntries(ids.map((id) => [id, fromOthers(id)])) };
+    setSeen(next);
+    try { window.localStorage.setItem(p.seenKey, JSON.stringify(next)); } catch { /* a full or blocked storage only loses the counts */ }
+  };
+  const unreadOf = (id: string): number => (!p.seenKey || id === thread ? 0 : Math.max(0, fromOthers(id) - (seen[id] ?? 0)));
+  const pick = (id: string) => { markSeen(thread, id); setThread(id); closeList(); setDraft(""); };
   const send = () => {
     const text = draft.trim(); if (!text) return;
     p.onSend(text);
@@ -128,7 +149,7 @@ export function OverviewChats(p: OverviewChatsProps) {
       <div className={s.div73}>
         <button type="button" className={s.toggleThreadList} onClick={() => setList(true)} title={t("team.chatsSwitch")} aria-label={t("team.chatsSwitch")} aria-expanded={list}>
           <svg className={s.svg5} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-          {p.yourMove && thread !== "desk" && <span className={s.backCount}>1</span>}
+          {(() => { const n = threads.reduce((sum, x) => sum + unreadOf(x.id), 0) || (p.yourMove && thread !== "desk" ? 1 : 0); return n > 0 ? <span className={s.backCount} data-testid="chats-unread-total">{n}</span> : null; })()}
         </button>
         <span className={s.threadProfile} data-kind={cur.kind} data-avatar={cur.kind === "person" ? avatarTone(cur.name) : undefined}>{cur.kind === "feed" ? <FeedIcon /> : cur.kind === "ai" ? <AiMark /> : cur.kind === "start" ? "+" : initialsOf(cur.name)}</span>
         <div className={s.div74}>
@@ -154,7 +175,7 @@ export function OverviewChats(p: OverviewChatsProps) {
                 <span className={s.initials3} data-kind={x.kind} data-avatar={x.kind === "person" ? avatarTone(x.name) : undefined}>{x.kind === "feed" ? <FeedIcon /> : x.kind === "ai" ? <AiMark /> : initialsOf(x.name)}</span>
                 <span className={s.span8}>
                   <span className={s.span9}><span className={s.name4}>{x.name}</span><span className={s.when2}>{x.when}</span></span>
-                  <span className={s.div10}><span className={s.preview}>{x.preview}</span>{x.unread && <span className={s.span10} />}</span>
+                  <span className={s.div10}><span className={s.preview}>{x.preview}</span>{unreadOf(x.id) > 0 ? <span className={s.unreadCount} data-testid="chats-unread">{unreadOf(x.id)}</span> : x.unread && <span className={s.span10} />}</span>
                 </span>
               </button>
             ))}

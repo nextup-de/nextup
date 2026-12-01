@@ -647,3 +647,6 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
 .initials3[data-kind="start"] { background: var(--nh-card); border: 1px solid var(--nh-line); color: var(--nh-ink-2); }
 .chatsStartLabel { display: block; margin-bottom: var(--nh-sp-6); font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink-2); }
 .chatsStartPick { width: 100%; max-width: 360px; height: 40px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); font: inherit; font-size: var(--nh-fs-ui); color: var(--nh-ink); }
+
+/* Unread in a conversation (Paper "Messages · switch conversation"): a small brown count, as the bell's. */
+.unreadCount { flex: none; min-width: 18px; height: 18px; padding: 0 var(--nh-sp-4); border-radius: var(--radius-full); background: var(--nh-warn); color: var(--nh-on-brand); display: inline-flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700; }
