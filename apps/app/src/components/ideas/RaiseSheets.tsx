@@ -1,7 +1,7 @@
 "use client";
 // The two sheets that open over the chat: the idea itself (edited in place, the same card as the publish
 // preview's) and the AI analysis - five dials with their reasoning, what was found, similar ideas, reviewers
-// and sources. The analysis also stands in the chat, above NextUp's first reply (RaiseChat.tsx). Props in.
+// and sources. The dials also stand on top of the chat, folded (ScoreStrip, RaiseChat.tsx). Props in.
 import Link from "next/link";
 import { useState } from "react";
 import type { CompanyFact } from "@/features/ideas/company-read";
@@ -56,12 +56,11 @@ export function IdeaSheet({ initial, card, locked, onChange, onTitle, onClose }:
   );
 }
 
-// What the analysis shows: in its own sheet, and in the chat under NextUp's first reply.
+// What the analysis shows in its own sheet; its dials also stand on top of the chat (ScoreStrip).
 export type AnalysisData = {
   dials: Dial[]; company: Record<DialKey, CompanyFact[]>; // what was looked up across the company, per dial
   summary: string; advice: Advice; pattern: string; cats: string[];
   similar: Similar[]; reviewers: Reviewer[]; sources: Source[];
-  improved?: DialKey[]; // the first feedback in the chat: the checks that came out better than the idea as written
   byAi: boolean; // false: no model answered, this is the keyword benchmark, and the page says so
 };
 
@@ -81,9 +80,62 @@ export function AnalysisSheet({ ready, onClose, ...a }: AnalysisData & { ready: 
   return <Sheet closeLabel={t("ideas.sheetCloseAnalysis")} onClose={onClose} an><Analysis {...a} /></Sheet>;
 }
 
-// The five dials (each opens to its reasoning) and what the AI found. `inChat`: under NextUp's first reply -
-// a card in the thread, up to the similar ideas; the reviewers and sources stay in the sheet.
-export function Analysis({ dials, company, summary, advice, pattern, cats, similar, reviewers, sources, improved, byAi, inChat = false }: AnalysisData & { inChat?: boolean }) {
+// One dial: the ring, its number and the button that opens its reasoning. `quiet` (the chat's strip): a dial
+// with nothing on it shows no number and does not open (DESIGN_RULES §2).
+function Gauge({ x, open, quiet = false, onToggle }: { x: Dial; open: boolean; quiet?: boolean; onToggle: () => void }) {
+  const t = useT();
+  const shown = !quiet || (x.scored && x.value > 0);
+  return (
+    <div className={s.dial} data-open={open}>
+      <span className={s.dialLabel}>{x.label}</span>
+      <div className={s.gauge}>
+        <svg viewBox="0 0 72 72" aria-hidden="true">
+          <circle cx="36" cy="36" r="30" fill="none" stroke="var(--nh-progress-open)" strokeWidth="10" strokeLinecap="round" strokeDasharray="141.4 188.5" />
+          <circle className={s.arc} cx="36" cy="36" r="30" fill="none" stroke="var(--nh-brand)" strokeWidth="10" strokeLinecap="round" strokeDasharray={(141.4 * x.value / 100).toFixed(1) + " 188.5"} />
+        </svg>
+        {shown && <div className={s.gaugeText}><span className={s.gaugeVal} data-long={x.scored && x.value >= 100}>{x.scored ? x.value : "–"}</span><span className={s.gaugeOf}>/ 100</span></div>}
+        {shown && (
+          <button type="button" className={s.dialBtn} aria-expanded={open} title={t("ideas.sheetShowReasoning")} aria-label={t("ideas.sheetShowReasoningFor", { label: x.label })} onClick={onToggle}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="var(--nh-on-brand)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The chat's five dials, pinned above the conversation and kept current: closed, they are only the rings. An open
+// one says its one point, what it is based on, and leads to the full analysis. A reading the rules made says so.
+export function ScoreStrip({ dials, company, sources, byAi, onAnalysis }: Pick<AnalysisData, "dials" | "company" | "sources" | "byAi"> & { onAnalysis: () => void }) {
+  const t = useT();
+  const [open, setOpen] = useState<DialKey | null>(null);
+  const d = dials.find((x) => x.key === open && x.scored && x.value > 0) ?? null;
+  const looked = d ? [...new Set(company[d.key].map((f) => f.source))] : [];
+  const based = looked.length ? looked : sources.slice(0, 3).map((x) => x.name);
+  return (
+    <div className={s.scores} role="group" aria-label={t("ideas.chatScores")}>
+      <div className={s.dialsBox}>
+        <div className={s.dials}>
+          {dials.map((x) => <Gauge key={x.key} x={x} quiet open={d?.key === x.key} onToggle={() => setOpen(d?.key === x.key ? null : x.key)} />)}
+        </div>
+      </div>
+      {!byAi && <span className={s.scoresRules}>{t("ideas.sheetRulesFound")}</span>}
+      {d && (
+        <div className={s.point}>
+          <p className={s.pointText}>{d.note}</p>
+          <div className={s.pointFoot}>
+            {based.length > 0 && <span className={s.pointKey}>{t("ideas.sheetBasedOn")}</span>}
+            {based.map((b) => <span key={b} className={s.cat}>{b}</span>)}
+            <button type="button" className={s.pointMore} onClick={onAnalysis}>{t("ideas.sheetFullAnalysis")}<Icon name="right" size={9.75} width={2.6} /></button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The five dials (each opens to its reasoning) and what the AI found, in the analysis sheet.
+export function Analysis({ dials, company, summary, advice, pattern, cats, similar, reviewers, sources, byAi }: AnalysisData) {
   const t = useT();
   const [open, setOpen] = useState<number | null>(null);
   const d = open === null ? null : dials[open];
@@ -97,29 +149,14 @@ export function Analysis({ dials, company, summary, advice, pattern, cats, simil
       ))}
     </div>
   );
-  const body = (
+  return (
     <>
       <div className={s.dialsBox}>
         <div className={s.dials}>
           {dials.map((x, i) => (
-            <div key={x.key} className={s.dial} data-open={open === i}>
-              <span className={s.dialLabel}>{x.label}{improved?.includes(x.key) && <span className={s.dialUp} role="img" aria-label={t("ideas.sheetImproved")} title={t("ideas.sheetImproved")}>▲</span>}</span>
-              <div className={s.gauge}>
-                <svg viewBox="0 0 72 72" aria-hidden="true">
-                  <circle cx="36" cy="36" r="30" fill="none" stroke="var(--nh-progress-open)" strokeWidth="10" strokeLinecap="round" strokeDasharray="141.4 188.5" />
-                  <circle className={s.arc} cx="36" cy="36" r="30" fill="none" stroke="var(--nh-brand)" strokeWidth="10" strokeLinecap="round" strokeDasharray={(141.4 * x.value / 100).toFixed(1) + " 188.5"} />
-                </svg>
-                <div className={s.gaugeText}><span className={s.gaugeVal} data-long={x.scored && x.value >= 100}>{x.scored ? x.value : "–"}</span><span className={s.gaugeOf}>/ 100</span></div>
-                <button type="button" className={s.dialBtn} aria-expanded={open === i} title={t("ideas.sheetShowReasoning")} aria-label={t("ideas.sheetShowReasoningFor", { label: x.label })} onClick={() => setOpen(open === i ? null : i)}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="var(--nh-on-brand)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </button>
-              </div>
-            </div>
+            <Gauge key={x.key} x={x} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
           ))}
         </div>
-        {improved && improved.length > 0 && (
-          <p className={s.dialsGain}><b>{t("ideas.sheetChecksImproved", { n: improved.length, total: dials.length })}</b> {improved.map((k) => dials.find((x) => x.key === k)?.label).filter(Boolean).join(", ")}</p>
-        )}
       </div>
 
       {d ? (
@@ -161,7 +198,6 @@ export function Analysis({ dials, company, summary, advice, pattern, cats, simil
               );
             })}
           </div>
-          {!inChat && <>
           <div className={s.sec} data-rule="true" data-gap="7">
             <span className={s.secLabel}>{t("ideas.sheetReviewers")}</span>
             {reviewers.map((r) => (
@@ -176,10 +212,8 @@ export function Analysis({ dials, company, summary, advice, pattern, cats, simil
             {sourceList}
           </div>
           {byAi && <span className={s.disclaimer}>{t("ideas.sheetDisclaimer")}</span>}
-          </>}
         </>
       )}
     </>
   );
-  return inChat ? <div className={`${s.paper} ${s.anChat}`} data-an="true" role="group" aria-label={t("ideas.sheetFullAnalysis")}>{body}</div> : body;
 }

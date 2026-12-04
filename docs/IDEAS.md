@@ -174,23 +174,24 @@ benchmark and says so. The two differ as follows; everything else below is the s
 | Questions ("Still unclear", the rail) | the reading's open questions (`gapsFromReading`), the first one not marked "not sure" being the one asked now | the five points of the rail, clear once the benchmark finds their fact |
 | Similar ideas | the earlier items the reading named, "the same problem" or "about the same thing", or "Checked against N earlier items" when it found none | the keyword match against known cases and problems |
 | Routing | the page's evaluation takes the reading's routing row as the model's proposal (`proposalOf`) | the keyword row |
-| ▲ / ▼ since the last message | between the last two readings; the first analysis keeps the first reading | between the benchmark's two steps |
+| ↑ / ↓ since the last message | between the last two readings | between the benchmark's two steps |
 | Labels | "AI analysis", "AI suggestions only. You make the decision." | "Checked by rules", "Checked by rules - no AI answered"; no AI note |
 
 The demo script (`/demo`) reads as the AI does but is prepared text, with no model behind it.
 
-- **The full analysis above NextUp's first reply** (`Analysis` in `components/ideas/RaiseSheets.tsx`,
-  `inChat`): the five dials with their numbers, what the AI found, the advice, pattern, categories and
-  similar ideas. Once later replies came, it keeps the scores of the first message.
-- **The AI analysis under every later reply** (`ReadCard` in `components/ideas/RaiseChat.tsx`): the
-  analysis' five dials - Value, Feasibility, Cost, Fit, Risk (`dialsOf` in `features/ideas/raise.ts`) -
-  each as a bar, one word (`levelOf`: Strong / Medium / Weak; for Cost and Risk the cost or the risk
-  itself, so Low is good there) and what was found, then the advice (Approve / Pilot / Needs info).
-  No numbers there: they stay in the full analysis ("View full analysis").
-- **One question at a time**: under the latest reply, "Still unclear" holds a single point - the one the
-  rail is asking now. Under earlier replies it reads "Asked", ticked once answered. With a reading the
-  model words its questions anew each turn, so an earlier one that is no longer listed stays "Asked"
-  with no tick: it may only have been reworded.
+- **The five dials on top of the chat** (`ScoreStrip` in `components/ideas/RaiseSheets.tsx`): once NextUp
+  has read the idea, its five dials - Value, Feasibility, Low cost, Fit, Low risk - stand pinned above the
+  conversation as rings with their numbers, always as the idea reads now. A dial with nothing on it shows
+  no number and does not open (DESIGN_RULES §2); any other opens to its one point, what it is based on and
+  "Full analysis" (the sheet: what the AI found, advice, pattern, categories, similar ideas, sources).
+  Read by rules, the strip says "Checked by rules - no AI answered". On a phone it wraps and scrolls away.
+- **A reply is one question** (`Question` in `components/ideas/RaiseChat.tsx`, DESIGN_RULES §9): the point
+  the rail is asking now, numbered. The coach's own words open from it; they start open when the author's
+  message was itself a question. Above it, one chip per dial the answer before it moved, up or down, with
+  where it stands now; nothing moved, nothing shown. Under earlier replies, what they asked, one quiet line
+  each, ticked once answered, opening to that reply's words. With a reading the model words its questions
+  anew each turn, so an earlier one that is no longer listed stays with no tick: it may only have been
+  reworded.
 - **The rail on the right: the five points a decision needs** (`RAIL`, `railOf`; with a reading the rail
   lists the reading's open questions instead, in the order the model gave them): the same five, each
   with the one fact the person who decides cannot do without - a number on what it saves, who can
@@ -216,9 +217,8 @@ company, no login, no database, no model. It opens on `/demo/raise`; the bar's D
   Value is next after the idea, the first step after the first answer, and after the last answer it
   reads "Ready to publish" and the chat offers Publish now. The first answer stays in the chat instead
   of opening the analysis.
-- **No numbers in the replies.** The AI analysis card under each latest reply shows the five dials as
-  bars and words; the numbers are in the analysis. All of it is the benchmark's own, computed in the
-  browser. `tests/unit/ideas-demo-script.test.ts` checks that what the replies say (goal, decider, over
+- **The dials once, on top.** A reply shows only what the answer moved; the five dials stand above the
+  chat. All of it is the benchmark's own, computed in the browser. `tests/unit/ideas-demo-script.test.ts` checks that what the replies say (goal, decider, over
   the line, the two points that stay open without blocking it) and the rail's steps are still true.
 - **The published case carries the main points** (`DEMO_CASE`): one sentence as the idea, the context,
   then `*Label* text` lines (Goal, First step, Cost, Then, Still open) that the case view lists as facts

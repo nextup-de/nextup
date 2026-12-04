@@ -33,11 +33,11 @@ test("one line is evaluated, analysed, and the rail shows what a decision still 
   for (const label of ["Value", "Feasibility", "Low cost", "Fit", "Low risk"]) await expect(page.getByText(label, { exact: true })).toBeVisible();
   await close.click();
 
-  // The chat: the coach's first answer under the full analysis, one point still unclear, and the
+  // The chat: the five dials on top, the coach's first answer folded in its one question, and the
   // rail of the unclear topics (2 to 20, MAX_TOPICS), the coach asking one of them now.
   await expect(aiMessages(page).first()).toContainText(/\S.{40,}/);
-  await expect(page.getByRole("group", { name: "Full analysis" })).toHaveCount(1);
-  await expect(page.getByRole("group", { name: "Still unclear" }).getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Scores" })).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Still unclear" })).toHaveCount(1);
   const segs = page.locator("[data-rail-seg]");
   await expect.poll(() => segs.count()).toBeGreaterThanOrEqual(2);
   expect(await segs.count()).toBeLessThanOrEqual(20);
