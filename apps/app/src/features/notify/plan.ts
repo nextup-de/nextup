@@ -17,6 +17,7 @@ import { OVERLOAD_LOOP_TYPES, OVERLOAD_REMINDER_AUDIENCE } from "./areas/overloa
 import { PROJECT_LOOP_TYPES, PROJECT_REMINDER_AUDIENCE } from "./areas/project";
 import type { PlanEvent, ReminderAudienceFn } from "./areas/shared";
 import { ADD_MAIL_PREFIX, noticeChannelFor, type NoticeChannelRule } from "./channels";
+import { chosenChannels } from "./rows";
 import { followsTemplate, NOTIFY_GROUPS, type NotifyGroup } from "./digest";
 import { gateOf, prefOf, NO_PREF, type GateCompany } from "./gate";
 import { toPublicEvents } from "./public-events";
@@ -102,6 +103,9 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
     const viaTeams = !!ctx.teamsOn && !!p.teams;
     if (rule === "mail") return ["mail"];
     if (rule === "both") return viaTeams ? ["mail", "teams"] : ["mail"];
+    // The person's own choice for the notice's row (Paper "Notifications · interactions" 5): Teams, mail, both or only the bell.
+    const chosen = chosenChannels(template, ctx.prefs.filter((r) => r.userId === p.id), viaTeams);
+    if (chosen) return chosen;
     if (!viaTeams) return ["mail"];
     return group && hasPref(p.id, `${ADD_MAIL_PREFIX}${group}`) ? ["teams", "mail"] : ["teams"];
   };

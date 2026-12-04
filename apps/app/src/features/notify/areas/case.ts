@@ -19,7 +19,7 @@ export const CASE_LOOP_TYPES = [
 
 /** The loop templates of the case events, as the profile's switches name them; and loop.case.following, what moved on an idea one follows
  *  (features/loop/notice/case.ts, Kevin 1 Dec 2026). */
-export const CASE_LOOP_TEMPLATES: readonly string[] = [...CASE_LOOP_TYPES.map((t) => `loop.${t}`), "loop.case.following"];
+export const CASE_LOOP_TEMPLATES: readonly string[] = [...CASE_LOOP_TYPES.map((t) => `loop.${t}`), "loop.case.following", "loop.case.explore"];
 
 /** Templates added after people set their switches, each with the older one it follows (see notify/digest.ts FOLLOWS). */
 export const CASE_FOLLOWS: Record<string, string> = {
@@ -28,7 +28,7 @@ export const CASE_FOLLOWS: Record<string, string> = {
   "loop.case.reopened": "loop.case.decided", "loop.case.appealed": "loop.case.decided", "loop.case.appeal.decided": "loop.case.decided",
   "loop.case.override": "loop.case.decided", "loop.case.revised": "loop.case.decided",
   "loop.case.step.added": "loop.case.decided", "loop.case.step.answered": "loop.case.decided", "loop.case.step.reminded": "loop.case.decided",
-  "loop.case.following": "loop.case.decided", "loop.case.commented": "loop.case.decided", "loop.case.merged": "loop.case.decided",
+  "loop.case.following": "loop.case.decided", "loop.case.commented": "loop.case.decided", "loop.case.merged": "loop.case.decided", "loop.case.explore": "loop.case.decided",
   "reminder.question": "reminder.deadline", "reminder.triage": "reminder.deadline",
   "reminder.appeal": "reminder.deadline", "reminder.view": "reminder.checkin",
 };

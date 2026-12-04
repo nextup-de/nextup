@@ -1,4 +1,5 @@
 // The case area of the loop mails (REG/D10): one builder per case.* event type. NOR and SEE add theirs here, never in notice.ts.
+import { EXPLORE_TEMPLATE } from "@/features/notify/rows";
 import { usersOfRole } from "@/features/auth/identity";
 import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
@@ -376,7 +377,7 @@ const andFollowers = (type: keyof typeof FOLLOW_LINES, own: NoticeBuilder): Noti
  * A message to someone about the idea (Kevin, 1 Dec 2026): in a conversation with one person, that person hears it; in a step's chat, the
  * other side - the step's person when someone else wrote, else whoever added the step. The message itself, and the way to answer.
  */
-const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink }) => {
+const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, authorOf }) => {
   const text = (pl.text ?? "").trim();
   if (!kase || !text) return;
   const writer = ev.actorUserId ?? null;
@@ -387,7 +388,15 @@ const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink }) =>
     if (!st) return;
     to = st.toUserId !== null && st.toUserId !== writer ? st.toUserId : st.byUserId;
   }
-  if (to === null) return;
+  if (to === null) {
+    // A comment for everyone, on the idea in Explore: its raiser hears it, unless they wrote it.
+    if (typeof pl.withUserId !== "string" && typeof pl.stepId !== "string" && !pl.rescore) {
+      send(authorOf(kase), (t) => t("mail.exploreSubject", { name: ev.actor, title: kase.title }), (t) => [
+        t("mail.exploreIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.exploreOpen", { url: caseLink(kase) }),
+      ], EXPLORE_TEMPLATE);
+    }
+    return;
+  }
   send(to, (t) => t("mail.messageSubject", { name: ev.actor, title: kase.title }), (t) => [
     t("mail.messageIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.messageOpen", { url: caseLink(kase) }),
   ]);
