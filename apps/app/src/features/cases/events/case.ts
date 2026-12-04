@@ -92,6 +92,7 @@ export type CaseAreaPayload = {
   withUserId?: string; // case.commented: a conversation about the idea with this person (Kevin, 1 Dec 2026), not a comment for everyone
   chat?: string; // case.chat.seen: which conversation - "desk", "step:<step id>" or "with:<user id>"
   upTo?: string; // case.chat.seen: the id of the last line the actor has read in it
+  sendVia?: "teams" | "mail"; // case.commented, case.answered: the writer also sent it to the other person this way (Paper "Messages · interactions" 3-4); absent: only in NextUp
   revisitDay?: number; // case.decided no: the working day it comes back (not-now: required)
   duplicateOf?: string; // case.decided no, category duplicate: the case or project it is a duplicate of
   thank?: true; // case.decided no: thank the raiser in Explore, with the reason (Kevin, 30 Nov 2026, nextup#1046)

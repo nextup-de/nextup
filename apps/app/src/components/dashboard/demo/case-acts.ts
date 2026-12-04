@@ -17,14 +17,14 @@ export type CaseActs = {
   decide: (id: string, answer: "yes" | "no", reason?: string, note?: string) => void;
   hand: (id: string, seatId: string, why?: string) => void; // the seat id; its label rides along as `to` (IDN/D5, D13)
   ask: (id: string, text: string) => void;
-  answer: (id: string, text: string) => void;
+  answer: (id: string, text: string, sendVia?: "teams" | "mail") => void;
   /** The raiser takes back an idea nobody decided yet (decision Q1.14); `note` is the optional line why. */
   withdraw: (id: string, note: string) => void;
   override: (id: string, proposed: string | null, chosen: string) => void;
   follow: (caseId: string) => boolean; // follow an idea or stop (Kevin, 1 Dec 2026) - true when now following
   affect: (caseId: string, why?: string) => boolean; // "this affects me too" (+ why, from a lead) - true when added, false when withdrawn
-  comment: (caseId: string, text: string) => void;
-  talk: (caseId: string, withUserId: string, text: string) => void; // a conversation about the idea with one person (Kevin, 1 Dec 2026)
+  comment: (caseId: string, text: string, sendVia?: "teams" | "mail") => void;
+  talk: (caseId: string, withUserId: string, text: string, sendVia?: "teams" | "mail") => void; // a conversation about the idea with one person (Kevin, 1 Dec 2026)
   chatSeen: (caseId: string, chat: string, upTo: string) => void; // read one of the idea's conversations up to that line (Kevin, 4 Dec 2026)
   rescore: (caseId: string, text: string) => void; // new information: the score is re-evaluated with it
   // The discussion stage (docs/plans/2026-10-15_idea-to-project.md)
@@ -70,7 +70,7 @@ export type CaseActs = {
   remindStep: (caseId: string, stepId: string) => void;
   removeStep: (caseId: string, stepId: string) => void;
   /** A line in a step's own chat. */
-  stepComment: (caseId: string, stepId: string, text: string) => void;
+  stepComment: (caseId: string, stepId: string, text: string, sendVia?: "teams" | "mail") => void;
   /** The raiser sends a rejected idea again for a new judgement. */
   resend: (caseId: string) => void;
 };
@@ -87,7 +87,7 @@ export function caseActs(d: ActDeps): CaseActs {
     decide: (id, answer, reason, note) => emit("case.decided", id, { answer, reason, note }),
     hand: (id, seatId, why) => emit("case.handed", id, handPayload(seed.seats, seatId, why)),
     ask: (id, text) => emit("case.asked", id, { text }),
-    answer: (id, text) => emit("case.answered", id, { text }),
+    answer: (id, text, sendVia) => emit("case.answered", id, { text, ...(sendVia ? { sendVia } : {}) }),
     withdraw: (id, note) => emit("case.withdrawn", id, note ? { note } : {}),
     override: (id, proposed, chosen) => emit("case.override", id, { proposed, chosen }),
     follow: (caseId) => {
@@ -118,8 +118,8 @@ export function caseActs(d: ActDeps): CaseActs {
       });
       return added;
     },
-    comment: (caseId, text) => emit("case.commented", caseId, { text }),
-    talk: (caseId, withUserId, text) => emit("case.commented", caseId, { text, withUserId }),
+    comment: (caseId, text, sendVia) => emit("case.commented", caseId, { text, ...(sendVia ? { sendVia } : {}) }),
+    talk: (caseId, withUserId, text, sendVia) => emit("case.commented", caseId, { text, withUserId, ...(sendVia ? { sendVia } : {}) }),
     chatSeen: (caseId, chat, upTo) => emit("case.chat.seen", caseId, { chat, upTo }),
     rescore: (caseId, text) => emit("case.commented", caseId, { text, rescore: true }),
     discuss: (caseId, invited, missing, invitedUserIds) => emit("case.discussion", caseId, { invited, invitedUserIds, missing }),
@@ -149,7 +149,7 @@ export function caseActs(d: ActDeps): CaseActs {
     answerStep: (caseId, stepId, stepAnswer, text) => emit("case.step.answered", caseId, { stepId, stepAnswer, ...(text?.trim() ? { text: text.trim() } : {}) }),
     remindStep: (caseId, stepId) => emit("case.step.reminded", caseId, { stepId }),
     removeStep: (caseId, stepId) => emit("case.step.removed", caseId, { stepId }),
-    stepComment: (caseId, stepId, text) => emit("case.commented", caseId, { text, stepId }),
+    stepComment: (caseId, stepId, text, sendVia) => emit("case.commented", caseId, { text, stepId, ...(sendVia ? { sendVia } : {}) }),
     resend: (caseId) => emit("case.reopened", caseId, { why: "resent" }),
   };
 }
