@@ -14,6 +14,10 @@ describe("noticeView", () => {
     expect(noticeView(row()).link).toBe("/idea?id=c_1");
     expect(noticeView(row({ template: "loop.project.started", data: { subjectId: "p_1" } })).link).toBe("/projects/p_1");
   });
+  it("keeps the event a loop notice was about, so the bell can name who did it; none for a reminder", () => {
+    expect(noticeView(row({ data: { subjectId: "c_1", eventId: "e_9" } })).eventId).toBe("e_9");
+    expect(noticeView(row({ template: "reminder.step", data: { subjectId: "c_1" } })).eventId).toBeNull();
+  });
   it("one about nothing it can name stays without a link", () => {
     expect(noticeView(row({ template: "budget.warn", data: {} })).link).toBeNull();
   });

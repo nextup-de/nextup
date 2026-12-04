@@ -76,6 +76,18 @@ export type Comment = { id: string; by: string; byUserId?: string | null; text: 
  * with the day they said it or the case was merged. `mergedIn` is the reducer's own list when the caller has it; without it the merges are read
  * from the log: a merge counts when its case was still undecided, not withdrawn and not merged before, and points at this case.
  */
+/** How far this person has read each of an idea's conversations (case.chat.seen; Kevin, 4 Dec 2026): conversation id → the id of the last line read. */
+export function chatsSeen(log: { readonly events: readonly CaseEvent[] }, caseId: string, userId: string | null): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (userId === null) return out;
+  for (const e of log.events) {
+    if (e.type !== "case.chat.seen" || e.target !== caseId || (e.actorUserId ?? null) !== userId) continue;
+    const { chat, upTo } = e.payload;
+    if (typeof chat === "string" && typeof upTo === "string") out[chat] = upTo;
+  }
+  return out;
+}
+
 /** The ideas this person follows (case.followed, not taken back by case.unfollowed; Kevin, 1 Dec 2026), in the order they followed them. */
 export function followedBy(log: { readonly events: readonly CaseEvent[] }, userId: string | null): string[] {
   if (userId === null) return [];

@@ -240,3 +240,14 @@ dl.panel > dt:first-of-type, dl.panel > dd:first-of-type { border-top: 0; }
   .title { font-size: var(--nh-fs-2xl); }
   dl.panel { grid-template-columns: 96px minmax(0, 1fr); }
 }
+
+/* On a phone (Paper "Phone · Inbox idea"): Feed and History are tabs of the idea, not cards beside it; wider, the other way round. */
+.sideCards { display: flex; flex-direction: column; gap: var(--nh-gap); }
+.tabBody.phoneTab, .tab.phoneTab { display: none; }
+@media (max-width: 760px) {
+  .sideCards { display: none; }
+  .tab.phoneTab { display: inline-flex; }
+  .tabBody.phoneTab { display: flex; }
+  .tabs { align-self: stretch; }
+  .tabs .tab { flex: 1; justify-content: center; padding: 0 var(--nh-sp-8); }
+}
