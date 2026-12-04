@@ -38,7 +38,7 @@ const beforePages = (p: ReducedProject) => Object.fromEntries(Object.entries(p)
   }) : value]));
 
 // The folder job's case.folder adds an empty folder to every case; leave the pre-OVL golden unchanged.
-const beforeFolder = <T extends object>(c: T) => Object.fromEntries(Object.entries(c).filter(([key]) => key !== "folder"));
+const beforeFolder = <T extends object>(c: T) => Object.fromEntries(Object.entries(c).filter(([key]) => key !== "folder" && key !== "steps")); // steps: the steps before the yes (30 Nov 2026), newer than the golden
 
 it("OVL replay writes the golden of a pre-OVL log", async () => {
   const state = reduce(SEED, logFromRows(REPLAY_ROWS, DAY));

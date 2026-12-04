@@ -95,7 +95,7 @@ afterAll(async () => {
 
 const ownerName = () => seed.seats.find((s) => s.id === ownerSeat)!.label;
 const deputyName = () => seed.seats.find((s) => s.id === deputySeat)!.label;
-const noLink = (duplicateOf: unknown): EventPayload => ({ answer: "no", category: "duplicate", reason: REASON, duplicateOf: duplicateOf as string });
+const noLink = (duplicateOf: unknown): EventPayload => ({ answer: "no", category: "duplicate", reason: REASON, changeIf: "A cheaper way to do it", duplicateOf: duplicateOf as string });
 const REFUSED = "Pick a case or project you can see that already covers it.";
 
 describe("NOR server boundaries", () => {

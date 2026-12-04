@@ -151,10 +151,10 @@ describe("TMS bot endpoint", () => {
 
   it("no with text appends case.decided no with the reason", async () => {
     await raiseCase("tb-no");
-    await post(SLUG, submit(OWNER_AAD, { kind: "answer", caseId: "tb-no", cardId: "c1", answer: "no", category: "no-budget", text: "Too costly this quarter, the budget for tools is already spent." }), fake.mintToken());
+    await post(SLUG, submit(OWNER_AAD, { kind: "answer", caseId: "tb-no", cardId: "c1", answer: "no", category: "no-budget", text: "Too costly this quarter, the budget for tools is already spent.", changeIf: "A cheaper way to do it" }), fake.mintToken());
     const rows = await events("case.decided", "tb-no");
     expect(rows).toHaveLength(1);
-    expect(rows[0].payload).toMatchObject({ answer: "no", category: "no-budget", reason: "Too costly this quarter, the budget for tools is already spent." });
+    expect(rows[0].payload).toMatchObject({ answer: "no", category: "no-budget", reason: "Too costly this quarter, the budget for tools is already spent.", changeIf: "A cheaper way to do it" });
   });
 
   it("ask appends case.asked", async () => {
@@ -245,10 +245,10 @@ describe("SET Teams yes opens a draft", () => {
 
   it("a no keeps its behaviour with projects on", async () => {
     await raiseCase("tb-draft-no");
-    await post(SLUG, submit(OWNER_AAD, { kind: "answer", caseId: "tb-draft-no", cardId: "c1", answer: "no", category: "no-budget", text: "Too costly this quarter, the budget for tools is already spent." }), fake.mintToken());
+    await post(SLUG, submit(OWNER_AAD, { kind: "answer", caseId: "tb-draft-no", cardId: "c1", answer: "no", category: "no-budget", text: "Too costly this quarter, the budget for tools is already spent.", changeIf: "A cheaper way to do it" }), fake.mintToken());
     const rows = await events("case.decided", "tb-draft-no");
     expect(rows).toHaveLength(1);
-    expect(rows[0].payload).toMatchObject({ answer: "no", category: "no-budget", reason: "Too costly this quarter, the budget for tools is already spent." });
+    expect(rows[0].payload).toMatchObject({ answer: "no", category: "no-budget", reason: "Too costly this quarter, the budget for tools is already spent.", changeIf: "A cheaper way to do it" });
     expect(rows[0].payload).not.toHaveProperty("draft");
   });
 });
@@ -256,7 +256,7 @@ describe("SET Teams yes opens a draft", () => {
 describe("NOR Teams no", () => {
   const REASON = "The budget for this year is already spent on the new line.";
   const no = (caseId: string, extra: Record<string, unknown>, aad = OWNER_AAD) =>
-    post(SLUG, submit(aad, { kind: "answer", caseId, cardId: "c1", answer: "no", ...extra }), fake.mintToken());
+    post(SLUG, submit(aad, { kind: "answer", caseId, cardId: "c1", answer: "no", changeIf: "A cheaper way to do it", ...extra }), fake.mintToken());
   /** The company's date `ahead` working days from today, and today's working-day number. */
   async function when(ahead: number) {
     const cal = await loadCalendar(companyId);
@@ -274,22 +274,23 @@ describe("NOR Teams no", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].payload).toEqual({ answer: "no", category: "not-now", reason: REASON, changeIf: "A quote under 5000 euro", revisitDay: today + 5 });
     expect(lastCardText()).toContain("You said no");
-    // Without a date or what would make it a yes, and for a category that needs no date, only what was given is written.
+    // Without a date, and for a category that needs no date, only what was given is written; what would make it a yes always is (30 Nov 2026).
     await raiseCase("tn-plain");
     await no("tn-plain", { category: "no-fit", text: REASON });
-    expect((await events("case.decided", "tn-plain"))[0].payload).toEqual({ answer: "no", category: "no-fit", reason: REASON });
+    expect((await events("case.decided", "tn-plain"))[0].payload).toEqual({ answer: "no", category: "no-fit", reason: REASON, changeIf: "A cheaper way to do it" });
     await raiseCase("tn-budget");
     await no("tn-budget", { category: "no-budget", text: REASON, revisitDay: (await when(3)).iso });
     expect((await events("case.decided", "tn-budget"))[0].payload).toMatchObject({ category: "no-budget", revisitDay: (await when(3)).today + 3 });
   });
 
-  it("a short reason, a missing category and a not-now without a date are refused on the card, and nothing is written", async () => {
+  it("a short reason, a missing category, no line on what would make it a yes and a not-now without a date are refused on the card, and nothing is written", async () => {
     await raiseCase("tn-refuse");
     const { iso } = await when(5);
     const refused: [string, Record<string, unknown>, string][] = [
       ["a reason one character short", { category: "no-fit", text: REASON.slice(0, 39) }, "at least 40 characters"],
       ["no reason", { category: "no-fit" }, "at least 40 characters"],
       ["no category", { text: REASON }, "Pick why you say no"],
+      ["nothing on what would make it a yes", { category: "no-fit", text: REASON, changeIf: "" }, "what would make it a yes"],
       ["not-now without a date", { category: "not-now", text: REASON }, "needs the date it should come back"],
       ["a date on a category that cannot come back", { category: "risk", text: REASON, revisitDay: iso }, "Only Not now and No budget"],
     ];
@@ -346,7 +347,7 @@ describe("NOR Teams no", () => {
     await no("tn-reopen", { category: "no-fit", text: REASON });
     const rows = await events("case.decided", "tn-reopen");
     expect(rows).toHaveLength(2);
-    expect(rows[1].payload).toEqual({ answer: "no", category: "no-fit", reason: REASON });
+    expect(rows[1].payload).toEqual({ answer: "no", category: "no-fit", reason: REASON, changeIf: "A cheaper way to do it" });
     expect(lastCardText()).toContain("You said no");
   });
 

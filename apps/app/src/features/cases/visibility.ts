@@ -98,6 +98,8 @@ export function accessKeys(c: ReducedCase, ctx: VisCtx): string[] {
       for (const id of approverRoleIds(c, { seats: ctx.seats, approvals: { ...EMPTY_APPROVAL_CONFIG, councils: ctx.approvals?.councils ?? [], roles: [] } })) role(id);
       for (const id of approverUserIds(c)) user(id); // the named approvers of a parallel run (decision A)
     }
+    // The people the steps before the desk's yes ask (30 Nov 2026): from the step on, in every round, unless it was removed.
+    for (const st of c.steps) if (st.removed === null) user(st.toUserId);
   }
   if (visibility === "everyone") keys.add("all");
   if (visibility === "custom") {

@@ -65,6 +65,7 @@ test("a raised problem goes round the whole loop", async ({ page }) => {
     await sheet(page).getByRole("button", { name: /No budget this year/ }).click();
     await expect(sheet(page).getByRole("button", { name: /Write the reason/ })).toBeVisible();
     await sheet(page).getByRole("textbox", { name: /Your reason/ }).fill(NO_REASON);
+    await sheet(page).getByRole("textbox", { name: /What would make it a yes/ }).fill("A cheaper way to do it");
     await sheet(page).getByRole("button", { name: "Send the no" }).click();
     await expect(sheet(page)).toBeHidden();
     await expect(page.getByText(/Answered “no” in 0 days — No budget this year\./)).toBeVisible();

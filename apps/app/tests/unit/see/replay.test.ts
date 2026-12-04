@@ -69,7 +69,7 @@ export const EVENTS: CaseEvent[] = [
 ];
 
 /** What a case was before SEE: everything but the SEE fields. */
-const SEE_FIELDS = ["follows", "followedBy", "sameAs", "related", "merged", "mergedIn", "links", "review", "cost", "approvals", "approvalRuns", "openingRunId", "folder"] as const; // review to openingRunId: plan GAT's, folder: the folder job's, newer than the golden
+const SEE_FIELDS = ["follows", "followedBy", "sameAs", "related", "merged", "mergedIn", "links", "review", "cost", "approvals", "approvalRuns", "openingRunId", "folder", "steps"] as const; // review to openingRunId: plan GAT's, folder: the folder job's, steps: the steps before the yes (30 Nov 2026), newer than the golden
 export const before = (c: ReducedCase) => Object.fromEntries(Object.entries(c).filter(([k]) => !(SEE_FIELDS as readonly string[]).includes(k)));
 
 describe("SEE replay", () => {
@@ -77,7 +77,7 @@ describe("SEE replay", () => {
 
   it("the log has at least one event of every case type there was before SEE", () => {
     const used = new Set(EVENTS.map((e) => e.type));
-    const sinceSee = ["case.merged", "case.linked"]; // SEE's own events: the golden predates them
+    const sinceSee = ["case.merged", "case.linked", "case.step.added", "case.step.answered", "case.step.reminded", "case.step.removed"]; // SEE's own events and the steps before the yes (30 Nov 2026): the golden predates them
     for (const t of [...CASE_EVENT_TYPES.filter((x) => !sinceSee.includes(x)), "case.unanswered", "case.building", "case.shipped"]) expect(used.has(t as CaseEventType), t).toBe(true);
     for (const t of sinceSee) expect(used.has(t as CaseEventType), t).toBe(false);
   });

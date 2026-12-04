@@ -68,10 +68,16 @@ test("PLN acceptance: schedule from the drawer, stretch on the timeline, ship in
     await page.keyboard.press("Enter");
     const picker = row.getByRole("form", { name: "Schedule…" });
     await expect(picker).toBeVisible();
-    await picker.getByLabel("Date").fill(isoIn(5));
+    const due = isoIn(5);
+    await picker.getByLabel("Date").fill(due);
     await page.keyboard.press("Enter");
     await expect(picker).toHaveCount(0);
+    // The calendar shows this month's weeks. Five days on can be in the next month (and past the last week shown,
+    // as on a Monday the 30th), so follow the step there; the chip is then in the month it is shown for.
+    const later = due.slice(0, 7) !== new Date().toISOString().slice(0, 7);
+    if (later) await page.getByRole("button", { name: "Next month" }).click();
     await expect(calendar.getByRole("button", { name: "Open step: " + KEYED }).first()).toBeVisible();
+    if (later) await page.getByRole("button", { name: "Previous month" }).click();
     await expect(drawer.getByRole("button", { name: "Open step: " + KEYED })).toHaveCount(0);
   });
 

@@ -219,19 +219,19 @@ const caseDecidedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink,
 };
 
 
-/** A case that is open on a desk again (a revisit, a second look not upheld, a stopped project's idea): the new desk and the raiser; a fallback desk also the managers (D12, D15). */
-const cameBack = (why: "revisit" | "appeal" | "stopped"): NoticeBuilder => ({ ev, state, pl, kase, send, caseLink, authorOf, deskOf, people }) => {
+/** A case that is open on a desk again (a revisit, a second look not upheld, a stopped project's idea, a rejected idea its raiser sent again): the new desk and the raiser (not when they sent it); a fallback desk also the managers (D12, D15). */
+const cameBack = (why: "revisit" | "appeal" | "stopped" | "resent"): NoticeBuilder => ({ ev, state, pl, kase, send, caseLink, authorOf, deskOf, people }) => {
   const last = kase?.reopens[kase.reopens.length - 1];
   if (!kase || !last || last.why !== why || kase.status === "decided") return;
   const reasonOfAppeal = (t: T) => (why === "appeal" && kase.appeal?.decided?.reason ? ["", t("caseNo.reasonLine", { why: kase.appeal.decided.reason })] : []);
   const when = (t: T) => inDays(t, kase.dueDay - state.day);
   for (const who of deskOf(kase.assigneeSeatId)) {
     send(who, (t) => t("caseNo.cameBackSubject", { title: kase.title }), (t) => [
-      t(why === "revisit" ? "caseNo.cameBackDeskRevisit" : why === "appeal" ? "caseNo.cameBackDeskAppeal" : "caseNo.cameBackDeskStopped", { actor: ev.actor }), "", `  ${kase.title}`,
+      t(why === "revisit" ? "caseNo.cameBackDeskRevisit" : why === "appeal" ? "caseNo.cameBackDeskAppeal" : why === "resent" ? "caseNo.cameBackDeskResent" : "caseNo.cameBackDeskStopped", { actor: ev.actor }), "", `  ${kase.title}`,
       ...reasonOfAppeal(t), "", t("caseNo.cameBackDue", { when: when(t), url: caseLink(kase) }),
     ]);
   }
-  send(authorOf(kase), (t) => t("caseNo.cameBackSubject", { title: kase.title }), (t) => [
+  if (why !== "resent") send(authorOf(kase), (t) => t("caseNo.cameBackSubject", { title: kase.title }), (t) => [
     t(why === "revisit" ? "caseNo.cameBackRaiserRevisit" : why === "appeal" ? "caseNo.cameBackRaiserAppeal" : "caseNo.cameBackRaiserStopped", { to: kase.assignee }),
     ...reasonOfAppeal(t), "", t("caseNo.cameBackDue", { when: when(t), url: caseLink(kase) }),
   ]);
@@ -278,6 +278,8 @@ const caseRevisedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, invite
   // Only the version this event wrote: the reducer ignores a revision of a decided case or without a text.
   const v = kase?.versions[kase.versions.length - 1];
   if (!kase || !v || v.body !== (pl.body ?? "")) return;
+  // A rejected idea the raiser changes is theirs until they send it again (30 Nov 2026): the desk hears of it then, through case.reopened.
+  if (kase.decided?.answer === "no") return;
   for (const who of [...deskOf(kase.assigneeSeatId), ...stillInvited(kase, invitedOf(kase))]) {
     send(who, (t) => t("mail.revisedSubject", { title: kase.title }), (t) => [
       t("mail.revisedIntro", { actor: ev.actor, version: v.version }), "", `  ${kase.title}`, "", t("mail.revisedNext", { url: caseLink(kase) }),
@@ -309,7 +311,7 @@ export const CASE_NOTICES: NoticeBuilders = {
   "case.withdrawn": caseWithdrawnNotice,
   "case.handed": caseHandedNotice,
   "case.decided": caseDecidedNotice,
-  "case.reopened": (c) => { const why = c.pl.why; if (why === "revisit" || why === "stopped") cameBack(why)(c); },
+  "case.reopened": (c) => { const why = c.pl.why; if (why === "revisit" || why === "stopped" || why === "resent") cameBack(why)(c); },
   "case.appealed": caseAppealedNotice,
   "case.appeal.decided": caseAppealDecidedNotice,
   "case.override": caseOverrideNotice,

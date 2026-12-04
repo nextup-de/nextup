@@ -50,6 +50,7 @@ function noPrompt(t: T, problems: readonly NoProblem[], min: number): string {
   if (first === "reason" || first === "reasonLong") return t("shell.noWriteReason", { min });
   if (first === "revisit" || first === "revisitUnneeded") return t("shell.noPickDate");
   if (first === "ref") return t("shell.noPickRef");
+  if (first === "changeIfMissing") return t("shell.noWriteChangeIf");
   return t("shell.noChangeIfLong");
 }
 
