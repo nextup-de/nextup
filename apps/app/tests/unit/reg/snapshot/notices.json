@@ -63,6 +63,7 @@
     "loop.case.commented",
     "loop.case.decided",
     "loop.case.discussion",
+    "loop.case.explore",
     "loop.case.following",
     "loop.case.handed",
     "loop.case.invited",
@@ -165,7 +166,8 @@
     "loop.desk.cleared": "loop.case.decided",
     "loop.case.following": "loop.case.decided",
     "loop.case.commented": "loop.case.decided",
-    "loop.case.merged": "loop.case.decided"
+    "loop.case.merged": "loop.case.decided",
+    "loop.case.explore": "loop.case.decided"
   },
   "reminderKinds": [
     "appeal",

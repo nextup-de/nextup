@@ -1,5 +1,5 @@
 // A message to someone about an idea (features/loop/notice/case.ts; Kevin, 1 Dec 2026): a conversation reaches its person, a step's chat the
-// other side; a comment for everyone mails no one; the bell counts it as something for you.
+// other side; a comment for everyone reaches the raiser as one in Explore; the bell counts a message as something for you.
 import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
@@ -39,9 +39,13 @@ describe("MESSAGE notices", () => {
     expect(notices([STEP, ev("case.commented", "J. Schmidt", { text: "Line 3?", stepId: "st_c" }, 2)]).map((x) => x.userId)).toEqual(["u_hs"]);
     expect(notices([STEP, ev("case.commented", "H. Sander", { text: "Line 3.", stepId: "st_c" }, 2)]).map((x) => x.userId)).toEqual(["u_tv"]);
   });
-  it("a comment for everyone mails no one; the bell counts a message as for you", () => {
-    expect(notices([ev("case.commented", "C. Ilg", { text: "Count me in." })])).toEqual([]);
+  it("a comment for everyone reaches the raiser as a comment in Explore, under Earlier; a message counts as for you", () => {
+    const out = notices([ev("case.commented", "C. Ilg", { text: "Count me in." })]);
+    expect(out.map((x) => [x.userId, x.template])).toEqual([["u_js", "loop.case.explore"]]);
+    expect(out[0].subject).toBe("C. Ilg commented on your idea: Shorter changeover");
+    expect(notices([ev("case.commented", "J. Schmidt", { text: "My own note." })]), "the raiser's own comment tells no one").toEqual([]);
     expect(needsYou("loop.case.commented")).toBe(true);
+    expect(needsYou("loop.case.explore")).toBe(false);
   });
 });
 

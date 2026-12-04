@@ -30,7 +30,7 @@ const PROPOSED = new Set(["steps", "plan", "results"]);
 type Page = Pick<ProjectPage, "title" | "icon"> & { key: string; pageId?: string; kinds: ToolKind[] };
 type Guest = { userId: string; name: string; role: InviteRole };
 
-const toolKey = (kind: ToolKind) => `projectPages.tool${kind[0].toUpperCase()}${kind.slice(1)}` as MessageKey;
+const toolKey = (kind: ToolKind, description = false) => `projectPages.tool${kind[0].toUpperCase()}${kind.slice(1)}${description ? "Description" : ""}` as MessageKey;
 
 /** On the body, so the app's top bar never covers its head. */
 export function SetupDialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
@@ -195,7 +195,7 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
                     <span>{t("projectDraft.setupStart")}</span>
                     <input className={`nh-input ${styles.date}`} type="date" min={isoOf(S.day + 1)} max={isoOf(p.openedDay + START_MOVE_DAYS)} value={startIso} onChange={(e) => change(() => setStartIso(e.target.value))} data-testid="setup-start-date" />
                   </label>
-                  {startDay !== null && !startBad && <span className={styles.sub}>{t("projectDraft.setupStartIn2", { days })}</span>}
+                  {startDay !== null && !startBad && <span className={styles.sub}>{t("projectDraft.setupStartIn2", { count: days })}</span>}
                   {startBad && <span className="nh-error" role="alert">{t("projectDraft.setupStartBad", { days: START_MOVE_DAYS })}</span>}
                   {moved && !startBad && (
                     <label className={`${styles.field} ${styles.grow}`}>
@@ -241,12 +241,19 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
               {naming ? (
                 <div className={styles.own} role="group" aria-label={t("projectDraft.setupAddPage")}>
                   <input className="nh-input" value={naming.title} maxLength={LIMITS.titleMax} autoFocus placeholder={t("projectDraft.setupPageName")} aria-label={t("projectDraft.setupPageName")} onChange={(e) => setNaming({ ...naming, title: e.target.value })} />
-                  <span className={styles.chips}>
+                  {/* The tools as tiles with their line, numbered in the order picked (Paper "KEEP · Set up project · popup · adding a page"). */}
+                  <span className={styles.tiles}>
                     {tools.map((kind) => {
-                      const on = naming.kinds.includes(kind);
-                      return <button key={kind} type="button" className={styles.pick} aria-pressed={on} onClick={() => setNaming({ ...naming, kinds: on ? naming.kinds.filter((k) => k !== kind) : [...naming.kinds, kind] })}>{t(toolKey(kind))}</button>;
+                      const at = naming.kinds.indexOf(kind);
+                      return (
+                        <button key={kind} type="button" className={styles.tile} aria-pressed={at >= 0} onClick={() => setNaming({ ...naming, kinds: at >= 0 ? naming.kinds.filter((k) => k !== kind) : [...naming.kinds, kind] })}>
+                          <strong>{t(toolKey(kind))}</strong><span>{t(toolKey(kind, true))}</span>
+                          {at >= 0 && <span className={styles.order} aria-hidden="true">{at + 1}</span>}
+                        </button>
+                      );
                     })}
                   </span>
+                  {naming.kinds.length > 0 && naming.title.trim() && <span className={styles.sub}>{t("projectDraft.setupHolds", { name: naming.title.trim(), tools: naming.kinds.map((k) => t(toolKey(k))).join(t("projectDraft.setupThen")) })}</span>}
                   <span className={styles.actions}>
                     <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" disabled={!naming.title.trim() || !naming.kinds.length} onClick={addOwn}>{t(naming.key ? "projectDraft.setupApply" : "projects.add")}</button>
                     <button type="button" className={styles.quiet} onClick={() => setNaming(null)}>{t("common.cancel")}</button>
