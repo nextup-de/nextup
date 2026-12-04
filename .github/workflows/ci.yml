@@ -104,13 +104,16 @@ jobs:
         run: |
           fail=0
           # Author check is advisory, not security — the ruleset is the real gate.
-          if [ "${{ github.actor }}" != "selluxhenner" ]; then
-            for p in '^\.github/' '^\.gitignore$' '^CLAUDE\.md$' '^CONTRIBUTING\.md$'; do
-              if grep -Eq "$p" changed.txt; then
-                echo "::error::Changes matching '$p' are owned by Kevin. Please remove them from this PR and ask."
-                fail=1
-              fi
-            done
+          # .github/ is Kevin's; the rules (.gitignore, CLAUDE.md, CONTRIBUTING.md) are Kevin's and Sam's
+          # (CLAUDE.md › Ownership, 4 Dec 2026).
+          actor="${{ github.actor }}"
+          owned='^\.github/'
+          [ "$actor" = "Samito26" ] || owned="$owned|^\.gitignore$|^CLAUDE\.md$|^CONTRIBUTING\.md$"
+          if [ "$actor" != "selluxhenner" ]; then
+            if grep -Eq "$owned" changed.txt; then
+              echo "::error::Changes matching '$owned' are owned by Kevin. Please remove them from this PR and ask."
+              fail=1
+            fi
           fi
           exit $fail
 

@@ -79,7 +79,8 @@ git push -u origin feat/inbox-sort-by-age
 ### 5. Open a pull request
 
 Go to the repo on GitHub — there'll be a yellow "Compare & pull request" banner.
-Click it, fill in the template (what / why / how tested), click **Create**.
+Click it, fill in the template (what / why / how tested), click **Create**. Then click **Enable auto-merge**
+(or run `gh pr merge --auto --squash`): it merges by itself once the checks are green.
 Kevin is added as reviewer automatically only when the PR touches a critical file
 (`.github/CODEOWNERS`).
 
@@ -147,6 +148,25 @@ The rights code: `apps/app/src/features/*/permissions.ts`, `features/*/rights.ts
 A PR that touches the rights code gets the `rights` label and a comment with the changed table rows from the
 `Rights` workflow, and Kevin is mentioned on it. It doesn't block the merge: approvals stay optional. Merging
 it without the table and the PR note is what is not OK.
+
+---
+
+## Merging fast — 50 PRs an hour
+
+Goal: 50 green PRs land within the hour, without anyone clicking.
+
+- **Auto-merge on every PR.** Right after `gh pr create`, run `gh pr merge --auto --squash`. GitHub merges it the moment
+  the required checks are green and threads are resolved. Not for a PR on the "Ask Kevin first" list: that one waits
+  for Kevin's yes. A draft gets it when it is marked ready.
+- **Against `main`, side by side.** Branch from `main` and open the PR against `main`, even when the next task follows
+  the last one. A PR does not need to be up to date with `main` to merge, so independent PRs check and merge in
+  parallel with no rebase. CI runs only for PRs against `main`: a PR based on another branch is not tested at all.
+- **Stack only when a PR truly needs the one below, and at most 3 deep.** Land a stack with
+  `ops/land-stack.sh <top PR>`: it squash-merges the upper PRs into their bases top first and turns on auto-merge for
+  the bottom one, so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
+- **What a PR's CI costs.** Four required jobs, about 7 minutes, on the organisation's 20 parallel runners. The image
+  build runs on a PR only when it changes the image (Dockerfile, dependencies, Prisma, Next config, the brain) or has
+  the label `preview`.
 
 ---
 
