@@ -26,6 +26,11 @@ export const teams = defineMessages({
     // loop notices as cards (REM-T1)
     kindLoopPassed: "Case passed on",
     kindLoopAsked: "A question about your case",
+    kindLoopMessage: "{name} wrote to you",
+    messageLabel: "Your reply",
+    messageSend: "Send the reply",
+    actionReply: "Reply",
+    resultSent: "Your reply was sent at {time}.",
     kindLoopYes: "Answered: yes",
     kindLoopNo: "Answered: no",
     kindLoopStep: "Help asked on a step",
@@ -142,6 +147,11 @@ export const teams = defineMessages({
     // Notizen der Schleife als Karten (REM-T1)
     kindLoopPassed: "Fall weitergegeben",
     kindLoopAsked: "Eine Frage zu Ihrem Fall",
+    kindLoopMessage: "{name} hat Ihnen geschrieben",
+    messageLabel: "Ihre Antwort",
+    messageSend: "Antwort senden",
+    actionReply: "Antworten",
+    resultSent: "Ihre Antwort wurde um {time} gesendet.",
     kindLoopYes: "Beantwortet: Ja",
     kindLoopNo: "Beantwortet: Nein",
     kindLoopStep: "Hilfe bei einem Schritt erbeten",

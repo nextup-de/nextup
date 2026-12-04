@@ -8,6 +8,9 @@ export type RaiserBox =
   | { kind: "no"; by: string; day: number; reason: string; changeIf: string }
   | { kind: "project"; by: string; day: number; projectId: string };
 
+/** The window event "Edit the idea" in the raiser's box sends (detail: the idea's id): the idea's card opens its own editing. */
+export const EDIT_IDEA_EVENT = "nh:edit-idea";
+
 export function raiserBox(c: Pick<ReducedCase, "status" | "question" | "decided" | "withdrawn" | "appeal">): RaiserBox | null {
   if (c.withdrawn !== null) return null;
   if (c.status === "asked" && c.question) return { kind: "back", by: c.question.by, day: c.question.day, text: c.question.text };
