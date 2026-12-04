@@ -1,5 +1,6 @@
 // "My cases" rows: facts in, sentences out. Port of mineRow / cosignRow in legacy/demo/js/dashboard.js.
 // Nothing here is stored - every string is rebuilt from the reduced case at render time.
+import { currentSteps, type CaseStep } from "./steps";
 import { returnedRun } from "@/features/approvals/steps";
 import type { Me } from "@/features/auth/identity";
 import { scoreCase, type Score } from "@/features/scoring";
@@ -425,7 +426,8 @@ const OVERVIEW_KEYS = ["cases.overviewRaised", "cases.overviewAiCheck", "cases.o
 export const overviewStepLabels = (locale: Locale = DEFAULT_LOCALE): string[] => OVERVIEW_KEYS.map((k) => translate(locale, k));
 export const OVERVIEW_STEPS: readonly string[] = overviewStepLabels();
 export type OverviewStatus = "move" | "asked" | "replied" | "waiting" | "approved" | "declined" | "building" | "shipped";
-export type OverviewStep = { label: string; sub: string; tone: "done" | "now" | "todo" };
+/** `back`: sent back to the raiser (amber); `off`: not taken on (grey); `project`: it became a project (green). */
+export type OverviewStep = { label: string; sub: string; tone: "done" | "now" | "todo" | "back" | "off" | "project" };
 
 export const overviewStep = (c: ReducedCase): number => (c.shipped ? 5 : c.building ? 4 : c.decided ? 3 : 2);
 
@@ -450,7 +452,32 @@ export function overviewSteps(c: ReducedCase, f: DayFmt, mine: boolean, locale: 
     dec ? t("cases.subDecided", { date: f(dec.day) }) : c.overdue ? t("cases.subOverdue") : t("cases.subDue", { date: f(c.dueDay) }),
     sh ? t("cases.subShipped", { date: f(sh.day) }) : b ? t("cases.subSince", { date: f(b.day) }) : dec?.answer === "yes" ? t("cases.subNext") : "",
   ];
-  return overviewStepLabels(locale).map((label, i) => ({ label, sub: subs[i], tone: i < at ? "done" : i === at ? "now" : "todo" }));
+  const base: OverviewStep[] = overviewStepLabels(locale).map((label, i) => ({ label, sub: subs[i], tone: i < at ? "done" : i === at ? "now" : "todo" }));
+  // The way of 30 Nov 2026 (Kevin, nextup#1046), Paper "Progress · idea · Progress page": the desk's stage says a send back or a no, the steps
+  // before the yes are a stage of their own between the desk and the decision, and a yes that opened a project ends in "Project".
+  if (!c.steps) return base;
+  const desk = base[2];
+  // Who and when stand in the raiser's box under the line (components/cases/RaiserStatus): for the raiser the stage only names it (DESIGN_RULES §9).
+  if (c.status === "asked" && c.question) base[2] = { label: t("cases.overviewSentBack"), sub: mine ? "" : t("cases.subBy", { name: c.question.by, date: f(c.question.day) }), tone: "back" };
+  else if (dec?.answer === "no" && dec.category !== null) base[2] = { label: t("cases.overviewNotTakenOn"), sub: mine ? "" : t("cases.subBy", { name: dec.by, date: f(dec.day) }), tone: "off" };
+  const steps = currentSteps(c);
+  if (steps.length > 0) {
+    const waiting = steps.find((s) => s.answer === null || s.answer.answer === "no");
+    const name = (s: CaseStep) => (s.kind === "approval" ? (s.amountEur !== null ? t("cases.overviewFunding") : t("cases.overviewApproval")) : s.title || t("cases.overviewCheck"));
+    const stage: OverviewStep = dec !== null
+      ? { label: t("cases.overviewSteps"), sub: t("cases.subStepsDone", { n: steps.length }), tone: dec.answer === "yes" ? "done" : "todo" }
+      : waiting ? { label: name(waiting), sub: waiting.answer?.answer === "no" ? t("cases.subStepNo", { name: waiting.to }) : t("cases.subStepWaiting", { name: waiting.to || c.from }), tone: c.status === "asked" ? "todo" : "now" }
+      : { label: t("cases.overviewSteps"), sub: t("cases.subStepsDone", { n: steps.length }), tone: "done" };
+    // The desk's stage is done once the desk works the steps; the decision follows them.
+    if (base[2] === desk && dec === null && c.status !== "asked") base[2] = { ...desk, tone: "done" };
+    base.splice(3, 0, stage);
+    if (dec === null && c.status !== "asked") base[4] = { ...base[4], tone: waiting ? "todo" : "now" };
+  }
+  // Five stages, as Paper has them: with a step stage, "In progress" stays out until the work began.
+  if (base.length > 5 && !b && !sh && !(dec?.answer === "yes" && dec.projectId)) base.pop();
+  if (dec?.answer === "yes" && dec.projectId) base[base.length - 1] = { label: t("cases.overviewProject"), sub: sh ? t("cases.subShipped", { date: f(sh.day) }) : b ? t("cases.subSince", { date: f(b.day) }) : t("cases.subDecided", { date: f(dec.day) }), tone: "project" };
+  if (dec?.answer === "no") for (let i = 3; i < base.length; i++) base[i] = { ...base[i], sub: t("cases.subNotReached"), tone: "todo" };
+  return base;
 }
 
 // What the raise event carried beyond the case fields: who else is affected, how many screenshots,

@@ -89,11 +89,11 @@ it("REM teams yes card has no buttons", () => {
 });
 
 it("REM teams unknown template stays text", () => {
-  for (const template of ["loop.case.commented", "loop.project.paused", "loop.agent.accepted", "reminder.quiet", "raised", "digest", "", "constructor"]) {
+  for (const template of ["loop.project.paused", "loop.agent.accepted", "reminder.quiet", "raised", "digest", "", "constructor"]) {
     expect(loopCardKind(template), template).toBeNull();
   }
-  // the four that have a card
-  expect([ "loop.case.handed", "loop.case.asked", "loop.case.decided", "loop.project.help.asked"].map(loopCardKind)).toEqual(["passed", "asked", "decided", "step"]);
+  // the five that have a card (a message got its card with "via Teams", Kevin 4 Dec 2026)
+  expect([ "loop.case.handed", "loop.case.asked", "loop.case.decided", "loop.project.help.asked", "loop.case.commented"].map(loopCardKind)).toEqual(["passed", "asked", "decided", "step", "message"]);
   // what such a notice is sent as: the plain text card with the subject, the text and the link, as before
   const text = textCard({ subject: "Project paused", text: "The lead paused it until Friday.", link: "https://acme.example/projects/p1" }, "en");
   expect(texts(text.body).join("\n")).toContain("Project paused");

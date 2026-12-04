@@ -13,10 +13,11 @@ export const APPROVAL_LOOP_TEMPLATES: readonly string[] = APPROVAL_LOOP_TYPES.ma
 // A person's switch for case notices already covers them until they choose again.
 export const APPROVAL_FOLLOWS: Record<string, string> = {
   "loop.case.reviewed": "loop.case.decided", "loop.case.provisional": "loop.case.decided", "loop.case.approval": "loop.case.decided",
-  "reminder.review": "reminder.triage", "reminder.approval": "reminder.triage", "reminder.council": "reminder.triage",
+  "reminder.review": "reminder.triage", "reminder.approval": "reminder.triage", "reminder.council": "reminder.triage", "reminder.step": "reminder.triage",
 };
 
-export const APPROVAL_REMINDER_KINDS = ["review", "approval", "council"] as const;
+// step: a step before the desk's yes nobody answered STEP_REMIND_DAYS after it was asked (30 Nov 2026); its person, once.
+export const APPROVAL_REMINDER_KINDS = ["review", "approval", "council", "step"] as const;
 type ApprovalReminderKind = (typeof APPROVAL_REMINDER_KINDS)[number];
 
 /** The render entries of the approval reminders. */
@@ -27,6 +28,8 @@ export const APPROVAL_REMINDER_TEXTS: Record<`reminder.${ApprovalReminderKind}`,
     compose(t("approvals.reminderApprovalSubject", { title }), t("approvals.reminderApprovalBody", { when }), t("mail.reminderOpenCase", { url })),
   "reminder.council": (_i, t, compose, { title, when, url }) =>
     compose(t("approvals.reminderCouncilSubject", { title }), t("approvals.reminderCouncilBody", { when }), t("mail.reminderOpenCase", { url })),
+  "reminder.step": (input, t, compose, { title, url }) =>
+    compose(t("mail.stepReminderSubject", { title }), t("mail.stepReminderBody", { by: input.holder ?? "" }), t("mail.reminderOpenCase", { url })),
 };
 
 /** The run and the step a clock fact is about: the fact carries the run's id and `<step id>@<due revision>` (D23). Finished runs are looked in too, so a late fact finds its step. */
@@ -61,6 +64,12 @@ export const APPROVAL_REMINDER_AUDIENCE: Record<ApprovalReminderKind, ReminderAu
     const holders = step.userId !== undefined ? [step.userId] : handed ? ctx.usersOfSeat(ev.payload.toRoleHolderId) : step.seatId !== null ? ctx.usersOfSeat(step.seatId) : role === null ? [] : usersOfRole(ctx.state.seats, role);
     return { users: step.state === "pending" ? ctx.uniq(holders) : [], title: ctx.kase.title, link: ctx.caseLink(ctx.kase.id), day: step.dueDay };
   },
+  step: (ev, ctx) => {
+    const st = ctx.kase?.steps?.find((s) => s.id === ev.payload.stepId);
+    if (!ctx.kase || !st) return null;
+    // Still open: the person it asks, once (the clock writes one fact per step).
+    return { users: st.answer === null && st.removed === null && st.toUserId ? [st.toUserId] : [], title: ctx.kase.title, link: ctx.caseLink(ctx.kase.id), varsFor: () => ({ holder: st.by }) };
+  },
   council: (ev, ctx) => {
     const found = stepOf(ctx.kase, ev);
     if (!ctx.kase || !found) return null;
@@ -73,5 +82,5 @@ export const APPROVAL_REMINDER_AUDIENCE: Record<ApprovalReminderKind, ReminderAu
 };
 
 /** The reminders nobody can switch off (Q2.10). */
-export const APPROVAL_DUTY_TEMPLATES = ["reminder.review", "reminder.approval", "reminder.council"] as const;
+export const APPROVAL_DUTY_TEMPLATES = ["reminder.review", "reminder.approval", "reminder.council", "reminder.step"] as const;
 export const APPROVAL_LOOP_MAIL_TYPES = ["case.reviewed", "case.provisional", "case.approval"] as const;
