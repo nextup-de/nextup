@@ -11,6 +11,10 @@
 // `linkCases` (the static demo): every case has its own address, /cases/<id> - a row goes there, ✕ comes
 // back - and that page is this view with `caseId` open. Otherwise the open case stays on this page and
 // the address says what it is: /idea?id=<id>, the same page. Closing goes back to where the table was.
+import { IdeaFolderView } from "@/components/projects/files/IdeaFolderView";
+import { conversationsOf } from "@/features/cases/conversations";
+import type { CaseStep } from "@/features/cases/steps";
+import { formatEuro } from "@/i18n/format";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -22,7 +26,7 @@ import { archiveLabel, inStatus, LIST_STATUSES, type ListStatus } from "@/featur
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dashboardRow, OVERVIEW_STEPS, overviewSteps, raisedWith, type DashRow, type OverviewStatus } from "@/features/cases/rows";
-import { commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
+import { chatsSeen, commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
 import { deskThread } from "@/features/cases/thread";
 import { briefForCase, extOf } from "@/features/ideas/brief";
 import { deskLabel, openSince, pageOf, type DeskLabel } from "@/features/overview/rows";
@@ -33,6 +37,9 @@ import { loadShots } from "@/lib/shots";
 import s from "./Overview.module.css";
 
 import { OverviewChats } from "./OverviewChats";
+import { companyTeamsOnAction } from "@/server/actions/settings/notifications";
+import { messageDeliveryAction, retryMessageAction } from "@/server/actions/message-delivery";
+import type { Delivery } from "@/features/notify/delivery";
 import { OverviewIdea, type IdeaMode, type OverviewIdeaProps } from "./OverviewIdea";
 import { OverviewPhone } from "./OverviewPhone";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
@@ -52,6 +59,8 @@ import { useIdeaEdits } from "./ideaEditsPreview";
 import { useOpenItem } from "@/components/inbox/useOpenItem";
 import { IdeaMove } from "@/components/cases/IdeaMove";
 import { IdeaSide } from "@/components/cases/IdeaSide";
+import { RaiserStatus } from "@/components/cases/RaiserStatus";
+import { raiserBox } from "@/features/cases/raiser-box";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
 import { seesRouting } from "@/features/cases/routing-trail";
@@ -148,6 +157,31 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
   const [sort, setSort] = useState<Sort>("move");
   const [menu, setMenu] = useState<"status" | "filter" | "sort" | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  // Teams connected for the company: the message platform button may offer it (Paper "Messages · interactions" 3). Asked once per company.
+  const [teamsOn, setTeamsOn] = useState(false);
+  // How far my messages sent by Teams or mail got (Paper "Messages · interactions" 6): asked for the open idea, again while one is still sending.
+  const [delivery, setDelivery] = useState<{ key: string; of: Record<string, Delivery> }>({ key: "", of: {} });
+  const [deliveryTick, setDeliveryTick] = useState(0);
+  // My messages that also went by Teams or mail, newest 50: their ids, as one key.
+  const sentKey = me.userId === null ? "" : log.events
+    .filter((e) => (e.type === "case.commented" || e.type === "case.answered") && e.actorUserId === me.userId && (e.payload.sendVia === "teams" || e.payload.sendVia === "mail"))
+    .slice(-50).map((e) => e.id).join(",");
+  useEffect(() => {
+    if (!sentKey) return;
+    let live = true;
+    messageDeliveryAction(tenant.slug, sentKey.split(",")).then((of) => { if (live) setDelivery({ key: sentKey, of }); }, () => undefined);
+    return () => { live = false; };
+  }, [sentKey, tenant.slug, deliveryTick]);
+  useEffect(() => {
+    if (!Object.values(delivery.of).some((d) => d.state === "sending")) return;
+    const id = setTimeout(() => setDeliveryTick((n) => n + 1), 15_000);
+    return () => clearTimeout(id);
+  }, [delivery]);
+  useEffect(() => {
+    let live = true;
+    companyTeamsOnAction(tenant.slug).then((on) => { if (live) setTeamsOn(on); }, () => undefined);
+    return () => { live = false; };
+  }, [tenant.slug]);
   // The open case: from /cases/<id> (linkCases) or from ?id=, which keeps it in the address after that.
   const urlId = useUrlId();
   const [sel, setSel] = useState<string | null>(caseId ?? urlId);
@@ -290,6 +324,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
       // A problem says so where the idea says who raised it (DESIGN_RULES §2: told apart by a label); the band of old is gone.
       id: c.id, title: c.title, raised: f(c.raisedDay), dept: (c.kind === "problem" ? t("team.ideaKindProblem") + " · " : "") + (row.mine ? "" : c.from + " · ") + c.fromDept,
       steps: overviewSteps(c, f, row.mine, ctx.locale), desk, deskBelow: !inPage && seesRouting(c, me, role) && !c.withdrawn,
+      // What came back to the raiser, with its moves (Paper "KEEP · Progress · sent back / not taken on / now a project").
+      status: row.mine && !inPage && raiserBox(c) ? <RaiserStatus c={c} box={raiserBox(c)!} /> : undefined,
       wait: {
         text: !running(row) ? t("team.dashWaitAnswered", { n: row.clock }) : late ? t("team.dashWaitLate", { n: row.clock, days: P }) : t(row.paused ? "team.dashWaitOpenPaused" : "team.dashWaitOpen", { n: row.clock, days: P }),
         pct: Math.min(100, (row.clock / P) * 100), tone: !running(row) ? "done" : late ? "late" : "open",
@@ -334,13 +370,40 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
         } : null,
       };
     }
+    // The idea's other conversations (Kevin, 1 Dec 2026): a step's chat is named by what the step asks; anyone on the org chart may be talked to.
+    const nameOfUser = (userId: string) => seed.seats.find((x) => x.userId === userId)?.label ?? null;
+    const stepSub = (st: CaseStep) => st.kind === "approval" ? (st.amountEur !== null ? t("team.chatsStepFunding", { amount: formatEuro(ctx.locale, st.amountEur) }) : t("team.chatsStepApproval"))
+      : st.kind === "check" ? t("team.chatsStepCheck", { title: st.title }) : st.kind === "trial" ? t("team.chatsStepTrial", { title: st.title }) : t("team.chatsStepAsk");
+    const talkable = [...new Map(seed.seats.filter((x) => x.userId && x.userId !== me.userId).map((x) => [x.userId as string, { userId: x.userId as string, name: x.label }])).values()];
     const chats = (
           <OverviewChats key={c.id} me={me} talk={talk} status={row.status} yourMove={yourMove(row)} entries={deskThread(c, log, seed.seats)} f={f}
-            canAnswer={canAnswer} onSend={(text) => (canAnswer ? act.answer(c.id, text) : act.comment(c.id, text))}
+            canAnswer={canAnswer} onSend={(text, via) => (canAnswer ? act.answer(c.id, text, via) : act.comment(c.id, text, via))} teamsOn={teamsOn}
+            delivery={delivery.key === sentKey ? { of: delivery.of, onRetry: (id) => { retryMessageAction(tenant.slug, id).then(() => setDeliveryTick((n) => n + 1), () => undefined); } } : undefined}
             supporters={brief.feed.supporters} sentiment={brief.feed.sentiment}
             feed={commentsOn(log, c.id).filter((m) => !m.rescore).map((m) => ({ name: isMe(m.byUserId) ? t("team.dashYou") : m.by, userId: m.byUserId ?? null, role: isMe(m.byUserId) ? t("team.dashYou") : roleTitleOf(m.byUserId ?? null) || t("team.dashComment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId) }))}
             onComment={(text) => act.comment(c.id, text)}
-            profileOf={profileOf} />
+            profileOf={profileOf}
+            more={conversationsOf(c, log, me.userId, nameOfUser).map((cv) => ({
+              id: cv.id, name: cv.name, lines: cv.lines,
+              sub: roleTitleOf(cv.userId) || (cv.kind === "with" ? t("team.chatsWith") : stepSub(cv.step)),
+              ...(cv.kind === "step" ? {
+                aside: stepSub(cv.step),
+                opening: {
+                  line: t("team.chatsStepStarted", { by: cv.step.by }), day: cv.step.day,
+                  card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: c.body, by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
+                },
+              } : {
+                // A conversation someone started about the idea: the idea went along as its first message (Paper "Messages · interactions" 8).
+                aside: t("team.chatsWith"),
+                opening: {
+                  line: cv.lines[0]?.byUserId === me.userId ? t("team.chatsYouStarted") : t("team.chatsStartedBy", { by: cv.lines[0]?.by ?? cv.name }), day: cv.lines[0]?.day ?? 0,
+                  card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: c.body, by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
+                },
+              }),
+              onSend: (text: string, via?: "teams" | "mail") => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text, via) : act.talk(c.id, cv.userId, text, via)),
+            }))}
+            start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined}
+            seen={me.userId !== null ? { upTo: chatsSeen(log, c.id, me.userId), onSeen: (chat, upTo) => act.chatSeen(c.id, chat, upTo) } : undefined} />
     );
     if (phone && !inPage) {
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);
@@ -378,7 +441,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                     <div className={s.ideaMore}><IdeaSide key={"side-" + c.id} c={c} /></div>
                   </div>
                 ))}
-                {view === "files" && <IdeaFilesView items={ideaProps.files} folder={c.folder} />}
+                {/* The idea's own SharePoint folder, read as the viewer (Kevin, 1 Dec 2026); without one, or in the demo, what was raised with it. */}
+                {view === "files" && (ctx.serverMode && c.folder ? <IdeaFolderView caseId={c.id} folder={c.folder} /> : <IdeaFilesView items={ideaProps.files} folder={c.folder} />)}
                 {view === "added" && addedPage && <CustomPageView storeId={ideaPagesId(c.id)} page={addedPage} editor={editsPages} />}
               </div>
             )}

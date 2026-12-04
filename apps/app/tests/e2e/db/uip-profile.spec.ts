@@ -33,7 +33,7 @@ test("UIP kpis and profile", async ({ page }) => {
     await page.goto(`/${SLUG}/profile`);
     await expect(page.getByRole("heading", { name: MANAGER.name })).toBeVisible();
     await page.locator('[data-name="mails"] > summary').click(); // Mails is one line that opens (DESIGN_RULES §9)
-    const mails = page.getByRole("switch", { name: /Discussions and projects/ });
+    const mails = page.getByRole("switch", { name: "Your idea moves a step · Email" }); // the three rows of Paper "Notifications · interactions" 5
     const before = await mails.isChecked();
     await mails.click();
     await expect(mails).toBeChecked({ checked: !before });

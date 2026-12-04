@@ -31,7 +31,8 @@ export function IdeaSide({ c }: { c: ReducedCase }) {
   );
 }
 
-function FeedCard({ c }: { c: ReducedCase }) {
+/** `flat`: inside another card (the phone's Feed tab, Paper "Phone · Inbox idea"): no card of its own. */
+export function FeedCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }) {
   const ctx = useDemo();
   const { log, act, S } = ctx;
   const t = useT();
@@ -46,7 +47,7 @@ function FeedCard({ c }: { c: ReducedCase }) {
   const who = names.length === 0 ? null : names.length <= 2 ? t("inbox.sideSupportTwo", { names: names.join(t("inbox.sideAnd")) }) : t("inbox.sideSupportMore", { names: names.slice(0, 2).join(", "), n: names.length - 2 });
   const post = () => { const s = text.trim(); if (!s) return; act.comment(c.id, s); setText(""); };
   return (
-    <section className={styles.card} aria-label={t("inbox.sideFeedTitle")} data-testid="idea-feed-card">
+    <section className={styles.card} aria-label={t("inbox.sideFeedTitle")} data-testid="idea-feed-card" data-flat={flat || undefined}>
       <h2 className={styles.title}>{t("inbox.sideFeedTitle")}</h2>
       <div className={styles.stats}>
         <div className={styles.stat}><span className={styles.statN}>{backers.length}</span><span className={styles.statL}>{t("inbox.sideSupporters", { n: backers.length })}</span></div>
@@ -70,7 +71,7 @@ function versionOf(c: ReducedCase): (e: CaseEvent) => number | null {
   return (e) => (e.type === "case.raised" ? 1 : e.type === "case.revised" ? (ids.indexOf(e.id) >= 0 ? ids.indexOf(e.id) + 2 : null) : null);
 }
 
-function HistoryCard({ c }: { c: ReducedCase }) {
+export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }) {
   const ctx = useDemo();
   const { S, f, me } = ctx;
   const t = useT();
@@ -93,7 +94,7 @@ function HistoryCard({ c }: { c: ReducedCase }) {
   // A case from the seed has no raise event: its first row is built from the case, so the history always starts with v1.
   const raisedRow = c.history.some((e) => e.type === "case.raised") ? null : { by: c.from, mine: me.userId !== null && c.fromUserId === me.userId, day: c.raisedDay };
   return (
-    <section className={`${styles.card} ${styles.history}`} aria-label={t("inbox.sideHistoryTitle")} data-testid="idea-history">
+    <section className={`${styles.card} ${styles.history}`} aria-label={t("inbox.sideHistoryTitle")} data-testid="idea-history" data-flat={flat || undefined}>
       <h2 className={`${styles.title} ${styles.historyTitle}`}>{t("inbox.sideHistoryTitle")}</h2>
       <ol className={styles.rows}>
         {rows.map((e) => {

@@ -3,12 +3,19 @@
 // edge shows a corner of the NextUp star like an arrow to pull; on hover the tab comes out a little further.
 // Open, the chat is a column on the right, flush with the screen edge, and the page makes room for it.
 // UI only for now: only open and close work; the suggestions, Attach and Send do nothing yet (PROJECT-AI-FOR-KEVIN.txt).
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./ProjectAi.module.css";
 
-/** The tab or the open chat. Closing plays the panel out first, then hands back to the tab. */
-export function ProjectAi({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
+const CloseContext = createContext<() => void>(() => {});
+/** The way to close the column with its closing motion, for a chat that `ProjectAi` draws in it. */
+export const useAiClose = (): (() => void) => useContext(CloseContext);
+
+/**
+ * The tab or the open chat. Closing plays the panel out first, then hands back to the tab. `panel` is another chat for the
+ * same column (the idea page's, components/ideas/ai/IdeaAi.tsx, which answers); it closes through `useAiClose()`.
+ */
+export function ProjectAi({ open, setOpen, panel }: { open: boolean; setOpen: (open: boolean) => void; panel?: React.ReactNode }) {
   const [closing, setClosing] = useState(false);
   const timer = useRef<number | null>(null);
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
@@ -27,7 +34,7 @@ export function ProjectAi({ open, setOpen }: { open: boolean; setOpen: (open: bo
   };
   return (
     <div className={s.col} data-closing={closing} onAnimationEnd={(e) => { if (closing && /Out/.test(e.animationName)) done(); }}>
-      <ProjectAiPanel onClose={close} />
+      {panel ? <CloseContext.Provider value={close}>{panel}</CloseContext.Provider> : <ProjectAiPanel onClose={close} />}
     </div>
   );
 }
