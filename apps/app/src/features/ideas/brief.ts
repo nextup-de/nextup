@@ -103,6 +103,8 @@ export type IdeaBrief = {
   depts: AffectedDept[];
   people: AffectedPerson[];
   scores: { label: string; value: number; note: string; blocks: NumberedBlock[]; sources: Numbered[] }[];
+  /** The case's score out of 100 (features/scoring), the one the summary names; null when the brief was written without one. */
+  score: number | null;
   summary: string;
   lead: string | null;
   bars: { title: string; rows: { label: string; display: string; pct: number }[]; note: string } | null;
@@ -225,7 +227,7 @@ function fromWritten(w: WrittenBrief, author: Person, ctx: BriefContext, written
     prompts: w.prompts,
     files: w.files.map((f) => ({ ...f, short: shortFileName(f.name), ext: extOf(f.name) })),
     categories: w.categories,
-    depts, people, scores,
+    depts, people, scores, score: null,
     summary: w.summary,
     lead: w.lead || null,
     bars: w.bars ? { title: w.bars.title, note: w.bars.note, rows: w.bars.rows.map((r) => ({ label: r.label, display: r.display, pct: Math.max(3, (r.value / barMax) * 100) })) } : null,
@@ -410,7 +412,7 @@ export function briefForCase(c: ReducedCase, ctx: BriefContext, f: CaseFacts): I
     categories: [c.kind === "idea" ? t("brief.idea") : t("brief.problem"), c.fromDept, ...(route ? [route.type] : [])],
     depts: route ? [{ id: route.owner.dept, name: ctx.depts.find((d) => d.id === route.owner.dept)?.name ?? route.owner.dept, ai: false, why: null, members: ctx.people.filter((p) => p.dept === route.owner.dept).map((p) => personOf(p.name, ctx)) }] : [],
     people: f.affected.map((x) => personFor(x, ctx)).filter((p): p is Person => p !== null).map((p) => ({ ...p, ai: false, why: null })),
-    scores,
+    scores, score: overall.value,
     // Each part as it is written (lower-casing it broke German nouns: "nutzen genannt"), one · between them.
     summary: overall.parts.length ? t("brief.summaryScoreParts", { what, score: overall.value, parts: overall.parts.map((p) => p.label).join(" · ") }) : t("brief.summaryScore", { what, score: overall.value }),
     lead: null, bars: null, after: null,
