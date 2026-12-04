@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
 import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
+import { FeedCard, HistoryCard, IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { followingOf, type FollowingRow } from "@/features/inbox/following";
 import { ideaPath } from "@/features/ideas/page-path";
@@ -221,7 +222,8 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
             <button type="button" className={styles.phoneArrow} aria-label={t("inbox.phoneNext")} disabled={at < 0 || at >= walk.length - 1} onClick={() => go(walk[at + 1])} data-testid="inbox-phone-next">↓</button>
           </span>
         </nav>
-        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} />
+        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} side={openCase ? <IdeaSide c={openCase} /> : undefined}
+          phoneTabs={openCase ? { feed: <FeedCard c={openCase} flat />, history: <HistoryCard c={openCase} flat /> } : undefined} />
       </div>
     );
   }

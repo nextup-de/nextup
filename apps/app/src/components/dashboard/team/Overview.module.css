@@ -421,6 +421,13 @@
 .badge[data-tone="replied"] { color: var(--nh-ok); background: var(--nh-ok-tint); }
 .div28 { background: var(--nh-progress-open); box-shadow: none; animation: affGrow 600ms cubic-bezier(.2,.8,.2,1) backwards; }
 .div28[data-tone="done"] { background: var(--nh-progress-done); }
+/* Sent back (amber), not taken on (grey), now a project (green): Paper "KEEP · Progress · sent back / not taken on / now a project". */
+.div28[data-tone="back"] { background: var(--nh-warn); }
+.div28[data-tone="off"] { background: var(--nh-mute-2); }
+.div28[data-tone="project"] { background: var(--nh-ok); }
+.label2[data-tone="back"] { color: var(--nh-warn); font-weight: 700; }
+.label2[data-tone="off"] { color: var(--nh-ink); font-weight: 700; }
+.label2[data-tone="project"] { color: var(--nh-ok); font-weight: 700; }
 .div28[data-tone="now"] { background: var(--nh-progress-doing); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nh-brand) 15%, transparent); animation: affGrow 600ms cubic-bezier(.2,.8,.2,1) backwards, affPulse 2.4s ease-in-out 700ms infinite; }
 .label2 { font-weight: 600; color: var(--nh-mute); }
 .label2[data-tone="done"] { color: var(--nh-ink); }
@@ -606,6 +613,9 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
   /* Not the idea as a page of its project: that one lines up with the project page's edges. */
   :global([data-psb]) .root[data-open="true"]:not([data-in-page="true"]) { width: auto; margin-left: calc(-1 * var(--nh-sp-16)); margin-right: calc(-1 * var(--nh-sp-16)); }
   :global([data-psb]) .root[data-open="true"]:not([data-in-page="true"]) .div20 { padding: 0 var(--nh-sp-8); }
+  /* The NextUp AI chat open beside the idea (components/ideas/ai/IdeaAi.tsx): the page makes room as it does in a project. */
+  :global([data-testid="area-frame"]):has([data-testid="idea-ai-panel"]) .root[data-open="true"]:not([data-in-page="true"]) { width: auto; margin-left: calc(-1 * var(--nh-sp-16)); margin-right: calc(-1 * var(--nh-sp-16)); }
+  :global([data-testid="area-frame"]):has([data-testid="idea-ai-panel"]) .root[data-open="true"]:not([data-in-page="true"]) .div20 { padding: 0 var(--nh-sp-8); }
   /* The chats have their own page in the sidebar (Chats): the idea's overview is the idea alone. */
   :global([data-psb="open"]) .root[data-view="idea"] .div72 { display: none; }
 }
@@ -623,11 +633,33 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
 
 /* The idea's one page with "Your move" beside it (DESIGN_RULES §9): the idea and what only the case view had on the left, the move on the right,
    staying in view while the left scrolls. A phone gets OverviewPhone, which puts the move on top. */
-.ideaGrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--nh-sp-16); align-items: start; }
-.ideaMain { display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
-.ideaSide { position: sticky; top: 0; min-width: 0; }
+.ideaGrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: var(--nh-sp-16); align-items: start; }
+.ideaMain { grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
+.ideaSide { min-width: 0; }
+.ideaMore { grid-column: 2; display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
 @media (max-width: 760px) { .ideaSide:has(> [data-bar="true"]) { display: contents; } } /* the moves are the bar at the bottom (YourMove `bar`) */
 @media (max-width: 1020px) {
-  .ideaGrid { grid-template-columns: minmax(0, 1fr); }
-  .ideaSide { position: static; order: -1; }
+  .ideaGrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ideaMain { grid-row: auto; }
+  .ideaSide { order: -1; }
+  .ideaMore { grid-column: auto; }
 }
+
+/* Start a conversation about the idea (Paper "Progress · idea · Messages · switch conversation"): the row under the threads, and the picker. */
+.chatsStartRow { font-size: var(--nh-fs-ui); line-height: var(--nh-lh-ui); font-weight: 500; color: var(--nh-ink); }
+.initials3[data-kind="start"] { background: var(--nh-card); border: 1px solid var(--nh-line); color: var(--nh-ink-2); }
+.chatsStartLabel { display: block; margin-bottom: var(--nh-sp-6); font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink-2); }
+.chatsStartPick { width: 100%; max-width: 360px; height: 40px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); font: inherit; font-size: var(--nh-fs-ui); color: var(--nh-ink); }
+
+/* Unread in a conversation (Paper "Messages · switch conversation"): a small brown count, as the bell's. */
+.unreadCount { flex: none; min-width: 18px; height: 18px; padding: 0 var(--nh-sp-4); border-radius: var(--radius-full); background: var(--nh-warn); color: var(--nh-on-brand); display: inline-flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700; }
+
+/* A step's conversation (Paper "Progress · idea · Messages · funding chat via Teams"): the step beside the head, and the idea as a card where it began. */
+.threadAside { flex: none; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-mute); }
+.ideaCard { align-self: flex-start; max-width: 440px; display: flex; flex-direction: column; gap: var(--nh-sp-6); padding: var(--nh-sp-14) var(--nh-sp-16); border: 1px solid var(--nh-line); border-radius: var(--radius-md); background: var(--nh-card); }
+.ideaKicker { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-ink-2); }
+.ideaTitle { font-size: var(--nh-fs-md); line-height: var(--nh-lh-md-text); font-weight: 600; color: var(--nh-ink); }
+.ideaText { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ideaFoot { display: flex; justify-content: space-between; align-items: center; gap: var(--nh-sp-8); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute-2); }
+.ideaOpen { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink); text-decoration: none; }
+.ideaOpen:hover { text-decoration: underline; }

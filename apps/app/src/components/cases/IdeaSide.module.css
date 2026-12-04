@@ -1,0 +1,62 @@
+/* The column beside an idea (Paper "Progress · idea · Progress page": feedCard 343H-1, historyCard 34TF-1; "Compare versions" 34UD-1).
+   Values from the Paper check (docs/DESIGN_SCALE.md). */
+.card {
+  background: var(--nh-card); border-radius: var(--radius-md); box-shadow: var(--nh-card-shadow);
+  padding: var(--nh-sp-18); display: flex; flex-direction: column; gap: var(--nh-sp-12); min-width: 0; overflow-wrap: anywhere;
+}
+.title { margin: 0; font-size: var(--nh-fs-lg); line-height: var(--nh-lh-lg); font-weight: 600; letter-spacing: -0.01em; color: var(--nh-ink); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nh-sp-8); }
+.stat { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-12); border-radius: var(--radius-sm); background: var(--nh-surface); }
+.statN { font-size: var(--nh-fs-2xl); line-height: var(--nh-lh-2xl); font-weight: 700; letter-spacing: -0.02em; color: var(--nh-ink); }
+.statL { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute-2); }
+.line { margin: 0; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-ink-2); }
+.quote { margin: 0; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); }
+.post { display: flex; gap: var(--nh-sp-6); padding-top: var(--nh-sp-12); border-top: 1px solid var(--nh-line-soft); }
+.input {
+  flex: 1; min-width: 0; height: 34px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-xs);
+  font: inherit; font-size: var(--nh-fs-sm); color: var(--nh-ink); background: var(--nh-card);
+}
+.input:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 1px; }
+.postBtn { height: 34px; padding-inline: var(--nh-sp-12); }
+
+.history { padding: var(--nh-sp-18) var(--nh-sp-10) var(--nh-sp-10); gap: var(--nh-sp-8); }
+.historyTitle { padding-inline: var(--nh-sp-8); }
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); }
+.row { display: flex; align-items: flex-start; gap: var(--nh-sp-10); padding: var(--nh-sp-8); border-radius: var(--radius-sm); }
+.row:hover, .row[data-compare="true"] { background: var(--nh-app-ground); }
+.avatar {
+  flex: none; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--nh-avatar); color: var(--nh-avatar-ink);
+  display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700; letter-spacing: -0.02em;
+}
+.rowMain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); }
+.rowText { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-ink-2); }
+.rowText b { font-weight: 600; color: var(--nh-ink); }
+.rowWhen { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute-2); }
+.compare { flex: none; padding: 1px 0 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600; color: var(--nh-brand); }
+.compare:focus-visible, .close:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+
+/* Compare versions: a white dialog over the page, the two versions side by side, a struck word gone and a bold one new. */
+.back { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: var(--nh-sp-48) var(--nh-sp-16); background: rgb(0 0 0 / 0.3); overflow-y: auto; }
+.dialog { width: 960px; max-width: 100%; background: var(--nh-card); border-radius: var(--radius-md); padding: var(--nh-sp-24); display: flex; flex-direction: column; gap: var(--nh-sp-16); box-shadow: 0 24px 64px rgb(0 0 0 / 0.18); }
+.dHead { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-sp-12); }
+.dTitle { margin: 0; font-size: var(--nh-fs-xl); line-height: var(--nh-lh-xl); font-weight: 600; color: var(--nh-ink); }
+.close { width: 32px; height: 32px; border: 0; border-radius: var(--radius-full); background: var(--nh-fill); cursor: pointer; font-size: var(--nh-fs-lg); color: var(--nh-ink-2); }
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nh-sp-24); }
+.select { height: 40px; padding: 0 var(--nh-sp-12); border: 0; border-radius: var(--radius-sm); background: var(--nh-surface); font: inherit; font-size: var(--nh-fs-ui); color: var(--nh-ink); }
+.summary { margin: 0; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); }
+.part { display: flex; flex-direction: column; gap: var(--nh-sp-8); }
+.partLabel { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-ink-2); }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nh-sp-24); }
+.side { padding: var(--nh-sp-12) var(--nh-sp-14); border-radius: var(--radius-sm); background: var(--nh-surface); font-size: var(--nh-fs-md); line-height: var(--nh-lh-md-text); color: var(--nh-ink); white-space: pre-wrap; }
+.side s { color: var(--nh-mute-2); }
+.side b { font-weight: 600; }
+.dFoot { display: flex; align-items: center; gap: var(--nh-sp-8); }
+.note { flex: 1; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); }
+@media (max-width: 760px) {
+  .picks, .sides { grid-template-columns: 1fr; gap: var(--nh-sp-8); }
+  .dFoot { flex-wrap: wrap; }
+}
+
+/* Inside the phone's Feed and History tabs: the card is the idea's, so these have none of their own, and no title (the tab names it). */
+.card[data-flat] { padding: 0; box-shadow: none; background: none; }
+.card[data-flat] > .title { display: none; }

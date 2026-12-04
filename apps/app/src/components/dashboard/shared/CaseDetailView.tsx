@@ -227,8 +227,9 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
         </div>
       </SectionCard>}
 
-      {/* What happened: one line that opens (DESIGN_RULES §9), its last day beside it. */}
-      <SectionCard name="what-happened">
+      {/* What happened: one line that opens (DESIGN_RULES §9), its last day beside it. Embedded beside an idea, History in the column next to
+          it says the same (components/cases/IdeaSide), so it is left out there: one fact once. */}
+      {!embedded && <SectionCard name="what-happened">
         <Fold summary={t("dashboard.detailWhatHappened")} meta={c.history.length > 0 ? f(c.history[c.history.length - 1].day) : undefined} name="what-happened">
         <ol className={styles.timeline}>
           {c.history.map((e) => (
@@ -251,7 +252,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
           )}
         </ol>
         </Fold>
-      </SectionCard>
+      </SectionCard>}
       </div>
     </div>
     </div>
