@@ -20,6 +20,7 @@ const SELECT = {
   actorUserId: true,
   targetId: true,
   payload: true,
+  source: true,
 } as const;
 
 /**
