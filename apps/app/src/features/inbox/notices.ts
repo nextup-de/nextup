@@ -1,5 +1,6 @@
 // The notices under the inbox list (plan INB, D5), as the page shows them (Kevin, 16 Nov 2026: a notice you can only mark
 // as read is a dead end, and one that repeats a row of the list above makes you wonder which to act on).
+import { rowOf } from "@/features/notify/rows";
 import { ideaPath } from "@/features/ideas/page-path";
 import type { InboxItem } from "./types";
 
@@ -28,8 +29,7 @@ export function noticeView(n: Row): NoticeView {
 
 /** The notices that ask something of me (the bell's "Needs you" and its count, Paper "Notifications · from idea to project"): every reminder, a
  *  question, a pass to my desk, an idea sent again, a step asked of me. The rest says what happened and sits under "Earlier". */
-const NEEDS = new Set(["loop.case.asked", "loop.case.handed", "loop.case.reopened", "loop.case.step.added", "loop.case.step.reminded", "loop.case.invited", "loop.case.discussion", "loop.case.commented"]);
-export const needsYou = (template: string): boolean => template.startsWith("reminder.") || NEEDS.has(template);
+export const needsYou = (template: string): boolean => rowOf(template) === "asks";
 
 /** The notices to list: not those about a case or project that is a row of the list above, so each ask is shown once. */
 export function noticesBesideItems(notices: readonly NoticeView[], items: readonly InboxItem[]): NoticeView[] {
