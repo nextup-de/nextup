@@ -53,9 +53,9 @@ it("GAT scaffold lists the three loop types with templates and mail types", () =
   expect(Object.keys(APPROVAL_FOLLOWS).filter((k) => k.startsWith("loop."))).toEqual(APPROVAL_LOOP_TEMPLATES);
 });
 
-it("GAT scaffold lists the three duty reminders", () => {
-  expect([...APPROVAL_REMINDER_KINDS]).toEqual(["review", "approval", "council"]);
-  expect([...APPROVAL_DUTY_TEMPLATES]).toEqual(["reminder.review", "reminder.approval", "reminder.council"]);
+it("GAT scaffold lists the duty reminders", () => {
+  expect([...APPROVAL_REMINDER_KINDS]).toEqual(["review", "approval", "council", "step"]); // step: a step before the yes (30 Nov 2026)
+  expect([...APPROVAL_DUTY_TEMPLATES]).toEqual(["reminder.review", "reminder.approval", "reminder.council", "reminder.step"]);
   for (const k of APPROVAL_REMINDER_KINDS) {
     expect(REMINDER_KINDS as readonly string[], k).toContain(k);
     expect(DUTY_TEMPLATES as readonly string[], `reminder.${k}`).toContain(`reminder.${k}`);

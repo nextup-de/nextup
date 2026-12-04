@@ -228,7 +228,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       const page = await signIn(browser, DESK);
       await page.goto(`/${SLUG}/inbox`);
       await page.getByRole("main").getByText(NRP_TITLE).first().click();
-      await page.getByRole("button", { name: "No, and why" }).click();
+      await page.getByRole("button", { name: "Reject" }).click();
       await page.getByRole("button", { name: /Not now/ }).first().click();
       await page.getByLabel(/Your reason, which/).fill(NRP_REASON);
       await page.getByLabel(/What would make it a yes/).fill(NRP_IF);

@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { IdeaDetail } from "@/components/dashboard/leader/IdeaDetail";
+import { FeedCard, HistoryCard, IdeaSide } from "@/components/cases/IdeaSide";
+import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
 import type { WalkItem } from "@/features/inbox/walk";
 import { InboxWalk, type IdeaPageKey } from "./InboxWalk";
@@ -19,7 +21,8 @@ export function InboxOpen({ items, openId, counts, detail, onPick, onClose, shee
   items: WalkItem[]; openId: string; counts: Partial<Record<IdeaPageKey, number>>; detail: IdeaProps;
   onPick: (id: string) => void; onClose: () => void; sheetOpen: boolean;
 }) {
-  const { href } = useDemo();
+  const { href, S } = useDemo();
+  const kase = detail.idea.kind === "case" ? S.cases.find((c) => c.id === detail.idea.id) : undefined;
   const router = useRouter();
   const go = (r: WalkItem) => (r.inPlace ? onPick(r.id) : router.push(href(r.href)));
   const navRef = useRef({ items, at: -1, go, onClose, sheetOpen });
@@ -46,7 +49,8 @@ export function InboxOpen({ items, openId, counts, detail, onPick, onClose, shee
   return (
     <div className={styles.page} data-testid="inbox-open">
       <InboxWalk items={items} openId={openId} page="overview" counts={counts} onPick={onPick} />
-      <IdeaDetail key={detail.idea.id} {...detail} />
+      <IdeaDetail key={detail.idea.id} {...detail} steps={kase ? <IdeaSteps c={kase} /> : undefined} side={kase ? <IdeaSide c={kase} /> : undefined}
+          phoneTabs={kase ? { feed: <FeedCard c={kase} flat />, history: <HistoryCard c={kase} flat /> } : undefined} />
     </div>
   );
 }

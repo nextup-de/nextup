@@ -1,4 +1,5 @@
 // The case area of the loop mails (REG/D10): one builder per case.* event type. NOR and SEE add theirs here, never in notice.ts.
+import { EXPLORE_TEMPLATE } from "@/features/notify/rows";
 import { usersOfRole } from "@/features/auth/identity";
 import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
@@ -6,7 +7,7 @@ import { byClock } from "@/features/clock/actor";
 import { dateOfWorkday } from "@/features/clock/calendar";
 import { projectLabel } from "@/features/projects/selectors";
 import type { T } from "@/i18n";
-import { inDays, type NoticeBuilder, type NoticeBuilders } from "./shared";
+import { inDays, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
 
 /** A working-day number as the company's date, laid out the way the reader's language writes it; "day N" where the company has no calendar (the demo). */
 function dateOf(t: T, state: Pick<State, "clock">, day: number): string {
@@ -73,6 +74,41 @@ const caseCheckinNotice: NoticeBuilder = ({ state, kase, send, caseLink, authorO
     "", caseLink(kase),
   ];
   for (const who of [authorOf(kase), ...stillInvited(kase, invitedOf(kase))]) send(who, (t) => t("mail.checkinSubject", { title: kase.title }), lines);
+};
+
+// ── The steps before the desk's yes (30 Nov 2026) ─────────────────────────────────────────────────────────────
+
+/** The step this event wrote or touched, as the reducer kept it; undefined when the reducer ignored the event. */
+const stepOfEvent = (kase: NoticeCtx["kase"], id: string | undefined) => kase?.steps?.find((s) => s.id === id);
+
+/** A step asks someone: its person hears what is asked of them and by whom (an own step asks nobody). */
+const caseStepAddedNotice: NoticeBuilder = ({ ev, kase, send, caseLink }) => {
+  const st = stepOfEvent(kase, ev.id);
+  if (!kase || !st || st.kind === "own" || st.toUserId === null) return;
+  send(st.toUserId, (t) => t(st.kind === "approval" ? "mail.stepAskedApprovalSubject" : "mail.stepAskedSubject", { title: kase.title }), (t) => [
+    t(st.kind === "approval" ? "mail.stepAskedApproval" : st.kind === "trial" ? "mail.stepAskedTrial" : "mail.stepAsked", { actor: ev.actor }),
+    "", `  ${kase.title}`, ...(st.title ? ["", `  ${st.title}`] : []), "", t("mail.stepOpen", { url: caseLink(kase) }),
+  ]);
+};
+
+/** Someone reminded a step's person by hand. */
+const caseStepRemindedNotice: NoticeBuilder = ({ ev, kase, send, caseLink }) => {
+  const st = stepOfEvent(kase, ev.payload?.stepId);
+  if (!kase || !st || st.answer !== null || st.toUserId === null) return;
+  send(st.toUserId, (t) => t("mail.stepReminderSubject", { title: kase.title }), (t) => [t("mail.stepReminderBody", { by: ev.actor }), "", t("mail.stepOpen", { url: caseLink(kase) })]);
+};
+
+/** A step's answer goes to the desk and to whoever added the step: a yes, a no with its reason, or done with its answer. */
+const caseStepAnsweredNotice: NoticeBuilder = ({ ev, kase, send, caseLink, deskOf }) => {
+  const st = stepOfEvent(kase, ev.payload?.stepId);
+  const a = st?.answer;
+  if (!kase || !st || !a || a.text !== (ev.payload?.text ?? "").trim()) return;
+  const key = a.answer === "yes" ? "mail.stepAnsweredYes" : a.answer === "no" ? "mail.stepAnsweredNo" : "mail.stepAnsweredDone";
+  for (const who of [...deskOf(kase.assigneeSeatId), st.byUserId]) {
+    send(who, (t) => t("mail.stepAnsweredSubject", { title: kase.title }), (t) => [
+      t(key, { actor: ev.actor }), ...(a.text ? ["", `  ${a.text}`] : []), "", t("mail.stepOpen", { url: caseLink(kase) }),
+    ]);
+  }
 };
 
 const caseAskedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, authorOf }) => {
@@ -301,7 +337,86 @@ const caseOverrideNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink
   ]);
 };
 
+/** The template of a follower's copy: its own, so the bell keeps it under "Earlier" and the profile can switch it (Kevin, 1 Dec 2026). */
+export const FOLLOWING_TEMPLATE = "loop.case.following";
+
+/**
+ * Everyone who follows the idea hears what moved, once the event took effect: a step added or answered, the decision, the idea sent again.
+ * One line, never the reasons the desk wrote for the raiser. Sent after the event's own notice, so a follower who is also on the desk or
+ * the raiser gets only that one.
+ */
+const followersHear = (line: (c: NoticeCtx) => ((t: T) => string) | null): NoticeBuilder => (c) => {
+  const { kase, send, caseLink } = c;
+  const said = kase?.followers?.length ? line(c) : null;
+  if (!kase || !said) return;
+  for (const who of kase.followers ?? []) {
+    send(who, (t) => t("mail.ideaFollowSubject", { title: kase.title }), (t) => [said(t), "", `  ${kase.title}`, "", t("mail.ideaFollowOpen", { url: caseLink(kase) })], FOLLOWING_TEMPLATE);
+  }
+};
+const FOLLOW_LINES: NoticeBuilders = {
+  "case.step.added": followersHear(({ ev, kase }) => {
+    const st = stepOfEvent(kase, ev.id);
+    return st ? (t) => t("mail.ideaFollowStepAdded", { actor: ev.actor, step: st.title || st.to }) : null;
+  }),
+  "case.step.answered": followersHear(({ ev, kase }) => {
+    const st = stepOfEvent(kase, ev.payload?.stepId);
+    if (!st?.answer || st.answer.text !== (ev.payload?.text ?? "").trim()) return null;
+    return (t) => t("mail.ideaFollowStepAnswered", { actor: ev.actor, step: st.title || st.to });
+  }),
+  "case.decided": followersHear(({ ev, kase }) => {
+    const d = kase?.decided;
+    if (!d || (ev.actorUserId ?? null) !== d.byUserId) return null;
+    return (t) => t(d.answer === "yes" ? "mail.ideaFollowYes" : "mail.ideaFollowNo", { actor: ev.actor });
+  }),
+  "case.reopened": followersHear(({ ev, pl }) => (pl.why === "resent" ? (t) => t("mail.ideaFollowResent", { actor: ev.actor }) : null)),
+};
+/** An event's own notice, then its followers' copy. */
+const andFollowers = (type: keyof typeof FOLLOW_LINES, own: NoticeBuilder): NoticeBuilder => (c) => { own(c); FOLLOW_LINES[type]?.(c); };
+
+/**
+ * A message to someone about the idea (Kevin, 1 Dec 2026): in a conversation with one person, that person hears it; in a step's chat, the
+ * other side - the step's person when someone else wrote, else whoever added the step. The message itself, and the way to answer.
+ */
+const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, authorOf }) => {
+  const text = (pl.text ?? "").trim();
+  if (!kase || !text) return;
+  const writer = ev.actorUserId ?? null;
+  let to: string | null = null;
+  if (typeof pl.withUserId === "string") to = pl.withUserId;
+  else if (typeof pl.stepId === "string") {
+    const st = stepOfEvent(kase, pl.stepId);
+    if (!st) return;
+    to = st.toUserId !== null && st.toUserId !== writer ? st.toUserId : st.byUserId;
+  }
+  if (to === null) {
+    // A comment for everyone, on the idea in Explore: its raiser hears it, unless they wrote it.
+    if (typeof pl.withUserId !== "string" && typeof pl.stepId !== "string" && !pl.rescore) {
+      send(authorOf(kase), (t) => t("mail.exploreSubject", { name: ev.actor, title: kase.title }), (t) => [
+        t("mail.exploreIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.exploreOpen", { url: caseLink(kase) }),
+      ], EXPLORE_TEMPLATE);
+    }
+    return;
+  }
+  send(to, (t) => t("mail.messageSubject", { name: ev.actor, title: kase.title }), (t) => [
+    t("mail.messageIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.messageOpen", { url: caseLink(kase) }),
+  ]);
+};
+
+/** A merge (Paper "Notifications · from idea to project"): both raisers hear which idea theirs was joined with; each opens the idea it joined. */
+const caseMergedNotice: NoticeBuilder = ({ ev, state, kase, send, caseLink, authorOf }) => {
+  const m = kase?.merged;
+  const into = m ? state.cases.find((x) => x.id === m.into) : undefined;
+  if (!kase || !m || !into || (ev.actorUserId ?? null) !== m.byUserId) return;
+  for (const [who, other] of [[authorOf(kase), into], [authorOf(into), kase]] as const) {
+    send(who, (t) => t("mail.mergedSubject", { title: into.title }), (t) => [
+      t("mail.mergedIntro", { actor: ev.actor, other: other.title }), ...(m.note ? ["", `  ${m.note}`] : []), "", t("mail.mergedOpen", { url: caseLink(into) }),
+    ]);
+  }
+};
+
 export const CASE_NOTICES: NoticeBuilders = {
+  "case.merged": caseMergedNotice,
+  "case.commented": caseCommentedNotice,
   "case.discussion": viewAskedNotice,
   "case.invited": viewAskedNotice,
   "case.checkin": caseCheckinNotice,
@@ -310,10 +425,13 @@ export const CASE_NOTICES: NoticeBuilders = {
   "case.unanswered": caseUnansweredNotice,
   "case.withdrawn": caseWithdrawnNotice,
   "case.handed": caseHandedNotice,
-  "case.decided": caseDecidedNotice,
-  "case.reopened": (c) => { const why = c.pl.why; if (why === "revisit" || why === "stopped" || why === "resent") cameBack(why)(c); },
+  "case.decided": andFollowers("case.decided", caseDecidedNotice),
+  "case.reopened": andFollowers("case.reopened", (c) => { const why = c.pl.why; if (why === "revisit" || why === "stopped" || why === "resent") cameBack(why)(c); }),
   "case.appealed": caseAppealedNotice,
   "case.appeal.decided": caseAppealDecidedNotice,
   "case.override": caseOverrideNotice,
   "case.revised": caseRevisedNotice,
+  "case.step.added": andFollowers("case.step.added", caseStepAddedNotice),
+  "case.step.answered": andFollowers("case.step.answered", caseStepAnsweredNotice),
+  "case.step.reminded": caseStepRemindedNotice,
 };

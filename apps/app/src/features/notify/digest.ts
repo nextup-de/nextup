@@ -15,6 +15,7 @@ import { CASE_FOLLOWS, CASE_LOOP_TEMPLATES } from "./areas/case";
 import { OVERLOAD_FOLLOWS, OVERLOAD_LOOP_TEMPLATES } from "./areas/overload";
 import { PROJECT_FOLLOWS, PROJECT_LOOP_TEMPLATES } from "./areas/project";
 import { ADD_MAIL_PREFIX, isDuty } from "./channels";
+import { VIA_KEYS } from "./rows";
 import { REMINDER_KINDS } from "./templates";
 
 export const DIGEST_TEMPLATE = "digest";
@@ -94,7 +95,7 @@ export function prefChange(viewer: { userId: string; companySlug: string } | nul
   // A duty is refused before the list of switches is asked: reminder.lead and its kin are duties from plan SET on,
   // before SET-E1 adds their kinds to the groups.
   if (!on && isDuty(template)) return { ok: false, error: "duty" };
-  if (!SWITCHABLE.has(template) && !ADD_MAIL.has(template)) return { ok: false, error: "unknown template" };
+  if (!SWITCHABLE.has(template) && !ADD_MAIL.has(template) && !VIA_KEYS.includes(template)) return { ok: false, error: "unknown template" };
   return { ok: true, userId: viewer.userId, template, on };
 }
 

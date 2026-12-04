@@ -1,0 +1,114 @@
+/* "Before you decide" (Paper "KEEP · Inbox idea · steps open", 38LY-0): a white card, a quiet heading with the count, and one bordered list of
+   steps - a round mark, the step and its state, the tools on the right. Values from the Paper check (docs/DESIGN_SCALE.md). */
+.card {
+  background: var(--nh-card); border-radius: var(--radius-sm); box-shadow: var(--nh-card-shadow);
+  padding: var(--nh-sp-18) var(--nh-sp-18) var(--nh-sp-24) var(--nh-sp-28); display: flex; flex-direction: column; gap: var(--nh-sp-10); min-width: 0;
+}
+/* The stage line (Paper 38LY-0): one bar per stage - done brand with a tick, the current one raised, the next ones grey - and its name and fact. */
+.stages { list-style: none; margin: 0 0 var(--nh-sp-8); padding: 0; display: flex; gap: var(--nh-sp-6); }
+.stage { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); }
+.stage[data-state="now"] { flex-grow: 1.5; }
+.stageBar {
+  height: 15px; margin-bottom: var(--nh-sp-6); border-radius: var(--radius-full); background: var(--nh-progress-open);
+  display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700; color: var(--nh-on-brand);
+}
+.stage[data-state="done"] .stageBar { background: var(--nh-progress-done); }
+.stage[data-state="now"] .stageBar { background: var(--nh-progress-doing); box-shadow: 0 0 0 3px var(--nh-brand-focus); }
+.stageName { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage[data-state="now"] .stageName { color: var(--nh-brand); font-weight: 700; }
+.stage[data-state="next"] .stageName { color: var(--nh-mute); }
+.stageSub { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage[data-state="now"] .stageSub { color: var(--nh-ink-2); }
+
+/* "Back from ..." (Paper "KEEP · Inbox idea · sent again, changed", 3F54-0): a grey box under the stage line - who, when, what they wrote, and
+   which parts changed as amber chips with the change one click away. */
+.back { background: var(--nh-surface); border-radius: var(--radius-sm); padding: var(--nh-sp-14) var(--nh-sp-16); display: flex; flex-direction: column; gap: var(--nh-sp-10); overflow-wrap: anywhere; }
+.backHead { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-sp-10); }
+.backWho { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 700; color: var(--nh-ink); }
+.backWhen { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); }
+.backBody { display: flex; align-items: flex-start; gap: var(--nh-sp-10); }
+.backAvatar {
+  flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--nh-avatar); color: var(--nh-avatar-ink);
+  display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600;
+}
+.backMain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-6); }
+.backText { margin: 0; font-size: var(--nh-fs-md); line-height: var(--nh-lh-md-text); color: var(--nh-ink); }
+.backChanged { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8); }
+.backLabel { display: block; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-ink-2); }
+.backChip { padding: var(--nh-sp-4) var(--nh-sp-8); border-radius: var(--radius-xs); background: var(--nh-warn-tint); color: var(--nh-warn); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); }
+.backSee { padding: 0 0 0 var(--nh-sp-4); border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-brand); }
+.backSee:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+.backDiff { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nh-sp-12); margin-top: var(--nh-sp-4); font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-ink); }
+.backDiff p { margin: var(--nh-sp-4) 0 0; white-space: pre-wrap; }
+.backDiff strong { display: block; margin-top: var(--nh-sp-4); font-weight: 600; }
+.backOld { color: var(--nh-mute); }
+@media (max-width: 760px) { .backDiff { grid-template-columns: 1fr; } }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--nh-sp-10); }
+.title { margin: 0; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-md); font-weight: 600; color: var(--nh-mute); }
+.count { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute-2); }
+
+.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--nh-line); border-radius: var(--radius-sm); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-12); padding: var(--nh-sp-12) var(--nh-sp-14); border-top: 1px solid var(--nh-line-soft); }
+.row:first-child, .menu:first-child, .add:first-child { border-top: 0; }
+
+.mark {
+  flex: none; width: 24px; height: 24px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center;
+  font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700;
+}
+.mark[data-state="done"] { background: var(--nh-ok-tint); color: var(--nh-ok); }
+.mark[data-state="no"] { background: var(--nh-danger-tint); color: var(--nh-danger); }
+.mark[data-state="open"] { border: 1.5px dashed var(--nh-mute-2); }
+.mark[data-state="add"] { background: var(--nh-fill); color: var(--nh-ink-2); }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); text-align: left; }
+.name { margin: 0; font-size: var(--nh-fs-ui); line-height: var(--nh-lh-ui); font-weight: 500; color: var(--nh-ink); }
+.sub { margin: 0; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); overflow-wrap: anywhere; }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8); }
+.btn {
+  display: inline-flex; align-items: center; gap: var(--nh-sp-6); height: 30px; padding: 0 var(--nh-sp-12);
+  border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); cursor: pointer;
+  font: inherit; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 500; color: var(--nh-ink-2);
+}
+.btn:hover { background: var(--nh-fill); }
+.btn[data-tone="primary"] { background: var(--nh-brand); border-color: var(--nh-brand); color: var(--nh-on-brand); }
+.btn[data-tone="primary"]:hover { background: var(--nh-brand-hover); }
+.btn:disabled { cursor: default; opacity: 0.5; }
+.btn:focus-visible, .link:focus-visible, .addRow:focus-visible, .kind:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+.badge {
+  min-width: 18px; height: 18px; padding: 0 var(--nh-sp-6); border-radius: var(--radius-full); background: var(--nh-warn); color: var(--nh-on-brand);
+  display: inline-flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700;
+}
+.link { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-mute); }
+.link:hover { color: var(--nh-ink); }
+
+.addRow { flex: 1; display: flex; align-items: center; gap: var(--nh-sp-12); border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.addRow .name { color: var(--nh-ink-2); }
+
+/* The kind menu (Paper "KEEP · Inbox idea · add a step"): one row per kind, a small mark, the kind and what it does. */
+.menu { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-8); border-top: 1px solid var(--nh-line-soft); }
+.kind { display: flex; align-items: center; gap: var(--nh-sp-12); padding: var(--nh-sp-10) var(--nh-sp-12); border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer; font: inherit; }
+.kind:hover { background: var(--nh-fill); }
+.kindIcon { flex: none; width: 28px; height: 28px; border: 1px solid var(--nh-line); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-sm); color: var(--nh-ink-2); }
+.menu > .link { align-self: flex-start; margin: var(--nh-sp-4) var(--nh-sp-12); }
+
+.add { padding: var(--nh-sp-14); border-top: 1px solid var(--nh-line-soft); }
+.form { flex-basis: 100%; display: flex; flex-direction: column; gap: var(--nh-sp-6); }
+.row > .form { padding-left: calc(var(--nh-sp-24) + var(--nh-sp-12)); }
+.label { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600; color: var(--nh-mute); }
+.field {
+  width: 100%; box-sizing: border-box; padding: var(--nh-sp-8) var(--nh-sp-10); border: 1px solid var(--nh-line); border-radius: var(--radius-sm);
+  background: var(--nh-card); font: inherit; font-size: var(--nh-fs-input); line-height: var(--nh-lh-input); color: var(--nh-ink);
+}
+.formTools { display: flex; align-items: center; gap: var(--nh-sp-12); margin-top: var(--nh-sp-4); }
+
+.chat { flex-basis: 100%; display: flex; flex-direction: column; gap: var(--nh-sp-6); padding: var(--nh-sp-10) var(--nh-sp-12); border-radius: var(--radius-sm); background: var(--nh-surface); }
+.say { margin: 0; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-ink-2); }
+.sayBy { font-weight: 600; color: var(--nh-ink); }
+.chatForm { display: flex; gap: var(--nh-sp-8); }
+
+@media (max-width: 760px) {
+  .card { padding: var(--nh-sp-16); }
+  .tools { flex-basis: 100%; padding-left: calc(var(--nh-sp-24) + var(--nh-sp-12)); }
+}

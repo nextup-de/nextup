@@ -191,7 +191,7 @@ test.describe.serial("INB acceptance", () => {
 
       // Opens in place: the existing decision card is there.
       await rows.first().click();
-      await expect(page.getByRole("button", { name: "Yes, do it" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Set up project" })).toBeVisible();
       // The notices are below the list, not under an open item: back to the list.
       await page.goto(`/${SLUG}/inbox`);
 

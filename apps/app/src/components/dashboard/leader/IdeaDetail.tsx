@@ -16,7 +16,10 @@ import { useT } from "@/i18n/client";
 
 export type { FeedEntry, IdeaHeader } from "./IdeaParts";
 
-export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose }: IdeaProps) {
+/** `steps`: the steps before the desk's yes (components/cases/IdeaSteps), above the idea in its column (Paper "KEEP · Inbox idea"). */
+/** `side`: the cards under Your move (components/cases/IdeaSide: From the feed, History; Paper "KEEP · Inbox idea · steps open"). */
+/** `phoneTabs`: on a phone the cards beside the idea become two more tabs, Feed and History (Paper "Phone · Inbox idea"). */
+export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose, moves: stepMoves, wait, steps, side, phoneTabs }: IdeaProps & { steps?: React.ReactNode; side?: React.ReactNode; phoneTabs?: { feed: React.ReactNode; history: React.ReactNode } }) {
   const t = useT();
   const uid = useId();
   const [aff, setAff] = useState<string | null>(null); // "author" | "d:<dept id>" | "p:<name>" | "f:<feed index>"
@@ -35,37 +38,47 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
   const toggle = (key: string) => { setAff((a) => (a === key ? null : key)); setMember(null); };
   const hasAffects = brief.depts.length > 0 || brief.people.length > 0;
   const hasDetails = hasAffects || !!brief.context || brief.prompts.length > 0 || brief.files.length > 0;
-  const moves = deskMoves(brief, onDecide);
+  const moves = stepMoves ?? deskMoves(brief, onDecide);
   // With no move of their own (a view asked of them), commenting is what the viewer has to do now: that fold stands open.
   const commentIsTheMove = !moves.primary && moves.quiet.length === 0 && moves.more.length === 0 && !!onComment;
   const happened = status?.lines ?? [];
+  const [mode, setMode] = useState<"idea" | "ai" | "feed" | "history">("idea");
 
-  return (
-    <div className={styles.detail}>
-      <article className={`${styles.card} ${styles.main}`}>
-        <div className={styles.head}>
-          <div className={styles.authorWrap} data-aff="1">
-            <button type="button" className={styles.author} data-on={aff === "author" ? "true" : undefined} onClick={() => toggle("author")} title={t("leader.viewPerson", { name: brief.author.name })} aria-expanded={aff === "author"}>
-              <span className={styles.authorAvatar} data-avatar={avatarTone(brief.author.name)}>{initialsOf(brief.author.name)}</span>
-              <span className={styles.authorText}>
-                <span className={styles.authorName}>{brief.author.name}</span>
-                <span className={styles.authorLine}>{t("leader.authorLine", { role: brief.author.role, raised: idea.raised })}</span>
-              </span>
+  const card = (
+        <article className={`${styles.card} ${styles.main}`}>
+          <div className={styles.head}>
+            <div className={styles.authorWrap} data-aff="1">
+              <button type="button" className={styles.author} data-on={aff === "author" ? "true" : undefined} onClick={() => toggle("author")} title={t("leader.viewPerson", { name: brief.author.name })} aria-expanded={aff === "author"}>
+                <span className={styles.authorAvatar} data-avatar={avatarTone(brief.author.name)}>{initialsOf(brief.author.name)}</span>
+                <span className={styles.authorText}>
+                  <span className={styles.authorName}>{brief.author.name}</span>
+                  <span className={styles.authorLine}>{t("leader.authorLine", { role: brief.author.role, raised: idea.raised })}</span>
+                </span>
+              </button>
+              {aff === "author" && <div className={styles.pop}><PersonCard p={brief.author} /></div>}
+            </div>
+            <span className={styles.badge} data-tone={idea.tone}>{idea.badge}</span>
+            <button type="button" className={styles.close} onClick={onClose} title={t("leader.backToInbox")} aria-label={t("leader.backToInbox")}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
-            {aff === "author" && <div className={styles.pop}><PersonCard p={brief.author} /></div>}
           </div>
-          <span className={styles.badge} data-tone={idea.tone}>{idea.badge}</span>
-          <button type="button" className={styles.close} onClick={onClose} title={t("leader.backToInbox")} aria-label={t("leader.backToInbox")}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <h1 className={styles.title}>{idea.title}</h1>
-        <Clamped text={brief.description} />
-        {advice ? <p className={styles.advice} data-testid="idea-advice"><Sparkle size={12} /><span>{advice}</span></p> : null}
+          <h1 className={styles.title}>{idea.title}</h1>
+          <Clamped text={brief.description} />
+          {advice ? <p className={styles.advice} data-testid="idea-advice"><Sparkle size={12} /><span>{advice}</span></p> : null}
 
-        <div className={styles.folds}>
-          {hasDetails && (
-            <Fold summary={t("leader.details")} name="details">
+          {/* Idea | AI (Paper "KEEP · Inbox idea · steps open", "· AI reading"; Kevin, 1 Dec 2026): the idea as raised stands open under its tab,
+              what the AI found under the other; the comments and what happened stay folded below (DESIGN_RULES §9). */}
+          <div className={styles.tabs} role="tablist" aria-label={t("team.ideaShow")}>
+            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "idea"} onClick={() => setMode("idea")} data-testid="idea-tab-idea">{t("team.ideaTab")}</button>
+            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "ai"} onClick={() => setMode("ai")} data-testid="idea-tab-ai"><Sparkle size={11} />{t("team.ideaTabAi")}{brief.score !== null ? <span className={styles.tabScore}>{brief.score}</span> : null}</button>
+            {phoneTabs && <>
+              <button type="button" role="tab" className={`${styles.tab} ${styles.phoneTab}`} aria-selected={mode === "feed"} onClick={() => setMode("feed")} data-testid="idea-tab-feed">{t("inbox.sideFeedTab")}{feed.length > 0 ? <span className={styles.tabScore}>{feed.length}</span> : null}</button>
+              <button type="button" role="tab" className={`${styles.tab} ${styles.phoneTab}`} aria-selected={mode === "history"} onClick={() => setMode("history")} data-testid="idea-tab-history">{t("inbox.sideHistoryTitle")}</button>
+            </>}
+          </div>
+          {mode === "feed" && phoneTabs ? <div className={`${styles.tabBody} ${styles.phoneTab}`} role="tabpanel">{phoneTabs.feed}</div>
+            : mode === "history" && phoneTabs ? <div className={`${styles.tabBody} ${styles.phoneTab}`} role="tabpanel">{phoneTabs.history}</div>
+            : mode === "idea" || mode === "feed" || mode === "history" ? (hasDetails && <div className={styles.tabBody} role="tabpanel">
               {hasAffects && (
                 <div className={`${styles.section} ${styles.affects}`}>
                   <span className={styles.label}>{t("leader.affects")}</span>
@@ -88,24 +101,31 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
                   <FileRows files={brief.files} />
                 </div>
               )}
-            </Fold>
+          </div>) : (
+            <div className={styles.tabBody} role="tabpanel" data-name="ai">
+              <AiBrief brief={brief} srcId={uid + "-ai"}><ScoreRows scores={brief.scores} srcId={uid + "-score"} /></AiBrief>
+            </div>
           )}
-          <Fold summary={t("leader.whatAiFound")} name="ai">
-            <AiBrief brief={brief} srcId={uid + "-ai"}><ScoreRows scores={brief.scores} srcId={uid + "-score"} /></AiBrief>
-          </Fold>
-          <Fold summary={t("leader.commentsFold")} meta={feed.length > 0 ? feed.length : undefined} name="comments" open={commentIsTheMove}>
-            <FeedBody brief={brief} feed={feed} open={aff?.startsWith("f:") ? Number(aff.slice(2)) : null} onPerson={(i) => toggle("f:" + i)} onComment={onComment} />
-          </Fold>
-          {happened.length > 0 && (
-            <Fold summary={t("leader.whatHappened")} name="happened">
-              <ul className={styles.happened}>{happened.map((l, i) => <li key={i}>{l}</li>)}</ul>
+
+          <div className={styles.folds}>
+            <Fold summary={t("leader.commentsFold")} meta={feed.length > 0 ? feed.length : undefined} name="comments" open={commentIsTheMove}>
+              <FeedBody brief={brief} feed={feed} open={aff?.startsWith("f:") ? Number(aff.slice(2)) : null} onPerson={(i) => toggle("f:" + i)} onComment={onComment} />
             </Fold>
-          )}
-        </div>
-      </article>
+            {happened.length > 0 && (
+              <Fold summary={t("leader.whatHappened")} name="happened">
+                <ul className={styles.happened}>{happened.map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </Fold>
+            )}
+          </div>
+        </article>
+  );
+  return (
+    <div className={styles.detail}>
+      {steps ? <div className={styles.mainCol}>{steps}{card}</div> : card}
 
       <aside className={styles.side}>
-        <YourMove status={status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} />
+        <YourMove status={wait ?? status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} bar={stepMoves !== undefined} />
+        {side && <div className={styles.sideCards}>{side}</div>}
       </aside>
     </div>
   );

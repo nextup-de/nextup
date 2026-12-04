@@ -94,8 +94,8 @@ test.describe.serial("INB page", () => {
       await expect(row).toHaveAttribute("data-ask", "decide");
       await row.click();
       await expect(page).toHaveURL(new RegExp(`id=${CASE_ID}`));
-      await expect(page.getByRole("button", { name: "Yes, do it" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "No, and why" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Set up project" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Reject" })).toBeVisible();
     });
 
     await test.step("the raise notice is unread in the notices list and Mark all as read marks it", async () => {
@@ -113,8 +113,9 @@ test.describe.serial("INB page", () => {
 
     await test.step("the existing decide sheets work: a yes opens the project and the case leaves the list", async () => {
       await page.goto(`/${SLUG}/inbox?id=${CASE_ID}`);
-      await page.getByRole("button", { name: "Yes, do it" }).click();
-      await page.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
+      // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
+      await page.getByRole("button", { name: "Set up project" }).click();
+      await expect(page).toHaveURL(/\?setup=1$/);
       await expect.poll(() => getDb().caseEvent.count({ where: { companyId, type: "case.decided", targetId: CASE_ID } })).toBe(1);
       await page.goto(`/${SLUG}/inbox`);
       await expect(decide).toHaveCount(0);

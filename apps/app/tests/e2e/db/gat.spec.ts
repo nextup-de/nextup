@@ -3,11 +3,12 @@
 //  1. before any approval setting a raise without a route lands on the first manager role's seat, not on the head of the org chart (D16, D30);
 //  2. an admin sets the review role, a council and a role rule for the route on Settings -> Approvals; the spend limits of the desk (5k) and of the
 //     plant manager (25k) come from the org;
-//  3. a raise lands on the review seat and is forwarded to its desk; the desk records a 12k cost and can only say "Yes, if approved", which names the
-//     people who will approve; the budget approver, the council secretary and the role holder find their approval in /inbox at once and answer in any
-//     order; the draft opens only with the last yes (decisions A, D and P5 as changed on 16 Nov 2026);
-//  4. a pending approver is reminded once, three working days after they were asked, and nothing follows (decision C);
-//  5. one no returns the idea to its raiser with the reason, who sends it again, which asks every approver afresh (decision B).
+//  3. a raise lands on the review seat and is forwarded to its desk; the desk records a 12k cost; the clock adds the approvals the rules ask for as
+//     steps before the desk's yes (Kevin, 30 Nov 2026, nextup#1046) - the budget approver, the council secretary and the role holder -, who find their
+//     step in /inbox and answer in any order; Set up project waits until the last yes, then the desk's yes opens the draft;
+//  4. a step nobody answered is reminded once, three working days after it was asked, and nothing follows;
+//  5. one approver's no stops the yes; the desk rejects the idea with what would make it a yes; the raiser changes it and sends it again, and the
+//     rules ask every approver afresh in a new round.
 // Notices are outbox rows: a sandbox skips every outside row and sends every in-app row; nothing here reads delivered mail.
 //
 // Set up in the database where the UI is not the point: the org, and the raises that only need to exist. The clock is moved by running it with a later
@@ -50,7 +51,6 @@ const FIRST_IDEA = "Changeover on line 3 needs a second crane";
 const SECOND_IDEA = "Changeover on line 4 needs a crane for long dies";
 const THIRD_IDEA = "Changeover on line 5 needs a crane for wide dies";
 const COST_BASIS = "Supplier quote of 3 November";
-const CONDITIONS = "The crane is bought after the audit and the quote stays under 12k";
 const COUNCIL = "Investment council";
 const REFUSAL = "It does not serve a goal of this year and it would break the plant budget";
 
@@ -118,15 +118,8 @@ async function append(type: string, actor: string, actorUserId: string, targetId
 const raiseOnDesk = (caseId: string, title: string) =>
   append("case.raised", RAISER, id.raiser, caseId, { kind: "idea", title, body: "The setters wait for the crane at every changeover.", assignee: DESK, assigneeRoleHolderId: seat.desk, fromDept: UNIT, routeId: ROUTE.key, visibility: "everyone" });
 
-/** The desk says 'Yes, if approved' on the case from /inbox, in the UI. */
-async function yesIfApproved(page: Page, title: string) {
-  await page.goto(`/${SLUG}/inbox`);
-  await page.getByRole("main").getByText(title).first().click();
-  await page.getByRole("button", { name: "Yes, do it" }).click();
-  const sheet = page.getByRole("dialog", { name: "Yes, do it" });
-  await expect(sheet.getByTestId("yes-only-if-approved")).toBeVisible();
-  await sheet.getByRole("button", { name: "Yes, if approved" }).click();
-}
+/** The steps the clock added for the rules (as system:clock), oldest first. */
+const ruleSteps = async (caseId: string) => (await eventsOf("case.step.added", caseId)).filter((e) => e.actor === "system:clock");
 
 /** The company's cases and projects as the app reduces them now. */
 async function stateNow() {
@@ -135,8 +128,8 @@ async function stateNow() {
   return reduce({ ...seed, seats: await loadSeats(companyId) }, await loadLog(companyId));
 }
 
-/** The row of an approval waiting for the person in /inbox, if there is one. */
-const approvalRow = (page: Page, title: string) => page.locator('[data-testid="inbox-row"][data-kind="approval"]').filter({ hasText: title });
+/** The row of a step waiting for the person in /inbox, if there is one. */
+const approvalRow = (page: Page, title: string) => page.locator('[data-testid="inbox-row"][data-kind="step"]').filter({ hasText: title });
 
 /** Opens the case from its row in /inbox; a click right after the page loads may land before it is hydrated, so it is made again until the case is open. */
 async function openFromInbox(page: Page, title: string, caseId: string) {
@@ -265,7 +258,6 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
 
     // ── a raise lands on the review seat and is forwarded ─────────────────────────────────────────────────────────
     let first = "";
-    let runId = "";
     await test.step("a raise lands on the review seat; the idea manager forwards it to its desk, and cannot say yes", async () => {
       const raiser = await signIn(browser, RAISER);
       await raiser.goto(`/${SLUG}/raise`);
@@ -279,7 +271,7 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       const page = await signIn(browser, IDEA_MANAGER);
       await page.goto(`/${SLUG}/cases/${first}`);
       await expect(vis(page, "review-block")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Yes, do it" }), "the review forwards, the desk says yes").toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Set up project" }), "the review forwards, the desk says yes").toHaveCount(0);
       await vis(page, "review-route").selectOption(ROUTE.key);
       await vis(page, "review-forward").click();
       await expect.poll(async () => (await eventsOf("case.reviewed", first)).length).toBe(1);
@@ -289,7 +281,7 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       expect(told[0]).toMatchObject({ status: "sent" });
     });
 
-    await test.step("the desk records a 12k cost, sees the flag and can only say 'Yes, if approved', with the approving people named", async () => {
+    await test.step("the desk records a 12k cost; the clock adds the rules' approvals as steps, and Set up project waits for them", async () => {
       const page = await signIn(browser, DESK);
       await page.goto(`/${SLUG}/cases/${first}`);
       await vis(page, "case-cost-eur").fill("12000");
@@ -299,156 +291,117 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       await expect.poll(async () => (await eventsOf("case.costed", first)).length).toBe(1);
       expect((await eventsOf("case.costed", first))[0].payload).toMatchObject({ eur: 12_000, basis: COST_BASIS });
 
-      await page.goto(`/${SLUG}/inbox`);
-      await page.getByRole("main").getByText(FIRST_IDEA).first().click();
-      await page.getByRole("button", { name: "Yes, do it" }).click();
-      const sheet = page.getByRole("dialog", { name: "Yes, do it" });
-      await expect(sheet.getByTestId("yes-only-if-approved")).toBeVisible();
-      const approvers = await sheet.getByTestId("yes-approvers").innerText();
-      // The people, each step through its head (decision A): the budget approver (the plant manager covers 12k above the desk's 5k), the council through
-      // its secretary, the role rule through the safety officer.
-      expect(approvers.indexOf(PLANT)).toBeGreaterThanOrEqual(0);
-      expect(approvers.indexOf(SECRETARY)).toBeGreaterThan(approvers.indexOf(PLANT));
-      expect(approvers.indexOf(SAFETY)).toBeGreaterThan(approvers.indexOf(SECRETARY));
-      await expect(sheet.getByRole("button", { name: "Say yes", exact: true }), "no plain yes").toHaveCount(0);
-      await sheet.getByRole("button", { name: "Yes, if approved" }).click();
-      await expect.poll(async () => (await eventsOf("case.provisional", first)).length).toBe(1);
-      const run = (await eventsOf("case.provisional", first))[0];
-      runId = run.id;
-      expect(run.payload).toMatchObject({
-        approvals: [
-          { kind: "budget", roleId: role.plant, coversUpToEur: 25_000, userId: id.plant },
-          { kind: "council", councilId: expect.any(String), userId: id.secretary },
-          { kind: "role", roleId: role.safety, userId: id.safety },
-        ],
-        costEur: 12_000, decidingRoleId: role.desk, draft: true, parallel: true, stepDueDay: D + 3,
-      });
-      expect(await eventsOf("case.decided", first), "no plain yes was written").toHaveLength(0);
+      // The people, each through the head of their step: the budget approver (the plant manager covers 12k above the desk's 5k) with the amount,
+      // the council through its secretary, the role rule through the safety officer.
+      await expect.poll(async () => { await runClockOnce(); return (await ruleSteps(first)).length; }, { timeout: 45_000 }).toBe(3);
+      expect((await ruleSteps(first)).map((e) => e.payload)).toEqual([
+        expect.objectContaining({ stepKind: "approval", toUserId: id.plant, amountEur: 12_000 }),
+        expect.objectContaining({ stepKind: "approval", toUserId: id.secretary }),
+        expect.objectContaining({ stepKind: "approval", toUserId: id.safety }),
+      ]);
+      await page.goto(`/${SLUG}/idea?id=${first}`);
+      await expect(vis(page, "idea-steps")).toBeVisible();
+      await expect(vis(page, "decide-setup")).toBeDisabled();
+      await expect(page.getByTestId("your-move")).toContainText("After every step is done");
+      expect(await eventsOf("case.provisional", first), "no approval run of the old way").toHaveLength(0);
       await page.context().close();
     });
 
     // ── the approvals, at once ────────────────────────────────────────────────────────────────────────────────────
-    await test.step("the budget approver, the council secretary and the role holder find their approval in /inbox at once; the draft opens with the last yes", async () => {
-      let s = await stateNow();
-      expect(s.projects.filter((p) => p.sources.includes(first)), "no draft while the approvers vote").toHaveLength(0);
-      expect(s.cases.find((c) => c.id === first)).toMatchObject({ status: "approval", decided: null });
-      // The raiser hears of the provisional yes: an outside row (skipped on a sandbox) and the in-app copy.
-      const mail = (await settle(() => noticesOf(id.raiser, "loop.case.provisional", "mail"), "the raiser is told of the provisional yes"))[0];
-      expect(mail).toMatchObject({ status: "skipped", lastError: "sandbox" });
-
+    await test.step("the budget approver, the council secretary and the role holder find their step in /inbox at once; the desk's yes comes after the last", async () => {
       const plant = await signIn(browser, PLANT);
       const secretary = await signIn(browser, SECRETARY);
       const safety = await signIn(browser, SAFETY);
       const inboxOf = async (page: Page) => { await page.goto(`/${SLUG}/inbox`); await page.waitForLoadState("networkidle"); };
       for (const page of [plant, secretary, safety]) { await inboxOf(page); await expect(approvalRow(page, FIRST_IDEA), "everyone is asked at once").toHaveCount(1); }
 
-      // The council's secretary first, with conditions and how many were present; then the safety officer. Any order.
-      await openFromInbox(secretary, FIRST_IDEA, first);
-      await vis(secretary, "approval-present").fill("7");
-      await (await yourMove(secretary, "Approve with conditions")).click(); // under More in "Your move" (DESIGN_RULES §9)
-      await vis(secretary, "approval-text").fill(CONDITIONS);
-      await vis(secretary, "approval-send").click();
-      await expect.poll(async () => (await eventsOf("case.approval", first)).length).toBe(1);
-      expect((await eventsOf("case.approval", first))[0].payload).toMatchObject({ approvalAnswer: "conditions", step: 1, present: 7, conditions: CONDITIONS });
-      await openFromInbox(safety, FIRST_IDEA, first);
-      await vis(safety, "approval-approve").click();
-      await expect.poll(async () => (await eventsOf("case.approval", first)).length).toBe(2);
-      await inboxOf(safety);
-      await expect(approvalRow(safety, FIRST_IDEA), "answered").toHaveCount(0);
-      s = await stateNow();
-      expect(s.projects.filter((p) => p.sources.includes(first)), "two of three: still no draft").toHaveLength(0);
-      expect(s.cases.find((c) => c.id === first)?.status).toBe("approval");
-      // The idea page's approver line: who approved, who it waits on.
-      await openFromInbox(plant, FIRST_IDEA, first);
-      await expect(vis(plant, "approver-count")).toHaveText(`2 of 3 approved · waiting on ${PLANT}`);
+      // Any order: the secretary, the safety officer, then the plant manager. Each sees only their own answer buttons.
+      for (const page of [secretary, safety, plant]) {
+        await openFromInbox(page, FIRST_IDEA, first);
+        await expect(page.getByTestId("step-approve")).toHaveCount(1);
+        await vis(page, "step-approve").click();
+      }
+      await expect.poll(async () => (await eventsOf("case.step.answered", first)).length).toBe(3);
+      for (const page of [plant, secretary, safety]) { await inboxOf(page); await expect(approvalRow(page, FIRST_IDEA), "answered").toHaveCount(0); await page.context().close(); }
+      let s = await stateNow();
+      expect(s.projects.filter((p) => p.sources.includes(first)), "no draft before the desk's yes").toHaveLength(0);
 
-      // The budget: the plant manager's yes is the last. It decides the case and opens the draft; nobody else writes it.
-      await vis(plant, "approval-approve").click();
+      const desk = await signIn(browser, DESK);
+      await desk.goto(`/${SLUG}/idea?id=${first}`);
+      await expect(vis(desk, "decide-setup")).toBeEnabled();
+      // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
+      await vis(desk, "decide-setup").click();
+      await expect(desk).toHaveURL(/\/projects\/[^/?]+\?setup=1$/);
+      await expect(desk.getByRole("dialog").getByRole("heading", { name: "Set up project" })).toBeVisible();
       await expect.poll(async () => (await eventsOf("case.decided", first)).length).toBe(1);
       const yes = (await eventsOf("case.decided", first))[0];
-      expect(yes).toMatchObject({ actor: "system:approvals" });
-      for (const page of [plant, secretary, safety]) await page.context().close();
-
-      // One draft, opened on the day of the last yes as the desk's yes asked for it, its start day counted from then.
+      expect(yes).toMatchObject({ actorUserId: id.desk });
+      await desk.context().close();
       s = await stateNow();
-      const done = s.cases.find((c) => c.id === first);
-      expect(done).toMatchObject({ status: "decided", approvals: null, openingRunId: runId });
       const drafts = s.projects.filter((p) => p.sources.includes(first));
       expect(drafts, "one draft").toHaveLength(1);
-      expect(yes.payload).toMatchObject({ answer: "yes", projectId: drafts[0].id });
-      expect(drafts[0]).toMatchObject({ draft: true, openedDay: yes.day, leadUserId: id.desk, deciderUserId: id.desk, startDay: yes.day + s.rules.projectStartDays });
+      expect(yes.payload).toMatchObject({ answer: "yes", projectId: drafts[0].id, draft: true });
+      expect(drafts[0]).toMatchObject({ draft: true, openedDay: yes.day, deciderUserId: id.desk });
     });
 
     // ── one reminder, three working days after ────────────────────────────────────────────────────────────────────
     const second = `${SLUG}-case-second`;
-    await test.step("a pending approver is reminded once, three working days after they were asked, and nothing follows", async () => {
+    await test.step("a step nobody answered is reminded once, three working days after it was asked, and nothing follows", async () => {
       await raiseOnDesk(second, SECOND_IDEA);
-      const page = await signIn(browser, DESK);
-      await yesIfApproved(page, SECOND_IDEA);
-      await expect.poll(async () => (await eventsOf("case.provisional", second)).length).toBe(1);
-      const run = (await eventsOf("case.provisional", second))[0];
-      // No cost, so no budget step: the council through its secretary and the safety officer, each due for a reminder three working days on.
-      expect(run.payload).toMatchObject({ approvals: [{ kind: "council", userId: id.secretary }, { kind: "role", roleId: role.safety, userId: id.safety }], stepDueDay: D + 3, parallel: true });
-      await page.context().close();
-
-      const told = await settle(() => noticesOf(id.secretary, "reminder.approval", "inapp"), "the secretary is reminded", D + 3);
-      expect(told[0]).toMatchObject({ status: "sent" });
-      const facts = async () => (await eventsOf("clock.due", second)).filter((e) => ["approval", "council"].includes((e.payload as { kind?: string }).kind ?? ""));
-      expect((await facts()).map((e) => (e.payload as { kind?: string; check?: number }).kind + ":" + (e.payload as { check?: number }).check).sort(), "one reminder each").toEqual(["approval:1", "approval:1"]);
-      expect((await facts()).map((e) => (e.payload as { stepId?: string }).stepId).sort()).toEqual([`${run.id}:0@0`, `${run.id}:1@0`]);
-      // Weeks later: no second reminder, no hand-over, no escalation to a manager, no council move.
+      // No cost, so no budget step: the council through its secretary and the safety officer.
+      await expect.poll(async () => { await runClockOnce(); return (await ruleSteps(second)).length; }, { timeout: 45_000 }).toBe(2);
+      expect((await ruleSteps(second)).map((e) => (e.payload as { toUserId?: string }).toUserId)).toEqual([id.secretary, id.safety]);
+      const facts = async () => (await eventsOf("clock.due", second)).filter((e) => (e.payload as { kind?: string }).kind === "step");
+      await runClockOnce(on(D + 2));
+      expect(await facts(), "not before three working days").toHaveLength(0);
+      await runClockOnce(on(D + 3));
+      expect((await facts()).map((e) => (e.payload as { userId?: string }).userId).sort()).toEqual([id.secretary, id.safety].sort());
+      // Weeks later: no second reminder, no hand-over, no escalation to a manager.
       await runClockOnce(on(D + 20));
       expect(await facts(), "nothing after the one reminder").toHaveLength(2);
-      expect(await noticesOf(id.plant, "reminder.approval"), "the manager above is not told").toHaveLength(0);
+      expect((await eventsOf("case.handed", second)), "no hand-over").toHaveLength(0);
     });
 
-    // ── one no returns the idea ───────────────────────────────────────────────────────────────────────────────────
+    // ── one no stops the yes; reject is not final ─────────────────────────────────────────────────────────────────
     const third = `${SLUG}-case-third`;
-    await test.step("one no returns the idea to its raiser with the reason; the raiser sends it again and every approver is asked afresh", async () => {
+    await test.step("one no stops the yes; the desk rejects with what would make it a yes; the raiser changes the idea and sends it again", async () => {
       await raiseOnDesk(third, THIRD_IDEA);
       await append("case.costed", DESK, id.desk, third, { eur: 12_000, basis: COST_BASIS });
-      const desk = await signIn(browser, DESK);
-      await yesIfApproved(desk, THIRD_IDEA);
-      await expect.poll(async () => (await eventsOf("case.provisional", third)).length).toBe(1);
-      await desk.context().close();
+      await expect.poll(async () => { await runClockOnce(); return (await ruleSteps(third)).length; }, { timeout: 45_000 }).toBe(3);
 
       const plant = await signIn(browser, PLANT);
       await plant.goto(`/${SLUG}/inbox`);
       await plant.waitForLoadState("networkidle");
       await openFromInbox(plant, THIRD_IDEA, third);
-      await plant.getByTestId("your-move").getByRole("button", { name: "More", exact: true }).click(); // the other answers sit under More
-      await expect(plant.getByTestId("approval-conditions")).toBeVisible();
-      await expect(plant.getByTestId("approval-back"), "no send-back: a no goes to the raiser").toHaveCount(0);
-      await plant.keyboard.press("Escape");
-      await vis(plant, "approval-refuse").click();
-      await vis(plant, "approval-text").fill(REFUSAL);
-      await vis(plant, "approval-send").click();
-      await expect.poll(async () => (await eventsOf("case.approval", third)).length).toBe(1);
-      expect((await eventsOf("case.approval", third))[0].payload).toMatchObject({ approvalAnswer: "no", reason: REFUSAL });
+      await vis(plant, "step-refuse").click();
+      await vis(plant, "step-answer-text").fill(REFUSAL);
+      await vis(plant, "step-answer-send").click();
+      await expect.poll(async () => (await eventsOf("case.step.answered", third)).length).toBe(1);
+      expect((await eventsOf("case.step.answered", third))[0].payload).toMatchObject({ stepAnswer: "no", text: REFUSAL });
       await plant.context().close();
-      expect(await eventsOf("case.decided", third), "a no decides nothing").toHaveLength(0);
-      let s = await stateNow();
-      expect(s.projects.filter((p) => p.sources.includes(third)), "nothing was opened").toHaveLength(0);
-      expect(s.cases.find((c) => c.id === third)).toMatchObject({ status: "approval", decided: null, approvals: null });
-      expect(s.cases.find((c) => c.id === third)?.approvalRuns.map((r) => r.outcome)).toEqual(["no"]);
-      const back = await settle(() => noticesOf(id.raiser, "loop.case.approval", "inapp"), "the raiser is told it came back");
-      expect(back.some((r) => (r.subject ?? "").startsWith("Sent back to you"))).toBe(true);
+
+      const desk = await signIn(browser, DESK);
+      await desk.goto(`/${SLUG}/idea?id=${third}`);
+      await expect(vis(desk, "decide-setup")).toBeDisabled();
+      await expect(desk.getByTestId("your-move")).toContainText("An approval said no");
+      await desk.context().close();
+      // The reject itself is the No sheet of nor.spec.ts; here it is written as the desk would.
+      await append("case.decided", DESK, id.desk, third, { answer: "no", reason: REFUSAL, changeIf: "A quote under the plant manager's limit" });
 
       const raiser = await signIn(browser, RAISER);
-      await raiser.goto(`/${SLUG}/cases/${third}`);
-      await expect(vis(raiser, "approver-returned")).toContainText(REFUSAL);
-      await vis(raiser, "approver-resend").click();
-      await expect.poll(async () => (await eventsOf("case.provisional", third)).length).toBe(2);
-      const again = (await eventsOf("case.provisional", third))[1];
-      expect(again).toMatchObject({ actorUserId: id.raiser });
-      expect(again.payload).toMatchObject({ resend: true, parallel: true, stepDueDay: D + 3 });
+      await raiser.goto(`/${SLUG}/idea?id=${third}`);
+      await expect(vis(raiser, "idea-rejected")).toContainText(REFUSAL);
+      await expect(raiser.getByTestId("your-move")).toContainText("A quote under the plant manager's limit");
+      await (await yourMove(raiser, "Send it again")).click();
+      await expect.poll(async () => (await eventsOf("case.reopened", third)).length).toBe(1);
+      expect((await eventsOf("case.reopened", third))[0]).toMatchObject({ actorUserId: id.raiser, payload: { why: "resent" } });
       await raiser.context().close();
-      s = await stateNow();
-      const fresh = s.cases.find((c) => c.id === third);
-      expect(fresh?.approvals).toMatchObject({ runId: again.id, parallel: true, deciderUserId: id.desk });
-      expect(fresh?.approvals?.steps.map((x) => x.state)).toEqual(["pending", "pending", "pending"]);
-      const asked = await settle(() => noticesOf(id.plant, "loop.case.provisional", "inapp"), "the approvers are asked again");
-      expect(asked.length).toBeGreaterThan(0);
+
+      // A new round: the earlier steps stay as history, and the rules ask every approver afresh.
+      await expect.poll(async () => { await runClockOnce(); return (await ruleSteps(third)).length; }, { timeout: 45_000 }).toBe(6);
+      const fresh = (await stateNow()).cases.find((c) => c.id === third)!;
+      expect(fresh).toMatchObject({ status: "open", decided: null });
+      expect(fresh.steps.filter((x) => x.round === 1 && x.answer === null)).toHaveLength(3);
     });
 
     // ── a sandbox sends no mail ───────────────────────────────────────────────────────────────────────────────────
@@ -460,7 +413,7 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       for (const row of rows.filter((r) => r.channel !== "inapp")) expect({ status: row.status, lastError: row.lastError }, `${row.template} (${row.channel})`).toEqual({ status: "skipped", lastError: "sandbox" });
       for (const row of rows.filter((r) => r.channel === "inapp")) expect(row.status, `${row.template} (in-app)`).toBe("sent");
       const templates = new Set(rows.map((r) => r.template));
-      for (const wanted of ["loop.case.reviewed", "loop.case.provisional", "loop.case.approval", "reminder.approval"]) expect(templates.has(wanted), wanted).toBe(true);
+      expect(templates.has("loop.case.reviewed"), "loop.case.reviewed").toBe(true);
     });
   });
 });
