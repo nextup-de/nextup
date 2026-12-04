@@ -69,7 +69,8 @@ describe("discussion stage: reducer", () => {
     expect(c.discussion?.lastDay).toBe(8);
   });
 
-  it("case.revised adds a version and changes the case's text; a decided case no longer changes", () => {
+  // A no is not final since 30 Nov 2026 (Kevin, nextup#1046): the raiser changes the idea to send it again. A withdrawal still freezes it.
+  it("case.revised adds a version and changes the case's text; after a no the raiser goes on writing it, a withdrawn one no longer changes", () => {
     const rev = ev("case.revised", AUTHOR, "c_talk", { body: "v2 text with 42 → 31 min", overall: 74 }, 1);
     let c = kase(logAt(1, raised, discuss(), rev));
     expect(c.versions.map((v) => v.version)).toEqual([1, 2]);
@@ -79,8 +80,12 @@ describe("discussion stage: reducer", () => {
     const no = ev("case.decided", "T. Vogel", "c_talk", { answer: "no", reason: "not now" }, 2);
     const late = ev("case.revised", AUTHOR, "c_talk", { body: "v3" }, 3);
     c = kase(logAt(3, raised, discuss(), rev, no, late));
+    expect(c.versions).toHaveLength(3);
+    expect(c.body).toBe("v3");
+    expect(c.archived).toBe(true); // still rejected until the raiser sends it again
+    const gone = ev("case.withdrawn", AUTHOR, "c_talk", {}, 2);
+    c = kase(logAt(3, raised, discuss(), rev, gone, late));
     expect(c.versions).toHaveLength(2);
-    expect(c.archived).toBe(true);
   });
 
   it("invites add up; a hand-over keeps the discussion; a decision closes it", () => {
@@ -128,12 +133,15 @@ describe("discussion stage: who may", () => {
     expect(mayAppend(manager, p("case.checkin", { next: "round" }), last).ok).toBe(true);
   });
 
-  it("only the raiser revises, and only before the decision", () => {
+  it("only the raiser revises, before the decision and after a no", () => {
     expect(mayAppend(author, p("case.revised", { body: "v2" }), talking).ok).toBe(true);
     expect(mayAppend(leader("T. Vogel"), p("case.revised", { body: "v2" }), talking).ok).toBe(false);
     expect(mayAppend(author, p("case.revised", { body: " " }), talking).ok).toBe(false);
     const decided = reduce(SEED, logAt(1, raised, ev("case.decided", "T. Vogel", "c_talk", { answer: "no" }, 1)));
-    expect(mayAppend(author, p("case.revised", { body: "v2" }), decided).ok).toBe(false);
+    expect(mayAppend(author, p("case.revised", { body: "v2" }), decided).ok).toBe(true);
+    expect(mayAppend(leader("T. Vogel"), p("case.revised", { body: "v2" }), decided).ok).toBe(false);
+    const withdrawn = reduce(SEED, logAt(1, raised, ev("case.withdrawn", AUTHOR, "c_talk", {}, 1)));
+    expect(mayAppend(author, p("case.revised", { body: "v2" }), withdrawn).ok).toBe(false);
   });
 });
 

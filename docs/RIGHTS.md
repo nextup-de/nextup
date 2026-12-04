@@ -52,3 +52,18 @@ project grew from it, T. Vogel (route owner, a manager here) said yes, L. Brandt
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Revise an open idea `case.revised` | — | — | — | — | ✓ | — | — | — | — | — |
 | Revise an idea after its yes (the project's Idea page) `case.revised` | ✓ | — | — | — | ✓ | — | — | — | — | — |
+
+### The idea before its yes: steps, yes and reject
+
+| Action | Project lead | Co-lead | Team member | Sponsor | Raiser (employee, not on the team) | Team leader, not on the team | Manager in charge (decided it) | Manager, not involved | Manager a co-lead added | Employee, not involved |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Add a step (a check with someone) `case.step.added` | — | — | — | — | — | — | ✓ | ✓ | ✓ | — |
+| Ask for an approval (yes or no, with an amount) `case.step.added` | — | — | — | — | — | — | ✓ | ✓ | ✓ | — |
+| Answer a check asked of the team member `case.step.answered` | — | — | ✓ | — | — | — | — | — | — | — |
+| Answer an approval asked of the team leader `case.step.answered` | — | — | — | — | — | ✓ | — | — | — | — |
+| Remind the person a step asks `case.step.reminded` | — | — | — | — | — | — | ✓ | ✓ | ✓ | — |
+| Remove a step `case.step.removed` | — | — | — | — | — | — | ✓ | ✓ | ✓ | — |
+| Say yes while a step is open `case.decided` | — | — | — | — | — | — | — | — | — | — |
+| Reject: a reason and what would make it a yes `case.decided` | — | — | — | — | — | — | ✓ | ✓ | ✓ | — |
+| Revise a rejected idea `case.revised` | — | — | — | — | ✓ | — | — | — | — | — |
+| Send a rejected idea again `case.reopened` | — | — | — | — | ✓ | — | — | — | — | — |

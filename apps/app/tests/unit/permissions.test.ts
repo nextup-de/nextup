@@ -27,7 +27,7 @@ describe("mayAppend", () => {
     for (const type of ["case.decided", "case.handed", "case.asked", "case.read"]) {
       // The no and the pass carry what the rules of plan NOR ask: a category and a reason, a why.
       const payload = type === "case.handed" ? { toRoleHolderId: state.seats[0].id, why: "It belongs to the other desk" }
-        : type === "case.decided" ? { answer: "no", category: "no-fit", reason: "The budget for this year is already spent on the new line." } : {};
+        : type === "case.decided" ? { answer: "no", category: "no-fit", reason: "The budget for this year is already spent on the new line.", changeIf: "Budget next year" } : {};
       expect(mayAppend(leader("Holder", holderMe), ev(type, open.id, payload), state).ok).toBe(true);
       expect(mayAppend(member, ev(type, open.id, payload), state).ok).toBe(false);
       expect(mayAppend(leader("Somebody Else"), ev(type, open.id, payload), state).ok).toBe(false);

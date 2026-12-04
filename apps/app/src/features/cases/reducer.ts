@@ -18,6 +18,7 @@ import { returnedRun } from "@/features/approvals/steps";
 import type { CaseEvent, CaseKind, EventLog } from "./events";
 import { cycleEvents, noCategoryOf, type AnyNoCategory } from "./no";
 import { fallbackSeat } from "./stamp";
+import { STEP_KINDS, STEP_TEXT_MAX, STEP_TITLE_MAX, stepRound, yesBlockedBy, type CaseStep, type StepAnswer, type StepKind } from "./steps";
 import type { Idea, Problem, Route, SeedCase, SeedRole } from "@/features/demo/types";
 import { loopRules, type LoopRules } from "@/features/loop/rules";
 import { addCondition, applyProjectEvent, approvalGiven, finishProjects, newBook, openOrJoin, seedProject, setWaitingForApproval } from "@/features/projects/reduce";
@@ -68,7 +69,7 @@ export type Appeal = {
 export type Merge = { into: string; day: number; by: string; byUserId: string | null; note: string };
 
 /** The case is open on a desk again (plan NOR, D12): a no came back on its revisit day, a second look was not upheld, or a stopped project's idea went back. */
-export type Reopen = { why: "revisit" | "appeal" | "stopped"; day: number; by: string };
+export type Reopen = { why: "revisit" | "appeal" | "stopped" | "resent"; day: number; by: string };
 
 export type ReducedCase = {
   id: string; seed: boolean; kind: CaseKind; title: string; body: string; from: string; fromDept: string;
@@ -94,6 +95,8 @@ export type ReducedCase = {
   // Review and approvals (plan GAT, D12, D14, D18, D21, D32, D33): the review of the raise, the latest cost estimate, the active approval
   // run and the finished ones, and the id of the run whose final yes decided the case. null, null, null, [] and null until GAT's events.
   review: CaseReview | null; cost: CaseCost | null; approvals: CaseApprovals | null; approvalRuns: CaseApprovals[]; openingRunId: string | null;
+  // The steps before the desk's yes (30 Nov 2026, features/cases/steps.ts), every round's, oldest first; the current round's count.
+  steps: CaseStep[];
   pausedDays: number; pausedSince: number | null; history: CaseEvent[];
   // derived once every event is applied. `open` = still on a desk, waiting for a move: open or in discussion.
   // `archived` = decided either way, or withdrawn by the raiser; a yes then lives on as `decided.projectId`.
@@ -163,7 +166,7 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
       override: null, discussion: null, versions: [],
       decisions: [], passes: 0, notNowInRow: 0, appeal: null, reopens: [], cycleStartDay: row.raisedDay ?? 0, dueFloor: null, reopenSeq: null, decidedSeq: null,
       follows: null, followedBy: [], sameAs: null, related: [], merged: null, mergedIn: [], links: [], folder: null,
-      review: null, cost: null, approvals: null, approvalRuns: [], openingRunId: null,
+      review: null, cost: null, approvals: null, approvalRuns: [], openingRunId: null, steps: [],
       pausedDays: 0, pausedSince: null, history: [],
       route: null, age: 0, clock: 0, open: true, archived: false, overdue: false, dueDay: 0, escalated: null,
     };
@@ -295,6 +298,8 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
         const settling = c.status === "approval" && run !== null && !run.supplement && bySettle;
         if ((c.status === "approval" || bySettle) && !settling) break;
         if (settling && run !== null && pl.answer !== "no" && !run.steps.every(stepDone)) break;
+        // The desk's yes comes last: not while a step of this round is open or an approval said no (30 Nov 2026).
+        if (!settling && pl.answer !== "no" && c.decided === null && yesBlockedBy(c) !== null) break;
         if (c.read === null) c.read = d;
         if (c.pausedSince !== null) { c.pausedDays += d - c.pausedSince; c.pausedSince = null; }
         const answer = pl.answer === "no" ? "no" : "yes";
@@ -358,8 +363,8 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
       }
       case "case.revised": {
         const c = cases[target];
-        // An idea that got its yes is its project's Idea page and keeps being written; a no closes it.
-        if (!c || (c.decided && c.decided.answer !== "yes") || !pl.body?.trim()) break;
+        // An idea that got its yes is its project's Idea page and keeps being written; after a no the raiser changes it to send it again (30 Nov 2026).
+        if (!c || c.withdrawn !== null || c.status === "merged" || !pl.body?.trim()) break;
         const title = pl.title?.trim() || c.title;
         c.versions.push({ version: c.versions.length + 1, day: d, by: ev.actor, byUserId: uid, title, body: pl.body, overall: typeof pl.overall === "number" ? pl.overall : null });
         c.title = title;
@@ -404,9 +409,12 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
           if (!byClock(ev) || c.decided.answer !== "no") break;
         } else if (pl.why === "stopped") {
           if (byClock(ev)) break;
+        } else if (pl.why === "resent") {
+          // The raiser sends a rejected idea again (30 Nov 2026): back to the desk that judged it, for a new round of steps.
+          if (byClock(ev) || c.decided.answer !== "no" || uid === null || uid !== c.fromUserId) break;
         } else break;
         c.history.push(ev);
-        reopen(c, ev, pl.why, pl.toRoleHolderId ?? null, pl.dueDay);
+        reopen(c, ev, pl.why, pl.why === "resent" ? pl.toRoleHolderId ?? c.assigneeSeatId : pl.toRoleHolderId ?? null, pl.dueDay);
         break;
       }
       case "case.appealed": {
@@ -451,6 +459,46 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
         endReview(c);
         c.status = "merged";
         dest?.mergedIn.push({ id: c.id, userId: c.fromUserId, day: d });
+        c.history.push(ev);
+        break;
+      }
+      case "case.step.added": {
+        // The desk asks for something before it decides (30 Nov 2026). Only while the idea waits for its judgement.
+        const c = cases[target];
+        const kind = pl.stepKind;
+        if (!c || c.decided !== null || c.withdrawn !== null || !(c.status === "open" || c.status === "discussion" || c.status === "asked")) break;
+        if (typeof kind !== "string" || !(STEP_KINDS as readonly string[]).includes(kind) || c.steps.some((s) => s.id === ev.id)) break;
+        const amount = kind === "approval" && Number.isInteger(pl.amountEur) && (pl.amountEur as number) >= 0 ? (pl.amountEur as number) : null;
+        c.steps.push({
+          id: ev.id, kind: kind as StepKind, title: (pl.title ?? "").trim().slice(0, STEP_TITLE_MAX), to: (pl.to ?? "").trim(), toUserId: typeof pl.toUserId === "string" ? pl.toUserId : null,
+          amountEur: amount, endDay: kind === "trial" && Number.isInteger(pl.endDay) ? (pl.endDay as number) : null, round: stepRound(c),
+          day: d, by: ev.actor, byUserId: uid, byRule: uid === null && ev.actor.startsWith("system:rules"), answer: null, answers: [], reminded: [], removed: null,
+        });
+        c.history.push(ev);
+        break;
+      }
+      case "case.step.answered":
+      case "case.step.reminded":
+      case "case.step.removed": {
+        const c = cases[target];
+        const st = c?.steps.find((s) => s.id === pl.stepId);
+        // A step of an earlier round is history; a decided idea's steps are closed with it.
+        if (!c || !st || st.removed !== null || st.round !== stepRound(c) || c.decided !== null) break;
+        if (ev.type === "case.step.answered") {
+          const said = pl.stepAnswer;
+          // An approval says yes or no and may change its mind; every other kind is done once.
+          if (st.kind === "approval" ? said !== "yes" && said !== "no" : said !== "done" || st.answer !== null) break;
+          const answer = { answer: said as StepAnswer, text: (pl.text ?? "").trim().slice(0, STEP_TEXT_MAX), day: d, by: ev.actor, byUserId: uid };
+          st.answer = answer;
+          st.answers.push(answer);
+        } else if (ev.type === "case.step.reminded") {
+          if (st.answer !== null) break;
+          st.reminded.push(d);
+        } else {
+          // Nobody overrules an approval's no by taking the step away.
+          if (st.kind === "approval" && st.answer?.answer === "no") break;
+          st.removed = { day: d, by: ev.actor, byUserId: uid };
+        }
         c.history.push(ev);
         break;
       }

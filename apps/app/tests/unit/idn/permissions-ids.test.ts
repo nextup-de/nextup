@@ -21,7 +21,7 @@ const seatId = LOCAL_SEED.seats[0].id;
 describe("IDN permissions on ids", () => {
   it("a leader holding the owner role decides and hands over; the same name without the seat may not", () => {
     const holder = act("Anyone", ownerMe.userId, ownerMe);
-    const no = { answer: "no", category: "no-fit", reason: "The budget for this year is already spent on the new line." };
+    const no = { answer: "no", category: "no-fit", reason: "The budget for this year is already spent on the new line.", changeIf: "Budget next year" };
     const pass = { to: "B", toRoleHolderId: seatId, why: "It is the other desk's area" };
     expect(mayAppend(holder, ev("case.decided", no), state).ok).toBe(true);
     expect(mayAppend(holder, ev("case.handed", pass), state).ok).toBe(true);

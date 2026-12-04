@@ -109,6 +109,7 @@ test.describe.serial("FLR acceptance", () => {
       await sheet(page).getByRole("button", { name: "Pick a reason" }).waitFor();
       await sheet(page).getByRole("button", { name: /No budget this year/ }).click();
       await sheet(page).getByRole("textbox", { name: /Your reason/ }).fill(REASON);
+      await sheet(page).getByRole("textbox", { name: /What would make it a yes/ }).fill("A cheaper way to do it");
       await sheet(page).getByRole("button", { name: "Send the no" }).click();
       await expect(sheet(page)).toBeHidden();
       await expect(page.getByText(/Answered “no”/)).toBeVisible();
