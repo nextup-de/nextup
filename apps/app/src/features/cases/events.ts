@@ -84,6 +84,7 @@ export type CaseEvent = {
   payload: EventPayload;
   actorUserId?: string | null; // the person behind `actor`; null or absent for system actors and unbound history
   seed?: boolean; // history that already happened before day 0 (from the seed rows)
+  via?: "teams"; // written from a Teams card (the row's source), so a conversation can say "via Teams"; absent for the app
 };
 
 // History carried on a seed row; the reducer applies it before live events.

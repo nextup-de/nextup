@@ -5,6 +5,10 @@
 // viewer; nothing from the body names a company or a person. The pipeline itself - redact, gate
 // on classification, tools, check - is features/assist; this file only wires the request to it.
 //
+// Idea mode (the NextUp AI panel on an idea's page): `caseId` names the idea. In server mode the server reads it for the
+// viewer (only an idea they may open) and the body's `idea` is ignored; the local demo has no log here, so the browser sends
+// the idea's text, as /ideas/turn takes the draft's turns.
+//
 // Events:  text  {text, sources}             the checked answer so far (replace, don't append)
 //          done  {turnId, text, sources, unsourced, blocked, reason}
 //          error {message}
@@ -28,6 +32,8 @@ import { searchDocumentsFor } from "@/server/assist-search";
 import { clientKey, throttle } from "@/server/throttle";
 import { streamingFor } from "@/server/ai";
 import { brainTarget } from "@/server/brain-health";
+import { ideaBriefFor } from "@/server/assist-idea";
+import { MAX_IDEA } from "@/features/assist/idea";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +43,9 @@ const Body = z.object({
   question: z.string().trim().min(3).max(MAX_QUESTION),
   sessionId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(MAX_QUESTION * 2) })).max(MAX_HISTORY * 2).default([]),
+  caseId: z.string().min(1).max(64).optional(),
+  // Local demo only: the idea's text (features/assist/idea.ts ideaBrief). Ignored with a database.
+  idea: z.string().max(MAX_IDEA).optional(),
 });
 
 const LOCAL: AssistSettings = { enabled: false, ceiling: DEFAULT_CEILING, retentionDays: 90, dpaSignedAt: null, patterns: [], rules: "" };
@@ -73,7 +82,16 @@ export async function POST(request: Request, { params }: Ctx) {
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: "Ask a question of a few words." }, 400);
-  const { question, sessionId, history } = parsed.data;
+  const { question, sessionId, history, caseId } = parsed.data;
+  let idea: string | undefined;
+  if (caseId) {
+    if (audited) {
+      const brief = await ideaBriefFor(tenant.slug, viewer, caseId);
+      if (!brief) return json({ error: "This idea is not open to you." }, 404);
+      idea = brief;
+    } else if (!hasDatabase()) idea = parsed.data.idea;
+    else return json({ error: "Sign in first." }, 401);
+  }
 
   const settings = audited ? await loadAssistSettings(viewer.companyId) : LOCAL;
   const stage = tenant.stage ?? "demo";
@@ -105,6 +123,7 @@ export async function POST(request: Request, { params }: Ctx) {
         const out = await assist({
           question,
           history,
+          ...(idea ? { idea } : {}),
           ctx: {
             knowledge: knowledge!,
             profile,
