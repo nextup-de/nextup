@@ -79,6 +79,17 @@ export async function saveNoticeChannelsAction(slug: string, _prev: SettingsForm
   return { ok: true };
 }
 
+/** Whether Teams is connected for the company (the message platform button, Paper "Messages · interactions" 3). Says nothing about any one person. */
+export async function companyTeamsOnAction(slug: string): Promise<boolean> {
+  const viewer = slug ? await getViewerFor(slug) : null;
+  if (!viewer || !teamsApp()) return false;
+  const [integration, tenant] = await Promise.all([
+    getIntegration(viewer.companyId, TEAMS_SYSTEM),
+    getDb().company.findUnique({ where: { id: viewer.companyId }, select: { entraTenantId: true } }),
+  ]);
+  return !!integration?.on && !!tenant?.entraTenantId;
+}
+
 /** Whether Teams can reach the signed-in person: it is on for the company and they have a chat with the bot (D7). Their own, never anybody else's. */
 export async function myTeamsReachableAction(slug: string): Promise<boolean> {
   const viewer = slug ? await getViewerFor(slug) : null;

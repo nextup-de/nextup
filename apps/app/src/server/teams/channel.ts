@@ -3,6 +3,7 @@
 // `raised` it then notes the notice on the case, as the mail channel does, with source 'teams'.
 import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage, type NotifyResult } from "@nextup/contracts/public";
 import { meFor } from "@/features/auth/identity";
+import { mayAppend } from "@/features/cases/permissions";
 import { NOTICE_ACTOR, noticeKey, noticeText } from "@/features/cases/notice";
 import { reduce, type State } from "@/features/cases/reducer";
 import type { EventPayload } from "@/features/cases/events";
@@ -57,6 +58,17 @@ async function loopCardFor(message: NotifyMessage, kind: LoopCardKind): Promise<
   const kase = state.cases.find((c) => c.id === subjectId);
   if (!kase) return null;
   const who = { role: person.role as "manager" | "leader" | "member", userId, me: mine, name: person.name, handle: person.handle };
+  if (kind === "message") {
+    // The reply goes into the same conversation: the step's own, or the one with the person who wrote.
+    const writer = ev.actorUserId ?? null;
+    const replyTo = typeof pl.stepId === "string" ? { stepId: pl.stepId } : writer !== null ? { withUserId: writer } : undefined;
+    const canReply = replyTo !== undefined && mayAppend(who, { type: "case.commented", target: kase.id, payload: { text: "?", ...replyTo } }, state).ok;
+    return loopCard(
+      { loop: kind, title: kase.title, from: ev.actor, reasonText: pl.text ?? undefined, replyTo, caseId: kase.id, cardId: message.id ?? "", link: `${base}/cases/${encodeURIComponent(kase.id)}` },
+      { ...NO_LOOP_RIGHTS, message: canReply },
+      message.locale,
+    );
+  }
   const reason = kind === "passed" ? pl.why : kind === "asked" ? pl.text : pl.answer === "no" ? pl.reason : pl.note;
   return loopCard(
     {

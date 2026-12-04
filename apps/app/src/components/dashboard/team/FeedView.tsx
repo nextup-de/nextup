@@ -105,6 +105,7 @@ export function FeedView({ initialId }: { initialId?: string } = {}) {
     if (!a || a.kind === "raised") return null;
     const when = ago(t, log.day - a.day);
     const who = (a.role ? names.roleTitle(a.role) : "") || a.label || t("feed.theDesk");
+    if (a.kind === "thanked") return t("feed.latestThanked", { who, when, reason: a.text ?? "" });
     const key = { read: "feed.latestRead", asked: "feed.latestAsked", yes: "feed.latestYes", no: "feed.latestNo", handed: "feed.latestHanded", discussion: "feed.latestDiscussion", escalated: "feed.latestEscalated" } as const;
     return t(key[a.kind], { who, when });
   };
