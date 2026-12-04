@@ -1,4 +1,5 @@
 // The case area of the loop mails (REG/D10): one builder per case.* event type. NOR and SEE add theirs here, never in notice.ts.
+import { EXPLORE_TEMPLATE } from "@/features/notify/rows";
 import { usersOfRole } from "@/features/auth/identity";
 import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
@@ -372,7 +373,50 @@ const FOLLOW_LINES: NoticeBuilders = {
 /** An event's own notice, then its followers' copy. */
 const andFollowers = (type: keyof typeof FOLLOW_LINES, own: NoticeBuilder): NoticeBuilder => (c) => { own(c); FOLLOW_LINES[type]?.(c); };
 
+/**
+ * A message to someone about the idea (Kevin, 1 Dec 2026): in a conversation with one person, that person hears it; in a step's chat, the
+ * other side - the step's person when someone else wrote, else whoever added the step. The message itself, and the way to answer.
+ */
+const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, authorOf }) => {
+  const text = (pl.text ?? "").trim();
+  if (!kase || !text) return;
+  const writer = ev.actorUserId ?? null;
+  let to: string | null = null;
+  if (typeof pl.withUserId === "string") to = pl.withUserId;
+  else if (typeof pl.stepId === "string") {
+    const st = stepOfEvent(kase, pl.stepId);
+    if (!st) return;
+    to = st.toUserId !== null && st.toUserId !== writer ? st.toUserId : st.byUserId;
+  }
+  if (to === null) {
+    // A comment for everyone, on the idea in Explore: its raiser hears it, unless they wrote it.
+    if (typeof pl.withUserId !== "string" && typeof pl.stepId !== "string" && !pl.rescore) {
+      send(authorOf(kase), (t) => t("mail.exploreSubject", { name: ev.actor, title: kase.title }), (t) => [
+        t("mail.exploreIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.exploreOpen", { url: caseLink(kase) }),
+      ], EXPLORE_TEMPLATE);
+    }
+    return;
+  }
+  send(to, (t) => t("mail.messageSubject", { name: ev.actor, title: kase.title }), (t) => [
+    t("mail.messageIntro", { name: ev.actor }), "", `  ${text}`, "", t("mail.messageOpen", { url: caseLink(kase) }),
+  ]);
+};
+
+/** A merge (Paper "Notifications · from idea to project"): both raisers hear which idea theirs was joined with; each opens the idea it joined. */
+const caseMergedNotice: NoticeBuilder = ({ ev, state, kase, send, caseLink, authorOf }) => {
+  const m = kase?.merged;
+  const into = m ? state.cases.find((x) => x.id === m.into) : undefined;
+  if (!kase || !m || !into || (ev.actorUserId ?? null) !== m.byUserId) return;
+  for (const [who, other] of [[authorOf(kase), into], [authorOf(into), kase]] as const) {
+    send(who, (t) => t("mail.mergedSubject", { title: into.title }), (t) => [
+      t("mail.mergedIntro", { actor: ev.actor, other: other.title }), ...(m.note ? ["", `  ${m.note}`] : []), "", t("mail.mergedOpen", { url: caseLink(into) }),
+    ]);
+  }
+};
+
 export const CASE_NOTICES: NoticeBuilders = {
+  "case.merged": caseMergedNotice,
+  "case.commented": caseCommentedNotice,
   "case.discussion": viewAskedNotice,
   "case.invited": viewAskedNotice,
   "case.checkin": caseCheckinNotice,
