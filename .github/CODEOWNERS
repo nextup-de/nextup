@@ -1,26 +1,21 @@
-# Kevin is asked for review on every PR. Approval is optional on purpose (two developers, decided 16 Nov 2026):
-# the ruleset does not require it. CODEOWNERS makes GitHub request Kevin's review; the Rights workflow
-# (.github/workflows/rights.yml) labels and comments on rights changes.
-# GitHub reads the LAST matching line, so keep the catch-all first and put more specific rules below it.
-# The app lives in apps/app (npm workspaces): paths are from the repo root.
-*                                         @selluxhenner
+# Kevin is asked for review only on the critical files below (CONTRIBUTING.md › Ask Kevin first). Everything else
+# needs no review request: Sam (@Samito26) merges his own PRs once the checks are green (decided 4 Dec 2026).
+# Approval stays optional: the ruleset does not require it, and require_code_owner_review is off. The Rights workflow
+# (.github/workflows/rights.yml) still labels and comments on rights changes.
+# GitHub reads the LAST matching line. The app lives in apps/app (npm workspaces): paths are from the repo root.
 
-# Large blast radius: listed separately so a change of ownership shows in this file's diff.
-/package.json                             @selluxhenner
-/package-lock.json                        @selluxhenner
-/apps/app/package.json                    @selluxhenner
-/apps/app/next.config.ts                  @selluxhenner
-/apps/app/tsconfig.json                   @selluxhenner
-/apps/app/eslint.config.mjs               @selluxhenner
+# Production and the repo itself: CI, deploy, review settings.
+/.github/                                 @selluxhenner
+/stack/                                   @selluxhenner
+/ops/                                     @selluxhenner
+
+# Sign-in and access.
 /apps/app/src/proxy.ts                    @selluxhenner
 /apps/app/src/config/roles.ts             @selluxhenner
 /apps/app/src/features/auth/              @selluxhenner
-/apps/app/src/features/cases/reducer.ts   @selluxhenner
+
+# Data that can be lost: migrations. New fields and new events are normal work; Kevin sees them, Sam merges.
 /apps/app/prisma/schema/                 @selluxhenner
-/.github/                                 @selluxhenner
-/.gitignore                               @selluxhenner
-/CLAUDE.md                                @selluxhenner
-/CONTRIBUTING.md                          @selluxhenner
 
 # Rights: who may do what (CONTRIBUTING.md › Rights). docs/RIGHTS.md is generated from these.
 /apps/app/src/features/*/permissions.ts   @selluxhenner
