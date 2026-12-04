@@ -91,6 +91,14 @@ export const FLAGS = {
     added: "2026-11-17",
     removeBy: "2027-02-28",
   },
+  // components/ideas/ai: Paper "NextUp AI open" (35DI-1), Kevin 4 Dec 2026. The AI gate still decides who answers.
+  ideaAi: {
+    description: "An idea's page gets the NextUp AI side chat, which answers about that idea through the assistant. Off: no tab",
+    owner: "Sam",
+    defaults: { demo: true, sandbox: true, pilot: false, live: false },
+    added: "2026-12-04",
+    removeBy: "2027-03-31",
+  },
 } as const satisfies Record<string, FlagDef>;
 
 export type FlagKey = keyof typeof FLAGS;
