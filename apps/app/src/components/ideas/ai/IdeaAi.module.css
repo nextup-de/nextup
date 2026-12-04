@@ -1,0 +1,12 @@
+/* The idea page's NextUp AI chat: what it adds to the project chat's column (components/projects/ai/ProjectAi.module.css). */
+.act { cursor: pointer; }
+.act:disabled { cursor: default; opacity: 0.6; }
+.thread { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--nh-sp-12); }
+.mine, .theirs { max-width: 88%; padding: var(--nh-sp-10) var(--nh-sp-12); border-radius: 12px; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-ui-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine { align-self: flex-end; background: var(--nh-brand); color: #fff; }
+.theirs { align-self: flex-start; background: var(--nh-fill); color: var(--nh-ink); }
+.wait { color: var(--nh-mute); }
+.note { margin: 0; color: var(--nh-mute); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); }
+.tools { justify-content: flex-end; }
+.desk { display: contents; }
+@media (max-width: 760px) { .desk { display: none; } }

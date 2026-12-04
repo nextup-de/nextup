@@ -37,7 +37,7 @@ const afterLastDay = (c: State["cases"][number], state: State): boolean =>
 /** Events on a case that only the person holding it (or a manager) may send. */
 const DESK_EVENTS = new Set(["case.read", "case.decided", "case.handed", "case.asked"]);
 /** Anyone who may open the case may add these to it (FX4). */
-const OPEN_CASE_EVENTS = new Set(["case.affected", "case.unaffected", "case.commented"]);
+const OPEN_CASE_EVENTS = new Set(["case.affected", "case.unaffected", "case.commented", "case.followed", "case.unfollowed", "case.chat.seen"]);
 /** Does this event need `access`, the part of the visibility rule that is not in the state? A merge and a link name a second case the person must be able to open. */
 export const needsCaseAccess = (type: string): boolean => OPEN_CASE_EVENTS.has(type) || type === "case.merged" || type === "case.linked";
 const OPEN_IDEA_EVENTS = new Set(["idea.cosigned", "idea.uncosigned", "idea.asked"]);
@@ -272,6 +272,9 @@ export function mayAppend(
       if (!canOpen(kase, { me: viewer, role: actor.role, unitIds: unitsOf(viewer, access) }, ctx)) return no(t, "cases.permNoCase");
       // A step's own chat: the step must be one of this case's.
       if (ev.type === "case.commented" && ev.payload.stepId !== undefined && !kase.steps.some((s) => s.id === ev.payload.stepId)) return no(t, "cases.permStepNone");
+      // A conversation about the idea (Kevin, 1 Dec 2026): with one other person, by user id, never with oneself and never inside a step's chat.
+      const w = ev.payload.withUserId;
+      if (ev.type === "case.commented" && w !== undefined && (typeof w !== "string" || w === "" || w.length > 64 || w === userId || ev.payload.stepId !== undefined)) return no(t, "cases.permConversation");
       return ev.type === "case.commented" && afterLastDay(kase, state) ? no(t, "cases.permLastDay") : OK;
     }
 
