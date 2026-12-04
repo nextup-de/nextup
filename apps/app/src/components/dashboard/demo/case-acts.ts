@@ -25,6 +25,7 @@ export type CaseActs = {
   affect: (caseId: string, why?: string) => boolean; // "this affects me too" (+ why, from a lead) - true when added, false when withdrawn
   comment: (caseId: string, text: string) => void;
   talk: (caseId: string, withUserId: string, text: string) => void; // a conversation about the idea with one person (Kevin, 1 Dec 2026)
+  chatSeen: (caseId: string, chat: string, upTo: string) => void; // read one of the idea's conversations up to that line (Kevin, 4 Dec 2026)
   rescore: (caseId: string, text: string) => void; // new information: the score is re-evaluated with it
   // The discussion stage (docs/plans/2026-10-15_idea-to-project.md)
   // `invited` are the labels shown, `invitedUserIds` who is asked (the ids decide, IDN/D2).
@@ -119,6 +120,7 @@ export function caseActs(d: ActDeps): CaseActs {
     },
     comment: (caseId, text) => emit("case.commented", caseId, { text }),
     talk: (caseId, withUserId, text) => emit("case.commented", caseId, { text, withUserId }),
+    chatSeen: (caseId, chat, upTo) => emit("case.chat.seen", caseId, { chat, upTo }),
     rescore: (caseId, text) => emit("case.commented", caseId, { text, rescore: true }),
     discuss: (caseId, invited, missing, invitedUserIds) => emit("case.discussion", caseId, { invited, invitedUserIds, missing }),
     invite: (caseId, invited, invitedUserIds) => emit("case.invited", caseId, { invited, invitedUserIds }),

@@ -33,8 +33,8 @@ export type OverviewChatsProps = {
   profileOf: (userId: string | null, name: string) => Opener; // null: no card for this one (no user id)
   /** The idea's other conversations (Kevin, 1 Dec 2026): each step's chat with its person, and the people someone talked to about it. */
   more?: MoreThread[];
-  /** Where this browser keeps how much of each conversation the viewer has seen (per company, person and idea); absent: no unread counts. */
-  seenKey?: string;
+  /** How far the viewer has read each conversation (case.chat.seen: conversation id → last line read), and how to move it on. Absent: no unread counts. */
+  seen?: { upTo: Record<string, string>; onSeen: (chat: string, upTo: string) => void };
   /** Start a conversation with someone about the idea: the people to pick from, and the first message. Absent: no such row. */
   start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
@@ -82,25 +82,25 @@ export function OverviewChats(p: OverviewChatsProps) {
 
   useEffect(() => { const b = bodyRef.current; if (b) b.scrollTop = b.scrollHeight; }, [p.entries.length, thread]);
 
-  // Unread (Paper "Messages · switch conversation": a count per conversation): what others wrote since the viewer last opened it. Kept in this
-  // browser, per company, person and idea - there is no "seen" fact on the server yet.
-  const fromOthers = (id: string): number => {
-    const mine = (by: string | null) => p.me.userId !== null && by === p.me.userId;
-    if (id === "desk") return p.entries.filter((e) => (e.t === "said" || e.t === "asked" || e.t === "answered" || e.t === "decided") && !mine(e.byUserId)).length;
-    const m = (p.more ?? []).find((x) => x.id === id);
-    return m ? m.lines.filter((l) => !mine(l.byUserId)).length : 0;
+  // Unread (Paper "Messages · switch conversation": a count per conversation): what others wrote after the last line the viewer read
+  // (case.chat.seen, on the server; Kevin, 4 Dec 2026).
+  const linesOf = (id: string): { id: string; byUserId: string | null }[] => {
+    if (id === "desk") return p.entries.filter((e) => e.t === "said" || e.t === "asked" || e.t === "answered" || e.t === "decided");
+    return (p.more ?? []).find((x) => x.id === id)?.lines ?? [];
   };
-  const [seen, setSeen] = useState<Record<string, number>>(() => {
-    if (!p.seenKey || typeof window === "undefined") return {};
-    try { return JSON.parse(window.localStorage.getItem(p.seenKey) ?? "{}") as Record<string, number>; } catch { return {}; }
-  });
+  const unreadIn = (id: string): number => {
+    const lines = linesOf(id), upTo = p.seen?.upTo[id];
+    const from = upTo === undefined ? 0 : lines.findIndex((l) => l.id === upTo) + 1;
+    return lines.slice(from).filter((l) => p.me.userId === null || l.byUserId !== p.me.userId).length;
+  };
   const markSeen = (...ids: string[]) => {
-    if (!p.seenKey) return;
-    const next = { ...seen, ...Object.fromEntries(ids.map((id) => [id, fromOthers(id)])) };
-    setSeen(next);
-    try { window.localStorage.setItem(p.seenKey, JSON.stringify(next)); } catch { /* a full or blocked storage only loses the counts */ }
+    if (!p.seen) return;
+    for (const id of new Set(ids)) {
+      const last = linesOf(id).at(-1);
+      if (last && unreadIn(id) > 0) p.seen.onSeen(id, last.id);
+    }
   };
-  const unreadOf = (id: string): number => (!p.seenKey || id === thread ? 0 : Math.max(0, fromOthers(id) - (seen[id] ?? 0)));
+  const unreadOf = (id: string): number => (!p.seen || id === thread ? 0 : unreadIn(id));
   const pick = (id: string) => { markSeen(thread, id); setThread(id); closeList(); setDraft(""); };
   const send = () => {
     const text = draft.trim(); if (!text) return;
