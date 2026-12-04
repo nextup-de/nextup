@@ -220,7 +220,9 @@ test.describe("SET acceptance: the yes opens a project draft", () => {
       const page = await signIn(browser, DESK);
       await expect(page).toHaveURL(new RegExp(`/${SLUG}/inbox$`));
       await page.getByRole("main").getByText(IDEA).first().click();
-      await page.getByRole("button", { name: "Set up project" }).click();
+      // Another lead and a line to the raiser: Set up with options, under More (Set up project itself makes the desk the lead; Kevin, 4 Dec 2026).
+      await page.getByRole("region", { name: "Your move" }).getByRole("button", { name: "More", exact: true }).click();
+      await page.getByTestId("decide-setup-with").click();
       const sheet = page.getByRole("dialog", { name: "Yes, do it" });
       await sheet.locator("#accept-lead").selectOption(id.lead);
       await sheet.getByTestId("fold").filter({ hasText: "More" }).locator("summary").click(); // the line to the raiser is under More (DESIGN_RULES §9)
