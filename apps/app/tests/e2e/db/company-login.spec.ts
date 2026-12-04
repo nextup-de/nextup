@@ -88,9 +88,9 @@ test.describe.serial("a new company, from its codes to a decided case", () => {
     await leader.reload();
     // The open case is in the address (?id=), so the reload lands on it; a click on its row would close it.
     await expect(leader.getByRole("main").getByText(title).first()).toBeVisible();
+    // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
     await leader.getByRole("button", { name: "Set up project" }).click();
-    // Projects are on by default, so the yes opens a sheet that names who sets the draft up.
-    await leader.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
+    await expect(leader).toHaveURL(/\?setup=1$/);
 
     await member.reload();
     await expect(member.getByRole("article", { name: title })).toContainText("Approved");

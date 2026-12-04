@@ -5,6 +5,7 @@
 import { notFound } from "next/navigation";
 import { LoadCase } from "@/components/dashboard/DemoProvider";
 import { IdeaInboxSide } from "@/components/inbox/IdeaInboxSide";
+import { IdeaAiSide } from "@/components/ideas/ai/IdeaAi";
 import { ProjectsHub } from "@/components/projects/ProjectsHub";
 import { getViewerFor } from "@/features/auth/session";
 import { getT } from "@/i18n/server";
@@ -27,5 +28,5 @@ export default async function IdeaPage({ params, searchParams }: Props) {
       raiserInactive = await orDemo(() => raiserIsInactive(viewer.companyId, id), () => false);
     }
   }
-  return id ? <LoadCase caseId={id}><IdeaInboxSide /><ProjectsHub tab="ideas" raiserInactive={raiserInactive} /></LoadCase> : <ProjectsHub tab="ideas" />;
+  return id ? <LoadCase caseId={id}><IdeaInboxSide /><IdeaAiSide /><ProjectsHub tab="ideas" raiserInactive={raiserInactive} /></LoadCase> : <ProjectsHub tab="ideas" />;
 }

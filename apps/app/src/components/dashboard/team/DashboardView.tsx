@@ -26,7 +26,7 @@ import { archiveLabel, inStatus, LIST_STATUSES, type ListStatus } from "@/featur
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dashboardRow, OVERVIEW_STEPS, overviewSteps, raisedWith, type DashRow, type OverviewStatus } from "@/features/cases/rows";
-import { commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
+import { chatsSeen, commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
 import { deskThread } from "@/features/cases/thread";
 import { briefForCase, extOf } from "@/features/ideas/brief";
 import { deskLabel, openSince, pageOf, type DeskLabel } from "@/features/overview/rows";
@@ -37,6 +37,9 @@ import { loadShots } from "@/lib/shots";
 import s from "./Overview.module.css";
 
 import { OverviewChats } from "./OverviewChats";
+import { companyTeamsOnAction } from "@/server/actions/settings/notifications";
+import { messageDeliveryAction, retryMessageAction } from "@/server/actions/message-delivery";
+import type { Delivery } from "@/features/notify/delivery";
 import { OverviewIdea, type IdeaMode, type OverviewIdeaProps } from "./OverviewIdea";
 import { OverviewPhone } from "./OverviewPhone";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
@@ -154,6 +157,31 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
   const [sort, setSort] = useState<Sort>("move");
   const [menu, setMenu] = useState<"status" | "filter" | "sort" | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  // Teams connected for the company: the message platform button may offer it (Paper "Messages · interactions" 3). Asked once per company.
+  const [teamsOn, setTeamsOn] = useState(false);
+  // How far my messages sent by Teams or mail got (Paper "Messages · interactions" 6): asked for the open idea, again while one is still sending.
+  const [delivery, setDelivery] = useState<{ key: string; of: Record<string, Delivery> }>({ key: "", of: {} });
+  const [deliveryTick, setDeliveryTick] = useState(0);
+  // My messages that also went by Teams or mail, newest 50: their ids, as one key.
+  const sentKey = me.userId === null ? "" : log.events
+    .filter((e) => (e.type === "case.commented" || e.type === "case.answered") && e.actorUserId === me.userId && (e.payload.sendVia === "teams" || e.payload.sendVia === "mail"))
+    .slice(-50).map((e) => e.id).join(",");
+  useEffect(() => {
+    if (!sentKey) return;
+    let live = true;
+    messageDeliveryAction(tenant.slug, sentKey.split(",")).then((of) => { if (live) setDelivery({ key: sentKey, of }); }, () => undefined);
+    return () => { live = false; };
+  }, [sentKey, tenant.slug, deliveryTick]);
+  useEffect(() => {
+    if (!Object.values(delivery.of).some((d) => d.state === "sending")) return;
+    const id = setTimeout(() => setDeliveryTick((n) => n + 1), 15_000);
+    return () => clearTimeout(id);
+  }, [delivery]);
+  useEffect(() => {
+    let live = true;
+    companyTeamsOnAction(tenant.slug).then((on) => { if (live) setTeamsOn(on); }, () => undefined);
+    return () => { live = false; };
+  }, [tenant.slug]);
   // The open case: from /cases/<id> (linkCases) or from ?id=, which keeps it in the address after that.
   const urlId = useUrlId();
   const [sel, setSel] = useState<string | null>(caseId ?? urlId);
@@ -349,7 +377,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
     const talkable = [...new Map(seed.seats.filter((x) => x.userId && x.userId !== me.userId).map((x) => [x.userId as string, { userId: x.userId as string, name: x.label }])).values()];
     const chats = (
           <OverviewChats key={c.id} me={me} talk={talk} status={row.status} yourMove={yourMove(row)} entries={deskThread(c, log, seed.seats)} f={f}
-            canAnswer={canAnswer} onSend={(text) => (canAnswer ? act.answer(c.id, text) : act.comment(c.id, text))}
+            canAnswer={canAnswer} onSend={(text, via) => (canAnswer ? act.answer(c.id, text, via) : act.comment(c.id, text, via))} teamsOn={teamsOn}
+            delivery={delivery.key === sentKey ? { of: delivery.of, onRetry: (id) => { retryMessageAction(tenant.slug, id).then(() => setDeliveryTick((n) => n + 1), () => undefined); } } : undefined}
             supporters={brief.feed.supporters} sentiment={brief.feed.sentiment}
             feed={commentsOn(log, c.id).filter((m) => !m.rescore).map((m) => ({ name: isMe(m.byUserId) ? t("team.dashYou") : m.by, userId: m.byUserId ?? null, role: isMe(m.byUserId) ? t("team.dashYou") : roleTitleOf(m.byUserId ?? null) || t("team.dashComment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId) }))}
             onComment={(text) => act.comment(c.id, text)}
@@ -371,10 +400,10 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                   card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: c.body, by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
                 },
               }),
-              onSend: (text: string) => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text) : act.talk(c.id, cv.userId, text)),
+              onSend: (text: string, via?: "teams" | "mail") => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text, via) : act.talk(c.id, cv.userId, text, via)),
             }))}
             start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined}
-            seenKey={me.userId !== null ? `nh.chatsSeen.${tenant.slug}.${me.userId}.${c.id}` : undefined} />
+            seen={me.userId !== null ? { upTo: chatsSeen(log, c.id, me.userId), onSeen: (chat, upTo) => act.chatSeen(c.id, chat, upTo) } : undefined} />
     );
     if (phone && !inPage) {
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);
