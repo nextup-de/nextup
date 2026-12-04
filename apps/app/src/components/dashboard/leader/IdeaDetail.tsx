@@ -18,7 +18,8 @@ export type { FeedEntry, IdeaHeader } from "./IdeaParts";
 
 /** `steps`: the steps before the desk's yes (components/cases/IdeaSteps), above the idea in its column (Paper "KEEP · Inbox idea"). */
 /** `side`: the cards under Your move (components/cases/IdeaSide: From the feed, History; Paper "KEEP · Inbox idea · steps open"). */
-export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose, moves: stepMoves, wait, steps, side }: IdeaProps & { steps?: React.ReactNode; side?: React.ReactNode }) {
+/** `phoneTabs`: on a phone the cards beside the idea become two more tabs, Feed and History (Paper "Phone · Inbox idea"). */
+export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComment, onClose, moves: stepMoves, wait, steps, side, phoneTabs }: IdeaProps & { steps?: React.ReactNode; side?: React.ReactNode; phoneTabs?: { feed: React.ReactNode; history: React.ReactNode } }) {
   const t = useT();
   const uid = useId();
   const [aff, setAff] = useState<string | null>(null); // "author" | "d:<dept id>" | "p:<name>" | "f:<feed index>"
@@ -41,7 +42,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
   // With no move of their own (a view asked of them), commenting is what the viewer has to do now: that fold stands open.
   const commentIsTheMove = !moves.primary && moves.quiet.length === 0 && moves.more.length === 0 && !!onComment;
   const happened = status?.lines ?? [];
-  const [mode, setMode] = useState<"idea" | "ai">("idea");
+  const [mode, setMode] = useState<"idea" | "ai" | "feed" | "history">("idea");
 
   const card = (
         <article className={`${styles.card} ${styles.main}`}>
@@ -69,9 +70,15 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
               what the AI found under the other; the comments and what happened stay folded below (DESIGN_RULES §9). */}
           <div className={styles.tabs} role="tablist" aria-label={t("team.ideaShow")}>
             <button type="button" role="tab" className={styles.tab} aria-selected={mode === "idea"} onClick={() => setMode("idea")} data-testid="idea-tab-idea">{t("team.ideaTab")}</button>
-            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "ai"} onClick={() => setMode("ai")} data-testid="idea-tab-ai"><Sparkle size={11} />{t("team.ideaTabAi")}</button>
+            <button type="button" role="tab" className={styles.tab} aria-selected={mode === "ai"} onClick={() => setMode("ai")} data-testid="idea-tab-ai"><Sparkle size={11} />{t("team.ideaTabAi")}{brief.score !== null ? <span className={styles.tabScore}>{brief.score}</span> : null}</button>
+            {phoneTabs && <>
+              <button type="button" role="tab" className={`${styles.tab} ${styles.phoneTab}`} aria-selected={mode === "feed"} onClick={() => setMode("feed")} data-testid="idea-tab-feed">{t("inbox.sideFeedTab")}{feed.length > 0 ? <span className={styles.tabScore}>{feed.length}</span> : null}</button>
+              <button type="button" role="tab" className={`${styles.tab} ${styles.phoneTab}`} aria-selected={mode === "history"} onClick={() => setMode("history")} data-testid="idea-tab-history">{t("inbox.sideHistoryTitle")}</button>
+            </>}
           </div>
-          {mode === "idea" ? (hasDetails && <div className={styles.tabBody} role="tabpanel">
+          {mode === "feed" && phoneTabs ? <div className={`${styles.tabBody} ${styles.phoneTab}`} role="tabpanel">{phoneTabs.feed}</div>
+            : mode === "history" && phoneTabs ? <div className={`${styles.tabBody} ${styles.phoneTab}`} role="tabpanel">{phoneTabs.history}</div>
+            : mode === "idea" || mode === "feed" || mode === "history" ? (hasDetails && <div className={styles.tabBody} role="tabpanel">
               {hasAffects && (
                 <div className={`${styles.section} ${styles.affects}`}>
                   <span className={styles.label}>{t("leader.affects")}</span>
@@ -118,7 +125,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
 
       <aside className={styles.side}>
         <YourMove status={wait ?? status?.label} quote={status?.quote} lines={status?.changed ? [status.changed] : []} moves={moves} bar={stepMoves !== undefined} />
-        {side}
+        {side && <div className={styles.sideCards}>{side}</div>}
       </aside>
     </div>
   );

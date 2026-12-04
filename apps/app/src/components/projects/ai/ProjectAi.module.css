@@ -88,7 +88,7 @@
 }
 .send:disabled { background: #a1a1a6; cursor: default; }
 /* Not built yet: the box's content is blurred under a "Coming soon" label. */
-.composer > .input, .composer > .tools { filter: blur(3px); user-select: none; pointer-events: none; }
+.composer:not([data-live]) > .input, .composer:not([data-live]) > .tools { filter: blur(3px); user-select: none; pointer-events: none; }
 .soon {
   position: absolute; inset: 0; z-index: 1; border-radius: 11px;
   display: flex; align-items: center; justify-content: center;
