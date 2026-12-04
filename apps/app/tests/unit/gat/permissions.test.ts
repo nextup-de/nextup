@@ -97,14 +97,18 @@ it("GAT permissions refuses a yes during review or when approvals apply", () => 
   // review pending: no yes, not even a provisional one
   refusedWith(ask(actor("u_q1"), "case.decided", yes), "approvals.permReviewNoYes");
   refusedWith(ask(actor("u_q1"), "case.provisional", { ...yes, approvals: [] }), "approvals.permReviewNoYes");
-  // review over, a rule applies to the route: a plain yes is refused, 'Yes, if approved' is allowed
+  // review over, a rule applies to the route. Since 30 Nov 2026 (nextup#1046) a new idea's approvals are steps before the yes: the yes waits until
+  // the rule's approval is a step of the round, and 'Yes, if approved' (the old run) is refused, with or without a rule.
   const rule = { rules: [{ id: "rule1", kind: "role" as const, roleId: "finance", routeKey: null, minEur: null }] };
   const forwarded = kase({ review: { ...pending, state: "forwarded" }, assigneeSeatId: "s_desk", assigneeRoleId: "desk" });
-  refusedWith(ask(actor("u_desk"), "case.decided", yes, forwarded, rule), "approvals.permNeedsApproval");
-  refusedWith(ask(actor("u_mgr", "manager"), "case.decided", { answer: "yes", projectId: "p_join", lead: "L", draft: false }, forwarded, rule), "approvals.permNeedsApproval");
-  expect(ask(actor("u_desk"), "case.provisional", { ...yes, approvals: [{ kind: "role", roleId: "finance" }] }, forwarded, rule)).toEqual({ ok: true });
-  // a hand-added role makes it 'Yes, if approved' even when no rule applies; without a rule a plain yes is fine
-  expect(ask(actor("u_desk"), "case.provisional", { ...yes, approvals: [{ kind: "role", roleId: "finance", byHand: true }] }, forwarded)).toEqual({ ok: true });
+  refusedWith(ask(actor("u_desk"), "case.decided", yes, forwarded, rule), "cases.permStepRulesMissing");
+  refusedWith(ask(actor("u_mgr", "manager"), "case.decided", { answer: "yes", projectId: "p_join", lead: "L", draft: false }, forwarded, rule), "cases.permStepRulesMissing");
+  refusedWith(ask(actor("u_desk"), "case.provisional", { ...yes, approvals: [{ kind: "role", roleId: "finance" }] }, forwarded, rule), "approvals.permStepsWay");
+  refusedWith(ask(actor("u_desk"), "case.provisional", { ...yes, approvals: [{ kind: "role", roleId: "finance", byHand: true }] }, forwarded), "approvals.permStepsWay");
+  const said = { answer: "yes" as const, text: "", day: 9, by: "u_fin", byUserId: "u_fin" };
+  const financeSaidYes = kase({ ...forwarded, steps: [{ id: "st1", kind: "approval", title: "", to: "Finance", toUserId: "u_fin", amountEur: null, endDay: null, round: 0, day: 8, by: "Desk", byUserId: "u_desk", byRule: true, answer: said, answers: [said], reminded: [], removed: null }] });
+  expect(ask(actor("u_desk"), "case.decided", yes, financeSaidYes, rule)).toEqual({ ok: true });
+  // without a rule a plain yes is fine
   expect(ask(actor("u_desk"), "case.decided", yes, forwarded)).toEqual({ ok: true });
   // only the desk (or a manager) may say it; a stranger may not
   refusedWith(ask(actor("u_fin"), "case.provisional", { ...yes, approvals: [] }, forwarded, rule), "cases.permDeskOnly");

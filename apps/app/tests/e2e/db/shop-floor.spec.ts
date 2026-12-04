@@ -105,7 +105,7 @@ test.describe.serial("FLR acceptance", () => {
       const { context, page } = await signIn(browser, LEADER);
       await page.goto(`/${SLUG}/leader`);
       await page.getByRole("main").getByText(TITLE).first().click();
-      await page.getByRole("button", { name: "No, and why" }).click();
+      await page.getByRole("button", { name: "Reject" }).click();
       await sheet(page).getByRole("button", { name: "Pick a reason" }).waitFor();
       await sheet(page).getByRole("button", { name: /No budget this year/ }).click();
       await sheet(page).getByRole("textbox", { name: /Your reason/ }).fill(REASON);

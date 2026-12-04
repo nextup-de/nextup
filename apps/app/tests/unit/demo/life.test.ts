@@ -63,13 +63,16 @@ describe("Musterwerk's working day", () => {
 
   it("keeps fresh ideas waiting, clears old ones, and carries projects through to a measure", () => {
     const { state, written } = play(60);
-    const open = state.cases.filter((c) => c.open);
+    // An idea waiting on the steps its desk asked (30 Nov 2026) is past the desk's first look, as one in approval was before.
+    const open = state.cases.filter((c) => c.open && c.steps.length === 0);
     expect(open.length).toBeGreaterThan(3);
     expect(open.every((c) => 60 - c.raisedDay <= PROMISE + 3)).toBe(true);
     expect(open.some((c) => 60 - c.raisedDay < PROMISE)).toBe(true);
     for (const e of written.filter((x) => x.type === "case.decided" && x.payload.answer === "no")) {
-      expect(NO_CATEGORIES).toContain(e.payload.category);
+      // A reject needs a reason and what would make it a yes; its category is optional since 30 Nov 2026.
+      if (e.payload.category !== undefined) expect(NO_CATEGORIES).toContain(e.payload.category);
       expect((e.payload.reason as string).length).toBeGreaterThanOrEqual(40);
+      expect((e.payload.changeIf as string).length).toBeGreaterThan(0);
     }
     expect(state.projects.length).toBeGreaterThan(5);
     expect(state.projects.some((p) => p.status === "running" && p.steps.length === 4)).toBe(true);

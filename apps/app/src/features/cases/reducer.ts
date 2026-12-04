@@ -29,6 +29,8 @@ export type Decision = {
   answer: "yes" | "no"; reason: string; note: string; by: string; day: number; projectId?: string | null; lead?: string | null; byUserId?: string | null;
   // The reasoned no (plan NOR): the category of a no, what would make it a yes, the day it comes back, the case or project it duplicates.
   category: AnyNoCategory | null; changeIf: string; revisitDay: number | null; duplicateOf: string | null;
+  // A no that thanks the raiser in Explore, with its reason (30 Nov 2026); absent on a yes and on older decisions.
+  thanked?: boolean;
 };
 /** `fromSeatId`: the seat the case came from (Not mine goes back to it); `back` and `up`: the pass was Not mine / Send up (plan NOR, D13). */
 export type HandOver = { from: string; fromUserId: string | null; to: string; toSeatId: string | null; why: string; day: number; fromSeatId: string | null; back: boolean; up: boolean };
@@ -97,6 +99,8 @@ export type ReducedCase = {
   review: CaseReview | null; cost: CaseCost | null; approvals: CaseApprovals | null; approvalRuns: CaseApprovals[]; openingRunId: string | null;
   // The steps before the desk's yes (30 Nov 2026, features/cases/steps.ts), every round's, oldest first; the current round's count.
   steps: CaseStep[];
+  // Who follows the idea (case.followed / case.unfollowed, Kevin 1 Dec 2026): user ids, for the notices to followers. Absent until someone follows.
+  followers?: string[];
   pausedDays: number; pausedSince: number | null; history: CaseEvent[];
   // derived once every event is applied. `open` = still on a desk, waiting for a move: open or in discussion.
   // `archived` = decided either way, or withdrawn by the raiser; a yes then lives on as `decided.projectId`.
@@ -319,6 +323,7 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
           projectId: project ? project.id : c.decided?.projectId ?? null, lead: project ? project.lead : c.decided?.lead ?? null,
           category, changeIf: (pl.changeIf ?? "").trim(), revisitDay: Number.isInteger(pl.revisitDay) ? (pl.revisitDay as number) : null,
           duplicateOf: typeof pl.duplicateOf === "string" && pl.duplicateOf !== "" ? pl.duplicateOf : null,
+          ...(answer === "no" && pl.thank === true ? { thanked: true } : {}),
         };
         c.notNowInRow = category === "not-now" ? c.notNowInRow + 1 : 0;
         endReview(c);
@@ -472,9 +477,18 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
         c.steps.push({
           id: ev.id, kind: kind as StepKind, title: (pl.title ?? "").trim().slice(0, STEP_TITLE_MAX), to: (pl.to ?? "").trim(), toUserId: typeof pl.toUserId === "string" ? pl.toUserId : null,
           amountEur: amount, endDay: kind === "trial" && Number.isInteger(pl.endDay) ? (pl.endDay as number) : null, round: stepRound(c),
-          day: d, by: ev.actor, byUserId: uid, byRule: uid === null && ev.actor.startsWith("system:rules"), answer: null, answers: [], reminded: [], removed: null,
+          day: d, by: ev.actor, byUserId: uid, byRule: byClock(ev), answer: null, answers: [], reminded: [], removed: null,
         });
         c.history.push(ev);
+        break;
+      }
+      case "case.followed":
+      case "case.unfollowed": {
+        // Not in the history: following is the follower's own business, not a fact of the idea's story.
+        const c = cases[target];
+        if (!c || uid === null) break;
+        const rest = (c.followers ?? []).filter((x) => x !== uid);
+        c.followers = ev.type === "case.followed" ? [...rest, uid] : rest;
         break;
       }
       case "case.step.answered":
@@ -766,6 +780,9 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
             if (pl.kind === "approval" && pl.check === 2 && typeof pl.toRoleHolderId === "string") step.seatId = pl.toRoleHolderId;
             else if (pl.kind === "council" && typeof pl.dueDay === "number") step.dueDay = pl.dueDay;
           }
+          // A step before the desk's yes that waited STEP_REMIND_DAYS: the clock reminded its person (30 Nov 2026).
+          const st = pl.kind === "step" ? c.steps.find((s) => s.id === pl.stepId) : undefined;
+          if (st && st.answer === null && st.removed === null && typeof pl.dueDay === "number") st.reminded.push(pl.dueDay);
         }
         break;
       }

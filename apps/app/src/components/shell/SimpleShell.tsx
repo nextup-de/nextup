@@ -10,10 +10,12 @@ import { ProjectsFrame } from "@/components/projects/ProjectsFrame";
 import { caseIdAt, projectIdAt } from "@/features/projects/sidebar";
 import { SITE } from "@/config/site";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { ideaHomeOf, inboxTotal, mineRows } from "@/components/dashboard/derive";
+import { followingTotal, ideaHomeOf, inboxTotal, mineRows } from "@/components/dashboard/derive";
 import { useT } from "@/i18n/client";
 import { AreaFrame } from "./AreaFrame";
 import { NavSearch, navLabel } from "./NavSearch";
+import { NoticeBell } from "./NoticeBell";
+import type { NoticeView } from "@/features/inbox/notices";
 import { decisionsWaiting } from "@/features/metrics";
 import { DevPanel } from "./DevPanel";
 import { Ground } from "./Ground";
@@ -26,7 +28,8 @@ const IDEA_AREA = { section: "inbox", tab: "inbox" } as const;
 // A raiser whose bar has no Inbox finds an opened idea under Ideas › Mine instead (derive.ts ideaHomeOf).
 const MINE_AREA = { section: "ideas", tab: "mine" } as const;
 
-export function SimpleShell({ children }: { children: React.ReactNode }) {
+/** `notices`: the viewer's in-app notices for the bell, loaded by the layout; absent without a database (a demo company stores none). */
+export function SimpleShell({ children, notices }: { children: React.ReactNode; notices?: NoticeView[] }) {
   const ctx = useDemo();
   const t = useT();
   const { tenant, role, persona, actor, email, pop, setPop, togglePop, sheet, toast, logout, D } = ctx;
@@ -70,7 +73,7 @@ export function SimpleShell({ children }: { children: React.ReactNode }) {
   const mine = mineRows(ctx);
   const shipped = mine.filter((m) => m.status === "Shipped").length;
   // Badges: what is waiting on this person right now.
-  const counts = { inbox: inboxTotal(ctx), decisions: decisionsWaiting(D).length };
+  const counts = { inbox: inboxTotal(ctx), decisions: decisionsWaiting(D).length, following: followingTotal(ctx) };
   // Profile numbers per role: what this person sent (member), what they decided (leader). What waits on
   // someone is the bar's badge, so the menu does not count it again (DESIGN_RULES §9); a manager gets none.
   const decided = D.cases.filter((c) => ctx.actorUserId !== null && c.decided?.byUserId === ctx.actorUserId).length;
@@ -114,6 +117,7 @@ export function SimpleShell({ children }: { children: React.ReactNode }) {
         )}</NavSearch>
 
         <div className={styles.right}>
+          {notices && <NoticeBell notices={notices} />}
           <button type="button" className={styles.avatar} data-open={pop === "me" ? "true" : undefined} onClick={() => togglePop("me")} aria-label={t("shell.profile")} title={who.name + " · " + who.line}>
             {who.ini}
           </button>

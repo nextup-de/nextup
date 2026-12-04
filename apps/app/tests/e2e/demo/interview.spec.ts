@@ -109,9 +109,8 @@ test("the interview script: employee raises, team leader finds it, manager sees 
     // The desk and its date once, in the answer-by panel (the card's own desk row is left out then: DESIGN_RULES §9).
     await expect(main.getByTestId("case-answer-by")).toBeVisible();
     await expect(main.getByTestId("case-holder")).toContainText("T. Vogel");
-    // "What happened" is one line that opens; the log so far is one line.
-    await main.getByTestId("fold").filter({ hasText: "What happened" }).locator("summary").click();
-    await expect(main.getByRole("listitem").filter({ hasText: "raised this" })).toBeVisible();
+    // The History card (Paper, 1 Dec 2026) took the place of the "What happened" fold: the log so far is one line.
+    await expect(main.getByTestId("idea-history").getByRole("listitem").filter({ hasText: "raised this" })).toBeVisible();
   });
 
   // The second window. Same browser, so it is the same session (or, without a database, the same log).
@@ -134,11 +133,11 @@ test("the interview script: employee raises, team leader finds it, manager sees 
     await expect(detail.getByRole("heading", { name: SHOWN, level: 1 })).toBeVisible();
     await expect(detail).toContainText(MORE[0]);
     await expect(detail).toContainText("5 d left");
-    // What the AI found is one fold under the text (quiet screens, DESIGN_RULES §9).
-    await expect(leader.getByTestId("fold").filter({ hasText: "What the AI found" })).toBeVisible();
+    // What the AI found is the AI tab beside the idea (DESIGN_RULES §9, Kevin's exception of 1 Dec 2026).
+    await expect(leader.getByRole("tab", { name: /AI/ })).toBeVisible();
     const decision = leader.getByRole("region", { name: "Your move" });
-    for (const name of [/^Yes, do it/, "No, and why"]) await expect(decision.getByRole("button", { name })).toBeVisible();
-    await expect(await yourMove(leader, "Ask a question")).toBeVisible(); // in view or under More
+    for (const name of ["Set up project", "Reject"]) await expect(decision.getByRole("button", { name })).toBeVisible();
+    await expect(await yourMove(leader, "Send back")).toBeVisible(); // in view or under More
   });
 
   await test.step("manager: the Dashboard", async () => {

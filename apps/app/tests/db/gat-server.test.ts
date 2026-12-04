@@ -175,12 +175,13 @@ it("GAT server refuses a Teams yes that needs approval", async () => {
   const sam = { id: user["Sam Shift"], name: "Sam Shift", role: "leader", handle: null, locale: null, dept: "" };
   const answer = (cid: string, actId: string) => handleSubmit(company, sam, { id: actId, value: { kind: "answer", caseId: cid, cardId: "c1", answer: "yes" } }, "en");
   const card = await answer(caseId, "act-needs-approval");
-  expect(JSON.stringify(card)).toContain(t("approvals.permNeedsApproval"));
+  // A new idea is on the steps way (30 Nov 2026): the rule's approval must be a step of the round first, so the refusal says that.
+  expect(JSON.stringify(card)).toContain(t("cases.permStepRulesMissing"));
   expect(await db.caseEvent.count({ where: { companyId, type: { in: ["case.decided", "case.provisional"] }, targetId: caseId } })).toBe(0);
   // no rule applies any more: the same yes goes through, as a draft yes
   await setConfig(EMPTY_APPROVAL_CONFIG);
   const ok = await answer(caseId, "act-no-approval");
-  expect(JSON.stringify(ok)).not.toContain(t("approvals.permNeedsApproval"));
+  expect(JSON.stringify(ok)).not.toContain(t("cases.permStepRulesMissing"));
   const yes = await db.caseEvent.findFirstOrThrow({ where: { companyId, type: "case.decided", targetId: caseId } });
   expect(yes.payload).toMatchObject({ answer: "yes", draft: true });
 });

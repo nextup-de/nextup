@@ -100,13 +100,11 @@ test("an idea is discussed, revised, checked in twice, then becomes a project", 
   });
 
   await test.step("yes opens a draft with the decider as lead; the idea leaves the inbox", async () => {
+    // One step (Kevin, 4 Dec 2026): the yes makes the decider the lead and opens the draft with its Set up window.
     await page.getByRole("button", { name: /^Yes, do it/ }).click();
-    const sheet = page.getByRole("dialog", { name: "Yes, do it" });
-    await expect(sheet.getByRole("combobox", { name: "Who sets it up" }).locator("option:checked")).toHaveText(/^T. Vogel/); // the value is a user id
-    await sheet.getByRole("button", { name: "Say yes", exact: true }).click();
-    await expect(sheet).toContainText(/P-\d+ is open/);
-    await expect(sheet.getByRole("link", { name: /^Open P-\d+$/ })).toHaveAttribute("href", /\/acme\/projects\/p_/);
-    await sheet.getByRole("button", { name: "Done" }).click();
+    await expect(page).toHaveURL(/\/acme\/projects\/p_[^?]+\?setup=1$/);
+    await expect(page.getByRole("heading", { name: "Set up project" })).toBeVisible();
+    await page.goto("/acme/inbox");
     // Out of Decide - and under Do my part as the project T. Vogel now leads (it keeps the idea's title).
     const section = (name: string) => page.getByTestId("section-card").filter({ has: page.getByRole("heading", { name, exact: true }) });
     await expect(section("Decide").getByTestId("inbox-row").filter({ hasText: TITLE })).toHaveCount(0);

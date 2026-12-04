@@ -66,7 +66,7 @@ export type CardInput = {
   visibility?: "everyone" | "private";
   sandbox?: boolean;
   /** confirmCard: what happened. Default "raised". */
-  outcome?: "raised" | "yes" | "no" | "ask" | "handed" | "answeredBy" | "replied";
+  outcome?: "raised" | "yes" | "no" | "ask" | "handed" | "answeredBy" | "replied" | "sent";
   time?: string;
   name?: string;
   /** notSetUpCard. Default "off". */
@@ -77,9 +77,10 @@ export type CardInput = {
 
 /** The submits of a raised case's and a reminder's card: a decision and a hand-over. */
 export const SUBMIT_KINDS = ["answer", "handover"] as const;
-/** What a card sends back: those two, and the answer to a question from the question's own card (REM-T1). */
-export type SubmitKind = (typeof SUBMIT_KINDS)[number] | "reply";
-const PARSED_KINDS: readonly SubmitKind[] = [...SUBMIT_KINDS, "reply"];
+/** What a card sends back: those two, the answer to a question from the question's own card (REM-T1), and a reply in an idea's
+ *  conversation from a message's card (Paper "via Teams"; Kevin, 4 Dec 2026). */
+export type SubmitKind = (typeof SUBMIT_KINDS)[number] | "reply" | "message";
+const PARSED_KINDS: readonly SubmitKind[] = [...SUBMIT_KINDS, "reply", "message"];
 
 export const MAX_CARD_BYTES = 28 * 1024;
 export const MAX_SEATS = 150;
@@ -274,6 +275,7 @@ const LOOP_CARDS = {
   "loop.case.asked": "asked",
   "loop.case.decided": "decided",
   "loop.project.help.asked": "step",
+  "loop.case.commented": "message",
 } as const;
 export type LoopCardKind = (typeof LOOP_CARDS)[keyof typeof LOOP_CARDS];
 
@@ -283,7 +285,7 @@ export function loopCardKind(template: string): LoopCardKind | null {
 }
 
 /** What the receiver may do with the case, as the web's rules say (mayAppend): the buttons of a card are exactly these. */
-export type LoopRights = { answer: boolean; handOver: boolean; reply: boolean };
+export type LoopRights = { answer: boolean; handOver: boolean; reply: boolean; message?: boolean };
 export const NO_LOOP_RIGHTS: LoopRights = { answer: false, handOver: false, reply: false };
 
 /**
@@ -312,9 +314,20 @@ export type LoopNotice = Omit<CardInput, "reason"> & {
   decision?: "yes" | "no";
   /** step: the step's text. */
   step?: string;
+  /** message: who wrote it, and the conversation a reply goes into (a person or a step). */
+  from?: string;
+  replyTo?: { withUserId: string } | { stepId: string };
 };
 
-const LOOP_HEADERS = { passed: "teams.kindLoopPassed", asked: "teams.kindLoopAsked", step: "teams.kindLoopStep" } as const satisfies Record<string, MessageKey>;
+const LOOP_HEADERS = { passed: "teams.kindLoopPassed", asked: "teams.kindLoopAsked", step: "teams.kindLoopStep", message: "teams.kindLoopMessage" } as const satisfies Record<string, MessageKey>;
+
+/** The reply box of a message's card: it goes back into the same conversation. */
+function messageForm(n: LoopNotice, t: Tr): CardNode {
+  return inner(
+    [{ type: "Input.Text", id: "text", label: t("teams.messageLabel"), isMultiline: true, isRequired: true, maxLength: ANSWER_TEXT_MAX, errorMessage: t("teams.errorNoText") }],
+    [{ type: "Action.Submit", title: t("teams.messageSend"), style: "positive", data: { kind: "message", ...ids(n), ...n.replyTo } }],
+  );
+}
 
 function replyForm(input: CardInput, t: Tr): CardNode {
   return inner(
@@ -331,6 +344,14 @@ export function loopCard(n: LoopNotice, rights: LoopRights, locale: Locale): Car
   const t = createT(locale);
   const headerKey = n.loop === "decided" ? (n.decision === "no" ? "teams.kindLoopNo" : "teams.kindLoopYes") : LOOP_HEADERS[n.loop];
   const reasonLabel = n.loop === "asked" ? "teams.factQuestion" : n.loop === "step" ? "teams.factHelp" : "teams.factReason";
+  if (n.loop === "message") {
+    const body: CardNode[] = [header(t(LOOP_HEADERS.message, { name: n.from ?? "" }), n.markUrl), titleBlock(n.title)];
+    if (n.reasonText) body.push(tb(clamp(n.reasonText, SHOWN_BODY_MAX), { maxLines: 8 }));
+    const actions: CardNode[] = [];
+    if (rights.message && n.replyTo) actions.push({ type: "Action.ShowCard", title: t("teams.actionReply"), style: "positive", card: messageForm(n, t) });
+    if (n.link) actions.push(openUrl(t("teams.actionOpen"), n.link, actions.length === 0));
+    return card(body, actions);
+  }
   const body: CardNode[] = [header(t(headerKey), n.markUrl), titleBlock(n.title)];
   if (n.step) body.push(factSet([[t("teams.factStep"), clamp(n.step, SHOWN_LABEL_MAX)]]));
   if (n.reasonText) body.push(tb(t(reasonLabel), { size: "small", isSubtle: true }), tb(clamp(n.reasonText, SHOWN_BODY_MAX), { maxLines: 5 }));
@@ -416,6 +437,7 @@ const RESULT_KEYS = {
   handed: "teams.resultHanded",
   answeredBy: "teams.resultAnsweredBy",
   replied: "teams.resultReplied",
+  sent: "teams.resultSent",
 } as const satisfies Record<string, MessageKey>;
 
 /** After a raise, an answer or a hand-over. */
@@ -479,6 +501,9 @@ export type Submit = {
   revisitDay?: string;
   toSeatId?: string;
   why?: string;
+  /** message: the conversation the reply goes into - with a person, or a step's own. */
+  withUserId?: string;
+  stepId?: string;
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -543,6 +568,14 @@ export function parseSubmit(value: unknown): Submit | null {
   if (kind === "reply") {
     const text = optionalText(value.text, ANSWER_TEXT_MAX);
     return text ? { kind, caseId, cardId, text } : null;
+  }
+  if (kind === "message") {
+    const text = optionalText(value.text, ANSWER_TEXT_MAX);
+    const withUserId = value.withUserId === undefined ? undefined : idOf(value.withUserId);
+    const stepId = value.stepId === undefined ? undefined : idOf(value.stepId);
+    // Exactly one conversation: a person or a step.
+    if (!text || withUserId === null || stepId === null || (withUserId === undefined) === (stepId === undefined)) return null;
+    return { kind, caseId, cardId, text, ...(withUserId ? { withUserId } : {}), ...(stepId ? { stepId } : {}) };
   }
   const toSeatId = idOf(value.toSeatId);
   const why = optionalText(value.why, WHY_MAX);

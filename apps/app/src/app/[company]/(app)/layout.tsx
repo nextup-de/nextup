@@ -21,6 +21,8 @@ import { policyFor } from "@/features/admin/stages";
 import { flagsFor } from "@/features/flags";
 import { DemoProvider, type ViewerInfo } from "@/components/dashboard/DemoProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
+import { noticeView } from "@/features/inbox/notices";
+import { listNotices } from "@/lib/db/notices";
 import { ReportButton } from "@/components/report/ReportButton";
 import { reportTicket } from "@/server/actions/tickets";
 import { reportScreenshotsAllowed } from "@/server/actions/settings/privacy";
@@ -84,6 +86,8 @@ export default async function AppLayout({
     : [{}, {}];
 
   const consoleHref = who && viewerCompanyId ? await orDemo(() => consoleHrefFor(viewerCompanyId, who.userId), () => null) : null;
+  // The bell's notices (Paper "Notifications · interactions"): the viewer's in-app ones, newest first; none in a demo without a database.
+  const notices = who && viewerCompanyId ? await orDemo(async () => (await listNotices(viewerCompanyId, who.userId, { limit: 30 })).map(noticeView), () => undefined) : undefined;
 
   return (
     <DemoProvider
@@ -103,7 +107,7 @@ export default async function AppLayout({
       initialLog={initialLog ?? undefined}
       viewer={viewerInfo}
     >
-      <SimpleShell>{children}</SimpleShell>
+      <SimpleShell notices={notices}>{children}</SimpleShell>
       {/* The bug icon (docs/plans/2026-09-27_platform.md, "Tickets"): only where a report can be stored. */}
       {hasDatabase() && viewer ? (
         <ReportButton submit={reportTicket.bind(null, tenant.slug)} reportsHref={prefixFor(tenant.slug) + "/reports"} team={demoTools}

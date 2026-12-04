@@ -9,6 +9,7 @@ import { projectDraftItems } from "./sources/project-draft";
 import { projectMoveItems } from "./sources/project-move";
 import { projectResultItems } from "./sources/project-result";
 import { projectItems } from "./sources/projects";
+import { stepItems } from "./sources/steps";
 import type { InboxItem } from "./types";
 
 export type { InboxAsk, InboxInput, InboxItem, InboxKind } from "./types";
@@ -21,7 +22,7 @@ export type { CommentsInboxInput } from "./sources/comments";
  * once, marked late or due soon, in the inbox's order. Unread comments are one item per case, only where the case has no other row for the person (plan REM, I1). `role` is only read for what a manager alone is asked.
  */
 export function inboxItems(input: CommentsInboxInput): InboxItem[] {
-  const rest = [...caseItems(input), ...projectItems(input), ...projectDraftItems(input), ...projectMoveItems(input), ...projectResultItems(input), ...approvalItems(input), ...agentItems(input)];
+  const rest = [...caseItems(input), ...projectItems(input), ...projectDraftItems(input), ...projectMoveItems(input), ...projectResultItems(input), ...approvalItems(input), ...stepItems(input), ...agentItems(input)];
   // A case that is already a row for the person (to decide, a view, a question, an approval) is not listed a second time for its comments.
   const onList = new Set(rest.flatMap((i) => (i.caseId === undefined ? [] : [i.caseId])));
   const all = [...rest, ...commentItems(input).filter((i) => !onList.has(i.caseId ?? ""))];

@@ -10,7 +10,8 @@ export type InboxKind = "case" | "idea" | "view" | "question" | "confirm" | "rew
   | "help" // an open 'ask the sponsor' on a step (RES, D19): for the asked person or the holders of the asked role
   | "baseline" // a baseline that waits for a second person's confirmation before the start (RES, D16)
   | "suggestion" // an agent's suggestion (AGT fills it; RES writes none)
-  | "comment"; // unread comments on a case the person follows, one item per case (plan REM, I1)
+  | "comment" // unread comments on a case the person follows, one item per case (plan REM, I1)
+  | "step"; // a step before the desk's yes that asks this person (30 Nov 2026)
 
 export type InboxItem = {
   id: string;

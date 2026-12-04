@@ -5,16 +5,22 @@
 //   council   a council step nobody answered on its meeting day moves to the next meeting, the working day after.
 //   A parallel run (decision C, 16 Nov 2026): each pending approver gets one reminder on their step's due day, APPROVER_REMIND_DAYS working days after
 //   they were asked (check 1), and nothing else: no hand-over, no escalation to their manager, no council move.
+//   The steps before the desk's yes (Kevin, 30 Nov 2026, nextup#1046):
+//   rule      an approval the company's rules ask for and that is not a step of the round yet: the scheduler adds it as case.step.added (as
+//             system:clock), as many as fit under APPROVAL_STEPS_MAX; one per person and round (stepId `rule:<round>:<user id>`).
+//   step      a step nobody answered STEP_REMIND_DAYS working days after it was added: one reminder to its person (check 1), no escalation.
 // Every Due carries originEventId (the approval run's id, `review:<case id>` for a review) and stepId (`<step id>@<due revision>`, or the review's
 // identity), and is checked with hasFact(history, kind, dueDay, check, stepId), so each is written once per step revision: two steps due on one day,
 // a send-back and its re-answer, and a second run keep their own Dues. Nothing is due in demo mode (dueNow) or for a finished review or run.
 import { seatsOfRole } from "@/features/auth/identity";
 import { currentStep, dueStepId, lateSeat, nextMeetingDay, openSteps } from "@/features/approvals/steps";
 import type { State } from "@/features/cases/reducer";
+import { missingRuleApprovals } from "@/features/cases/rule-steps";
+import { APPROVAL_STEPS_MAX, currentSteps, STEP_REMIND_DAYS, stepRound } from "@/features/cases/steps";
 import type { Due, SeatAbove } from "../due";
 import { hasFact, idemKeyOf, targetSeat } from "./shared";
 
-export const APPROVAL_DUE_KINDS = ["review", "approval", "council"] as const;
+export const APPROVAL_DUE_KINDS = ["review", "approval", "council", "rule", "step"] as const;
 export type ApprovalDueKind = (typeof APPROVAL_DUE_KINDS)[number];
 
 /** Working days after the raise the review seat is reminded (D14). */
@@ -47,6 +53,23 @@ export const approvalDues: (state: State, today: number, above: SeatAbove) => Du
       if (to !== null) {
         out.push({ kind: "review", target: c.id, dueDay: r.forwardFrom, check: 2, toRoleHolderId: to, originEventId: origin, stepId: forwardId, idemKey: idemKeyOf("review", c.id, r.forwardFrom, 2, forwardId) });
       }
+    }
+  }
+
+  // The steps before the desk's yes: an idea that waits for its judgement, outside a review.
+  for (const c of state.cases) {
+    if (c.decided !== null || c.withdrawn !== null || !(c.status === "open" || c.status === "discussion" || c.status === "asked")) continue;
+    if (c.review?.state === "pending") continue;
+    const round = stepRound(c);
+    const room = APPROVAL_STEPS_MAX - currentSteps(c).filter((s) => s.kind === "approval").length;
+    for (const a of missingRuleApprovals(c, state).slice(0, Math.max(0, room))) {
+      const stepId = `rule:${round}:${a.userId}`;
+      out.push({ kind: "rule", target: c.id, dueDay: c.cycleStartDay, userId: a.userId, stepId, idemKey: idemKeyOf("rule", c.id, c.cycleStartDay, undefined, stepId) });
+    }
+    for (const st of currentSteps(c)) {
+      const due = st.day + STEP_REMIND_DAYS;
+      if (st.answer !== null || st.toUserId === null || today < due || hasFact(c.history, "step", due, 1, st.id)) continue;
+      out.push({ kind: "step", target: c.id, dueDay: due, check: 1, userId: st.toUserId, stepId: st.id, idemKey: idemKeyOf("step", c.id, due, 1, st.id) });
     }
   }
 

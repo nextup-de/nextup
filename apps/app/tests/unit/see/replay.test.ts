@@ -77,7 +77,7 @@ describe("SEE replay", () => {
 
   it("the log has at least one event of every case type there was before SEE", () => {
     const used = new Set(EVENTS.map((e) => e.type));
-    const sinceSee = ["case.merged", "case.linked", "case.step.added", "case.step.answered", "case.step.reminded", "case.step.removed"]; // SEE's own events and the steps before the yes (30 Nov 2026): the golden predates them
+    const sinceSee = ["case.merged", "case.linked", "case.step.added", "case.step.answered", "case.step.reminded", "case.step.removed", "case.followed", "case.unfollowed", "case.chat.seen"]; // SEE's own events, the steps before the yes (30 Nov 2026), following an idea (1 Dec 2026) and reading a conversation (4 Dec 2026): the golden predates them
     for (const t of [...CASE_EVENT_TYPES.filter((x) => !sinceSee.includes(x)), "case.unanswered", "case.building", "case.shipped"]) expect(used.has(t as CaseEventType), t).toBe(true);
     for (const t of sinceSee) expect(used.has(t as CaseEventType), t).toBe(false);
   });
