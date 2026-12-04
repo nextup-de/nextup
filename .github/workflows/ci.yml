@@ -31,8 +31,9 @@
 name: CI
 
 on:
+  # Every PR, also one stacked on another branch: on 5 Dec 2026 a stack of 41 PRs met CI only at the end, with 6 red
+  # tests nobody had seen. Only PRs against main must be green to merge (the ruleset); the rest just shows it early.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   # Nightly, everything on main's tip: 02:17 UTC is 03:17 in Zurich in winter. Also startable by hand.

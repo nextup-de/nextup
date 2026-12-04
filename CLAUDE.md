@@ -94,7 +94,7 @@ Goal: 50 green PRs land within the hour, without anyone clicking.
   for Kevin's yes. A draft gets it when it is marked ready.
 - **Against `main`, side by side.** Branch from `main` and open the PR against `main`, even when the next task follows
   the last one. A PR does not need to be up to date with `main` to merge, so independent PRs check and merge in
-  parallel with no rebase. CI runs only for PRs against `main`: a PR based on another branch is not tested at all.
+  parallel with no rebase. CI runs for stacked PRs too, but only a PR against `main` must be green to merge.
 - **Stack only when a PR truly needs the one below, and at most 3 deep.** Land a stack with
   `ops/land-stack.sh <top PR>`: it squash-merges the upper PRs into their bases top first and turns on auto-merge for
   the bottom one, so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
