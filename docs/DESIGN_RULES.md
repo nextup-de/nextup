@@ -82,29 +82,35 @@ still calls black the action colour (Visual Foundations), this file and its own 
 
 ## 8. Ideas and projects are separate
 
-Decided by Kevin and Sam on 16 Nov 2026 (`nextup-context/decisions/2026-11-16_ideen-projekte-getrennt.md`). The line
+Decided by Kevin and Sam on 16 Nov 2026 (`nextup-context/decisions/2026-11-16_ideen-projekte-getrennt.md`); the way to
+the yes changed by Kevin on 30 Nov 2026 (`nextup-context/decisions/2026-11-30_schritte-vor-dem-ja.md`, #1046). The line
 between them is the **last yes**: before it the thing is an idea, after it a project. Nothing on screen blurs that line.
 
 **The way from idea to project**
 
-1. **Idea.** Raised on the Ideas tab. It has exactly one page, where its approval and its discussion happen. The raiser
-   follows it under Ideas › Mine; whoever must decide finds it in the Inbox; the Feed shows it to everyone.
-2. **Approval.** The desk says yes first, then up to 3 named approvers vote at once. One no goes back to the raiser with
-   its reason; the raiser may change the idea and send it again.
-3. **Setup (project draft).** Only after the last yes. The lead takes it, invites people and takes the baseline. From
-   here on it lives under Projects.
-4. **Project.** The team works on it: steps, plan, results, files.
+1. **Idea.** Raised on Raise. It has exactly one page, where its steps, its decision and its discussion happen. The
+   raiser follows it under Progress; whoever must decide finds it in the Inbox; Explore shows it to everyone.
+2. **Steps before the yes.** The desk adds what it needs before it decides: approvals (yes or no, funding too; at most
+   3 per idea, company rules may add them), a check with someone, a question to the raiser, a simple trial, its own
+   step. Only approvals count to the 3. Each step has its own chat and a reminder after 3 days. Nobody overrules an
+   approver's no.
+3. **The desk's yes** comes last: "Set up project", once every step is done. Send back asks the raiser and keeps the
+   steps that are done. Reject needs a reason and what would make it a yes, and is not final: the raiser may change
+   the idea and send it again for a new judgement.
+4. **Setup (project draft).** Only after the yes. The lead takes it, invites people and takes the baseline. From here
+   on it lives under Projects.
+5. **Project.** The team works on it: steps, plan, results, files.
 
 | Rule | Enforced by |
 |---|---|
-| **Four places, one job each:** Ideas = raise and follow, Inbox = decide, Feed = social, Projects = do. | this file; not tested as a whole |
+| **Five places, one job each:** Raise = raise, Progress = follow what I raised, Inbox = what needs me (decide, answer a step; a member sees it only while something waits), Projects = do, Explore = social. | this file; not tested as a whole |
 | **No idea under Projects.** Projects lists projects only, in every list, tab, filter, pill and sidebar, for every role and behind every flag. A waiting idea never sits next to a project. | `tests/unit/projects-area/no-ideas.test.tsx`; e2e `the Projects page lists projects only…` (`tests/e2e/demo/projects.spec.ts`) |
 | **One page per idea: `/idea?id=<id>`.** It carries the card, the approval line, the moves and the history. Every link in the app goes there; `/cases/<id>` only moves on to it. An idea has the pages Idea, Files and Chats, never "Add page". | `tests/unit/inb/items.test.ts`, `tests/unit/inb/notice-view.test.ts` (the links) |
 | **An idea's page belongs to the Inbox.** On `/cases/<id>` and `/idea?id=` the bar marks the Inbox; the sidebar shows that idea's own pages and the way back to the Inbox, never the projects list or the Projects tabs. Closing an idea goes to the Inbox. | `tests/unit/design/section-tabs.test.ts`; e2e `an idea opened from the ideas table…` (`tests/e2e/demo/projects.spec.ts`) |
 | **Decisions (every yes and no) is a tab of the Inbox,** not of Projects. | `tests/unit/loop/decisions-nav.test.ts` |
 | **A project draft appears under Projects only after the last yes,** never at the first. | GAT tests (`tests/unit/gat/parallel.test.ts`) |
 | **A project's Idea page is its origin, read only:** who raised it, why, who said yes, what was discussed. It carries no project actions (Start, Manage, Mark done) and the project's own head (title, status, "Your move") stays above it. The project's moves live in its head and on its Overview. | `tests/unit/projects-area/idea-page.test.tsx` |
-| **Where a design wants ideas and projects on one screen** ("everything I have going on"), that screen is the Inbox (what needs me) or Ideas › Mine (what I raised), never Projects. | not tested |
+| **Where a design wants ideas and projects on one screen** ("everything I have going on"), that screen is the Inbox (what needs me) or Progress (what I raised), never Projects. | not tested |
 
 ## 9. One fact once, folded by default
 
