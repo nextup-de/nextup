@@ -98,6 +98,8 @@ export type ReducedCase = {
   review: CaseReview | null; cost: CaseCost | null; approvals: CaseApprovals | null; approvalRuns: CaseApprovals[]; openingRunId: string | null;
   // The steps before the desk's yes (30 Nov 2026, features/cases/steps.ts), every round's, oldest first; the current round's count.
   steps: CaseStep[];
+  // Who follows the idea (case.followed / case.unfollowed, Kevin 1 Dec 2026): user ids, for the notices to followers. Absent until someone follows.
+  followers?: string[];
   pausedDays: number; pausedSince: number | null; history: CaseEvent[];
   // derived once every event is applied. `open` = still on a desk, waiting for a move: open or in discussion.
   // `archived` = decided either way, or withdrawn by the raiser; a yes then lives on as `decided.projectId`.
@@ -477,6 +479,15 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
           day: d, by: ev.actor, byUserId: uid, byRule: byClock(ev), answer: null, answers: [], reminded: [], removed: null,
         });
         c.history.push(ev);
+        break;
+      }
+      case "case.followed":
+      case "case.unfollowed": {
+        // Not in the history: following is the follower's own business, not a fact of the idea's story.
+        const c = cases[target];
+        if (!c || uid === null) break;
+        const rest = (c.followers ?? []).filter((x) => x !== uid);
+        c.followers = ev.type === "case.followed" ? [...rest, uid] : rest;
         break;
       }
       case "case.step.answered":

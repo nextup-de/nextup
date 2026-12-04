@@ -44,6 +44,8 @@ describe("INB nav", () => {
     expect(hrefs("member", 0)).toEqual(["/raise", "/ideas", "/projects", "/feed"]);
     expect(hrefs("member", 3)).toEqual(["/raise", "/ideas", "/inbox", "/projects", "/feed"]);
     expect(visibleSimpleNav("member", on, { inbox: 0, decisions: 0 }).map((n) => n.label)).toEqual(["Raise", "Progress", "Projects", "Explore"]);
+    // An idea the member follows keeps the Inbox in the bar, for its Following tab (Kevin, 1 Dec 2026).
+    expect(visibleSimpleNav("member", on, { inbox: 0, decisions: 0, following: 1 }).map((n) => n.label)).toEqual(["Raise", "Progress", "Inbox", "Projects", "Explore"]);
     expect(visibleSimpleNav("leader", on, { inbox: 0, decisions: 0 }).map((n) => n.label)).toEqual(["Raise", "Inbox", "Projects", "Explore"]);
   });
 

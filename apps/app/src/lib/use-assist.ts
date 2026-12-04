@@ -41,7 +41,8 @@ const fresh = (available = true): AssistView => ({ status: "idle", available, tu
 
 type Done = { turnId: string | null; blocked: boolean; reason?: string; text: string; sources: ShownSource[]; unsourced: boolean; retentionDays: number };
 
-export function useAssist(slug: string) {
+/** `about`: idea mode (the NextUp AI panel on an idea's page), the idea's id and, for the local demo only, its text. */
+export function useAssist(slug: string, about?: { caseId: string; idea?: string }) {
   const [v, setV] = useState<AssistView>(() => fresh());
   const abort = useRef<AbortController | null>(null);
 
@@ -54,7 +55,7 @@ export function useAssist(slug: string) {
       const res = await fetch(`/api/${encodeURIComponent(slug)}/assist`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question, sessionId: v.sessionId, history }),
+        body: JSON.stringify({ question, sessionId: v.sessionId, history, ...about }),
         signal: ctl.signal,
       });
       if (!res.ok || !res.body) {
@@ -91,7 +92,7 @@ export function useAssist(slug: string) {
       if ((e as Error).name !== "AbortError") setV((s) => ({ ...s, status: "error", note: "The assistant could not answer just now. You can still raise it." }));
     }
     return "asked";
-  }, [slug, v.turns, v.sessionId]);
+  }, [slug, v.turns, v.sessionId, about]);
 
   const reset = useCallback(() => { abort.current?.abort(); setV((s) => fresh(s.available)); }, []);
 

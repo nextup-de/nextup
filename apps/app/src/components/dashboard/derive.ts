@@ -5,6 +5,7 @@ import type { Me } from "@/features/auth/identity";
 import { cosignRow, mineRow, raisedWith, type MineRow } from "@/features/cases/rows";
 import { affectedOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
 import { ideaContext } from "@/features/ideas/drafts";
+import { followingOf } from "@/features/inbox/following";
 import { projectOfCase } from "@/features/projects/selectors";
 import { scoreCase } from "@/features/scoring";
 import { canOpen as canOpenCase, unitsOf } from "@/features/cases/visibility";
@@ -41,12 +42,14 @@ export const inboxInputOf = (ctx: DemoContext): CommentsInboxInput => ({
 });
 // What the Inbox badge counts: every item in the one inbox (features/inbox inboxCounts total, never a sum of the overlapping counts).
 export const inboxTotal = (ctx: DemoContext): number => inboxCounts(inboxItems(inboxInputOf(ctx))).total;
+// How many ideas the Inbox's Following tab holds: it keeps a member's Inbox in the bar, never in its badge (Kevin, 1 Dec 2026).
+export const followingTotal = (ctx: DemoContext): number => followingOf(ctx.S, ctx.me.userId, ctx.log.events).length;
 /**
  * Where an opened idea sits for the person looking: in the Inbox's side view while the bar shows an Inbox, else (a raiser
  * with nothing in their inbox, whose bar has no Inbox) in the Ideas side view under Mine, beside their own ideas.
  */
 export const ideaHomeOf = (ctx: DemoContext): "inbox" | "mine" =>
-  visibleSimpleNav(ctx.role, ctx.flag, { inbox: inboxTotal(ctx), decisions: 0 }).some((n) => n.href === "/inbox") ? "inbox" : "mine";
+  visibleSimpleNav(ctx.role, ctx.flag, { inbox: inboxTotal(ctx), decisions: 0, following: followingTotal(ctx) }).some((n) => n.href === "/inbox") ? "inbox" : "mine";
 /** @deprecated Use `inboxTotal`. Kept so nothing that still imports it breaks; it is the same number now. */
 export const inboxCount = inboxTotal;
 

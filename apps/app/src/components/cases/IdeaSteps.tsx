@@ -22,7 +22,7 @@ const KINDS: readonly StepKind[] = ["approval", "check", "ask", "trial", "own"];
 
 export function IdeaSteps({ c }: { c: ReducedCase }) {
   const ctx = useDemo();
-  const { S, seed, act, showToast, log, f } = ctx;
+  const { S, seed, act, showToast, log, f, actorUserId } = ctx;
   const t = useT();
   const fmt = useFormat();
   const locale = useLocale();
@@ -42,7 +42,9 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
   const desk = may("case.step.added", { stepKind: "own", title: "-" });
   const steps = currentSteps(c);
   const owed = missingRuleApprovals(c, S);
-  if (!desk && steps.length === 0) return null;
+  // Anyone but the desk sees only the steps that ask them, without the stage line: the raiser's page has its own (Paper "Progress · idea").
+  const shown = desk ? steps : steps.filter((s) => actorUserId !== null && s.toUserId === actorUserId);
+  if (!desk && shown.length === 0) return null;
   const done = steps.filter((s) => s.answer !== null && s.answer.answer !== "no").length;
   const back = backFrom(c);
   const chats = log.events.filter((e) => e.type === "case.commented" && e.target === c.id && typeof e.payload.stepId === "string");
@@ -61,7 +63,7 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
   ];
   return (
     <section className={styles.card} aria-label={t("inbox.stepsTitle")} data-testid="idea-steps">
-      <ol className={styles.stages} aria-label={t("inbox.stageLine")}>
+      {desk && <ol className={styles.stages} aria-label={t("inbox.stageLine")}>
         {stages.map((s) => (
           <li key={s.key} className={styles.stage} data-state={s.state} data-testid={"idea-stage-" + s.key}>
             <span className={styles.stageBar} aria-hidden="true">{s.state === "done" ? "✓" : ""}</span>
@@ -69,14 +71,14 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
             <span className={styles.stageSub}>{s.sub}</span>
           </li>
         ))}
-      </ol>
+      </ol>}
       {back && <Back b={back} f={f} />}
       <div className={styles.head}>
-        <h2 className={styles.title}>{t("inbox.stepsTitle")}</h2>
-        {steps.length > 0 && <span className={styles.count}>{t("inbox.stepsCount", { done, n: steps.length })}</span>}
+        <h2 className={styles.title}>{t(desk ? "inbox.stepsTitle" : "inbox.stepsAskedOfYou")}</h2>
+        {desk && steps.length > 0 && <span className={styles.count}>{t("inbox.stepsCount", { done, n: steps.length })}</span>}
       </div>
       <ul className={styles.list}>
-        {steps.map((st) => (
+        {shown.map((st) => (
           <StepRow key={st.id} c={c} st={st} open={chat === st.id} onChat={() => setChat(chat === st.id ? null : st.id)}
             said={chats.filter((e) => e.payload.stepId === st.id).map((e) => ({ id: e.id, by: e.actor, text: e.payload.text ?? "", day: e.day }))}
             may={may} send={send} />
