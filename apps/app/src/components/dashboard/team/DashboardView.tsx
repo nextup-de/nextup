@@ -38,6 +38,8 @@ import s from "./Overview.module.css";
 
 import { OverviewChats } from "./OverviewChats";
 import { companyTeamsOnAction } from "@/server/actions/settings/notifications";
+import { messageDeliveryAction, retryMessageAction } from "@/server/actions/message-delivery";
+import type { Delivery } from "@/features/notify/delivery";
 import { OverviewIdea, type IdeaMode, type OverviewIdeaProps } from "./OverviewIdea";
 import { OverviewPhone } from "./OverviewPhone";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
@@ -157,6 +159,24 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
   const [profile, setProfile] = useState<Profile | null>(null);
   // Teams connected for the company: the message platform button may offer it (Paper "Messages · interactions" 3). Asked once per company.
   const [teamsOn, setTeamsOn] = useState(false);
+  // How far my messages sent by Teams or mail got (Paper "Messages · interactions" 6): asked for the open idea, again while one is still sending.
+  const [delivery, setDelivery] = useState<{ key: string; of: Record<string, Delivery> }>({ key: "", of: {} });
+  const [deliveryTick, setDeliveryTick] = useState(0);
+  // My messages that also went by Teams or mail, newest 50: their ids, as one key.
+  const sentKey = me.userId === null ? "" : log.events
+    .filter((e) => (e.type === "case.commented" || e.type === "case.answered") && e.actorUserId === me.userId && (e.payload.sendVia === "teams" || e.payload.sendVia === "mail"))
+    .slice(-50).map((e) => e.id).join(",");
+  useEffect(() => {
+    if (!sentKey) return;
+    let live = true;
+    messageDeliveryAction(tenant.slug, sentKey.split(",")).then((of) => { if (live) setDelivery({ key: sentKey, of }); }, () => undefined);
+    return () => { live = false; };
+  }, [sentKey, tenant.slug, deliveryTick]);
+  useEffect(() => {
+    if (!Object.values(delivery.of).some((d) => d.state === "sending")) return;
+    const id = setTimeout(() => setDeliveryTick((n) => n + 1), 15_000);
+    return () => clearTimeout(id);
+  }, [delivery]);
   useEffect(() => {
     let live = true;
     companyTeamsOnAction(tenant.slug).then((on) => { if (live) setTeamsOn(on); }, () => undefined);
@@ -358,6 +378,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
     const chats = (
           <OverviewChats key={c.id} me={me} talk={talk} status={row.status} yourMove={yourMove(row)} entries={deskThread(c, log, seed.seats)} f={f}
             canAnswer={canAnswer} onSend={(text, via) => (canAnswer ? act.answer(c.id, text, via) : act.comment(c.id, text, via))} teamsOn={teamsOn}
+            delivery={delivery.key === sentKey ? { of: delivery.of, onRetry: (id) => { retryMessageAction(tenant.slug, id).then(() => setDeliveryTick((n) => n + 1), () => undefined); } } : undefined}
             supporters={brief.feed.supporters} sentiment={brief.feed.sentiment}
             feed={commentsOn(log, c.id).filter((m) => !m.rescore).map((m) => ({ name: isMe(m.byUserId) ? t("team.dashYou") : m.by, userId: m.byUserId ?? null, role: isMe(m.byUserId) ? t("team.dashYou") : roleTitleOf(m.byUserId ?? null) || t("team.dashComment"), text: m.text, when: f(m.day), mine: isMe(m.byUserId) }))}
             onComment={(text) => act.comment(c.id, text)}

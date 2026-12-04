@@ -12,7 +12,8 @@ import type { Me } from "@/features/auth/identity";
 import type { DayFmt, OverviewStatus } from "@/features/cases/rows";
 import type { ThreadEntry } from "@/features/cases/thread";
 import s from "./Overview.module.css";
-import { ChannelPicker, type SendVia } from "./ChannelPicker";
+import { ChannelPicker, DeliveryLine, type SendVia } from "./ChannelPicker";
+import type { Delivery } from "@/features/notify/delivery";
 import { avatarTone } from "@/lib/avatar";
 
 type Opener = ((e: React.MouseEvent<HTMLElement>) => void) | null;
@@ -29,6 +30,8 @@ export type OverviewChatsProps = {
   onSend: (text: string, sendVia?: "teams" | "mail") => void;
   /** Teams is connected for the company: the platform button may offer it. */
   teamsOn?: boolean;
+  /** How far the viewer's own messages sent by Teams or mail got (message id → delivery), and sending a failed one again. */
+  delivery?: { of: Record<string, Delivery>; onRetry: (id: string) => void };
   supporters: number;
   sentiment: string;
   feed: FeedComment[];
@@ -141,9 +144,18 @@ export function OverviewChats(p: OverviewChatsProps) {
     setDraft("");
     setThread("with:" + startWith);
   };
-  const mineBubble = (key: string, text: React.ReactNode, when: string) => (
-    <div key={key} className={s.div83}><div className={s.text4}>{text}</div><span className={s.when3}>{when}</span></div>
-  );
+  // A failed delivery the writer chose to leave in NextUp only: its line goes quiet for this page.
+  const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
+  const mineBubble = (key: string, text: React.ReactNode, when: string) => {
+    const d = p.delivery?.of[key];
+    return (
+      <div key={key} className={s.div83}><div className={s.text4}>{text}</div>
+        <span className={s.when3}>{d && !kept.has(key)
+          ? <DeliveryLine when={when} d={d} onRetry={() => p.delivery?.onRetry(key)} onDismiss={() => setKept((k) => new Set([...k, key]))} />
+          : when}</span>
+      </div>
+    );
+  };
   const composer = (
     <div className={s.div88}>
       <div className={s.div91}>
