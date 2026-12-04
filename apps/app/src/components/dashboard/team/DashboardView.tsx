@@ -26,7 +26,7 @@ import { archiveLabel, inStatus, LIST_STATUSES, type ListStatus } from "@/featur
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dashboardRow, OVERVIEW_STEPS, overviewSteps, raisedWith, type DashRow, type OverviewStatus } from "@/features/cases/rows";
-import { commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
+import { chatsSeen, commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
 import { deskThread } from "@/features/cases/thread";
 import { briefForCase, extOf } from "@/features/ideas/brief";
 import { deskLabel, openSince, pageOf, type DeskLabel } from "@/features/overview/rows";
@@ -374,7 +374,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
               onSend: (text: string) => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text) : act.talk(c.id, cv.userId, text)),
             }))}
             start={me.userId !== null && !inPage ? { people: talkable, onStart: (userId, text) => act.talk(c.id, userId, text) } : undefined}
-            seenKey={me.userId !== null ? `nh.chatsSeen.${tenant.slug}.${me.userId}.${c.id}` : undefined} />
+            seen={me.userId !== null ? { upTo: chatsSeen(log, c.id, me.userId), onSeen: (chat, upTo) => act.chatSeen(c.id, chat, upTo) } : undefined} />
     );
     if (phone && !inPage) {
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);
