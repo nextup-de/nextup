@@ -20,7 +20,8 @@ export const NAV: NavItem[] = [
 // The simple shell (SHELL[role] === "simple"): two or three places and a profile button, per role.
 // hrefs relative to /[company]. `count` names what the badge next to the label counts.
 // `unlessFlag`: shown only while that flag is off (the Overview, once Projects carries it as a tab).
-// `hideWhenEmpty`: shown only while its count is above 0 (a member sees the Inbox only while something waits for them).
+// `hideWhenEmpty`: shown only while its count is above 0 (a member sees the Inbox only while something waits for them), and the Inbox also
+// while its Following tab holds an idea (Kevin, 1 Dec 2026).
 export type SimpleNavItem = { label: string; href: string; count?: "inbox" | "decisions"; flag?: FlagKey; unlessFlag?: FlagKey; hideWhenEmpty?: boolean };
 export const NAV_SIMPLE: Record<Role, SimpleNavItem[]> = {
   // Raise: ideas live here before they are published. Progress: where my published ideas are, update them and answer
@@ -177,8 +178,9 @@ export function simpleNavFor(role: Role, flag: (key: FlagKey) => boolean): Simpl
 
 /**
  * The places the simple shell shows a role: flagged ones only while their flag is on, and an item with `hideWhenEmpty`
- * only while its count is above 0. `counts` are what the badges count (SimpleShell).
+ * only while its count is above 0. `counts` are what the badges count (SimpleShell); `following`, how many ideas the Inbox's
+ * Following tab holds, keeps a hidden Inbox in the bar without a badge (Kevin, 1 Dec 2026).
  */
-export function visibleSimpleNav(role: Role, flag: (key: FlagKey) => boolean, counts: Record<"inbox" | "decisions", number>): SimpleNavItem[] {
-  return simpleNavFor(role, flag).filter((n) => !n.hideWhenEmpty || (n.count !== undefined && counts[n.count] > 0));
+export function visibleSimpleNav(role: Role, flag: (key: FlagKey) => boolean, counts: Record<"inbox" | "decisions", number> & { following?: number }): SimpleNavItem[] {
+  return simpleNavFor(role, flag).filter((n) => !n.hideWhenEmpty || (n.count !== undefined && counts[n.count] > 0) || (n.count === "inbox" && (counts.following ?? 0) > 0));
 }

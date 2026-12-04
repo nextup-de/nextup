@@ -27,7 +27,7 @@ type Form = "withdraw" | "why" | "desk" | null;
 
 /** `desk`: the item as the inbox opens it, when the idea is on the viewer's desk or their view is asked (useOpenItem); null otherwise. */
 export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }) {
-  const { S, me, role, act, openSheet, showToast, href, serverMode, seed, log, actorUserId, f } = useDemo();
+  const { S, me, role, act, showToast, href, serverMode, seed, log, actorUserId } = useDemo();
   const t = useT();
   const router = useRouter();
   const [form, setForm] = useState<Form>(null);
@@ -55,26 +55,13 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const moves: Move[] = [];
   let rec = "";
   let status: React.ReactNode = null;
-  let quote: string | null = null;
   const open = (f: Form) => { setForm(f); setText(""); setTo(""); };
 
   // The raiser: answer the desk's question, send a returned idea again, take it back while nobody has decided it (decision Q1.14).
-  if (mine && c.status === "asked") {
-    quote = c.question?.text || null;
-    if (c.question) status = t("dashboard.detailSentBack", { name: c.question.by, date: f(c.question.day) });
-    moves.push({ key: "answer", label: t("dashboard.detailAnswerQuestion"), onSelect: () => openSheet("reply", c.id) });
-    rec = "answer";
-  }
+  // The desk's question and its no stand in the box under the stage line, with Reply and Send it again (components/cases/RaiserStatus).
   if (approval.returned !== null && !resent && mayResendApproval({ userId: me.userId }, c)) {
     status = <span data-testid="approver-returned">{t("approvals.returnedLine", { name: approval.returned.by, reason: approval.returned.reason })}</span>;
     moves.push({ key: "resend", label: t("approvals.resend"), testId: "approver-resend", onSelect: () => { setResent(true); act.provisional(c.id, { resend: true }); showToast(t("approvals.resent")); } });
-    rec = "resend";
-  }
-  // A rejected idea is back with its raiser (Kevin, 30 Nov 2026): the reason and what would make it a yes, and the way to send it again after changing it.
-  if (mine && c.decided?.answer === "no" && c.withdrawn === null && !(c.appeal !== null && c.appeal.decided === null)) {
-    status = <span data-testid="idea-rejected">{t("inbox.rejectedLine", { name: c.decided.by, reason: c.decided.reason })}</span>;
-    quote = c.decided.changeIf ? t("inbox.rejectedIf", { text: c.decided.changeIf }) : null;
-    if (!resent) moves.push({ key: "resend", label: t("inbox.resend"), testId: "idea-resend", onSelect: () => { setResent(true); act.resend(c.id); showToast(t("inbox.resent")); } });
     rec = "resend";
   }
   if (mine && !c.decided && (c.open || c.status === "asked")) moves.push({ key: "withdraw", label: t("dashboard.detailWithdraw"), testId: "case-withdraw", onSelect: () => open("withdraw") });
@@ -144,5 +131,5 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
 
   // While a move's form is open, its send button is the one filled button.
   const sorted = form === null ? sortMoves(moves, rec) : { primary: null, quiet: [], more: [] };
-  return <YourMove status={status} quote={form === null ? quote : null} moves={sorted} name="idea">{formOf()}</YourMove>;
+  return <YourMove status={status} moves={sorted} name="idea">{formOf()}</YourMove>;
 }

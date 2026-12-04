@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
 import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
+import { FeedCard, HistoryCard, IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { followingOf, type FollowingRow } from "@/features/inbox/following";
 import { ideaPath } from "@/features/ideas/page-path";
@@ -76,7 +77,8 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const [searching, setSearching] = useState(false);
   const [latestFirst, setLatestFirst] = useState(false);
   // The Following tab (Kevin, 30 Nov 2026): the ideas where I added a step that waits on someone else. No tab strip while it is empty (§6).
-  const [tab, setTab] = useState<"review" | "following">("review");
+  // null: not picked yet - To review, or Following while nothing waits to review (a member who only follows ideas, Kevin 1 Dec 2026).
+  const [tab, setTab] = useState<"review" | "following" | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const detail = useOpenItem(cid, () => setCid(null));
   const isOpen = cid !== null && detail !== null;
@@ -146,7 +148,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   };
   const listed = items.filter(matches);
   const following = followingOf(S, me.userId, ctx.log.events);
-  const onFollowing = tab === "following" && following.length > 0;
+  const onFollowing = following.length > 0 && (tab === "following" || (tab === null && items.length === 0));
   const inOrder = (list: InboxItem[]) => latestFirst
     ? [...list].sort((a, b) => (caseOf(b)?.raisedDay ?? -Infinity) - (caseOf(a)?.raisedDay ?? -Infinity))
     : list;
@@ -220,7 +222,8 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
             <button type="button" className={styles.phoneArrow} aria-label={t("inbox.phoneNext")} disabled={at < 0 || at >= walk.length - 1} onClick={() => go(walk[at + 1])} data-testid="inbox-phone-next">↓</button>
           </span>
         </nav>
-        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} />
+        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} side={openCase ? <IdeaSide c={openCase} /> : undefined}
+          phoneTabs={openCase ? { feed: <FeedCard c={openCase} flat />, history: <HistoryCard c={openCase} flat /> } : undefined} />
       </div>
     );
   }
