@@ -111,7 +111,8 @@ test("the leader's and manager's steps taken on the page itself: the controls fo
     // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
     await page.getByRole("button", { name: "Set up project" }).click();
     await expect(page).toHaveURL(/\?setup=1$/);
-    await expect(step("Open the project")).toBeEnabled();
+    // The yes already took the leader to the project, so "Open the project" is done and the next step is the manager's view.
+    await expect(step("Manager view")).toBeEnabled();
   });
 
   await test.step("the manager's view by hand ends the demo", async () => {

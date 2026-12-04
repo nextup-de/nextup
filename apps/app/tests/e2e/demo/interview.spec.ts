@@ -109,9 +109,8 @@ test("the interview script: employee raises, team leader finds it, manager sees 
     // The desk and its date once, in the answer-by panel (the card's own desk row is left out then: DESIGN_RULES §9).
     await expect(main.getByTestId("case-answer-by")).toBeVisible();
     await expect(main.getByTestId("case-holder")).toContainText("T. Vogel");
-    // "What happened" is one line that opens; the log so far is one line.
-    await main.getByTestId("fold").filter({ hasText: "What happened" }).locator("summary").click();
-    await expect(main.getByRole("listitem").filter({ hasText: "raised this" })).toBeVisible();
+    // The History card (Paper, 1 Dec 2026) took the place of the "What happened" fold: the log so far is one line.
+    await expect(main.getByTestId("idea-history").getByRole("listitem").filter({ hasText: "raised this" })).toBeVisible();
   });
 
   // The second window. Same browser, so it is the same session (or, without a database, the same log).
