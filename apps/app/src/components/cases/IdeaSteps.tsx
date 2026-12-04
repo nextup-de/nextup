@@ -5,7 +5,9 @@
 // the company's rules ask for are offered until they are steps. Who may do what is asked of the rights code (features/cases/permissions.ts).
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
+import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { actorOf, peopleOf } from "@/components/projects/parts";
+import { backFrom, type BackFrom } from "@/features/cases/back";
 import type { EventPayload } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -13,13 +15,14 @@ import { missingRuleApprovals, onStepsWay } from "@/features/cases/rule-steps";
 import { dayOfDate } from "@/features/cases/sheets";
 import { currentSteps, stepAnswerer, type CaseStep, type StepKind } from "@/features/cases/steps";
 import { useFormat, useLocale, useT } from "@/i18n/client";
+import { avatarTone } from "@/lib/avatar";
 import styles from "./IdeaSteps.module.css";
 
 const KINDS: readonly StepKind[] = ["approval", "check", "ask", "trial", "own"];
 
 export function IdeaSteps({ c }: { c: ReducedCase }) {
   const ctx = useDemo();
-  const { S, seed, act, showToast, log, f } = ctx;
+  const { S, seed, act, showToast, log, f, actorUserId } = ctx;
   const t = useT();
   const fmt = useFormat();
   const locale = useLocale();
@@ -39,8 +42,11 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
   const desk = may("case.step.added", { stepKind: "own", title: "-" });
   const steps = currentSteps(c);
   const owed = missingRuleApprovals(c, S);
-  if (!desk && steps.length === 0) return null;
+  // Anyone but the desk sees only the steps that ask them, without the stage line: the raiser's page has its own (Paper "Progress · idea").
+  const shown = desk ? steps : steps.filter((s) => actorUserId !== null && s.toUserId === actorUserId);
+  if (!desk && shown.length === 0) return null;
   const done = steps.filter((s) => s.answer !== null && s.answer.answer !== "no").length;
+  const back = backFrom(c);
   const chats = log.events.filter((e) => e.type === "case.commented" && e.target === c.id && typeof e.payload.stepId === "string");
 
   // The idea's way as one line (Paper 38LY-0): raised, the steps as one stage, the decision with its date.
@@ -57,7 +63,7 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
   ];
   return (
     <section className={styles.card} aria-label={t("inbox.stepsTitle")} data-testid="idea-steps">
-      <ol className={styles.stages} aria-label={t("inbox.stageLine")}>
+      {desk && <ol className={styles.stages} aria-label={t("inbox.stageLine")}>
         {stages.map((s) => (
           <li key={s.key} className={styles.stage} data-state={s.state} data-testid={"idea-stage-" + s.key}>
             <span className={styles.stageBar} aria-hidden="true">{s.state === "done" ? "✓" : ""}</span>
@@ -65,13 +71,14 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
             <span className={styles.stageSub}>{s.sub}</span>
           </li>
         ))}
-      </ol>
+      </ol>}
+      {back && <Back b={back} f={f} />}
       <div className={styles.head}>
-        <h2 className={styles.title}>{t("inbox.stepsTitle")}</h2>
-        {steps.length > 0 && <span className={styles.count}>{t("inbox.stepsCount", { done, n: steps.length })}</span>}
+        <h2 className={styles.title}>{t(desk ? "inbox.stepsTitle" : "inbox.stepsAskedOfYou")}</h2>
+        {desk && steps.length > 0 && <span className={styles.count}>{t("inbox.stepsCount", { done, n: steps.length })}</span>}
       </div>
       <ul className={styles.list}>
-        {steps.map((st) => (
+        {shown.map((st) => (
           <StepRow key={st.id} c={c} st={st} open={chat === st.id} onChat={() => setChat(chat === st.id ? null : st.id)}
             said={chats.filter((e) => e.payload.stepId === st.id).map((e) => ({ id: e.id, by: e.actor, text: e.payload.text ?? "", day: e.day }))}
             may={may} send={send} />
@@ -116,6 +123,40 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** "Back from …" (Paper "KEEP · Inbox idea · sent again, changed"): what the raiser wrote and which parts changed, the change itself one click away. */
+function Back({ b, f }: { b: BackFrom; f: (day: number) => string }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const parts = [b.changed.title && t("inbox.backTitle"), b.changed.body && t("inbox.backText")].filter((p): p is string => typeof p === "string");
+  return (
+    <div className={styles.back} data-testid="idea-back">
+      <div className={styles.backHead}>
+        <span className={styles.backWho}>{t("inbox.backFrom", { name: b.by })}</span>
+        <span className={styles.backWhen}>{f(b.day)} · v{b.now.version}</span>
+      </div>
+      <div className={styles.backBody}>
+        <span className={styles.backAvatar} data-avatar={avatarTone(b.by)} aria-hidden="true">{initialsOf(b.by)}</span>
+        <div className={styles.backMain}>
+          <p className={styles.backText}>{b.text ?? t("inbox.backResent")}</p>
+          {parts.length > 0 && (
+            <div className={styles.backChanged}>
+              <span className={styles.backLabel}>{t("inbox.backChanged")}</span>
+              {parts.map((p) => <span key={p} className={styles.backChip}>{p}</span>)}
+              <button type="button" className={styles.backSee} aria-expanded={open} onClick={() => setOpen(!open)} data-testid="idea-back-see">{open ? t("inbox.backHide") : t("inbox.backSee")}</button>
+            </div>
+          )}
+          {open && b.before && (
+            <div className={styles.backDiff}>
+              <div className={styles.backOld}><span className={styles.backLabel}>{t("inbox.backBefore", { n: b.before.version })}</span>{b.changed.title && <strong>{b.before.title}</strong>}<p>{b.before.body}</p></div>
+              <div><span className={styles.backLabel}>{t("inbox.backNow", { n: b.now.version })}</span>{b.changed.title && <strong>{b.now.title}</strong>}<p>{b.now.body}</p></div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

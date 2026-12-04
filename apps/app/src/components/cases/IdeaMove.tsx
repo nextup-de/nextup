@@ -16,7 +16,7 @@ import { ideaApprovalStatus } from "@/features/approvals/status";
 import { caseActions } from "@/features/cases/case-actions";
 import { followHref } from "@/features/cases/links";
 import type { ReducedCase } from "@/features/cases/reducer";
-import { affectedOn } from "@/features/cases/selectors";
+import { affectedOn, followedBy } from "@/features/cases/selectors";
 import { isPrivateIdea } from "@/features/cases/visibility";
 import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
@@ -27,7 +27,7 @@ type Form = "withdraw" | "why" | "desk" | null;
 
 /** `desk`: the item as the inbox opens it, when the idea is on the viewer's desk or their view is asked (useOpenItem); null otherwise. */
 export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }) {
-  const { S, me, role, act, openSheet, showToast, href, serverMode, seed, log, actorUserId, f } = useDemo();
+  const { S, me, role, act, showToast, href, serverMode, seed, log, actorUserId } = useDemo();
   const t = useT();
   const router = useRouter();
   const [form, setForm] = useState<Form>(null);
@@ -37,7 +37,7 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const view = caseApprovalView(c, S, me);
 
   // On the viewer's desk: the desk's decision, the moves the inbox shows. A pending review forwards and never says yes (plan GAT): its block is the move then.
-  if (desk && !view.review?.pending) return <YourMove status={desk.wait ?? desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={desk.moves ?? deskMoves(desk.brief, desk.onDecide)} name="desk" />;
+  if (desk && !view.review?.pending) return <YourMove status={desk.wait ?? desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={desk.moves ?? deskMoves(desk.brief, desk.onDecide)} name="desk" bar={desk.moves !== undefined} />;
   // An approver with a step open: the vote. It is answered on the server (D8), so a demo without one draws none.
   if (serverMode && view.myStep) {
     const latest = view.runs[0];
@@ -50,30 +50,18 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const actions = caseActions(c, me, role, S);
   const approval = ideaApprovalStatus(c, S);
   const meToo = me.userId !== null && affectedOn(log, c.id).some((a) => a.userId === me.userId);
+  const following = followedBy(log, me.userId).includes(c.id);
   const routes = actions.moveToDesk ? seed.routes.filter((r) => r.id !== c.route?.id) : [];
   const moves: Move[] = [];
   let rec = "";
   let status: React.ReactNode = null;
-  let quote: string | null = null;
   const open = (f: Form) => { setForm(f); setText(""); setTo(""); };
 
   // The raiser: answer the desk's question, send a returned idea again, take it back while nobody has decided it (decision Q1.14).
-  if (mine && c.status === "asked") {
-    quote = c.question?.text || null;
-    if (c.question) status = t("dashboard.detailSentBack", { name: c.question.by, date: f(c.question.day) });
-    moves.push({ key: "answer", label: t("dashboard.detailAnswerQuestion"), onSelect: () => openSheet("reply", c.id) });
-    rec = "answer";
-  }
+  // The desk's question and its no stand in the box under the stage line, with Reply and Send it again (components/cases/RaiserStatus).
   if (approval.returned !== null && !resent && mayResendApproval({ userId: me.userId }, c)) {
     status = <span data-testid="approver-returned">{t("approvals.returnedLine", { name: approval.returned.by, reason: approval.returned.reason })}</span>;
     moves.push({ key: "resend", label: t("approvals.resend"), testId: "approver-resend", onSelect: () => { setResent(true); act.provisional(c.id, { resend: true }); showToast(t("approvals.resent")); } });
-    rec = "resend";
-  }
-  // A rejected idea is back with its raiser (Kevin, 30 Nov 2026): the reason and what would make it a yes, and the way to send it again after changing it.
-  if (mine && c.decided?.answer === "no" && c.withdrawn === null && !(c.appeal !== null && c.appeal.decided === null)) {
-    status = <span data-testid="idea-rejected">{t("inbox.rejectedLine", { name: c.decided.by, reason: c.decided.reason })}</span>;
-    quote = c.decided.changeIf ? t("inbox.rejectedIf", { text: c.decided.changeIf }) : null;
-    if (!resent) moves.push({ key: "resend", label: t("inbox.resend"), testId: "idea-resend", onSelect: () => { setResent(true); act.resend(c.id); showToast(t("inbox.resent")); } });
     rec = "resend";
   }
   if (mine && !c.decided && (c.open || c.status === "asked")) moves.push({ key: "withdraw", label: t("dashboard.detailWithdraw"), testId: "case-withdraw", onSelect: () => open("withdraw") });
@@ -81,6 +69,10 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   if (c.open && lead) moves.push(meToo
     ? { key: "affects", label: "✓ " + t("dashboard.detailAffects"), onSelect: () => { act.affect(c.id); showToast(t("dashboard.detailWithdrawn")); } }
     : { key: "affects", label: t("dashboard.detailAffects"), onSelect: () => open("why") });
+  // Follow an idea someone else raised, while it waits for its decision (Kevin, 1 Dec 2026): it shows under Following in the Inbox.
+  if (!mine && me.userId !== null && c.decided === null && c.withdrawn === null && c.status !== "merged") moves.push(following
+    ? { key: "followIdea", label: "✓ " + t("inbox.followIdeaOn"), testId: "idea-unfollow", onSelect: () => { act.follow(c.id); showToast(t("inbox.followIdeaOff")); } }
+    : { key: "followIdea", label: t("inbox.followIdea"), testId: "idea-follow", onSelect: () => { act.follow(c.id); showToast(t("inbox.followIdeaDone")); } });
   if (c.open && !lead) moves.push({ key: "rescore", label: t("dashboard.detailReevaluate"), onSelect: () => open("why") });
   if (routes.length > 0) moves.push({ key: "desk", label: t("loopCase.moveDesk"), testId: "case-move-desk", onSelect: () => open("desk") });
   // A closed one: start a better idea from it, or raise a follow-up.
@@ -139,5 +131,5 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
 
   // While a move's form is open, its send button is the one filled button.
   const sorted = form === null ? sortMoves(moves, rec) : { primary: null, quiet: [], more: [] };
-  return <YourMove status={status} quote={form === null ? quote : null} moves={sorted} name="idea">{formOf()}</YourMove>;
+  return <YourMove status={status} moves={sorted} name="idea">{formOf()}</YourMove>;
 }

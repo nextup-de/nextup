@@ -1,0 +1,23 @@
+/* The raiser's box under the stage line (Paper "KEEP · Progress · sent back to you" 3EIE-0, "· not taken on", "· now a project"): amber when it
+   is back with them, grey after a no, green once it is a project. Values from the Paper check (docs/DESIGN_SCALE.md). */
+.box { margin-top: var(--nh-sp-16); padding: var(--nh-sp-14) var(--nh-sp-16) var(--nh-sp-16); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--nh-sp-12); overflow-wrap: anywhere; background: var(--nh-surface); }
+.box[data-kind="back"] { background: var(--nh-warn-tint); }
+.box[data-kind="project"] { background: var(--nh-ok-tint); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-sp-10); }
+.title { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 700; color: var(--nh-ink); }
+.box[data-kind="back"] .title { color: var(--nh-warn); }
+.box[data-kind="project"] .title { color: var(--nh-ok); font-size: var(--nh-fs-md); line-height: var(--nh-lh-md); }
+.when { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); }
+.body { display: flex; align-items: flex-start; gap: var(--nh-sp-10); }
+.avatar {
+  flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--nh-avatar); color: var(--nh-avatar-ink);
+  display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600;
+}
+.main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); }
+.by { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink); }
+.text { margin: 0; font-size: var(--nh-fs-md); line-height: var(--nh-lh-md-text); color: var(--nh-ink); }
+.if { margin: var(--nh-sp-4) 0 0; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-ink-2); }
+.moves { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8); margin-top: var(--nh-sp-10); }
+.hint { padding-left: var(--nh-sp-6); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); }
+.project { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nh-sp-12); }
+.project .text { color: var(--nh-ink-2); }

@@ -28,6 +28,9 @@
 .leadInBtn { border-radius: var(--radius-sm, 999px); padding: var(--nh-sp-8) var(--nh-sp-14); cursor: pointer; font-size: var(--nh-fs-xs); font-weight: 700; border: 1px solid var(--nh-line); background: var(--nh-surface); color: var(--nh-ink); font-family: inherit; }
 .leadInBtn[data-on="true"] { border-color: var(--nh-brand); background: var(--nh-brand); color: var(--nh-on-brand); }
 .hint { font-size: var(--nh-fs-xs); color: var(--nh-mute); margin-top: var(--nh-sp-6); line-height: 1.45; }
+/* A box with its sentence (Paper "KEEP · Inbox idea · reject": Thank … in Explore). */
+.check { display: flex; align-items: center; gap: var(--nh-sp-8); margin-top: var(--nh-sp-16); font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-ink); cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--nh-brand); }
 .counter { font-size: var(--nh-fs-xs); color: var(--nh-mute); margin-top: var(--nh-sp-4); }
 .counter[data-ok="true"] { color: var(--nh-ink-2); }
 .field { display: block; width: 100%; margin-top: var(--nh-sp-8); height: 40px; background: var(--nh-surface); border: 1px solid var(--nh-line); border-radius: var(--radius-xs, 10px); padding: 0 var(--nh-sp-12); font-family: inherit; font-size: var(--nh-fs-sm); color: var(--nh-ink); outline: 0; }
