@@ -69,10 +69,14 @@ describe("Overview step and status", () => {
     expect(rowFor("c7").status).toBe("shipped");
   });
   it("the tracker: raised and AI check done, the lead's step now, the rest to do", () => {
+    const open = reduce(SEED, emptyLog()).cases.find((x) => x.id === "c3")!;
+    expect(overviewSteps(open, (d) => "day " + d, true).map((s) => s.tone)).toEqual(["done", "done", "now", "todo", "todo"]);
+    // Sent back (Paper "KEEP · Progress · sent back to you", 30 Nov 2026): the lead's stage says so, in amber, with who asked and when.
     const c = reduce(SEED, ask()).cases.find((x) => x.id === "c3")!;
     const steps = overviewSteps(c, (d) => "day " + d, true);
-    expect(steps.map((s) => s.tone)).toEqual(["done", "done", "now", "todo", "todo"]);
-    expect(steps[2].sub).toBe("Question for you");
-    expect(overviewSteps(c, (d) => "day " + d, false)[2].sub).toBe("Question out");
+    expect(steps.map((s) => s.tone)).toEqual(["done", "done", "back", "todo", "todo"]);
+    expect(steps[2].label).toBe("Sent back");
+    expect(steps[2].sub).toBe(""); // who and when are in the raiser's box under the line
+    expect(overviewSteps(c, (d) => "day " + d, false)[2].sub).toBe(`${c.question?.by} · day ${c.question?.day}`);
   });
 });

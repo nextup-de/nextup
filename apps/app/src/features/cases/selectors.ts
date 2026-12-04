@@ -5,7 +5,7 @@ import { holdsRole, type Me } from "@/features/auth/identity";
 import type { SeatRow } from "@/features/auth/identity";
 import type { NoticeChannel } from "./notice";
 import { byNotice } from "@/features/notify/notice-actor";
-import type { EventLog } from "./events";
+import type { CaseEvent, EventLog } from "./events";
 import { noCategoryOf, type AnyNoCategory } from "./no";
 import { expectedByDay } from "./raiser-view";
 import type { ReducedCase, ReducedIdea, State } from "./reducer";
@@ -76,6 +76,30 @@ export type Comment = { id: string; by: string; byUserId?: string | null; text: 
  * with the day they said it or the case was merged. `mergedIn` is the reducer's own list when the caller has it; without it the merges are read
  * from the log: a merge counts when its case was still undecided, not withdrawn and not merged before, and points at this case.
  */
+/** How far this person has read each of an idea's conversations (case.chat.seen; Kevin, 4 Dec 2026): conversation id → the id of the last line read. */
+export function chatsSeen(log: { readonly events: readonly CaseEvent[] }, caseId: string, userId: string | null): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (userId === null) return out;
+  for (const e of log.events) {
+    if (e.type !== "case.chat.seen" || e.target !== caseId || (e.actorUserId ?? null) !== userId) continue;
+    const { chat, upTo } = e.payload;
+    if (typeof chat === "string" && typeof upTo === "string") out[chat] = upTo;
+  }
+  return out;
+}
+
+/** The ideas this person follows (case.followed, not taken back by case.unfollowed; Kevin, 1 Dec 2026), in the order they followed them. */
+export function followedBy(log: { readonly events: readonly CaseEvent[] }, userId: string | null): string[] {
+  if (userId === null) return [];
+  const out: string[] = [];
+  for (const e of log.events) {
+    if (e.actorUserId !== userId || e.target === null) continue;
+    if (e.type === "case.followed" && !out.includes(e.target)) out.push(e.target);
+    if (e.type === "case.unfollowed") { const i = out.indexOf(e.target); if (i >= 0) out.splice(i, 1); }
+  }
+  return out;
+}
+
 export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly { id: string; userId: string | null; day: number }[]): Affected[] {
   const out: Affected[] = [];
   for (const e of log.events) {
@@ -104,8 +128,9 @@ export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly { 
   return out;
 }
 
+/** The idea's comments for everyone: a step's chat and a conversation with one person (case.commented stepId / withUserId) are not among them. */
 export const commentsOn = (log: EventLog, caseId: string): Comment[] =>
-  log.events.filter((e) => e.target === caseId && e.type === "case.commented").map((e) => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, rescore: !!e.payload.rescore,
+  log.events.filter((e) => e.target === caseId && e.type === "case.commented" && e.payload.stepId === undefined && e.payload.withUserId === undefined).map((e) => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, rescore: !!e.payload.rescore,
     notice: byNotice(e) ? (e.payload.channel === "teams" ? "teams" : "mail") : null }));
 
 // New information posted since the case was raised - each one re-evaluates the score (scoring: `updates`).

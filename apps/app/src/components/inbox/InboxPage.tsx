@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
 import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
+import { FeedCard, HistoryCard, IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { followingOf, type FollowingRow } from "@/features/inbox/following";
 import { ideaPath } from "@/features/ideas/page-path";
@@ -76,7 +77,8 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const [searching, setSearching] = useState(false);
   const [latestFirst, setLatestFirst] = useState(false);
   // The Following tab (Kevin, 30 Nov 2026): the ideas where I added a step that waits on someone else. No tab strip while it is empty (§6).
-  const [tab, setTab] = useState<"review" | "following">("review");
+  // null: not picked yet - To review, or Following while nothing waits to review (a member who only follows ideas, Kevin 1 Dec 2026).
+  const [tab, setTab] = useState<"review" | "following" | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const detail = useOpenItem(cid, () => setCid(null));
   const isOpen = cid !== null && detail !== null;
@@ -146,7 +148,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   };
   const listed = items.filter(matches);
   const following = followingOf(S, me.userId, ctx.log.events);
-  const onFollowing = tab === "following" && following.length > 0;
+  const onFollowing = following.length > 0 && (tab === "following" || (tab === null && items.length === 0));
   const inOrder = (list: InboxItem[]) => latestFirst
     ? [...list].sort((a, b) => (caseOf(b)?.raisedDay ?? -Infinity) - (caseOf(a)?.raisedDay ?? -Infinity))
     : list;
@@ -207,9 +209,21 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
 
   // On a phone the item is the page: the same detail in one column, "Your move" on top; its close goes back to the list.
   if (isOpen && phone) {
+    // Paper "Phone · Inbox idea": a bar on top - back to the Inbox, where this idea stands among those to review, and up and down to the next.
+    const at = walk.findIndex((w) => w.id === cid);
+    const go = (w: (typeof walk)[number] | undefined) => { if (w) { if (w.inPlace) pick(w.id); else router.push(href(w.href)); } };
     return (
       <div className={styles.page}>
-        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} />
+        <nav className={styles.phoneHead} aria-label={t("inbox.phoneWalk")} data-testid="inbox-phone-head">
+          <button type="button" className={styles.phoneBack} onClick={() => setCid(null)}><span aria-hidden="true">‹</span>{t("inbox.title")}</button>
+          {at >= 0 && <span className={styles.phoneAt}>{t("inbox.phoneAt", { i: at + 1, n: walk.length })}</span>}
+          <span className={styles.phoneArrows}>
+            <button type="button" className={styles.phoneArrow} aria-label={t("inbox.phonePrev")} disabled={at <= 0} onClick={() => go(walk[at - 1])} data-testid="inbox-phone-prev">↑</button>
+            <button type="button" className={styles.phoneArrow} aria-label={t("inbox.phoneNext")} disabled={at < 0 || at >= walk.length - 1} onClick={() => go(walk[at + 1])} data-testid="inbox-phone-next">↓</button>
+          </span>
+        </nav>
+        <IdeaDetail key={detail.idea.id} {...detail} steps={openCase ? <IdeaSteps c={openCase} /> : undefined} side={openCase ? <IdeaSide c={openCase} /> : undefined}
+          phoneTabs={openCase ? { feed: <FeedCard c={openCase} flat />, history: <HistoryCard c={openCase} flat /> } : undefined} />
       </div>
     );
   }
@@ -350,26 +364,26 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
 function FollowingList({ rows, latestFirst }: { rows: FollowingRow[]; latestFirst: boolean }) {
   const t = useT();
   const { href, f } = useDemo();
-  const list = latestFirst ? rows : [...rows].sort((a, b) => b.waiting.days - a.waiting.days);
+  const list = latestFirst ? rows : [...rows].sort((a, b) => (b.waiting?.days ?? 0) - (a.waiting?.days ?? 0));
   if (list.length === 0) return <SectionCard name="inbox-following-empty"><p className={styles.empty}>{t("inbox.followingNone")}</p></SectionCard>;
   return (
     <SectionCard name="inbox-following">
       <ul className={styles.list}>
         {list.map((r) => {
-          const st = r.waiting.step;
-          const what = st.title ? `${st.to}: ${st.title}` : st.to;
+          const st = r.waiting?.step ?? null;
+          const what = st === null ? "" : st.title ? `${st.to || r.from}: ${st.title}` : st.to || r.from;
           return (
             <li key={r.caseId}>
               <Link href={href(ideaPath(r.caseId))} className={styles.row} data-testid="inbox-following-row">
                 <PersonFace name={r.from} />
                 <span className={styles.rowMain}>
                   <span className={styles.rowTitle}>{r.title}</span>
-                  <span className={styles.rowFrom}>{[r.from, r.fromDept, t("inbox.followingDone", { done: r.done, n: r.total })].filter(Boolean).join(" · ")}</span>
-                  <span className={styles.rowText}>{r.said ? <><b>{r.said.by}:</b> {r.said.text}</> : t("inbox.followingWaiting", { what })}</span>
+                  <span className={styles.rowFrom}>{[r.from, r.fromDept, r.total > 0 ? t("inbox.followingDone", { done: r.done, n: r.total }) : ""].filter(Boolean).join(" · ")}</span>
+                  <span className={styles.rowText}>{r.said ? <><b>{r.said.by}:</b> {r.said.text}</> : st === null ? t("inbox.followingDecision") : t("inbox.followingWaiting", { what })}</span>
                 </span>
                 <span className={styles.rowSide}>
                   <span className={styles.rowDay}>{f(r.updatedDay)}</span>
-                  <span className={styles.badge}>{st.kind === "trial" && st.endDay !== null ? t("inbox.followingUntil", { date: f(st.endDay) }) : r.waiting.days === 0 ? t("inbox.followingToday") : t("inbox.followingDays", { n: r.waiting.days })}</span>
+                  {r.waiting && st && <span className={styles.badge}>{st.kind === "trial" && st.endDay !== null ? t("inbox.followingUntil", { date: f(st.endDay) }) : r.waiting.days === 0 ? t("inbox.followingToday") : t("inbox.followingDays", { n: r.waiting.days })}</span>}
                 </span>
               </Link>
             </li>
