@@ -19,14 +19,13 @@ test("the Set up window adds pages and asks people, and sends nothing before Sav
   await viewAs(page, "Team leader");
   await expect(page).toHaveURL(/\/acme\/inbox$/);
   await page.getByTestId("inbox-row").filter({ hasText: SHOWN }).click();
+  // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
   await (await yourMove(page, "Set up project")).click();
-  await page.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: /^Say yes/ }).click();
-  await page.getByRole("link", { name: /^Open P-\d+$/ }).click();
-  await expect(page).toHaveURL(/\/acme\/projects\/p_/);
+  await expect(page).toHaveURL(/\/acme\/projects\/p_[^?]+\?setup=1$/);
 
   const open = page.getByRole("button", { name: "Set up project", exact: true });
   const win = page.getByRole("dialog", { name: "Set up project" });
-  await open.click();
+  await expect(win).toBeVisible();
   await expect(win.getByTestId("setup-page")).toHaveCount(3);
   await expect(win.getByLabel("Name", { exact: true })).toHaveValue(/tool cart/i);
 

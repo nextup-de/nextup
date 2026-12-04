@@ -69,15 +69,15 @@ test("an idea becomes a running project, and every screen on the way has one nex
     expect((await filled(page)).length, "the opened idea has one filled button").toBe(1);
   });
 
-  await test.step("the desk says yes: the sheet asks one thing and has one filled button", async () => {
+  await test.step("the desk sets it up in one step: the draft opens with its Set up window, one filled button", async () => {
+    // Kevin, 4 Dec 2026: Set up project says yes with the desk as lead; no sheet in between.
     await (await yourMove(page, "Set up project")).click();
-    const sheet = page.getByRole("dialog", { name: "Yes, do it" });
-    await expect(sheet).toBeVisible();
-    await oneMove(page, /^Say yes/, "the yes sheet");
-    await sheet.getByRole("button", { name: /^Say yes/ }).click();
-    await oneMove(page, /^Open P-\d+/, "after the yes");
-    await page.getByRole("link", { name: /^Open P-\d+$/ }).click();
-    await expect(page).toHaveURL(/\/acme\/projects\/p_/);
+    await expect(page).toHaveURL(/\/acme\/projects\/p_[^?]+\?setup=1$/);
+    const win = page.getByRole("dialog", { name: "Set up project" });
+    await expect(win).toBeVisible();
+    await oneMove(page, /^Save/, "the Set up window");
+    await win.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(win).toBeHidden();
   });
 
   await test.step("setup: every step has at most one filled button; the goal and the baseline are saved", async () => {

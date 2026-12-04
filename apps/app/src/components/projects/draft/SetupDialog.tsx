@@ -195,7 +195,7 @@ function Dialog({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
                     <span>{t("projectDraft.setupStart")}</span>
                     <input className={`nh-input ${styles.date}`} type="date" min={isoOf(S.day + 1)} max={isoOf(p.openedDay + START_MOVE_DAYS)} value={startIso} onChange={(e) => change(() => setStartIso(e.target.value))} data-testid="setup-start-date" />
                   </label>
-                  {startDay !== null && !startBad && <span className={styles.sub}>{t("projectDraft.setupStartIn2", { days })}</span>}
+                  {startDay !== null && !startBad && <span className={styles.sub}>{t("projectDraft.setupStartIn2", { count: days })}</span>}
                   {startBad && <span className="nh-error" role="alert">{t("projectDraft.setupStartBad", { days: START_MOVE_DAYS })}</span>}
                   {moved && !startBad && (
                     <label className={`${styles.field} ${styles.grow}`}>
