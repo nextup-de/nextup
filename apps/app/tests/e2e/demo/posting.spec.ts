@@ -29,8 +29,9 @@ test("a member posts one idea by name; the case and its later events carry the n
 
   // The case page: raised by name; a withdraw by the same person carries the same name.
   await expect.poll(() => raisedCaseId(page, "Forklift charging point")).not.toBeNull();
-  await page.goto(`/acme/cases/${await raisedCaseId(page, "Forklift charging point")}`);
+  // Read the id before going: /cases/<id> moves on to /idea?id=, and a read during that move is cut off.
   const url = `/acme/cases/${await raisedCaseId(page, "Forklift charging point")}`;
+  await page.goto(url);
   const main = page.getByRole("main");
   // The History card names the viewer "You" (Paper, 1 Dec 2026), so the member's own page shows the name where the idea says who chose whom.
   await expect(main).toContainText(/J(onas)?\.? Schmidt chose them when publishing/);
