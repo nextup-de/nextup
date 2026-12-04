@@ -27,11 +27,19 @@ const TITLE: Record<Exclude<MenuView, "main">, MessageKey> = {
 const PAGE = 5;
 const isPick = (v: MenuView): v is PickKey => v in PICKS;
 
-// The actions, in the menu's order (RAISE_ACTIONS): the panel each opens, its icon, its label and whether it holds a choice.
-export type ActionRow = [Exclude<MenuView, "main" | "visPick">, IconName, string, boolean];
+// The actions, in the menu's order (RAISE_ACTIONS): the panel each opens, its icon, its name, whether it holds a
+// choice, and what the composer's toolbar shows on it - the choice itself where there is one ("Affected · 2", "Private").
+export type ActionRow = [Exclude<MenuView, "main" | "visPick">, IconName, string, boolean, string];
 const ICON: Record<(typeof RAISE_ACTIONS)[number], IconName> = { file: "file", affected: "affected", vis: "vis" };
+const VIS_ICON: Record<Extras["vis"], IconName> = { public: "vis", private: "lock", custom: "affected" };
 export const actionsOf = (x: Extras, files: number, affected: number, locale: Locale = DEFAULT_LOCALE): ActionRow[] =>
-  RAISE_ACTIONS.map((v) => [v, ICON[v], translate(locale, TITLE[v]), v === "file" ? files > 0 : v === "affected" ? affected > 0 : x.vis !== "public"]);
+  RAISE_ACTIONS.map((v) => {
+    const tr = (k: MessageKey, vars?: Record<string, string | number>) => translate(locale, k, vars);
+    const shown = v === "file" ? tr("ideas.actFile")
+      : v === "affected" ? (affected ? tr("ideas.actAffectedN", { n: affected }) : tr("ideas.actAffected"))
+      : x.vis === "private" ? tr("ideas.menuPrivate") : x.vis === "custom" ? (x.visTo.length ? tr("ideas.actVisPeople", { n: x.visTo.length }) : tr("ideas.cardCustom")) : tr("ideas.menuMyLeaders");
+    return [v, v === "vis" ? VIS_ICON[x.vis] : ICON[v], tr(TITLE[v]), v === "file" ? files > 0 : v === "affected" ? affected > 0 : x.vis !== "public", shown];
+  });
 
 export type MenuProps = {
   at: "bar" | "card" | "under";
@@ -123,26 +131,29 @@ export function RaiseMenu(p: MenuProps) {
   return <><span ref={spot} hidden />{host && createPortal(menu, host)}</>;
 }
 
-// The actions as a row of buttons along the bottom edge inside the start page's composer: each opens its
-// own panel right there, and "Attach file" opens the file picker itself. One with a choice is outlined;
-// the chips above the row show what was chosen.
-export function RaiseActions({ rows, open, onOpen, menu, onAddFiles }: {
+// The actions as a row of buttons in the composer's toolbar: each opens its own panel right under it, and the
+// file button opens the file picker itself. A button says its choice ("Affected · 2", "Private"); its name stays
+// in the accessible name and the tooltip. One with a choice is tinted. In the chat they are icons only (CSS).
+export function RaiseActions({ rows, open, onOpen, menu, onAddFiles, compact }: {
   rows: ActionRow[];
   open: MenuView | null;
   onOpen: (v: MenuView) => void;
   menu: React.ReactNode;
   onAddFiles: (files: FileList | null) => void;
+  compact?: boolean; // the chat: icons only
 }) {
   const t = useT();
   const pick = useRef<HTMLInputElement>(null);
   const at = open === "visPick" ? "vis" : open;
   return (
-    <div className={s.adds} role="group" aria-label={t("ideas.menuAddToIdea")}>
-      {rows.map(([v, icon, label, set]) => (
+    <div className={s.adds} data-compact={compact || undefined} role="group" aria-label={t("ideas.menuAddToIdea")}>
+      {rows.map(([v, icon, name, set, shown]) => (
         <span key={v} className={s.addWrap}>
-          <button type="button" className={s.add} data-set={set} title={label} aria-expanded={v === "file" ? undefined : at === v} onClick={() => (v === "file" ? pick.current?.click() : onOpen(v))}>
-            <Icon name={icon} size={12} />
-            <span className={s.addLabel}>{label}</span>
+          <button type="button" className={s.add} data-set={set} title={name} aria-label={v === "file" ? name : `${name}: ${shown}`}
+            aria-expanded={v === "file" ? undefined : at === v} onClick={() => (v === "file" ? pick.current?.click() : onOpen(v))}>
+            <Icon name={icon} size={16} />
+            <span className={s.addLabel}>{shown}</span>
+            {v === "vis" && <Icon name="down" size={10} width={2.6} className={s.addChevron} />}
           </button>
           {at === v && menu}
         </span>

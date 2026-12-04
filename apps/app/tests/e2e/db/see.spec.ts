@@ -276,7 +276,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await page.getByTestId("start-better").click();
       await expect(page).toHaveURL(/\/raise\?follows=/);
       await expect(page.getByTestId("raise-follows")).toContainText(`Follows up on “${NRP_TITLE}”`);
-      await expect(page.getByRole("textbox", { name: "Share an idea that would make work better…" })).toHaveValue(NRP_TITLE);
+      await expect(page.getByRole("textbox", { name: "Describe what gets in the way, or what could work better…" })).toHaveValue(NRP_TITLE);
       await raiseLine(page, BETTER_TITLE);
       await answerCoach(page, DEVELOP);
       await answerRail(page);

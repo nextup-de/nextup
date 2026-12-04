@@ -9,13 +9,22 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/acme/raise");
 });
 
-test("the page opens calm: side panel closed, details tray folded, the box in its gold ring", async ({ page }) => {
+test("the page opens calm: side panel closed, no questions until something is written, the box in its gold ring", async ({ page }) => {
   const start = page.getByRole("textbox", { name: START });
   await expect(start).toBeVisible();
   await expect(page.getByRole("button", { name: "Show sidebar" })).toBeVisible();
   await expect(page.locator("[data-raise-root]")).toHaveAttribute("data-sb", "hidden");
-  await expect(page.getByRole("button", { name: "Add details" })).toHaveAttribute("aria-expanded", "false");
+  const questions = page.getByRole("group", { name: "Questions to answer" });
+  await expect(questions).toHaveCount(0);
   await expect(page.locator("[class*='ring']").filter({ has: start })).toHaveCSS("background-image", /linear-gradient.*rgb\(240, 194, 58\)/);
+  // Written: the questions appear in their own strip; the × hides them; one asked for lands as a block.
+  await start.fill("Label printers on line 3 lose their settings");
+  await expect(questions).toBeVisible();
+  await questions.getByRole("button", { name: "What would it bring?" }).click();
+  await expect(page.getByRole("textbox", { name: "Impact" })).toBeVisible();
+  await expect(questions.getByRole("button", { name: "What would it bring?" })).toHaveCount(0);
+  await questions.getByRole("button", { name: "Hide the questions" }).click();
+  await expect(questions).toHaveCount(0);
 });
 
 test("one line is evaluated, analysed, and the rail shows what a decision still needs", async ({ page }) => {

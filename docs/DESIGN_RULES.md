@@ -20,7 +20,7 @@ still calls black the action colour (Visual Foundations), this file and its own 
 
 | Rule | Enforced by |
 |---|---|
-| **The raise page opens calm:** only the greeting and the composer; side panel closed, details tray folded. Fixed rule (Kevin, 12 Nov 2026). | e2e `the page opens calm…` (`tests/e2e/demo/ideas.spec.ts:12`) |
+| **The raise page opens calm:** only the greeting and the composer; side panel closed. The composer's questions ("Still to say") appear only once something is written or dictated, in a strip of their own that the × hides. Fixed rule (Kevin, 12 Nov 2026; the questions replaced the folded details tray on 5 Dec 2026, Kevin). | e2e `the page opens calm…` (`tests/e2e/demo/ideas.spec.ts:12`) |
 | The gold ring around the raise composer is the only gradient in the product; everything else that acts is blue. | same test; `styles/tokens.css` |
 | Nothing empty is drawn: no empty card, section, inbox group or dashboard row. With nothing at all, the page says so in one sentence. | INB acceptance (`tests/e2e/db/inb.spec.ts`) for the inbox; elsewhere not tested |
 | The ideas sidebar is one quiet line per idea: no date, no preview, no Draft badge (a dashed circle marks a draft). | `tests/unit/design/ideas-sidebar.test.ts` |

@@ -1,9 +1,8 @@
 "use client";
-// The start composer's prompts (Claude Design handoff "AI bar"): the mini bar tucked under the composer
-// sets a labelled block - Impact, Who's blocked, ... or a custom label - into the text where the caret
-// was. Enter in a block goes on in the text after it; Backspace in an empty block takes it out again.
+// The start composer's prompts: the questions strip inside the composer (PromptAsk) sets a labelled block -
+// Impact, Who's blocked, ... or a custom label - into the text where the caret was. Enter in a block goes on in the text after it; Backspace in an empty block takes it out again.
 // On send the body follows the headline as text and "*Label* text" lines (features/ideas/prompts.ts).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { isBlock, PRESETS, removeBlock, type Caret, type Prompt, type Seg } from "@/features/ideas/prompts";
 import { Icon } from "./raiseIcons";
 import { useT } from "@/i18n/client";
@@ -83,26 +82,27 @@ export function PromptBody({ segs, onSegs, caretRef, focus, onFocus, headRef }: 
   );
 }
 
-// The mini bar under the composer, folded behind it until the chevron pulls it out: Custom first, then the
-// presets - each can be added again and again. Pressing any of them keeps the caret where it was, so the block lands there.
-export function PromptTray({ onAdd }: { onAdd: (p: Prompt) => void }) {
+// The questions inside the composer, in a strip of their own above the toolbar: they appear once something is
+// written or dictated, and the × hides them for this idea. Each asks for one preset block (features/ideas/prompts)
+// and is gone once that block is in the text; "+ Own" adds a block with a label of the author's choosing.
+// Pressing one keeps the caret where it was, so the block lands there.
+const ASKS: [preset: string, key: "ideas.askImpact" | "ideas.askBlocked" | "ideas.askTried"][] = [
+  [PRESETS[0], "ideas.askImpact"], [PRESETS[1], "ideas.askBlocked"], [PRESETS[2], "ideas.askTried"], // Impact, Who's blocked, Already tried
+];
+
+export function PromptAsk({ segs, onAdd, onHide }: { segs: Seg[]; onAdd: (p: Prompt) => void; onHide: () => void }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
   const keep = (e: React.MouseEvent) => e.preventDefault();
-  const toggle = t(open ? "ideas.promptHideDetails" : "ideas.promptAddDetails");
+  const have = new Set(segs.filter(isBlock).map((x) => x.label));
+  const open = ASKS.filter(([label]) => !have.has(label));
   return (
-    <div className={s.tray} data-open={open || undefined}>
-      <div className={s.trayFold}>
-        <div className={s.trayClip}>
-          <div className={s.trayRow}>
-            <button type="button" className={s.trayBtn} data-custom="" onMouseDown={keep} onClick={() => onAdd({ label: "", text: "", custom: true })}><Icon name="plus" size={7.5} width={3} />{t("ideas.promptCustom")}</button>
-            {PRESETS.map((label) => (
-              <button key={label} type="button" className={s.trayBtn} onMouseDown={keep} onClick={() => onAdd({ label, text: "" })}><Icon name="plus" size={7.5} width={3} />{label}</button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <button type="button" className={s.trayToggle} onMouseDown={keep} onClick={() => setOpen((x) => !x)} aria-expanded={open} title={toggle} aria-label={toggle}><Icon name="down" size={12} width={2.4} /></button>
+    <div className={s.ask} role="group" aria-label={t("ideas.askGroup")}>
+      <span className={s.askLabel}>{t("ideas.askLabel")}</span>
+      {open.map(([label, key]) => (
+        <button key={label} type="button" className={s.askBtn} onMouseDown={keep} onClick={() => onAdd({ label, text: "" })}>{t(key)}</button>
+      ))}
+      <button type="button" className={s.askOwn} onMouseDown={keep} onClick={() => onAdd({ label: "", text: "", custom: true })}><Icon name="plus" size={10} width={2.6} />{t("ideas.askOwn")}</button>
+      <button type="button" className={s.askHide} onMouseDown={keep} onClick={onHide} title={t("ideas.askHide")} aria-label={t("ideas.askHide")}><Icon name="x" size={10} width={2.8} /></button>
     </div>
   );
 }
