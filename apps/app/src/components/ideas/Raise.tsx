@@ -38,7 +38,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { formatDate } from "@/i18n/format";
 import { DEFAULT_LOCALE, LOCALES, translate, type MessageKey } from "@/i18n";
 import { adviceFromReading, dialsFromReading, gapsFromReading, latestReading, proposalOf } from "@/features/ideas/reading";
-import { adviceOf, clockLabel, dialsMoved, dialsOf, greetName, IDEA_UPDATE, ideaNow, initials, isUnsure, gapsOf, answeredOf, MAX_TOPICS, openCount, splitIdea, topicIn, splitUpdate, topicLabel, topicsOf, dayGroup, whenGroup, whenLabel, type Dial, type DialKey, type Topic } from "@/features/ideas/raise";
+import { adviceOf, clockLabel, dialsMoved, dialsOf, greetName, IDEA_UPDATE, ideaNow, initials, isUnsure, gapsOf, answeredOf, MAX_TOPICS, openCount, splitIdea, topicIn, splitUpdate, topicLabel, topicsOf, dayGroup, whenGroup, whenLabel, type Dial, type Topic } from "@/features/ideas/raise";
 import { registerRaiseHooks } from "@/lib/demo-controls";
 import { DEV_SAMPLES, registerDevFill } from "@/lib/dev-fill";
 import { seatAboveRole } from "@/features/cases/sheets";
@@ -62,7 +62,7 @@ import { DeskDialog, type Sent, type Work } from "./RaisePublish";
 import { PreviewLoading, PublishPreview, type Look } from "./PublishPreview";
 import { RaiseExport } from "./RaiseExport";
 import { RaiseChat, repeatsAsk, type ChatMsg, type PastTopic, type Read } from "./RaiseChat";
-import { AnalysisSheet, IdeaSheet, type AnalysisData, type Reviewer, type Similar, type Source } from "./RaiseSheets";
+import { AnalysisSheet, IdeaSheet, ScoreStrip, type AnalysisData, type Reviewer, type Similar, type Source } from "./RaiseSheets";
 import { RaiseSidebar, type DraftCard, type IdeaRow } from "./RaiseSidebar";
 import { RaiseStart } from "./RaiseStart";
 import { useRaisePreview, type FileItem } from "./raisePreview";
@@ -624,8 +624,8 @@ function RaisePage({ script = false }: { script?: boolean }) {
 
   // The conversation without the first message - that is the idea, shown in the Idea view.
   const advice = reading ? adviceFromReading(reading, locale) : adviceOf(story && scriptAt >= 1 ? scriptOverall(scriptAt - 1) : overall, threshold, team || t("ideas.pageYourTeam"), locale);
-  // Under the latest reply: the five dials as bars and words (the numbers stay in the full analysis), and the
-  // point still unclear. Under an earlier one: what it asked, ticked once that is clear.
+  // Under the latest reply: what the answer before it moved, and the point still unclear. Under an earlier one:
+  // what it asked, ticked once that is clear. The dials themselves stand once, on top of the chat.
   // What the latest answer moved: the conversation read up to it, against the one up to the answer before.
   const lastSaid = turns.map((t) => t.role).lastIndexOf("user");
   const scoreAt = (ts: typeof turns, aff: readonly string[], att: number) => benchmark({ text: ideaFromTurns(ts).text, affected: aff, attachments: att }, benchCtx, locale);
@@ -639,7 +639,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const scripted0 = (d: Dial[], answers: number) => (story && scriptAt >= 1 ? scriptDials(answers, d) : d); // the demo script reads the five checks its own way
   const byAi = !!reading || !!script; // the demo script reads as the AI does; a live page without a model says it does not
   const liveDials = reading ? dialsFromReading(reading, locale) : scripted0(dialsOf(parts, locale), scriptAt - 1);
-  const read: Read = { dials: liveDials, moved, open: published ? [] : unclear, byAi, firstRead: !!reading && !readBefore };
+  const read: Read = { dials: liveDials, moved, open: published ? [] : unclear, byAi };
   const ideaChanged = t("ideas.pageIdeaChanged");
   const msgs: ChatMsg[] = turns.flatMap((turn, i): ChatMsg[] => {
     if (i === firstIdx) return [];
@@ -647,7 +647,6 @@ function RaisePage({ script = false }: { script?: boolean }) {
     const isLast = turn.id === lastAi && !sending;
     return [{
       id: turn.id, role: "ai", text: stripTags(turn.text),
-      note: i === firstIdx + 1 ? t("ideas.pageTitleAdded") : null,
       read: turn.id === lastAi ? read : undefined, // stays while the next reply is on its way, so the page does not jump
       // The reading words its questions anew each turn, and the rules ask their own: a point no longer on the list
       // may be answered or only worded differently, so it stays as it was asked, without a tick.
@@ -777,25 +776,6 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const company = reading ? noLookups : lookups();
   const summaryOf = (text: string) => ((x) => (x.length > 320 ? x.slice(0, 320).replace(/\s+\S*$/, "") + "…" : x))(text.replace(/\s+/g, " ").trim()) || t("ideas.pageNothingToSummarise");
   const analysis: AnalysisData = { dials: liveDials, company, summary: reading?.summary ?? summaryOf(idea.text || ""), advice, pattern, cats, similar: sims, reviewers, sources, byAi };
-  // NextUp's first reply stands under the full analysis: as the idea reads now while that reply is the latest,
-  // after that as its first message was read - the scores it was answered with, not today's.
-  const firstAi = turns[firstIdx + 1]?.role === "assistant" ? turns[firstIdx + 1].id : null;
-  const firstReading = firstAi ? turns[firstIdx + 1].reading ?? null : null;
-  // Whichever answered that first reply says so, whatever answers now: the rules' words never stand over the model's, or the other way round.
-  const firstRead: AnalysisData = !firstAi || firstAi === lastAi ? analysis : firstReading
-    ? { ...analysis, dials: dialsFromReading(firstReading, locale), advice: adviceFromReading(firstReading, locale), summary: firstReading.summary, pattern: firstReading.pattern, company: noLookups, similar: simsOf(firstReading), byAi: true }
-    : (() => {
-    const b = scoreAt(turns.slice(0, firstIdx + 1), affected, myFiles.length);
-    return { ...analysis, dials: scripted0(dialsOf(b.parts, locale), 0), advice: adviceOf(story ? scriptOverall(0) : b.overall, threshold, team || t("ideas.pageYourTeam"), locale), summary: summaryOf(ideaFromTurns(turns.slice(0, firstIdx + 1)).text), pattern: rulesPattern, company: reading ? lookups() : company, similar: simsOf(null), byAi: !!script };
-  })();
-  // The first feedback marks the checks that came out better than the idea as written (before its affected people and
-  // files counted): at most three. The demo script shows none: its first look is the low one.
-  const improved: DialKey[] = !firstAi || story || (firstAi === lastAi ? reading : firstReading) ? [] : (() => {
-    const asWritten = dialsOf(scoreAt(turns.slice(0, firstIdx + 1), [], 0).parts, locale);
-    return firstRead.dials.filter((d) => d.scored).map((d) => ({ key: d.key, gain: d.value - (asWritten.find((b) => b.key === d.key)?.value ?? d.value) }))
-      .filter((x) => x.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 3).map((x) => x.key);
-  })();
-  const thread = msgs.map((m) => (m.id === firstAi ? { ...m, full: { ...firstRead, improved } } : m));
 
   const dials = analysis.dials;
   // The idea as one document: no page of its own any more, it travels with the case (saveRaised in publish).
@@ -848,10 +828,10 @@ function RaisePage({ script = false }: { script?: boolean }) {
   ) : shownView === "analysis" ? (
     <AnalysisSheet ready={turns.length > 0} onClose={() => go("chat")} {...analysis} />
   ) : (
-    <RaiseChat msgs={thread} typing={!!sending && !sending.reply} slowNote={script ? null : t(sending?.step === "coaching" ? "ideas.chatSlowCoach" : "ideas.chatSlow")} error={studio.error}
+    <RaiseChat msgs={msgs} scores={lastAi ? <ScoreStrip {...analysis} onAnalysis={() => go("analysis")} /> : null} typing={!!sending && !sending.reply} slowNote={script ? null : t(sending?.step === "coaching" ? "ideas.chatSlowCoach" : "ideas.chatSlow")} error={studio.error}
       thinking={evaluating && studio.evalRun && firstText ? { run: studio.evalRun, sub: t("ideas.pageWordsFrom", { n: (firstText.match(/\S+/g) || []).length, who: who.handle ?? who.name, line: who.line }) } : null}
       gaps={railGaps} onAsk={(g) => { setAsk(g.ask); setTimeout(() => chatField.current?.focus(), 0); }}
-      onAnalysis={() => go("analysis")} onPublish={openLook}
+      onPublish={openLook}
       dock={composerChat} followKey={turns.length + ":" + (sending ? sending.reply.length : -1) + ":" + (draft?.id ?? "") + ":" + (asking?.id ?? "")} />
   );
 

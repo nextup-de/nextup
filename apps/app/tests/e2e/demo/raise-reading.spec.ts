@@ -3,7 +3,7 @@
 // none, or when a reading stops coming, it says the rules checked it; a slow answer shows it is on its way, and
 // a message cut off by a reload comes back. What the reading itself says is services/brain's test.
 import type { Page, Route } from "@playwright/test";
-import { aiMessages, ANSWER, expect, START, test } from "../helpers";
+import { aiMessages, ANSWER, expect, showSidebar, START, test } from "../helpers";
 
 type Dials = { value: number; feasibility: number; cost: number; fit: number; risk: number };
 const reading = (d: Dials, open: string[]) => ({
@@ -30,7 +30,15 @@ function answers(page: Page, list: { reply: string; read: ReturnType<typeof read
 }
 const Q1 = "How many minutes does it save?", Q2 = "Who decides this on line 3?";
 const LOW: Dials = { value: 20, feasibility: 25, cost: 45, fit: 30, risk: 40 }, HIGH: Dials = { ...LOW, value: 65, fit: 70 };
-const full = (page: Page) => page.getByRole("group", { name: "Full analysis" });
+// The five dials pinned on top of the chat, and the one question a reply asks (its words fold inside it).
+const scores = (page: Page) => page.getByRole("group", { name: "Scores" });
+const question = (page: Page) => page.getByRole("group", { name: "Still unclear" });
+/** The analysis sheet, from the sidebar's Analysis button. */
+async function openAnalysis(page: Page) {
+  await showSidebar(page);
+  await page.getByRole("button", { name: "Analysis", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Close analysis" })).toBeVisible();
+}
 
 async function raise(page: Page, text = "Book the test rig by slot") {
   await page.goto("/acme/raise");
@@ -43,33 +51,38 @@ async function say(page: Page, text: string) {
   await box.press("Enter");
 }
 
-test("with a reading: the dials, what it found and each question once, then what the answer moved", async ({ page }) => {
+test("with a reading: the dials on top, one question that opens to the reply, then what the answer moved", async ({ page }) => {
   await answers(page, [{ reply: "First reply.", read: reading(LOW, [Q1, Q2]) }, { reply: "Second reply.", read: reading(HIGH, [Q2]) }]);
   await raise(page);
 
   await expect(aiMessages(page).first()).toContainText("First reply.");
-  await expect(full(page)).toContainText("What the AI found");
-  await expect(full(page)).toContainText("The summary from the model.");
-  await expect(full(page)).toContainText("The advice from the model.");
-  await expect(full(page)).toContainText("The pattern from the model.");
-  await expect(full(page)).toContainText("An earlier item from the model");
-  await expect(full(page)).toContainText("Open"); // the status in the page's words, not the case's own code
-  await expect(full(page)).not.toContainText("Checked by rules");
-  await expect(page.getByRole("group", { name: "Still unclear" }).getByText(Q1)).toHaveCount(1);
-  await expect(page.getByRole("group", { name: "Still unclear" })).not.toContainText(Q1.replace("?", "") + "How");
+  await expect(scores(page).getByRole("button", { name: /^Show reasoning for/ })).toHaveCount(5);
+  await expect(scores(page)).not.toContainText("Checked by rules");
+  await expect(page.getByText("What the AI found")).toHaveCount(0); // the chat holds no analysis of its own (DESIGN_RULES §9)
+  await expect(question(page).getByText(Q1)).toHaveCount(1);
+  await expect(page.getByText("First reply.")).toBeHidden(); // the coach's words wait inside the question
+  await question(page).getByText(Q1).click();
+  await expect(page.getByText("First reply.")).toBeVisible();
 
   await say(page, "About 20 minutes per changeover on every shift.");
+  await expect(aiMessages(page).last()).toContainText("Second reply.");
   const read = page.getByRole("group", { name: "AI analysis" });
-  await expect(read).toContainText("The value note from the model.");
-  await expect(read).toContainText("The fit note from the model.");
-  await expect(read).not.toContainText("The cost note"); // it did not move
-  await expect(full(page)).toContainText("20"); // the first reply stands as it was read
+  await expect(read).toContainText("Value");
+  await expect(read).toContainText("Fit");
+  await expect(read).not.toContainText("Low cost"); // it did not move
+  await expect(scores(page)).toContainText("65"); // the dials stand as the idea reads now
   // What it asked before stays: reworded or answered, the page cannot tell, so no tick.
   const asked = page.getByRole("group", { name: "Asked" });
   await expect(asked).toContainText(Q1);
   await expect(asked.getByLabel("Answered")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "View full analysis" }).click();
+  // A dial opens to its one point and leads to the full analysis.
+  await scores(page).getByRole("button", { name: "Show reasoning for Value" }).click();
+  await expect(scores(page)).toContainText("The value note from the model.");
+  await scores(page).getByRole("button", { name: "Full analysis" }).click();
+  for (const text of ["What the AI found", "The summary from the model.", "The advice from the model.", "The pattern from the model.", "An earlier item from the model"]) {
+    await expect(page.getByText(text)).toBeVisible();
+  }
   await expect(page.getByText("AI suggestions only. You make the decision.")).toBeVisible();
 });
 
@@ -77,17 +90,18 @@ test("no reading: the page says the rules checked it and claims no AI", async ({
   await answers(page, [{ reply: "First reply.", read: null }, { reply: "Second reply.", read: null }]);
   await raise(page);
 
-  await expect(full(page)).toContainText("Checked by rules - no AI answered");
-  await expect(full(page)).not.toContainText("What the AI found");
+  await expect(scores(page)).toContainText("Checked by rules - no AI answered");
   await say(page, "About 20 minutes per changeover on every shift.");
   await expect(aiMessages(page).last()).toContainText("Second reply.");
-  await expect(page.getByRole("group", { name: "Checked by rules" })).toBeVisible();
+  await expect(scores(page)).toContainText("Checked by rules - no AI answered");
   await expect(page.getByRole("group", { name: "AI analysis" })).toHaveCount(0);
-  await page.getByRole("button", { name: "View full analysis" }).click();
+  await openAnalysis(page);
+  await expect(page.getByText("Checked by rules - no AI answered")).toBeVisible();
+  await expect(page.getByText("What the AI found")).toHaveCount(0);
   await expect(page.getByText("AI suggestions only. You make the decision.")).toHaveCount(0);
 });
 
-test("reading, none, reading: each reply says who answered it and the dials compare across the gap", async ({ page }) => {
+test("reading, none, reading: the dials say who read them last and compare across the gap", async ({ page }) => {
   await answers(page, [
     { reply: "First reply.", read: reading(LOW, [Q1, Q2]) },
     { reply: "Rules reply.", read: null },
@@ -95,29 +109,26 @@ test("reading, none, reading: each reply says who answered it and the dials comp
   ]);
   await raise(page);
   await expect(aiMessages(page).first()).toContainText("First reply.");
+  await expect(scores(page)).not.toContainText("Checked by rules");
 
   await say(page, "An answer the rules read.");
   await expect(aiMessages(page).last()).toContainText("Rules reply.");
-  await expect(page.getByRole("group", { name: "Checked by rules" })).toBeVisible();
-  await expect(full(page)).toContainText("What the AI found"); // the first reply was the model's, and stays so
-  await expect(full(page)).toContainText("The summary from the model.");
-  await expect(full(page)).not.toContainText("checks improved");
+  await expect(scores(page)).toContainText("Checked by rules - no AI answered");
 
   await say(page, "An answer the model reads again.");
   await expect(aiMessages(page).last()).toContainText("Third reply.");
-  const read = page.getByRole("group", { name: "AI analysis" });
-  await expect(read).toContainText("The value note from the model."); // moved since the last reading
-  await expect(read).not.toContainText("did not move");
+  await expect(scores(page)).not.toContainText("Checked by rules");
+  await expect(page.getByRole("group", { name: "AI analysis" })).toContainText("Value"); // moved since the last reading
 });
 
 test("none, then the first reading: nothing to compare, and the page does not say nothing moved", async ({ page }) => {
   await answers(page, [{ reply: "First reply.", read: null }, { reply: "Second reply.", read: reading(HIGH, [Q2]) }]);
   await raise(page);
-  await expect(full(page)).toContainText("Checked by rules");
+  await expect(scores(page)).toContainText("Checked by rules");
   await say(page, "An answer the model reads.");
   await expect(aiMessages(page).last()).toContainText("Second reply.");
-  await expect(page.getByRole("group", { name: "AI analysis" })).toContainText("for the first time");
-  await expect(full(page)).toContainText("Checked by rules"); // the first reply was the rules'
+  await expect(scores(page)).not.toContainText("Checked by rules");
+  await expect(page.getByRole("group", { name: "AI analysis" })).toHaveCount(0); // no chips, and no line saying so
 });
 
 test("a slow answer shows it is on its way, and nothing can be sent meanwhile", async ({ page }) => {
@@ -210,9 +221,9 @@ test("the reading stays after a reload, from what was kept with the turn", async
 
   await page.reload();
   await expect(aiMessages(page).last()).toContainText("Second reply.");
-  await expect(full(page)).toContainText("What the AI found");
-  await expect(page.getByRole("group", { name: "AI analysis" })).toContainText("The value note from the model.");
-  await expect(page.getByRole("group", { name: "Still unclear" })).toContainText(Q2);
+  await expect(scores(page).getByRole("button", { name: /^Show reasoning for/ })).toHaveCount(5);
+  await expect(page.getByRole("group", { name: "AI analysis" })).toContainText("Value");
+  await expect(question(page)).toContainText(Q2);
 });
 
 test.describe("in German", () => {
@@ -226,11 +237,12 @@ test.describe("in German", () => {
     await page.goto("/acme/raise");
     await page.getByRole("textbox", { name: /Beschreiben Sie, was Sie stört/ }).fill("Prüfstand nach Slots buchen");
     await page.getByRole("button", { name: "NextUp fragen" }).click();
-    await expect(full(page).or(page.getByRole("group", { name: "Vollständige Analyse" })).first()).toContainText("Das hat die KI gefunden");
+    await expect(page.getByRole("group", { name: "Bewertung" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Bewertung" })).not.toContainText("Nach Regeln geprüft");
 
     const box = page.getByRole("textbox", { name: /Antworten Sie oder ergänzen Sie/ });
     await box.fill("Etwa 20 Minuten pro Umrüstung.");
     await box.press("Enter");
-    await expect(page.getByRole("group", { name: "Nach Regeln geprüft" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Bewertung" })).toContainText("Nach Regeln geprüft - keine KI hat geantwortet");
   });
 });

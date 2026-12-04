@@ -49,6 +49,15 @@ n8n ── POST /api/<company>/knowledge/documents (Bearer, knowledge:write) ─
 - **Streaming** shows only finished sentences, each already through `checkAnswer`, so a
   half-streamed name or number is never on screen.
 
+## Idea mode (the NextUp AI panel on an idea's page)
+
+*Added 2026-12-04 (flag `ideaAi`, Paper "NextUp AI open").* The same route, gate, redaction, tools and audit trail; the body may also carry
+`caseId`. The server then reads that idea for the signed-in person (`server/assist-idea.ts`: only an idea they may open, otherwise 404), turns it
+into plain text with `features/assist/idea.ts` (title, text, why, upside, where it stands, steps, what is still missing; no names) and the
+model gets it in the system prompt (`assist-v5`, "The idea the employee has open"). The idea is redacted like the question, and an idea marked
+above the company's ceiling is not sent: the turn is blocked. The panel only reads; it changes nothing and sends nothing. The local demo has no
+log on the server, so the browser sends the idea's text instead (ignored with a database). Laptop and monitor only.
+
 ## TISAX / compliance controls
 
 These controls **support** a customer's security and privacy review; they do not make the feature

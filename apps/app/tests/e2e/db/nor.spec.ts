@@ -113,7 +113,7 @@ function nextDays(count: number): string[] {
 async function openNoSheet(page: Page, title: string) {
   await page.goto(`/${SLUG}/inbox`);
   await page.getByRole("main").getByText(title).first().click();
-  await page.getByRole("button", { name: "No, and why" }).click();
+  await page.getByRole("button", { name: "Reject" }).click();
 }
 
 /**

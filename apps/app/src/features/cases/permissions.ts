@@ -12,7 +12,8 @@ import { mayLink, mayMerge } from "./links";
 import type { EventPayload } from "./events";
 import type { State } from "./reducer";
 import { onDeskOf } from "./selectors";
-import { APPROVAL_STEPS_MAX, approvalCount, STEP_KINDS, STEP_TEXT_MAX, STEP_TITLE_MAX, stepAnswerer, stepRound, TRIAL_MAX_DAYS, TRIAL_RESULT_MAX, yesBlockedBy } from "./steps";
+import { approvalRoom, missingRuleApprovals, onStepsWay } from "./rule-steps";
+import { APPROVAL_STEPS_MAX, STEP_KINDS, STEP_TEXT_MAX, STEP_TITLE_MAX, stepAnswerer, stepRound, TRIAL_MAX_DAYS, TRIAL_RESULT_MAX, yesBlockedBy } from "./steps";
 import { COST_EUR_MAX } from "@/features/approvals/types";
 import { canOpen, unitsOf, type VisCtx } from "./visibility";
 import { createT, DEFAULT_LOCALE, type Locale, type MessageKey, type T } from "@/i18n";
@@ -36,7 +37,7 @@ const afterLastDay = (c: State["cases"][number], state: State): boolean =>
 /** Events on a case that only the person holding it (or a manager) may send. */
 const DESK_EVENTS = new Set(["case.read", "case.decided", "case.handed", "case.asked"]);
 /** Anyone who may open the case may add these to it (FX4). */
-const OPEN_CASE_EVENTS = new Set(["case.affected", "case.unaffected", "case.commented"]);
+const OPEN_CASE_EVENTS = new Set(["case.affected", "case.unaffected", "case.commented", "case.followed", "case.unfollowed", "case.chat.seen"]);
 /** Does this event need `access`, the part of the visibility rule that is not in the state? A merge and a link name a second case the person must be able to open. */
 export const needsCaseAccess = (type: string): boolean => OPEN_CASE_EVENTS.has(type) || type === "case.merged" || type === "case.linked";
 const OPEN_IDEA_EVENTS = new Set(["idea.cosigned", "idea.uncosigned", "idea.asked"]);
@@ -191,6 +192,8 @@ export function mayAppend(
       if (!(isManager || onMyDesk(kase))) return no(t, "cases.permDeskOnly");
       if (kase.review?.state === "pending") return no(t, "approvals.permReviewNoYes");
       if (kase.status === "approval") return no(t, "cases.permAlreadyDecided");
+      // New ideas do not start the old approval run (30 Nov 2026): their approvals are steps before the yes. Old runs keep send-again and supplement above.
+      if (onStepsWay(kase)) return no(t, "approvals.permStepsWay");
       return mayDecide({ ...(ev.payload as EventPayload), answer: "yes" }, kase, state, t, userId, true);
     }
 
@@ -269,6 +272,9 @@ export function mayAppend(
       if (!canOpen(kase, { me: viewer, role: actor.role, unitIds: unitsOf(viewer, access) }, ctx)) return no(t, "cases.permNoCase");
       // A step's own chat: the step must be one of this case's.
       if (ev.type === "case.commented" && ev.payload.stepId !== undefined && !kase.steps.some((s) => s.id === ev.payload.stepId)) return no(t, "cases.permStepNone");
+      // A conversation about the idea (Kevin, 1 Dec 2026): with one other person, by user id, never with oneself and never inside a step's chat.
+      const w = ev.payload.withUserId;
+      if (ev.type === "case.commented" && w !== undefined && (typeof w !== "string" || w === "" || w.length > 64 || w === userId || ev.payload.stepId !== undefined)) return no(t, "cases.permConversation");
       return ev.type === "case.commented" && afterLastDay(kase, state) ? no(t, "cases.permLastDay") : OK;
     }
 
@@ -311,7 +317,8 @@ function mayDecide(pl: EventPayload, kase: State["cases"][number], state: State,
   }
   if (pl.answer !== "no" && !provisional) {
     if (kase.review?.state === "pending") return no(t, "approvals.permReviewNoYes");
-    if (yesNeedsApproval(kase, state)) return no(t, "approvals.permNeedsApproval");
+    // The rules' approvals: on the new way each must be a step of the round (rule-steps.ts); an old case still needs 'Yes, if approved'.
+    if (onStepsWay(kase) ? missingRuleApprovals(kase, state).length > 0 : yesNeedsApproval(kase, state)) return no(t, onStepsWay(kase) ? "cases.permStepRulesMissing" : "approvals.permNeedsApproval");
   }
   // Plan SET (D8, D10): a yes may open a draft and carry one line to the raiser; a yes without `draft` keeps its rules.
   if (pl.draft !== undefined && typeof pl.draft !== "boolean") return no(t, "cases.permDraftFlag");
@@ -353,6 +360,7 @@ function mayNo(pl: EventPayload, kase: State["cases"][number], state: State, t: 
     const link = pl.duplicateOf;
     if (!(typeof link === "string" && link.length >= 1 && link.length <= 64) || link === kase.id) return no(t, "cases.permDuplicateTarget");
   } else if (pl.duplicateOf !== undefined) return no(t, "cases.permDuplicateNotAllowed");
+  if (pl.thank !== undefined && pl.thank !== true) return no(t, "cases.permThank");
   return OK;
 }
 
@@ -409,7 +417,8 @@ function mayStep(type: string, pl: EventPayload, kase: State["cases"][number], s
     if (kind === "ask") return kase.fromUserId !== null && asked === kase.fromUserId ? OK : no(t, "cases.permStepAskRaiser");
     if (typeof asked !== "string" || asked === "" || asked.length > 64) return no(t, "cases.permStepPerson");
     if (kind === "approval") {
-      if (approvalCount(kase) >= APPROVAL_STEPS_MAX) return no(t, "cases.permStepApprovalsMax", { n: APPROVAL_STEPS_MAX });
+      // At most APPROVAL_STEPS_MAX, those the company's rules still owe included (rule-steps.ts).
+      if (approvalRoom(kase, state, asked) <= 0) return no(t, "cases.permStepApprovalsMax", { n: APPROVAL_STEPS_MAX });
       if (asked === kase.fromUserId || asked === userId || !state.seats.some((s) => s.userId === asked)) return no(t, "cases.permStepApprover");
       const eur = pl.amountEur;
       return eur === undefined || eur === null || (Number.isInteger(eur) && eur >= 0 && eur <= COST_EUR_MAX) ? OK : no(t, "approvals.permCostRange");
@@ -441,6 +450,10 @@ function mayStep(type: string, pl: EventPayload, kase: State["cases"][number], s
     if (step.answer !== null) return no(t, "cases.permStepAnswered");
     return step.reminded.includes(state.day) ? no(t, "cases.permStepRemindedToday") : OK;
   }
-  if (type === "case.step.removed") return step.kind === "approval" && step.answer?.answer === "no" ? no(t, "cases.permStepNoStays") : OK;
+  if (type === "case.step.removed") {
+    if (step.kind === "approval" && step.answer?.answer === "no") return no(t, "cases.permStepNoStays");
+    // An approval the company's rules ask for stays, whoever added it.
+    return step.kind === "approval" && (step.byRule || missingRuleApprovals({ ...kase, steps: kase.steps.filter((s) => s.id !== step.id) }, state).some((a) => a.userId === step.toUserId)) ? no(t, "cases.permStepRuleStays") : OK;
+  }
   return no(t, "cases.permNotAllowed");
 }

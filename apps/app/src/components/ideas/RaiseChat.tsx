@@ -1,75 +1,88 @@
 "use client";
 // The raise page's chat: the coach's questions and the author's answers, the progress rail on the right
-// (one segment per unclear topic) and the composer docked at the bottom. On top, the idea as it was asked,
-// with its details; the thinking orb under it until NextUp's first reply is ready. That reply comes after
-// the full analysis (the dials with their numbers, what the AI found); every later one is the reply's text,
-// the AI's read of what the answer changed (those dials as bars and words, no numbers - those are in the
-// full analysis, opened from here), then the one point still unclear. Props in, JSX out.
+// (one segment per unclear topic) and the composer docked at the bottom. Pinned on top, once NextUp has read
+// the idea, the five dials as they stand now (ScoreStrip, folded). Then the idea as it was asked, with its
+// details; the thinking orb under it until NextUp's first reply is ready. A reply is the one question still
+// open, and what the answer before it moved; the coach's own words open from the question (DESIGN_RULES §9).
+// An earlier reply shrinks to what it asked. Props in, JSX out.
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { useLocale, useT } from "@/i18n/client";
-import { moveView, type Dial, type DialKey, type Move, type Topic } from "@/features/ideas/raise";
+import { useT } from "@/i18n/client";
+import type { Dial, DialKey, Move, Topic } from "@/features/ideas/raise";
 import { Icon, Solid } from "./raiseIcons";
-import { Analysis, type AnalysisData } from "./RaiseSheets";
 import { Evaluating } from "./RaiseStart";
 import type { EvalRun } from "@/lib/use-idea-studio";
 import s from "./Raise.module.css";
 
 // `read`: the five dials as they stand after this reply. `moved`: the dials the answer before
 // it moved - the only ones shown. `open`: the point still unclear - one at most.
-// `firstRead`: the first reading of an idea the rules read until now: nothing to compare it with.
-export type Read = { dials: Dial[]; moved: Partial<Record<DialKey, Move>>; open: Topic[]; byAi: boolean; firstRead?: boolean };
+export type Read = { dials: Dial[]; moved: Partial<Record<DialKey, Move>>; open: Topic[]; byAi: boolean };
 // `idea`: the first message - the idea as asked, its title, what was written under it and its details
 // (affected, files, receiver, colleagues, meeting).
-// `full`: NextUp's first reply - the full analysis stands above it, in place of the short read.
 // `publish`: the one "Publish" button under the latest reply, once the conversation is long enough; it opens
 // the last look, from which the final document is sent.
 // `asked`: under an earlier reply, the point it left unclear, with where it stands now (ticked once clear).
-export type ChatMsg = { id: string; role: "ai" | "user"; text: string; note?: string | null; idea?: { body: string; details: { key: string; value: string }[] }; read?: Read; full?: AnalysisData; asked?: PastTopic[]; publish?: boolean; link?: { label: string; href: string } };
+export type ChatMsg = { id: string; role: "ai" | "user"; text: string; note?: string | null; idea?: { body: string; details: { key: string; value: string }[] }; read?: Read; asked?: PastTopic[]; publish?: boolean; link?: { label: string; href: string } };
 // A point an earlier reply asked. `settled`: it is no longer on the list and nothing says it was answered - the
 // model words its questions anew each turn - so it stays as it was asked, no tick and nothing to click.
 export type PastTopic = Topic & { settled?: boolean };
 // A reading's point is one question, so its short name is the same words: said once.
 export const repeatsAsk = (g: Topic) => g.label === g.ask.replace(/[.?]$/, "");
 
-export function RaiseChat({ msgs, typing, slowNote, thinking, error, gaps, onAsk, onAnalysis, onPublish, dock, followKey }: {
+export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gaps, onAsk, onPublish, dock, followKey }: {
   msgs: ChatMsg[];
+  scores: React.ReactNode; // the five dials, pinned on top (ScoreStrip); null until NextUp has read the idea
   typing: boolean;
   slowNote: string | null; // said beside the dots once a reply takes a while (a model can take half a minute)
   thinking: { run: EvalRun; sub: string } | null; // the first reply on its way: the orb and the evaluation's real phases
   error: string;
   gaps: Topic[];
   onAsk: (g: Topic) => void;
-  onAnalysis: () => void;
   onPublish: () => void;
   dock: React.ReactNode;
   followKey: string; // changes when the thread grows: scroll to its end
 }) {
   const t = useT();
   const scroll = useRef<HTMLDivElement>(null);
-  // The thread follows its end - except when NextUp’s first reply has just come in: its analysis box then sits right under
-  // the top bar, and the thread stays scrollable from there (up to the idea, down to the reply and the open point).
+  // The thread follows its end.
   useEffect(() => {
     const el = scroll.current;
-    if (!el) return;
-    const first = msgs.length && msgs[msgs.length - 1].full ? el.querySelector<HTMLElement>("[data-first]") : null;
-    if (first) el.scrollTop += first.getBoundingClientRect().top - el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).paddingTop);
-    else el.scrollTop = el.scrollHeight;
-  }, [followKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the thread grows
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [followKey]);
+  // Each question the coach asks gets the next number; an answer that is itself a question opens the reply's words.
+  const askedBefore = (i: number) => msgs.slice(0, i).reduce((k, x) => k + (x.role !== "ai" ? 0 : x.read?.open.length ? 1 : x.asked?.length ?? 0), 0);
   return (
     <div className={s.chatView}>
       <div className={s.scrollWrap}>
         <div ref={scroll} className={s.scroll}>
           <div className={s.thread} aria-live="polite">
+            {scores && <div className={s.scoresPin}>{scores}</div>}
             {!msgs.length && !typing && !thinking && (
               <div className={s.empty}>
                 <h1 className={`${s.emptyTitle} ${s.heading}`}>{t("ideas.chatEmptyTitle")}</h1>
                 <p className={s.emptyText}>{t("ideas.chatEmptyText")}</p>
               </div>
             )}
-            {msgs.map((m) => (
-              <div key={m.id} className={s.msg} data-role={m.role} data-first={m.full ? true : undefined}>
-                {m.full && <Analysis {...m.full} inChat />}
+            {msgs.map((m, i) => {
+              const q = m.role === "ai" ? m.read?.open[0] : undefined;
+              const past = m.role === "ai" && !m.read && m.asked && m.asked.length > 0;
+              if (q || past) {
+                const before = msgs[i - 1];
+                const asked = before?.role === "user" && /\?\s*$/.test(before.text);
+                return (
+                  <div key={m.id} className={s.msg} data-role="ai">
+                    {m.read && <Moved r={m.read} />}
+                    {q ? <Question n={askedBefore(i) + 1} g={q} text={m.text} open={asked} /> : <Asked items={m.asked ?? []} text={m.text} />}
+                    {m.publish && (
+                      <div className={s.quick}>
+                        <button type="button" className={s.publish} data-state="ready" onClick={onPublish}><Icon name="up" size={11.25} width={2.4} />{t("ideas.chatPublish")}</button>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+              return (
+              <div key={m.id} className={s.msg} data-role={m.role}>
                 {m.idea ? (
                   <div className={s.bubble} data-idea="true">
                     <span className={s.askTitle}>{m.text}</span>
@@ -82,9 +95,7 @@ export function RaiseChat({ msgs, typing, slowNote, thinking, error, gaps, onAsk
                   </ul>
                 )}
                 {m.note && <span className={s.note}><Solid name="sparkle" size={8.25} fill="var(--nh-brand)" />{m.note}</span>}
-                {m.read && !m.full && <ReadCard r={m.read} onAnalysis={onAnalysis} />}
-                {m.read && m.read.open.length > 0 && <Unclear open={m.read.open} onAsk={onAsk} />}
-                {m.asked && m.asked.length > 0 && <Unclear open={m.asked} onAsk={onAsk} past />}
+                {m.read && <Moved r={m.read} />}
                 {m.link && <div className={s.quick}><Link className={s.quickBtn} data-primary="ink" href={m.link.href}>{m.link.label}</Link></div>}
                 {m.publish && (
                   <div className={s.quick}>
@@ -92,7 +103,8 @@ export function RaiseChat({ msgs, typing, slowNote, thinking, error, gaps, onAsk
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
             {thinking ? <Evaluating run={thinking.run} sub={thinking.sub} inChat /> : typing && (
               <div className={s.typing} aria-label={t("ideas.chatTyping")}><i /><i /><i />{slowNote && <span className={`${s.typingLabel} ${s.typingSlow}`}>{slowNote}</span>}</div>
             )}
@@ -107,62 +119,56 @@ export function RaiseChat({ msgs, typing, slowNote, thinking, error, gaps, onAsk
   );
 }
 
-// What the answer changed: the dials it moved, each as a bar, an arrow, one word and its reason (as many as
-// moved - none, a line saying so) and the way into the full analysis.
-function ReadCard({ r, onAnalysis }: { r: Read; onAnalysis: () => void }) {
+// What the answer moved: one chip per dial, up or down, with where it stands now. Nothing moved: nothing.
+function Moved({ r }: { r: Read }) {
   const t = useT();
-  const locale = useLocale();
   const rows = r.dials.filter((d) => r.moved[d.key]);
+  if (!rows.length) return null;
   return (
-    <div className={s.read} role="group" aria-label={t(r.byAi ? "ideas.chatAnalysis" : "ideas.chatAnalysisRules")}>
-      <div className={s.readHead}>
-        <Solid name="sparkle" size={11.25} fill="var(--nh-brand)" />
-        <span className={s.readTitle}>{t(r.byAi ? "ideas.chatAnalysis" : "ideas.chatAnalysisRules")}</span>
-      </div>
-      {rows.length ? (
-        <div className={s.readRows}>
-          {rows.map((d) => {
-            const v = moveView(d, r.moved[d.key] as Move, locale);
-            return (
-              <div key={d.key} className={s.readRow}>
-                <span className={s.readLabel}>{v.label}</span>
-                <span className={s.readBar} aria-hidden="true"><i style={{ width: v.bar + "%" }} /></span>
-                <span className={s.readLevel} data-move={v.better ? "up" : "down"}>
-                  <span className={s.readArrow} aria-label={t(v.better ? "ideas.chatBetter" : "ideas.chatWorse")}>{v.arrow}</span>{v.level}
-                </span>
-                <span className={s.readNote}>{d.note}</span>
-              </div>
-            );
-          })}
-        </div>
-      ) : <p className={s.readSame}>{t(r.firstRead ? "ideas.chatFirstRead" : "ideas.chatSame")}</p>}
-      <div className={s.readFoot}>
-        <button type="button" className={s.readMore} onClick={onAnalysis}>{t("ideas.chatViewFull")}<Icon name="right" size={9.75} width={2.6} /></button>
-      </div>
+    <div className={s.moved} role="group" aria-label={t(r.byAi ? "ideas.chatAnalysis" : "ideas.chatAnalysisRules")}>
+      {rows.map((d) => {
+        const up = r.moved[d.key] === "up";
+        return (
+          <span key={d.key} className={s.movedChip} data-move={up ? "up" : "down"} title={d.note}>
+            {d.label} <span aria-label={t(up ? "ideas.chatBetter" : "ideas.chatWorse")}>{up ? "↑" : "↓"}</span> {d.scored ? d.value : ""}
+          </span>
+        );
+      })}
     </div>
   );
 }
 
-// The point the idea still leaves open, as a plain question; a click answers it next. Under an earlier
-// reply (`past`): "Asked", ticked once answered (no longer a button: there is nothing left to ask).
-function Unclear({ open, onAsk, past = false }: { open: PastTopic[]; onAsk: (g: Topic) => void; past?: boolean }) {
+// The one point still open, as a question with its number. It opens to the coach's own words: what it thinks
+// and why the person who decides will ask this. Open from the start when the author asked something.
+function Question({ n, g, text, open }: { n: number; g: Topic; text: string; open: boolean }) {
   const t = useT();
   return (
-    <div className={s.unclear} role="group" aria-label={past ? t("ideas.chatAsked") : t("ideas.chatStillUnclear")} data-past={past || undefined}>
-      <span className={s.unclearHead}>{past ? t("ideas.chatAsked") : t("ideas.chatStillUnclear")}</span>
-      {open.map((g, i) => {
-        const inner = (
-          <>
-            <span className={s.unclearN}>{i + 1}</span>
-            <span className={s.unclearText}>{!repeatsAsk(g) && <span className={s.unclearLabel}>{g.label}</span>}{g.ask}</span>
-            {g.status === "clear" && <span className={s.unclearDone} aria-label={t("ideas.chatAnswered")}><Icon name="check" size={12} width={2.6} /></span>}
-          </>
-        );
-        return g.status === "clear" || g.settled
-          ? <div key={g.id} className={s.unclearQ} data-done="true">{inner}</div>
-          : <button key={g.id} type="button" className={s.unclearQ} onClick={() => onAsk(g)} title={t("ideas.chatAnswerNext")}>{inner}</button>;
-      })}
-    </div>
+    <details className={s.q} open={open || undefined} role="group" aria-label={t("ideas.chatStillUnclear")}>
+      <summary className={s.qHead}>
+        <span className={s.qN}>{n}</span>
+        <span className={s.qText}>{g.ask}</span>
+        <span className={s.qChev} aria-hidden="true"><Icon name="down" size={10.5} width={2.6} /></span>
+      </summary>
+      {text && <p className={s.qBody}>{text}</p>}
+    </details>
+  );
+}
+
+// An earlier reply: what it asked, one line each, ticked once it is clear; its words open from there.
+function Asked({ items, text }: { items: PastTopic[]; text: string }) {
+  const t = useT();
+  return (
+    <details className={s.asked} role="group" aria-label={t("ideas.chatAsked")}>
+      <summary className={s.askedHead}>
+        {items.map((g) => (
+          <span key={g.id} className={s.askedLine}>
+            {g.status === "clear" && <span className={s.askedDone} aria-label={t("ideas.chatAnswered")}><Icon name="check" size={10.5} width={2.6} /></span>}
+            {g.ask}
+          </span>
+        ))}
+      </summary>
+      {text && <p className={s.qBody}>{text}</p>}
+    </details>
   );
 }
 

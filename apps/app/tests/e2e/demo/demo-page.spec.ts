@@ -22,31 +22,33 @@ test("the demo controls click through the whole story: raise, publish, accept, d
     await expect(controls.getByRole("button", { name: "Start demo" })).toHaveCount(0);
   });
 
-  await test.step("fill and send: the full analysis in the chat, the reply and the one point still unclear", async () => {
+  await test.step("fill and send: the five dials on top of the chat and the one point still unclear", async () => {
     await take("Fill sample idea");
     await expect(start).toHaveValue(TITLE);
     await take("Send to NextUp");
     await expect(aiMessages(page).first()).toContainText("I can see the value here.", { timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Close analysis" })).toHaveCount(0); // in the thread, not the sheet
-    const full = page.getByRole("group", { name: "Full analysis" });
-    for (const label of ["Value", "Feasibility", "Low cost", "Fit", "Low risk"]) await expect(full.getByText(label, { exact: true })).toBeVisible();
-    await expect(page.getByRole("group", { name: "AI analysis" })).toHaveCount(0); // the short read starts with the next reply
-    await expect(page.getByRole("group", { name: "Still unclear" }).getByRole("button")).toHaveCount(1);
+    const scores = page.getByRole("group", { name: "Scores" });
+    for (const label of ["Value", "Feasibility", "Low cost", "Fit", "Low risk"]) await expect(scores.getByText(label, { exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: "AI analysis" })).toHaveCount(0); // what moved starts with the next reply
+    await expect(page.getByRole("group", { name: "Still unclear" })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0); // not after one exchange
   });
 
-  await test.step("the first answer, sent from the controls: the short read, one point, the way into the full analysis", async () => {
+  await test.step("the first answer, sent from the controls: what it moved, one point, the way into the full analysis", async () => {
     await take("First answer");
     await take("Send answer");
     await expect(aiMessages(page).last()).toContainText("loses its owner", { timeout: 30_000 });
     const read = page.getByRole("group", { name: "AI analysis" });
     await expect(read).toHaveCount(1);
     // Only the dials this answer moved (features/ideas/demo-script.ts SCRIPT_MOVES): Value and Feasibility.
-    for (const label of ["Value", "Feasibility"]) await expect(read.getByText(label, { exact: true })).toBeVisible();
-    for (const label of ["Low cost", "Fit", "Low risk"]) await expect(read.getByText(label, { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("group", { name: "Still unclear" }).getByRole("button")).toHaveCount(1);
-    await expect(page.getByRole("group", { name: "Full analysis" })).toHaveCount(1); // still above the first reply
-    await page.getByRole("button", { name: /View full analysis/ }).click();
+    for (const label of ["Value", "Feasibility"]) await expect(read).toContainText(label);
+    for (const label of ["Low cost", "Fit", "Low risk"]) await expect(read).not.toContainText(label);
+    await expect(page.getByRole("group", { name: "Still unclear" })).toHaveCount(1);
+    const scores = page.getByRole("group", { name: "Scores" });
+    await expect(scores).toHaveCount(1); // once, on top
+    await scores.getByRole("button", { name: "Show reasoning for Value" }).click();
+    await scores.getByRole("button", { name: "Full analysis" }).click();
     await page.getByRole("button", { name: "Close analysis" }).click();
   });
 
@@ -108,9 +110,11 @@ test("the leader's and manager's steps taken on the page itself: the controls fo
     await expect(step("Open the idea")).toBeEnabled();
     await page.getByRole("main").getByRole("button", { name: new RegExp(TITLE) }).first().click();
     await expect(step("Accept it")).toBeEnabled();
-    await page.getByRole("button", { name: /^Yes, do it/ }).click();
-    await page.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
-    await expect(step("Open the project")).toBeEnabled();
+    // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
+    await page.getByRole("button", { name: "Set up project" }).click();
+    await expect(page).toHaveURL(/\?setup=1$/);
+    // The yes already took the leader to the project, so "Open the project" is done and the next step is the manager's view.
+    await expect(step("Manager view")).toBeEnabled();
   });
 
   await test.step("the manager's view by hand ends the demo", async () => {

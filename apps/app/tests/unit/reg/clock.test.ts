@@ -33,13 +33,14 @@ describe("REG clock split", () => {
 
   it("the kinds of the five areas, as a set, are the kinds there were before the split", () => {
     const snapshot = JSON.parse(readFileSync("tests/unit/reg/snapshot/clock.json", "utf8")) as { dueKinds: string[] };
-    expect([...DUE_KINDS].sort()).toEqual([...snapshot.dueKinds].sort());
+    // rule and step came after the split: the steps before the desk's yes (30 Nov 2026).
+    expect([...DUE_KINDS].sort()).toEqual([...snapshot.dueKinds, "rule", "step"].sort());
     expect(new Set(DUE_KINDS).size).toBe(DUE_KINDS.length);
     expect([...CASE_DUE_KINDS]).toEqual(["deadline", "checkin", "handover", "escalation", "question", "unanswered", "triage", "revisit", "appeal", "view"]);
     expect([...PROJECT_DUE_KINDS]).toEqual(["start", "measure", "confirm", "lead", "invite", "draft", "late", "blocked", "quiet", "stalled", "update", "vacant", "reward"]);
     expect(AGENT_DUE_KINDS).toEqual([]);
     expect([...OVERLOAD_DUE_KINDS]).toEqual(["away", "overflow", "overloaded", "cleared"]); // plan OVL: the kinds exist, overloadDues gives nothing until OVL-C1
-    expect([...APPROVAL_DUE_KINDS]).toEqual(["review", "approval", "council"]); // plan GAT: the kinds exist, approvalDues gives nothing without a review or a run
+    expect([...APPROVAL_DUE_KINDS]).toEqual(["review", "approval", "council", "rule", "step"]); // plan GAT: the kinds exist, approvalDues gives nothing without a review or a run
   });
 
   it("each area has its Dues function and its AfterFacts predicate; the stubs give nothing", () => {

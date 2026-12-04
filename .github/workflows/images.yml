@@ -42,8 +42,10 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
-  # On a PR the images are built but not pushed - proof that a change still builds a stack image.
-  # A PR with the label `preview` also pushes them, and job `preview` runs them on a preview slot
+  # On a PR the images are built but not pushed - proof that a change still builds a stack image. Only when the PR
+  # touches what the image is made of (job `changes`): a plain app change is already built by CI's `app` job, and
+  # this build is a PR's longest job (about 8 min of the org's 20 parallel runners). Since 5 Dec 2026.
+  # A PR with the label `preview` always builds; it also pushes them, and job `preview` runs them on a preview slot
   # of the box (preview.yml, RUNBOOK "PR previews"). Adding the label starts that.
   pull_request:
     branches: [main]
@@ -56,12 +58,45 @@ permissions:
   packages: write
 
 jobs:
+  # A PR only: does it touch what the image is made of? Reads the PR's file list from the API, no checkout.
+  changes:
+    name: changes · does this PR change the image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      image: ${{ steps.files.outputs.image }}
+    steps:
+      - name: List the PR's files
+        id: files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > files.txt
+          image=false
+          [ "$PREVIEW" = "true" ] && image=true
+          # What goes into the image beyond the app's own code: the Dockerfile and its ignore list, dependencies,
+          # Prisma (target build runs prisma generate), Next's config, the brain, and this workflow.
+          grep -Eq '^ops/Dockerfile$|^\.dockerignore$|(^|/)package(-lock)?\.json$|^apps/app/prisma/|^apps/app/next\.config\.|^services/brain/|^\.github/workflows/images\.yml$' files.txt && image=true
+          echo "image=$image" >> "$GITHUB_OUTPUT"; echo "image build: $image"
+
   publish:
     name: build and push · app + migrate + brain
-    # Of the label events only `preview` builds; any other label changes nothing.
+    needs: changes
+    # Of the label events only `preview` builds; any other label changes nothing. A PR builds only when job
+    # `changes` says so; main and a run by hand always build (`changes` is skipped there, hence !cancelled()).
     if: >-
+      !cancelled() &&
       github.event_name != 'workflow_run' &&
-      (github.event.action != 'labeled' || github.event.label.name == 'preview')
+      (github.event.action != 'labeled' || github.event.label.name == 'preview') &&
+      (github.event_name != 'pull_request' || needs.changes.outputs.image == 'true')
     # A newer PR push may cancel the older build. On main each commit has its own group: job
     # `ready` waits for every commit's images, and a shared group would drop a queued build when
     # merges land close together.

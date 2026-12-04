@@ -1,6 +1,6 @@
 // UIP-E1: the case page (a real case with events in it), My cases, the Decision log and a Person page pass
 // the page sweep with a section card, at 1440 and 375 px. The case page is the idea's one page, /idea?id= (16 Nov 2026).
-import { expect, test, vis } from "../helpers";
+import { expect, test } from "../helpers";
 import { workdayOf } from "../../../src/features/clock/calendar";
 import { loadCalendar } from "../../../src/lib/db/calendar";
 import { getDb } from "../../../src/lib/db/client";
@@ -70,7 +70,8 @@ test("UIP cases", async ({ page, browser }) => {
     await page.goto(`/${SLUG}/cases/${OPEN.id}`);
     await expect(page).toHaveURL(new RegExp(`/idea\\?id=${OPEN.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: OPEN.title, exact: true })).toBeVisible();
-    await expect(vis(page, "section-card").filter({ hasText: "What happened" })).toContainText("Which lines would start?");
+    // Its events are the History beside the idea (components/cases/IdeaSide).
+    await expect(page.getByTestId("idea-history")).toContainText("Which lines would start?");
     await page.goto(`${idea(OPEN.id)}&page=chats`);
     await page.getByRole("button", { name: "Switch chat" }).click();
     await page.getByRole("dialog", { name: "Chats" }).getByRole("button", { name: /^From the feed/ }).click();

@@ -109,7 +109,7 @@ export function dayOfDate(iso: string, clock: ClockSpec, todayDate: Date, todayD
 // ── the Pass sheet ────────────────────────────────────────────────────────────────────────────────────────────
 
 /** What a person picked on the Pass sheet: a seat, or Not mine (`back`), and why. */
-export type PassInput = { seatId?: string | null; back?: boolean; why?: string };
+export type PassInput = { seatId?: string | null; back?: boolean; up?: boolean; why?: string };
 
 export type PassSheet = {
   /** `up`: Send up, no seat list (after the limit, not for managers); `back`: Not mine is picked; else a plain pass. */
@@ -118,6 +118,8 @@ export type PassSheet = {
   notMine: { seatId: string; from: string } | null;
   /** Send up: the seat above the desk (the first occupied seat of the role above), or null when nobody is (then ask a manager). */
   up: { seatId: string | null; label: string } | null;
+  /** Send up as a choice before the limit (Paper "Inbox · Pass on dialog"): the seat above, when someone holds one. */
+  upChoice: { seatId: string; label: string } | null;
   ok: boolean;
   /** The `case.handed` payload; only while ok. */
   payload: () => EventPayload | null;
@@ -153,15 +155,16 @@ export function passSheet(
   const notMine = last && !last.back && last.fromSeatId !== null && last.toSeatId !== null && me.seatIds.includes(last.toSeatId) && !me.seatIds.includes(last.fromSeatId)
     ? { seatId: last.fromSeatId, from: last.from } : null;
   const limit = !isManager && kase.passes >= PASS_LIMIT;
-  const mode: PassSheet["mode"] = limit ? "up" : input.back && notMine ? "back" : "pass";
-  const above = limit ? seatAboveRole(data.seats, data.roles ?? [], kase.assigneeRoleId) : null;
-  const up = limit ? { seatId: above?.id ?? null, label: above?.label ?? "" } : null;
+  const above = seatAboveRole(data.seats, data.roles ?? [], kase.assigneeRoleId);
+  const upChoice = !limit && above !== null ? { seatId: above.id, label: above.label } : null;
+  const mode: PassSheet["mode"] = limit || (input.up && upChoice !== null) ? "up" : input.back && notMine ? "back" : "pass";
+  const up = mode === "up" ? { seatId: above?.id ?? null, label: above?.label ?? "" } : null;
   const why = (input.why ?? "").trim();
   const target = mode === "back" ? notMine?.seatId ?? null : mode === "up" ? up?.seatId ?? null : input.seatId ?? null;
   const dueDay = passDueDay(kase, today);
   const ok = why.length >= PASS_REASON_MIN && (mode === "up" ? true : target !== null);
   return {
-    mode, notMine, up, ok,
+    mode, notMine, up, upChoice, ok,
     payload: () => {
       if (!ok) return null;
       const extras = { ...(dueDay !== null ? { dueDay } : {}), ...(kase.status === "asked" ? { keepsQuestion: true } : {}) };
