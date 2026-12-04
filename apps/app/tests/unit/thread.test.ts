@@ -16,6 +16,18 @@ describe("deskThread", () => {
   it("is empty until someone says something", () => {
     expect(threadOf(emptyLog())).toEqual([]);
   });
+  it("a new version and a step added stand between the messages (Paper \"Progress · idea · Messages\"); a step's chat is not the desk's", () => {
+    const log = run(
+      { type: "case.commented", actor: RAISER, target: "c3", payload: { text: "About 4 hours a shift." } },
+      { type: "case.revised", actor: RAISER, target: "c3", payload: { body: "Version 2" } },
+      { type: "case.step.added", actor: "T. Vogel", target: "c3", payload: { stepKind: "check", title: "Which line?", toUserId: "u_x", to: "H. Sander" } },
+      { type: "case.commented", actor: "T. Vogel", target: "c3", payload: { text: "Line 3?", stepId: "nope" } },
+    );
+    const t = threadOf(log);
+    expect(t.map((e) => e.t)).toEqual(["said", "revised", "step"]);
+    expect(t[1]).toMatchObject({ t: "revised", version: 2 });
+    expect(t[2]).toMatchObject({ t: "step", title: "Which line?", to: "H. Sander" });
+  });
   it("question, answer, comments from both sides, the decision - in the order they happened", () => {
     const log = run(
       { type: "case.asked", actor: "T. Vogel", target: "c3", payload: { text: "Which six numbers?" } },

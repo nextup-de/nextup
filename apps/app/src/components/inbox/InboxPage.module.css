@@ -99,3 +99,16 @@
   .keys { display: none; }
   .search { width: 160px; }
 }
+
+/* The phone's bar over an open idea (Paper "Phone · Inbox idea", 3G8N-0): back, "1 of 3 to review", up and down. */
+.phoneHead {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--nh-sp-8);
+  height: 52px; margin: 0 calc(-1 * var(--nh-sp-16)); padding: 0 var(--nh-sp-16); background: var(--nh-card); border-bottom: 1px solid var(--nh-line-soft);
+}
+.phoneBack { display: inline-flex; align-items: center; gap: var(--nh-sp-6); padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-md); line-height: var(--nh-lh-md); color: var(--nh-brand); }
+.phoneBack span { font-size: var(--nh-fs-xl); line-height: var(--nh-lh-xl); }
+.phoneAt { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); color: var(--nh-mute); }
+.phoneArrows { display: flex; gap: var(--nh-sp-14); }
+.phoneArrow { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-lg); line-height: var(--nh-lh-lg); color: var(--nh-ink-2); }
+.phoneArrow:disabled { color: var(--nh-ghost); cursor: default; }
+.phoneBack:focus-visible, .phoneArrow:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }

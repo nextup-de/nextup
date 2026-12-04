@@ -329,8 +329,10 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       const desk = await signIn(browser, DESK);
       await desk.goto(`/${SLUG}/idea?id=${first}`);
       await expect(vis(desk, "decide-setup")).toBeEnabled();
+      // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
       await vis(desk, "decide-setup").click();
-      await desk.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
+      await expect(desk).toHaveURL(/\/projects\/[^/?]+\?setup=1$/);
+      await expect(desk.getByRole("dialog").getByRole("heading", { name: "Set up project" })).toBeVisible();
       await expect.poll(async () => (await eventsOf("case.decided", first)).length).toBe(1);
       const yes = (await eventsOf("case.decided", first))[0];
       expect(yes).toMatchObject({ actorUserId: id.desk });

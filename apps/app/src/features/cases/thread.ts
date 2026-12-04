@@ -9,9 +9,12 @@ import type { ReducedCase } from "./reducer";
 import { commentsOn } from "./selectors";
 
 export type ThreadEntry =
-  | { t: "asked" | "answered" | "said"; id: string; by: string; byUserId: string | null; text: string; day: number }
+  | { t: "asked" | "answered" | "said"; id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" }
   | { t: "decided"; id: string; by: string; byUserId: string | null; answer: "yes" | "no"; reason: string; note: string; day: number }
-  | { t: "handed"; id: string; by: string; byUserId: string | null; to: string; why: string; day: number; auto: boolean };
+  | { t: "handed"; id: string; by: string; byUserId: string | null; to: string; why: string; day: number; auto: boolean }
+  /** A line between the messages (Paper "Progress · idea · Messages"): a new version of the idea, a step added before the yes. */
+  | { t: "revised"; id: string; by: string; byUserId: string | null; version: number; day: number }
+  | { t: "step"; id: string; by: string; byUserId: string | null; title: string; to: string; day: number; approval: "funding" | "approval" | null };
 
 export type DeskPerson = { userId: string; name: string };
 
@@ -35,16 +38,22 @@ export function deskThread(c: ReducedCase, log: EventLog, seats: readonly SeatRo
   // [place in the log, the entry] - the log's order breaks ties within a day; seed history comes first.
   const at = new Map(log.events.map((e, i) => [e.id, i]));
   const out: [number, ThreadEntry][] = [];
+  let version = 1;
+  // Lines written from a Teams card say so ("via Teams"): the log keeps where each was written.
+  const viaTeams = new Set(log.events.flatMap((e) => (e.via === "teams" ? [e.id] : [])));
   for (const e of c.history) {
     const p = e.payload, base = { id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, day: e.day }, i = at.get(e.id) ?? -1;
-    if (e.type === "case.asked") out.push([i, { ...base, t: "asked", text: p.text ?? "" }]);
-    else if (e.type === "case.answered") out.push([i, { ...base, t: "answered", text: p.text ?? "" }]);
+    const via = viaTeams.has(e.id) ? { via: "teams" as const } : {};
+    if (e.type === "case.revised") out.push([i, { ...base, t: "revised", version: ++version }]);
+    else if (e.type === "case.step.added") { const st = c.steps?.find((s) => s.id === e.id); if (st) out.push([i, { ...base, t: "step", title: st.title, to: st.to, approval: st.kind !== "approval" ? null : st.amountEur !== null ? "funding" : "approval" }]); }
+    if (e.type === "case.asked") out.push([i, { ...base, ...via, t: "asked", text: p.text ?? "" }]);
+    else if (e.type === "case.answered") out.push([i, { ...base, ...via, t: "answered", text: p.text ?? "" }]);
     else if (e.type === "case.decided") out.push([i, { ...base, t: "decided", answer: p.answer ?? "yes", reason: p.reason ?? "", note: p.note ?? "" }]);
     else if (e.type === "case.handed") out.push([i, { ...base, t: "handed", to: p.to ?? "", why: p.why ?? "", auto: false }]);
   }
   if (c.escalated) out.push([Number.MAX_SAFE_INTEGER, { t: "handed", id: "esc-" + c.id, by: c.escalated.from, byUserId: null, to: c.escalated.to, why: "", day: c.escalated.day, auto: true }]);
   const sides = new Set<string>(deskPeople(c, seats).map((p) => p.userId));
   if (c.fromUserId) sides.add(c.fromUserId);
-  for (const m of commentsOn(log, c.id)) if (!m.rescore && m.byUserId && sides.has(m.byUserId)) out.push([at.get(m.id) ?? -1, { t: "said", id: m.id, by: m.by, byUserId: m.byUserId, text: m.text, day: m.day }]);
+  for (const m of commentsOn(log, c.id)) if (!m.rescore && m.byUserId && sides.has(m.byUserId)) out.push([at.get(m.id) ?? -1, { t: "said", id: m.id, by: m.by, byUserId: m.byUserId, text: m.text, day: m.day, ...(viaTeams.has(m.id) ? { via: "teams" as const } : {}) }]);
   return out.sort(([ia, a], [ib, b]) => a.day - b.day || ia - ib).map(([, e]) => e);
 }

@@ -171,6 +171,16 @@ describe("NOR pass ask and check-in sheets", () => {
     expect(passSheet(kase({ passes: 1 }), me, false, TODAY, data, { seatId: "s_other", why: WHY }).mode).toBe("pass");
   });
 
+  // Paper "Inbox · Pass on dialog" (30 Nov 2026): Send up is a choice before the limit too, when someone holds a seat above.
+  it("offers Send up as a choice before the limit, to the seat above the desk", () => {
+    expect(passSheet(kase(), me, false, TODAY, data).upChoice).toEqual({ seatId: "s_up", label: "Above" });
+    const up = passSheet(kase(), me, false, TODAY, data, { up: true, why: WHY });
+    expect(up.mode).toBe("up");
+    expect(up.payload()).toMatchObject({ up: true, toRoleHolderId: "s_up", why: WHY });
+    expect(passSheet(kase(), me, false, TODAY, { seats: seats.filter((s) => s.roleId !== "role_up"), routes, roles }).upChoice).toBeNull();
+    expect(passSheet(kase({ passes: 2 }), me, false, TODAY, data).upChoice, "after the limit Send up is the only way").toBeNull();
+  });
+
   it("builds the pass payload with the route of the seat, the two-day floor on the answer date and keepsQuestion on an asked case", () => {
     const plain = passSheet(kase(), me, false, TODAY, data, { seatId: "s_other", why: WHY }).payload();
     expect(plain).toEqual({ to: "Other", toRoleHolderId: "s_other", why: WHY, routeId: "r_other" });

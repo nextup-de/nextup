@@ -27,6 +27,8 @@ const subscribeSb = (fn: () => void) => { listeners.add(fn); return () => { list
 
 /** Where a page's own list goes: the box under the pages. Null while the side view is hidden. */
 const SlotContext = createContext<HTMLElement | null>(null);
+/** Where a page's own column on the right goes (the idea page's NextUp AI chat): after the page, so the page makes room. */
+const EndContext = createContext<HTMLElement | null>(null);
 
 export function AreaFrame({ section, active, children }: { section: SectionKey; active: string; children: React.ReactNode }) {
   const { href, role, serverMode } = useDemo();
@@ -36,6 +38,7 @@ export function AreaFrame({ section, active, children }: { section: SectionKey; 
   const [moved, setMoved] = useState(false);
   const set = (v: Sb) => { setMoved(true); try { window.localStorage.setItem(KEY, v); } catch { /* storage off */ } listeners.forEach((fn) => fn()); };
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [end, setEnd] = useState<HTMLElement | null>(null);
   const pages = sectionTabsFor(section, { role, serverMode });
   const name = pages[0] ? t(pages[0].labelKey) : section; // the area's name; "Main" is the bar's nav alone
 
@@ -69,9 +72,10 @@ export function AreaFrame({ section, active, children }: { section: SectionKey; 
           </button>
         )}
         <div className={s.inner}>
-          <SlotContext.Provider value={sb === "open" ? slot : null}>{children}</SlotContext.Provider>
+          <SlotContext.Provider value={sb === "open" ? slot : null}><EndContext.Provider value={end}>{children}</EndContext.Provider></SlotContext.Provider>
         </div>
       </div>
+      <div className={s.end} ref={setEnd} />
     </div>
   );
 }
@@ -80,6 +84,12 @@ export function AreaFrame({ section, active, children }: { section: SectionKey; 
 export function AreaSideSlot({ children }: { children: React.ReactNode }) {
   const slot = useContext(SlotContext);
   return slot ? createPortal(children, slot) : null;
+}
+
+/** A page's own column on the right of its area, after the page (the idea page's NextUp AI chat). */
+export function AreaEndSlot({ children }: { children: React.ReactNode }) {
+  const end = useContext(EndContext);
+  return end ? createPortal(children, end) : null;
 }
 
 function Svg({ children }: { children: React.ReactNode }) {
