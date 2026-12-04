@@ -12,6 +12,7 @@
     "case.discussion",
     "case.handed",
     "case.invited",
+    "case.merged",
     "case.override",
     "case.provisional",
     "case.reopened",
@@ -62,9 +63,11 @@
     "loop.case.commented",
     "loop.case.decided",
     "loop.case.discussion",
+    "loop.case.explore",
     "loop.case.following",
     "loop.case.handed",
     "loop.case.invited",
+    "loop.case.merged",
     "loop.case.override",
     "loop.case.provisional",
     "loop.case.reopened",
@@ -162,7 +165,9 @@
     "loop.desk.covered": "loop.case.decided",
     "loop.desk.cleared": "loop.case.decided",
     "loop.case.following": "loop.case.decided",
-    "loop.case.commented": "loop.case.decided"
+    "loop.case.commented": "loop.case.decided",
+    "loop.case.merged": "loop.case.decided",
+    "loop.case.explore": "loop.case.decided"
   },
   "reminderKinds": [
     "appeal",
@@ -223,6 +228,7 @@
     "case.discussion",
     "case.handed",
     "case.invited",
+    "case.merged",
     "case.override",
     "case.provisional",
     "case.reopened",

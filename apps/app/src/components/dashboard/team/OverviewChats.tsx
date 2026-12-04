@@ -12,6 +12,8 @@ import type { Me } from "@/features/auth/identity";
 import type { DayFmt, OverviewStatus } from "@/features/cases/rows";
 import type { ThreadEntry } from "@/features/cases/thread";
 import s from "./Overview.module.css";
+import { ChannelPicker, DeliveryLine, type SendVia } from "./ChannelPicker";
+import type { Delivery } from "@/features/notify/delivery";
 import { avatarTone } from "@/lib/avatar";
 
 type Opener = ((e: React.MouseEvent<HTMLElement>) => void) | null;
@@ -25,7 +27,11 @@ export type OverviewChatsProps = {
   entries: ThreadEntry[];
   f: DayFmt;
   canAnswer: boolean; // a question is out and it is the viewer's to answer: sending answers it
-  onSend: (text: string) => void;
+  onSend: (text: string, sendVia?: "teams" | "mail") => void;
+  /** Teams is connected for the company: the platform button may offer it. */
+  teamsOn?: boolean;
+  /** How far the viewer's own messages sent by Teams or mail got (message id → delivery), and sending a failed one again. */
+  delivery?: { of: Record<string, Delivery>; onRetry: (id: string) => void };
   supporters: number;
   sentiment: string;
   feed: FeedComment[];
@@ -33,12 +39,17 @@ export type OverviewChatsProps = {
   profileOf: (userId: string | null, name: string) => Opener; // null: no card for this one (no user id)
   /** The idea's other conversations (Kevin, 1 Dec 2026): each step's chat with its person, and the people someone talked to about it. */
   more?: MoreThread[];
-  /** Where this browser keeps how much of each conversation the viewer has seen (per company, person and idea); absent: no unread counts. */
-  seenKey?: string;
+  /** How far the viewer has read each conversation (case.chat.seen: conversation id → last line read), and how to move it on. Absent: no unread counts. */
+  seen?: { upTo: Record<string, string>; onSeen: (chat: string, upTo: string) => void };
   /** Start a conversation with someone about the idea: the people to pick from, and the first message. Absent: no such row. */
   start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
-export type MoreThread = { id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number }[]; onSend: (text: string) => void };
+export type MoreThread = {
+  id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" }[]; onSend: (text: string, sendVia?: "teams" | "mail") => void;
+  /** A step's conversation (Paper "Messages · funding chat"): the step on the right of the head, and how it began - who started it, and the idea as a card. */
+  aside?: string;
+  opening?: { line: string; day: number; card: { kicker: string; title: string; text: string; by: string; href: string } };
+};
 
 const PILL: Partial<Record<OverviewStatus, { pill: MessageKey; tone?: "amber" | "green" }>> = {
   move: { pill: "team.chatsNeedsInfo", tone: "amber" }, asked: { pill: "team.chatsNeedsInfo", tone: "amber" }, replied: { pill: "team.chatsReplied", tone: "green" },
@@ -77,29 +88,36 @@ export function OverviewChats(p: OverviewChatsProps) {
 
   useEffect(() => { const b = bodyRef.current; if (b) b.scrollTop = b.scrollHeight; }, [p.entries.length, thread]);
 
-  // Unread (Paper "Messages · switch conversation": a count per conversation): what others wrote since the viewer last opened it. Kept in this
-  // browser, per company, person and idea - there is no "seen" fact on the server yet.
-  const fromOthers = (id: string): number => {
-    const mine = (by: string | null) => p.me.userId !== null && by === p.me.userId;
-    if (id === "desk") return p.entries.filter((e) => (e.t === "said" || e.t === "asked" || e.t === "answered" || e.t === "decided") && !mine(e.byUserId)).length;
-    const m = (p.more ?? []).find((x) => x.id === id);
-    return m ? m.lines.filter((l) => !mine(l.byUserId)).length : 0;
+  // Unread (Paper "Messages · switch conversation": a count per conversation): what others wrote after the last line the viewer read
+  // (case.chat.seen, on the server; Kevin, 4 Dec 2026).
+  const linesOf = (id: string): { id: string; byUserId: string | null }[] => {
+    if (id === "desk") return p.entries.filter((e) => e.t === "said" || e.t === "asked" || e.t === "answered" || e.t === "decided");
+    return (p.more ?? []).find((x) => x.id === id)?.lines ?? [];
   };
-  const [seen, setSeen] = useState<Record<string, number>>(() => {
-    if (!p.seenKey || typeof window === "undefined") return {};
-    try { return JSON.parse(window.localStorage.getItem(p.seenKey) ?? "{}") as Record<string, number>; } catch { return {}; }
-  });
+  const unreadIn = (id: string): number => {
+    const lines = linesOf(id), upTo = p.seen?.upTo[id];
+    const from = upTo === undefined ? 0 : lines.findIndex((l) => l.id === upTo) + 1;
+    return lines.slice(from).filter((l) => p.me.userId === null || l.byUserId !== p.me.userId).length;
+  };
   const markSeen = (...ids: string[]) => {
-    if (!p.seenKey) return;
-    const next = { ...seen, ...Object.fromEntries(ids.map((id) => [id, fromOthers(id)])) };
-    setSeen(next);
-    try { window.localStorage.setItem(p.seenKey, JSON.stringify(next)); } catch { /* a full or blocked storage only loses the counts */ }
+    if (!p.seen) return;
+    for (const id of new Set(ids)) {
+      const last = linesOf(id).at(-1);
+      if (last && unreadIn(id) > 0) p.seen.onSeen(id, last.id);
+    }
   };
-  const unreadOf = (id: string): number => (!p.seenKey || id === thread ? 0 : Math.max(0, fromOthers(id) - (seen[id] ?? 0)));
+  const unreadOf = (id: string): number => (!p.seen || id === thread ? 0 : unreadIn(id));
   const pick = (id: string) => { markSeen(thread, id); setThread(id); closeList(); setDraft(""); };
+  // Where a message also goes (Paper "Messages · interactions" 4): kept per conversation while the page is open; In NextUp by default.
+  const [vias, setVias] = useState<Record<string, SendVia>>({});
+  const viaOf = (id: string): SendVia => vias[id] ?? "app";
+  const outside = (id: string) => { const v = viaOf(id); return v === "app" ? undefined : v; };
+  const picker = (id: string, name: string) => (
+    <ChannelPicker value={viaOf(id)} onChange={(v) => setVias((m) => ({ ...m, [id]: v }))} name={name} teams={!!p.teamsOn} />
+  );
   const send = () => {
     const text = draft.trim(); if (!text) return;
-    p.onSend(text);
+    p.onSend(text, outside("desk"));
     setDraft("");
   };
   const postComment = () => { const text = commentDraft.trim(); if (!text) return; p.onComment(text); setCommentDraft(""); };
@@ -110,14 +128,15 @@ export function OverviewChats(p: OverviewChatsProps) {
   const more = p.more ?? [];
   const threads = [
     { id: "desk", kind: "person", name: p.talk.name, sub: p.talk.sub, preview: last ? lineOf(t, last) : t("team.chatsNoResponse"), when: last ? p.f(last.day) : "", unread: p.yourMove },
-    ...more.map((m) => { const l = m.lines[m.lines.length - 1]; return { id: m.id, kind: "person", name: m.name, sub: m.sub, preview: l ? l.text : m.sub, when: l ? p.f(l.day) : "", unread: false }; }),
+    // Each conversation says why it exists (Paper "Messages · interactions" 7): a step's name, or "About this idea".
+    ...more.map((m) => { const l = m.lines[m.lines.length - 1]; return { id: m.id, kind: "person", name: m.name, sub: m.sub, preview: m.aside ?? m.sub, when: l ? p.f(l.day) : "", unread: false }; }),
     { id: "ai", kind: "ai", name: t("team.chatsAiName"), sub: t("team.chatsAiSub"), preview: t("team.chatsAiSub"), when: "", unread: false },
     { id: "feed", kind: "feed", name: t("team.chatsFromFeed"), sub: counts, preview: counts, when: "", unread: false },
   ];
   const starting = thread === "start" && p.start !== undefined;
   const cur = starting ? { id: "start", kind: "start", name: t("team.chatsStart"), sub: t("team.chatsStartSub"), preview: "", when: "", unread: false } : threads.find((x) => x.id === thread) ?? threads[0];
   const other = more.find((m) => m.id === thread) ?? null;
-  const sendOther = () => { const text = draft.trim(); if (!text || !other) return; other.onSend(text); setDraft(""); };
+  const sendOther = () => { const text = draft.trim(); if (!text || !other) return; other.onSend(text, outside(other.id)); setDraft(""); };
   const sendStart = () => {
     const text = draft.trim();
     if (!text || !startWith || !p.start) return;
@@ -125,9 +144,18 @@ export function OverviewChats(p: OverviewChatsProps) {
     setDraft("");
     setThread("with:" + startWith);
   };
-  const mineBubble = (key: string, text: React.ReactNode, when: string) => (
-    <div key={key} className={s.div83}><div className={s.text4}>{text}</div><span className={s.when3}>{when}</span></div>
-  );
+  // A failed delivery the writer chose to leave in NextUp only: its line goes quiet for this page.
+  const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
+  const mineBubble = (key: string, text: React.ReactNode, when: string) => {
+    const d = p.delivery?.of[key];
+    return (
+      <div key={key} className={s.div83}><div className={s.text4}>{text}</div>
+        <span className={s.when3}>{d && !kept.has(key)
+          ? <DeliveryLine when={when} d={d} onRetry={() => p.delivery?.onRetry(key)} onDismiss={() => setKept((k) => new Set([...k, key]))} />
+          : when}</span>
+      </div>
+    );
+  };
   const composer = (
     <div className={s.div88}>
       <div className={s.div91}>
@@ -138,6 +166,7 @@ export function OverviewChats(p: OverviewChatsProps) {
         </div>
         <div className={s.div2}>
           <span className={s.label} />
+          {picker("desk", p.talk.name)}
           <button type="button" className={s.sendDesk} data-live={draft.trim() ? "true" : undefined} onClick={send} title={t("team.chatsSend")} aria-label={t("team.chatsSend")}><Send /></button>
         </div>
       </div>
@@ -156,6 +185,7 @@ export function OverviewChats(p: OverviewChatsProps) {
           <span className={s.name3}>{cur.name}</span>
           <span className={s.role}>{cur.sub}</span>
         </div>
+        {other?.aside && <span className={s.threadAside}>{other.aside}</span>}
       </div>
 
       {list && (
@@ -197,7 +227,7 @@ export function OverviewChats(p: OverviewChatsProps) {
             )}
             {p.entries.map((e) => {
               if (e.t === "handed" || e.t === "revised" || e.t === "step") return <span key={e.id} className={s.system}>{lineOf(t, e, p.me.userId)} · {p.f(e.day)}</span>;
-              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, lineOf(t, e), p.f(e.day));
+              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, lineOf(t, e), p.f(e.day) + ("via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""));
               const open = p.profileOf(e.byUserId, e.by);
               return (
                 <div key={e.id} className={s.div80}>
@@ -206,7 +236,7 @@ export function OverviewChats(p: OverviewChatsProps) {
                     : <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>}
                   <div className={s.div81}>
                     <div className={s.text3}>{lineOf(t, e)}</div>
-                    <span className={s.dept}>{p.f(e.day)}</span>
+                    <span className={s.dept}>{p.f(e.day)}{"via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""}</span>
                   </div>
                 </div>
               );
@@ -225,12 +255,21 @@ export function OverviewChats(p: OverviewChatsProps) {
       {other && (
         <div key={other.id} className={s.div78}>
           <div className={s.div79} ref={bodyRef}>
+            {other.opening && <>
+              <span className={s.system}>{p.f(other.opening.day)} · {other.opening.line}</span>
+              <div className={s.ideaCard} data-testid="chat-idea-card">
+                <span className={s.ideaKicker}>{other.opening.card.kicker}</span>
+                <span className={s.ideaTitle}>{other.opening.card.title}</span>
+                <span className={s.ideaText}>{other.opening.card.text}</span>
+                <span className={s.ideaFoot}><span>{other.opening.card.by}</span><a href={other.opening.card.href} className={s.ideaOpen}>{t("team.chatsOpenIdea")}</a></span>
+              </div>
+            </>}
             {other.lines.map((e) => {
-              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day));
+              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day) + (e.via ? " · " + t("team.chatsViaTeams") : ""));
               return (
                 <div key={e.id} className={s.div80}>
                   <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>
-                  <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{p.f(e.day)}</span></div>
+                  <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{p.f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span></div>
                 </div>
               );
             })}
@@ -246,6 +285,7 @@ export function OverviewChats(p: OverviewChatsProps) {
               </div>
               <div className={s.div2}>
                 <span className={s.label} />
+                {picker(other.id, other.name)}
                 <button type="button" className={s.sendDesk} data-live={draft.trim() ? "true" : undefined} onClick={sendOther} title={t("team.chatsSend")} aria-label={t("team.chatsSend")}><Send /></button>
               </div>
             </div>
