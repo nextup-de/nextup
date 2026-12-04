@@ -4,7 +4,7 @@ import { chatsSeen } from "@/features/cases/selectors";
 import type { CaseEvent } from "@/features/cases/events";
 
 const seen = (id: string, by: string, target: string, chat: string, upTo: string): CaseEvent =>
-  ({ id, ts: "2026-12-04T09:00:00Z", day: 1, type: "case.chat.seen", actor: by, actorUserId: by, target, payload: { chat, upTo } }) as CaseEvent;
+  ({ id, ts: Date.parse("2026-12-04T09:00:00Z"), day: 1, type: "case.chat.seen", actor: by, actorUserId: by, target, payload: { chat, upTo } }) as CaseEvent;
 
 it("the last line each person read, per conversation of one idea", () => {
   const log = { events: [
