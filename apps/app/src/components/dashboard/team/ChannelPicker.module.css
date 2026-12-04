@@ -31,6 +31,11 @@
 .sub { color: var(--nh-mute); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); }
 .check { color: var(--nh-brand); display: flex; }
 .note { margin: 0; padding: var(--nh-sp-6) var(--nh-sp-10) var(--nh-sp-4); color: var(--nh-mute-2); font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); }
+/* The delivery line under a sent message (Paper "Messages · interactions" 6). */
+.delivery { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--nh-sp-8); }
+.failed { color: var(--nh-danger); }
+.link { padding: 0; border: none; background: none; color: var(--nh-brand); font: inherit; cursor: pointer; }
+.link:hover { text-decoration: underline; }
 @media (max-width: 760px) {
   .short { display: none; }
   .menu { width: min(300px, calc(var(--nh-screen-w) - var(--nh-sp-32))); }
