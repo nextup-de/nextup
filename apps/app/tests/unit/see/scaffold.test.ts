@@ -164,12 +164,13 @@ describe("SEE scaffold", () => {
       expect(links([raise("ca"), raise("cb"), ev("case.withdrawn", "u_cb", "cb", {}, 1), link("ca", "cb", 2)], "ca")).toEqual(["cb"]);
     });
 
-    it("a link and a merge are no notice: neither event is a loop type", () => {
+    it("a link is no notice; a merge tells both raisers (Kevin, 30 Nov 2026, nextup#1046: Paper \"Notifications · from idea to project\")", () => {
       for (const t of ["case.merged", "case.linked"]) {
         expect(CASE_EVENT_TYPES, t).toContain(t);
         expect(APP_EVENT_TYPES, t).toContain(t);
-        expect(LOOP_TYPES.has(t), t).toBe(false);
       }
+      expect(LOOP_TYPES.has("case.linked")).toBe(false);
+      expect(LOOP_TYPES.has("case.merged")).toBe(true);
     });
   });
 
