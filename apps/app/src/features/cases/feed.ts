@@ -128,8 +128,10 @@ export function supportSummary(backers: readonly (Backer & { unit?: string | nul
 // they held the case's desk at that moment (by seat and role id), else null and `label` is the event's
 // own label (a raiser's handle stays a handle). For handed and escalated, `role` is where it went.
 export type Activity = {
-  kind: "raised" | "read" | "asked" | "yes" | "no" | "handed" | "discussion" | "escalated";
+  kind: "raised" | "read" | "asked" | "yes" | "no" | "thanked" | "handed" | "discussion" | "escalated";
   role: string | null; label: string | null; day: number;
+  /** thanked: the reason of the no, which the desk chose to show in Explore. */
+  text?: string;
 };
 export function latestActivity(caseId: string, log: EventLog, seats: readonly SeatRow[], labels?: ActorLabels): Activity | null {
   const roleOfSeat = (id: string | null | undefined) => (id ? seats.find((s) => s.id === id)?.roleId ?? null : null);
@@ -148,7 +150,9 @@ export function latestActivity(caseId: string, log: EventLog, seats: readonly Se
       case "case.read": last = { kind: "read", ...by }; break;
       case "case.asked": last = { kind: "asked", ...by }; break;
       case "case.discussion": last = { kind: "discussion", ...by }; break;
-      case "case.decided": last = { kind: e.payload.answer === "no" ? "no" : "yes", ...by }; break;
+      case "case.decided":
+        last = e.payload.answer !== "no" ? { kind: "yes", ...by } : e.payload.thank === true && (e.payload.reason ?? "").trim() ? { kind: "thanked", ...by, text: (e.payload.reason ?? "").trim() } : { kind: "no", ...by };
+        break;
       case "case.handed": {
         const toRole = roleOfSeat(e.payload.toRoleHolderId);
         last = { kind: "handed", role: toRole, label: toRole === null ? e.payload.to ?? actorLabel(e, labels) : null, day: e.day };

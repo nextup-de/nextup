@@ -16,8 +16,9 @@ export type NoticeCtx = {
   pl: CaseEvent["payload"];
   kase: ReducedCase | undefined;
   project: ReducedProject | undefined;
-  /** One notice to one person, in that person's language; never to whoever did it, never twice to one person. */
-  send: (who: string | null | undefined, subject: (t: T) => string, lines: (t: T) => string[]) => void;
+  /** One notice to one person, in that person's language; never to whoever did it, never twice to one person. `template` when it is not
+   *  `loop.<event type>`. */
+  send: (who: string | null | undefined, subject: (t: T) => string, lines: (t: T) => string[], template?: string) => void;
   caseLink: (c: ReducedCase) => string;
   projectLink: (p: ReducedProject) => string;
   /** The raiser's user id. */
