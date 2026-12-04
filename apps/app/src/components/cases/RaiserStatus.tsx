@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
-import type { RaiserBox } from "@/features/cases/raiser-box";
+import { EDIT_IDEA_EVENT, type RaiserBox } from "@/features/cases/raiser-box";
 import { useT } from "@/i18n/client";
 import { avatarTone } from "@/lib/avatar";
 import styles from "./RaiserStatus.module.css";
@@ -37,7 +37,10 @@ export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
             {box.kind === "no" && box.changeIf && <p className={styles.if}>{t("inbox.rejectedIf", { text: box.changeIf })}</p>}
             <div className={styles.moves}>
               {box.kind === "back"
-                ? <button type="button" className="nh-btn nh-btn-primary" onClick={() => openSheet("reply", c.id)} data-testid="raiser-reply">{t("inbox.raiserReply")}</button>
+                ? <>
+                  <button type="button" className="nh-btn nh-btn-primary" onClick={() => window.dispatchEvent(new CustomEvent(EDIT_IDEA_EVENT, { detail: c.id }))} data-testid="raiser-edit">{t("inbox.raiserEdit")}</button>
+                  <button type="button" className="nh-btn nh-btn-ghost" onClick={() => openSheet("reply", c.id)} data-testid="raiser-reply">{t("inbox.raiserReply")}</button>
+                </>
                 : !sent && <button type="button" className="nh-btn nh-btn-primary" onClick={() => { setSent(true); act.resend(c.id); showToast(t("inbox.resent")); }} data-testid="idea-resend">{t("inbox.resend")}</button>}
               <span className={styles.hint}>{box.kind === "back" ? t("inbox.raiserBackHint", { name: box.by }) : t("inbox.raiserNoHint")}</span>
             </div>
