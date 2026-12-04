@@ -11,7 +11,7 @@ export const CASE_EVENT_TYPES = [
   "case.affected", "case.unaffected", "case.commented", "case.discussion", "case.invited", "case.revised",
   "case.checkin", "case.withdrawn", "case.reopened", "case.appealed", "case.appeal.decided", "case.invite.declined", "case.merged", "case.linked",
   "case.step.added", "case.step.answered", "case.step.reminded", "case.step.removed",
-  "case.followed", "case.unfollowed",
+  "case.followed", "case.unfollowed", "case.chat.seen",
 ] as const;
 
 /** Every case.* type, with the fields it carries; the app list above plus the internal case.unanswered (the clock's) and case.folder (the folder job's) and the seed-only case.building and case.shipped. */
@@ -31,7 +31,7 @@ export type CaseAreaEventType =
   | "case.appealed" // { text, toRoleHolderId? }  the raiser asks for a second look at a no, once per case (D18); the server sets the desk (toRoleHolderId)
   | "case.appeal.decided" // { uphold, reason }  the second look's answer: uphold true keeps the no, final; uphold false reopens the case (D18)
   | "case.invite.declined" // { why? }  an invited person says the discussion is not for them: off the list, no view item (D14)
-  | "case.merged" // { into, note? }  the desk closes this undecided case as a duplicate of `into` (plan SEE, D17): status merged, no notice, no unmerge
+  | "case.merged" // { into, note? }  the desk closes this undecided case as a duplicate of `into` (plan SEE, D17): status merged, no unmerge. Both raisers hear it (Kevin, 30 Nov 2026, nextup#1046: Paper "Notifications · from idea to project")
   | "case.linked" // { to }  the desk marks this case and `to` (the other case's id) as related: both stay as they are, no unlink (plan SEE, D17)
   | "case.folder" // { system: 'sharepoint', url }  the idea's own SharePoint folder; internal: only the folder job appends it, as actor system:files (server/files/auto-folder.ts)
   | "case.unanswered" // {}  the raiser did not answer in time: the case is open on the desk again. internal: only the scheduler appends it, as actor system:clock (features/clock/due.ts)
@@ -45,6 +45,7 @@ export type CaseAreaEventType =
   | "case.step.added" // { stepKind, title?, to?, toUserId?, amountEur?, endDay? }  the desk asks for something before it decides; approval: yes/no with an optional amount (at most 3); ask: the raiser (stamped by the server); trial: name, person, end day; own: the desk's own
   | "case.followed" // {}  the actor follows the idea: it shows under Following in their Inbox until it is decided (Kevin, 1 Dec 2026). Read from the log, never reduced
   | "case.unfollowed" // {}  the actor stops following it
+  | "case.chat.seen" // { chat, upTo }  the actor has read one of the idea's conversations up to that line (Kevin, 4 Dec 2026): the unread counts in Chats. Read from the log, never reduced
   | "case.step.answered" // { stepId, stepAnswer, text? }  the step's person answers: an approval yes or no (it may change its answer until the idea is decided), any other kind done; a trial's text is its one-line result
   | "case.step.reminded" // { stepId }  someone reminds the step's person by hand, or the clock after STEP_REMIND_DAYS
   | "case.step.removed"; // { stepId }  the desk takes a step off; an approval that said no stays (nobody overrules it)
@@ -89,6 +90,9 @@ export type CaseAreaPayload = {
   category?: NoCategory; // case.decided no: why not (D17); reason is the text
   changeIf?: string; // case.decided no: what would make it a yes, up to 400 characters
   withUserId?: string; // case.commented: a conversation about the idea with this person (Kevin, 1 Dec 2026), not a comment for everyone
+  chat?: string; // case.chat.seen: which conversation - "desk", "step:<step id>" or "with:<user id>"
+  upTo?: string; // case.chat.seen: the id of the last line the actor has read in it
+  sendVia?: "teams" | "mail"; // case.commented, case.answered: the writer also sent it to the other person this way (Paper "Messages · interactions" 3-4); absent: only in NextUp
   revisitDay?: number; // case.decided no: the working day it comes back (not-now: required)
   duplicateOf?: string; // case.decided no, category duplicate: the case or project it is a duplicate of
   thank?: true; // case.decided no: thank the raiser in Explore, with the reason (Kevin, 30 Nov 2026, nextup#1046)

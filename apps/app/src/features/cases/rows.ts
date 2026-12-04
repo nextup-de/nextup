@@ -473,6 +473,8 @@ export function overviewSteps(c: ReducedCase, f: DayFmt, mine: boolean, locale: 
     base.splice(3, 0, stage);
     if (dec === null && c.status !== "asked") base[4] = { ...base[4], tone: waiting ? "todo" : "now" };
   }
+  // Five stages, as Paper has them: with a step stage, "In progress" stays out until the work began.
+  if (base.length > 5 && !b && !sh && !(dec?.answer === "yes" && dec.projectId)) base.pop();
   if (dec?.answer === "yes" && dec.projectId) base[base.length - 1] = { label: t("cases.overviewProject"), sub: sh ? t("cases.subShipped", { date: f(sh.day) }) : b ? t("cases.subSince", { date: f(b.day) }) : t("cases.subDecided", { date: f(dec.day) }), tone: "project" };
   if (dec?.answer === "no") for (let i = 3; i < base.length; i++) base[i] = { ...base[i], sub: t("cases.subNotReached"), tone: "todo" };
   return base;

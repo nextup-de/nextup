@@ -56,3 +56,7 @@
   .picks, .sides { grid-template-columns: 1fr; gap: var(--nh-sp-8); }
   .dFoot { flex-wrap: wrap; }
 }
+
+/* Inside the phone's Feed and History tabs: the card is the idea's, so these have none of their own, and no title (the tab names it). */
+.card[data-flat] { padding: 0; box-shadow: none; background: none; }
+.card[data-flat] > .title { display: none; }
