@@ -14,6 +14,7 @@ import { questionLanguage } from "./language";
 import { buildSystem, type PromptInput } from "./prompt";
 import { isAboveCeiling, redact, type Hits, type RedactOptions } from "./redact";
 import { runTool, Sources, TOOLS, type ToolContext, type ToolDef } from "./tools";
+import { MAX_IDEA } from "./idea";
 
 export { ASSIST_PROMPT_VERSION } from "./prompt";
 export type { Source } from "./tools";
@@ -29,6 +30,8 @@ export type ProviderRun = {
   /** Raw text as it streams. The caller re-checks it before anyone sees it. */
   onText: (delta: string) => void;
   signal?: AbortSignal;
+  /** Idea mode: the redacted idea, also in `system`. A model reads it there; the mock, which has no model, reads it here. */
+  idea?: string;
 };
 export type ProviderResult = { text: string; model: string; tokensIn: number; tokensOut: number };
 export type Provider = { id: "bedrock" | "anthropic" | "azure-openai" | "openai-compatible" | "local" | "mock"; run: (r: ProviderRun) => Promise<ProviderResult> };
@@ -40,7 +43,9 @@ export type AssistArgs = {
   question: string;
   history: readonly ChatMessage[];
   ctx: ToolContext;
-  prompt: Omit<PromptInput, "ceiling" | "language">;
+  prompt: Omit<PromptInput, "ceiling" | "language" | "idea">;
+  /** Idea mode: ideaBrief() of the idea the person has open (./idea). Redacted here like the question. */
+  idea?: string;
   redaction: RedactOptions;
   provider: Provider;
   /** The answer so far, already checked - safe to show. Called with the whole text each time. */
@@ -62,6 +67,11 @@ export async function assist(a: AssistArgs): Promise<AssistOutcome> {
   if (isAboveCeiling(q, ceiling)) {
     return { blocked: true, question: q.text, hits: q.hits, reason: blockedReason(q.marker!, ceiling) };
   }
+  // The idea is text people wrote: it is redacted, and an idea marked above the ceiling is not sent either.
+  const idea = a.idea ? redact(a.idea.slice(0, MAX_IDEA), a.redaction) : null;
+  if (idea && isAboveCeiling(idea, ceiling)) {
+    return { blocked: true, question: q.text, hits: q.hits, reason: blockedReason(idea.marker!, ceiling) };
+  }
 
   const history = a.history.slice(-MAX_HISTORY).map((m) => ({ role: m.role, text: redact(stripTags(m.text).slice(0, MAX_QUESTION), a.redaction).text }));
   const sources = new Sources();
@@ -77,13 +87,14 @@ export async function assist(a: AssistArgs): Promise<AssistOutcome> {
   };
 
   const result = await a.provider.run({
-    system: buildSystem({ ...a.prompt, ceiling, language: questionLanguage(q.text) }),
+    system: buildSystem({ ...a.prompt, ceiling, language: questionLanguage(q.text), ...(idea ? { idea: idea.text } : {}) }),
     history,
     question: q.text,
     tools: TOOLS,
     runTool: async (name, input) => redact(await runTool(name, input, a.ctx, sources), a.redaction).text,
     onText: (d) => { raw += d; emit(); },
     signal: a.signal,
+    ...(idea ? { idea: idea.text } : {}),
   });
 
   const answer = checkAnswer(result.text || raw, sources, ceiling, a.redaction);

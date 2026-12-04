@@ -113,8 +113,9 @@ test.describe.serial("INB page", () => {
 
     await test.step("the existing decide sheets work: a yes opens the project and the case leaves the list", async () => {
       await page.goto(`/${SLUG}/inbox?id=${CASE_ID}`);
+      // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
       await page.getByRole("button", { name: "Set up project" }).click();
-      await page.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
+      await expect(page).toHaveURL(/\?setup=1$/);
       await expect.poll(() => getDb().caseEvent.count({ where: { companyId, type: "case.decided", targetId: CASE_ID } })).toBe(1);
       await page.goto(`/${SLUG}/inbox`);
       await expect(decide).toHaveCount(0);

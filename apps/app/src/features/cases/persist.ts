@@ -21,6 +21,8 @@ export type EventRow = {
   actorUserId?: string | null;
   targetId: string | null;
   payload: unknown;
+  /** Where it was written: "app", "teams", … (CaseEvent.via). */
+  source?: string | null;
 };
 
 /** What the server needs in order to write one. */
@@ -43,6 +45,7 @@ function toEvent(row: EventRow): CaseEvent {
     actorUserId: row.actorUserId ?? null,
     target: row.targetId,
     payload: (row.payload ?? {}) as EventPayload,
+    ...(row.source === "teams" ? { via: "teams" as const } : {}),
     // `seed` is deliberately never set. Seed history lives in Company.seedJson and the reducer
     // synthesises it; a row in this table is always something that actually happened.
   };
