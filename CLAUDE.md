@@ -66,9 +66,9 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 1. **Never commit to `main`.** Always work on a branch:
    `feat/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
    Start from an up-to-date `main`: `git checkout main && git pull && git checkout -b feat/…`
-2. **Never push to `main`.** Push the branch, open a pull request. When the required checks are green and
-   review threads are resolved, it gets merged (squash): Sam merges his own, Kevin or Sam everyone else's.
-   A PR on the "Ask Kevin first" list waits for Kevin's yes.
+2. **Never push to `main`.** Push the branch, open a pull request against `main` and turn on auto-merge
+   (`gh pr merge --auto --squash`, see "Merging fast"). It lands by itself when the required checks are green and
+   review threads are resolved. A PR on the "Ask Kevin first" list waits for Kevin's yes instead.
 3. **Never `git push --force`**, never `--force-with-lease`, never rewrite
    history on any branch that has been pushed.
 4. **Never `git add -f`** and **never edit `.gitignore` to un-ignore a file.**
@@ -84,6 +84,23 @@ src/lib/            db client, small utils.   src/server/actions/  server action
    `fix: inbox count ignored handed-over cases` — not `fix`, `wip`, `asdf`.
 9. One task per branch, one branch per PR. Keep PRs small (< 300 changed lines
    when you can). A PR that touches many unrelated things will be sent back.
+
+## Merging fast
+
+Goal: 50 green PRs land within the hour, without anyone clicking.
+
+- **Auto-merge on every PR.** Right after `gh pr create`, run `gh pr merge --auto --squash`. GitHub merges it the moment
+  the required checks are green and threads are resolved. Not for a PR on the "Ask Kevin first" list: that one waits
+  for Kevin's yes. A draft gets it when it is marked ready.
+- **Against `main`, side by side.** Branch from `main` and open the PR against `main`, even when the next task follows
+  the last one. A PR does not need to be up to date with `main` to merge, so independent PRs check and merge in
+  parallel with no rebase. CI runs for stacked PRs too, but only a PR against `main` must be green to merge.
+- **Stack only when a PR truly needs the one below, and at most 3 deep.** Land a stack with
+  `ops/land-stack.sh <top PR>`: it squash-merges the upper PRs into their bases top first and turns on auto-merge for
+  the bottom one, so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
+- **What a PR's CI costs.** Four required jobs, about 7 minutes, on the organisation's 20 parallel runners. The image
+  build runs on a PR only when it changes the image (Dockerfile, dependencies, Prisma, Next config, the brain) or has
+  the label `preview`.
 
 ## Code rules
 
