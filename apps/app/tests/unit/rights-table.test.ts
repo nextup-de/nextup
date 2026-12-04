@@ -77,6 +77,8 @@ const ROWS: { group: string; rows: Row[] }[] = [
       // Kevin, 1 Dec 2026: anyone who may open an undecided idea may follow it; it shows under Following in their Inbox.
       { label: "Follow an idea", type: "case.followed", target: "c_b", payload: {} },
       { label: "Stop following an idea", type: "case.unfollowed", target: "c_b", payload: {} },
+      // Kevin, 4 Dec 2026: who may open the idea marks how far they read one of its conversations (the unread counts in Chats).
+      { label: "Mark a conversation about an idea as read", type: "case.chat.seen", target: "c_b", payload: { chat: "desk", upTo: "e1" } },
       // Kevin, 1 Dec 2026: a conversation about the idea with one person, and a step's own chat; who may open the idea may write in both.
       { label: "Start a conversation about an idea with someone", type: "case.commented", target: "c_b", payload: { text: "Can Quality print it?", withUserId: "u_ci" } },
     ],
