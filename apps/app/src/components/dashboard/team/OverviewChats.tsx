@@ -39,7 +39,7 @@ export type OverviewChatsProps = {
   start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
 export type MoreThread = {
-  id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number }[]; onSend: (text: string) => void;
+  id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" }[]; onSend: (text: string) => void;
   /** A step's conversation (Paper "Messages · funding chat"): the step on the right of the head, and how it began - who started it, and the idea as a card. */
   aside?: string;
   opening?: { line: string; day: number; card: { kicker: string; title: string; text: string; by: string; href: string } };
@@ -204,7 +204,7 @@ export function OverviewChats(p: OverviewChatsProps) {
             )}
             {p.entries.map((e) => {
               if (e.t === "handed" || e.t === "revised" || e.t === "step") return <span key={e.id} className={s.system}>{lineOf(t, e, p.me.userId)} · {p.f(e.day)}</span>;
-              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, lineOf(t, e), p.f(e.day));
+              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, lineOf(t, e), p.f(e.day) + ("via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""));
               const open = p.profileOf(e.byUserId, e.by);
               return (
                 <div key={e.id} className={s.div80}>
@@ -213,7 +213,7 @@ export function OverviewChats(p: OverviewChatsProps) {
                     : <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>}
                   <div className={s.div81}>
                     <div className={s.text3}>{lineOf(t, e)}</div>
-                    <span className={s.dept}>{p.f(e.day)}</span>
+                    <span className={s.dept}>{p.f(e.day)}{"via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""}</span>
                   </div>
                 </div>
               );
@@ -242,11 +242,11 @@ export function OverviewChats(p: OverviewChatsProps) {
               </div>
             </>}
             {other.lines.map((e) => {
-              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day));
+              if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day) + (e.via ? " · " + t("team.chatsViaTeams") : ""));
               return (
                 <div key={e.id} className={s.div80}>
                   <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>
-                  <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{p.f(e.day)}</span></div>
+                  <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{p.f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span></div>
                 </div>
               );
             })}
