@@ -67,6 +67,7 @@ function NoSheet({ c }: { c: ReducedCase }) {
   const [category, setCategory] = useState<NoCategory | null>(null);
   const [reason, setReason] = useState("");
   const [changeIf, setChangeIf] = useState("");
+  const [thank, setThank] = useState(false);
   const [date, setDate] = useState("");
   const [ref, setRef] = useState("");
   const [today] = useState(() => new Date());
@@ -83,7 +84,7 @@ function NoSheet({ c }: { c: ReducedCase }) {
   const confirm = () => {
     const payload = sheet.payload();
     if (!payload || !sheet.picked) return;
-    act.no(c.id, payload);
+    act.no(c.id, thank ? { ...payload, thank: true } : payload);
     closeSheet();
     showToast(t("shell.noDone", { clock: c.clock, category: t(noCategoryLabel(sheet.picked.id)), from: c.from }));
   };
@@ -133,6 +134,11 @@ function NoSheet({ c }: { c: ReducedCase }) {
           </select>
         </>
       )}
+      {/* Paper "KEEP · Inbox idea · reject": the desk may thank the raiser where everyone sees the idea, with its reason (Kevin, 30 Nov 2026). */}
+      <label className={styles.check}>
+        <input type="checkbox" checked={thank} onChange={(e) => setThank(e.target.checked)} data-testid="no-thank" />
+        <span>{t("shell.noThank", { from: c.from })}</span>
+      </label>
     </Frame>
   );
 }

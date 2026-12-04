@@ -44,6 +44,16 @@
 .advice .sparkle { margin-top: var(--nh-sp-4); }
 /* The folds under the text: one line each, set apart by space. */
 .folds { display: flex; flex-direction: column; gap: var(--nh-sp-4); margin-top: var(--nh-sp-8); }
+/* Idea | AI (Paper "KEEP · Inbox idea · steps open"): a grey segmented pair, the chosen one white; the tab's body under it. */
+.tabs { align-self: flex-start; display: inline-flex; gap: var(--nh-sp-2); margin-top: var(--nh-sp-8); padding: var(--nh-sp-4); border-radius: var(--radius-sm); background: var(--nh-fill-2); }
+.tab {
+  display: inline-flex; align-items: center; gap: var(--nh-sp-6); height: 32px; padding: 0 var(--nh-sp-18); border: 0; border-radius: var(--radius-xs);
+  background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); font-weight: 600; color: var(--nh-mute);
+}
+.tab[aria-selected="true"] { background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.tab:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+.tabScore { color: var(--nh-mute-2); font-weight: 500; }
+.tabBody { display: flex; flex-direction: column; gap: var(--nh-sp-18); }
 .happened { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nh-sp-6); font-size: var(--nh-fs-sm); line-height: 1.45; color: var(--c-ink-2); }
 
 /* ── sections ── */
@@ -229,4 +239,15 @@ dl.panel > dt:first-of-type, dl.panel > dd:first-of-type { border-top: 0; }
   .card { padding: var(--nh-sp-18) var(--nh-sp-16); }
   .title { font-size: var(--nh-fs-2xl); }
   dl.panel { grid-template-columns: 96px minmax(0, 1fr); }
+}
+
+/* On a phone (Paper "Phone · Inbox idea"): Feed and History are tabs of the idea, not cards beside it; wider, the other way round. */
+.sideCards { display: flex; flex-direction: column; gap: var(--nh-gap); }
+.tabBody.phoneTab, .tab.phoneTab { display: none; }
+@media (max-width: 760px) {
+  .sideCards { display: none; }
+  .tab.phoneTab { display: inline-flex; }
+  .tabBody.phoneTab { display: flex; }
+  .tabs { align-self: stretch; }
+  .tabs .tab { flex: 1; justify-content: center; padding: 0 var(--nh-sp-8); }
 }

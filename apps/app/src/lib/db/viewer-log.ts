@@ -28,7 +28,7 @@ export const WINDOW_DAYS = 90;
 /** At most this many cases (the newest by lastDay) are shipped. */
 export const WINDOW_CASES = 500;
 
-const SELECT = { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true } as const;
+const SELECT = { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true, source: true } as const;
 
 // One request asks for the seats, the knowledge and the members several times (the shell's log, its people
 // without a seat, then the page's mayOpen); within one request they are read once. Outside a request, as in

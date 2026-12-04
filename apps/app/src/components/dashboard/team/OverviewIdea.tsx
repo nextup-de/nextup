@@ -6,7 +6,8 @@
 // Props in, JSX out. Who raised it may edit it until it is decided: double-click a section (the title,
 // the text, Affects, Context) to edit that one, or the pencil for all of them. The title and the text go
 // out as the next version (case.revised); Affects and Context are a stand-in until they have an event.
-import { Fragment, useState } from "react";
+import { EDIT_IDEA_EVENT } from "@/features/cases/raiser-box";
+import { Fragment, useEffect, useEffectEvent, useState } from "react";
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { useT } from "@/i18n/client";
 import type { OverviewStep } from "@/features/cases/rows";
@@ -30,6 +31,8 @@ export type OverviewIdeaProps = {
   wait: { text: string; pct: number; tone: "open" | "late" | "done" };
   /** The answer-by panel under the card names the desk and the date (AnswerPromise): the card leaves its desk row out (DESIGN_RULES §9). */
   deskBelow?: boolean;
+  /** Under the stage line, in place of the desk row: what came back to the raiser and what they can do (components/cases/RaiserStatus). */
+  status?: React.ReactNode;
   brief: IdeaBrief;
   files: IdeaFile[];
   added: { text: string; when: string }[]; // new information since it was raised
@@ -96,6 +99,17 @@ export function OverviewIdea(p: OverviewIdeaProps) {
   // A press on either side of the slider flips it (the design toggles, whichever side you hit).
   const flip = () => p.onMode(p.mode === "idea" ? "ai" : "idea");
   const view = p.mode;
+  // "Edit the idea" in the raiser's box (components/cases/RaiserStatus) opens this card's editing, on the Idea side.
+  const editFromBox = useEffectEvent(() => {
+    if (p.mode !== "idea") p.onMode("idea");
+    if (p.page) ed.editAll(); else setDraft(Object.assign({}, ...(["title", "body", "affects", "context", "prompts"] as const).map(startOf)));
+  });
+  useEffect(() => {
+    if (!p.edit && !p.page?.onSave) return;
+    const on = (e: Event) => { if ((e as CustomEvent<string>).detail === p.id) editFromBox(); };
+    window.addEventListener(EDIT_IDEA_EVENT, on);
+    return () => window.removeEventListener(EDIT_IDEA_EVENT, on);
+  }, [p.id, p.edit, p.page?.onSave]);
   const desk = p.desk;
 
   // The raiser's versions and what was added since: after the attachments, in either layout.
@@ -153,7 +167,8 @@ export function OverviewIdea(p: OverviewIdeaProps) {
               </div>
             ))}
           </div>
-          {!p.deskBelow && <div className={s.div30}>
+          {p.status}
+          {!p.status && !p.deskBelow && <div className={s.div30}>
             <span className={s.dept}>{t("team.ideaOnDeskOf")}</span>
             <span className={s.deskProfile}>
               <span className={s.initials2} data-avatar={avatarTone(desk.role ?? "")}>{initialsOf(desk.role ?? "?")}</span>
