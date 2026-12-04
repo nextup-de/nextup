@@ -1,7 +1,7 @@
 # Design rules
 
-> **Updated 2026-11-27.** The fixed rules every screen follows. Kevin decides them; a PR that breaks one changes, not
-> the rule. Each rule names where it is enforced. "Not tested" means no check guards it yet, so reviewers must.
+> **Updated 2026-12-04.** The fixed rules every screen follows. Kevin and Sam decide them; a PR that breaks one by
+> accident changes, not the rule. Each rule names where it is enforced. "Not tested" means no check guards it yet, so reviewers must.
 
 NextUp is a quiet product: one question per screen, nothing drawn that has nothing to say. When a design choice is
 open, pick the calmer option. Details of the visual system (tokens, components, assets) are in
@@ -10,7 +10,8 @@ still calls black the action colour (Visual Foundations), this file and its own 
 
 ## How a rule changes
 
-1. Only Kevin adds, changes or drops a rule. The PR that does it updates this file in the same commit.
+1. Kevin or Sam adds, changes or drops a rule, without asking the other. The PR that does it updates this file and the
+   rule's test in the same commit and says so in its description.
 2. A PR that conflicts with a rule changes the PR, never the test that guards the rule. Example: #773 opened the
    raise sidebar by default; on 12 Nov Kevin kept the calm start, so the PR changed.
 3. A new rule gets a test where it can have one. Until then it is listed here as "not tested".

@@ -29,6 +29,9 @@
      docs/RIGHTS.md, before → after, and why. Example: "Add a step — Raiser: — → ✓, they drive their idea". -->
 No change
 
-## Anything Kevin should know
+## Ask Kevin first?
 
-<!-- New dependency? Touched config, roles, auth, or the data model? Needed something that was blocked? Leave empty if nothing. -->
+<!-- Only if this PR is on the short list (CONTRIBUTING.md › Ask Kevin first): rights, sign-in and access, data that
+     can be lost, data leaving the app, production and .github/. Then say what and wait for Kevin's yes.
+     Otherwise leave it as "No"; Sam merges when the checks are green. -->
+No
