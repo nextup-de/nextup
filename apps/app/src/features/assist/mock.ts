@@ -3,6 +3,7 @@
 // configured - so the page works, and the whole pipeline (redaction, tools, citations, audit) is
 // exercised, without a network call. Deterministic.
 import type { Provider } from ".";
+import { gapsOf, standsOf } from "./idea";
 
 const WHOLE = ", whole document:";
 /** The first hit as one line: a whole document (features/assist/tools.ts) by its title and first line, cut short. */
@@ -27,6 +28,16 @@ export const mockProvider: Provider = {
       r.runTool("search_documents", { query }),
     ]);
     const lines: string[] = [];
+    if (r.idea !== undefined) {
+      // Idea mode: where the idea stands and what it still lacks, from the brief; a company fact only when the tools found one.
+      const stands = standsOf(r.idea), gaps = gapsOf(r.idea), rt = first(route);
+      if (stands) lines.push(`This idea is ${stands}.`);
+      lines.push(gaps.length ? `What would help it most: ${gaps.join("; ")}.` : "It already says what it costs today and what it brings; the next move is with whoever decides.");
+      if (rt) lines.push(`For the company side: ${body(rt).split(";")[0]} ${tagOf(rt)}.`);
+      const text = lines.join(" ");
+      for (const piece of text.match(/[^.!?]+[.!?]+\s*/g) ?? [text]) r.onText(piece);
+      return { text, model: "mock", tokensIn: 0, tokensOut: 0 };
+    }
     const d = first(doc), rt = first(route), g = first(goal);
     if (d) lines.push(`There is something written down on this: ${body(d)} ${tagOf(d)}.`);
     if (rt) {

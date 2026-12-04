@@ -5,12 +5,12 @@ import type { EventLog } from "./events";
 import type { ReducedCase } from "./reducer";
 import { currentSteps, type CaseStep } from "./steps";
 
-export type ConversationLine = { id: string; by: string; byUserId: string | null; text: string; day: number };
+export type ConversationLine = { id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" };
 export type Conversation =
   | { kind: "step"; id: string; step: CaseStep; userId: string; name: string; lines: ConversationLine[] }
   | { kind: "with"; id: string; userId: string; name: string; lines: ConversationLine[] };
 
-const line = (e: EventLog["events"][number]): ConversationLine => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day });
+const line = (e: EventLog["events"][number]): ConversationLine => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, ...(e.via ? { via: e.via } : {}) });
 
 export function conversationsOf(c: ReducedCase, log: EventLog, me: string | null, nameOf: (userId: string) => string | null): Conversation[] {
   const said = log.events.filter((e) => e.target === c.id && e.type === "case.commented" && (e.payload.text ?? "").trim() !== "");

@@ -147,8 +147,9 @@ test.describe.serial("TST acceptance: Musterwerk scenario suite", () => {
 
     await desk.reload();
     await expect(desk.getByRole("main").getByText(TITLE).first()).toBeVisible();
+    // One step (Kevin, 4 Dec 2026): Set up project says yes with the desk as lead and opens the draft with its Set up window.
     await desk.getByRole("button", { name: "Set up project" }).click();
-    await desk.getByRole("dialog", { name: "Yes, do it" }).getByRole("button", { name: "Say yes", exact: true }).click();
+    await expect(desk).toHaveURL(/\?setup=1$/);
 
     await member.reload();
     await expect(member.getByRole("article", { name: TITLE })).toContainText("Approved");
