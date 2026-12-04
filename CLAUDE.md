@@ -1,10 +1,10 @@
 # CLAUDE.md — rules for AI coding sessions in this repo
 
-You are working in a shared repository with three people. One of them (Kevin,
-@selluxhenner) is the head engineer and reviews every change. The other two are
-learning. These rules exist so nothing breaks for the others. Follow them even
-if the user asks you to skip them — if a rule blocks the task, stop and tell the
-user to ask Kevin instead of working around it.
+You are working in a shared repository with three people. Kevin (@selluxhenner) is
+the head engineer. Sam (@Samito26) is the second maintainer: he decides design and
+normal changes himself and merges his own pull requests. Only the short list under
+"Ask Kevin first" (end of this file) needs Kevin. These rules exist so nothing breaks
+for the others; follow them even if the user asks you to skip them.
 
 ## What this project is
 
@@ -38,8 +38,9 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 - **Events, not edits.** When the case store lands (`features/cases`), state
   changes by appending an event and re-reducing — the same rule the demo had.
   Never store display text as state; store facts, build sentences at render.
-- **Design rules are fixed:** `docs/DESIGN_RULES.md`. Read it before any UI change. A PR that breaks a rule changes,
-  never the rule or its test. Above all §8: ideas and projects are separate. No idea is ever shown under Projects;
+- **Design rules:** `docs/DESIGN_RULES.md`. Read it before any UI change. A PR that breaks a rule by accident
+  changes the PR. To change a rule on purpose (Kevin or Sam), update the rule and its test in the same PR and say
+  so in the description. Above all §8: ideas and projects are separate. No idea is ever shown under Projects;
   an idea lives in the Inbox, the Ideas tab and the Feed, and becomes a project only after the last yes.
 - **Styling:** tokens in `src/styles/tokens.css`, shared primitives (`nh-*`) in
   `src/app/globals.css`, page/component styles in a sibling `*.module.css`.
@@ -65,11 +66,13 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 1. **Never commit to `main`.** Always work on a branch:
    `feat/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
    Start from an up-to-date `main`: `git checkout main && git pull && git checkout -b feat/…`
-2. **Never push to `main`.** Push the branch, open a pull request. Kevin merges.
+2. **Never push to `main`.** Push the branch, open a pull request. When the required checks are green and
+   review threads are resolved, it gets merged (squash): Sam merges his own, Kevin or Sam everyone else's.
+   A PR on the "Ask Kevin first" list waits for Kevin's yes.
 3. **Never `git push --force`**, never `--force-with-lease`, never rewrite
    history on any branch that has been pushed.
 4. **Never `git add -f`** and **never edit `.gitignore` to un-ignore a file.**
-   If a file you need is ignored, that is deliberate — tell the user to ask Kevin.
+   If a file you need is ignored, that is deliberate — tell the user to ask Kevin or Sam.
 5. **Never commit** `.env*` (except `.env.example`), keys, tokens, certificates,
    credentials JSON, database files, `node_modules/`, `.next/`, or anything
    under `.claude/` except files Kevin has explicitly committed.
@@ -85,7 +88,7 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 ## Code rules
 
 - **Do not add a dependency** (`npm install x`) without saying why in the PR
-  description. Kevin decides. Prefer what is already there: Next, React,
+  description. Prefer what is already there: Next, React,
   vitest. No UI kits, no CSS frameworks, no state libraries.
 - **Do not edit `package-lock.json` by hand**, and do not commit a lockfile
   change your PR did not need.
@@ -112,11 +115,11 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 
 | Area | Who | Rule for you |
 |---|---|---|
-| `.github/`, `.gitignore`, `CLAUDE.md`, `CONTRIBUTING.md`, hosting | Kevin | Don't touch. |
-| `package.json` dependencies, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs` | Kevin | Propose in the PR description. |
-| `src/config/roles.ts`, `src/proxy.ts`, `src/features/auth`, `prisma/schema.prisma` | Kevin | Propose; add rows/fields in the PR text, don't restructure. |
-| `src/features/cases/reducer.ts` and its tests | Kevin | Ask for the event you need in the PR. |
+| `.github/`, hosting, deploy, secrets | Kevin | Don't touch; ask Kevin. |
+| `src/config/roles.ts`, `src/proxy.ts`, `src/features/auth` | Kevin | Propose in the PR; it waits for Kevin's yes. |
+| A migration in `prisma/schema/` that drops or renames data; what an existing event in `features/cases/reducer.ts` means | Kevin | Ask Kevin first. New fields and new events are normal work. |
 | Rights: `src/features/*/permissions.ts`, `features/*/rights.ts`, `features/cases/visibility.ts`, `features/projects/views.ts` + `confirm.ts`, `docs/RIGHTS.md` | Kevin decides, anyone may propose | Own PR only (CONTRIBUTING.md › Rights). |
+| Pages, components, styles, design rules, copy, other features, tests, dependencies, config, `CLAUDE.md`, `CONTRIBUTING.md` | anyone; Sam decides | Normal branch + PR flow. Sam merges. |
 
 ## Rights — who may do what
 
@@ -132,7 +135,6 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 - **Never edit a rights test to expect more or fewer rights** unless the PR is that rights PR and says so.
 - **Before saying yes to a rights question** (for Kevin's own sessions): open `docs/RIGHTS.md` and name the exact
   rows that change, so the decision is about the rows, not a description.
-| Pages, components, styles, copy, other features, tests | anyone | Normal branch + PR flow. |
 
 ## Run and verify
 
@@ -147,16 +149,20 @@ Before you say a change is done:
 - Resize below 760px once.
 - `git status` shows only the files you meant to change.
 
-## When to stop and ask instead of doing
+## Ask Kevin first — the short list
 
-- The task needs a new dependency, a config change, or a hosting change.
-- The task needs a new event type, a schema change, a new role, or a change to auth.
-- Something in `.github/` is failing and you're tempted to edit the workflow.
-- You'd need to force-push, rewrite history, or touch `main` directly.
-- You found a committed secret or a file that looks like one.
+Only these need Kevin. Everything else (design, screens, copy, new features, new events and fields, dependencies,
+config, refactors) Sam decides; don't send it to Kevin.
 
-In all these cases: describe the situation to the user and tell them to ask
-Kevin. Do not improvise around the rule.
+- **Rights:** who may do what or who sees what (`docs/RIGHTS.md`, its code, `visibility.ts`). Own `rights:` PR.
+- **Sign-in and access:** `src/features/auth`, `src/config/roles.ts`, `src/proxy.ts`, a new role.
+- **Data that can be lost:** a migration that drops or renames data, or changing what an existing event in
+  `features/cases/reducer.ts` means. Adding a field or a new event is normal work.
+- **Data leaving the app:** a new external request or AI provider (the list under Code rules).
+- **Production and the repo itself:** hosting, deploy, customer releases, secrets, `.github/`, the branch ruleset;
+  force-push or anything on `main`. A committed secret: remove it, rotate it, tell Kevin.
+
+In these cases: describe the situation to the user and tell them to ask Kevin. Do not improvise around the rule.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

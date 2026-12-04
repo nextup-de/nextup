@@ -2,7 +2,8 @@
 //
 // Nothing mutates the seed. Every count, clock and status on the page is derived from
 // seed + events at render time; a backend later just becomes another place the same events
-// come from. Pure: never reads the DOM, never touches storage. Only Kevin changes this file.
+// come from. Pure: never reads the DOM, never touches storage. New events are normal work; changing what an
+// existing event means is Kevin's call (CLAUDE.md › Ask Kevin first).
 //
 // Time: `log.day` is the demo clock, 0 = today. Seed cases carry `raisedDay` as a negative
 // offset; age = day - raisedDay. A paused clock (question sent) does not count towards the promise.

@@ -1,8 +1,10 @@
 # Contributing
 
-Three of us work in this repo. Kevin (@selluxhenner) reviews and merges
-everything. This page is the whole process — if you follow it, nothing you do
-can break the project for anyone else.
+Three of us work in this repo. Kevin (@selluxhenner) is the head engineer. Sam
+(@Samito26) is the second maintainer: he decides design and normal changes and
+merges his own pull requests. Kevin only needs to see the short list under
+"Ask Kevin first". This page is the whole process — if you follow it, nothing you
+do can break the project for anyone else.
 
 The one rule that matters most: **nobody pushes to `main`.** Not even Kevin.
 Everything goes through a branch and a pull request. GitHub is configured to
@@ -78,15 +80,18 @@ git push -u origin feat/inbox-sort-by-age
 
 Go to the repo on GitHub — there'll be a yellow "Compare & pull request" banner.
 Click it, fill in the template (what / why / how tested), click **Create**.
-Kevin is added as reviewer automatically.
+Kevin is added as reviewer automatically only when the PR touches a critical file
+(`.github/CODEOWNERS`).
 
 ### 6. Wait for the checks and the review
 
 Green checkmark = automated checks passed. Red X = click "Details", read the
 error, fix it on your branch, push again — the PR updates by itself.
 
-Kevin may leave comments. Fix what's asked, push again, reply "done" on the
-comment. When approved, Kevin merges.
+If someone leaves comments, fix what's asked, push again, reply "done" and resolve
+the thread (GitHub won't merge with open threads). When the checks are green, it gets
+merged with **Squash and merge**: Sam merges his own, Kevin or Sam the others. A PR on
+the "Ask Kevin first" list waits for Kevin's yes.
 
 ### 7. Clean up
 
@@ -115,7 +120,7 @@ git merge main
 If git says CONFLICT: open the file(s) it names, look for `<<<<<<<` /
 `=======` / `>>>>>>>` markers, decide what the file should look like, delete
 the markers, then `git add <file>` and `git commit`. If you're not sure how to
-resolve it, stop and ask Kevin — don't guess and don't delete the other
+resolve it, stop and ask Kevin or Sam — don't guess and don't delete the other
 person's code to make the error go away.
 
 ---
@@ -145,6 +150,21 @@ it without the table and the PR note is what is not OK.
 
 ---
 
+## Ask Kevin first — the short list
+
+Only these need Kevin. Everything else (design, screens, copy, new features, new events and fields, dependencies,
+config, refactors) Sam decides and merges.
+
+- **Rights:** who may do what or who sees what (`docs/RIGHTS.md`, its code, `visibility.ts`). Own `rights:` PR.
+- **Sign-in and access:** `src/features/auth`, `src/config/roles.ts`, `src/proxy.ts`, a new role.
+- **Data that can be lost:** a migration that drops or renames data, or changing what an existing event in
+  `features/cases/reducer.ts` means. Adding a field or a new event is normal work.
+- **Data leaving the app:** a new external request or AI provider (the list under Code rules).
+- **Production and the repo itself:** hosting, deploy, customer releases, secrets, `.github/`, the branch ruleset;
+  force-push or anything on `main`. A committed secret: remove it, rotate it, tell Kevin.
+
+---
+
 ## What not to do — and why
 
 | Don't | Because |
@@ -152,8 +172,8 @@ it without the table and the PR note is what is not OK.
 | `git push origin main` | Blocked, and it bypasses review. |
 | `git push --force` / `-f` | Overwrites other people's work. Never on a shared branch. |
 | `git add -f something` | Force-adding an ignored file. The ignore is on purpose. |
-| Edit `.gitignore`, `CLAUDE.md`, or anything in `.github/` | Kevin's. Ask. |
-| Add a new dependency (`npm install something`) | Changes how everyone runs the project. Say why in the PR; Kevin decides. |
+| Edit anything in `.github/` | CI, deploy and review settings. Ask Kevin. |
+| Add a new dependency without a reason | Changes how everyone runs the project. Say why in the PR. |
 | Change who may do what inside a feature or design PR | Rights are Kevin's call; mixed in, 20 lines hide in 600. See "Rights" above. |
 | Reformat a whole file "to clean it up" | 400-line diffs hide the 3 lines that matter. |
 | Commit `.env`, keys, passwords, tokens | It's public the second it's pushed. Rotate it and tell Kevin. |
@@ -175,6 +195,6 @@ it without the table and the PR note is what is not OK.
 
 ## Getting help
 
-Stuck on git → message Kevin with the exact command you ran and the exact error.
+Stuck on git → message Kevin or Sam with the exact command you ran and the exact error.
 Stuck on the code → open a **draft** PR with what you have and ask there; it's
 easier to help when the code is visible.
