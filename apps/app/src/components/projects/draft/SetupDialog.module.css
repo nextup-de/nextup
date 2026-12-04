@@ -47,3 +47,21 @@
   .row { flex-wrap: wrap; padding: var(--nh-sp-8) 0; }
   .tools { order: 1; flex-basis: 100%; justify-content: flex-start; }
 }
+
+/* A page's ⋯ menu (Paper "Set up · 2 page menu"): rename, change tools, move, remove. */
+.menuWrap { position: relative; flex: none; }
+.menu { position: absolute; z-index: 5; right: 0; top: calc(100% + var(--nh-sp-4)); min-width: 200px; display: flex; flex-direction: column; padding: var(--nh-sp-6); border-radius: var(--radius-md); background: var(--nh-card); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); }
+.menuItem { min-height: 36px; padding: var(--nh-sp-6) var(--nh-sp-10); border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: var(--nh-fs-sm); text-align: left; color: var(--nh-ink); cursor: pointer; }
+.menuItem:hover:not(:disabled) { background: var(--nh-fill); }
+.menuItem:disabled { color: var(--nh-ghost); cursor: default; }
+.menuItem[data-danger] { color: var(--nh-danger); }
+.menuLine { height: 1px; margin: var(--nh-sp-4) var(--nh-sp-8); background: var(--nh-line-soft); }
+
+/* The tools of a new page as tiles (Paper "adding a page"): name, one line, the order picked. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--nh-sp-8); }
+.tile { position: relative; display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-10) var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); font: inherit; text-align: left; cursor: pointer; }
+.tile strong { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink); }
+.tile span { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); }
+.tile[aria-pressed="true"] { border: 2px solid var(--nh-brand); padding: calc(var(--nh-sp-10) - 1px) calc(var(--nh-sp-12) - 1px); }
+.tile:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+.tile .order { position: absolute; top: var(--nh-sp-8); right: var(--nh-sp-8); min-width: 18px; height: 18px; border-radius: var(--radius-full); background: var(--nh-brand); color: var(--nh-on-brand); display: inline-flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 700; }

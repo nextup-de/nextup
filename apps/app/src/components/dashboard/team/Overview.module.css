@@ -613,6 +613,9 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
   /* Not the idea as a page of its project: that one lines up with the project page's edges. */
   :global([data-psb]) .root[data-open="true"]:not([data-in-page="true"]) { width: auto; margin-left: calc(-1 * var(--nh-sp-16)); margin-right: calc(-1 * var(--nh-sp-16)); }
   :global([data-psb]) .root[data-open="true"]:not([data-in-page="true"]) .div20 { padding: 0 var(--nh-sp-8); }
+  /* The NextUp AI chat open beside the idea (components/ideas/ai/IdeaAi.tsx): the page makes room as it does in a project. */
+  :global([data-testid="area-frame"]):has([data-testid="idea-ai-panel"]) .root[data-open="true"]:not([data-in-page="true"]) { width: auto; margin-left: calc(-1 * var(--nh-sp-16)); margin-right: calc(-1 * var(--nh-sp-16)); }
+  :global([data-testid="area-frame"]):has([data-testid="idea-ai-panel"]) .root[data-open="true"]:not([data-in-page="true"]) .div20 { padding: 0 var(--nh-sp-8); }
   /* The chats have their own page in the sidebar (Chats): the idea's overview is the idea alone. */
   :global([data-psb="open"]) .root[data-view="idea"] .div72 { display: none; }
 }

@@ -17,6 +17,8 @@ import { OVERLOAD_LOOP_TYPES, OVERLOAD_REMINDER_AUDIENCE } from "./areas/overloa
 import { PROJECT_LOOP_TYPES, PROJECT_REMINDER_AUDIENCE } from "./areas/project";
 import type { PlanEvent, ReminderAudienceFn } from "./areas/shared";
 import { ADD_MAIL_PREFIX, noticeChannelFor, type NoticeChannelRule } from "./channels";
+import { chosenChannels } from "./rows";
+import { FOLLOWING_TEMPLATE as FOLLOWING_COPY } from "@/features/loop/notice/case";
 import { followsTemplate, NOTIFY_GROUPS, type NotifyGroup } from "./digest";
 import { gateOf, prefOf, NO_PREF, type GateCompany } from "./gate";
 import { toPublicEvents } from "./public-events";
@@ -102,6 +104,9 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
     const viaTeams = !!ctx.teamsOn && !!p.teams;
     if (rule === "mail") return ["mail"];
     if (rule === "both") return viaTeams ? ["mail", "teams"] : ["mail"];
+    // The person's own choice for the notice's row (Paper "Notifications · interactions" 5): Teams, mail, both or only the bell.
+    const chosen = chosenChannels(template, ctx.prefs.filter((r) => r.userId === p.id), viaTeams);
+    if (chosen) return chosen;
     if (!viaTeams) return ["mail"];
     return group && hasPref(p.id, `${ADD_MAIL_PREFIX}${group}`) ? ["teams", "mail"] : ["teams"];
   };
@@ -111,8 +116,11 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
    * changed writes no second copy (INB/D5). `mail` is the address to use; none means mail cannot deliver, which is
    * written as a failed row when `diagnose` is set and no other channel reaches the person (so /admin sees it).
    */
-  const notify = (p: PlanPerson, rest: Rest, appKey: string, mail: string | null, diagnose: boolean) => {
+  const notify = (p: PlanPerson, rest: Rest, appKey: string, mail: string | null, diagnose: boolean, also?: "teams" | "mail") => {
     const channels = channelsFor(p, rest.template);
+    // The writer sent the message this way too (sendVia): it goes there as well; Teams that does not reach the person becomes mail.
+    const wanted = also === "teams" && !(ctx.teamsOn && p.teams) ? "mail" : also;
+    if (wanted && !channels.includes(wanted)) channels.push(wanted);
     const reachable = channels.some((c) => (c === "teams" ? true : !!mail));
     channels.forEach((c, i) => {
       const key = i === 0 ? rest.key : `${rest.key}:${c}`;
@@ -169,8 +177,10 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
       if (!p) continue;
       const mail = p.email && !sentTo.has(p.email) ? p.email : null;
       if (mail) sentTo.add(mail);
+      // A follower's copy is not the message's own: only the person it is for gets it the way the writer picked.
+      const also = n.template === FOLLOWING_COPY ? undefined : ev.payload.sendVia;
       notify(p, { key: `loop:${ev.id}:${p.id}`, template: n.template ?? `loop.${ev.type}`, locale: p.locale, subject: n.subject, text: n.text, link: n.link, data: { eventId: ev.id, subjectId: ev.target } },
-        `loop:${ev.id}:${p.id}:app`, mail, false);
+        `loop:${ev.id}:${p.id}:app`, mail, false, also === "teams" || also === "mail" ? also : undefined);
     }
   }
 
