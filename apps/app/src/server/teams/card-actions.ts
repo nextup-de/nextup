@@ -64,6 +64,23 @@ async function revisitDayOf(company: BotCompany, isoDate: string, today: number,
   return ahead >= 1 && ahead <= REVISIT_MAX_AHEAD ? today + ahead : null;
 }
 
+/** A reply from a message's card: the same case.commented the idea's conversation writes, into the same conversation. */
+async function messageReply(company: BotCompany, person: BotPerson, who: Parameters<typeof mayAppend>[0], state: State, submit: Submit, idemKey: string | null, title: string, locale: Locale): Promise<Card | null> {
+  const t = createT(locale);
+  const payload: EventPayload = { text: submit.text ?? "", ...(submit.stepId ? { stepId: submit.stepId } : { withUserId: submit.withUserId }) };
+  const verdict = mayAppend(who, { type: "case.commented", target: submit.caseId, payload }, state, locale);
+  if (!verdict.ok) return refusal(t("teams.refused", { reason: verdict.error }), locale);
+  const result = await appendEventRow(
+    company.id,
+    { id: crypto.randomUUID(), day: 0, type: "case.commented", actor: actorLabel(who), targetId: submit.caseId, payload },
+    { actorUserId: person.id, source: "teams", idemKey },
+  );
+  if (!result.ok) return refusal(t("teams.refused", { reason: result.error }), locale);
+  if (result.duplicate) return null;
+  const time = new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit" }).format(new Date());
+  return confirmCard({ outcome: "sent", title, time, link: `${companyBaseUrl(company.slug)}/cases/${encodeURIComponent(submit.caseId)}`, sandbox: company.stage === "sandbox" }, locale);
+}
+
 /**
  * The card to answer with, or null when this activity was already handled (Teams repeats activities;
  * the idempotency key `teams:<activity id>` makes the second one a no-op).
@@ -91,6 +108,8 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   // write nothing (K3). mayAppend refuses it too; this names the latest decision of the current cycle: a case that was
   // reopened (a no that came back, a second look) has none until it is decided again, and the card may decide it.
   const kase = state.cases.find((c) => c.id === submit.caseId);
+  // A reply in an idea's conversation is not a decision: it goes on after the yes, like in the app.
+  if (submit.kind === "message") return messageReply(company, person, who, state, submit, idemKey, kase?.title ?? "", locale);
   const latest = kase?.decided ? kase.history.findLast((e) => e.type === "case.decided") : undefined;
   if (latest) return refusal(t("teams.refusedAnswered", { name: latest.actor, time: decidedAt(latest.ts, locale) }), locale);
   const caseLink = `${companyBaseUrl(company.slug)}/cases/${encodeURIComponent(submit.caseId)}`;
