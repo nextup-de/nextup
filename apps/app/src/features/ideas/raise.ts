@@ -318,7 +318,7 @@ export function whenGroup(iso: string, now: Date): WhenGroup {
 }
 export const clockLabel = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : clock(d); };
 
-// "Raise it, Sam": the first name when there is one, the whole name when it starts with an initial.
+// "Good morning, Sam.": the first name when there is one, the whole name when it starts with an initial.
 export const greetName = (name: string) => { const first = name.trim().split(/\s+/)[0] ?? ""; return first.endsWith(".") || !first ? name : first; };
 
 export const initials = (name: string) => {

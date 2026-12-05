@@ -55,7 +55,7 @@ import { useKept } from "@/lib/use-kept";
 import type { Chip } from "./RaiseComposer";
 import { RaiseComposer } from "./RaiseComposer";
 import { actionsOf, RaiseActions, RaiseMenu, type MenuView } from "./RaiseMenu";
-import { PromptBody, PromptTray, type BodyFocus } from "./RaisePrompts";
+import { PromptAsk, PromptBody, type BodyFocus } from "./RaisePrompts";
 import { followDraft, mayFollow } from "@/features/cases/links";
 import { EMPTY_BODY, insertBlock, promptContext, segsContext, splitPrompts, splitSegs, type Caret, type Seg } from "@/features/ideas/prompts";
 import { DeskDialog, type Sent, type Work } from "./RaisePublish";
@@ -93,7 +93,7 @@ const MIN_EXCHANGES = FILLED_ANSWERS + 1;
 const MAX_SHOTS = 4; // screenshots kept with the case in this browser (lib/shots.ts)
 const sizeOf = (bytes: number) => (bytes > 1e6 ? (bytes / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1e3)) + " KB");
 type DeskPlan = { desks: Desk[]; aiOff: boolean }; // the desks to choose from, and whether the keywords made the proposal
-type Menu = { at: "start" | "chat" | "card" | "add"; view: MenuView } | null; // "add": under a start-page action button
+type Menu = { at: "start" | "chat" | "card" | "add"; view: MenuView } | null; // "start": under a start-page toolbar button; "add": over a chat one
 
 // The screens of an open idea, as the URL names them (`?idea=<draft id>&view=…`, no view = the chat). The URL
 // is the source of truth for which idea and which screen are open, so the browser's back and forward walk
@@ -161,6 +161,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const [startText, setStartText] = useKept(scope, "startText", "");
   const followed = useRef<string | null>(null); // the follow-up whose start was filled in: once, so a person's own edits are never overwritten
   const [segs, setSegs] = useKept<Seg[]>(scope, "segs", EMPTY_BODY); // the start composer's text and blocks under the headline
+  const [askHidden, setAskHidden] = useState(false); // the author closed the questions strip for this idea
   const [bodyFocus, setBodyFocus] = useState<BodyFocus | null>(null);
   const [startAff, setStartAff] = useKept<string[]>(scope, "startAff", []);
   const [files, setFiles] = useKept<Record<string, FileItem[]>>(scope, "files", {});
@@ -241,7 +242,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
   // The start page, empty: a new idea, or where the browser's back led from an open one.
   const toStart = useCallback(() => {
     studio.startNew(); setText(""); setAsk(null); setMenu(null); setOpenId(null);
-    setStage("start"); setStartText(""); setSegs(EMPTY_BODY); caretRef.current = null; setStartAff([]); setEvalOn(false); setSlot(newId("n"));
+    setStage("start"); setStartText(""); setSegs(EMPTY_BODY); setAskHidden(false); caretRef.current = null; setStartAff([]); setEvalOn(false); setSlot(newId("n"));
   }, [studio.startNew, setText, setOpenId, setStage, setStartText, setSegs, setStartAff, setSlot]); // eslint-disable-line react-hooks/exhaustive-deps -- studio.startNew is stable
 
   // The URL changed (a link, the back button, a reload): open the idea it names, or go to the start page.
@@ -391,7 +392,6 @@ function RaisePage({ script = false }: { script?: boolean }) {
     setMyFiles(myFiles.filter((x) => x.id !== id));
   };
   const openMenu = (at: NonNullable<Menu>["at"], v: MenuView = "main") => setMenu({ at, view: v });
-  const toggleMenu = (at: "start" | "chat") => setMenu((m) => (m ? null : { at, view: "main" }));
 
   // A screen of the open idea: a new entry in the browser's history, so back returns to the one before.
   const go = (v: View) => nav({ view: v });
@@ -617,7 +617,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const fileChips: Chip[] = myFiles.map((f) => ({ key: f.id, title: f.name, sub: t("ideas.pageChipAttached"), kind: "file", lead: (f.name.split(".").pop() || "file").slice(0, 4).toUpperCase(), img: f.img ? f.url : undefined, open: () => openMenu(stage === "start" ? "start" : "card", "file"), remove: () => removeFile(f.id) }));
 
   const menuFor = (at: NonNullable<Menu>["at"]) => menu && menu.at === at ? (
-    <RaiseMenu at={at === "card" ? "card" : "bar"} view={menu.view} onView={(v) => setMenu({ at, view: v })} onClose={() => setMenu(null)}
+    <RaiseMenu at={at === "card" ? "card" : at === "start" ? "under" : "bar"} view={menu.view} onView={(v) => setMenu({ at, view: v })} onClose={() => setMenu(null)}
       extras={extras} onExtras={(x) => preview.setExtras(key, x)} affected={affected} onAffected={setAffected}
       files={myFiles} onAddFiles={addFiles} onRemoveFile={removeFile} people={seed.people} depts={seed.depts} me={who.name} />
   ) : null;
@@ -724,10 +724,10 @@ function RaisePage({ script = false }: { script?: boolean }) {
       <div className={s.dockBar}>
         <RaiseComposer value={text} onChange={setText} onSubmit={send} fieldRef={chatField} sendLabel={t("ideas.pageSend")}
           placeholder={ask ?? t(published ? "ideas.pageFollowUp" : turns.length ? "ideas.pageAnswer" : "ideas.pageDescribe")}
-          canSend={!!text.trim() && !sending} chips={[]} strip={false}
-          actions={<RaiseActions rows={actionsOf(extras, myFiles.length, affected.length)} open={menu?.at === "add" ? menu.view : null}
-            onOpen={(v) => setMenu((m) => (m?.at === "add" && m.view === v ? null : { at: "add", view: v }))} menu={menuFor("add")} onAddFiles={addFiles} />}
-          onUnsupported={() => showToast(t("ideas.pageToastNoDictation"))} />
+          canSend={!!text.trim() && !sending} chips={[]}
+          actions={<RaiseActions rows={actionsOf(extras, myFiles.length, affected.length, locale)} open={menu?.at === "add" ? menu.view : null}
+            onOpen={(v) => setMenu((m) => (m?.at === "add" && m.view === v ? null : { at: "add", view: v }))} menu={menuFor("add")} onAddFiles={addFiles} compact />}
+          onProblem={showToast} />
       </div>
     </div>
   );
@@ -805,17 +805,19 @@ function RaisePage({ script = false }: { script?: boolean }) {
   };
 
   const main = stage === "start" ? (
-    <RaiseStart name={greetName(who.name)}
+    <RaiseStart name={greetName(who.name)} now={now}
       composer={
         <>
         {follows && <p className={s.follows} data-testid="raise-follows">{t("caseSee.followsUp", { title: follows.title })}</p>}
         <RaiseComposer value={startText} onChange={setStartText} onSubmit={startRaise} fieldRef={startField} sendLabel={t("ideas.pageAskNextUp")}
           placeholder={t("ideas.pageSharePlaceholder")} canSend={startText.trim().length >= 3 && !evaluating}
-          chips={[...chips, ...fileChips]} strip
-          menuOpen={menu?.at === "start"} onMenu={() => toggleMenu("start")} menu={menuFor("start")}
+          chips={fileChips}
+          actions={<RaiseActions rows={actionsOf(extras, myFiles.length, affected.length, locale)} open={menu?.at === "start" ? menu.view : null}
+            onOpen={(v) => setMenu((m) => (m?.at === "start" && m.view === v ? null : { at: "start", view: v }))} menu={menuFor("start")} onAddFiles={addFiles} />}
           body={<PromptBody segs={segs} onSegs={setSegs} caretRef={caretRef} focus={bodyFocus} onFocus={setBodyFocus} headRef={startField} />}
-          tray={<PromptTray onAdd={(p) => { const r = insertBlock(segs, caretRef.current, p); setSegs(r.segs); setBodyFocus({ seg: r.at, on: p.custom ? "label" : "text" }); }} />}
-          onUnsupported={() => showToast(t("ideas.pageToastNoDictation"))} />
+          ask={!askHidden && (startText.trim() || segsContext(segs).trim()) ? <PromptAsk segs={segs} onHide={() => setAskHidden(true)}
+            onAdd={(p) => { const r = insertBlock(segs, caretRef.current, p); setSegs(r.segs); setBodyFocus({ seg: r.at, on: p.custom ? "label" : "text" }); }} /> : null}
+          onProblem={showToast} />
         </>
       } />
   ) : shownView === "idea" ? (
