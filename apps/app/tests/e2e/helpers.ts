@@ -66,11 +66,17 @@ export async function raiseLine(page: Page, title: string) {
   await expect(aiMessages(page).first()).toBeVisible({ timeout: 30_000 });
 }
 
+/** The raise page is busy while a reply is on its way (aria-busy); once it is stored the dock settles: the field, or Publish. */
+export async function settled(page: Page) {
+  await expect(page.locator("[data-raise-root]")).not.toHaveAttribute("aria-busy", "true", { timeout: 30_000 });
+}
+
 /**
  * Send an answer to the coach and wait for its reply. On a live stack the reply shows while it
  * streams, but Enter is ignored until it is stored - Send turns on then, so wait for that first.
  */
 export async function answerCoach(page: Page, text: string) {
+  await settled(page);
   const before = await aiMessages(page).count();
   // Once the idea is ready the dock is Publish with Keep editing, not the field (Raise.tsx): Keep editing brings the field back.
   const keep = page.getByRole("button", { name: "Keep editing", exact: true });
@@ -80,6 +86,7 @@ export async function answerCoach(page: Page, text: string) {
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled({ timeout: 30_000 });
   await box.press("Enter");
   await expect(aiMessages(page)).toHaveCount(before + 1, { timeout: 30_000 });
+  await settled(page);
 }
 
 /**

@@ -846,7 +846,8 @@ function RaisePage({ script = false }: { script?: boolean }) {
 
   return (
     <RaisePeople.Provider value={{ people: seed.people, depts: seed.depts }}>
-    <div className={s.root} data-sb={sb} data-raise-root="">
+    {/* Busy while a reply is on its way: the dock (the field, or Publish) settles once it is stored. */}
+    <div className={s.root} data-sb={sb} data-raise-root="" aria-busy={!!sending || undefined}>
       <Sync run={syncScript} />
       <div className={s.sbShell}>
         <RaiseSidebar pages={ideaPages} query={query} onQuery={setQuery} onHide={() => { setSb("hidden"); setMenu(null); }} card={card} rows={rows} loaded={studio.loaded}
