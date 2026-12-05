@@ -77,8 +77,11 @@
 .postingOptions { display: flex; flex-wrap: wrap; gap: var(--nh-sp-8) var(--nh-sp-20); }
 .postingOption { display: flex; align-items: center; gap: var(--nh-sp-8); min-width: 0; cursor: pointer; font-size: var(--nh-fs-sm); }
 .postingName { font-weight: 600; color: var(--nh-ink); }
-.postingSub { color: var(--nh-mute); }
-.postingHelp { margin: 0; font-size: var(--nh-fs-sm); color: var(--nh-mute); }
+.postingHelp { margin: var(--nh-sp-6) 0 0; font-size: var(--nh-fs-sm); color: var(--nh-mute); }
+.postingMore { margin: 0; }
+.postingMoreBtn { display: inline-flex; list-style: none; font-size: var(--nh-fs-sm); color: var(--nh-brand-ink); cursor: pointer; }
+.postingMoreBtn::-webkit-details-marker { display: none; }
+.postingMore[open] .postingMoreBtn { display: none; }
 .stillOpen { display: flex; flex-direction: column; gap: var(--nh-sp-4); padding: var(--nh-sp-14) var(--nh-sp-16); border-radius: var(--radius-md, 16px); background: var(--nh-card); }
 .stillOpenLabel { font-size: var(--nh-fs-md); font-weight: 600; color: var(--nh-ink-2); }
 .stillOpenList { margin: 0; padding-left: var(--nh-sp-18); font-size: var(--nh-fs-sm); color: var(--nh-mute); }
@@ -93,6 +96,9 @@
 .go:hover:not(:disabled) { background: var(--nh-brand-hover); }
 .go:active { transform: scale(.97); }
 .go:disabled { background: var(--nh-line); color: var(--nh-mute); cursor: default; transform: none; }
+/* Back: on the right, quiet - the brand's words, no fill - so Choose a desk stays the one to press. */
+.back { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--nh-sp-6); height: 42px; padding: 0 var(--nh-sp-12); border: none; border-radius: var(--radius-sm, 999px); background: transparent; color: var(--nh-brand-ink); font-family: inherit; font-size: var(--nh-fs-md); font-weight: 600; cursor: pointer; transition: background 160ms ease; }
+.back:hover { background: var(--nh-brand-tint); }
 
 /* Phones: the window fills the screen, the footer wraps under its hint, fields at 16px. */
 @media (max-width: 760px) {
@@ -108,6 +114,7 @@
   .foot { flex-wrap: wrap; padding: var(--nh-sp-12) var(--nh-sp-14) var(--nh-sp-14); }
   .hint { flex-basis: 100%; }
   .export { margin-left: auto; }
+  .back { order: -1; margin-left: 0; padding: 0 var(--nh-sp-8); }
 }
 
 @keyframes affSoft { from { opacity: 0 } to { opacity: 1 } }

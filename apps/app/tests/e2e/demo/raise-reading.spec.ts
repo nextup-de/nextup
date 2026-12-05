@@ -3,7 +3,7 @@
 // none, or when a reading stops coming, it says the rules checked it; a slow answer shows it is on its way, and
 // a message cut off by a reload comes back. What the reading itself says is services/brain's test.
 import type { Page, Route } from "@playwright/test";
-import { aiMessages, ANSWER, expect, showSidebar, START, test } from "../helpers";
+import { aiMessages, ANSWER, expect, settled, showSidebar, START, test } from "../helpers";
 
 type Dials = { value: number; feasibility: number; cost: number; fit: number; risk: number };
 const reading = (d: Dials, open: string[]) => ({
@@ -46,6 +46,10 @@ async function raise(page: Page, text = "Book the test rig by slot") {
   await page.getByRole("button", { name: "Ask NextUp" }).click();
 }
 async function say(page: Page, text: string) {
+  await settled(page);
+  // A ready idea's dock is Publish with Keep editing (Raise.tsx): Keep editing brings the field back.
+  const keep = page.getByRole("button", { name: "Keep editing", exact: true });
+  if (await keep.isVisible()) await keep.click();
   const box = page.getByRole("textbox", { name: ANSWER });
   await box.fill(text);
   await box.press("Enter");

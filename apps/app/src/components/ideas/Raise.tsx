@@ -58,7 +58,7 @@ import { actionsOf, RaiseActions, RaiseMenu, type MenuView } from "./RaiseMenu";
 import { PromptAsk, PromptBody, type BodyFocus } from "./RaisePrompts";
 import { followDraft, mayFollow } from "@/features/cases/links";
 import { EMPTY_BODY, insertBlock, promptContext, segsContext, splitPrompts, splitSegs, type Caret, type Seg } from "@/features/ideas/prompts";
-import { DeskDialog, type Sent, type Work } from "./RaisePublish";
+import { DeskDialog, DeskFinding, type Sent, type Work } from "./RaisePublish";
 import { PreviewLoading, PublishPreview, type Look } from "./PublishPreview";
 import { RaiseExport } from "./RaiseExport";
 import { RaiseChat, repeatsAsk, type ChatMsg, type PastTopic, type Read } from "./RaiseChat";
@@ -183,6 +183,8 @@ function RaisePage({ script = false }: { script?: boolean }) {
   // Per reply of NextUp's: the topics it left unclear, as they stood when the author answered it - they stay under it.
   const [asked, setAsked] = useKept<Record<string, string[]>>(scope, "asked", {});
   const [prepping, setPrepping] = useState(false); // the second between "Publish" and the last look (PreviewLoading)
+  // "Keep editing" pressed under this reply: the composer is back instead of Publish, until NextUp answers again.
+  const [keepEdit, setKeepEdit] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const startField = useRef<HTMLTextAreaElement>(null);
   const shownRouting = useRef<{ proposal: CaseProposal; hash: string } | null>(null); // the proposal the desk window showed, and the text it was made for
@@ -644,7 +646,6 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const msgs: ChatMsg[] = turns.flatMap((turn, i): ChatMsg[] => {
     if (i === firstIdx) return [];
     if (turn.role === "user") { const u = splitUpdate(turn.text); return [{ id: turn.id, role: "user", text: u.said, note: u.updated ? ideaChanged : null }]; }
-    const isLast = turn.id === lastAi && !sending;
     return [{
       id: turn.id, role: "ai", text: stripTags(turn.text),
       read: turn.id === lastAi ? read : undefined, // stays while the next reply is on its way, so the page does not jump
@@ -654,7 +655,6 @@ function RaisePage({ script = false }: { script?: boolean }) {
         const g = gaps.filter((x) => x.id === id);
         return g.length || script ? g : [{ id, label: topicLabel(id, locale), ask: id, status: "open", settled: true }];
       }),
-      publish: isLast && !published && canFinalize,
     }];
   });
   if (sending) {
@@ -680,8 +680,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const railGaps: Topic[] = asking ? gaps.map((g) => ({ ...g, status: g.id === asking.id ? "active" : g.status === "active" ? "open" : g.status })) : gaps;
 
   const card: DraftCard | null = stage === "chat" && draft ? {
-    title: draft.title || idea.title, published,
-    working: pubStep && !("desks" in pubStep) ? pubStep : null, onRename: (title) => void studio.save({ title }),
+    title: draft.title || idea.title, published, onRename: (title) => void studio.save({ title }),
     hasIdea: firstIdx >= 0, ideaOn: shownView === "idea", ideaEdited: !!edit, onIdea: () => { setMenu(null); go(shownView === "idea" ? "chat" : "idea"); },
     aiOn: shownView === "analysis", analysed: turns.length > 0, onAI: () => go(shownView === "analysis" ? "chat" : "analysis"),
     acts: chips, files: fileChips,
@@ -708,8 +707,23 @@ function RaisePage({ script = false }: { script?: boolean }) {
       id: c.id, title: c.title, when: f(c.raisedDay), group: dayGroup(S.day - c.raisedDay), current: false, pinned: false, published: true, preview: t("ideas.pageRowPublished"),
     })));
 
-  const composerChat = (
+  // Ready to go (the rail is done): the dock is Publish, with Keep editing beside it, instead of the field. Keep editing
+  // brings the field back until NextUp answers again. While NextUp finds the desk and the desk window is open, no dock.
+  const offerPublish = !!lastAi && !sending && !published && canFinalize && !asking && keepEdit !== lastAi;
+  const keepEditing = () => { setKeepEdit(lastAi); setTimeout(() => chatField.current?.focus(), 0); };
+  // Keep editing, then nothing written and the focus gone elsewhere (not into the dock's own buttons or menus): Publish is back.
+  const leftEmpty = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (keepEdit !== null && keepEdit === lastAi && !text.trim() && !menu && !e.currentTarget.contains(e.relatedTarget as Node | null)) setKeepEdit(null);
+  };
+  const composerChat = pubStep || prepping ? null : offerPublish ? (
     <div className={s.dock}>
+      <div className={`${s.dockBar} ${s.ready}`} role="group" aria-label={t("ideas.chatReady")}>
+        <button type="button" className={s.readyGo} onClick={openLook}><Icon name="up" size={13} width={2.4} />{t("ideas.chatPublish")}</button>
+        <button type="button" className={s.readyEdit} onClick={keepEditing}>{t("ideas.chatKeepEditing")}</button>
+      </div>
+    </div>
+  ) : (
+    <div className={s.dock} onBlur={leftEmpty}>
       <div className={s.editedWrap}>
         {edit && (
           <div className={s.edited}>
@@ -831,19 +845,22 @@ function RaisePage({ script = false }: { script?: boolean }) {
     <RaiseChat msgs={msgs} scores={lastAi ? <ScoreStrip {...analysis} onAnalysis={() => go("analysis")} /> : null} typing={!!sending && !sending.reply} slowNote={script ? null : t(sending?.step === "coaching" ? "ideas.chatSlowCoach" : "ideas.chatSlow")} error={studio.error}
       thinking={evaluating && studio.evalRun && firstText ? { run: studio.evalRun, sub: t("ideas.pageWordsFrom", { n: (firstText.match(/\S+/g) || []).length, who: who.handle ?? who.name, line: who.line }) } : null}
       gaps={railGaps} onAsk={(g) => { setAsk(g.ask); setTimeout(() => chatField.current?.focus(), 0); }}
-      onPublish={openLook}
       dock={composerChat} followKey={turns.length + ":" + (sending ? sending.reply.length : -1) + ":" + (draft?.id ?? "") + ":" + (asking?.id ?? "")} />
   );
 
   return (
     <RaisePeople.Provider value={{ people: seed.people, depts: seed.depts }}>
-    <div className={s.root} data-sb={sb} data-raise-root="">
+    {/* Busy while a reply is on its way: the dock (the field, or Publish) settles once it is stored. */}
+    <div className={s.root} data-sb={sb} data-raise-root="" aria-busy={!!sending || undefined}>
       <Sync run={syncScript} />
       <div className={s.sbShell}>
         <RaiseSidebar pages={ideaPages} query={query} onQuery={setQuery} onHide={() => { setSb("hidden"); setMenu(null); }} card={card} rows={rows} loaded={studio.loaded}
           onPick={(id) => { if (isSampleId(id)) router.push(href(ideaPath(id))); else openDraft(id); }} onPin={preview.togglePin} onNew={newIdea} />
       </div>
       <button type="button" className={s.scrim} onClick={() => setSb("hidden")} aria-label={t("ideas.pageCloseSidebar")} />
+      {pubStep && !("desks" in pubStep) && (
+        <DeskFinding work={pubStep} steps={[t("ideas.pageStepReading"), t("ideas.pageStepRouter"), t("ideas.pageStepOrg"), t("ideas.pageStepRanking")]} />
+      )}
       {pubStep && "desks" in pubStep && (
         <DeskDialog desks={pubStep.desks} aiOff={pubStep.aiOff} search={(q) => otherDesks(seed.routes, seed.seats, q, locale).map(withAnswer)} work={pubWork} sent={sent} mineHref={href("/ideas")}
           onCancel={() => { setPubStep(null); setSent(null); }} onConfirm={(to) => void publish(to)} />
@@ -853,7 +870,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
         <PublishPreview look={shownLook} onLook={setLook} stillOpen={stillOpen}
           affected={affected} depts={seed.depts.map((d) => d.name)} onAffected={setAffected}
           files={myFiles} onAddFiles={addFiles} onRemoveFile={removeFile}
-          onClose={() => go("chat")} onConfirm={confirmLook}
+          onClose={() => go("chat")} onBack={() => { go("chat"); keepEditing(); }} onConfirm={confirmLook}
           onExport={() => { if (!mine && shownLook) setLook(shownLook); go("export"); }}
           posting={choosesPosting({ role, name: who.name, handle: who.handle ?? null }) && who.handle ? { handle: who.handle, name: who.name, asName: postsByName, onChange: setAsName } : undefined} />
       )}

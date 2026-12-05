@@ -3,8 +3,9 @@
 // NextUp looks for a receiver. The idea laid out as the receiver's inbox will show it, every part the
 // author wrote editable in place and the missing ones addable (IdeaCard.tsx, shared with the Idea view); NextUp's analysis only as a locked note.
 // "Choose a desk" opens the desk window (RaisePublish.tsx).
-// "Export" (Claude Design handoff "Export button", in place of Back) opens the export view (RaiseExport.tsx). Props in.
-import { useEffect, useRef } from "react";
+// "Export" (Claude Design handoff "Export button") opens the export view (RaiseExport.tsx); "Back", on the right, goes back to the
+// chat with the field open to keep editing. Props in.
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { IdeaCard, type Look } from "./IdeaCard";
 import s from "./PublishPreview.module.css";
@@ -45,6 +46,7 @@ export function PublishPreview(p: {
   /** What the rail still had open when the draft reached its turn limit (plan REM, R1); empty otherwise. */
   stillOpen?: readonly string[];
   onClose: () => void; onConfirm: () => void;
+  onBack: () => void; // "Back": to the chat, the field open to keep editing
   onExport: () => void; // the export view (RaiseExport.tsx): the A4 page, copied, saved as .doc or PDF
   /** A member with a handle chooses who it is posted as (decision Q1.7); missing for everyone else, who posts by name. */
   posting?: { handle: string; name: string; asName: boolean; onChange: (asName: boolean) => void };
@@ -54,6 +56,7 @@ export function PublishPreview(p: {
   const panel = useRef<HTMLDivElement>(null);
   const ok = !!look.title.trim() && !!look.description.trim();
   const { onClose } = p;
+  const [explain, setExplain] = useState(false); // who reads what, under "Posted as": on "More", or once the choice changes
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; });
 
@@ -87,15 +90,18 @@ export function PublishPreview(p: {
               <legend className={s.postingLegend}>{t("ideas.pubPostedAs")}</legend>
               <div className={s.postingOptions}>
                 <label className={s.postingOption}>
-                  <input type="radio" name="posting" checked={!p.posting.asName} onChange={() => p.posting?.onChange(false)} data-testid="raise-posting-handle" />
-                  <span><span className={s.postingName}>{p.posting.handle}</span> <span className={s.postingSub}>{t("ideas.pubPostedHandle")}</span></span>
+                  <input type="radio" name="posting" checked={!p.posting.asName} onChange={() => { p.posting?.onChange(false); setExplain(true); }} data-testid="raise-posting-handle" />
+                  <span className={s.postingName}>{p.posting.handle}</span>
                 </label>
                 <label className={s.postingOption}>
-                  <input type="radio" name="posting" checked={p.posting.asName} onChange={() => p.posting?.onChange(true)} data-testid="raise-posting-name" />
-                  <span><span className={s.postingName}>{p.posting.name}</span> <span className={s.postingSub}>{t("ideas.pubPostedName")}</span></span>
+                  <input type="radio" name="posting" checked={p.posting.asName} onChange={() => { p.posting?.onChange(true); setExplain(true); }} data-testid="raise-posting-name" />
+                  <span className={s.postingName}>{p.posting.name}</span>
                 </label>
               </div>
-              <p className={s.postingHelp}>{p.posting.asName ? t("ideas.pubPostedNameHelp") : t("ideas.pubPostedHandleHelp")}</p>
+              <details className={s.postingMore} open={explain} onToggle={(e) => setExplain(e.currentTarget.open)}>
+                <summary className={s.postingMoreBtn}>{t("ideas.pubPostedMore")}</summary>
+                <p className={s.postingHelp}>{p.posting.asName ? t("ideas.pubPostedNameHelp") : t("ideas.pubPostedHandleHelp")}</p>
+              </details>
             </fieldset>
           )}
 
@@ -117,6 +123,10 @@ export function PublishPreview(p: {
           <button type="button" className={s.go} disabled={!ok} onClick={p.onConfirm}>
             {t("ideas.pubFindReceiver")}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+          <button type="button" className={s.back} onClick={p.onBack}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            {t("ideas.pubBack")}
           </button>
         </div>
       </div>

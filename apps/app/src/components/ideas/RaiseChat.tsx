@@ -19,17 +19,15 @@ import s from "./Raise.module.css";
 export type Read = { dials: Dial[]; moved: Partial<Record<DialKey, Move>>; open: Topic[]; byAi: boolean };
 // `idea`: the first message - the idea as asked, its title, what was written under it and its details
 // (affected, files, receiver, colleagues, meeting).
-// `publish`: the one "Publish" button under the latest reply, once the conversation is long enough; it opens
-// the last look, from which the final document is sent.
 // `asked`: under an earlier reply, the point it left unclear, with where it stands now (ticked once clear).
-export type ChatMsg = { id: string; role: "ai" | "user"; text: string; note?: string | null; idea?: { body: string; details: { key: string; value: string }[] }; read?: Read; asked?: PastTopic[]; publish?: boolean; link?: { label: string; href: string } };
+export type ChatMsg = { id: string; role: "ai" | "user"; text: string; note?: string | null; idea?: { body: string; details: { key: string; value: string }[] }; read?: Read; asked?: PastTopic[]; link?: { label: string; href: string } };
 // A point an earlier reply asked. `settled`: it is no longer on the list and nothing says it was answered - the
 // model words its questions anew each turn - so it stays as it was asked, no tick and nothing to click.
 export type PastTopic = Topic & { settled?: boolean };
 // A reading's point is one question, so its short name is the same words: said once.
 export const repeatsAsk = (g: Topic) => g.label === g.ask.replace(/[.?]$/, "");
 
-export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gaps, onAsk, onPublish, dock, followKey }: {
+export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gaps, onAsk, dock, followKey }: {
   msgs: ChatMsg[];
   scores: React.ReactNode; // the five dials, pinned on top (ScoreStrip); null until NextUp has read the idea
   typing: boolean;
@@ -38,8 +36,7 @@ export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gap
   error: string;
   gaps: Topic[];
   onAsk: (g: Topic) => void;
-  onPublish: () => void;
-  dock: React.ReactNode;
+  dock: React.ReactNode; // the composer, or Publish with Keep editing once the idea is ready (Raise.tsx)
   followKey: string; // changes when the thread grows: scroll to its end
 }) {
   const t = useT();
@@ -73,11 +70,6 @@ export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gap
                   <div key={m.id} className={s.msg} data-role="ai">
                     {m.read && <Moved r={m.read} />}
                     {q ? <Question n={askedBefore(i) + 1} g={q} text={m.text} open={asked} /> : <Asked items={m.asked ?? []} text={m.text} />}
-                    {m.publish && (
-                      <div className={s.quick}>
-                        <button type="button" className={s.publish} data-state="ready" onClick={onPublish}><Icon name="up" size={11.25} width={2.4} />{t("ideas.chatPublish")}</button>
-                      </div>
-                    )}
                   </div>
                 );
               }
@@ -97,11 +89,6 @@ export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gap
                 {m.note && <span className={s.note}><Solid name="sparkle" size={8.25} fill="var(--nh-brand)" />{m.note}</span>}
                 {m.read && <Moved r={m.read} />}
                 {m.link && <div className={s.quick}><Link className={s.quickBtn} data-primary="ink" href={m.link.href}>{m.link.label}</Link></div>}
-                {m.publish && (
-                  <div className={s.quick}>
-                    <button type="button" className={s.publish} data-state="ready" onClick={onPublish}><Icon name="up" size={11.25} width={2.4} />{t("ideas.chatPublish")}</button>
-                  </div>
-                )}
               </div>
               );
             })}
