@@ -25,6 +25,7 @@ import { affectedOn, commentsOn, rescoresOn } from "@/features/cases/selectors";
 import { badgeTone, briefFor, briefForCase, personFor } from "@/features/ideas/brief";
 import { useLocale, useT } from "@/i18n/client";
 import { formatEuro } from "@/i18n/format";
+import { markSetupIntent } from "@/lib/setup-intent";
 
 
 /** Null when nothing is open, or the id is neither an idea waiting on this person nor a case on their desk or asked of them. */
@@ -120,6 +121,7 @@ export function useOpenItem(cid: string | null, close: () => void): IdeaProps | 
     if (key === "yes" && oneStep) {
       const id = act.accept(sc.id, { lead: { userId: actorUserId, name: actor } });
       showToast(t("shell.acceptDone", { days: sc.clock, from: sc.from }));
+      markSetupIntent(id);
       router.push(ctx.href("/projects/" + encodeURIComponent(id) + "?setup=1"));
     }
     else if ((key === "yes" || key === "yesWith") && projects) openSheet("accept", sc.id);

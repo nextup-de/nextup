@@ -5,7 +5,7 @@
 // done), Back goes back when one needs a second look, and a line shows its step. Every control is one act.project.* event,
 // shown only when the server's rules would let it through (features/projects/draft).
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PageHeader } from "@/components/ui/elements";
 import { stepLabel } from "@/features/approvals/steps";
@@ -28,6 +28,7 @@ import { SetupDialog } from "./SetupDialog";
 import { useProjectHints } from "./useProjectHints";
 import styles from "./Draft.module.css";
 import approvalStyles from "./ApprovalSteps.module.css";
+import { clearSetupIntent, hasSetupIntent } from "@/lib/setup-intent";
 
 // What Start needs (features/projects/draft: canStart); template and team are optional.
 const NEEDED = [
@@ -71,8 +72,10 @@ export function DraftView({ p }: { p: ReducedProject }) {
   // Whoever is asked to confirm the baseline (their inbox row links here) lands on the baseline, where the button is.
   const firstOpen: SetupStep = view.may.confirmBaseline ? "baseline" : STEPS.find((k) => k !== "start" && view.checklist[k] !== "done") ?? "start";
   const [opened] = useState<SetupStep>(firstOpen);
-  // From the Inbox's Set up project (?setup=1): the window is open on arrival.
-  const [setup, setSetup] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("setup") === "1");
+  // From the Inbox's Set up project (?setup=1): the window is open on arrival. On a client move the first render may still see the
+  // old address, so this tab's own Set up project counts too (lib/setup-intent).
+  const [setup, setSetup] = useState(() => typeof window !== "undefined" && (new URLSearchParams(window.location.search).get("setup") === "1" || hasSetupIntent(p.id)));
+  useEffect(() => { if (setup) clearSetupIntent(); }, [setup]);
   const maySetup = r.check("project.invited", { userId: "-", role: "member" }).ok || r.check("project.page.added", { pageId: "probe", title: "-", icon: "doc", tools: [] }).ok;
   const [picked, setPicked] = useState<SetupStep | null>(null);
   const invited = useSyncExternalStore(onHash, () => window.location.hash.startsWith("#invite-"), () => false);

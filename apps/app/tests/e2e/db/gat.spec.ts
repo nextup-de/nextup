@@ -14,7 +14,7 @@
 // Set up in the database where the UI is not the point: the org, and the raises that only need to exist. The clock is moved by running it with a later
 // `now`, as tests/db/gat-clock.test.ts does. Own company, made straight in the database and deleted at the end, like nor.spec.ts and res.spec.ts.
 import type { Browser, Page } from "@playwright/test";
-import { expect, passSecondFactor, publishIdea, test, vis, yourMove } from "../helpers";
+import { expect, passSecondFactor, publishIdea, test, vis } from "../helpers";
 import { DEFAULT_CALENDAR } from "../../../src/features/clock";
 import { dateOfWorkday, workdayOf } from "../../../src/features/clock/calendar";
 import { getDb } from "../../../src/lib/db/client";
@@ -294,11 +294,12 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       // The people, each through the head of their step: the budget approver (the plant manager covers 12k above the desk's 5k) with the amount,
       // the council through its secretary, the role rule through the safety officer.
       await expect.poll(async () => { await runClockOnce(); return (await ruleSteps(first)).length; }, { timeout: 45_000 }).toBe(3);
-      expect((await ruleSteps(first)).map((e) => e.payload)).toEqual([
+      // One clock run adds all three at once, so their order is not fixed.
+      expect((await ruleSteps(first)).map((e) => e.payload)).toEqual(expect.arrayContaining([
         expect.objectContaining({ stepKind: "approval", toUserId: id.plant, amountEur: 12_000 }),
         expect.objectContaining({ stepKind: "approval", toUserId: id.secretary }),
         expect.objectContaining({ stepKind: "approval", toUserId: id.safety }),
-      ]);
+      ]));
       await page.goto(`/${SLUG}/idea?id=${first}`);
       await expect(vis(page, "idea-steps")).toBeVisible();
       await expect(vis(page, "decide-setup")).toBeDisabled();
@@ -390,9 +391,11 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
 
       const raiser = await signIn(browser, RAISER);
       await raiser.goto(`/${SLUG}/idea?id=${third}`);
-      await expect(vis(raiser, "idea-rejected")).toContainText(REFUSAL);
-      await expect(raiser.getByTestId("your-move")).toContainText("A quote under the plant manager's limit");
-      await (await yourMove(raiser, "Send it again")).click();
+      // The raiser's status box holds the no: its reason, what would make it a yes, and Send it again.
+      const status = raiser.getByTestId("raiser-status");
+      await expect(status).toContainText(REFUSAL);
+      await expect(status).toContainText("A quote under the plant manager's limit");
+      await status.getByTestId("idea-resend").click();
       await expect.poll(async () => (await eventsOf("case.reopened", third)).length).toBe(1);
       expect((await eventsOf("case.reopened", third))[0]).toMatchObject({ actorUserId: id.raiser, payload: { why: "resent" } });
       await raiser.context().close();
