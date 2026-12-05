@@ -27,7 +27,9 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  // The microphone for our own pages only (dictation in the raise composer, Kevin 5 Dec 2026); frames and other
+  // origins still may not, and the browser still asks the person once.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=()" },
   // Browsers ignore HSTS over plain http, so sending it everywhere is safe; over https it pins
   // the host to https for a year.
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
