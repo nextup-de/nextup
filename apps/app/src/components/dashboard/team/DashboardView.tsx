@@ -64,6 +64,7 @@ import { raiserBox } from "@/features/cases/raiser-box";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
 import { seesRouting } from "@/features/cases/routing-trail";
+import { hasSetupIntent } from "@/lib/setup-intent";
 
 // A count beside a menu label: nothing at 0 (lib/utils/quiet.ts).
 const quietCount = (n: number) => (n > 0 ? <span className={s.count}>{n}</span> : null);
@@ -229,7 +230,8 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
     const p = id ? visibleProjectsFor(ctx.S, viewer, ctx.demo).find((x) => x.id === id) : undefined;
     return p && (!isOpenDraft(p) || onDraft(p, viewer.userId)) ? p.id : null;
   })();
-  useEffect(() => { if (grewInto) router.replace(href("/projects/" + grewInto)); }, [grewInto, router, href]);
+  // Right after this tab's own "Set up project" the move keeps the Set up window open (lib/setup-intent).
+  useEffect(() => { if (grewInto) router.replace(href("/projects/" + grewInto + (hasSetupIntent(grewInto) ? "?setup=1" : ""))); }, [grewInto, router, href]);
 
   // Opening or switching: the pane scrolls to its top and rises in (the design's componentDidUpdate).
   useEffect(() => {

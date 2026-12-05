@@ -326,7 +326,8 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await page.goto(`/${SLUG}/inbox`);
       await page.waitForLoadState("networkidle");
       await expect(page.getByRole("main").getByText(DUP1_TITLE).first()).toBeVisible();
-      await expect(page.getByRole("main").getByText(DUP2_TITLE), "a merged case is off the desk").toHaveCount(0);
+      // Its card is gone; the desk's own "New case on your desk" notice may still name it in the updates list.
+      await expect(page.getByRole("main").getByRole("button", { name: new RegExp(`^${DUP2_TITLE}`) }), "a merged case is off the desk").toHaveCount(0);
       await page.context().close();
     });
 
@@ -446,13 +447,17 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await again.context().close();
     });
 
-    // ── no notice of its own (D21) ─────────────────────────────────────────────────────────────────────────────────
-    await test.step("no merge, link or follow-up sent a notice of its own; the sandbox sent nothing outside", async () => {
+    // ── notices: a merge tells both raisers (Paper "Notifications · from idea to project", #1084); a link or a follow-up
+    //    still sends nothing of its own (D21) ─────────────────────────────────────────────────────────────────────────
+    await test.step("a merge tells both raisers; no link or follow-up sent a notice of its own; the sandbox sent nothing outside", async () => {
       await dispatchOnce();
       const rows = await db().outboxMessage.findMany({ where: { companyId } });
       expect(rows.length, "the loop's own mails exist").toBeGreaterThan(outboxBefore);
-      for (const row of rows) expect(row.template, "a notice of a merge, a link or a follow-up").not.toMatch(/merge|link|follow/i);
-      expect(await raisedFor(id.tina), "the raiser of the merged case was not mailed about the merge").toBe(tinaMailBefore);
+      for (const row of rows) expect(row.template, "a notice of a link or a follow-up").not.toMatch(/link|follow/i);
+      const merged = rows.filter((r) => r.template === "loop.case.merged");
+      expect(merged.map((r) => r.recipientUserId), "both raisers of dup2's merge heard of it").toEqual(expect.arrayContaining([id.tina, id.max]));
+      expect(await raisedFor(id.tina), "the raiser of the merged case got the merge notice and nothing else")
+        .toBe(tinaMailBefore + merged.filter((r) => r.recipientUserId === id.tina).length);
       for (const row of rows.filter((r) => r.channel !== "inapp")) expect({ status: row.status, lastError: row.lastError }, `${row.template} (${row.channel}) on a sandbox`).toEqual({ status: "skipped", lastError: "sandbox" });
     });
   });
