@@ -10,7 +10,6 @@ import { ShowAll, useCapped } from "@/components/ui/elements";
 import { LIST_TOP } from "@/lib/utils/quiet";
 import { useT } from "@/i18n/client";
 import { Icon, Search, Solid } from "./raiseIcons";
-import { Working, type Work } from "./RaisePublish";
 import { PersonButton } from "./RaisePerson";
 import type { Chip } from "./RaiseComposer";
 import s from "./Raise.module.css";
@@ -19,7 +18,7 @@ export type IdeaRow = { id: string; title: string; when: string; group: WhenGrou
 
 const GROUPS = [["today", "ideas.sideToday"], ["week", "ideas.sideThisWeek"], ["earlier", "ideas.sideEarlier"]] as const;
 export type DraftCard = {
-  title: string; published: boolean; working: Work | null; onRename: (title: string) => void;
+  title: string; published: boolean; onRename: (title: string) => void;
   hasIdea: boolean; ideaOn: boolean; ideaEdited: boolean; onIdea: () => void;
   aiOn: boolean; analysed: boolean; onAI: () => void;
   acts: Chip[]; files: Chip[];
@@ -129,9 +128,8 @@ function Card({ c }: { c: DraftCard }) {
   return (
     <div className={s.card}>
       <div className={s.cardAnchor}>{c.menu}</div>
-      {/* One Publish, under the coach's latest reply (DESIGN_RULES §9): here only what it is doing, or that it went out. */}
-      {c.working ? <div className={s.publish} data-state="working" role="status"><Working work={c.working} /></div>
-        : c.published ? <div className={s.publish} data-state="published"><Icon name="check" size={11.25} width={2.8} />{t("ideas.sidePublished")}</div> : null}
+      {/* One Publish, in the chat's dock (DESIGN_RULES §9); finding the desk is a window in the middle. Here only that it went out. */}
+      {c.published ? <div className={s.publish} data-state="published"><Icon name="check" size={11.25} width={2.8} />{t("ideas.sidePublished")}</div> : null}
 
       <div className={s.halves}>
         {c.hasIdea && (

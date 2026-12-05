@@ -46,6 +46,9 @@ async function raise(page: Page, text = "Book the test rig by slot") {
   await page.getByRole("button", { name: "Ask NextUp" }).click();
 }
 async function say(page: Page, text: string) {
+  // A ready idea's dock is Publish with Keep editing (Raise.tsx): Keep editing brings the field back.
+  const keep = page.getByRole("button", { name: "Keep editing", exact: true });
+  if (await keep.isVisible()) await keep.click();
   const box = page.getByRole("textbox", { name: ANSWER });
   await box.fill(text);
   await box.press("Enter");

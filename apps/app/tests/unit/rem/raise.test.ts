@@ -31,7 +31,7 @@ it("REM raise publishes at the turn limit", () => {
 
 it("REM raise lists open points", () => {
   const look = { title: TITLE, description: "d", context: "", prompts: [] };
-  const base = { look, onLook: () => {}, affected: [], depts: [], onAffected: () => {}, files: [], onAddFiles: () => {}, onRemoveFile: () => {}, aiLine: "x", onClose: () => {}, onConfirm: () => {}, onExport: () => {} };
+  const base = { look, onLook: () => {}, affected: [], depts: [], onAffected: () => {}, files: [], onAddFiles: () => {}, onRemoveFile: () => {}, aiLine: "x", onClose: () => {}, onBack: () => {}, onConfirm: () => {}, onExport: () => {} };
   const open = html(h(PublishPreview, { ...base, stillOpen: ["What it costs", "Who is affected"] }));
   expect(open).toContain('data-testid="raise-still-open"');
   expect(open).toContain("Still open");

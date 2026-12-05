@@ -85,7 +85,10 @@ Each bar also lists what is `missing`; the coach asks about the weakest one.
    latest one back as the brain's "last reading"; the local demo sends none.
 4. **Publish idea** opens only once the rail is done: NextUp has replied and every topic on the rail is answered, checked off or "not sure"; with an AI
    reading it opens after the idea plus two answers (`MIN_EXCHANGES`), never from the first answer (`railDone` and `canFinalize` in
-   `components/ideas/Raise.tsx`). Drafts save automatically on every turn: the row shows "Saved <time>", or "Published <time>" once it is raised, and
+   `components/ideas/Raise.tsx`). Then the chat's dock is one large **Publish** with **Keep editing** beside it instead of the field; Keep
+   editing brings the field back until NextUp answers again (`offerPublish`). The last look has **Back** on the right (to the field), and under
+   "Posted as" only the two choices: who reads what opens on "Who sees what?" or once the choice changes. After "Choose a desk" a window in the
+   middle shows NextUp's four steps (`DeskFinding`, the first evaluation's card), with no dock under it, until the desk window opens. Drafts save automatically on every turn: the row shows "Saved <time>", or "Published <time>" once it is raised, and
    "Save as draft" shows only before the first save (`saveLabel`). The company's threshold (`CompanyConfig.publishThreshold`, default 70) is set in the
    console under Company data (`/admin/company-data`, the idea studio card; `/admin/knowledge` only redirects there) and only drives the keyword
    advice (Approve at the line) where no model read the idea; with a reading, the advice is the model's. The page mints the case id and asks the server

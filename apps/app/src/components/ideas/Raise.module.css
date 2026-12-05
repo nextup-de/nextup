@@ -52,9 +52,6 @@
 .card { animation: affSoft 260ms ease backwards; flex: none; padding: var(--nh-sp-8) var(--nh-sp-10) var(--nh-sp-12); border-bottom: 1px solid var(--nh-line); display: flex; flex-direction: column; gap: var(--nh-sp-6); position: relative; }
 .cardAnchor { position: absolute; right: 0; top: 15px; width: 0; height: 0; }
 .publish { display: flex; align-items: center; justify-content: center; gap: var(--nh-sp-6); height: 34px; border: none; border-radius: var(--radius-xs, 999px); background: var(--nh-line); color: var(--nh-mute); font-family: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: default; transition: background 180ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }
-.publish[data-state="ready"] { background: var(--nh-brand); color: var(--nh-on-brand); cursor: pointer; }
-.publish[data-state="ready"]:hover { background: var(--nh-brand-hover); }
-.publish[data-state="ready"]:active { transform: scale(.97); }
 /* Done: a status, not a button - no fill, a hairline outline, muted text, the check in Decision Blue. */
 .publish[data-state="published"] { background: transparent; color: var(--nh-mute); box-shadow: inset 0 0 0 1px var(--nh-line); cursor: default; }
 .publish[data-state="published"] svg { color: var(--nh-brand); }
@@ -425,7 +422,6 @@
 .askedLine { display: flex; align-items: center; gap: var(--nh-sp-6); font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm-text); color: var(--nh-mute); }
 .askedLine:hover { color: var(--nh-ink-2); }
 .askedDone { flex: none; display: flex; color: var(--nh-ok); }
-.quick .publish { padding: 0 var(--nh-sp-16); } /* "Publish now" in the chat: the sidebar's Publish idea button, sized to its words */
 a.quickBtn { text-decoration: none; }
 
 .typing { align-self: flex-start; display: flex; align-items: center; gap: var(--nh-sp-4); padding: var(--nh-sp-8) 0; animation: affSoft 300ms ease backwards; }
@@ -447,6 +443,14 @@ a.quickBtn { text-decoration: none; }
 .undo { flex: none; height: 21px; padding: 0 var(--nh-sp-8); border: none; border-radius: var(--radius-sm, 999px); background: transparent; color: var(--nh-mute); font-family: inherit; font-size: var(--nh-fs-xs); font-weight: 600; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
 .undo:hover { background: var(--nh-line); color: var(--nh-ink); }
 .dockBar { position: relative; z-index: 2; max-width: 720px; margin: calc(-1 * var(--nh-sp-10)) auto 0; }
+/* Ready to go: one large Publish, and Keep editing beside it in white, so Publish is plainly the main one. */
+.ready { display: flex; gap: var(--nh-sp-10); padding-top: var(--nh-sp-10); }
+.readyGo { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--nh-sp-8); height: 56px; border: none; border-radius: var(--radius-md, 16px); background: var(--nh-brand); color: var(--nh-on-brand); font-family: inherit; font-size: var(--nh-fs-lg); font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgba(30,90,200,0.18); transition: background 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }
+.readyGo:hover { background: var(--nh-brand-hover); }
+.readyGo:active { transform: scale(.98); }
+.readyEdit { flex: none; height: 56px; padding: 0 var(--nh-sp-24); border: 1px solid var(--nh-line); border-radius: var(--radius-md, 16px); background: var(--nh-card); color: var(--nh-ink); font-family: inherit; font-size: var(--nh-fs-md); font-weight: 600; cursor: pointer; transition: background 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }
+.readyEdit:hover { background: var(--nh-fill); }
+.readyEdit:active { transform: scale(.98); }
 
 /* ── The progress rail (Segments) ───────────────────────────────────────────────────────────── */
 .rail { position: absolute; z-index: 5; right: 4.5px; top: 0; bottom: 0; width: 63px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--nh-sp-4) 0; box-sizing: border-box; user-select: none; animation: affFade 600ms cubic-bezier(.2,.8,.2,1) backwards; }
@@ -611,8 +615,7 @@ a.quickBtn { text-decoration: none; }
 .working { display: inline-flex; align-items: center; gap: var(--nh-sp-8); min-width: 0; }
 .workingOrb { display: flex; flex: none; width: 18px; height: 18px; }
 .workingLabel { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.publish[data-state="working"] .workingOrb canvas, .dlgGo .workingOrb canvas { filter: invert(1); } /* the ink orb, light on the black buttons */
-.publish[data-state="working"] { justify-content: flex-start; padding: 0 var(--nh-sp-12); background: var(--nh-brand); color: var(--nh-on-brand); cursor: progress; } /* orb and step stick to the left while it works */
+.dlgGo .workingOrb canvas { filter: invert(1); } /* the ink orb, light on the black buttons */
 .dlgGo:has([role="status"]) { justify-content: flex-start; }
 .dlgWrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-16); }
 .dlgScrim { position: absolute; inset: 0; border: none; padding: 0; background: rgba(20,25,40,0.28); animation: affSoft 200ms ease backwards; cursor: default; }
@@ -647,6 +650,11 @@ a.quickBtn { text-decoration: none; }
 .rcvTop[aria-expanded="true"] .rcvChevron { transform: rotate(90deg); }
 .rcvSearch { display: flex; flex-direction: column; gap: var(--nh-sp-4); padding: 0 var(--nh-sp-10) var(--nh-sp-10); animation: affFade 220ms ease backwards; }
 .rcvList { display: flex; flex-direction: column; }
+/* Finding the desk: the first evaluation's card (Evaluating), as a window in the middle; the current step's bar fills. */
+.eval[data-find] { position: relative; width: min(440px, 100%); outline: none; box-shadow: 0 16px 40px rgba(20,30,60,0.18), 0 0 0 1px rgba(0,0,0,0.04); animation: affPop 240ms cubic-bezier(.2,.8,.2,1) both; }
+.eval[data-find] .evalBar[data-s="done"] .evalFill { transform: scaleX(1); }
+.eval[data-find] .evalBar[data-s="now"] .evalFill { animation: findFill 700ms ease-out forwards; }
+@keyframes findFill { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
 .dlgFoot { display: flex; align-items: center; justify-content: flex-end; gap: var(--nh-sp-8); }
 .dlgCancel { height: 38px; padding: 0 var(--nh-sp-18); border: none; border-radius: var(--radius-sm, 999px); background: var(--nh-fill-2); color: var(--nh-ink); font-family: inherit; font-size: var(--nh-fs-md); font-weight: 600; cursor: pointer; transition: background 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }
 .dlgCancel:hover { background: var(--nh-fill-3); }
@@ -688,6 +696,8 @@ a.quickBtn { text-decoration: none; }
   .evalBar { width: 28px; }
   .scroll { padding: var(--nh-sp-56) var(--nh-sp-16) var(--nh-sp-96); }
   .dock { padding: var(--nh-sp-10) var(--nh-sp-12) var(--nh-sp-12); }
+  .readyGo, .readyEdit { height: 48px; }
+  .readyEdit { padding: 0 var(--nh-sp-16); }
   .rail { display: none; }
   .openPill { display: block; }
   .field, .pickInput, .searchInput, .titleInput { font-size: var(--nh-fs-input); }

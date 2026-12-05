@@ -72,6 +72,9 @@ export async function raiseLine(page: Page, title: string) {
  */
 export async function answerCoach(page: Page, text: string) {
   const before = await aiMessages(page).count();
+  // Once the idea is ready the dock is Publish with Keep editing, not the field (Raise.tsx): Keep editing brings the field back.
+  const keep = page.getByRole("button", { name: "Keep editing", exact: true });
+  if (await keep.isVisible()) await keep.click();
   const box = page.getByRole("textbox", { name: ANSWER });
   await box.fill(text);
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled({ timeout: 30_000 });
