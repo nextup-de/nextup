@@ -2,6 +2,7 @@
 import { EXPLORE_TEMPLATE } from "@/features/notify/rows";
 import { usersOfRole } from "@/features/auth/identity";
 import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/features/cases/no";
+import { hasClosedAudience } from "@/features/cases/visibility";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { byClock } from "@/features/clock/actor";
 import { dateOfWorkday } from "@/features/clock/calendar";
@@ -402,14 +403,20 @@ const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, auth
   ]);
 };
 
-/** A merge (Paper "Notifications · from idea to project"): both raisers hear which idea theirs was joined with; each opens the idea it joined. */
+/**
+ * A merge (Paper "Notifications · from idea to project"): both raisers hear which idea theirs was joined with; each opens the idea it joined.
+ * The other idea is named only when its raiser left it open to the company: a private or custom-audience idea stays unnamed, so a raiser
+ * never learns a title they may not open (plan SEE, D24).
+ */
 const caseMergedNotice: NoticeBuilder = ({ ev, state, kase, send, caseLink, authorOf }) => {
   const m = kase?.merged;
   const into = m ? state.cases.find((x) => x.id === m.into) : undefined;
   if (!kase || !m || !into || (ev.actorUserId ?? null) !== m.byUserId) return;
-  for (const [who, other] of [[authorOf(kase), into], [authorOf(into), kase]] as const) {
-    send(who, (t) => t("mail.mergedSubject", { title: into.title }), (t) => [
-      t("mail.mergedIntro", { actor: ev.actor, other: other.title }), ...(m.note ? ["", `  ${m.note}`] : []), "", t("mail.mergedOpen", { url: caseLink(into) }),
+  for (const [who, own, other] of [[authorOf(kase), kase, into], [authorOf(into), into, kase]] as const) {
+    const shown = hasClosedAudience(other) ? null : other.title;
+    send(who, (t) => t("mail.mergedSubject", { title: own === into ? into.title : shown ?? own.title }), (t) => [
+      shown === null ? t("mail.mergedIntroHidden", { actor: ev.actor }) : t("mail.mergedIntro", { actor: ev.actor, other: shown }),
+      ...(m.note ? ["", `  ${m.note}`] : []), "", t("mail.mergedOpen", { url: caseLink(into) }),
     ]);
   }
 };
