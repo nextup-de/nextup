@@ -320,7 +320,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await page.getByTestId("merge-confirm").click();
       await expect.poll(async () => (await eventsOf("case.merged", dup2)).length).toBe(1);
       expect((await eventsOf("case.merged", dup2))[0].payload).toMatchObject({ into: dup1, note: MERGE_NOTE });
-      expect(await statusOf(dup2)).toBe("merged");
+      await expect.poll(async () => statusOf(dup2)).toBe("merged"); // projected just after the commit (lib/db/events.ts)
       expect(mergeTemplate.length, "the page sent the merge as a server action").toBeGreaterThan(0);
 
       await page.goto(`/${SLUG}/inbox`);
@@ -400,7 +400,8 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await other.getByTestId("merge-confirm").click();
       await expect.poll(async () => (await eventsOf("case.merged", hid2)).length).toBe(1);
       expect((await eventsOf("case.merged", hid2))[0].payload).toMatchObject({ into: dup1 });
-      expect(await statusOf(hid2)).toBe("merged");
+      // The view is projected after the event commits (lib/db/events.ts), a moment after the event is in the log.
+      await expect.poll(async () => statusOf(hid2)).toBe("merged");
       await other.context().close();
 
       const max = await signIn(browser, MAX);

@@ -57,4 +57,14 @@ describe("MERGE notices", () => {
     expect(out.find((x) => x.userId === "u_ci")?.text).toContain("T. Vogel joined your idea with “Shorter changeover”.");
     expect(out.find((x) => x.userId === "u_js")?.text).toContain("“Batch record typed twice”");
   });
+  it("a private idea merged into an open one stays unnamed for the open one's raiser (SEE, D24)", () => {
+    const hidden: CaseEvent = { ...raised2, id: "m_hidden", payload: { ...raised2.payload, visibility: "private" } };
+    const merged: CaseEvent = { ...ev("case.merged", "T. Vogel", { into: "c_m" }, 2), target: "c_n" };
+    const out = loopNotices({ ev: merged, state: reduce(SEED, { events: [raised, hidden, merged], day: 5 }), people, baseUrl: "https://acme.sellux.ch" });
+    const js = out.find((x) => x.userId === "u_js");
+    expect(js?.subject).toBe("Your idea was joined: Shorter changeover");
+    expect(js?.text).toContain("T. Vogel joined your idea with another one.");
+    expect(`${js?.subject} ${js?.text}`).not.toContain("Batch record typed twice");
+    expect(out.find((x) => x.userId === "u_ci")?.text, "the private idea's own raiser still hears where it went").toContain("“Shorter changeover”");
+  });
 });
