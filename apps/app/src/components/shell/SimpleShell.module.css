@@ -24,7 +24,7 @@
 .navItem[data-active="true"] { color: var(--nh-on-brand); transition-delay: 0.08s; } /* the text turns white as the thumb arrives */
 .navItem:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 
-.right { position: relative; justify-self: end; display: flex; align-items: center; margin-right: calc(var(--nh-sp-16) - var(--nh-page-x)); }
+.right { position: relative; justify-self: end; display: flex; align-items: center; gap: var(--nh-sp-12); margin-right: calc(var(--nh-sp-16) - var(--nh-page-x)); }
 .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--nh-brand); color: var(--nh-on-brand); display: flex; align-items: center; justify-content: center; font-family: var(--nh-mono); font-size: var(--nh-fs-xs); cursor: pointer; border: 0; padding: 0; outline-offset: 2px; }
 .avatar[data-open="true"] { outline: 2px solid var(--nh-brand); }
 
