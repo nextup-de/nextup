@@ -711,6 +711,10 @@ function RaisePage({ script = false }: { script?: boolean }) {
   // brings the field back until NextUp answers again. While NextUp finds the desk and the desk window is open, no dock.
   const offerPublish = !!lastAi && !sending && !published && canFinalize && !asking && keepEdit !== lastAi;
   const keepEditing = () => { setKeepEdit(lastAi); setTimeout(() => chatField.current?.focus(), 0); };
+  // Keep editing, then nothing written and the focus gone elsewhere (not into the dock's own buttons or menus): Publish is back.
+  const leftEmpty = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (keepEdit !== null && keepEdit === lastAi && !text.trim() && !menu && !e.currentTarget.contains(e.relatedTarget as Node | null)) setKeepEdit(null);
+  };
   const composerChat = pubStep || prepping ? null : offerPublish ? (
     <div className={s.dock}>
       <div className={`${s.dockBar} ${s.ready}`} role="group" aria-label={t("ideas.chatReady")}>
@@ -719,7 +723,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
       </div>
     </div>
   ) : (
-    <div className={s.dock}>
+    <div className={s.dock} onBlur={leftEmpty}>
       <div className={s.editedWrap}>
         {edit && (
           <div className={s.edited}>

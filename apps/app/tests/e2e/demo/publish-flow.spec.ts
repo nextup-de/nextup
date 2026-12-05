@@ -21,6 +21,15 @@ test("ready: Publish and Keep editing in the dock, Back in the last look, findin
   await keep.click();
   await expect(field).toBeFocused();
   await expect(publish).toHaveCount(0);
+  // Nothing written and the focus elsewhere: Publish is back. With words in the field it stays the field.
+  await page.mouse.click(40, 400);
+  await expect(publish).toBeVisible();
+  await keep.click();
+  await field.fill("One more thing");
+  await page.mouse.click(40, 400);
+  await expect(field).toHaveValue("One more thing");
+  await expect(publish).toHaveCount(0);
+  await field.fill("");
   await answerCoach(page, "Nothing to add.");
   await expect(publish).toBeVisible({ timeout: 30_000 });
 
