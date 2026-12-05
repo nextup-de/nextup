@@ -320,7 +320,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await page.getByTestId("merge-confirm").click();
       await expect.poll(async () => (await eventsOf("case.merged", dup2)).length).toBe(1);
       expect((await eventsOf("case.merged", dup2))[0].payload).toMatchObject({ into: dup1, note: MERGE_NOTE });
-      expect(await statusOf(dup2)).toBe("merged");
+      await expect.poll(async () => statusOf(dup2)).toBe("merged"); // projected just after the commit (lib/db/events.ts)
       expect(mergeTemplate.length, "the page sent the merge as a server action").toBeGreaterThan(0);
 
       await page.goto(`/${SLUG}/inbox`);
