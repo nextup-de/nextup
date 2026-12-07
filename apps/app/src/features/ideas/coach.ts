@@ -41,15 +41,23 @@ export function isGibberish(text: string): boolean {
 // author wrote after it (the context under that line, later answers) is the body. The coach's own
 // words are never part of the idea - only the author's - and neither is a message that is only
 // keyboard mashing, so it cannot move the score.
+// A first paragraph longer than a title keeps its whole text in the body: the title is cut to a few
+// words, and the read (and the published case) see only title and body, so a one-paragraph idea
+// would otherwise reach them as "Hi I have an idea about production line 5" and nothing else.
 export function ideaFromTurns(turns: readonly Turn[]): { title: string; body: string; text: string } {
   const mine = turns.filter((t) => t.role === "user").map((t) => stripTags(t.text).trim()).filter(Boolean);
   const [head = "", ...more] = (mine[0] ?? "").split(/\n\s*\n/);
   const title = finishTitle(head);
+  const cut = normalise(head) !== normalise(title);
   const later = mine.slice(1).filter((m) => !isGibberish(m)).join("\n");
-  const body = [isGibberish(mine[0] ?? "") ? "" : more.join("\n\n").trim(), later].filter(Boolean).join("\n");
+  const first = [cut ? head.trim() : "", ...more].map((p) => p.trim()).filter(Boolean).join("\n\n");
+  const body = [isGibberish(mine[0] ?? "") ? "" : first, later].filter(Boolean).join("\n");
   const text = [isGibberish(mine[0] ?? "") ? "" : (mine[0] ?? ""), later].filter(Boolean).join("\n");
   return { title, body, text };
 }
+
+// Two spellings of the same line: spaces, a trailing "…" or stop and the first letter's case do not count.
+const normalise = (s: string) => s.replace(/\s+/g, " ").replace(/[\s.…,;:—-]+$/, "").trim().toLowerCase();
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
