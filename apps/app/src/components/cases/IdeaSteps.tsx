@@ -20,7 +20,8 @@ import styles from "./IdeaSteps.module.css";
 
 const KINDS: readonly StepKind[] = ["approval", "check", "ask", "trial", "own"];
 
-export function IdeaSteps({ c }: { c: ReducedCase }) {
+/** `inHead`: inside the idea's head card, under its stage line (components/dashboard/team/OverviewIdea `below`): no card and no stage line of its own. */
+export function IdeaSteps({ c, inHead = false }: { c: ReducedCase; inHead?: boolean }) {
   const ctx = useDemo();
   const { S, seed, act, showToast, log, f, actorUserId } = ctx;
   const t = useT();
@@ -62,8 +63,8 @@ export function IdeaSteps({ c }: { c: ReducedCase }) {
     { key: "decision", label: t("inbox.stageDecision"), sub: t("inbox.stageDue", { date: f(c.dueDay) }), state: steps.length > 0 && !waitingOn ? "now" : "next" },
   ];
   return (
-    <section className={styles.card} aria-label={t("inbox.stepsTitle")} data-testid="idea-steps">
-      {desk && <ol className={styles.stages} aria-label={t("inbox.stageLine")}>
+    <section className={styles.card} aria-label={t("inbox.stepsTitle")} data-testid="idea-steps" data-in-head={inHead || undefined}>
+      {desk && !inHead && <ol className={styles.stages} aria-label={t("inbox.stageLine")}>
         {stages.map((s) => (
           <li key={s.key} className={styles.stage} data-state={s.state} data-testid={"idea-stage-" + s.key}>
             <span className={styles.stageBar} aria-hidden="true">{s.state === "done" ? "✓" : ""}</span>
@@ -196,7 +197,8 @@ function StepRow({ c, st, open, onChat, said, may, send }: RowProps) {
   // An approval answers at once with yes; a no, a question's answer and a trial's result need their text first.
   const needsText = (answer: "yes" | "no" | "done") => answer === "no" || (answer === "done" && (st.kind === "ask" || st.kind === "trial" || st.kind === "check"));
   const pick = (answer: "yes" | "no" | "done") => (needsText(answer) ? setAnswering(answer) : answerAs(answer, ""));
-  const remind = may("case.step.reminded", { stepId: st.id });
+  // Nobody reminds themselves: the person the step asks answers it instead.
+  const remind = !mine && may("case.step.reminded", { stepId: st.id });
   const remove = may("case.step.removed", { stepId: st.id });
 
   return (

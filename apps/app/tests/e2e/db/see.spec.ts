@@ -18,7 +18,7 @@
 // they carry (the second of two near-identical ideas keeps what it looked like; the better idea keeps what it follows) go through the raise page.
 // Own company, made straight in the database and deleted at the end, like nor.spec.ts and set.spec.ts.
 import type { Browser, Page } from "@playwright/test";
-import { expect, passSecondFactor, publishIdea, raiseLine, answerCoach, answerRail, publishTo, DEVELOP, test } from "../helpers";
+import { expect, passSecondFactor, publishIdea, raiseLine, answerCoach, answerRail, publishTo, DEVELOP, test, openIdeaDetails } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";
 import { deactivateUser } from "../../../src/lib/db/directory";
 import { appendEventRow } from "../../../src/lib/db/events";
@@ -423,6 +423,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await page.goto(`/${SLUG}/team`);
       await expect(page.getByRole("article", { name: TALK_TITLE })).toContainText(/Decision expected by/);
       await openCase(page, talk);
+      await openIdeaDetails(page); // folded under Details on the idea's page (DESIGN_RULES §9, Kevin 7 Dec 2026)
       await expect(page.getByTestId("case-answer-by")).toContainText(/Decision expected by/);
       await page.context().close();
 

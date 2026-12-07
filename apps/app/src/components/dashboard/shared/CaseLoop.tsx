@@ -22,14 +22,16 @@ import { projectLabel, projectOfCase } from "@/features/projects/selectors";
 import { beingSetUpLine, isOpenDraft, mayReadDraft, raiserDraftPanel, type RaiserDraftPanel as RaiserDraftPanelData } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
 import { useCaseNames } from "@/components/cases/useCaseNames";
-import { PersonFace, SectionCard } from "@/components/ui/elements";
+import { Fold, PersonFace, SectionCard } from "@/components/ui/elements";
 import styles from "./CaseLoop.module.css";
 
 // "Accepted on 14 Oct by T. Vogel → P-12 Shorter changeover · In progress" - or the no with its block (plan SEE, D12) - or, for a merged case,
 // where it went (D17).
 // A draft the viewer may not read is "Accepted · being set up by {role}, start expected {date}" and no link (D13);
 // one they may read is "Draft → P-12 title" (SET).
-export function ArchiveBanner({ c }: { c: ReducedCase }) {
+/** `quiet`: under the raiser's own idea, whose box says the yes already (components/cases/RaiserStatus): no second line for it, and the
+ *  comment to the draft folded (DESIGN_RULES §9, Kevin 7 Dec 2026). */
+export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: boolean }) {
   const { S, f, href, role, actorUserId, seed, act } = useDemo();
   const t = useT();
   const locale = useLocale();
@@ -71,6 +73,9 @@ export function ArchiveBanner({ c }: { c: ReducedCase }) {
   const hidden = draft !== undefined && !mayReadDraft(draft, viewer, S.cases.some((x) => draft.sources.includes(x.id) && isPrivateIdea(x)));
   const line = draft && hidden ? beingSetUpLine(draft, seed.seats, names.roleTitle) : null;
   const panel = draft ? raiserDraftPanel(draft, actorUserId, c.fromUserId) : null;
+  if (quiet && dec.answer === "yes" && c.fromUserId !== null && c.fromUserId === actorUserId) {
+    return draft && panel?.show ? <Fold summary={t("loopCase.draftPanel")} name="draft-raiser"><RaiserDraftPanel projectId={draft.id} panel={panel} comment={act.project.comment} /></Fold> : null;
+  }
   return (
     <>
     <div className={styles.banner} data-tone={dec.answer === "yes" ? "yes" : "no"} role="note" aria-label={t("dashboard.loopArchived")}>

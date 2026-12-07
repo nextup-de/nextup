@@ -14,7 +14,7 @@
 // Set up in the database where the UI is not the point: the org, and the raises that only need to exist. The clock is moved by running it with a later
 // `now`, as tests/db/gat-clock.test.ts does. Own company, made straight in the database and deleted at the end, like nor.spec.ts and res.spec.ts.
 import type { Browser, Page } from "@playwright/test";
-import { expect, passSecondFactor, publishIdea, test, vis } from "../helpers";
+import { expect, passSecondFactor, publishIdea, test, vis, openIdeaDetails } from "../helpers";
 import { DEFAULT_CALENDAR } from "../../../src/features/clock";
 import { dateOfWorkday, workdayOf } from "../../../src/features/clock/calendar";
 import { getDb } from "../../../src/lib/db/client";
@@ -284,6 +284,7 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
     await test.step("the desk records a 12k cost; the clock adds the rules' approvals as steps, and Set up project waits for them", async () => {
       const page = await signIn(browser, DESK);
       await page.goto(`/${SLUG}/cases/${first}`);
+      await openIdeaDetails(page); // the cost is folded under Details on the idea's page (DESIGN_RULES §9, Kevin 7 Dec 2026)
       await vis(page, "case-cost-eur").fill("12000");
       await vis(page, "case-cost-basis").fill(COST_BASIS);
       await vis(page, "case-cost-save").click();

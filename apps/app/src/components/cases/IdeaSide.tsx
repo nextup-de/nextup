@@ -49,10 +49,11 @@ export function FeedCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }
   return (
     <section className={styles.card} aria-label={t("inbox.sideFeedTitle")} data-testid="idea-feed-card" data-flat={flat || undefined}>
       <h2 className={styles.title}>{t("inbox.sideFeedTitle")}</h2>
-      <div className={styles.stats}>
+      {/* Nobody behind it and nothing said yet: no two zeros, the field to say something is enough (DESIGN_RULES §9). */}
+      {(backers.length > 0 || comments.length > 0) && <div className={styles.stats}>
         <div className={styles.stat}><span className={styles.statN}>{backers.length}</span><span className={styles.statL}>{t("inbox.sideSupporters", { n: backers.length })}</span></div>
         <div className={styles.stat}><span className={styles.statN}>{comments.length}</span><span className={styles.statL}>{t("inbox.sideComments", { n: comments.length })}</span></div>
-      </div>
+      </div>}
       {who && <p className={styles.line}>{who}</p>}
       {last && <p className={styles.quote}>{actorLabel(last, ctx.tenant.actorLabels)}: “{last.payload.text}”</p>}
       {may && (
@@ -77,6 +78,8 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
   const t = useT();
   const related = useRelatedCase();
   const [compare, setCompare] = useState<number | null>(null);
+  // What happened stays folded (DESIGN_RULES §9): the latest line shows, the rest opens with "All n".
+  const [all, setAll] = useState(false);
   const approver: TimelineFacts["approver"] = (step) => (step.userId !== undefined ? approverName(S.seats, step.userId) : "") || stepLabel(step, S.approvals, S.approvals.roles).name;
   const facts: TimelineFacts = {
     labels: ctx.tenant.actorLabels,
@@ -97,14 +100,14 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
     <section className={`${styles.card} ${styles.history}`} aria-label={t("inbox.sideHistoryTitle")} data-testid="idea-history" data-flat={flat || undefined}>
       <h2 className={`${styles.title} ${styles.historyTitle}`}>{t("inbox.sideHistoryTitle")}</h2>
       <ol className={styles.rows}>
-        {rows.map((e) => {
+        {rows.map((e, k) => {
           const label = actorLabel(e, ctx.tenant.actorLabels);
           const mine = me.userId !== null && e.actorUserId === me.userId;
           const sentence = timelineSentence(e, t, facts);
           const rest = sentence.startsWith(label) ? sentence.slice(label.length) : null;
           const v = vOf(e);
           return (
-            <li key={e.id} className={styles.row} data-compare={v !== null && v > 1 && compare === v ? "true" : undefined}>
+            <li key={e.id} className={styles.row} hidden={!all && k > 0} data-compare={v !== null && v > 1 && compare === v ? "true" : undefined}>
               <span className={styles.avatar} data-avatar={avatarTone(label)} aria-hidden="true">{initialsOf(label)}</span>
               <span className={styles.rowMain}>
                 <span className={styles.rowText}>{rest !== null ? <><b>{mine ? t("inbox.sideYou") : label}</b>{rest}</> : sentence}</span>
@@ -115,7 +118,7 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
           );
         })}
         {raisedRow && (
-          <li className={styles.row}>
+          <li className={styles.row} hidden={!all && rows.length > 0}>
             <span className={styles.avatar} data-avatar={avatarTone(raisedRow.by)} aria-hidden="true">{initialsOf(raisedRow.by)}</span>
             <span className={styles.rowMain}>
               <span className={styles.rowText}><b>{raisedRow.mine ? t("inbox.sideYou") : raisedRow.by}</b> {t("inbox.sideRaised")}</span>
@@ -124,6 +127,9 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
           </li>
         )}
       </ol>
+      {!all && rows.length + (raisedRow ? 1 : 0) > 1 && (
+        <button type="button" className={styles.compare} onClick={() => setAll(true)} data-testid="idea-history-all">{t("inbox.sideHistoryAll", { n: rows.length + (raisedRow ? 1 : 0) })}</button>
+      )}
       {compare !== null && <CompareDialog c={c} from={compare - 1} onClose={() => setCompare(null)} />}
     </section>
   );

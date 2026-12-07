@@ -1,5 +1,5 @@
 // Decision Q1.14: the raiser withdraws an idea nobody has decided yet, from the case page. In demo mode.
-import { expect, publishIdea, raisedCaseId, test, yourMove } from "../helpers";
+import { expect, publishIdea, raisedCaseId, test, yourMove, openIdeaDetails } from "../helpers";
 
 test("the raiser withdraws an undecided idea with a reason, and it reads as withdrawn", async ({ page }) => {
   const title = "Small tools have no tray on the changeover cart";
@@ -12,6 +12,7 @@ test("the raiser withdraws an undecided idea with a reason, and it reads as with
   // happens at phone width, and the open row fits it: nothing wider than the screen.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/acme/cases/${id}`);
+  await openIdeaDetails(page); // the promise is folded under Details (DESIGN_RULES §9, Kevin 7 Dec 2026)
   await expect(page.getByTestId("case-answer-by").filter({ visible: true })).toBeVisible();
   await (await yourMove(page, "Withdraw")).click(); // under More: taking it back is never the filled move (DESIGN_RULES §9)
   await page.getByRole("textbox", { name: "Why, in one line (optional)" }).filter({ visible: true }).fill("We fixed it on the line ourselves.");

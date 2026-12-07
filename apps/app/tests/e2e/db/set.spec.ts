@@ -344,6 +344,7 @@ test.describe("SET acceptance: the yes opens a project draft", () => {
     await test.step("the raiser, not on the draft, reads the goal and comments; she gets no steps, comments or invitations", async () => {
       const page = await signIn(browser, RAISER);
       const body = await payloadOf(page, `/${SLUG}/cases/${caseA}`);
+      await page.locator('[data-name="draft-raiser"] > summary').click(); // folded under the raiser's box (Kevin, 7 Dec 2026)
       const panel = page.getByTestId("draft-raiser-panel");
       await expect(panel).toContainText(GOAL);
       await expect(panel).toContainText(DONE_WHEN);

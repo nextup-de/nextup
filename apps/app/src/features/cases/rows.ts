@@ -440,7 +440,8 @@ export function overviewStatus(c: ReducedCase, mine: boolean): OverviewStatus {
 }
 
 // The tracker under an opened case: one line per step, dates from the case's own history.
-export function overviewSteps(c: ReducedCase, f: DayFmt, mine: boolean, locale: Locale = DEFAULT_LOCALE): OverviewStep[] {
+/** `startedDay`: the day the project its yes opened was started (Project.startedDay); null while it is being set up. */
+export function overviewSteps(c: ReducedCase, f: DayFmt, mine: boolean, locale: Locale = DEFAULT_LOCALE, startedDay: number | null = null): OverviewStep[] {
   const t = createT(locale);
   const at = overviewStep(c), dec = c.decided, b = c.building, sh = c.shipped;
   const landed = c.escalated?.day ?? c.handed[c.handed.length - 1]?.day ?? c.raisedDay;
@@ -475,7 +476,11 @@ export function overviewSteps(c: ReducedCase, f: DayFmt, mine: boolean, locale: 
   }
   // Five stages, as Paper has them: with a step stage, "In progress" stays out until the work began.
   if (base.length > 5 && !b && !sh && !(dec?.answer === "yes" && dec.projectId)) base.pop();
-  if (dec?.answer === "yes" && dec.projectId) base[base.length - 1] = { label: t("cases.overviewProject"), sub: sh ? t("cases.subShipped", { date: f(sh.day) }) : b ? t("cases.subSince", { date: f(b.day) }) : t("cases.subDecided", { date: f(dec.day) }), tone: "project" };
+  if (dec?.answer === "yes" && dec.projectId) {
+    // The yes is the last step's end, the project its own stage (Paper "KEEP · Progress · now a project"): five stages, so "Decision" gives way.
+    if (base.length > 5) base.splice(base.length - 2, 1);
+    base[base.length - 1] = { label: t("cases.overviewProject"), sub: sh ? t("cases.subShipped", { date: f(sh.day) }) : b ? t("cases.subStarted", { date: f(b.day) }) : startedDay !== null ? t("cases.subStarted", { date: f(startedDay) }) : t("cases.subSettingUp"), tone: "project" };
+  }
   if (dec?.answer === "no") for (let i = 3; i < base.length; i++) base[i] = { ...base[i], sub: t("cases.subNotReached"), tone: "todo" };
   return base;
 }

@@ -79,7 +79,7 @@ test.describe.serial("a new company, from its codes to a decided case", () => {
     await expect(row).toBeVisible();
     await row.click();
     await (await yourMove(leader, "Send back")).click();
-    await confirmSheet(leader, "Which fitter - from line 2 or from maintenance?", "Send the question");
+    await confirmSheet(leader, "Which fitter - from line 2 or from maintenance?", "Send back");
 
     await member.goto(`/${SLUG}/team`);
     await member.getByRole("button", { name: "Answer T. Vogel" }).click();
