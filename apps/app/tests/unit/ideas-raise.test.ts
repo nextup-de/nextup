@@ -157,6 +157,14 @@ describe("labels", () => {
     const idea = ideaFromTurns([{ role: "user", text: "A second label printer\n\n*Impact* 40 min a day" }, { role: "user", text: "Pilot on line 3" }]);
     expect(idea).toEqual({ title: "A second label printer", body: "*Impact* 40 min a day\nPilot on line 3", text: "A second label printer\n\n*Impact* 40 min a day\nPilot on line 3" });
   });
+  it("keeps a one-paragraph idea whole in the body when its title is cut (the read sees only title and body)", () => {
+    const said = "Hi I have an idea about production line 5 we want to include new gloves for the employee because the old ones mostly not working anymore and they need to be replaced for 40 employees";
+    const idea = ideaFromTurns([{ role: "user", text: said }, { role: "user", text: "About 25 EUR a pair" }]);
+    expect(idea.title.length).toBeLessThan(said.length);
+    expect(idea.body).toBe(said + "\nAbout 25 EUR a pair");
+    // A short line is the title alone, with no copy of it in the body.
+    expect(ideaFromTurns([{ role: "user", text: "A second label printer" }]).body).toBe("");
+  });
   it("splits the first message into description and context", () => {
     expect(splitIdea("A printer\n\n*Impact* 40 min\n\nmore")).toEqual({ description: "A printer", context: "*Impact* 40 min\n\nmore" });
     expect(splitIdea("Just a line")).toEqual({ description: "Just a line", context: "" });
