@@ -39,8 +39,8 @@ test("a raised problem goes round the whole loop", async ({ page }) => {
   await test.step("the leader asks one question and the clock pauses", async () => {
     await (await yourMove(page, "Send back")).click();
     // Confirm stays a hint until there is a question to send.
-    await expect(sheet(page).getByRole("button", { name: "Type the question" })).toBeVisible();
-    await confirmSheet(page, "Which shift - early or late?", "Send the question");
+    await expect(sheet(page).getByRole("button", { name: "Say why" })).toBeVisible();
+    await confirmSheet(page, "Which shift - early or late?", "Send back");
     // "Your move" says the question is out (the chip says the clock is paused; quiet screens, DESIGN_RULES §9).
     await expect(page.getByTestId("your-move")).toContainText("Your question is out");
     await expect(page.getByRole("button", { name: "Set up project" })).toHaveCount(0);

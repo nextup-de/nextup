@@ -138,7 +138,7 @@ test.describe.serial("TST acceptance: Musterwerk scenario suite", () => {
     await expect(row).toBeVisible();
     await row.click();
     await (await yourMove(desk, "Send back")).click();
-    await confirmSheet(desk, "Which shift, and since when does the pressure drop?", "Send the question");
+    await confirmSheet(desk, "Which shift, and since when does the pressure drop?", "Send back");
 
     const member = await signIn(browser, raiser);
     await member.goto(url("/team"));

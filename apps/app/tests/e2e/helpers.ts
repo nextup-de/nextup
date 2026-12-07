@@ -231,13 +231,29 @@ export async function yourMove(page: Page, name: string | RegExp): Promise<Locat
   return card.getByRole("menuitem", { name });
 }
 
+/**
+ * Details on an idea's one page (components/dashboard/shared/CaseDetailView, embedded): the answer-by promise, the routing, the cost and the
+ * links, folded to one line (DESIGN_RULES §9, Kevin 7 Dec 2026). Opens the visible one.
+ */
+export async function openIdeaDetails(page: Page) {
+  const fold = page.locator('[data-name="idea-details"]').filter({ visible: true }).first();
+  if ((await fold.getAttribute("open")) === null) await fold.locator("summary").click();
+}
+
+/** History beside an idea shows its latest line; "All n" opens the rest (components/cases/IdeaSide). */
+export async function openHistory(page: Page) {
+  const all = page.getByTestId("idea-history-all").filter({ visible: true });
+  if (await all.count()) await all.first().click();
+}
+
 /** The sheet that opens for "No, and why", "Ask a question", "Answer …". */
 export const sheet = (page: Page) => page.getByRole("dialog").filter({ has: page.locator("textarea") });
 
 /** Type into the open sheet and press its confirm button. */
 export async function confirmSheet(page: Page, text: string, confirm: string) {
   await sheet(page).locator("textarea").fill(text);
-  await page.getByRole("button", { name: confirm }).click();
+  // The sheet's own button: "Send back" is also the name of the move that opened it (Kevin, 7 Dec 2026).
+  await sheet(page).getByRole("button", { name: confirm }).click();
   await expect(sheet(page)).toBeHidden();
 }
 

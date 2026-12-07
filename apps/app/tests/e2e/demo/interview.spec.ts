@@ -10,7 +10,7 @@
 // the live check against a stack that is already up (`npm run e2e:live`, playwright.live.config.ts),
 // where the company has a database and the demo login. Everything else is the same clicks.
 import type { Page } from "@playwright/test";
-import { aiMessages, answerCoach, answerRail, expect, holdNextReply, publishTo, showSidebar, START, test, yourMove } from "../helpers";
+import { aiMessages, answerCoach, answerRail, expect, holdNextReply, publishTo, showSidebar, START, test, yourMove, openIdeaDetails, openHistory } from "../helpers";
 
 const TITLE = "A shared setup cart for line 3, so a changeover never waits for tools";
 const SHOWN = "A shared setup cart for line 3"; // the title NextUp makes of it: cut at a natural break (features/ideas/coach.ts finishTitle)
@@ -106,10 +106,13 @@ test("the interview script: employee raises, team leader finds it, manager sees 
     // The idea card (one idea page, 16 Nov 2026): the answer's two halves as label and text, the desk and the promise.
     await expect(main).toContainText("It serves the changeover goal");
     await expect(main).toContainText(MORE[0].split(": ")[1]);
-    // The desk and its date once, in the answer-by panel (the card's own desk row is left out then: DESIGN_RULES §9).
+    // The card's head names the desk and the promise; the full answer-by panel waits under Details (DESIGN_RULES §9, Kevin 7 Dec 2026).
+    await expect(main.getByTestId("idea-steps").or(main.getByText("On the desk of")).first()).toBeVisible();
+    await openIdeaDetails(page);
     await expect(main.getByTestId("case-answer-by")).toBeVisible();
     await expect(main.getByTestId("case-holder")).toContainText("T. Vogel");
-    // The History card (Paper, 1 Dec 2026) took the place of the "What happened" fold: the log so far is one line.
+    // The History card (Paper, 1 Dec 2026): the latest line, the rest behind "All n".
+    await openHistory(page);
     await expect(main.getByTestId("idea-history").getByRole("listitem").filter({ hasText: "raised this" })).toBeVisible();
   });
 

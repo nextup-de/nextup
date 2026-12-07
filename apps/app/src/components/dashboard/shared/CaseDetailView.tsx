@@ -128,12 +128,13 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
       lede={`${t(c.kind === "idea" ? "dashboard.detailIdea" : "dashboard.detailProblem")} · ${c.id}`}
       action={<button type="button" className={styles.soft} onClick={share}>{t("dashboard.detailCopyLink")}</button>}
     />}
-    {flag("projects") && <ArchiveBanner c={c} />}
+    {flag("projects") && <ArchiveBanner c={c} quiet={embedded} />}
     <div className={styles.split}>
       <div className={styles.stack}>
       <SectionCard name="case">
-        {/* A withdrawn idea promises no answer any more (decision Q1.14). */}
-        {seesRouting(c, me, role) && !c.withdrawn && <AnswerPromise c={c} />}
+        {/* A withdrawn idea promises no answer any more (decision Q1.14). Embedded, the card's head names the desk and the promise; the full
+            promise waits under Details with the routing (DESIGN_RULES §9). */}
+        {!embedded && seesRouting(c, me, role) && !c.withdrawn && <AnswerPromise c={c} />}
         {/* Embedded, the card names the raiser; a raiser who has left is marked here (D20), as the quote did. */}
         {embedded && raiserInactive && !isHandle(c.from) && <div className={styles.quoteBy}><PersonFace name={c.from} size="sm" /> {c.from} <span className={styles.inactive} data-testid="raiser-inactive">({t("caseSee.inactive")})</span></div>}
         {!embedded && <div className={styles.meta}>
@@ -156,7 +157,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
           )}
           {extra.attachments > 0 && shots.length === 0 && <div className={styles.shotsGone}>{t("dashboard.detailShotsGone")}</div>}
         </div>}
-        <CaseRelations c={c} />
+        {!embedded && <CaseRelations c={c} />}
         {!embedded && <div className={styles.desks}>
           <span className={styles.label}>{t("dashboard.detailDesks")}</span>
           <span className={styles.chain}>
@@ -169,11 +170,21 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
             {c.escalated && <span className={styles.auto}>{t("dashboard.detailAutoEscalated")}</span>}
           </span>
         </div>}
-        {seesRouting(c, me, role) && <CaseRouting c={c} />}
+        {!embedded && seesRouting(c, me, role) && <CaseRouting c={c} />}
         <ReviewBlock c={c} />
-        <CostField c={c} />
+        {!embedded && <CostField c={c} />}
         <ApproverLine c={c} />
         <ApprovalsBlock c={c} />
+        {/* Embedded (the idea's one page): only the moves stay open; what was promised, how it was routed, its cost and its links are one
+            folded line (DESIGN_RULES §9, Kevin 7 Dec 2026: the main text open, everything extra closed). */}
+        {embedded && (
+          <Fold summary={t("dashboard.detailDetails")} name="idea-details">
+            {seesRouting(c, me, role) && !c.withdrawn && <AnswerPromise c={c} />}
+            <CaseRelations c={c} />
+            {seesRouting(c, me, role) && <CaseRouting c={c} />}
+            <CostField c={c} />
+          </Fold>
+        )}
         {!embedded && <div className={styles.tiles}>
           <div className={styles.tile}><div className={styles.tileTitle}>{c.assignee}</div><div className={styles.tileL}>{t("dashboard.detailOnDesk")}{c.escalated ? " " + t("dashboard.detailAlso", { to: c.escalated.to }) : ""}</div></div>
           <div className={styles.tile}><div className={styles.tileTitle}>{c.route ? c.route.type : t("dashboard.detailNoRoute")}</div><div className={styles.tileL}>{c.route ? t("dashboard.detailDeputyBuddy", { deputy: c.route.deputy, buddy: c.route.buddy }) : t("dashboard.detailTriage")}</div></div>
@@ -182,7 +193,8 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
         </div>}
       </SectionCard>
       {talk && <DiscussionPanel c={c} />}
-      <VersionsPanel c={c} mine={mine} />
+      {/* Embedded, the versions are in History with Compare; the panel stays for a discussion, where a new version is the raiser's move. */}
+      {(!embedded || c.discussion !== null) && <VersionsPanel c={c} mine={mine} />}
       </div>
 
       <div className={styles.stack}>

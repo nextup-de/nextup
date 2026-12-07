@@ -34,6 +34,8 @@
 .rowWhen { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute-2); }
 .compare { flex: none; padding: 1px 0 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600; color: var(--nh-brand); }
 .compare:focus-visible, .close:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
+/* History folded to its latest line until "All n" (DESIGN_RULES §9); the row's flex would otherwise win over [hidden]. */
+.row[hidden] { display: none; }
 
 /* Compare versions: a white dialog over the page, the two versions side by side, a struck word gone and a bold one new. */
 .back { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: var(--nh-sp-48) var(--nh-sp-16); background: rgb(0 0 0 / 0.3); overflow-y: auto; }

@@ -5,7 +5,7 @@
 // the yes, and switching projects off on the Rules page takes Projects out of the member's nav.
 // Own company, made straight in the database and deleted at the end, like flr.spec.ts.
 import type { Browser, Page } from "@playwright/test";
-import { addPages, answerCoach, answerRail, DEVELOP, DEVELOP_MORE, expect, passSecondFactor, projectPages, raiseLine, setupStep, test, vis } from "../helpers";
+import { addPages, answerCoach, answerRail, DEVELOP, DEVELOP_MORE, expect, passSecondFactor, projectPages, raiseLine, setupStep, test, vis, openIdeaDetails } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";
 import { workdayOf } from "../../../src/features/clock/calendar";
 import { loadCalendar } from "../../../src/lib/db/calendar";
@@ -141,6 +141,7 @@ test.describe.serial("LOOP acceptance: raise to project on a real company with A
     await test.step("the case page shows the answer-by line, who holds it and the Routing panel", async () => {
       await page.getByRole("link", { name: "Open the case" }).click();
       await expect(page).toHaveURL(new RegExp(`/${SLUG}/`));
+      await openIdeaDetails(page); // folded under Details on the idea's page (DESIGN_RULES §9, Kevin 7 Dec 2026)
       await expect(vis(page, "case-answer-by")).toContainText(/\d/);
       await expect(vis(page, "case-holder")).toContainText(OWNER_ROLE);
       await expect(vis(page, "case-holder")).toContainText(LEAD);

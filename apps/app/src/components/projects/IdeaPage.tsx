@@ -136,7 +136,7 @@ export function IdeaSections({ ed, who, depts, whyOf, after }: {
 
       {/* A part with nothing in it is not drawn unless it is being edited (DESIGN_RULES §1, §9); the pencil opens every part. */}
       {(ed.editing("affects") || c.affects.length > 0) && <section className={s.sec} data-tone="affects" data-open={own("affects")} {...dbl(ed, "affects", hint)}>
-        <Head label={t("team.ideaAffects")}><OwnButtons ed={ed} part="affects" /></Head>
+        {ed.editing("affects") && <Head label={t("team.ideaAffects")}><OwnButtons ed={ed} part="affects" /></Head>}
         {ed.editing("affects") ? (
           <>
             <div className={s.chips}>
@@ -150,17 +150,19 @@ export function IdeaSections({ ed, who, depts, whyOf, after }: {
             )}
           </>
         ) : (
-          // One row per team or person, with why it is affected where the analysis said so.
-          <div className={s.tintList}>
-            {c.affects.map((a) => (
-              <div key={a} className={s.tintRow}><span className={s.tintChip}>{a}</span>{whyOf(a) && <span className={s.why}>{whyOf(a)}</span>}</div>
-            ))}
-          </div>
+          // One row per team or person, with why it is affected where the analysis said so; folded to its names (DESIGN_RULES §9).
+          <Fold summary={t("team.ideaAffects")} meta={c.affects.join(", ")} name="idea-affects">
+            <div className={s.tintList}>
+              {c.affects.map((a) => (
+                <div key={a} className={s.tintRow}><span className={s.tintChip}>{a}</span>{whyOf(a) && <span className={s.why}>{whyOf(a)}</span>}</div>
+              ))}
+            </div>
+          </Fold>
         )}
       </section>}
 
       {(ed.editing("context") || !!c.context || c.lines.length > 0) && <section className={s.sec} data-tone="context" data-open={own("context")} {...dbl(ed, "context", hint)}>
-        <Head label={t("team.ideaContext")}><OwnButtons ed={ed} part="context" /></Head>
+        {ed.editing("context") && <Head label={t("team.ideaContext")}><OwnButtons ed={ed} part="context" /></Head>}
         {ed.editing("context") ? (
           <>
             <textarea className={s.ctxField} rows={2} value={d.context} aria-label={t("team.ideaContext")} placeholder={t("ideas.cardContextPlaceholder")}
@@ -187,15 +189,17 @@ export function IdeaSections({ ed, who, depts, whyOf, after }: {
             </div>
           </>
         ) : (
-          <>
+          // The main text is the description above; the context is one line until opened (Kevin, 7 Dec 2026).
+          <Fold summary={t("team.ideaContext")} meta={c.lines.map((l) => l.label).join(" · ") || undefined} name="idea-context">
             {c.context && <p className={s.ctx}>{c.context}</p>}
             {c.lines.length > 0 && <Lines lines={c.lines} />}
-          </>
+          </Fold>
         )}
       </section>}
 
       {(ed.editing("files") || c.files.length > 0) && <section className={s.sec} data-tone="files" data-open={own("files")} {...dbl(ed, "files", hint)}>
-        <Head label={t("team.ideaAttachments")}><OwnButtons ed={ed} part="files" /></Head>
+        {ed.editing("files") && <Head label={t("team.ideaAttachments")}><OwnButtons ed={ed} part="files" /></Head>}
+        <FoldUnless editing={ed.editing("files")} summary={t("team.ideaAttachments")} meta={String(c.files.length)} name="idea-files">
         <div className={s.files}>
           {(ed.editing("files") ? d.files : c.files).map((f, i) => (
             <span key={f.name + i} className={s.file}>
@@ -207,6 +211,7 @@ export function IdeaSections({ ed, who, depts, whyOf, after }: {
           {ed.editing("files") && <button type="button" className={s.addFile} onClick={() => fileInput.current?.click()}><Plus />{t("ideas.cardAddFile")}</button>}
           <input ref={fileInput} className={s.hidden} type="file" multiple onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </div>
+        </FoldUnless>
       </section>}
 
       {after}
@@ -231,6 +236,9 @@ export function IdeaSections({ ed, who, depts, whyOf, after }: {
   );
 }
 
+/** Folded to one line unless the part is being edited (DESIGN_RULES §9): editing shows it open. */
+const FoldUnless = ({ editing, summary, meta, name, children }: { editing: boolean; summary: string; meta?: string; name: string; children: React.ReactNode }) =>
+  editing ? <>{children}</> : <Fold summary={summary} meta={meta} name={name}>{children}</Fold>;
 const Lines = ({ lines }: { lines: Line[] }) => (
   <div className={s.tintLines}>{lines.map((l, i) => <Fragment key={i}><span className={s.tintLabel}>{l.label}</span><span className={s.tintText}>{l.text}</span></Fragment>)}</div>
 );

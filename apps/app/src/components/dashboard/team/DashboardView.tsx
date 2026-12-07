@@ -63,7 +63,6 @@ import { RaiserStatus } from "@/components/cases/RaiserStatus";
 import { raiserBox } from "@/features/cases/raiser-box";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
-import { seesRouting } from "@/features/cases/routing-trail";
 import { hasSetupIntent } from "@/lib/setup-intent";
 
 // A count beside a menu label: nothing at 0 (lib/utils/quiet.ts).
@@ -325,7 +324,9 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
     const ideaProps: OverviewIdeaProps = {
       // A problem says so where the idea says who raised it (DESIGN_RULES §2: told apart by a label); the band of old is gone.
       id: c.id, title: c.title, raised: f(c.raisedDay), dept: (c.kind === "problem" ? t("team.ideaKindProblem") + " · " : "") + (row.mine ? "" : c.from + " · ") + c.fromDept,
-      steps: overviewSteps(c, f, row.mine, ctx.locale), desk, deskBelow: !inPage && seesRouting(c, me, role) && !c.withdrawn,
+      steps: overviewSteps(c, f, row.mine, ctx.locale, ctx.S.projects.find((x) => x.id === c.decided?.projectId)?.startedDay ?? null), desk, deskBelow: !inPage && onDeskOf(c, me) && !row.mine,
+      // One card from the title to what happens next (Paper "KEEP · Inbox idea · steps open"): the steps before the yes sit under the stage line.
+      below: inPage ? undefined : <IdeaSteps key={"steps-" + c.id} c={c} inHead />,
       // What came back to the raiser, with its moves (Paper "KEEP · Progress · sent back / not taken on / now a project").
       status: row.mine && !inPage && raiserBox(c) ? <RaiserStatus c={c} box={raiserBox(c)!} /> : undefined,
       wait: {
@@ -411,7 +412,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
       const ids = shown.map((r) => r.id), at = ids.indexOf(c.id);
       phoneCase = (
         <OverviewPhone key={c.id} idea={ideaProps} chats={chats} yourMove={yourMove(row)} move={<IdeaMove c={c} desk={deskItem} />}
-          after={<><IdeaSteps key={"steps-" + c.id} c={c} /><CaseDetailView key={"case-" + c.id} caseId={c.id} raiserInactive={raiserInactive} embedded /></>}
+          after={<CaseDetailView key={"case-" + c.id} caseId={c.id} raiserInactive={raiserInactive} embedded />}
           nav={{ index: at, count: ids.length, onPrev: () => at > 0 && openCase(ids[at - 1]), onNext: () => at < ids.length - 1 && openCase(ids[at + 1]) }} />
       );
     } else {
@@ -430,8 +431,6 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                 {view === "idea" && (inPage ? <OverviewIdea key={c.id} {...ideaProps} /> : (
                   <div className={s.ideaGrid}>
                     <div className={s.ideaMain}>
-                      {/* The steps before the desk's yes (Paper "KEEP · Inbox idea · steps open"): above the idea, as the desk works them. */}
-                      <IdeaSteps key={"steps-" + c.id} c={c} />
                       <OverviewIdea key={c.id} {...ideaProps} />
                       {/* The idea's one page (Kevin, 16 Nov 2026): under the card, what only the case view had - the approval line,
                           routing, cost and the history. */}

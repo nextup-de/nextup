@@ -17,7 +17,7 @@ import { changesOf, type IdeaChanges, type IdeaContent, type PageChanges } from 
 import { EditControls, IdeaSections, IdeaTitle, useIdeaEditor, type IdeaWho } from "@/components/projects/IdeaPage";
 import s from "./Overview.module.css";
 import { avatarTone } from "@/lib/avatar";
-import { DeptChip, PersonFace } from "@/components/ui/elements";
+import { DeptChip, Fold, PersonFace } from "@/components/ui/elements";
 
 export type IdeaMode = "idea" | "ai";
 export type IdeaFile = { name: string; ext: string; meta: string };
@@ -29,10 +29,12 @@ export type OverviewIdeaProps = {
   steps: OverviewStep[];
   desk: DeskLabel;
   wait: { text: string; pct: number; tone: "open" | "late" | "done" };
-  /** The answer-by panel under the card names the desk and the date (AnswerPromise): the card leaves its desk row out (DESIGN_RULES §9). */
+  /** The viewer holds the desk: the card leaves the "On the desk of" row out, the steps below say what is next (Paper "KEEP · Inbox idea"). */
   deskBelow?: boolean;
   /** Under the stage line, in place of the desk row: what came back to the raiser and what they can do (components/cases/RaiserStatus). */
   status?: React.ReactNode;
+  /** Last in the head card, under the stage line: the steps before the yes (components/cases/IdeaSteps), one card with the title. */
+  below?: React.ReactNode;
   brief: IdeaBrief;
   files: IdeaFile[];
   added: { text: string; when: string }[]; // new information since it was raised
@@ -115,9 +117,10 @@ export function OverviewIdea(p: OverviewIdeaProps) {
   // The raiser's versions and what was added since: after the attachments, in either layout.
   const extras = (
     <>
+      {/* Folded to one line each (DESIGN_RULES §9, Kevin 7 Dec 2026): History beside it carries the versions with Compare. */}
       {p.versions.length > 0 && (
         <div className={s.sec}>
-          <span className={s.dept}>{t("overview.versionsHeading")}</span>
+          <Fold summary={t("overview.versionsHeading")} meta={String(p.versions.length)} name="idea-versions">
           <ul className={s.list}>
             {p.versions.map((v) => (
               <li key={v.n} className={s.li}>
@@ -125,14 +128,16 @@ export function OverviewIdea(p: OverviewIdeaProps) {
               </li>
             ))}
           </ul>
+          </Fold>
         </div>
       )}
       {p.added.length > 0 && (
         <div className={s.sec}>
-          <span className={s.dept}>{t("team.ideaAddedSince")}</span>
+          <Fold summary={t("team.ideaAddedSince")} meta={String(p.added.length)} name="idea-added">
           {p.added.map((a, k) => (
             <div key={k} className={s.div45}><span className={s.text2}>{a.text}</span><span className={s.when}>{a.when}</span></div>
           ))}
+          </Fold>
         </div>
       )}
     </>
@@ -161,8 +166,7 @@ export function OverviewIdea(p: OverviewIdeaProps) {
                 <div className={s.div28} data-tone={st.tone} style={{ animationDelay: i * 90 + "ms" }} />
                 <div className={s.div29}>
                   <span className={s.label2} data-tone={st.tone}>{st.label}</span>
-                  {/* The step ahead names its due date only when the answer-by panel does not (DESIGN_RULES §9, one date once). */}
-                  {!(p.deskBelow && st.tone === "todo") && <span className={s.sub}>{st.sub}</span>}
+                  <span className={s.sub}>{st.sub}</span>
                 </div>
               </div>
             ))}
@@ -185,6 +189,7 @@ export function OverviewIdea(p: OverviewIdeaProps) {
               {p.wait.text}
             </span>
           </div>}
+          {p.below}
         </div>
 
         <div className={s.div31}>

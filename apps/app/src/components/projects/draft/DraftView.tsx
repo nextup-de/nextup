@@ -70,7 +70,9 @@ export function DraftView({ p }: { p: ReducedProject }) {
   // The step shown: it opens on the first one still open (the start once all are done), or on the team for a link to an
   // invitation (#invite-…). A save keeps the step on screen, so what was saved shows; Next (then the main button) moves on.
   // Whoever is asked to confirm the baseline (their inbox row links here) lands on the baseline, where the button is.
-  const firstOpen: SetupStep = view.may.confirmBaseline ? "baseline" : STEPS.find((k) => k !== "start" && view.checklist[k] !== "done") ?? "start";
+  // Template and team are optional and the Set up window already asked for pages and people (Kevin, 7 Dec 2026): the page opens on the first
+  // step Start still needs, never on an optional one; the stepper still reaches them.
+  const firstOpen: SetupStep = view.may.confirmBaseline ? "baseline" : STEPS.find((k) => k !== "start" && k !== "template" && k !== "team" && view.checklist[k] !== "done") ?? "start";
   const [opened] = useState<SetupStep>(firstOpen);
   // From the Inbox's Set up project (?setup=1): the window is open on arrival. On a client move the first render may still see the
   // old address, so this tab's own Set up project counts too (lib/setup-intent).

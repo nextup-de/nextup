@@ -5,6 +5,8 @@
 .back:hover { color: var(--nh-ink); }
 .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--nh-sp-16); align-items: start; }
 .stack { display: flex; flex-direction: column; gap: var(--nh-sp-16); min-width: 0; }
+/* Under the idea on its one page: one column, as wide as the idea card above (Kevin, 7 Dec 2026). */
+.page[data-embedded] .split { grid-template-columns: minmax(0, 1fr); }
 
 /* Buttons: soft grey, or ink for the one move that matters. */
 .soft, .primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--nh-sp-6); height: 36px; padding-inline: var(--nh-sp-14); border: 0; border-radius: 8px; font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }

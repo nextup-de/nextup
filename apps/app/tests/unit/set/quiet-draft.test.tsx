@@ -68,10 +68,11 @@ it("SET quiet: with everything needed the lead's Start is the one main button; w
   expect(other).toContain("L. Brandt starts it.");
 });
 
-it("SET quiet: an open optional step is skipped with the main button; nothing explains what a template does", () => {
+it("SET quiet: the draft opens on the first step Start needs, never on an optional one; nothing explains what a template does", () => {
+  // Kevin, 7 Dec 2026: the Set up window already asked for pages and people, so the page goes on with the goal; the stepper still reaches
+  // Template and Team.
   const out = render([take], "u_lb");
-  expect(out).toContain('data-step="template"');
-  expect(out).toMatch(/nh-btn-primary[^"]*"[^>]*>Skip</);
+  expect(out).toContain('data-step="goal"');
   for (const gone of ["A template puts the first steps", "Steps already moved or edited stay"]) expect(out).not.toContain(gone);
 });
 

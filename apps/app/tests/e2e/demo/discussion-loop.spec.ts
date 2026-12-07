@@ -118,7 +118,9 @@ test("an idea is discussed, revised, checked in twice, then becomes a project", 
     await expect(card).toContainText("Planning");
     await expect(card.getByRole("link", { name: /P-\d+/ })).toBeVisible();
     await card.getByRole("link", { name: /Full history/ }).click();
-    await expect(page.getByRole("note", { name: "Archived" })).toContainText(/Accepted · being set up by .+, start expected/); // the raiser is not on the draft (D13)
+    // The raiser's own box says the yes once (Kevin, 7 Dec 2026): being set up, and no way into a draft they are not on (D13).
+    await expect(page.getByTestId("raiser-status")).toContainText("Yes, it is being set up");
+    await expect(page.getByTestId("raiser-open-project")).toHaveCount(0);
 
     // The raiser follows it under Ideas › Mine (no ideas table any more, 16 Nov 2026): it became a project, with a link.
     await page.goto("/acme/ideas");

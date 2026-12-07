@@ -172,7 +172,8 @@ export function InputSheet() {
     // From the second question on: several questions are a discussion (D20).
     const discuss = askSheet(c, { discussion: ctx.flag("discussion") }).discussFirst;
     m = {
-      eyebrow: t("shell.askEyebrow"), title: "", sub: t("shell.askSub", { from: c.from }),
+      // Send back (Paper "KEEP · Inbox idea · send back"): the raiser gets the reason, may change the idea and send it again; done steps stay.
+      eyebrow: t("shell.askEyebrow", { from: c.from }), title: "", sub: t("shell.askSub"),
       extra: discuss ? (
         <div className={styles.discussLine} data-testid="ask-discuss-first">
           <span>{t("shell.askDiscussLine")}</span>
@@ -181,7 +182,7 @@ export function InputSheet() {
       ) : undefined,
       textLabel: t("shell.yourQuestion"), placeholder: t("shell.askPlaceholder"),
       ok, primaryLabel: ok ? t("shell.askSend") : t("shell.typeQuestion"), primaryKind: "primary",
-      onConfirm: () => { if (!ok) return; act.ask(c.id, text); done(t("shell.askDone", { from: c.from, clock: c.clock })); },
+      onConfirm: () => { if (!ok) return; act.ask(c.id, text); done(t("shell.askDone", { from: c.from })); },
     };
   } else if (sheet.kind === "reply" && c && c.question) {
     const ok = text.length >= 2, qBy = c.question.by;

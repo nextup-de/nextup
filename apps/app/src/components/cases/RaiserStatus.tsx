@@ -8,15 +8,22 @@ import { useDemo } from "@/components/dashboard/DemoProvider";
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { EDIT_IDEA_EVENT, type RaiserBox } from "@/features/cases/raiser-box";
+import { isPrivateIdea } from "@/features/cases/visibility";
+import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
 import { avatarTone } from "@/lib/avatar";
 import styles from "./RaiserStatus.module.css";
 
 export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
-  const { f, act, openSheet, showToast, href } = useDemo();
+  const { f, act, openSheet, showToast, href, S, role, actorUserId } = useDemo();
   const t = useT();
   const [sent, setSent] = useState(false);
-  const head = box.kind === "back" ? t("inbox.raiserBack") : box.kind === "no" ? t("inbox.raiserNo") : t("inbox.raiserProject");
+  // A yes opens a draft first (DESIGN_RULES §8.4): it is a project once it started, not before (Kevin, 7 Dec 2026).
+  const project = box.kind === "project" ? S.projects.find((x) => x.id === box.projectId) : undefined;
+  const started = (project?.startedDay ?? null) !== null;
+  // The way to the project only where it opens: a draft the raiser is not on is "No such project" for them (D13).
+  const opens = project !== undefined && (!isOpenDraft(project) || mayReadDraft(project, { role, userId: actorUserId }, isPrivateIdea(c)));
+  const head = box.kind === "back" ? t("inbox.raiserBack") : box.kind === "no" ? t("inbox.raiserNo") : started ? t("inbox.raiserProject") : t("inbox.raiserSettingUp");
   return (
     <div className={styles.box} data-kind={box.kind} data-testid="raiser-status">
       <div className={styles.head}>
@@ -25,8 +32,8 @@ export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
       </div>
       {box.kind === "project" ? (
         <div className={styles.project}>
-          <span className={styles.text}>{t("inbox.raiserProjectLine", { name: box.by, date: f(box.day) })}</span>
-          <Link href={href("/projects/" + encodeURIComponent(box.projectId))} className="nh-btn nh-btn-primary" data-testid="raiser-open-project">{t("inbox.raiserOpenProject")} →</Link>
+          <span className={styles.text}>{t(started ? "inbox.raiserProjectLine" : "inbox.raiserSettingUpLine", { name: box.by })}</span>
+          {opens && <Link href={href("/projects/" + encodeURIComponent(box.projectId))} className="nh-btn nh-btn-primary" data-testid="raiser-open-project">{t("inbox.raiserOpenProject")} →</Link>}
         </div>
       ) : (
         <div className={styles.body}>

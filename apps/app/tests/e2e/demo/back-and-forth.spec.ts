@@ -19,7 +19,7 @@ test("an edit of the idea goes back to the desk that asked", async ({ page }) =>
   await expect(page).toHaveURL(/\/acme\/inbox/);
   await page.getByRole("main").getByText(SHOWN).first().click();
   await (await yourMove(page, "Send back")).click();
-  await confirmSheet(page, "Which shift - early or late?", "Send the question");
+  await confirmSheet(page, "Which shift - early or late?", "Send back");
 
   const id = await page.evaluate(() => new URL(location.href).search);
   const caseId = new URLSearchParams(id).get("item") ?? new URLSearchParams(id).get("id");

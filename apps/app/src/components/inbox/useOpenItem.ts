@@ -120,7 +120,7 @@ export function useOpenItem(cid: string | null, close: () => void): IdeaProps | 
   const onDecide = (key: string) => {
     if (key === "yes" && oneStep) {
       const id = act.accept(sc.id, { lead: { userId: actorUserId, name: actor } });
-      showToast(t("shell.acceptDone", { days: sc.clock, from: sc.from }));
+      showToast(t("shell.acceptDoneSetup", { from: sc.from }));
       markSetupIntent(id);
       router.push(ctx.href("/projects/" + encodeURIComponent(id) + "?setup=1"));
     }
