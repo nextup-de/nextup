@@ -18,8 +18,19 @@ import { appendEventRow, loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 
 export const LIFE_COMPANY_NAME = "Musterwerk GmbH";
-/** The accounts the team demos Musterwerk from: they get something to click every working day (features/demo/life/plan.ts). */
-export const LIFE_FOCUS_NAMES: readonly string[] = ["Kevin Schmid", "Julia Rossi"];
+/**
+ * The accounts the team demos Musterwerk from: they get something to click every working day (features/demo/life/plan.ts).
+ * Kevin Schmid and Julia Rossi are the team's own. The other four are the click-through accounts for a prospect
+ * (Dec 2026): an employee, a team leader, the production manager who decides, and the managing director.
+ */
+export const LIFE_FOCUS_NAMES: readonly string[] = [
+  "Kevin Schmid",
+  "Julia Rossi",
+  "Omar Wolf",
+  "Fatima Yılmaz",
+  "Ute Braun",
+  "Kofi Silva",
+];
 const LIFE_HOUR = 7;
 /** Events the people of the company did not write themselves: the generator's, the clock's, this loop's, the directory's, the agent's. */
 const NOT_A_PERSON = ["clock", LIFE_SOURCE, "directory", "agent"];
