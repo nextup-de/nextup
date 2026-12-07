@@ -315,6 +315,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
       await openCase(page, dup2);
       const same = page.getByTestId("maybe-same");
       await expect(same).toContainText(`Maybe the same as “${DUP1_TITLE}”`);
+      await openIdeaDetails(page); // the links and Merge are under Details on the idea's page (DESIGN_RULES §9, Kevin 7 Dec 2026)
       await same.getByRole("button", { name: "Merge into it" }).click();
       await page.locator(`#merge-note-${dup2}`).fill(MERGE_NOTE);
       await page.getByTestId("merge-confirm").click();
@@ -371,6 +372,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
     await test.step("a link from a visible case to a case private to someone else: the owner of the visible case never gets the other's title or text", async () => {
       const desk = await signIn(browser, DESK);
       await openCase(desk, nrp);
+      await openIdeaDetails(desk);
       await desk.getByTestId("pick-related").click();
       await desk.getByRole("textbox", { name: "Search by title" }).fill("Pegasus");
       await desk.getByRole("button", { name: HID_TITLE }).click();
@@ -394,6 +396,7 @@ test.describe("SEE acceptance: the raiser follows the idea and sees why", () => 
     await test.step("a hidden case merged into a visible one: the visible one's raiser never gets the hidden title or text", async () => {
       const other = await signIn(browser, OTHER);
       await openCase(other, hid2);
+      await openIdeaDetails(other);
       await other.getByTestId("pick-same").click();
       await other.getByRole("textbox", { name: "Search by title" }).fill("Setters wait");
       await other.getByRole("button", { name: DUP1_TITLE }).click();
