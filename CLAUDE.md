@@ -65,8 +65,8 @@ src/lib/            db client, small utils.   src/server/actions/  server action
 
 1. **Never commit to `main`.** Always work on a branch:
    `feat/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
-   Start from an up-to-date `main`: `git checkout main && git pull && git checkout -b feat/…`
-2. **Never push to `main`.** Push the branch, open a pull request against `main` and turn on auto-merge
+   Start from an up-to-date `sammel`: `git checkout sammel && git pull && git checkout -b feat/…`
+2. **Never push to `main` or `sammel`.** Push the branch, open a pull request against `sammel` and turn on auto-merge
    (`gh pr merge --auto --squash`, see "Merging fast"). It lands by itself when the required checks are green and
    review threads are resolved. A PR on the "Ask Kevin first" list waits for Kevin's yes instead.
 3. **Never `git push --force`**, never `--force-with-lease`, never rewrite
@@ -92,15 +92,20 @@ Goal: 50 green PRs land within the hour, without anyone clicking.
 - **Auto-merge on every PR.** Right after `gh pr create`, run `gh pr merge --auto --squash`. GitHub merges it the moment
   the required checks are green and threads are resolved. Not for a PR on the "Ask Kevin first" list: that one waits
   for Kevin's yes. A draft gets it when it is marked ready.
-- **Against `main`, side by side.** Branch from `main` and open the PR against `main`, even when the next task follows
-  the last one. A PR does not need to be up to date with `main` to merge, so independent PRs check and merge in
-  parallel with no rebase. CI runs for stacked PRs too, but only a PR against `main` must be green to merge.
+- **Against `sammel`, side by side** (the Sammelzug, `docs/ops/SAMMELZUG.md`, since 18 Dec 2026). Branch from `sammel`
+  and open the PR against it: `gh pr create --base sammel`. It runs the light checks (guard, lint, typecheck, unit
+  tests, build, ~3 min) and merges. Every 3 hours one train PR `zug/<time>` brings everything on `sammel` to `main`,
+  runs e2e and db-tests once for all of it and lands by itself. A PR does not need to be up to date with `sammel` to
+  merge, so independent PRs check and merge in parallel with no rebase. Straight to `main` only: a fix for a red
+  `main` or a red train, Dependabot, and a release. A red train: fix it with a PR to `sammel`; the next tick takes it.
 - **Stack only when a PR truly needs the one below, and at most 3 deep.** Land a stack with
   `ops/land-stack.sh <top PR>`: it squash-merges the upper PRs into their bases top first and turns on auto-merge for
-  the bottom one, so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
-- **What a PR's CI costs.** Four required jobs, about 7 minutes, on the organisation's 20 parallel runners. The image
-  build runs on a PR only when it changes the image (Dockerfile, dependencies, Prisma, Next config, the brain) or has
-  the label `preview`.
+  the bottom one (based on `sammel`), so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
+- **What a PR's CI costs.** On `sammel` about 3 minutes (guard and three app jobs side by side); a docs-only PR runs
+  only guard and the unit tests. A PR to `main` adds e2e in 3 shards and db-tests in 2, about 5 minutes. The image
+  build runs on a PR to `main` only when it changes the image (Dockerfile, dependencies, Prisma, Next config, the
+  brain), and on any PR with the label `preview`. Before you push, run the checks locally (above): CI is the second
+  check, not the first. Collect commits and push once; never push only to start CI.
 
 ## Code rules
 

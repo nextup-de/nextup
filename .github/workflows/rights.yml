@@ -10,8 +10,9 @@
 name: Rights
 
 on:
+  # sammel too: a work PR lands there (Sammelzug, docs/ops/SAMMELZUG.md), and that is where Kevin must see it.
   pull_request:
-    branches: [main]
+    branches: [main, sammel]
     types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:

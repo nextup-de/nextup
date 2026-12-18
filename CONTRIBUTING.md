@@ -38,10 +38,13 @@ ignore those rules; they are the same rules as on this page.
 
 ## Every task — the loop
 
-### 1. Start from a fresh `main`
+### 1. Start from a fresh `sammel`
+
+Work PRs go to the branch `sammel`, not to `main`; every 3 hours a train brings `sammel` to `main`
+(`docs/ops/SAMMELZUG.md`).
 
 ```bash
-git checkout main
+git checkout sammel
 git pull
 ```
 
@@ -79,7 +82,8 @@ git push -u origin feat/inbox-sort-by-age
 ### 5. Open a pull request
 
 Go to the repo on GitHub — there'll be a yellow "Compare & pull request" banner.
-Click it, fill in the template (what / why / how tested), click **Create**. Then click **Enable auto-merge**
+Set **base** to `sammel` (or run `gh pr create --base sammel`), fill in the template (what / why / how tested), click
+**Create**. Then click **Enable auto-merge**
 (or run `gh pr merge --auto --squash`): it merges by itself once the checks are green.
 Kevin is added as reviewer automatically only when the PR touches a critical file
 (`.github/CODEOWNERS`).
@@ -97,7 +101,7 @@ the "Ask Kevin first" list waits for Kevin's yes.
 ### 7. Clean up
 
 ```bash
-git checkout main
+git checkout sammel
 git pull
 git branch -d feat/inbox-sort-by-age
 ```
@@ -108,14 +112,14 @@ Back to step 1 for the next task.
 
 ## Keeping your branch fresh
 
-If `main` moved while you were working (someone else's PR got merged), pull it
+If `sammel` moved while you were working (someone else's PR got merged), pull it
 into your branch **before** opening the PR, so conflicts land on your machine
 and not in the review:
 
 ```bash
-git checkout main && git pull
+git checkout sammel && git pull
 git checkout feat/your-branch
-git merge main
+git merge sammel
 ```
 
 If git says CONFLICT: open the file(s) it names, look for `<<<<<<<` /
@@ -158,15 +162,20 @@ Goal: 50 green PRs land within the hour, without anyone clicking.
 - **Auto-merge on every PR.** Right after `gh pr create`, run `gh pr merge --auto --squash`. GitHub merges it the moment
   the required checks are green and threads are resolved. Not for a PR on the "Ask Kevin first" list: that one waits
   for Kevin's yes. A draft gets it when it is marked ready.
-- **Against `main`, side by side.** Branch from `main` and open the PR against `main`, even when the next task follows
-  the last one. A PR does not need to be up to date with `main` to merge, so independent PRs check and merge in
-  parallel with no rebase. CI runs for stacked PRs too, but only a PR against `main` must be green to merge.
+- **Against `sammel`, side by side** (the Sammelzug, `docs/ops/SAMMELZUG.md`, since 18 Dec 2026). Branch from `sammel`
+  and open the PR against it: `gh pr create --base sammel`. It runs the light checks (guard, lint, typecheck, unit
+  tests, build, ~3 min) and merges. Every 3 hours one train PR `zug/<time>` brings everything on `sammel` to `main`,
+  runs e2e and db-tests once for all of it and lands by itself. A PR does not need to be up to date with `sammel` to
+  merge, so independent PRs check and merge in parallel with no rebase. Straight to `main` only: a fix for a red
+  `main` or a red train, Dependabot, and a release. A red train: fix it with a PR to `sammel`; the next tick takes it.
 - **Stack only when a PR truly needs the one below, and at most 3 deep.** Land a stack with
   `ops/land-stack.sh <top PR>`: it squash-merges the upper PRs into their bases top first and turns on auto-merge for
-  the bottom one, so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
-- **What a PR's CI costs.** Four required jobs, about 7 minutes, on the organisation's 20 parallel runners. The image
-  build runs on a PR only when it changes the image (Dockerfile, dependencies, Prisma, Next config, the brain) or has
-  the label `preview`.
+  the bottom one (based on `sammel`), so the whole stack needs one CI run instead of one per PR. `--dry-run` shows the plan.
+- **What a PR's CI costs.** On `sammel` about 3 minutes (guard and three app jobs side by side); a docs-only PR runs
+  only guard and the unit tests. A PR to `main` adds e2e in 3 shards and db-tests in 2, about 5 minutes. The image
+  build runs on a PR to `main` only when it changes the image (Dockerfile, dependencies, Prisma, Next config, the
+  brain), and on any PR with the label `preview`. Before you push, run the checks locally (above): CI is the second
+  check, not the first. Collect commits and push once; never push only to start CI.
 
 ---
 
