@@ -2,12 +2,25 @@
 #
 # Three tiers (Kevin, 17 Nov 2026). A PR runs only what a merge waits for; main and the nightly run run everything.
 #
-# Every PR, all four required by the main ruleset:
-#   guard   — no secrets / forbidden files / oversized files / Kevin-owned paths
-#   app     — npm ci, npm audit (prod, high+), lint, typecheck, unit tests, production build
-#   e2e     — Playwright, demo mode (no database): the inbox loop, role homes, escalation to the deputy.
+# The Sammelzug (Kevin, 18 Dec 2026; docs/ops/SAMMELZUG.md): work PRs go to the branch `sammel` and run only the light
+# checks. Every 3 hours ops/sammelzug.sh opens one PR `zug/<time>` from sammel to main; that PR runs the full PR tier
+# once for everything in it and lands with one squash. So e2e and db-tests run once a train, not once a PR push.
+#
+# Four checks, required by the main ruleset under these names. Each one is a small gate job (`app`, `e2e-ok`,
+# `db-tests-ok`) over parallel parts, so the names stay while the work is split:
+#   guard   — no secrets / forbidden files / oversized files / Kevin-owned paths; decides what this run needs
+#   app     — gate over lint (+ typecheck), unit (vitest) and build (+ npm audit), three jobs side by side
+#   e2e     — Playwright, demo mode (no database), in 3 shards: the inbox loop, role homes, escalation to the deputy.
 #             On a PR the desktop project only; main and nightly add the phone project (mobile.spec.ts)
-#   db-tests    — vitest against Postgres: apps/app/tests/db via ops/test-db.sh
+#   db-tests    — vitest against Postgres: apps/app/tests/db via ops/test-db.sh, in 2 shards
+#
+# What a run skips (guard decides; a skipped job counts as passed for the required checks). Main pushes, the nightly
+# run and a run by hand skip nothing.
+#   - a PR whose base is not main (a work PR on sammel, a stacked PR): no e2e, no db-tests. Its train runs them.
+#   - a PR that only changes docs (docs/, context/, artifacts/, *.md), stack/ or services/brain/: no lint, typecheck,
+#     build, e2e or db-tests. The unit tests still run: many of them read the docs.
+#   - a PR that changes nothing the database suite reaches (only CSS, e2e specs, docs): no db-tests.
+#   - a change to this file runs everything.
 #
 # A PR that touches services/brain/ (or this file), and every main push and nightly run:
 #   brain-tests — pytest for services/brain, run in the uv image
@@ -60,6 +73,9 @@ jobs:
       pull-requests: read # the Paper section step reads the PR's current description
     outputs:
       brain: ${{ steps.changed.outputs.brain }}
+      app: ${{ steps.changed.outputs.app }}
+      db: ${{ steps.changed.outputs.db }}
+      heavy: ${{ steps.changed.outputs.heavy }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,12 +93,23 @@ jobs:
           echo "Changed files:"; cat changed.txt
           # A PR runs the brain jobs only when it touches services/brain/ or this file, deleted files included.
           # Main pushes and the nightly run always run them.
-          brain=true
+          # The other three outputs: what this PR needs (header of this file). All true off a PR.
+          brain=true; app=true; db=true; heavy=true
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git diff --name-only "origin/${{ github.base_ref }}...HEAD" > touched.txt
-            grep -Eq '^services/brain/|^\.github/workflows/ci\.yml$' touched.txt || brain=false
+            if ! grep -q '^\.github/workflows/ci\.yml$' touched.txt; then
+              grep -q '^services/brain/' touched.txt || brain=false
+              # Anything beyond docs, the stack and the brain is app work.
+              grep -Evq '^(docs|context|artifacts|stack|services/brain)/|\.md$' touched.txt || app=false
+              # What the database suite reaches: app code except CSS, Prisma, its own tests and helpers, packages,
+              # dependencies and its runner.
+              grep -E '^apps/app/(src|prisma|tests/(db|helpers|fixtures))/|^apps/app/(package\.json|vitest\.db\.config\.ts)$|^packages/|^package(-lock)?\.json$|^ops/test-db\.sh$' touched.txt \
+                | grep -Ev '\.css$' > /dev/null || db=false   # no -q: an early exit would break the pipe
+              [ "${{ github.base_ref }}" = "main" ] || heavy=false
+            fi
           fi
-          echo "brain=$brain" >> "$GITHUB_OUTPUT"; echo "brain jobs: $brain"
+          for k in brain app db heavy; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
+          echo "brain jobs: $brain · app checks: $app · db-tests: $db · e2e and db-tests at all: $heavy"
 
       - name: Block forbidden files
         shell: bash
@@ -121,8 +148,9 @@ jobs:
       # One scale for Paper and code (docs/DESIGN_SCALE.md, Kevin 27 Nov 2026): a PR that changes the app's CSS or
       # TSX says in its "Paper" section either the Paper check's summary for the frame it built, or "No Paper
       # frame:" and why. The description is read live, so after filling it in a re-run of this job is enough.
+      # Not on a train (zug/*): each of its PRs passed this on its way to sammel.
       - name: Paper section in UI PRs
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot' && !startsWith(github.head_ref, 'zug/')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -189,9 +217,45 @@ jobs:
           fi
           "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts="$range" .
 
-  app:
-    name: app · lint, typecheck, test, build
+  # The old single `app` job ran lint 60 s, typecheck 43 s, unit 118 s and build 74 s one after the other (~5.5 min,
+  # Dec 2026). Side by side the slowest part, unit, sets the pace (~2.5 min); each part pays one npm ci (~20 s).
+  lint:
+    name: app · lint + typecheck
+    needs: guard
+    if: needs.guard.outputs.app == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+
+  # Always, also on a docs-only PR: many unit tests read the docs (tests/unit/docs, rights table, runbooks).
+  unit:
+    name: app · unit tests
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  build:
+    name: app · build + audit
+    needs: guard
+    if: needs.guard.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -203,15 +267,36 @@ jobs:
       # High and critical fail the PR; lower ones are Dependabot's job.
       - name: npm audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
       - run: npm run build
 
+  # The required check "app · lint, typecheck, test, build": green when every part passed or was skipped by guard.
+  app:
+    name: app · lint, typecheck, test, build
+    needs: [guard, lint, unit, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed or was not needed
+        env:
+          RESULTS: ${{ needs.guard.result }} ${{ needs.lint.result }} ${{ needs.unit.result }} ${{ needs.build.result }}
+        run: |
+          echo "guard lint unit build: $RESULTS"
+          [ "${RESULTS%% *}" = success ] || { echo "::error::guard did not pass"; exit 1; }
+          for r in $RESULTS; do case "$r" in success|skipped) ;; *) echo "::error::a part ended $r"; exit 1 ;; esac; done
+
+  # 117 tests took ~750 s on 2 workers (6.3 min) plus a ~90 s build in one job (Dec 2026). Three shards, each with
+  # its own build, bring the job to ~4 min. The required check is the gate `e2e-ok` below.
   e2e:
-    name: e2e · Playwright, demo mode
+    name: e2e · shard ${{ matrix.shard }}/3
+    needs: guard
+    if: needs.guard.outputs.heavy == 'true' && needs.guard.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -229,15 +314,32 @@ jobs:
       - name: Run the demo suite
         env:
           PROJECTS: ${{ github.event_name == 'pull_request' && '--project=desktop' || '' }}
-        run: npm run e2e -- $PROJECTS
+        run: npm run e2e -- $PROJECTS --shard=${{ matrix.shard }}/3
 
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-demo
+          name: playwright-report-demo-${{ matrix.shard }}
           path: apps/app/playwright-report/
           retention-days: 14
+
+  # The required check "e2e · Playwright, demo mode": green when every shard passed, or guard skipped them.
+  e2e-ok:
+    name: e2e · Playwright, demo mode
+    needs: [guard, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed or was not needed
+        env:
+          GUARD: ${{ needs.guard.result }}
+          SHARDS: ${{ needs.e2e.result }}
+        run: |
+          echo "guard: $GUARD · shards: $SHARDS"
+          [ "$GUARD" = success ] || { echo "::error::guard did not pass"; exit 1; }
+          case "$SHARDS" in success|skipped) ;; *) echo "::error::a shard ended $SHARDS"; exit 1 ;; esac
 
   # OWASP ZAP baseline (passive scan) of the demo app, D10. Starts the app like the e2e job does
   # (production build, next start on :3100, no database, no sessions), runs the official image pinned by
@@ -408,10 +510,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # ~275 s of tests in one job (Dec 2026); two shards, each with its own database, take about half. The required
+  # check is the gate `db-tests-ok` below.
   db-tests:
-    name: db-tests · vitest against Postgres
+    name: db-tests · shard ${{ matrix.shard }}/2
+    needs: guard
+    if: needs.guard.outputs.heavy == 'true' && needs.guard.outputs.db == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     services:
       postgres:
         image: postgres:17
@@ -437,7 +547,24 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Run the database suite (apps/app/tests/db)
-        run: bash ops/test-db.sh
+        run: bash ops/test-db.sh --shard=${{ matrix.shard }}/2
+
+  # The required check "db-tests · vitest against Postgres": green when both shards passed, or guard skipped them.
+  db-tests-ok:
+    name: db-tests · vitest against Postgres
+    needs: [guard, db-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed or was not needed
+        env:
+          GUARD: ${{ needs.guard.result }}
+          SHARDS: ${{ needs.db-tests.result }}
+        run: |
+          echo "guard: $GUARD · shards: $SHARDS"
+          [ "$GUARD" = success ] || { echo "::error::guard did not pass"; exit 1; }
+          case "$SHARDS" in success|skipped) ;; *) echo "::error::a shard ended $SHARDS"; exit 1 ;; esac
 
   # A PR that touches services/brain/ (guard decides), every main push and nightly run.
   brain-tests:

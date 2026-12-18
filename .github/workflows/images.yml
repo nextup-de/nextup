@@ -47,8 +47,10 @@ on:
   # this build is a PR's longest job (about 8 min of the org's 20 parallel runners). Since 5 Dec 2026.
   # A PR with the label `preview` always builds; it also pushes them, and job `preview` runs them on a preview slot
   # of the box (preview.yml, RUNBOOK "PR previews"). Adding the label starts that.
+  # A work PR on sammel (Sammelzug, docs/ops/SAMMELZUG.md) builds only with the label `preview`; its train builds the
+  # rest once.
   pull_request:
-    branches: [main]
+    branches: [main, sammel]
     types: [opened, synchronize, reopened, labeled]
     paths: ["apps/**", "packages/**", "ops/Dockerfile", "services/brain/**", ".dockerignore", "package.json", "package-lock.json", ".github/workflows/images.yml"]
   workflow_dispatch:
@@ -77,6 +79,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
+          BASE: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > files.txt
@@ -84,7 +87,8 @@ jobs:
           [ "$PREVIEW" = "true" ] && image=true
           # What goes into the image beyond the app's own code: the Dockerfile and its ignore list, dependencies,
           # Prisma (target build runs prisma generate), Next's config, the brain, and this workflow.
-          grep -Eq '^ops/Dockerfile$|^\.dockerignore$|(^|/)package(-lock)?\.json$|^apps/app/prisma/|^apps/app/next\.config\.|^services/brain/|^\.github/workflows/images\.yml$' files.txt && image=true
+          # On a work PR to sammel only the label counts: the train to main checks the image once for all of them.
+          [ "$BASE" = main ] && grep -Eq '^ops/Dockerfile$|^\.dockerignore$|(^|/)package(-lock)?\.json$|^apps/app/prisma/|^apps/app/next\.config\.|^services/brain/|^\.github/workflows/images\.yml$' files.txt && image=true
           echo "image=$image" >> "$GITHUB_OUTPUT"; echo "image build: $image"
 
   publish:
