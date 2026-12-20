@@ -12,6 +12,7 @@ import {
   type WebhookEnvelope,
 } from "@nextup/contracts/public";
 import { subscriptionsOf } from "@/lib/db/webhooks";
+import { OutboundRefused, outboundRequest } from "@/lib/outbound";
 import { signatureHeader } from "../sign";
 
 export const WEBHOOK_TIMEOUT_MS = 10_000;
@@ -48,21 +49,22 @@ export const webhookChannel: NotifyChannel = {
     const timestamp = Math.floor(new Date(sentAt).getTime() / 1000);
 
     try {
-      const res = await fetch(sub.url, {
+      // Public addresses only, checked where the name is resolved; no redirect is followed (lib/outbound.ts).
+      const res = await outboundRequest(sub.url, {
         method: "POST",
-        redirect: "manual",
         headers: {
           "content-type": "application/json",
           [WEBHOOK_DELIVERY_HEADER]: message.id,
           [WEBHOOK_SIGNATURE_HEADER]: signatureHeader(sub.secrets, timestamp, rawBody),
         },
         body: rawBody,
-        signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+        timeoutMs: WEBHOOK_TIMEOUT_MS,
+        maxBytes: 0,
       });
-      await res.body?.cancel();
       if (res.status >= 200 && res.status < 300) return { ok: true, providerMessageId: null };
       return fail(`the receiver answered ${res.status}`, retryableStatus(res.status));
     } catch (e) {
+      if (e instanceof OutboundRefused) return fail(`the receiver's address is not public: ${e.message}`, false);
       return fail(`the receiver was not reached: ${e instanceof Error ? e.message : String(e)}`, true);
     }
   },
