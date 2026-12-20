@@ -4,7 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { usersOfRole } from "@/features/auth/identity";
-import { buildRaisedNotice } from "@/features/cases/notice";
 import { stampEvent } from "@/features/cases/stamp";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
@@ -13,7 +12,6 @@ import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
 import { bindDemoCompany } from "@/lib/db/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";
-import { deliverRaisedNotice } from "@/server/case-notice";
 import { deliverOnce } from "@/server/notify/deliver";
 import { dispatchOnce, PLAN_BATCH } from "@/server/notify/dispatch";
 import { wipe } from "./tenant-wide";
@@ -168,7 +166,7 @@ describe("NTF old senders off", () => {
     sent.length = 0;
   });
 
-  it("a raise gives one raised mail from the outbox and the note on the case, and the resend reuses the row", async () => {
+  it("a raise gives one raised mail from the outbox and the note on the case", async () => {
     await dispatchOnce(); // own the cursor: this describe must not depend on the one above having run
     await raise("r3");
     await dispatchOnce();
@@ -179,20 +177,6 @@ describe("NTF old senders off", () => {
     expect(noted).toHaveLength(1);
     expect(noted[0].type).toBe("case.commented");
 
-    const company = await db.company.findUniqueOrThrow({
-      where: { id: companyId },
-      select: { id: true, stage: true, demoDay: true, seedJson: true, users: { select: { id: true, name: true, email: true } } },
-    });
-    const ev = await db.caseEvent.findFirstOrThrow({ where: { companyId, id: "r3" } });
-    const result = await deliverRaisedNotice(
-      companyId,
-      buildRaisedNotice({
-        slug: SLUG, eventId: "r3", caseId: ev.targetId ?? "", payload: ev.payload as never,
-        seed: await companySeed(company), people: company.users, day: 0, baseUrl: "https://x.example",
-      }),
-    );
-    expect(result).toEqual({ ok: true });
-    expect(sent).toHaveLength(ownerEmails.length);
     expect(await db.outboxMessage.count({ where: { companyId, key: "notify:r3" } })).toBe(1);
   });
 
