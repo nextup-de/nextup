@@ -2,13 +2,14 @@
 import { randomBytes } from "node:crypto";
 import { PUBLIC_EVENT_TYPES } from "@nextup/contracts/public";
 import type { MessageKey } from "@/i18n";
+import { isPrivateHostLiteral } from "@/features/security/private-address";
 
 export const MAX_WEBHOOK_URL = 2000;
 
 export type WebhookInput = { url: string; events: string[]; on: boolean };
 export type WebhookCheck = { ok: true; value: WebhookInput } | { ok: false; error: MessageKey };
 
-/** The address and events of one subscription: https only, at least one event, every event a public type. */
+/** The address and events of one subscription: https to a public host only, at least one event, every event a public type. */
 export function checkWebhook(input: { url?: unknown; events?: unknown; on?: unknown }): WebhookCheck {
   const raw = typeof input.url === "string" ? input.url.trim() : "";
   if (raw === "" || raw.length > MAX_WEBHOOK_URL) return { ok: false, error: "settingsWebhooks.errorUrl" };
@@ -20,6 +21,8 @@ export function checkWebhook(input: { url?: unknown; events?: unknown; on?: unkn
   }
   if (u.protocol !== "https:") return { ok: false, error: u.protocol === "http:" ? "settingsWebhooks.errorHttps" : "settingsWebhooks.errorUrl" };
   if (u.hostname === "" || u.username !== "" || u.password !== "") return { ok: false, error: "settingsWebhooks.errorUrl" };
+  // Never this server, its network or the cloud metadata service. A name is checked again where it is resolved, at delivery.
+  if (isPrivateHostLiteral(u.hostname)) return { ok: false, error: "settingsWebhooks.errorUrl" };
   const events = Array.isArray(input.events) ? input.events : [];
   if (events.length === 0) return { ok: false, error: "settingsWebhooks.errorNoEvent" };
   const known: readonly string[] = PUBLIC_EVENT_TYPES;
