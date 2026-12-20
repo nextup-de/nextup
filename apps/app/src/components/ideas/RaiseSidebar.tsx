@@ -2,6 +2,7 @@
 // The raise page's sidebar: search, the open draft (publish, Idea / Analysis, what was added), and
 // the ideas list with pinned ones on top, then drafts before published ones, one line per idea: a dashed circle after the title marks a draft, and a title too long
 // for the row glides left on hover so it can be read in full. Collapsible; a drawer on phones. Props in, JSX out.
+// The open draft's card is SidebarCard.tsx (its lists SidebarList.tsx); Row stays here.
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { PageIcon } from "@/components/shell/AreaFrame";

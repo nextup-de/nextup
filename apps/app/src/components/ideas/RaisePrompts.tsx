@@ -1,5 +1,5 @@
 "use client";
-// The start composer's prompts: the questions strip inside the composer (PromptAsk) sets a labelled block -
+// The start composer's prompts: the questions strip inside the composer (PromptAsk.tsx) sets a labelled block -
 // Impact, Who's blocked, ... or a custom label - into the text where the caret was. Enter in a block goes on in the text after it; Backspace in an empty block takes it out again.
 // On send the body follows the headline as text and "*Label* text" lines (features/ideas/prompts.ts).
 import { useEffect, useRef } from "react";

@@ -7,7 +7,7 @@ import type { Work } from "./RaisePublish";
 import s from "./Raise.module.css";
 
 // "Choose a desk" pressed: while NextUp reads the idea, asks the router, checks the org chart and ranks the desks,
-// a window in the middle says so - the first evaluation's card (Evaluating, RaiseStart.tsx), its steps as bars.
+// a window in the middle says so - the first evaluation's card (Evaluating.tsx), its steps as bars.
 // The desks then open in their own window (DeskDialog).
 export function DeskFinding({ work, steps }: { work: Work; steps: string[] }) {
   const t = useT();
