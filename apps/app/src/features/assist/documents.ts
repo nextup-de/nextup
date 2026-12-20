@@ -9,7 +9,7 @@ import { isRecord, trimmedUpTo } from "@/lib/utils/guards";
 
 export const MAX_DOCUMENTS = 100;
 export const MAX_BODY = 20_000;
-export const SOURCES = ["erp", "n8n", "upload"] as const;
+const SOURCES = ["erp", "n8n", "upload"] as const;
 
 export type InboundDocument = { source: string; externalId: string; title: string; body: string; classification: Level };
 export type DocumentsResult = { ok: true; docs: InboundDocument[] } | { ok: false; error: string };

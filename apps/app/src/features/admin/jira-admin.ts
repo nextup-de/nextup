@@ -4,7 +4,6 @@
 import { STEP_COLUMNS, type ReducedProject, type StepColumn } from "@/features/projects/types";
 import { parseJiraSettings, type JiraSettingsResult } from "@/features/integrations/jira/settings";
 import { syncMode } from "@/features/integrations/jira/map";
-import { isTokenError } from "@/features/integrations/jira/view";
 import type { JiraIssueType, JiraProblem, JiraStatusView } from "@/features/integrations/jira/types";
 import { asObjectLike, textOr } from "@/lib/utils/guards";
 
@@ -108,7 +107,7 @@ type SummaryProject = Pick<ReducedProject, "id" | "title" | "sync" | "links" | "
  * (syncMode): a project sent to Jira, or an idea decided yes after the integration was switched on.
  * A project that only carries links (demo data, issues twinned by hand) is never filled in.
  */
-export function isSynced(p: SummaryProject, rules: SyncRules): boolean {
+function isSynced(p: SummaryProject, rules: SyncRules): boolean {
   if (p.status === "stopped") return false;
   return syncMode(p as ReducedProject, rules, rules.enabledAt) === "sync";
 }
@@ -166,6 +165,3 @@ export function jiraHeadline(v: Pick<JiraStatusView, "configured" | "on" | "last
   if (v.on) return { tone: "ok", text: v.lastOkAt ? `Syncing. Last good round ${ago(v.lastOkAt, now)}.` : "Switched on. The first round runs within a minute." };
   return { tone: "off", text: "Set up, switched off." };
 }
-
-/** Whether a stored lastError means the token was refused (the same rule the nav badge and the headline use). */
-export const tokenRefused = isTokenError;

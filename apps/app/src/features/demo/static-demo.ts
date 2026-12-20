@@ -16,7 +16,7 @@ import type { Seed, SeedCase } from "./types";
 // The seed's "T. Vogel" style and anonymous handles read oddly in a demo: full names instead, the same
 // initials (avatars stay), mostly men's first names, and ones that fit the written texts ("he" for Neumann,
 // "her" for Adler).
-export const DEMO_NAMES: readonly (readonly [string, string])[] = [
+const DEMO_NAMES: readonly (readonly [string, string])[] = [
   ["Anonymous #4471", "Jonas Schmidt"], ["J. Schmidt", "Jonas Schmidt"],
   ["Anonymous #2210", "Lukas Becker"], ["Anonymous #0931", "Max Wagner"],
   ["T. Vogel", "Thomas Vogel"], ["M. Roth", "Markus Roth"], ["H. Sander", "Hans Sander"], ["B. Hartmann", "Bernd Hartmann"],

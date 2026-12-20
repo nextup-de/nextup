@@ -1,7 +1,7 @@
 // One check for any page (plan UIP, D8): at desktop and phone width the page's marker shows, nothing runs
 // off the side, no console error, the title is Inter at 28 px, and nothing is painted black.
 import { expect, type Page } from "@playwright/test";
-import { totpAt } from "../../../../src/features/auth/totp";
+import { freshTotp } from "../../totp";
 import type { TestCompany } from "../../../db/test-company";
 import { checkDesign } from "../../design-check";
 
@@ -15,7 +15,7 @@ export async function signIn(page: Page, company: TestCompany, name: string) {
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   const field = page.locator("#totp");
   await field.waitFor();
-  await field.fill(totpAt(person.totpSecret, Date.now()));
+  await field.fill(await freshTotp(person.totpSecret));
   await field.press("Enter");
   await page.waitForURL((url) => !/\/login/.test(url.pathname));
 }

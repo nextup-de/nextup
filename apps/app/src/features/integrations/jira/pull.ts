@@ -38,7 +38,7 @@ export type PullInput = {
 };
 
 export const MAX_COMMENT = 2000;
-export const MAX_STEP_TEXT = 500;
+const MAX_STEP_TEXT = 500;
 
 const when = (iso: string | undefined): number => {
   const t = iso ? Date.parse(iso) : NaN;

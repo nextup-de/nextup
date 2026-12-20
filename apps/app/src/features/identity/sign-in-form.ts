@@ -39,7 +39,7 @@ export function parseOidcForm(raw: Record<string, unknown>): Parsed<OidcForm> {
   return { ok: true, value: { settings: r.value, clientSecret: secret || null } };
 }
 
-export type SamlSource = { kind: "url"; url: string } | { kind: "file"; xml: string } | { kind: "keep" };
+type SamlSource = { kind: "url"; url: string } | { kind: "file"; xml: string } | { kind: "keep" };
 export type SamlForm = {
   buttonText: string;
   source: SamlSource;
@@ -129,7 +129,7 @@ export function lastTestOf(account: unknown): LastTest | null {
 }
 
 /** The soonest-expiring certificate of a SAML row, ISO, or null. */
-export function soonestCertExpiry(settings: unknown): string | null {
+function soonestCertExpiry(settings: unknown): string | null {
   const s = parseSamlSettings(settings);
   if (!s.ok || s.value.certExpiresAt.length === 0) return null;
   return [...s.value.certExpiresAt].sort()[0];

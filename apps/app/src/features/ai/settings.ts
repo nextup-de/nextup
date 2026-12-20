@@ -12,7 +12,7 @@ export const DEFAULT_REGION = "eu-central-1";
 export const DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5";
 
 /** The choices that call a provider with the company's own API key. */
-export const KEYED_CHOICES = ["azure-openai", "openai-compatible", "anthropic"] as const;
+const KEYED_CHOICES = ["azure-openai", "openai-compatible", "anthropic"] as const;
 export const needsKey = (choice: string): boolean => (KEYED_CHOICES as readonly string[]).includes(choice);
 
 export type AiSettings = {

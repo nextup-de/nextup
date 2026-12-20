@@ -90,7 +90,7 @@ export async function runUpload(queue: UploadQueue, id: number, file: Blob, step
   }
 }
 
-export const uploadText = {
+const uploadText = {
   en: {
     connectAgain: "Connect again to upload",
     connectAgainHint: "Your Microsoft sign-in only lets NextUp read files.",

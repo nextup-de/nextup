@@ -13,18 +13,18 @@ import type { SeedProject } from "@/features/projects/types";
 
 export type Dept = { id: string; name: string; people: number };
 
-export type Signal = { quote: string; by: string };
-export type Trend = "Worsening" | "Flat" | "Improving";
-export type ProblemOwner = "none" | "ideas" | "trial";
+type Signal = { quote: string; by: string };
+type Trend = "Worsening" | "Flat" | "Improving";
+type ProblemOwner = "none" | "ideas" | "trial";
 export type Problem = {
   id: string; title: string; sub: string; detail: string;
   people: number; depts: string[]; trend: Trend; age: string; months: number; owner: ProblemOwner; timeLost: string;
   spark: number[]; ideas: string[]; signals: Signal[];
 };
 
-export type IdeaStatus = "Awaiting decision" | "In trial" | "Building" | "Unfunded" | "Shipped";
+type IdeaStatus = "Awaiting decision" | "In trial" | "Building" | "Unfunded" | "Shipped";
 // The three case-level criteria (board §17 - score the case, never the person). No number.
-export type Criteria = { fit: boolean; urgent: boolean; kpi: string | null };
+type Criteria = { fit: boolean; urgent: boolean; kpi: string | null };
 export type Idea = {
   id: string; title: string; criteria: Criteria; problem: string; status: IdeaStatus; wait: number;
   expected: string; upside: string; effort: string; proposedBy: string; blocker?: string;
@@ -32,9 +32,9 @@ export type Idea = {
 };
 
 export type InitiativeStatus = "In trial" | "Building" | "Awaiting decision" | "Shipped" | "Proposed";
-export type Member = { name: string; role: string };
+type Member = { name: string; role: string };
 // stuckOn: the one person the initiative is waiting on right now (a decision, a signature, capacity).
-export type StuckOn = { name: string; reason: string };
+type StuckOn = { name: string; reason: string };
 export type Initiative = {
   id: string; name: string; depts: string[]; people: number; status: InitiativeStatus; stage: string; why: string; members: Member[];
   stuckOn?: StuckOn;
@@ -44,7 +44,7 @@ export type Initiative = {
 // One row of the org chart. reportsTo -> another OrgPerson.name; null for the top of the company.
 export type OrgPerson = { name: string; role: string; dept: string; reportsTo: string | null };
 
-export type Verdict = "As promised" | "Beat it" | "Short";
+type Verdict = "As promised" | "Beat it" | "Short";
 export type Outcome = { title: string; promised: string; actual: string; verdict: Verdict };
 
 // Who is looking: the employee posts under a handle, everyone else by name.
@@ -52,7 +52,7 @@ export type Persona = { name: string; ini: string; line: string; handle: string 
 export type RolePersona = { id: Role; label: string; dept: string; who: Persona };
 
 // One row of the routing table (§19): request type -> owner · deputy · buddy next door.
-export type RouteOwner = { name: string; role: string; dept: string };
+type RouteOwner = { name: string; role: string; dept: string };
 export type Route = {
   id: string; type: string; keys: string[]; owner: RouteOwner; deputy: string; buddy: string; wait: string;
   // Ids from the tables (IDN/D7): the rule's roles and the first holder of each; null when absent.

@@ -7,7 +7,7 @@ import { allowedUrl, type OidcSettings } from "@/features/identity/settings";
 import { textOr } from "@/lib/utils/guards";
 
 /** Clock skew we tolerate for exp and iat. */
-export const OIDC_SKEW_SECONDS = 300;
+const OIDC_SKEW_SECONDS = 300;
 
 export type Discovery = { authorizationEndpoint: string; tokenEndpoint: string; jwksUri: string };
 
@@ -73,7 +73,7 @@ export function tokenRequest(p: {
   return { headers, body: body.toString() };
 }
 
-export type OidcCheckReason = "invalid_response" | "expired" | "email_unverified";
+type OidcCheckReason = "invalid_response" | "expired" | "email_unverified";
 export type OidcCheck = { ok: true; claims: IdentityClaims } | { ok: false; reason: OidcCheckReason };
 
 export type OidcWant = {
@@ -89,7 +89,7 @@ export type OidcWant = {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The id_token's payload (signature already verified) against what we asked for. */
-export function checkOidcIdToken(payload: Record<string, unknown> | null, want: OidcWant): OidcCheck {
+function checkOidcIdToken(payload: Record<string, unknown> | null, want: OidcWant): OidcCheck {
   const bad = { ok: false, reason: "invalid_response" } as const;
   if (!payload) return bad;
   const now = want.now ?? Math.floor(Date.now() / 1000);

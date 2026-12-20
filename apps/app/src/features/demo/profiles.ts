@@ -12,7 +12,7 @@ const LOCATION: Record<string, string> = {
 };
 
 // "H. Sander" -> "h.sander@example.com"
-export const emailOf = (name: string) =>
+const emailOf = (name: string) =>
   name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z. ]/g, "").replace(/\.?\s+/g, ".") + "@example.com";
 
 export const profileOf = (name: string): Profile => ({ location: LOCATION[name] ?? "Ulm HQ", email: emailOf(name) });

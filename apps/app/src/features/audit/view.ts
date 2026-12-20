@@ -7,7 +7,7 @@ import {
 
 export const AUDIT_PERIODS = ["7d", "30d", "12m", "24m"] as const;
 export type AuditPeriod = (typeof AUDIT_PERIODS)[number];
-export const AUDIT_PAGE_SIZE = 50;
+const AUDIT_PAGE_SIZE = 50;
 export const AUDIT_EXPORT_MAX = 10_000;
 
 export type AuditFilter = { period: AuditPeriod; areas?: string[]; actorKinds?: ActorKind[]; actorUserId?: string; cursor?: string };
@@ -151,7 +151,7 @@ export const valueText = (v: unknown): string => (v === null || v === undefined 
 
 const csvField = (s: string): string => (/[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s);
 
-export const AUDIT_CSV_HEADER = "at,actorKind,actor,action,targetKind,target,changes";
+const AUDIT_CSV_HEADER = "at,actorKind,actor,action,targetKind,target,changes";
 
 /**
  * The rows as CSV (RFC 4180: CRLF, a field with a comma, quote or line break in quotes, quotes doubled). The

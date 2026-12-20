@@ -51,7 +51,7 @@ export type PilotRequestRow = {
   replies: PilotReplyRow[];
 };
 
-export type PilotReplyRow = {
+type PilotReplyRow = {
   id: string;
   to: string;
   subject: string;

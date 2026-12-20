@@ -5,7 +5,7 @@ import type { ClockSpec } from "@/features/clock";
 import { expectedByDay } from "./raiser-view";
 import type { ReducedCase } from "./reducer";
 
-export type AnswerPromiseState = "waiting" | "due-today" | "late" | "answered-on-time" | "answered-late";
+type AnswerPromiseState = "waiting" | "due-today" | "late" | "answered-on-time" | "answered-late";
 
 export type AnswerPromise = {
   dueDay: number;

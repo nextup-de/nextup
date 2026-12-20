@@ -12,13 +12,13 @@ import { requiredApprovals } from "./rights";
 import type { ApprovalStepInput } from "./types";
 
 /** One approver as the sheet names them: the person who will be asked (decision A), else the role's title or the council's name. */
-export type YesApprover = { label: string; kind: ApprovalStepInput["kind"]; roleId?: string; userId?: string };
+type YesApprover = { label: string; kind: ApprovalStepInput["kind"]; roleId?: string; userId?: string };
 
 /** Who is looking and whose idea it is, to name the approvers as the server will (decisions A and D): the seats, the first decider, the raiser. */
 export type YesSheetPeople = { seats: readonly SeatRow[]; deciderUserId: string | null; raiserUserId: string | null };
 
 /** What the sheet sends along: who says yes, who sets it up, the line to the raiser and the note. A new draft's project id is minted when missing. */
-export type YesSheetInput = { decider: AcceptPerson; lead?: AcceptPerson; raiserNote?: string; note?: string; newProjectId?: string };
+type YesSheetInput = { decider: AcceptPerson; lead?: AcceptPerson; raiserNote?: string; note?: string; newProjectId?: string };
 
 export type YesSheetModel = {
   /** Approvals apply to this case by the company's rules: the plain yes is not offered (D20). */

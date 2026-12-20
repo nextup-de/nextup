@@ -38,7 +38,7 @@ export const Reading = BrainReading.extend({
 });
 export type Reading = z.infer<typeof Reading>;
 
-export const COACH_MAX_OPEN = 8;
+const COACH_MAX_OPEN = 8;
 
 export type ReadExtras = { goals: readonly { goal: string }[]; affected: number; attachments: number; spendLimitEur: number | null; skip: readonly string[]; previous: Reading | null; locale: Locale };
 

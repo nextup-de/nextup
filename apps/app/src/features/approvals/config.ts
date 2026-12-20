@@ -10,7 +10,6 @@ import {
 import { isRecord } from "@/lib/utils/guards";
 
 export const APPROVAL_CONFIG_KEYS = ["review", "triage_role", "fallback_role", "approval_days", "approval_rules", "councils"] as const;
-export type ApprovalConfigKey = (typeof APPROVAL_CONFIG_KEYS)[number];
 
 const intIn = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
