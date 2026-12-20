@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { isTenantId } from "@/features/auth/entra";
 import { generateLoginCode, hashLoginCode, normalizeLoginCode } from "@/features/auth/login-code";
-import { totpContext, verifyTotp } from "@/features/auth/totp";
+import { totpContext } from "@/features/auth/totp";
 import { open, vaultKey } from "@/features/connectors/vault";
 import { getT } from "@/i18n/server";
 import { ADMIN_COOKIE, adminIssuedAt } from "@/features/auth/cookie";
@@ -22,6 +22,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { companyUrl, dashboardUrl, landingUrl, singleCompany } from "@/features/tenant/urls";
 import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
 import { clientKey, forgive, throttle } from "@/server/throttle";
+import { checkTotp } from "@/server/totp-check";
 import { usableSecret } from "@/features/admin/environment";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { breakGlassBy, codeMatches as windowCodeMatches, windowOpen } from "@/features/admin/break-glass";
@@ -142,7 +143,10 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
   const totp = String(form.get("totp") ?? "");
   if (!totp.trim()) return { error: t("adminAccess.totpRequired") };
   const plain = open(user.totpSecretSealed, key, totpContext(user.companyId, user.id));
-  if (!plain || !verifyTotp(plain, totp, Date.now())) return { error: t("adminAccess.totpWrong") };
+  if (!plain) return { error: t("adminAccess.totpWrong") };
+  // The person's own budget of wrong codes, and a code works once (server/totp-check.ts).
+  const check = await checkTotp(user, plain, totp, Date.now());
+  if (!check.ok) return { error: check.limited ?? t("adminAccess.totpWrong") };
 
   forgive("adminLogin", who);
   await issueAdminSession(user.name, false, "stack-admin");

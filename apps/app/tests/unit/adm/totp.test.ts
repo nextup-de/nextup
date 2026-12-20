@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { base32Decode, base32Encode, otpauthUrl, totpAt, verifyTotp } from "@/features/auth/totp";
+import { base32Decode, base32Encode, otpauthUrl, totpAt, totpStepMatched, totpStepOf, verifyTotp } from "@/features/auth/totp";
 
 // RFC 6238 appendix B: the SHA-1 key is the ASCII string "12345678901234567890".
 const KEY = base32Encode(Buffer.from("12345678901234567890", "ascii"));
@@ -32,6 +32,16 @@ describe("ADM TOTP", () => {
     expect(verifyTotp(KEY, code, now - 60_000)).toBe(false);
     expect(verifyTotp(KEY, "12345", now)).toBe(false);
     expect(verifyTotp(KEY, "abcdef", now)).toBe(false);
+  });
+
+  it("names the step a code belongs to, whatever the drift: the step a login stores so a code works once", () => {
+    const now = 1_000_000_000_000;
+    const code = totpAt(KEY, now);
+    expect(totpStepMatched(KEY, code, now)).toBe(totpStepOf(now));
+    expect(totpStepMatched(KEY, code, now + 30_000)).toBe(totpStepOf(now));
+    expect(totpStepMatched(KEY, code, now - 30_000)).toBe(totpStepOf(now));
+    expect(totpStepMatched(KEY, code, now + 60_000)).toBeNull();
+    expect(totpStepMatched(KEY, "12345", now)).toBeNull();
   });
 
   it("round-trips base32 and ignores spaces, case and padding", () => {

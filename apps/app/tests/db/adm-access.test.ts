@@ -105,7 +105,15 @@ describe("ADM admin access", () => {
     expect((await login("manager")).step).toBe("totp");
     expect((await login("manager", { totp: "000000" })).error).toBeTruthy();
     expect(issueSession).not.toHaveBeenCalled();
-    expect(await landed(login("manager", { totp: totpAt(secret, NOW.getTime()) }))).toMatch(/^REDIRECT/);
+    // A code works once (review of 18 Dec 2026): the one that confirmed the key does not sign in again.
+    expect((await login("manager", { totp: right })).error).toBeTruthy();
+    expect(issueSession).not.toHaveBeenCalled();
+    const later = NOW.getTime() + 60_000;
+    vi.setSystemTime(later);
+    const next = totpAt(secret, later);
+    expect(await landed(login("manager", { totp: next }))).toMatch(/^REDIRECT/);
+    expect(issueSession).toHaveBeenCalledTimes(1);
+    expect((await login("manager", { totp: next })).error).toBeTruthy();
     expect(issueSession).toHaveBeenCalledTimes(1);
   });
 
@@ -125,9 +133,33 @@ describe("ADM admin access", () => {
     expect((await adminSignIn({}, form({ code: codes.manager, totp: totpAt(secret, NOW.getTime()) }))).error).toBeTruthy();
     expect(issueAdminSession).not.toHaveBeenCalled();
 
-    const ok = await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, NOW.getTime()) })).catch((e: Error) => e.message);
+    // The code that enrolled them was used; the next step's code opens /admin, once.
+    expect((await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, NOW.getTime()) }))).error).toBeTruthy();
+    const later = NOW.getTime() + 60_000;
+    vi.setSystemTime(later);
+    const ok = await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, later) })).catch((e: Error) => e.message);
     expect(ok).toMatch(/^REDIRECT/);
     expect(issueAdminSession).toHaveBeenCalledWith("stackAdmin", false, "stack-admin");
+    expect((await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, later) }))).error).toBeTruthy();
+    expect(issueAdminSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("locks a manager's authenticator code after five wrong ones, even before the right one", async () => {
+    // Enrolled in the first test. Five wrong codes; the address limit (loginCode, 10) is not reached.
+    for (let i = 0; i < 5; i++) expect((await login("manager", { totp: String(111111 + i) })).error).toBeTruthy();
+    const user = await db.user.findFirstOrThrow({ where: { companyId, name: "manager" } });
+    expect(user.totpSecretSealed).toBeTruthy();
+    // The right code of a fresh step now gets the wait, not a session.
+    const { open, vaultKey } = await import("@/features/connectors/vault");
+    const { totpContext } = await import("@/features/auth/totp");
+    const secret = open(user.totpSecretSealed!, vaultKey()!, totpContext(companyId, user.id))!;
+    const later = NOW.getTime() + 5 * 60_000;
+    vi.setSystemTime(later);
+    const locked = await login("manager", { totp: totpAt(secret, later) });
+    expect(locked.step).toBe("totp");
+    expect(locked.error).toBeTruthy();
+    expect(issueSession).not.toHaveBeenCalled();
+    await forgive("totpUser", user.id);
   });
 
   it("opens /admin with the shared code only as logged break-glass", async () => {

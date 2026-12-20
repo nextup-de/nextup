@@ -27,6 +27,11 @@ export const RULES = {
   findCompany: { limit: 30, windowMs: 10 * 60_000 },
   /** The /admin code opens everything - the tightest door. */
   adminLogin: { limit: 5, windowMs: 15 * 60_000 },
+  /**
+   * The authenticator code, per person (manager login and /admin), from every address: the login code's own
+   * slot is already given back, so this is what stops a guess at the six digits. A right code clears it. Key `<user id>`.
+   */
+  totpUser: { limit: 5, windowMs: 15 * 60_000 },
   /** The public /contact form: a real prospect sends one or two. */
   pilotRequest: { limit: 5, windowMs: 60 * 60_000 },
   /** Raise-page assistant, per person: a conversation, not a script draining the model budget. */
