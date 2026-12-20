@@ -67,6 +67,9 @@ test("develop it, keep it as a draft, publish it", async ({ page }) => {
 
   // The draft is kept: after a reload it is under Ideas, with the answer.
   await page.reload();
+  // The raise page draws in the browser, a moment after "load"; a reload always starts with the sidebar hidden.
+  // Without this wait showSidebar could find no button yet, pass, and leave the sidebar shut.
+  await expect(page.getByRole("button", { name: "Show sidebar" })).toBeVisible();
   await showSidebar(page);
   await page.getByRole("button", { name: new RegExp("^" + title.slice(0, 30)) }).first().click();
   await expect(page.getByText(DEVELOP)).toBeVisible();

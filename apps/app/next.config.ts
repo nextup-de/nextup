@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
+import { NON_PAGE_POLICY } from "./src/features/security/csp";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -21,28 +22,10 @@ function i18nVersion(): string {
   return hash.digest("hex").slice(0, 16);
 }
 
-// Browser-side guard rails (node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md,
-// "Without Nonces"). Everything the app loads is its own: fonts are self-hosted by next/font, there
-// are no third-party scripts (CLAUDE.md), so 'self' is the whole allow-list. 'unsafe-inline' for
-// scripts is what Next's own hydration needs without nonces; nonces would force every page dynamic.
-// No upgrade-insecure-requests: it would break the plain-http laptop setup (http://localhost).
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  // Nobody may frame the app: a login or a "delete company" button inside someone else's page
-  // is how clickjacking works.
-  "frame-ancestors 'none'",
-].join("; ");
-
+// Browser-side guard rails. The page policy, with a nonce per request, comes from the proxy
+// (src/features/security/csp.ts); what the proxy does not see gets NON_PAGE_POLICY here. One policy per response,
+// never two: a browser enforces both, and the static one would block the nonce scripts.
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -66,7 +49,11 @@ const nextConfig: NextConfig = {
   // Dev only: bottom-left is the bug icon's place (components/report), bottom-right the dev panel.
   devIndicators: { position: "top-left" },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // The proxy's matcher (src/proxy.ts), turned around: these never reach it, so never get the page policy.
+      { source: "/:path(_next/.*|api/.*|.*\\.(?:png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|otf|css|js|map|txt|xml|json|webmanifest|pdf))", headers: [{ key: "Content-Security-Policy", value: NON_PAGE_POLICY }] },
+    ];
   },
 };
 
