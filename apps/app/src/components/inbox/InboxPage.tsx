@@ -6,7 +6,7 @@
 // §9): the bar names the page, so its heading is for screen readers only; a row is its title and one fact.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { inboxIdeas } from "@/components/dashboard/derive";
 import { IdeaDetail } from "@/components/dashboard/leader/IdeaDetail";
@@ -36,6 +36,7 @@ import { InboxOpen } from "./InboxOpen";
 import { inboxInputOf } from "./inboxInput";
 import { useOpenItem } from "./useOpenItem";
 import styles from "./InboxPage.module.css";
+import { usePhone } from "@/lib/use-media";
 
 
 const ASKS: readonly InboxAsk[] = ["decide", "confirm", "part"];
@@ -55,9 +56,6 @@ const CAUSE: Record<NonNullable<InboxItem["cause"]>, MessageKey> = {
 // lead) has no case detail: its row is the link to the project page (plan MOV, D28). A second look is answered on its
 // case page (a link), not in this list's pane (features/inbox/walk.ts).
 
-const PHONE = "(max-width: 760px)";
-const onPhoneChange = (fn: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener("change", fn); return () => m.removeEventListener("change", fn); };
-
 export function InboxPage({ initialId, notices }: { initialId?: string; notices: NoticeView[] }) {
   const ctx = useDemo();
   const t = useT();
@@ -65,7 +63,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const router = useRouter();
   const { S, me, ready, href, serverMode, tenant, f } = ctx;
   const [cid, setCid] = useState<string | null>(initialId ?? null);
-  const phone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  const phone = usePhone();
   const [readIds, setReadIds] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState(false);
   // Selection mode (plan OVL, D21): decide items of one desk are ticked, then passed on or asked in bulk.

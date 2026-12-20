@@ -8,7 +8,6 @@
 // out as the next version (case.revised); Affects and Context are a stand-in until they have an event.
 import { EDIT_IDEA_EVENT } from "@/features/cases/raiser-box";
 import { Fragment, useEffect, useEffectEvent, useState } from "react";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { useT } from "@/i18n/client";
 import type { OverviewStep } from "@/features/cases/rows";
 import type { DeskLabel } from "@/features/overview/rows";
@@ -18,6 +17,7 @@ import { EditControls, IdeaSections, IdeaTitle, useIdeaEditor, type IdeaWho } fr
 import s from "./Overview.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { DeptChip, Fold, PersonFace } from "@/components/ui/elements";
+import { faceInitials } from "@/lib/utils/format";
 
 export type IdeaMode = "idea" | "ai";
 type IdeaFile = { name: string; ext: string; meta: string };
@@ -175,7 +175,7 @@ export function OverviewIdea(p: OverviewIdeaProps) {
           {!p.status && !p.deskBelow && <div className={s.div30}>
             <span className={s.dept}>{t("team.ideaOnDeskOf")}</span>
             <span className={s.deskProfile}>
-              <span className={s.initials2} data-avatar={avatarTone(desk.role ?? "")}>{initialsOf(desk.role ?? "?")}</span>
+              <span className={s.initials2} data-avatar={avatarTone(desk.role ?? "")}>{faceInitials(desk.role ?? "?")}</span>
               {desk.role ?? t("overview.deskNone")}
               <span className={s.role2}>
                 {desk.names.join(", ")}{desk.more > 0 ? " " + t("overview.deskMore", { count: desk.more }) : ""}
@@ -236,7 +236,7 @@ export function OverviewIdea(p: OverviewIdeaProps) {
                       <span className={s.label4}>{k === 0 ? t("team.ideaResponsible") : t("team.ideaNextInLine")}</span>
                       <span className={s.text}>
                         <span className={s.person}>
-                          <span className={s.initials2} data-avatar={avatarTone(r.name)} aria-hidden="true">{initialsOf(r.name)}</span>
+                          <span className={s.initials2} data-avatar={avatarTone(r.name)} aria-hidden="true">{faceInitials(r.name)}</span>
                           <span>{r.name}{r.role ? " · " + r.role : ""}<span className={s.why}>{r.why}</span></span>
                         </span>
                       </span>
@@ -475,7 +475,7 @@ export function Block({ b }: { b: NumberedBlock }) {
         <div className={s.sec}>
           <span className={s.dept}>{b.h}</span>
           <p className={s.q}>“{b.q}”<Cites ns={b.cites} /></p>
-          <div className={s.div16}><span className={s.who}><span className={s.ini} data-avatar={avatarTone(b.who)}>{initialsOf(b.who)}</span>{b.who}</span><span className={s.count}>{b.role}</span></div>
+          <div className={s.div16}><span className={s.who}><span className={s.ini} data-avatar={avatarTone(b.who)}>{faceInitials(b.who)}</span>{b.who}</span><span className={s.count}>{b.role}</span></div>
         </div>
       );
     case "split":

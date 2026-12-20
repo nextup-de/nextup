@@ -8,7 +8,6 @@ import { createPortal } from "react-dom";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PersonFace } from "@/components/ui/elements";
 import { addablePages, canAddTool, hasDefaultTitle, LIMITS, pagesOf, TOOL_KINDS } from "@/features/projects/pages";
-import { isHandle } from "@/features/projects/views";
 import { toolIcon } from "@/features/projects/page-wizard";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { affectedOn } from "@/features/cases/selectors";
@@ -21,6 +20,7 @@ import { Glyph } from "../page/AddPageDialog";
 import { usePageActs } from "../page/usePageActs";
 import { peopleOf, useRights, useSend } from "../parts";
 import styles from "./SetupDialog.module.css";
+import { isHandle } from "@/lib/utils/format";
 
 /** Who the window asks: the sponsor is asked on the draft's Team step. */
 const ROLES: readonly InviteRole[] = ["colead", "member", "follower"];

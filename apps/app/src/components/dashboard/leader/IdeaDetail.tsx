@@ -8,11 +8,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AffectedDept, AffectedPerson } from "@/features/ideas/brief";
 import { Fold } from "@/components/ui/elements";
 import { YourMove } from "@/components/inbox/YourMove";
-import { AiBrief, Chevron, deskMoves, FeedBody, FileRows, initialsOf, PanelRow, PersonCard, ScoreRows, Sparkle, type IdeaProps } from "./IdeaParts";
+import { AiBrief, Chevron, deskMoves, FeedBody, FileRows, PanelRow, PersonCard, ScoreRows, Sparkle, type IdeaProps } from "./IdeaParts";
 import styles from "./IdeaDetail.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { deptTone } from "@/lib/dept-tone";
 import { useT } from "@/i18n/client";
+import { faceInitials } from "@/lib/utils/format";
 
 ;
 
@@ -49,7 +50,7 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
           <div className={styles.head}>
             <div className={styles.authorWrap} data-aff="1">
               <button type="button" className={styles.author} data-on={aff === "author" ? "true" : undefined} onClick={() => toggle("author")} title={t("leader.viewPerson", { name: brief.author.name })} aria-expanded={aff === "author"}>
-                <span className={styles.authorAvatar} data-avatar={avatarTone(brief.author.name)}>{initialsOf(brief.author.name)}</span>
+                <span className={styles.authorAvatar} data-avatar={avatarTone(brief.author.name)}>{faceInitials(brief.author.name)}</span>
                 <span className={styles.authorText}>
                   <span className={styles.authorName}>{brief.author.name}</span>
                   <span className={styles.authorLine}>{t("leader.authorLine", { role: brief.author.role, raised: idea.raised })}</span>
@@ -169,7 +170,7 @@ function DeptChip({ d, on, member, author, onToggle, onMember }: { d: AffectedDe
               <div className={styles.members}>
                 {d.members.map((x) => (
                   <button key={x.name} type="button" className={styles.member} onClick={() => onMember(x.name)}>
-                    <span className={styles.memberAvatar} data-avatar={avatarTone(x.name)}>{initialsOf(x.name)}</span>
+                    <span className={styles.memberAvatar} data-avatar={avatarTone(x.name)}>{faceInitials(x.name)}</span>
                     <span className={styles.popWho}><span className={styles.memberName}>{x.name}</span><span className={styles.popRole}>{x.role}</span></span>
                     <span className={styles.memberGo}><Chevron /></span>
                   </button>
@@ -194,7 +195,7 @@ function PersonChip({ p, on, author, onToggle }: { p: AffectedPerson; on: boolea
   return (
     <span className={styles.chipWrap} data-aff="1">
       <button type="button" className={styles.personChip} data-on={on ? "true" : undefined} onClick={onToggle} title={p.ai ? t("leader.addedByAi") : t("leader.addedBy", { name: author })} aria-expanded={on}>
-        <span className={styles.chipAvatar} data-avatar={avatarTone(p.name)}>{initialsOf(p.name)}</span>{p.name}{p.ai && <Sparkle />}
+        <span className={styles.chipAvatar} data-avatar={avatarTone(p.name)}>{faceInitials(p.name)}</span>{p.name}{p.ai && <Sparkle />}
       </button>
       {on && <div className={styles.pop}><PersonCard p={p} why={p.why} /></div>}
     </span>
