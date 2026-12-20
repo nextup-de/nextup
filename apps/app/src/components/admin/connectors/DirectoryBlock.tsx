@@ -10,7 +10,9 @@ import { runDirectoryNowAction, setDirectoryAction } from "@/server/actions/dire
 import { saveSuccessFactorsAction, testSuccessFactorsAction, type SuccessFactorsTestState } from "@/server/actions/successfactors-admin";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { CODE_KEY } from "./codes";
-import { ConnectorCard, Row, STATUS_KEY, Switch, type Note } from "./ConnectorCard";
+import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
+import { Row } from "./Row";
+import { Switch } from "./Switch";
 import type { DirectoryBlockView } from "./views";
 import c from "./Connectors.module.css";
 

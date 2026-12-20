@@ -2,18 +2,17 @@
 // The People card of /admin People: pick people in the dropdown, see them below, act on all of them at
 // once. Only the chosen people are listed, so the card stays small in a company of any size.
 import { useMemo, useState, useTransition } from "react";
-import { issueLoginCodesAction, setStackAdminAction, type CompanyRow, type LoginCodeState } from "@/server/actions/admin";
+import { issueLoginCodesAction, setStackAdminAction, type CompanyRow } from "@/server/actions/admin";
 import { adminResetTotpAction } from "@/server/actions/settings/totp-reset";
 import { actionTargets, pageOf, peopleGroups, someNames, type PersonAction } from "@/features/admin/list";
-import { ConfirmDialog, DataTable, PersonFace, type Column } from "@/components/ui/elements";
+import { ConfirmDialog, DataTable } from "@/components/ui/elements";
 import type { MessageKey } from "@/i18n";
 import { useFormat, useT } from "@/i18n/client";
+import { IssuedCodes, type IssuedCode } from "./IssuedCodes";
 import { PeoplePicker } from "./PeoplePicker";
+import { peopleColumns, type Person } from "./peopleColumns";
 import c from "@/app/admin/people/console.module.css";
 import s from "./lists.module.css";
-
-type Person = CompanyRow["persons"][number];
-type IssuedCode = NonNullable<LoginCodeState["codes"]>[number];
 
 const PAGE = 8;
 const NAMES_IN_DIALOG = 5;
@@ -75,43 +74,7 @@ export function PeopleAccess({ company }: { company: CompanyRow }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const columns: Column<Person>[] = [
-    {
-      key: "person",
-      header: t("adminConsole.colPerson"),
-      width: "minmax(0, 1.8fr)",
-      render: (p) => (
-        <div className={c.who}>
-          <PersonFace name={p.name} />
-          <span className={c.whoText}>
-            <span className={c.strong}>{p.name}{p.active ? null : <span className={s.tag}>{t("adminConsole.pickerInactive")}</span>}</span>
-            <span className={c.sub}>{p.role} · {p.email}</span>
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: "signin",
-      header: t("adminConsole.colSignIn"),
-      width: "minmax(0, 1fr)",
-      render: (p) => (
-        <>
-          <span>{p.codeIssuedAt ? t("adminConsole.codeSince", { date: f.date(p.codeIssuedAt, "day") }) : t("adminConsole.codeNone")}</span>
-          {p.microsoft ? <span className={c.sub}>{t("adminConsole.microsoftLinked")}</span> : null}
-        </>
-      ),
-    },
-    { key: "console", header: t("adminConsole.colStackAdmin"), width: "minmax(0, 0.7fr)", render: (p) => t(p.isStackAdmin ? "adminConsole.consoleOn" : "adminConsole.consoleOff") },
-    { key: "factor", header: t("adminConsole.colSecondFactor"), width: "minmax(0, 0.7fr)", render: (p) => (p.hasTotp ? t("adminConsole.factorOn") : t("adminConsole.none")) },
-    {
-      key: "remove",
-      header: "",
-      width: "36px",
-      render: (p) => (
-        <button type="button" className={s.unpick} aria-label={t("adminConsole.selectedRemove", { name: p.name })} onClick={() => setPicked(picked.filter((id) => id !== p.id))}>×</button>
-      ),
-    },
-  ];
+  const columns = peopleColumns(t, f, (id) => setPicked(picked.filter((x) => x !== id)));
 
   const dialogLines = (people: readonly Person[]) => {
     const { names, more } = someNames(people.map((p) => p.name), NAMES_IN_DIALOG);
@@ -120,24 +83,7 @@ export function PeopleAccess({ company }: { company: CompanyRow }) {
 
   return (
     <>
-      {codes.length ? (
-        <div className={c.codeBox} data-testid="console-issued-codes">
-          <strong>{t("adminConsole.codesTitle", { n: codes.length })}</strong>
-          <p className={c.note}>{t("adminConsole.codesGive")}</p>
-          <dl className={s.codes}>
-            {codes.map((x) => (
-              <div key={x.id} className={s.codeRow}>
-                <dt>{x.name}</dt>
-                <dd>{x.code}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className={s.codesFoot}>
-            <button type="button" className={c.btn} onClick={copyCodes}>{copied ? t("adminConsole.codesCopied") : t("adminConsole.codesCopy")}</button>
-            <button type="button" className={c.btn} onClick={() => setCodes([])}>{t("adminConsole.codesDone")}</button>
-          </div>
-        </div>
-      ) : null}
+      {codes.length ? <IssuedCodes codes={codes} copied={copied} onCopy={copyCodes} onDone={() => setCodes([])} /> : null}
 
       <PeoplePicker people={company.persons} selected={picked} onChange={pick} />
 

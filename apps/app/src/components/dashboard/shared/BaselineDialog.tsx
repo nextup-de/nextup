@@ -50,7 +50,7 @@ export function BaselineDialog({ slug, demoClock, current, onClose, onSaved }: {
     setBusy(true);
     try {
       const r = await saveBaselineAction(slug, form);
-      if ("ok" in r) { onSaved(); router.refresh(); return; }
+      if (r.ok) { onSaved(); router.refresh(); return; }
       if (r.error === "csv") setError(csvLine(r.line, r.reason));
       else setError(t(r.error === "period" ? "metrics.blErrPeriod" : r.error === "source" ? "metrics.blErrSource" : r.error === "too-large" ? "metrics.blErrTooLarge" : "metrics.blErrForbidden"));
     } catch {

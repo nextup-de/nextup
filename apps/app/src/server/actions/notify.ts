@@ -5,15 +5,16 @@ import { getViewerFor } from "@/features/auth/session";
 import { prefChange } from "@/features/notify/digest";
 import { hasDatabase } from "@/lib/db/client";
 import { prefsOf, setPref } from "@/lib/db/notify-prefs";
+import { type ActionResult, fail, ok } from "./result";
 
-export type NotifyPrefResult = { ok: true } | { ok: false; error: string };
+export type NotifyPrefResult = ActionResult<null, string>;
 
 export async function setNotifyPrefAction(slug: string, template: string, on: boolean): Promise<NotifyPrefResult> {
   const viewer = hasDatabase() ? await getViewerFor(slug) : null;
   const change = prefChange(viewer, slug, template, on === true);
-  if (!change.ok || !viewer) return { ok: false, error: change.ok ? "not signed in" : change.error };
+  if (!change.ok || !viewer) return fail(change.ok ? "not signed in" : change.error);
   await setPref(viewer.companyId, change.userId, change.template, change.on);
-  return { ok: true };
+  return ok();
 }
 
 /** The signed-in viewer's stored choices (for the profile page). Empty without a session. */

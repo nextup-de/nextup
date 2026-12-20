@@ -2,7 +2,7 @@
 // One row of the dashboard table (DashboardView): what it is, how long open, which step, whose desk, its status.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
+import { faceInitials } from "@/lib/utils/format";
 import { overviewStepLabels, type DashRow, type OverviewStatus } from "@/features/cases/rows";
 import { deskLabel, openSince } from "@/features/overview/rows";
 import { formatDate } from "@/i18n/format";
@@ -37,7 +37,7 @@ export function DashboardRow({ r, i, st, phone, pick }: Props) {
   // days open and the status on the right. The steps and roles live in the opened case.
   if (phone) return (
     <div className={s.mRow} role="row" tabIndex={0} onClick={() => pick(r.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) pick(r.id); }}>
-      <span className={s.mAvatar} data-avatar={avatarTone(deskName)} aria-hidden="true">{initialsOf(deskName)}</span>
+      <span className={s.mAvatar} data-avatar={avatarTone(deskName)} aria-hidden="true">{faceInitials(deskName)}</span>
       <span className={s.mBody}>
         <span className={s.mMain} role="cell">
           <span className={s.mTitle}>{r.title}</span>

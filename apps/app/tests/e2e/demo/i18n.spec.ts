@@ -136,7 +136,6 @@ const DATA_FILES = [
   "features/ideas/brief.ts", // builds the English case brief from demo cases; no catalog text
   "features/ideas/brief-demo.ts",
   "features/ideas/demo-script.ts",
-  "features/ideas/demo-loop.ts",
   "features/ideas/static-demo-briefs.ts",
 ];
 function dataText(): string {

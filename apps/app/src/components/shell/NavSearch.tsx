@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { simpleNavFor } from "@/config/nav";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
@@ -16,6 +15,7 @@ import { highlight, runSearch, tokens } from "@/features/search";
 import { navbarIndex, type NavHit } from "@/features/search/navbar";
 import styles from "./SimpleShell.module.css";
 import { avatarTone } from "@/lib/avatar";
+import { faceInitials } from "@/lib/utils/format";
 
 type Filter = "all" | "Problem" | "Idea" | "Person";
 const FILTERS: [Filter, MessageKey][] = [["all", "shell.searchAll"], ["Problem", "shell.searchProblems"], ["Idea", "shell.searchIdeas"], ["Person", "shell.searchPeople"]];
@@ -108,7 +108,7 @@ export function NavSearch({ children }: { children: (open: boolean) => React.Rea
               : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>}
           </span>
         ) : (
-          <span className={styles.sAvatar} data-avatar={avatarTone(r.title)} aria-hidden="true">{initialsOf(r.title)}</span>
+          <span className={styles.sAvatar} data-avatar={avatarTone(r.title)} aria-hidden="true">{faceInitials(r.title)}</span>
         )}
         <span className={styles.sBody}>
           <span className={styles.sTitle}>{highlight(r.title, toks).map((p, k) => (p.hit ? <mark key={k}>{p.t}</mark> : p.t))}</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fail, ok, type ActionResult } from "@/server/actions/result";
+import { dataOrNull, fail, ok, type ActionResult } from "@/server/actions/result";
 
 // The one shape every server action returns (src/server/actions/result.ts).
 describe("action result", () => {
@@ -14,5 +14,16 @@ describe("action result", () => {
     const r = refuse();
     expect(r).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect(r.ok ? r.data.token : r.error).toBe("settingsCompany.forbidden");
+  });
+
+  it("fail can carry more than the code", () => {
+    const refuse = (): ActionResult<null, "invalid", { fields?: Record<string, string> }> => fail("invalid", { fields: { a: "x" } });
+    expect(refuse()).toEqual({ ok: false, error: "invalid", fields: { a: "x" } });
+    expect(fail("invalid", {})).toEqual({ ok: false, error: "invalid" });
+  });
+
+  it("dataOrNull gives the data, or null for a refusal", () => {
+    expect(dataOrNull(ok({ id: "d1" }))).toEqual({ id: "d1" });
+    expect(dataOrNull(fail("signed-out"))).toBeNull();
   });
 });

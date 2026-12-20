@@ -43,20 +43,20 @@ export function KpisView({ slug, initial }: { slug: string; initial: KpisData })
     start(async () => {
       if (sampleData) { setData((d) => ({ ...d, kind })); return; }
       const r = await loadKpisAction(slug, { kind });
-      if ("error" in r) setError("load");
+      if (!r.ok) setError("load");
       else {
         setError(null);
-        setData(r);
+        setData(r.data);
       }
     });
   const exportCsv = () =>
     start(async () => {
       if (sampleData) { showToast(t("kpis.exportFailed")); return; } // the server's export holds real counts, not these
       const r = await exportKpisCsvAction(slug, { kind: data.kind });
-      if ("error" in r) setError("export");
+      if (!r.ok) setError("export");
       else {
         setError(null);
-        download(r.name, r.body);
+        download(r.data.name, r.data.body);
       }
     });
 

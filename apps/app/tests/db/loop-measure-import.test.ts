@@ -68,20 +68,20 @@ afterAll(async () => {
 describe("LOOP measure import", () => {
   it("refuses a member", async () => {
     session.viewer = viewer(u.member, "member", "M. Member");
-    expect(await importMeasuresAction(SLUG, PID, 30, file("Changeover"))).toEqual({ ok: false, code: "not-allowed" });
+    expect(await importMeasuresAction(SLUG, PID, 30, file("Changeover"))).toEqual({ ok: false, error: "not-allowed" });
   });
 
   it("refuses a file over 1 MB, an empty one, and one without the baseline metric", async () => {
     session.viewer = viewer(u.lead, "leader", "L. Lead");
-    expect(await importMeasuresAction(SLUG, PID, 30, { name: "big.csv", text: "x".repeat(1.1 * 1024 * 1024) })).toEqual({ ok: false, code: "too-large" });
-    expect(await importMeasuresAction(SLUG, PID, 30, { name: "e.csv", text: "nothing" })).toEqual({ ok: false, code: "no-rows" });
-    expect(await importMeasuresAction(SLUG, PID, 30, file("Other"))).toEqual({ ok: false, code: "no-metric" });
+    expect(await importMeasuresAction(SLUG, PID, 30, { name: "big.csv", text: "x".repeat(1.1 * 1024 * 1024) })).toEqual({ ok: false, error: "too-large" });
+    expect(await importMeasuresAction(SLUG, PID, 30, { name: "e.csv", text: "nothing" })).toEqual({ ok: false, error: "no-rows" });
+    expect(await importMeasuresAction(SLUG, PID, 30, file("Other"))).toEqual({ ok: false, error: "no-metric" });
   });
 
   it("the lead's import appends an unconfirmed measure; only a second person's confirmation makes it count", async () => {
     session.viewer = viewer(u.lead, "leader", "L. Lead");
     const r = await importMeasuresAction(SLUG, PID, 30, file("changeover "));
-    expect(r).toEqual({ ok: true, value: 12.5, date: "2026-10-31" });
+    expect(r).toEqual({ ok: true, data: { value: 12.5, date: "2026-10-31" } });
     const row = await db.caseEvent.findFirstOrThrow({ where: { companyId, type: "project.measured" } });
     const src = (row.payload as { source: { kind: string; file: string; sha256: string; rows: number } }).source;
     expect(src).toMatchObject({ kind: "import", file: "kpi.csv", rows: 1 });
@@ -101,6 +101,6 @@ describe("LOOP measure import", () => {
 
   it("a second import for the same check is a closed check", async () => {
     session.viewer = viewer(u.lead, "leader", "L. Lead");
-    expect(await importMeasuresAction(SLUG, PID, 30, file("Changeover", "10"))).toEqual({ ok: false, code: "closed-check" });
+    expect(await importMeasuresAction(SLUG, PID, 30, file("Changeover", "10"))).toEqual({ ok: false, error: "closed-check" });
   });
 });

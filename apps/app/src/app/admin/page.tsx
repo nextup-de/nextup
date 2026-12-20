@@ -5,7 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { isAdmin } from "@/server/actions/admin";
 import { adminContext } from "@/server/admin-context";
 import { adminBase } from "@/features/admin/nav";
-import { CompanyMissing, ConsoleOverview } from "@/components/admin/CompanyOverview";
+import { CompanyMissing } from "@/components/admin/CompanyMissing";
+import { ConsoleOverview } from "@/components/admin/CompanyOverview";
 import { consoleCompany, consoleOverviewFacts } from "@/server/console-guard";
 import { getT } from "@/i18n/server";
 

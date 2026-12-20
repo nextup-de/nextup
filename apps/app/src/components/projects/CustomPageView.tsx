@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { updatePage, type CustomPage } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
-import { PageGlyph } from "./ProjectsSidebar";
+import { PageGlyph } from "./sidebarIcons";
 import { useProjectPages } from "./projectPagesPreview";
 import s from "./CustomPageView.module.css";
 

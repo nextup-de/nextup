@@ -25,6 +25,7 @@ import { loadMembers } from "@/lib/db/knowledge";
 import { projectCases } from "@/lib/db/projections/case-view";
 import { kickJira } from "@/server/jira-sync";
 import { prepareCaseAppend } from "./append/case";
+import { type ActionResult, fail, ok } from "./result";
 import { prepareProjectAppend } from "./append/project";
 
 const Input = z.object({
@@ -38,7 +39,7 @@ const Input = z.object({
 
 export type StopProjectInput = z.input<typeof Input>;
 /** `reopened`: the cases that went back to their desk; `skipped`: source cases left alone because their latest decision is no longer this project's yes. */
-export type StopProjectOutcome = { ok: true; reopened: string[]; skipped: string[] } | { ok: false; error: string };
+export type StopProjectOutcome = ActionResult<{ reopened: string[]; skipped: string[] }, string>;
 
 /** What does not change who may reopen what: a clock fact, a comment, a read mark. */
 const IRRELEVANT = ["clock.due", "project.commented", "case.commented", "case.read", "case.affected", "case.unaffected", "case.followed", "case.unfollowed", "case.chat.seen"];
@@ -53,7 +54,7 @@ const stopIdOf = (companyId: string, projectId: string, userId: string, requestI
 export async function stopProjectAction(input: StopProjectInput): Promise<StopProjectOutcome> {
   const locale = await getLocale();
   const t = createT(locale);
-  const failed = (error: string): StopProjectOutcome => ({ ok: false, error: t("projectResult.stopFailed", { error }) });
+  const failed = (error: string): StopProjectOutcome => fail(t("projectResult.stopFailed", { error }));
   if (!hasDatabase()) return failed(t("cases.actionNoDatabase"));
 
   const parsed = Input.safeParse(input);
@@ -75,7 +76,7 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
     const rows = await db.caseEvent.findMany({ where: { companyId, id: { startsWith: stopId + "-r" } }, select: { targetId: true }, orderBy: { id: "asc" } });
     // A request id that was used for another body is not a retry of this one.
     if (!sameBody || (pick === "keep" && rows.length > 0)) return failed(t("cases.actionBadEvent"));
-    return { ok: true, reopened: rows.flatMap((r) => (r.targetId === null ? [] : [r.targetId])), skipped: [] };
+    return ok({ reopened: rows.flatMap((r) => (r.targetId === null ? [] : [r.targetId])), skipped: [] });
   };
   const seen = await earlier();
   if (seen) return seen;
@@ -164,5 +165,5 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
   kickJira(slug);
   revalidatePath("/" + slug, "layout");
   revalidatePath("/", "layout");
-  return { ok: true, reopened: reopens.map((r) => r.target), skipped };
+  return ok({ reopened: reopens.map((r) => r.target), skipped });
 }

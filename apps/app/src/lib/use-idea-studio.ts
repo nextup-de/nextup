@@ -22,6 +22,7 @@ import { DEFAULT_TIMINGS, finished, learn, startProgress } from "@/features/idea
 import type { BrainProposal } from "@/features/routing/brain";
 import { draftScope, localDrafts } from "@/lib/idea-drafts";
 import { brainProposalAction } from "@/server/actions/brain";
+import { dataOrNull } from "@/server/actions/result";
 import {
   createIdeaDraftAction, discardIdeaDraftAction, getIdeaDraftAction, ideaRepliesAction, listIdeaDraftsAction, publishIdeaDraftAction, saveIdeaDraftAction,
 } from "@/server/actions/ideas";
@@ -88,7 +89,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
   const fetchList = useCallback(async (): Promise<{ drafts: DraftSummary[]; threshold: number | null } | null> => {
     if (!serverMode) return { drafts: localDrafts.list(mine), threshold: null };
     const r = await listIdeaDraftsAction({ slug });
-    return r.ok ? { drafts: r.drafts, threshold: r.threshold } : null;
+    return r.ok ? { drafts: r.data.drafts, threshold: r.data.threshold } : null;
   }, [slug, serverMode, mine]);
   const apply = (r: { drafts: DraftSummary[]; threshold: number | null } | null) => {
     if (r) { setDrafts(r.drafts); if (r.threshold !== null) setThreshold(r.threshold); }
@@ -102,7 +103,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
     return () => { on = false; };
   }, [fetchList]);
 
-  const load = useCallback(async (id: string) => (serverMode ? (await getIdeaDraftAction({ slug, id })).draft : localDrafts.get(mine, id)), [slug, serverMode, mine]);
+  const load = useCallback(async (id: string) => (serverMode ? dataOrNull(await getIdeaDraftAction({ slug, id })) : localDrafts.get(mine, id)), [slug, serverMode, mine]);
   const fromView = (d: DraftView | null): Live | null => (d && d.scores.length ? { parts: d.scores, overall: d.overall, delta: null, sameAs: null, replies: [], reading: latestReading(d.turns) } : null);
 
   // The page shows a message still on its way, sent before it last left, until that lands.
@@ -149,7 +150,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
     // The suggested answers are worked out on the server, where the company's goals and routes are.
     if (d.status !== "draft" || local) return d;
     const r = await ideaRepliesAction({ slug, id: d.id, turns: d.turns.map(({ role, text }) => ({ role, text })), affected: d.affected, attachments: d.attachments });
-    if (r.ok && opened.current === id) setLive((l) => (l ? { ...l, replies: r.replies } : l));
+    if (r.ok && opened.current === id) setLive((l) => (l ? { ...l, replies: r.data.replies } : l));
     return d;
   }, [slug, local, mine, load, follow]);
 
@@ -187,7 +188,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
     show();
     let id = draft?.id ?? null;
     if (!id) {
-      id = serverMode ? (await createIdeaDraftAction({ slug })).id : localDrafts.create(mine);
+      id = serverMode ? (dataOrNull(await createIdeaDraftAction({ slug }))?.id ?? null) : localDrafts.create(mine);
       if (!id) { setEvalRun(null); setError("Could not start a draft. Sign in again and retry."); return "failed"; }
       if (serverMode && (meta.affected.length || meta.attachments)) await saveIdeaDraftAction({ slug, id, affected: meta.affected, attachments: meta.attachments });
       else if (!serverMode) localDrafts.saveMeta(mine, id, meta);
@@ -333,9 +334,9 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
       ({ ok: true as const, title, body, brain: local ? null : await brainProposalAction({ slug, title, body }).catch(() => null) });
     if (serverMode) {
       const r = await publishIdeaDraftAction({ slug, id: draft.id, caseId });
-      if (!r.ok) return { ok: false, reason: r.overall !== undefined ? `It scores ${r.overall}; it needs ${r.threshold}.` : r.reason };
+      if (!r.ok) return { ok: false, reason: r.error };
       void refresh();
-      return withBrain(r.title, r.body);
+      return withBrain(r.data.title, r.data.body);
     }
     const idea = ideaFromTurns(draft.turns);
     const title = draft.title || idea.title;

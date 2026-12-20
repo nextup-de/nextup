@@ -29,7 +29,7 @@ export function DevPanel() {
   const isDefault = dots.dotsStrength === DOTS_DEFAULT.dotsStrength && dots.dotSpacing === DOTS_DEFAULT.dotSpacing;
   const saveDefault = async () => {
     const r = await saveDesignDefaultsAction(dots);
-    if (r.ok) { resetDots(); setSaved("Saved as the default for every device - commit it to ship"); } else setSaved(r.error ?? "Could not save");
+    if (r.ok) { resetDots(); setSaved("Saved as the default for every device - commit it to ship"); } else setSaved(r.error);
   };
   const box = useRef<HTMLDivElement>(null);
   const canFill = useSyncExternalStore(subscribeDevFill, hasDevFill, () => false); // the raise page's start view is open

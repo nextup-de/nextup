@@ -83,7 +83,7 @@ export function GoLive(p: Props) {
     start(async () => {
       const r = await checkGoLiveAction(p.slug);
       if (!r.ok) return setError(t("settingsGoLive.errFailed"));
-      setChecks(r.checks); setAt(r.at); setError(null);
+      setChecks(r.data.checks); setAt(r.data.at); setError(null);
     });
   const sw = view.switch;
   const move = () => {
@@ -99,8 +99,8 @@ export function GoLive(p: Props) {
       }
       if (r.checks) { setChecks(r.checks); setAt(new Date().toISOString()); }
       const first = r.checks ? blockers(r.checks, "pilot")[0] : undefined;
-      setError(r.reason === "closed" ? t("settingsSetupOpen.stageClosed") : r.reason === "blocked" && first ? t("settingsGoLive.errChanged", { check: t(checkName(first)) }) : t("settingsGoLive.errFailed"));
-      if (r.reason === "changed") router.refresh();
+      setError(r.error === "closed" ? t("settingsSetupOpen.stageClosed") : r.error === "blocked" && first ? t("settingsGoLive.errChanged", { check: t(checkName(first)) }) : t("settingsGoLive.errFailed"));
+      if (r.error === "changed") router.refresh();
     });
   };
 

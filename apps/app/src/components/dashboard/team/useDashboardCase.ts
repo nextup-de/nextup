@@ -2,7 +2,7 @@
 // The case open on the dashboard (DashboardView): which one, its address, opening and closing it, Escape, the move to
 // its project once it grew into one, and the pane rising in when it opens.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useIdInUrl, useUrlId } from "@/lib/use-url-id";
 import { ideaPagesId, useProjectPages } from "@/components/projects/projectPagesPreview";
@@ -13,12 +13,10 @@ import { useOpenItem } from "@/components/inbox/useOpenItem";
 import { hasSetupIntent } from "@/lib/setup-intent";
 import type { IdeaMode } from "./OverviewIdea";
 import type { Menu } from "./dashboardList";
+import { usePhone } from "@/lib/use-media";
+import { isTyping } from "@/lib/utils/dom";
 
 const EASE = "cubic-bezier(.2,.8,.2,1)";
-// A phone gets its own case layout (OverviewPhone), like the inbox's IdeaDetailPhone.
-const PHONE = "(max-width: 760px)";
-const onPhoneChange = (fn: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener("change", fn); return () => m.removeEventListener("change", fn); };
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 
 type Opts = { caseId?: string; linkCases: boolean; inPage: boolean; menu: Menu; setMenu: (m: Menu) => void };
 
@@ -45,7 +43,8 @@ export function useDashboardCase({ caseId, linkCases, inPage, menu, setMenu }: O
   const [pg, setPg] = useState({ key: "", n: 1 }); // the page the table is on, forgotten when the list changes
   const paneRef = useRef<HTMLDivElement>(null);
   const prevSel = useRef<string | null>(null);
-  const phone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  // A phone gets its own case layout (OverviewPhone), like the inbox's IdeaDetailPhone.
+  const phone = usePhone();
   const openCase = useCallback((id: string) => (linkCases ? router.push(href("/cases/" + id)) : setSel(id)), [linkCases, router, href]);
   const closeCase = useCallback(() => (linkCases ? router.push(home) : setSel(null)), [linkCases, router, home]);
   // An idea waiting on this person's desk (or asked of them) carries the same decision the inbox shows: yes, no, hand on,

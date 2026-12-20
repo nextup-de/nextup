@@ -10,11 +10,12 @@ import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
 import { sendHeldInvitations, type HeldResult } from "@/server/setup-open";
 import { revalidateSetup } from "@/server/setup-paths";
+import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
 type OpenFailure = OpenRefusal | "forbidden" | "changed" | "failed";
-export type OpenActionResult = { ok: true; invitations: HeldResult } | { ok: false; reason: OpenFailure; checks?: GoLiveCheck[] };
-export type ResendResult = { ok: true; invitations: HeldResult } | { ok: false };
+export type OpenActionResult = ActionResult<{ invitations: HeldResult }, OpenFailure, { checks?: GoLiveCheck[] }>;
+export type ResendResult = ActionResult<{ invitations: HeldResult }, "forbidden" | "failed">;
 
 const deps: GoLiveDeps = { mailStatus, readBackupStatus };
 
@@ -27,27 +28,27 @@ function refresh(): void {
 
 export async function openCompanyAction(slug: string): Promise<OpenActionResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, reason: "forbidden" };
+  if (!viewer) return fail("forbidden");
   try {
     const r = await openCompany(viewer.companyId, viewer.userId, new Date(), deps);
-    if (!r.ok) return { ok: false, reason: r.reason, ...(r.checks ? { checks: r.checks } : {}) };
+    if (!r.ok) return fail(r.reason, r.checks ? { checks: r.checks } : {});
     // The company is open from here on; a mail that fails stays in the queue and the page offers to send again.
     const invitations = await sendHeldInvitations(viewer.companyId, viewer.userId);
     refresh();
-    return { ok: true, invitations };
+    return ok({ invitations });
   } catch {
-    return { ok: false, reason: "failed" };
+    return fail("failed");
   }
 }
 
 export async function sendInvitationsAgainAction(slug: string): Promise<ResendResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false };
+  if (!viewer) return fail("forbidden");
   try {
     const invitations = await sendHeldInvitations(viewer.companyId, viewer.userId);
     refresh();
-    return { ok: true, invitations };
+    return ok({ invitations });
   } catch {
-    return { ok: false };
+    return fail("failed");
   }
 }

@@ -6,7 +6,6 @@ import type { ReducedCase } from "@/features/cases/reducer";
 import type { ClockSpec } from "@/features/clock";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { dateOfWorkday } from "@/features/clock/calendar";
-import * as overviewModule from "@/features/metrics/overview";
 import { deskLabel, openSince, pageOf } from "@/features/overview/rows";
 
 const roles = [{ id: "r-eng", title: "Engineering lead" }, { id: "r-ops", title: "Operations lead" }, { id: "r-vac", title: "Quality lead" }];
@@ -65,7 +64,8 @@ describe("MET overview on real events", () => {
     const src = path.join(__dirname, "../../../src");
     expect(fs.existsSync(path.join(src, "components/dashboard/team/overviewPreview.ts"))).toBe(false);
     expect(fs.existsSync(path.join(src, "components/dashboard/manager/OverviewView.tsx"))).toBe(false);
-    expect("desks" in overviewModule).toBe(false);
+    // features/metrics/overview.ts, which once held the desks, is gone as well (20 Dec 2026: nothing used it).
+    expect(fs.existsSync(path.join(src, "features/metrics/overview.ts"))).toBe(false);
     const importers: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
 import type { ListStatus } from "@/features/cases/discussion";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
+import { faceInitials } from "@/lib/utils/format";
 import { onDeskOf } from "@/features/cases/selectors";
 import { deskLabel } from "@/features/overview/rows";
 import { personHref } from "@/features/people/links";
@@ -59,7 +59,7 @@ function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: ()
       <div className={s.div113} data-sheet={sheet ? "true" : undefined} style={sheet ? undefined : { left: profile.x, top: profile.y }} role="dialog" aria-label={name}>
         <div className={s.div114}>
           <div className={s.div77}>
-            <span className={s.initials5} data-avatar={avatarTone(name)}>{initialsOf(name)}</span>
+            <span className={s.initials5} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>
             <span className={s.span2}><span className={s.desk}>{name}</span></span>
           </div>
           <div className={s.div115}>

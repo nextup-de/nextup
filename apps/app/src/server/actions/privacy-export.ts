@@ -22,6 +22,7 @@ import { recordAudit, settingsActor } from "@/server/audit/record";
 import { companyBaseUrl } from "@/server/case-notice";
 import { audited } from "@/server/actions/settings/audited";
 import { companyAdminOf } from "@/server/actions/settings/guard";
+import { type ActionResult, fail, ok } from "./result";
 
 export type ExportInput = {
   kind: "company" | "person";
@@ -31,7 +32,7 @@ export type ExportInput = {
   adminOnlyReason?: string;
 };
 
-export type RequestExportResult = { ok: true; id: string } | { ok: false; error: string };
+export type RequestExportResult = ActionResult<{ id: string }, string>;
 
 /** One row of the exports list: ids and dates only, never a name, never the file. */
 export type ExportListItem = {
@@ -53,13 +54,12 @@ export type ExportListItem = {
   markable: boolean;
 };
 
-export type MarkDeliveredResult = { ok: true } | { ok: false; error: string };
+export type MarkDeliveredResult = ActionResult<null, string>;
 
 const MAX_REASON = 300;
 
 export async function requestExport(slug: string, input: ExportInput): Promise<RequestExportResult> {
   let t = createT(DEFAULT_LOCALE);
-  const fail = (error: string): RequestExportResult => ({ ok: false, error });
   const admin = await companyAdminOf(slug);
   if (!admin) return fail(t("privacyExport.errorForbidden"));
   const companyId = admin.companyId;
@@ -135,7 +135,7 @@ export async function requestExport(slug: string, input: ExportInput): Promise<R
       }, tx);
       if (mail) await enqueueIn(tx, companyId, [mail]);
     });
-    return { ok: true, id: row.id };
+    return ok({ id: row.id });
   } catch (err) {
     console.error(`[privacy-export] ${row.id} failed: ${err instanceof Error ? err.message : String(err)}`);
     await markFailed(companyId, row.id, err instanceof Error ? err.message : "failed").catch(() => undefined);
@@ -173,7 +173,6 @@ export async function listExportsAction(slug: string): Promise<ExportListItem[] 
  */
 export async function markExportDelivered(slug: string, exportId: string, note?: string): Promise<MarkDeliveredResult> {
   let t = createT(DEFAULT_LOCALE);
-  const fail = (error: string): MarkDeliveredResult => ({ ok: false, error });
   const admin = await companyAdminOf(slug);
   if (!admin) return fail(t("settingsPrivacy.errorForbidden"));
   const { companyId } = admin;
@@ -206,5 +205,5 @@ export async function markExportDelivered(slug: string, exportId: string, note?:
   if (!saved.ok) return fail(t("settingsPrivacy.errorAuditFailed"));
   if (saved.value === 0) return fail(t("settingsPrivacy.errorDeliveredAlready"));
   revalidatePath(`${companyPrefix(slug)}/settings/privacy`);
-  return { ok: true };
+  return ok();
 }
