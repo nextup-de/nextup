@@ -7,7 +7,7 @@ export type RetentionKind = (typeof RETENTION_KINDS)[number];
 type Limit = { min: number; max: number; allowKeep: boolean; defaultDays: number | null };
 
 /** Limits in days. `allowKeep`: null (keep for ever) is a valid rule. assist_turns defaults to CompanyConfig.retentionDays. */
-export const RETENTION_LIMITS: Record<RetentionKind, Limit> = {
+const RETENTION_LIMITS: Record<RetentionKind, Limit> = {
   assist_turns: { min: 7, max: 730, allowKeep: false, defaultDays: 90 },
   idea_drafts: { min: 30, max: 730, allowKeep: false, defaultDays: 180 },
   closed_cases: { min: 360, max: 3600, allowKeep: true, defaultDays: null },

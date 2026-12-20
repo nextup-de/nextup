@@ -4,11 +4,11 @@
 import type { MessageKey } from "@/i18n";
 import { blockers, levelAt, type GoLiveCheck } from "./go-live";
 
-export type TrackStage = "sandbox" | "pilot" | "live";
-export type TrackStep = { stage: TrackStage; label: MessageKey; state: "past" | "current" | "next" | "later" };
-export type MeaningRow = { label: MessageKey; values: Record<TrackStage, MessageKey> };
+type TrackStage = "sandbox" | "pilot" | "live";
+type TrackStep = { stage: TrackStage; label: MessageKey; state: "past" | "current" | "next" | "later" };
+type MeaningRow = { label: MessageKey; values: Record<TrackStage, MessageKey> };
 export type Line = { key: MessageKey; values?: Record<string, string | number> };
-export type SwitchView = {
+type SwitchView = {
   to: "pilot" | "sandbox";
   label: MessageKey;
   /** Only the move to pilot waits for checks. */
@@ -48,7 +48,7 @@ export function isoWeek(d: Date): number {
   const jan1 = Date.UTC(t.getUTCFullYear(), 0, 1);
   return Math.ceil(((t.getTime() - jan1) / 86_400_000 + 1) / 7);
 }
-export function nextMonday(d: Date): Date {
+function nextMonday(d: Date): Date {
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   t.setUTCDate(t.getUTCDate() + (8 - (t.getUTCDay() || 7)));
   return t;

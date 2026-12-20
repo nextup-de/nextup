@@ -4,7 +4,7 @@
 // A decision never blocks Open and never passes a go-live check: it only says the line is nobody's turn.
 import type { MessageKey } from "@/i18n";
 
-export const DECLINABLE = ["entra", "directory", "teams", "jira", "m365", "ai"] as const;
+const DECLINABLE = ["entra", "directory", "teams", "jira", "m365", "ai"] as const;
 export type Declinable = (typeof DECLINABLE)[number];
 
 export const DECLINED_ACTION = "audit.connector.declined";
@@ -14,7 +14,7 @@ export const REOPENED_ACTION = "audit.connector.reopened";
 export const REASON_MAX = 200;
 
 /** A decision against a system: when (ISO) and why. */
-export type Decline = { at: string; reason: string };
+type Decline = { at: string; reason: string };
 export type Declined = Partial<Record<Declinable, Decline>>;
 
 export const isDeclinable = (s: unknown): s is Declinable => typeof s === "string" && (DECLINABLE as readonly string[]).includes(s);

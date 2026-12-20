@@ -67,7 +67,7 @@ export type Milestone = {
   sync?: MilestoneSync | null;
 };
 /** What stays of a removed milestone (D22): the sync archives its owned version from this and never imports it again. Replay-derived, not stored. */
-export type MilestoneTombstone = { id: string; title: string; external: MilestoneExternal | null; day: number };
+type MilestoneTombstone = { id: string; title: string; external: MilestoneExternal | null; day: number };
 
 /** A question of a form as saved (plan REQ, D4). `options` only for a choice. */
 export type FormFieldKind = "short" | "long" | "choice" | "date";
@@ -101,7 +101,7 @@ export type Baseline =
   | ({ none: true; why: string; day: number; by: string } & BaselineRevision);
 
 /** What RES adds to either baseline (D16): who typed it, the revision's identity, and the second person's confirmation. */
-export type BaselineRevision = {
+type BaselineRevision = {
   /** The user who typed it (the actorUserId of project.baseline): never the one who confirms it. */
   byUserId?: string | null;
   /** The project.baseline event that wrote it: the revision's identity. A confirmation names it, so it never confirms a replacement. */
@@ -162,10 +162,10 @@ export type SyncSystem = (typeof SYNC_SYSTEMS)[number];
  * issues (docs/plans/2026-10-29_jira-in-app.md); a project the company's auto-epic rule syncs
  * without this is the connector's to work out from the log. `day` and `by` say when and who.
  */
-export type ProjectSync = { system: SyncSystem; on: boolean; day: number; by: string };
+type ProjectSync = { system: SyncSystem; on: boolean; day: number; by: string };
 
 export type Link = { system: string; url: string; key: string; stepId: string | null; day: number };
-export type Reward = { rule: string; amount: number | null; note: string; day: number; by: string };
+type Reward = { rule: string; amount: number | null; note: string; day: number; by: string };
 
 export type ProjectStatus = "planning" | "running" | "measuring" | "measured" | "recognised" | "stopped";
 

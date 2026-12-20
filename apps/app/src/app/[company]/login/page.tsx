@@ -9,7 +9,8 @@ import { CompanyLoginForm } from "@/components/auth/CompanyLoginForm";
 import { DemoButton } from "@/components/auth/DemoButton";
 import { Button } from "@/components/ui/Button";
 import { findTenant } from "@/features/tenant";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { ssoButtonsFor } from "@/lib/db/sso-buttons";
 import type { MessageKey } from "@/i18n";
 import { SITE } from "@/config/site";
@@ -47,7 +48,7 @@ export default async function CompanyLoginPage({ params, searchParams }: Props) 
   const [microsoft, demoPerson] = hasDatabase()
     ? await Promise.all([microsoftEnabledFor(tenant.slug), demoPersonFor(tenant.slug)])
     : [false, null];
-  const found = hasDatabase() ? await getDb().company.findUnique({ where: { slug: tenant.slug }, select: { id: true, openedAt: true } }) : null;
+  const found = hasDatabase() ? await companyBySlug(tenant.slug, { id: true, openedAt: true }) : null;
   const sso = found ? (await ssoButtonsFor(found.id)).map((b) => ({ ...b, href: `${companyPrefix(tenant.slug)}/login/${b.provider}${next ? `?next=${encodeURIComponent(next)}` : ""}` })) : [];
   const ssoMessage = ssoError && SSO_ERROR_KEY[ssoError] ? t(SSO_ERROR_KEY[ssoError], { company: tenant.name }) : undefined;
   const microsoftHref = microsoft

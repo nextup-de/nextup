@@ -14,24 +14,24 @@ export type GoalChange =
   | { kind: "updateGoal"; id: string; goal: GoalInput }
   | { kind: "removeGoal"; id: string };
 
-export const GOAL_TITLE_MAX = 120;
-export const GOAL_KEYWORDS_MAX = 30;
-export const GOAL_KEYWORD_MAX = 40;
+const GOAL_TITLE_MAX = 120;
+const GOAL_KEYWORDS_MAX = 30;
+const GOAL_KEYWORD_MAX = 40;
 const FREE_TEXT_MAX = 120;
 
-export function goalTitleRule(title: string): GoalError | null {
+function goalTitleRule(title: string): GoalError | null {
   const n = title.trim().length;
   return n >= 1 && n <= GOAL_TITLE_MAX ? null : "settingsGoals.errTitle";
 }
 
 /** 0-30 keywords of 1-40 characters (trimmed). */
-export function goalKeywordsRule(keywords: readonly string[]): GoalError | null {
+function goalKeywordsRule(keywords: readonly string[]): GoalError | null {
   const ks = keywords.map((k) => k.trim());
   return ks.length <= GOAL_KEYWORDS_MAX && ks.every((k) => k.length >= 1 && k.length <= GOAL_KEYWORD_MAX) ? null : "settingsGoals.errKeywords";
 }
 
 /** A company-wide goal (null) or a unit of this company. */
-export function goalUnitRule(k: Knowledge, orgUnitId: string | null): GoalError | null {
+function goalUnitRule(k: Knowledge, orgUnitId: string | null): GoalError | null {
   return orgUnitId === null || k.units.some((u) => u.id === orgUnitId) ? null : "settingsGoals.errUnit";
 }
 

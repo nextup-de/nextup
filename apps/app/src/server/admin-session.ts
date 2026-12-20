@@ -10,6 +10,7 @@ import { usableAuthSecret } from "@/features/admin/environment";
 import { grantActive } from "@/features/admin/support-code";
 import { singleCompany } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { readBreakGlassWindow } from "@/server/break-glass-window";
 import { secureCookies } from "@/server/issue-session";
 
@@ -100,7 +101,7 @@ export async function adminSessionOpen(): Promise<boolean> {
   const via = await adminWayIn();
   if (via !== "support" && via !== "break-glass") return true;
   const own = singleCompany();
-  const company = own && hasDatabase() ? await getDb().company.findUnique({ where: { slug: own }, select: { id: true, stage: true } }) : null;
+  const company = own && hasDatabase() ? await companyBySlug(own, { id: true, stage: true }) : null;
   if (via === "support") {
     const id = await supportGrantId();
     const grant = id && company ? await getDb().supportGrant.findFirst({ where: { id, companyId: company.id } }) : null;

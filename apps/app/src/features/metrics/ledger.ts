@@ -21,8 +21,8 @@ import { percentOf } from "@/lib/utils/format";
 
 const DAY_MS = 86_400_000;
 /** The trend buckets: six runs of this many days, the last one ending where the period ends. */
-export const TREND_MONTHS = 6;
-export const TREND_DAYS = 30;
+const TREND_MONTHS = 6;
+const TREND_DAYS = 30;
 
 const msOf = (iso: string): number => Date.parse(iso + "T12:00:00Z");
 

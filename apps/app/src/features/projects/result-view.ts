@@ -13,7 +13,7 @@ import type { ProjectStatus, ReducedProject, VerdictWord } from "./types";
 import { visibleProjectsFor, type IdViewer } from "./views";
 
 /** What a raiser who is not on the team sees (D21). Dropped steps count in neither number. */
-export type RaiserPanel = {
+type RaiserPanel = {
   title: string;
   status: ProjectStatus;
   stepsDone: number;

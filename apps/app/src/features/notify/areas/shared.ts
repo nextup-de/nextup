@@ -44,7 +44,7 @@ export type Rendered = { subject: string; text: string; link: string };
 export type Compose = (subject: string, intro: string, open: string, withTitle?: boolean) => Rendered;
 
 /** What renderTemplate works out once for the template: the title, when it was due, the days and the link. */
-export type ReminderVars = { title: string; when: string; days: number; url: string };
+type ReminderVars = { title: string; when: string; days: number; url: string };
 
 /** The render entry of one reminder template. */
 export type ReminderTextFn = (input: TemplateInput, t: T, compose: Compose, vars: ReminderVars) => Rendered;
@@ -76,7 +76,7 @@ export type ReminderCtx = {
  * Who a reminder goes to and what it says: the people, the title and the link, the day it names (missing = the fact's own
  * dueDay) and, per person, what else the text needs (who reads an escalation, the days of a question).
  */
-export type ReminderAudience = {
+type ReminderAudience = {
   users: string[];
   title?: string;
   link: string;

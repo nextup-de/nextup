@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { FLOOR_SENT_COOKIE, FLOOR_USER_COOKIE, signFloorCookie } from "@/features/floor/cookies";
 import { companyPrefix, servedOverHttps } from "@/features/tenant/urls";
-import { getDb } from "@/lib/db/client";
+import { companyIdBySlug } from "@/lib/db/companies";
 import { floorUserByCode, hashFloor } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
 import { floorAddressLimit, floorDeviceOf, floorPath, floorSecret, floorUserFromCookie, raiseFromFloor, type FloorRaiseResult } from "@/server/floor/raise";
@@ -23,7 +23,7 @@ export type FloorSignInResult =
 
 async function companyIdOf(slug: string): Promise<string | null> {
   if (!hasDatabase()) return null;
-  return (await getDb().company.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+  return companyIdBySlug(slug);
 }
 
 const cookieOptions = (slug: string, maxAge: number) => ({

@@ -11,6 +11,7 @@ import { FLOW_TTL_SECONDS, randomToken, signFlow, verifyFlow, type Flow } from "
 import { parseSamlSettings, type SamlSettings } from "@/features/identity/settings";
 import { companyOrigin, companyPrefix } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { getIntegration } from "@/lib/db/integrations";
 import { saveOnce, takeOnce, useOnce as acceptOnce } from "@/lib/db/sso";
 import { SsoError, finishSsoLogin, loginErrorUrl, storeFailedTest, type SsoErrorCode } from "@/server/identity/finish";
@@ -173,14 +174,14 @@ export async function samlProvider(companyId: string, origin: string): Promise<S
   };
 }
 
-async function companyBySlug(slug: string): Promise<{ id: string; stage: string } | null> {
+async function ssoCompany(slug: string): Promise<{ id: string; stage: string } | null> {
   if (!hasDatabase()) return null;
-  return getDb().company.findUnique({ where: { slug }, select: { id: true, stage: true } });
+  return companyBySlug(slug, { id: true, stage: true });
 }
 
 /** Step 1. `test` has been checked by the route. Returns where to redirect. */
 export async function startSamlLogin(slug: string, next: string | null, test: boolean): Promise<string> {
-  const company = await companyBySlug(slug);
+  const company = await ssoCompany(slug);
   if (!company) return loginErrorUrl(slug, "not_on");
   if (!holdsRealPeople(company.stage)) return loginErrorUrl(slug, "demo_company");
   const provider = await samlProvider(company.id, companyOrigin(slug));
@@ -196,7 +197,7 @@ export async function startSamlLogin(slug: string, next: string | null, test: bo
 
 /** Step 2: the POSTed form (SAMLResponse, RelayState). Returns where to redirect. */
 export async function finishSamlLogin(slug: string, origin: string, form: Record<string, string>): Promise<string> {
-  const company = await companyBySlug(slug);
+  const company = await ssoCompany(slug);
   if (!company) return loginErrorUrl(slug, "not_on");
   const provider = await samlProvider(company.id, origin);
   if (!provider) return loginErrorUrl(slug, "not_on");

@@ -7,6 +7,7 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 import { seatAbove } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { findArea } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
@@ -23,7 +24,7 @@ export default async function FloorAreaPage({ params }: { params: Promise<{ comp
   if (!hasDatabase()) return message("floor.unknownTitle");
 
   const db = getDb();
-  const co = await db.company.findUnique({ where: { slug: company }, select: { id: true, openedAt: true } });
+  const co = await companyBySlug(company, { id: true, openedAt: true });
   if (!co) notFound();
   if (!co.openedAt) return message("floor.pausedTitle"); // closed until opened
   const area = await findArea(co.id, areaKey);

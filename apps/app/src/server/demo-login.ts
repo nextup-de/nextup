@@ -10,7 +10,8 @@
 //
 // Not a "use server" module: helpers for the login page and the auth action.
 import { policyFor } from "@/features/admin/stages";
-import { getDb, hasDatabase, orDemo } from "@/lib/db/client";
+import { hasDatabase, orDemo } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import type { Role } from "@/config/roles";
 
 export function demoLoginEnabled(): boolean {
@@ -30,14 +31,11 @@ export async function demoLoginOpen(slug: string): Promise<OpenCompany | null> {
   if (!demoLoginEnabled() || !hasDatabase() || !slug) return null;
   const company = await orDemo(
     () =>
-      getDb().company.findUnique({
-        where: { slug },
-        select: {
-          id: true,
-          slug: true,
-          stage: true,
-          users: { select: { id: true, name: true, role: true, handle: true, dept: true, line: true } },
-        },
+      companyBySlug(slug, {
+        id: true,
+        slug: true,
+        stage: true,
+        users: { select: { id: true, name: true, role: true, handle: true, dept: true, line: true } },
       }),
     () => null,
   );

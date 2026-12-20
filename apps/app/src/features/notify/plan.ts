@@ -33,7 +33,7 @@ export type PlanPerson = {
   manager?: boolean;
 };
 export type PlanPref = { userId: string; template: string; on: boolean };
-export type PlanSubscription = { id: string; events: readonly string[]; on: boolean };
+type PlanSubscription = { id: string; events: readonly string[]; on: boolean };
 
 export type PlanCtx = {
   companyId: string;

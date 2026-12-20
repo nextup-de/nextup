@@ -4,12 +4,11 @@ import type { SpendRule } from "@/features/demo/types";
 import { DEFAULT_POST_AS, postAsOf, type PostAs } from "@/features/ideas/posting";
 
 export const COMPANY_RULE_KEYS = ["promise_days", "outcome_days", "spend", "deadline_handover", "escalation_days", "loop_steps", "posting", "project_start_days", "blocked_days", "no_reason_min", "appeal_days", "question_days", "overload_at", "hour_cost"] as const;
-export type CompanyRuleKey = (typeof COMPANY_RULE_KEYS)[number];
 
 /** The thresholds of an overloaded desk (plan OVL, D17): open work items per present holder from which it is triage, up and overflow, and how many late ones make it triage. */
-export type OverloadAt = { triage: number; up: number; overflow: number; late: number };
+type OverloadAt = { triage: number; up: number; overflow: number; late: number };
 
-export type LoopSteps = { discussion: boolean; projects: boolean; measure: boolean; recognition: boolean };
+type LoopSteps = { discussion: boolean; projects: boolean; measure: boolean; recognition: boolean };
 export type CompanyRules = {
   promiseDays: number;
   outcomeDays: number;

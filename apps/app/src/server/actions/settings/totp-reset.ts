@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { companyPrefix, singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { isAdmin } from "@/server/actions/admin";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { consoleActor, recordAudit, settingsActor } from "@/server/audit/record";
@@ -70,7 +71,7 @@ export async function adminResetTotpAction(_prev: AdminTotpResetState, form: For
   const slug = String(form.get("slug") ?? "");
   if (slug !== singleCompany()) return { error: "No such company." };
   const ids = [...new Set(form.getAll("userId").map(String).filter(Boolean))];
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   if (!company || ids.length === 0) return { error: "No such enrolled person in this company." };
   const actor = await consoleActor();
   const done = await getDb().$transaction(async (tx) => {

@@ -10,7 +10,7 @@ export const EXPLORE_TEMPLATE = "loop.case.explore";
 
 /** The notices that ask something of you: every reminder, a new idea on your desk, a question, a pass to your desk, an idea sent again, a step
  *  asked of you, a view asked, a message. The bell lists them under "Needs you" (features/inbox/notices.ts). */
-export const ASKS_TEMPLATES: ReadonlySet<string> = new Set([
+const ASKS_TEMPLATES: ReadonlySet<string> = new Set([
   "raised", "loop.case.asked", "loop.case.handed", "loop.case.reopened", "loop.case.step.added", "loop.case.step.reminded",
   "loop.case.invited", "loop.case.discussion", "loop.case.commented",
 ]);

@@ -38,7 +38,7 @@ export const daysLate = (p: Pick<ReducedProject, "overdue" | "dueDay">, day: num
 // ── Ideas in layer 1 ────────────────────────────────────────────────────────────────────────────────
 
 /** Where an open idea stands: on the team lead's desk, or talked over on its way to a decision. */
-export type IdeaStage = "lead" | "decision";
+type IdeaStage = "lead" | "decision";
 /** What layer 1 needs of an Overview row (features/cases/rows.ts DashRow). */
 export type IdeaRowFacts = { id: string; title: string; open: boolean; paused: boolean; overdue: boolean; talk: boolean; status: string; archive: unknown; sortDay: number };
 export type SidebarIdea = { id: string; title: string; stage: IdeaStage; late: boolean; yourMove: boolean };
@@ -86,7 +86,7 @@ export type PageIcon = "doc" | "checklist" | "table" | "link" | "flag" | "star" 
 export const PAGE_ICONS: readonly PageIcon[] = ["doc", "checklist", "table", "link", "flag", "star", "chat", "box"];
 const ICON_OF: Record<PageKind, PageIcon> = { page: "doc", checklist: "checklist", table: "table", link: "link" };
 
-export type CheckItem = { id: string; text: string; done: boolean };
+type CheckItem = { id: string; text: string; done: boolean };
 /** A page the team added. `body` (page), `items` (checklist), `rows` (table, first row = the header), `url` (link). */
 export type CustomPage = { id: string; kind: PageKind; title: string; icon: PageIcon; body: string; items: CheckItem[]; rows: string[][]; url: string };
 /**
@@ -102,7 +102,6 @@ export const NO_PAGES: PagesState = { order: [], pages: [] };
  */
 export const IDEA_TABS = ["overview", "files"] as const;
 export const IDEA_EXTRA_TABS = ["chats"] as const;
-export type IdeaTab = (typeof IDEA_TABS)[number] | (typeof IDEA_EXTRA_TABS)[number];
 
 /** The standard pages shown: the ones every idea has, then the extra ones its people added. */
 export function shownTabs(s: PagesState, base: readonly string[], extra: readonly string[]): string[] {

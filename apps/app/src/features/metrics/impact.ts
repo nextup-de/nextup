@@ -20,7 +20,7 @@ export const euroOf = (m: ImpactMeasure, hourCostEur: number | null): number | n
 export const countsAsVerified = (m: ImpactMeasure): boolean => m.verified && m.better;
 
 /** The projects finished in the period. */
-export const finishedIn = (projects: readonly KpiProject[], period: Period): KpiProject[] => projects.filter((p) => inPeriod(p.doneDay, period));
+const finishedIn = (projects: readonly KpiProject[], period: Period): KpiProject[] => projects.filter((p) => inPeriod(p.doneDay, period));
 
 /**
  * Which results a period counts, each project with only those results left:
