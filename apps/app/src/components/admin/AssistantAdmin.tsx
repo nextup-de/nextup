@@ -1,35 +1,21 @@
 "use client";
 // /admin/assistant: the raise-page assistant for this company - its switches, what it did in 30 days
 // (counts only: no per-person view, BetrVG §87) and the documents it may search.
-// Client for the confirm step before a document is removed.
-import { useState, useTransition } from "react";
 import { budgetShare, LEVEL_RANK, monthLevel, monthOf, tokenLevel, tokenShare, type BudgetLevel } from "@/features/ai/budget";
 import { formatDate } from "@/i18n/format";
-import { LEVEL_LABEL, canUse, isLevel } from "@/features/assist/classify";
+import { LEVEL_LABEL } from "@/features/assist/classify";
 import type { AssistantView } from "@/server/admin-insight";
 import { AssistSettingsForm } from "./AssistSettingsForm";
-import { deleteDocumentAction } from "@/server/actions/assist-admin";
-import { Banner, ConfirmDialog, PageHeader, SectionCard } from "@/components/ui/elements";
-import { SearchTable } from "./SearchTable";
+import { AssistantDocuments } from "./AssistantDocuments";
+import { Banner, PageHeader, SectionCard } from "@/components/ui/elements";
 import { useLocale, useT } from "@/i18n/client";
 import c from "@/app/admin/people/console.module.css";
-
-type Doc = NonNullable<AssistantView>["documents"][number];
 
 const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) + "%" : "-");
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 export function AssistantAdmin({ view, privacyHref, connectorsHref }: { view: NonNullable<AssistantView>; privacyHref?: string; connectorsHref: string }) {
   const t = useT();
-  const [removing, setRemoving] = useState<Doc | null>(null);
-  const [, start] = useTransition();
-  const remove = () => {
-    if (!removing) return;
-    const form = new FormData();
-    form.set("id", removing.id);
-    setRemoving(null);
-    start(() => deleteDocumentAction(form));
-  };
   const locale = useLocale();
   const { settings: s, provider: p, stats: st, documents, budget } = view;
   const share = budgetShare(budget);
@@ -54,7 +40,6 @@ export function AssistantAdmin({ view, privacyHref, connectorsHref }: { view: No
     [pct(st.unsourced, st.answers), t("adminPrivacy.tileUnsourced")],
     [String(st.blocked), t("adminPrivacy.tileBlocked")],
   ];
-  const readable = documents.filter((d) => canUse(d.classification, s.ceiling)).length;
   const facts: [string, React.ReactNode][] = [
     [t("adminPrivacy.rowAnswering"), <>{s.enabled ? t("adminPrivacy.on") : t("adminPrivacy.off")} <span className={c.sub}>{t("adminPrivacy.rowAnsweringNote")}</span></>],
     [
@@ -126,52 +111,7 @@ export function AssistantAdmin({ view, privacyHref, connectorsHref }: { view: No
           dpaSignedAt={s.dpaSignedAt ? day(s.dpaSignedAt) : ""} rules={s.rules} patterns={s.patterns} monthlyCapEur={budget.capEur} monthlyTokenCap={budget.tokenCap} privacyHref={privacyHref} />
       </SectionCard>
 
-      <SectionCard title={t("adminPrivacy.documents")} hint={t("adminPrivacy.documentsReadable", { readable, total: documents.length })} name="documents">
-        <SearchTable
-          rows={documents}
-          rowKey={(d) => d.id}
-          searchText={(d) => `${d.title} ${d.externalId} ${d.source} ${isLevel(d.classification) ? LEVEL_LABEL[d.classification] : d.classification}`}
-          empty={t("adminPrivacy.documentsNone")}
-          columns={[
-            { key: "title", header: t("adminPrivacy.colTitle"), width: "minmax(0, 2fr)", render: (d) => <>{d.title} <span className={c.sub}>{d.externalId}</span></> },
-            { key: "source", header: t("adminPrivacy.colSource"), render: (d) => d.source },
-            {
-              key: "class",
-              header: t("adminPrivacy.colClass"),
-              render: (d) => (
-                <>
-                  {isLevel(d.classification) ? LEVEL_LABEL[d.classification] : d.classification}
-                  {canUse(d.classification, s.ceiling) ? null : <span className={c.sub}>{t("adminPrivacy.notSearched")}</span>}
-                </>
-              ),
-            },
-            { key: "updated", header: t("adminPrivacy.colUpdated"), width: "110px", render: (d) => <span className={c.nowrap}>{day(d.updatedAt)}</span> },
-            {
-              key: "remove",
-              header: "",
-              width: "100px",
-              render: (d) => (
-                <button type="button" className={c.btn} aria-label={t("adminPrivacy.removeNamed", { title: d.title })} onClick={() => setRemoving(d)}>
-                  {t("adminPrivacy.remove")}
-                </button>
-              ),
-            },
-          ]}
-        />
-      </SectionCard>
-
-      {removing ? (
-        <ConfirmDialog
-          title={t("adminPrivacy.removeTitle")}
-          text={t("adminPrivacy.removeText", { title: removing.title })}
-          confirmLabel={t("adminPrivacy.remove")}
-          cancelLabel={t("adminPrivacy.cancel")}
-          danger
-          onConfirm={remove}
-          onCancel={() => setRemoving(null)}
-          testId="console-assistant-remove-dialog"
-        />
-      ) : null}
+      <AssistantDocuments documents={documents} ceiling={s.ceiling} />
     </div>
   );
 }
