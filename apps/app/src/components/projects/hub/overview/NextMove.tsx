@@ -5,9 +5,8 @@
 // only chooses where the move is shown, never who may make it.
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { ADDABLE_PAGES, pagesOf } from "@/features/projects/pages";
+import { pagesOf } from "@/features/projects/pages";
 import { measureView } from "@/features/projects/measure-view";
 import { resultView } from "@/features/projects/result-view";
 import { nextMove } from "@/features/projects/selectors";
@@ -15,9 +14,9 @@ import type { ReducedProject } from "@/features/projects/types";
 import { useLocale, useT } from "@/i18n/client";
 import { BaselinePanel, MeasurePanel, RewardPanel } from "../../ProjectMeasure";
 import { useProjectHints } from "../../draft/useProjectHints";
-import { usePageActs } from "../../page/usePageActs";
 import { DoneSheet } from "../../result/DoneSheet";
 import { idViewerOf, useRights, useSend } from "../../parts";
+import { FirstStepMove } from "./FirstStepMove";
 import styles from "./Overview.module.css";
 
 export type MoveKind = "measure" | "baseline" | "start" | "steps" | "done" | "reward";
@@ -74,32 +73,6 @@ function StartMove({ p }: { p: ReducedProject }) {
     <div className={styles.moveRow}>
       <button type="button" className="nh-btn nh-btn-primary nh-btn-sm" onClick={() => send("project.started", {}, () => act.project.start(p.id))}>{t("projects.move_start")}</button>
       {p.steps.length === 0 && r.addStep && steps && <Link className={styles.link} href={href(`/projects/${p.id}?page=${steps.id}`)}>{t("projectHub.overviewAddFirstStep")}</Link>}
-    </div>
-  );
-}
-
-/** A running project without steps: add the first one, on the page that holds the board (or add that page). */
-function FirstStepMove({ p }: { p: ReducedProject }) {
-  const { href, flag } = useDemo();
-  const t = useT();
-  const router = useRouter();
-  const pageActs = usePageActs(p);
-  const [adding, setAdding] = useState(false);
-  const steps = pagesOf(p, { agent: flag("agent") }).find((x) => x.tools.some((tool) => tool.kind === "board" || tool.kind === "list")) ?? null;
-  const ready = ADDABLE_PAGES.find((x) => x.id === "steps") ?? null;
-  const addStepsPage = async () => {
-    if (!ready) return;
-    setAdding(true);
-    const result = await pageActs.create({ pageId: ready.id, title: ready.title, icon: ready.icon, tools: ready.tools.map(({ kind }) => ({ kind })) });
-    setAdding(false);
-    if (result.ok) router.push(href(`/projects/${p.id}?page=${ready.id}`));
-  };
-  return (
-    <div className={styles.moveRow}>
-      <h3 className={styles.cardTitle}>{t("projectHub.overviewStartTitle")}</h3>
-      {steps
-        ? <Link className="nh-btn nh-btn-primary nh-btn-sm" href={href(`/projects/${p.id}?page=${steps.id}`)}>{t("projectHub.overviewAddFirstStep")}</Link>
-        : ready && <button type="button" className="nh-btn nh-btn-primary nh-btn-sm" disabled={adding} onClick={() => void addStepsPage()}>{t("projectHub.overviewAddStepsPage")}</button>}
     </div>
   );
 }
