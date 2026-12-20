@@ -107,7 +107,7 @@ export function AiBlock({ view, readOnly }: { view: AiBlockView; readOnly: boole
         </Row>
       </div>
       <div className={c.foot}>
-        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.code])}{note.detail ? ` (${note.detail})` : ""}</p> : null}
+        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.error])}{note.detail ? ` (${note.detail})` : ""}</p> : null}
         {note?.ok ? <p className={c.status} role="status">{t("adminConnectors.saved")}</p> : null}
         <button type="button" className={c.primary} data-testid="console-connectors-ai-save" disabled={pending || readOnly}
           onClick={() => { setNote(null); start(async () => { const r = await saveConsoleAi(f); if (r.ok) set("key", ""); setNote(r); }); }}>

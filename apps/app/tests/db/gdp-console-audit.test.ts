@@ -98,10 +98,10 @@ afterAll(async () => {
 describe("GDP console audit", () => {
   it("Jira save, on, off: one row each, the token only as set/replaced", async () => {
     const form = { flavor: "dc", siteUrl: "https://jira.acme.example", email: "", token: JIRA_TOKEN, projectKey: "NUP", epicTypeId: "10", stepTypeId: "11" };
-    expect(await saveConsoleJira(form)).toEqual({ ok: true });
-    expect(await saveConsoleJira({ ...form, token: "another-token-value" })).toEqual({ ok: true });
-    expect(await setConsoleJiraOn(true)).toEqual({ ok: true });
-    expect(await setConsoleJiraOn(false)).toEqual({ ok: true });
+    expect(await saveConsoleJira(form)).toEqual({ ok: true, data: null });
+    expect(await saveConsoleJira({ ...form, token: "another-token-value" })).toEqual({ ok: true, data: null });
+    expect(await setConsoleJiraOn(true)).toEqual({ ok: true, data: null });
+    expect(await setConsoleJiraOn(false)).toEqual({ ok: true, data: null });
 
     const saved = await rowsOf(acme, "audit.connector.saved");
     expect(saved).toHaveLength(2);
@@ -113,7 +113,7 @@ describe("GDP console audit", () => {
   });
 
   it("AI provider save: target ai, the key only as set", async () => {
-    expect(await saveConsoleAi({ choice: "azure-openai", region: "eu", model: "gpt", endpoint: "https://aoai.acme.example", deployment: "d1", key: AI_KEY })).toEqual({ ok: true });
+    expect(await saveConsoleAi({ choice: "azure-openai", region: "eu", model: "gpt", endpoint: "https://aoai.acme.example", deployment: "d1", key: AI_KEY })).toEqual({ ok: true, data: null });
     const rows = await rowsOf(acme, "audit.connector.saved");
     const ai = rows.filter((r) => r.targetId === "ai");
     expect(ai).toHaveLength(1);
@@ -122,8 +122,8 @@ describe("GDP console audit", () => {
 
     // Prices per model (decision Q7.5) are audited before and after; the same prices saved again change nothing.
     const priced = { choice: "azure-openai", region: "eu", model: "gpt", endpoint: "https://aoai.acme.example", deployment: "d1", key: "", prices: "gpt-4.1-mini 0.42 1.68" };
-    expect(await saveConsoleAi(priced)).toEqual({ ok: true });
-    expect(await saveConsoleAi(priced)).toEqual({ ok: true });
+    expect(await saveConsoleAi(priced)).toEqual({ ok: true, data: null });
+    expect(await saveConsoleAi(priced)).toEqual({ ok: true, data: null });
     const later = (await rowsOf(acme, "audit.connector.saved")).filter((r) => r.targetId === "ai");
     expect(later).toHaveLength(3);
     expect(later[1].changes).toEqual({ prices: { before: null, after: { "gpt-4.1-mini": { in: 0.42, out: 1.68 } } } });
@@ -132,8 +132,8 @@ describe("GDP console audit", () => {
 
   it("Microsoft 365 on/off and disconnect everyone", async () => {
     await db.connection.create({ data: { companyId: acme, userId: (await db.user.findFirstOrThrow({ where: { companyId: acme } })).id, provider: "m365", scopes: [], refreshTokenSealed: "x" } });
-    expect(await setConsoleM365(true)).toEqual({ ok: true });
-    expect(await disconnectEveryoneConsole()).toEqual({ ok: true });
+    expect(await setConsoleM365(true)).toEqual({ ok: true, data: null });
+    expect(await disconnectEveryoneConsole()).toEqual({ ok: true, data: null });
     const on = (await rowsOf(acme, "audit.connector.on")).filter((r) => r.targetId === "m365");
     expect(on).toHaveLength(1);
     const gone = await rowsOf(acme, "audit.connector.disconnected");
@@ -223,11 +223,11 @@ describe("GDP console audit", () => {
   });
 
   it("directory on/off, and a run that changed something writes one directory row", async () => {
-    expect(await setDirectoryAction(true, "graph")).toEqual({ ok: true });
+    expect(await setDirectoryAction(true, "graph")).toEqual({ ok: true, data: null });
     await runDirectoryOnce(new Date(), () => source({ entries: [entry(1), entry(2)], groups: [], removedExternalIds: [], nextCursor: null }));
     // Nothing new on the second run: no row.
     await runDirectoryOnce(new Date(Date.now() + 3_600_000), () => source({ entries: [entry(1), entry(2)], groups: [], removedExternalIds: [], nextCursor: null }));
-    expect(await setDirectoryAction(false, "graph")).toEqual({ ok: true });
+    expect(await setDirectoryAction(false, "graph")).toEqual({ ok: true, data: null });
     expect(await rowsOf(acme, "audit.directory.on")).toHaveLength(1);
     expect(await rowsOf(acme, "audit.directory.off")).toHaveLength(1);
     const runs = await rowsOf(acme, "audit.directory.run");
@@ -276,8 +276,8 @@ describe("GDP console audit", () => {
     cookie = signAdmin(Math.floor(grant.expiresAt.getTime() / 1000), SECRET, supportBy(grant.id), false, "support");
     const afterOpen = await db.auditEvent.count({ where: { companyId: acme } });
     expect(afterOpen).toBe(before + 1); // the grant itself
-    expect(await setConsoleM365(true)).toEqual({ ok: false, code: "support-read-only" });
-    expect(await saveConsoleJira({ flavor: "dc", siteUrl: "https://x.example", email: "", token: "t", projectKey: "NUP", epicTypeId: "10", stepTypeId: "11" })).toEqual({ ok: false, code: "support-read-only" });
+    expect(await setConsoleM365(true)).toEqual({ ok: false, error: "support-read-only" });
+    expect(await saveConsoleJira({ flavor: "dc", siteUrl: "https://x.example", email: "", token: "t", projectKey: "NUP", epicTypeId: "10", stepTypeId: "11" })).toEqual({ ok: false, error: "support-read-only" });
     expect(await db.auditEvent.count({ where: { companyId: acme } })).toBe(afterOpen);
   });
 });

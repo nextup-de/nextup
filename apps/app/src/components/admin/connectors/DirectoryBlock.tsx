@@ -94,7 +94,7 @@ export function DirectoryBlock({ view, readOnly }: { view: DirectoryBlockView; r
         </div>
       ) : null}
       <div className={c.foot}>
-        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.code])}{note.detail ? ` ${note.detail}` : ""}</p> : null}
+        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.error])}{note.detail ? ` ${note.detail}` : ""}</p> : null}
         {note?.ok ? <p className={c.status} role="status">{t("adminConnectors.saved")}</p> : null}
       </div>
       <div className={c.sync}>

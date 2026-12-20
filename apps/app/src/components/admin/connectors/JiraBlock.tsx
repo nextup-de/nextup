@@ -84,7 +84,7 @@ export function JiraBlock({ view, readOnly }: { view: JiraBlockView; readOnly: b
         </div>
       </div>
       <div className={c.foot}>
-        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.code])}{note.detail ? ` ${note.detail}` : ""}</p> : null}
+        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.error])}{note.detail ? ` ${note.detail}` : ""}</p> : null}
         {note?.ok ? <p className={c.status} role="status">{t("adminConnectors.saved")}</p> : null}
         <button type="button" className={c.btn} data-testid="console-connectors-jira-test" disabled={off} onClick={() => { setNote(null); start(async () => setTest(await testConsoleJira(form))); }}>{t("adminConnectors.jiraTest")}</button>
         <button type="button" className={c.primary} data-testid="console-connectors-jira-save" disabled={off} onClick={() => act(async () => {

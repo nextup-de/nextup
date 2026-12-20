@@ -13,23 +13,27 @@ import { getDb } from "@/lib/db/client";
 import { conversationOf } from "@/lib/db/teams";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { sendActivity } from "@/server/teams/connector";
+import { type ActionResult, fail, ok } from "../result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import { formText } from "@/lib/utils/form";
 
 /** `detail` fills the {error} of `testFailed`. */
-export type TeamsFormState = { ok?: boolean; error?: MessageKey; detail?: string; note?: MessageKey };
+/** A saved switch or a sent test card answers the note to show; a refusal may carry what Teams said. */
+export type TeamsResult = ActionResult<{ note: MessageKey }, MessageKey, { detail?: string }>;
+/** The form's state for `useActionState`: null until the first submit. */
+export type TeamsFormState = TeamsResult | null;
 
 /** Switch Teams on or off. On needs this stack's bot registration and the company's Microsoft tenant id. */
-export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): Promise<TeamsFormState> {
+export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): Promise<TeamsResult> {
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsTeams.forbidden" };
+  if (!viewer) return fail("settingsTeams.forbidden");
   const on = formText(form, "on") === "on";
   if (on) {
-    if (!teamsApp()) return { error: "settingsTeams.notConfigured" };
+    if (!teamsApp()) return fail("settingsTeams.notConfigured");
     const company = await getDb().company.findUnique({ where: { id: viewer.companyId }, select: { entraTenantId: true } });
-    if (!company?.entraTenantId) return { error: "settingsTeams.noTenant" };
+    if (!company?.entraTenantId) return fail("settingsTeams.noTenant");
   }
   const saved = await audited(
     viewer.companyId,
@@ -48,20 +52,20 @@ export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): P
       return row ? row.on : null;
     },
   );
-  if (!saved.ok) return { error: "settingsTeams.auditFailed" };
+  if (!saved.ok) return fail("settingsTeams.auditFailed");
   revalidatePath(`${companyPrefix(slug)}/settings/teams`);
-  return { ok: true, note: "settingsTeams.saved" };
+  return ok({ note: "settingsTeams.saved" });
 }
 
 /** A text card straight through the connector to the admin's own conversation with the bot. */
-export async function sendTestCardAction(_prev: TeamsFormState, form: FormData): Promise<TeamsFormState> {
+export async function sendTestCardAction(_prev: TeamsFormState, form: FormData): Promise<TeamsResult> {
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsTeams.forbidden" };
+  if (!viewer) return fail("settingsTeams.forbidden");
   const app = teamsApp();
-  if (!app) return { error: "settingsTeams.notConfigured" };
+  if (!app) return fail("settingsTeams.notConfigured");
   const conversation = await conversationOf(viewer.companyId, viewer.userId);
-  if (!conversation) return { error: "settingsTeams.testNoChat" };
+  if (!conversation) return fail("settingsTeams.testNoChat");
 
   const company = await getDb().company.findUnique({ where: { id: viewer.companyId }, select: { name: true } });
   const locale = await localeForUser(viewer.companyId, viewer.userId);
@@ -72,9 +76,9 @@ export async function sendTestCardAction(_prev: TeamsFormState, form: FormData):
   );
   try {
     const sent = await sendActivity(app, conversation.serviceUrl, conversation.conversationId, { type: "message", attachments: [attachment(card)] });
-    if (sent.status < 200 || sent.status >= 300) return { error: "settingsTeams.testFailed", detail: `Teams answered ${sent.status}` };
+    if (sent.status < 200 || sent.status >= 300) return fail("settingsTeams.testFailed", { detail: `Teams answered ${sent.status}` });
   } catch (e) {
-    return { error: "settingsTeams.testFailed", detail: (e instanceof Error ? e.message : String(e)).slice(0, 200) };
+    return fail("settingsTeams.testFailed", { detail: (e instanceof Error ? e.message : String(e)).slice(0, 200) });
   }
   try {
     await recordAudit(viewer.companyId, {
@@ -85,5 +89,5 @@ export async function sendTestCardAction(_prev: TeamsFormState, form: FormData):
     console.error(`[audit] audit.settings.teams not written: ${e instanceof Error ? e.message : String(e)}`);
   }
   revalidatePath(`${companyPrefix(slug)}/settings/teams`);
-  return { ok: true, note: "settingsTeams.testSent" };
+  return ok({ note: "settingsTeams.testSent" });
 }

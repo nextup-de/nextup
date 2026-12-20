@@ -41,7 +41,7 @@ export function M365Block({ view, readOnly }: { view: M365BlockView; readOnly: b
       ]}>
       <div className={c.foot}>
         <p className={c.status} data-tone={note && !note.ok ? "error" : undefined} role={note && !note.ok ? "alert" : undefined}>
-          {note && !note.ok ? t(CODE_KEY[note.code]) : t("adminConnectors.m365Foot")}
+          {note && !note.ok ? t(CODE_KEY[note.error]) : t("adminConnectors.m365Foot")}
         </p>
         {view.connected > 0 ? (
           <button type="button" className={c.btn} data-testid="console-connectors-m365-disconnect" disabled={off} onClick={() => act(disconnectEveryoneConsole)}>
