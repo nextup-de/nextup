@@ -55,9 +55,9 @@ on:
     paths: ["apps/**", "packages/**", "ops/Dockerfile", "services/brain/**", ".dockerignore", "package.json", "package-lock.json", ".github/workflows/images.yml"]
   workflow_dispatch:
 
+# Least privilege: only the jobs that push to GHCR (publish, ready) get packages: write, each in its own block.
 permissions:
   contents: read
-  packages: write
 
 jobs:
   # A PR only: does it touch what the image is made of? Reads the PR's file list from the API, no checkout.
@@ -109,19 +109,23 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     env:
       COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       # Pushed: main, and a PR from this repo with the label `preview` (a fork's token can't push).
       # A PR's sha tag never reaches a customer: deploy.sh stages and releases only main's commits.
       PUSH: ${{ github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'preview') && github.event.pull_request.head.repo.full_name == github.repository) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ env.COMMIT }}
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: env.PUSH == 'true'
         with:
           registry: ghcr.io
@@ -140,7 +144,7 @@ jobs:
 
       # Built first: `run` copies from the `build` stage, so the second build is a cache hit.
       - name: nextup-migrate (target build)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ops/Dockerfile
@@ -158,7 +162,7 @@ jobs:
       # The app image is what faces the internet, so it is scanned BEFORE it is pushed: a fixable
       # HIGH/CRITICAL finding fails the run and the image never reaches GHCR (or a server).
       - name: nextup-app (target run) - build for scanning
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ops/Dockerfile
@@ -180,7 +184,7 @@ jobs:
           format: table
 
       - name: nextup-app (target run)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ops/Dockerfile
@@ -212,7 +216,7 @@ jobs:
       # The brain image is built from its own folder. It listens only inside a stack, behind its API
       # key, so its scan is reported, not a gate.
       - name: nextup-brain (services/brain)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: services/brain
           file: services/brain/Dockerfile
@@ -307,7 +311,7 @@ jobs:
           echo "::error::no finished image build for $COMMIT after 25 minutes"
           exit 1
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -349,8 +353,10 @@ jobs:
       # The default checkout (main as this run started), not the commit the images came from: a
       # workflow_run job must not run code it took from the triggering event. It is the same commit
       # unless another merge landed in between, and then only the interview spec could be newer.
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -366,7 +372,7 @@ jobs:
 
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-staging
           path: apps/app/playwright-report/

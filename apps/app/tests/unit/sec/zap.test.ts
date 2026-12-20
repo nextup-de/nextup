@@ -133,7 +133,7 @@ describe("SEC ZAP job", () => {
 
   it("runs the gate with the ignore file and uploads the report", () => {
     expect(block).toContain("node ops/zap-gate.mjs zap-report.json .zap/ignore.json");
-    expect(block).toMatch(/upload-artifact@v\d+/);
+    expect(block).toMatch(/upload-artifact@[0-9a-f]{40} # v\d+/);
     expect(block).toContain("zap-report.json");
   });
 });
