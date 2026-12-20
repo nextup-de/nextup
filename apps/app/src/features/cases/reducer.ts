@@ -33,20 +33,20 @@ export type Decision = {
   thanked?: boolean;
 };
 /** `fromSeatId`: the seat the case came from (Not mine goes back to it); `back` and `up`: the pass was Not mine / Send up (plan NOR, D13). */
-export type HandOver = { from: string; fromUserId: string | null; to: string; toSeatId: string | null; why: string; day: number; fromSeatId: string | null; back: boolean; up: boolean };
-export type Answer = { text: string; by: string; byUserId: string | null; day: number };
+type HandOver = { from: string; fromUserId: string | null; to: string; toSeatId: string | null; why: string; day: number; fromSeatId: string | null; back: boolean; up: boolean };
+type Answer = { text: string; by: string; byUserId: string | null; day: number };
 /** `unanswered`: the day the clock gave the case back to the desk without an answer; null while it waits or once answered. */
-export type Question = { text: string; by: string; byUserId: string | null; day: number; answer: Answer | null; unanswered: number | null };
-export type Building = { day: number; days: number; expected: string; by: string; byUserId: string | null };
-export type Shipped = { day: number; outcome: string; outcomeNote: string; by: string; byUserId: string | null };
-export type Override = { proposed: string | null; chosen: string; day: number; by: string; byUserId: string | null };
+type Question = { text: string; by: string; byUserId: string | null; day: number; answer: Answer | null; unanswered: number | null };
+type Building = { day: number; days: number; expected: string; by: string; byUserId: string | null };
+type Shipped = { day: number; outcome: string; outcomeNote: string; by: string; byUserId: string | null };
+type Override = { proposed: string | null; chosen: string; day: number; by: string; byUserId: string | null };
 // The promise rule (§11): miss the date and it moves to the deputy automatically. `live` = it
 // crossed the line during this demo session (day 0 or later) - what the manager's ledger counts.
-export type Escalation = { to: string; from: string; day: number; live: boolean; toSeatId: string | null; toRoleId: string | null };
+type Escalation = { to: string; from: string; day: number; live: boolean; toSeatId: string | null; toRoleId: string | null };
 // The discussion stage (docs/plans/2026-10-15_idea-to-project.md): people are invited, the raiser
 // revises, and every `discussEveryDays` a check-in ends the round - the next one or the decision.
-export type CheckIn = { round: number; day: number; by: string; byUserId: string | null; next: "round" | "decide"; open: string[]; note: string };
-export type Discussion = {
+type CheckIn = { round: number; day: number; by: string; byUserId: string | null; next: "round" | "decide"; open: string[]; note: string };
+type Discussion = {
   startedDay: number; by: string; byUserId: string | null; invited: string[]; invitedUserIds: string[]; missing: string; rounds: CheckIn[];
   // derived: the round under way (the next check-in ends it), whether the last check-in said "decide",
   // and the day the last allowed round ends
@@ -56,10 +56,10 @@ export type Discussion = {
 };
 // v1 is the case as raised; each case.revised adds the next one.
 export type Version = { version: number; day: number; by: string; byUserId?: string | null; title: string; body: string; overall: number | null };
-export type CaseStatus = "open" | "discussion" | "decided" | "asked" | "building" | "shipped" | "withdrawn" | "merged" | "approval";
+type CaseStatus = "open" | "discussion" | "decided" | "asked" | "building" | "shipped" | "withdrawn" | "merged" | "approval";
 
 /** The raiser took the idea back before anyone decided it (decision Q1.14). */
-export type Withdrawal = { day: number; by: string; byUserId: string | null; note: string };
+type Withdrawal = { day: number; by: string; byUserId: string | null; note: string };
 
 /** The raiser's second look at a no (plan NOR, D18). `seatId`: the desk the server set, null when no occupied seat could take it; `decided`: its answer. */
 export type Appeal = {
@@ -68,10 +68,10 @@ export type Appeal = {
 };
 
 /** The desk closed the case as a duplicate of `into` (plan SEE, D17): archived, off the desk, its clock stopped on `day`. */
-export type Merge = { into: string; day: number; by: string; byUserId: string | null; note: string };
+type Merge = { into: string; day: number; by: string; byUserId: string | null; note: string };
 
 /** The case is open on a desk again (plan NOR, D12): a no came back on its revisit day, a second look was not upheld, or a stopped project's idea went back. */
-export type Reopen = { why: "revisit" | "appeal" | "stopped" | "resent"; day: number; by: string };
+type Reopen = { why: "revisit" | "appeal" | "stopped" | "resent"; day: number; by: string };
 
 export type ReducedCase = {
   id: string; seed: boolean; kind: CaseKind; title: string; body: string; from: string; fromDept: string;
@@ -107,14 +107,14 @@ export type ReducedCase = {
   route: Route | null; age: number; clock: number; open: boolean; archived: boolean; overdue: boolean; dueDay: number; escalated: Escalation | null;
 };
 
-export type Cosign = { name: string; userId: string | null; day: number };
-export type IdeaQuestion = { text: string; by: string; byUserId: string | null; day: number; answer: null };
-export type Approval = { by: string; byUserId: string | null; day: number; note: string; funded: boolean };
+type Cosign = { name: string; userId: string | null; day: number };
+type IdeaQuestion = { text: string; by: string; byUserId: string | null; day: number; answer: null };
+type Approval = { by: string; byUserId: string | null; day: number; note: string; funded: boolean };
 export type ReducedIdea = Idea & { cosigners: Cosign[]; thread: IdeaQuestion[]; approved: Approval | null; seedWait: number };
 export type ReducedProblem = Problem;
 
 // The Wait ledger, now past the decision too: late starts and late measures move to the deputy.
-export type LedgerCounts = {
+type LedgerCounts = {
   handedOver: number; escalated: number; overrides: number;
   projectsEscalated: number; measuresOwed: number; unmeasured: number;
 };

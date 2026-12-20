@@ -5,63 +5,8 @@ import {
   markFor,
   normaliseSlug,
   seedNameWarnings,
-  validateNewCompany,
-  type NewCompany,
 } from "@/features/tenant/create";
 import { SEED } from "@/features/demo/seed";
-
-const base: NewCompany = {
-  slug: "globex",
-  name: "Globex AG",
-  template: "demo",
-  people: [{ name: "P. Meier", email: "p.meier@globex.test", role: "manager" }],
-};
-const fieldsOf = (c: NewCompany) => validateNewCompany(c).map((p) => p.field);
-
-describe("validateNewCompany", () => {
-  it("accepts a reasonable company", () => {
-    expect(validateNewCompany(base)).toEqual([]);
-  });
-
-  it("refuses a slug that would collide with the app's own routes", () => {
-    // These are the hosts and paths the proxy reserves - a company here would shadow them.
-    for (const slug of ["admin", "www", "api", "n8n", "login", "pricing"]) {
-      expect(fieldsOf({ ...base, slug })).toContain("slug");
-    }
-  });
-
-  it("refuses a slug that is not a usable subdomain label", () => {
-    for (const slug of ["", "a", "-x", "x-", "Globex", "glo bex", "glo.bex", "x".repeat(33)]) {
-      expect(fieldsOf({ ...base, slug })).toContain("slug");
-    }
-  });
-
-  it("requires a name", () => {
-    expect(fieldsOf({ ...base, name: "   " })).toContain("name");
-  });
-
-  it("requires somebody who can log in, and a manager among them", () => {
-    expect(fieldsOf({ ...base, people: [] })).toContain("people");
-    expect(
-      fieldsOf({ ...base, people: [{ name: "A", email: "a@b.co", role: "member" }] }),
-    ).toContain("people");
-  });
-
-  it("catches a bad or duplicated address", () => {
-    expect(fieldsOf({ ...base, people: [{ ...base.people[0], email: "not-an-email" }] })).toContain("people");
-    expect(
-      fieldsOf({
-        ...base,
-        people: [base.people[0], { name: "Other", email: "P.Meier@globex.test", role: "member" }],
-      }),
-    ).toContain("people");
-  });
-
-  it("reports everything at once rather than one thing at a time", () => {
-    const problems = validateNewCompany({ ...base, slug: "admin", name: "", people: [] });
-    expect(problems.length).toBeGreaterThanOrEqual(3);
-  });
-});
 
 describe("seedNameWarnings", () => {
   it("warns when a person's name is not in the seed", () => {

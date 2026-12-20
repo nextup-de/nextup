@@ -4,14 +4,22 @@
 // files), What the AI found (the five scores and their reasoning, reviewers, pattern, sources), Comments and What
 // happened. Beside it "Your move". Props in, JSX out - the brief comes from features/ideas/brief.ts and every move goes
 // back up through onDecide, which opens the existing input sheets. Local state is view state only: which popover is open.
-import { useEffect, useId, useRef, useState } from "react";
-import type { AffectedDept, AffectedPerson } from "@/features/ideas/brief";
+import { useEffect, useId, useState } from "react";
 import { Fold } from "@/components/ui/elements";
 import { YourMove } from "@/components/inbox/YourMove";
-import { AiBrief, Chevron, deskMoves, FeedBody, FileRows, PanelRow, PersonCard, ScoreRows, Sparkle, type IdeaProps } from "./IdeaParts";
+import { deskMoves, type IdeaProps } from "./IdeaParts";
+import { AiBrief } from "./AiBrief";
+import { Clamped } from "./Clamped";
+import { DeptChip } from "./DeptChip";
+import { FeedBody } from "./FeedBody";
+import { FileRows } from "./FileRows";
+import { Sparkle } from "./ideaIcons";
+import { PanelRow } from "./PanelRow";
+import { PersonCard } from "./PersonCard";
+import { PersonChip } from "./PersonChip";
+import { ScoreRows } from "./ScoreRows";
 import styles from "./IdeaDetail.module.css";
 import { avatarTone } from "@/lib/avatar";
-import { deptTone } from "@/lib/dept-tone";
 import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
 
@@ -129,75 +137,5 @@ export function IdeaDetail({ idea, brief, status, advice, feed, onDecide, onComm
         {side && <div className={styles.sideCards}>{side}</div>}
       </aside>
     </div>
-  );
-}
-
-/** The text in three lines, with "Read more" when it runs longer. */
-function Clamped({ text }: { text: string }) {
-  const t = useT();
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [long, setLong] = useState(false);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setLong(el.scrollHeight > el.clientHeight + 1));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [text]);
-  return (
-    <>
-      <p ref={ref} className={styles.lede} data-clamped={open ? undefined : "true"}>{text}</p>
-      {long || open ? <button type="button" className={styles.readMore} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{t(open ? "leader.showLess" : "leader.readMore")}</button> : null}
-    </>
-  );
-}
-
-function DeptChip({ d, on, member, author, onToggle, onMember }: { d: AffectedDept; on: boolean; member: string | null; author: string; onToggle: () => void; onMember: (n: string | null) => void }) {
-  const t = useT();
-  const m = member ? d.members.find((x) => x.name === member) ?? null : null;
-  return (
-    <span className={styles.chipWrap} data-aff="1">
-      <button type="button" className={styles.deptChip} data-dept-tone={deptTone(d.name)} data-on={on ? "true" : undefined} onClick={onToggle} title={d.ai ? t("leader.addedByAi") : t("leader.addedBy", { name: author })} aria-expanded={on}>
-        {d.name}{d.ai && <Sparkle />}
-      </button>
-      {on && (
-        <div className={`${styles.pop} ${styles.popList}`}>
-          {!m ? (
-            <>
-              <div className={styles.popListHead}><span className={styles.popName}>{d.name}</span><span className={styles.small}>{t("leader.persons", { count: d.members.length })}</span></div>
-              {d.why && <div className={styles.aiWhy}><Sparkle /><span>{d.why}</span></div>}
-              <div className={styles.members}>
-                {d.members.map((x) => (
-                  <button key={x.name} type="button" className={styles.member} onClick={() => onMember(x.name)}>
-                    <span className={styles.memberAvatar} data-avatar={avatarTone(x.name)}>{faceInitials(x.name)}</span>
-                    <span className={styles.popWho}><span className={styles.memberName}>{x.name}</span><span className={styles.popRole}>{x.role}</span></span>
-                    <span className={styles.memberGo}><Chevron /></span>
-                  </button>
-                ))}
-                {d.members.length === 0 && <span className={styles.small}>{t("leader.nobodyOnChart")}</span>}
-              </div>
-            </>
-          ) : (
-            <div className={styles.drill}>
-              <button type="button" className={styles.back} onClick={() => onMember(null)}><Chevron back />{d.name}</button>
-              <PersonCard p={m} />
-            </div>
-          )}
-        </div>
-      )}
-    </span>
-  );
-}
-
-function PersonChip({ p, on, author, onToggle }: { p: AffectedPerson; on: boolean; author: string; onToggle: () => void }) {
-  const t = useT();
-  return (
-    <span className={styles.chipWrap} data-aff="1">
-      <button type="button" className={styles.personChip} data-on={on ? "true" : undefined} onClick={onToggle} title={p.ai ? t("leader.addedByAi") : t("leader.addedBy", { name: author })} aria-expanded={on}>
-        <span className={styles.chipAvatar} data-avatar={avatarTone(p.name)}>{faceInitials(p.name)}</span>{p.name}{p.ai && <Sparkle />}
-      </button>
-      {on && <div className={styles.pop}><PersonCard p={p} why={p.why} /></div>}
-    </span>
   );
 }
