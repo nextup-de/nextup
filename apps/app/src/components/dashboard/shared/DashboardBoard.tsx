@@ -106,8 +106,8 @@ export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitI
     let body: string;
     if (served && slug) {
       const r = await exportDashboardCsvAction(slug, { kind, unitId }, view).catch(() => null);
-      if (!r || "error" in r) { showToast(t("metrics.dashExportFailed")); return; }
-      ({ name, body } = r);
+      if (!r || !r.ok) { showToast(t("metrics.dashExportFailed")); return; }
+      ({ name, body } = r.data);
     } else {
       name = csvFileName(view === "role" ? "roles" : "units", tenant.slug, data.fromDate, data.toDate);
       body = breakdownCsv(rows, locale, t);

@@ -16,6 +16,7 @@ import { createDraft, discardDraft, getDraft, listDrafts, loadPublishThreshold, 
 import { loadAssistSettings } from "@/lib/db/assist";
 import { draftToPublish, serverIdeaContext, type Audience } from "@/server/ideas";
 import { suggestReplies, type Reply } from "@/features/ideas/replies";
+import { type ActionResult, fail, ok } from "./result";
 
 const Slug = z.string().min(1).max(64);
 const Id = z.string().min(1).max(64);
@@ -25,29 +26,32 @@ async function me(slug: string) {
   return getViewerFor(slug);
 }
 
-export async function listIdeaDraftsAction(input: { slug: string }): Promise<{ ok: boolean; drafts: DraftSummary[]; threshold: number }> {
+/** Why a draft action did nothing: no session (or no database, or a malformed call), or no such open draft of the viewer. */
+type DraftRefusal = "signed-out" | "not-found";
+
+export async function listIdeaDraftsAction(input: { slug: string }): Promise<ActionResult<{ drafts: DraftSummary[]; threshold: number }, DraftRefusal>> {
   const p = z.object({ slug: Slug }).safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!v) return { ok: false, drafts: [], threshold: 0 };
+  if (!v) return fail("signed-out");
   const [drafts, threshold, settings] = await Promise.all([listDrafts(v.companyId, v.userId), loadPublishThreshold(v.companyId), loadAssistSettings(v.companyId)]);
   // Retention on use, as the assistant does it: no scheduler to forget.
   purgeDiscardedDrafts(v.companyId, settings.retentionDays).catch((e) => console.error("[ideas] purge", e instanceof Error ? e.message : e));
-  return { ok: true, drafts, threshold };
+  return ok({ drafts, threshold });
 }
 
-export async function getIdeaDraftAction(input: { slug: string; id: string }): Promise<{ ok: boolean; draft: DraftView | null }> {
+export async function getIdeaDraftAction(input: { slug: string; id: string }): Promise<ActionResult<DraftView, DraftRefusal>> {
   const p = z.object({ slug: Slug, id: Id }).safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!p.success || !v) return { ok: false, draft: null };
+  if (!p.success || !v) return fail("signed-out");
   const draft = await getDraft(v.companyId, v.userId, p.data.id);
-  return { ok: draft !== null, draft };
+  return draft ? ok(draft) : fail("not-found");
 }
 
-export async function createIdeaDraftAction(input: { slug: string }): Promise<{ ok: boolean; id: string | null }> {
+export async function createIdeaDraftAction(input: { slug: string }): Promise<ActionResult<{ id: string }, DraftRefusal>> {
   const p = z.object({ slug: Slug }).safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!v) return { ok: false, id: null };
-  return { ok: true, id: await createDraft(v.companyId, v.userId) };
+  if (!v) return fail("signed-out");
+  return ok({ id: await createDraft(v.companyId, v.userId) });
 }
 
 const Meta = z.object({
@@ -57,19 +61,19 @@ const Meta = z.object({
   attachments: z.number().int().min(0).max(4).optional(),
 });
 
-export async function saveIdeaDraftAction(input: z.input<typeof Meta>): Promise<{ ok: boolean }> {
+export async function saveIdeaDraftAction(input: z.input<typeof Meta>): Promise<ActionResult<null, DraftRefusal>> {
   const p = Meta.safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!p.success || !v) return { ok: false };
+  if (!p.success || !v) return fail("signed-out");
   const { title, affected, attachments } = p.data;
-  return { ok: await saveDraftMeta(v.companyId, v.userId, p.data.id, { title, affected, attachments }) };
+  return (await saveDraftMeta(v.companyId, v.userId, p.data.id, { title, affected, attachments })) ? ok() : fail("not-found");
 }
 
-export async function discardIdeaDraftAction(input: { slug: string; id: string }): Promise<{ ok: boolean }> {
+export async function discardIdeaDraftAction(input: { slug: string; id: string }): Promise<ActionResult<null, DraftRefusal>> {
   const p = z.object({ slug: Slug, id: Id }).safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!p.success || !v) return { ok: false };
-  return { ok: await discardDraft(v.companyId, v.userId, p.data.id) };
+  if (!p.success || !v) return fail("signed-out");
+  return (await discardDraft(v.companyId, v.userId, p.data.id)) ? ok() : fail("not-found");
 }
 
 // The suggested answers for a draft that is reopened (a new message brings its own with the score).
@@ -80,35 +84,33 @@ const RepliesIn = z.object({
   affected: z.array(z.string().min(1).max(120)).max(50).default([]),
   attachments: z.number().int().min(0).max(4).default(0),
 });
-export async function ideaRepliesAction(input: z.input<typeof RepliesIn>): Promise<{ ok: boolean; replies: Reply[] }> {
+export async function ideaRepliesAction(input: z.input<typeof RepliesIn>): Promise<ActionResult<{ replies: Reply[] }, DraftRefusal>> {
   const p = RepliesIn.safeParse(input);
-  if (!p.success) return { ok: false, replies: [] };
+  if (!p.success) return fail("signed-out");
   let d: { turns: { role: "user" | "assistant"; text: string }[]; affected: string[]; attachments: number } = p.data;
   let audience: Audience = null;
   if (hasDatabase()) {
     const v = await me(p.data.slug);
     const stored = v && p.data.id ? await getDraft(v.companyId, v.userId, p.data.id) : null;
-    if (!stored || stored.status !== "draft") return { ok: false, replies: [] };
+    if (!stored || stored.status !== "draft") return fail("not-found");
     d = stored;
     audience = v;
   }
-  if (!d.turns.some((t) => t.role === "user")) return { ok: true, replies: [] };
+  if (!d.turns.some((t) => t.role === "user")) return ok({ replies: [] });
   const ctx = await serverIdeaContext(p.data.slug, audience);
   const now = scoreDraft(d, ctx);
-  return { ok: true, replies: suggestReplies({ text: ideaFromTurns(d.turns).text, affected: d.affected, attachments: d.attachments }, now, ctx) };
+  return ok({ replies: suggestReplies({ text: ideaFromTurns(d.turns).text, affected: d.affected, attachments: d.attachments }, now, ctx) });
 }
 
-export type PublishResult =
-  | { ok: true; title: string; body: string; overall: number }
-  | { ok: false; reason: string; overall?: number; threshold?: number };
+export type PublishResult = ActionResult<{ title: string; body: string; overall: number }, string>;
 
 // The page mints the case id (so the case.raised it appends next carries it) and asks first. This writes
 // nothing: the case.raised that names this draft publishes it (appendEventAction).
 export async function publishIdeaDraftAction(input: { slug: string; id: string; caseId: string }): Promise<PublishResult> {
   const p = z.object({ slug: Slug, id: Id, caseId: z.string().regex(/^c_[a-z0-9]{4,40}$/) }).safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!p.success || !v) return { ok: false, reason: "Sign in first." };
+  if (!p.success || !v) return fail("Sign in first.");
   const d = await draftToPublish(p.data.slug, v, p.data.id);
-  if (!d) return { ok: false, reason: "This draft is no longer open." };
-  return { ok: true, title: d.title, body: d.body, overall: d.overall };
+  if (!d) return fail("This draft is no longer open.");
+  return ok({ title: d.title, body: d.body, overall: d.overall });
 }

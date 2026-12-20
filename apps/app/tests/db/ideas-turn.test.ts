@@ -625,7 +625,7 @@ describe("what is stored stays with its turn", () => {
     const shown = await author();
     fakeBrain({ read: [READ(64)], coach: [COACH] });
     await turn(FIRST, shown.draftId);
-    expect(await publishIdeaDraftAction({ slug: co.slug, id: shown.draftId, caseId: "c_turn1" })).toMatchObject({ ok: true, overall: 64 });
+    expect(await publishIdeaDraftAction({ slug: co.slug, id: shown.draftId, caseId: "c_turn1" })).toMatchObject({ ok: true, data: { overall: 64 } });
     expect((await stored(shown.userId, shown.draftId)).overall).toBe(64);
 
     const fell = await author();
@@ -633,6 +633,6 @@ describe("what is stored stays with its turn", () => {
     silenced();
     await turn(FIRST, fell.draftId);
     const last = one(await turn("It would cost about 200 euros a month.", fell.draftId), "done");
-    expect(await publishIdeaDraftAction({ slug: co.slug, id: fell.draftId, caseId: "c_turn2" })).toMatchObject({ ok: true, overall: last.overall });
+    expect(await publishIdeaDraftAction({ slug: co.slug, id: fell.draftId, caseId: "c_turn2" })).toMatchObject({ ok: true, data: { overall: last.overall } });
   });
 });
