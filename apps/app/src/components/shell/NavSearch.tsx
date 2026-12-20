@@ -11,7 +11,7 @@ import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { simpleNavFor } from "@/config/nav";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
-import { OVERVIEW_STEPS, type OverviewStatus } from "@/features/cases/rows";
+import { OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewStatus } from "@/features/cases/rows";
 import { highlight, runSearch, tokens } from "@/features/search";
 import { navbarIndex, type NavHit } from "@/features/search/navbar";
 import styles from "./SimpleShell.module.css";
@@ -120,8 +120,8 @@ export function NavSearch({ children }: { children: (open: boolean) => React.Rea
         {c ? (
           <span className={styles.sSide}>
             <span className={styles.sBadge} data-tone={c.status === "move" ? "move" : c.status === "replied" ? "replied" : undefined}>{t(STATUS_LABEL[c.status])}</span>
-            <span className={styles.sSteps} title={c.step >= OVERVIEW_STEPS.length ? t("shell.statusShipped") : t("shell.searchOnDesk", { step: OVERVIEW_STEPS[c.step], desk: c.desk })}>
-              {OVERVIEW_STEPS.map((x, k) => <span key={x} data-tone={k < c.step ? "done" : k === c.step ? "now" : undefined} />)}
+            <span className={styles.sSteps} title={c.step >= OVERVIEW_STEP_COUNT ? t("shell.statusShipped") : t("shell.searchOnDesk", { step: overviewStepLabels()[c.step], desk: c.desk })}>
+              {overviewStepLabels().map((x, k) => <span key={x} data-tone={k < c.step ? "done" : k === c.step ? "now" : undefined} />)}
             </span>
           </span>
         ) : (

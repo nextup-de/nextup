@@ -30,12 +30,6 @@ const LABEL_KEY: Record<BenchmarkId, MessageKey> = {
   clarity: "ideas.benchLabelClarity",
 };
 export const benchmarkLabel = (id: BenchmarkId, locale: Locale = DEFAULT_LOCALE) => translate(locale, LABEL_KEY[id]);
-export const BENCHMARK_LABEL: Record<BenchmarkId, string> = {
-  fit: benchmarkLabel("fit"),
-  impact: benchmarkLabel("impact"),
-  feasibility: benchmarkLabel("feasibility"),
-  clarity: benchmarkLabel("clarity"),
-};
 
 const QUANTITY = /\d+(?:[.,]\d+)?\s*(?:%|€|k\b|eur|euro|min|minutes?|hours?|h\b|days?|weeks?|people|parts|orders|shifts|per)/i;
 const MEASURE = /\b(kpi|rate|scrap|rework|lead time|downtime|minutes?|hours?|per (?:week|month|shift|day)|%)/i;

@@ -38,9 +38,6 @@ export type RaisedNotice = {
 /** Who the note on the case is from. */
 export const NOTICE_ACTOR = "system:mail";
 
-/** What the case timeline says once the owner has been emailed. */
-export const NOTICE_TEXT = translate("en", "mail.noticeNote");
-
 /** What carried the raise notice: a fact on the note, so the case page can name it in the reader's language. */
 export type NoticeChannel = "mail" | "teams";
 
@@ -55,7 +52,7 @@ export function readableComment<C extends { by: string; text: string; notice?: N
 }
 
 /** The note in the recipient's language; English stays the constant /admin matches on. */
-export const noticeText = (locale: Locale): string => (locale === "de" ? translate("de", "mail.noticeNote") : NOTICE_TEXT);
+export const noticeText = (locale: Locale): string => translate(locale === "de" ? "de" : "en", "mail.noticeNote");
 
 /**
  * The idempotency key of the note, derived from the raise it answers. It is what pairs a raise

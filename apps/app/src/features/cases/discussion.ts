@@ -262,7 +262,6 @@ export const isLive = (c: Pick<ReducedCase, "open" | "status">) => c.open || c.s
 export type ArchiveOutcome = "project" | "declined";
 export const archiveLabel = (outcome: ArchiveOutcome, locale: Locale = DEFAULT_LOCALE): string =>
   translate(locale, outcome === "project" ? "cases.archiveProject" : "cases.archiveDeclined");
-export const ARCHIVE_LABEL: Record<ArchiveOutcome, string> = { project: archiveLabel("project"), declined: archiveLabel("declined") };
 
 /**
  * Where an idea went once it left the open lists: a no is declined, every yes became work - a project,

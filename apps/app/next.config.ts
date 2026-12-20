@@ -1,6 +1,25 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
+
+// The version of the message catalogs the browser fetches (src/i18n/load.ts): a hash of src/i18n, so a deploy that
+// changes no text keeps every browser's copy. "dev" in development, where the route never lets a browser keep one.
+function i18nVersion(): string {
+  if (isDev) return "dev";
+  const dir = path.join(process.cwd(), "src", "i18n");
+  const hash = createHash("sha256");
+  try {
+    for (const f of readdirSync(dir, { recursive: true, encoding: "utf8" }).sort()) {
+      if (f.endsWith(".ts") || f.endsWith(".tsx")) hash.update(f).update(readFileSync(path.join(dir, f)));
+    }
+  } catch {
+    return "dev"; // no sources here (a runtime image): the value the build inlined is the one in use
+  }
+  return hash.digest("hex").slice(0, 16);
+}
 
 // Browser-side guard rails (node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md,
 // "Without Nonces"). Everything the app loads is its own: fonts are self-hosted by next/font, there
@@ -43,6 +62,7 @@ const nextConfig: NextConfig = {
   // Workspace packages ship as TypeScript source (packages/*); Next compiles them with the app.
   transpilePackages: ["@nextup/contracts"],
   poweredByHeader: false,
+  env: { NEXTUP_I18N_VERSION: i18nVersion() },
   // Dev only: bottom-left is the bug icon's place (components/report), bottom-right the dev panel.
   devIndicators: { position: "top-left" },
   async headers() {

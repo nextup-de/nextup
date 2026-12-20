@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { preload } from "react-dom";
 import { SITE } from "@/config/site";
+import { DEFAULT_LOCALE } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
+import { catalogUrl } from "@/i18n/load";
 import { getLocale } from "@/i18n/server";
 import "./globals.css";
 
@@ -26,6 +29,8 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  // The browser fetches its texts before it hydrates (src/i18n/load.ts): start that with the HTML, not after the JS.
+  for (const l of new Set([locale, DEFAULT_LOCALE])) preload(catalogUrl(l), { as: "fetch", crossOrigin: "anonymous" });
   return (
     <html lang={locale} className={`${sans.variable} ${mono.variable} ${inter.variable}`}>
       <body><I18nProvider locale={locale}>{children}</I18nProvider></body>

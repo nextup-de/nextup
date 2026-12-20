@@ -8,7 +8,7 @@ import { DEMO_GOALS } from "@/features/demo/structure";
 import { DEFAULT_PUBLISH_THRESHOLD, type BenchmarkContext } from "@/features/ideas/benchmarks";
 import { DEMO_IDEA, DEMO_SCRIPT, DEMO_TOPICS, SCRIPT_MOVES, scriptDials, scriptRail, scriptReply, scriptStep } from "@/features/ideas/demo-script";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";
-import { IDEA_UPDATE } from "@/features/ideas/raise";
+import { ideaUpdateMarker } from "@/features/ideas/raise";
 
 type Turn = { role: "user" | "assistant"; text: string };
 const [idea, more, last] = DEMO_SCRIPT;
@@ -30,7 +30,7 @@ describe("where a conversation stands", () => {
     expect(scriptStep([{ role: "user", text: idea.say + "\n\nSuggested receiver: T. Vogel" }])).toBe(1);
   });
   it("keeps an answer that carries idea edits along", () => {
-    expect(scriptStep([...said(1), { role: "user", text: more.say + IDEA_UPDATE + "Changed idea" }])).toBe(2);
+    expect(scriptStep([...said(1), { role: "user", text: more.say + ideaUpdateMarker() + "Changed idea" }])).toBe(2);
   });
 });
 
