@@ -11,9 +11,10 @@ import { seedFor } from "@/features/demo";
 import { parseKpiCsv, pickForCheck } from "@/features/projects/measure-import";
 import { loadLogAround } from "@/lib/db/events";
 import { appendEventAction } from "./events";
+import { type ActionResult, fail, ok } from "./result";
 
 export type ImportCode = "too-large" | "no-rows" | "no-metric" | "not-allowed" | "closed-check";
-export type ImportOutcome = { ok: true; value: number; date: string } | { ok: false; code: ImportCode };
+export type ImportOutcome = ActionResult<{ value: number; date: string }, ImportCode>;
 
 const MAX_BYTES = 1024 * 1024;
 
@@ -23,21 +24,21 @@ export async function importMeasuresAction(
   check: number,
   file: { name: string; text: string },
 ): Promise<ImportOutcome> {
-  if (Buffer.byteLength(file.text, "utf8") > MAX_BYTES) return { ok: false, code: "too-large" };
+  if (Buffer.byteLength(file.text, "utf8") > MAX_BYTES) return fail("too-large");
   const viewer = await getViewerFor(slug);
-  if (!viewer) return { ok: false, code: "not-allowed" };
+  if (!viewer) return fail("not-allowed");
 
   // The project's part of the log is enough to read its baseline and checks (lib/db/events.ts loadLogAround).
   const seed = await seedFor(slug);
   const state = reduce(seed, await loadLogAround(viewer.companyId, seed, [projectId]));
   const project = state.projects.find((p) => p.id === projectId);
-  if (!project) return { ok: false, code: "not-allowed" };
+  if (!project) return fail("not-allowed");
 
   const { rows } = parseKpiCsv(file.text);
-  if (rows.length === 0) return { ok: false, code: "no-rows" };
+  if (rows.length === 0) return fail("no-rows");
   const metric = project.baseline && !project.baseline.none ? project.baseline.metric : null;
   const picked = metric ? pickForCheck(rows, metric) : null;
-  if (!picked) return { ok: false, code: "no-metric" };
+  if (!picked) return fail("no-metric");
 
   const sha256 = createHash("sha256").update(file.text, "utf8").digest("hex");
   const result = await appendEventAction({
@@ -47,9 +48,9 @@ export async function importMeasuresAction(
     target: projectId,
     payload: { check, value: picked.value, source: { kind: "import", file: file.name.slice(0, 200), sha256, rows: rows.length } },
   });
-  if (result.ok) return { ok: true, value: picked.value, date: picked.date };
+  if (result.ok) return ok({ value: picked.value, date: picked.date });
 
   const c = project.checks.find((x) => x.check === check);
   const open = c !== undefined && !c.measured && state.day >= c.opensDay;
-  return { ok: false, code: open ? "not-allowed" : "closed-check" };
+  return fail(open ? "not-allowed" : "closed-check");
 }

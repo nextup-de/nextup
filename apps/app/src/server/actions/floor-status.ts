@@ -5,6 +5,7 @@ import { companyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/mode";
 import { floorDeviceOf } from "@/server/floor/raise";
 import { floorReply, floorStatus, type FloorReplyResult, type FloorStatusResult } from "@/server/floor/status";
+import { fail } from "./result";
 
 async function deviceKeyOf(slug: string): Promise<string | null> {
   if (!hasDatabase()) return null;
@@ -14,12 +15,12 @@ async function deviceKeyOf(slug: string): Promise<string | null> {
 
 export async function floorStatusAction(slug: string, reference: string): Promise<FloorStatusResult> {
   const key = await deviceKeyOf(slug);
-  return key ? floorStatus(slug, reference, key) : { ok: false, reason: "unknown" };
+  return key ? floorStatus(slug, reference, key) : fail("unknown");
 }
 
 export async function floorReplyAction(slug: string, reference: string, text: string): Promise<FloorReplyResult> {
   const key = await deviceKeyOf(slug);
-  if (!key) return { ok: false, reason: "unknown" };
+  if (!key) return fail("unknown");
   const result = await floorReply(slug, reference, text, key);
   if (result.ok) revalidatePath("/" + slug, "layout");
   return result;
