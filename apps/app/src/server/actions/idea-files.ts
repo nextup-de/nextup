@@ -3,7 +3,7 @@
 // made when it was raised (case.folder, server/files/auto-folder.ts), as the signed-in person, through their own Microsoft token - as a
 // project's Files page reads its folder (server/actions/project-files.ts). The viewer must belong to the company and may open the idea;
 // anything else, and a path that tries to leave the folder, is no-access. Never throws.
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { reduce } from "@/features/cases/reducer";
 import type { FolderAnswer, VersionsAnswer } from "@/features/files/items";
 import { ideaShareId } from "@/features/files/idea-folder";
@@ -17,7 +17,7 @@ type Reader = { companyId: string; userId: string; shareId: string };
 async function readerFor(caseId: string): Promise<Reader | "not-connected" | "no-access"> {
   try {
     if (typeof caseId !== "string" || !caseId || caseId.length > 64 || !hasDatabase()) return "no-access";
-    const viewer = await getViewer();
+    const viewer = await liveViewer();
     if (!viewer) return "no-access";
     const seed = await loadSeed(viewer.companySlug);
     if (!seed) return "no-access";

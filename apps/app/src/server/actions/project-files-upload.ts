@@ -4,7 +4,7 @@
 // that can write. A path or name that would leave the folder is refused. Never throws.
 import { canWriteFiles } from "@/features/auth/entra";
 import { meFor, type Actor } from "@/features/auth/identity";
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { reduce } from "@/features/cases/reducer";
 import type { FileRow } from "@/features/files/items";
 import { folderOf, projectFolder } from "@/features/files/link";
@@ -26,7 +26,7 @@ type Writer = { companyId: string; userId: string; shareId: string };
 async function writerFor(projectId: string): Promise<Writer | Refusal> {
   try {
     if (typeof projectId !== "string" || !projectId || projectId.length > 64 || !hasDatabase()) return "no-access";
-    const viewer = await getViewer();
+    const viewer = await liveViewer();
     if (!viewer) return "no-access";
     const seed = await loadSeed(viewer.companySlug);
     if (!seed) return "no-access";

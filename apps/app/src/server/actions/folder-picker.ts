@@ -2,7 +2,7 @@
 // Finding the project's SharePoint folder (plan FIL, D4, frame 6.4): search folders by name, or look into one. As the signed-in person, through their own
 // Microsoft token, at most 5 seconds, never throwing. Nothing here is stored: the choice is saved by the page as a project.linked event.
 // Logs counts and timings only: never a name, a path or a token.
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { foldersOf, SAFE_ID, type PickerAnswer } from "@/features/files/picker";
 import { graphAccessToken } from "@/server/graph-token";
 
@@ -11,7 +11,7 @@ const TIMEOUT_MS = 5_000;
 const SELECT = "id,name,webUrl,folder,parentReference";
 
 async function ask(url: string, what: string): Promise<PickerAnswer> {
-  const viewer = await getViewer();
+  const viewer = await liveViewer();
   if (!viewer) return { state: "no-access" };
   const started = Date.now();
   try {

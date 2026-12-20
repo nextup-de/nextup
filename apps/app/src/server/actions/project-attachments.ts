@@ -3,7 +3,7 @@
 // read the project (loaded the way server/actions/project-files.ts loads it), the flag projectPages must be on, and only then are the
 // connection, the project's sync and its links asked. Attachments are read with the company's integration account, not the viewer's own
 // Jira identity: the viewer sees what the project's linked issues carry. Never throws.
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { reduce } from "@/features/cases/reducer";
 import { isEnabled } from "@/features/flags";
 import type { AttachmentsAnswer } from "@/features/integrations/jira/types";
@@ -15,7 +15,7 @@ import { jiraConnFor, readAttachments } from "@/server/jira/attachments";
 export async function projectAttachmentsAction(projectId: string): Promise<AttachmentsAnswer> {
   try {
     if (typeof projectId !== "string" || !projectId || projectId.length > 64 || !hasDatabase()) return { state: "no-access" };
-    const viewer = await getViewer();
+    const viewer = await liveViewer();
     if (!viewer) return { state: "no-access" };
     const seed = await loadSeed(viewer.companySlug);
     if (!seed) return { state: "no-access" };
