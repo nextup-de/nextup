@@ -8,6 +8,7 @@ import type { Route, Dept } from "@/features/demo/types";
 import type { BrainItem, BrainProposal } from "@/features/routing/brain";
 import { brainRequest } from "@/features/routing/brain";
 import type { Advice, Dial, DialKey, GapStatus, Topic } from "./raise";
+import { ellipsize } from "@/lib/utils/text";
 
 const READ_DIALS = ["value", "feasibility", "cost", "fit", "risk"] as const;
 const Score = z.number().int().min(0).max(100);
@@ -38,11 +39,10 @@ export const Reading = BrainReading.extend({
 export type Reading = z.infer<typeof Reading>;
 
 const COACH_MAX_OPEN = 8;
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
 export type ReadExtras = { goals: readonly { goal: string }[]; affected: number; attachments: number; spendLimitEur: number | null; skip: readonly string[]; previous: Reading | null; locale: Locale };
 
-export const goalsOut = (goals: readonly { goal: string }[]) => goals.filter((g) => g.goal.trim()).slice(0, 20).map((g) => ({ name: clip(g.goal, 200), kpi: "" }));
+export const goalsOut = (goals: readonly { goal: string }[]) => goals.filter((g) => g.goal.trim()).slice(0, 20).map((g) => ({ name: ellipsize(g.goal, 200), kpi: "" }));
 
 export function readRequest(company: string, idea: { title: string; body: string }, routes: readonly Route[], depts: readonly Dept[], known: readonly BrainItem[], x: ReadExtras) {
   return {
@@ -51,17 +51,17 @@ export function readRequest(company: string, idea: { title: string; body: string
     affected: Math.min(x.affected, 50),
     attachments: Math.min(x.attachments, 20),
     spend_limit_eur: x.spendLimitEur,
-    skip: x.skip.slice(0, 20).map((q) => clip(q, 300)),
+    skip: x.skip.slice(0, 20).map((q) => ellipsize(q, 300)),
     previous: x.previous ? dialBriefs(x.previous) : [],
     locale: x.locale, // the language of the page: what the model writes is shown there as it is
   };
 }
 
-const dialBriefs = (r: Reading) => r.dials.map((d) => ({ key: d.key, score: d.score, note: clip(d.note, 500) }));
+const dialBriefs = (r: Reading) => r.dials.map((d) => ({ key: d.key, score: d.score, note: ellipsize(d.note, 500) }));
 
 // What the coach is told, so it works from the same judgement the page shows.
 export const coachReading = (r: Reading) => ({
-  summary: clip(r.summary, 800), dials: dialBriefs(r), open: r.open.slice(0, COACH_MAX_OPEN).map((q) => clip(q, 300)), same_as: r.same_as,
+  summary: ellipsize(r.summary, 800), dials: dialBriefs(r), open: r.open.slice(0, COACH_MAX_OPEN).map((q) => ellipsize(q, 300)), same_as: r.same_as,
 });
 
 // The reading's words as they may go back out to a model: the same masking as the idea's own text. It

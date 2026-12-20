@@ -4,6 +4,7 @@
 import type { IdentityClaims } from "@nextup/contracts/public";
 import { decodeIdToken, idTokenKeyId, verifyIdTokenSignature, type Jwk } from "@/features/auth/entra";
 import { allowedUrl, type OidcSettings } from "@/features/identity/settings";
+import { textOr } from "@/lib/utils/guards";
 
 /** Clock skew we tolerate for exp and iat. */
 const OIDC_SKEW_SECONDS = 300;
@@ -92,7 +93,7 @@ function checkOidcIdToken(payload: Record<string, unknown> | null, want: OidcWan
   const bad = { ok: false, reason: "invalid_response" } as const;
   if (!payload) return bad;
   const now = want.now ?? Math.floor(Date.now() / 1000);
-  const str = (k: string) => (typeof payload[k] === "string" ? (payload[k] as string) : "");
+  const str = (k: string) => textOr(payload[k]);
 
   if (str("iss") !== want.issuer) return bad;
   const aud = payload.aud;

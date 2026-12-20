@@ -7,6 +7,7 @@ import type { ReducedCase } from "@/features/cases/reducer";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import type { Knowledge } from "@/features/knowledge";
 import type { ReducedProject } from "@/features/projects/types";
+import { cut } from "@/lib/utils/text";
 
 export type MapCtx = {
   companyId: string;
@@ -27,7 +28,6 @@ function atOf(ts: number | undefined, day: number, ctx: MapCtx): number {
 }
 
 const iso = (ms: number): string => new Date(ms).toISOString();
-const clip = (s: string, n: number): string => (s.length <= n ? s : s.slice(0, n));
 const roleOfUser = (ctx: MapCtx, userId: string | null | undefined): string | null =>
   userId ? ctx.seats.find((s) => s.userId === userId)?.roleId ?? null : null;
 
@@ -64,10 +64,10 @@ export function caseRefOf(kase: ReducedCase, ctx: MapCtx): CaseRef {
     id: kase.id,
     companyId: ctx.companyId,
     kind: kase.kind,
-    title: clip(kase.title.trim() || "Untitled", 200),
+    title: cut(kase.title.trim() || "Untitled", 200),
     state,
     ownerRoleId: kase.assigneeRoleId,
-    routeKey: kase.routeId ? clip(kase.routeId, 64) : null,
+    routeKey: kase.routeId ? cut(kase.routeId, 64) : null,
     raisedAt: iso(raisedAtMs(kase, ctx)),
     url: `${ctx.baseUrl}/cases/${encodeURIComponent(kase.id)}`,
   };
@@ -82,7 +82,7 @@ export function decisionOf(kase: ReducedCase, ctx: MapCtx): Decision | null {
     companyId: ctx.companyId,
     caseId: kase.id,
     answer: kase.decided.answer,
-    reason: kase.decided.reason.trim() ? clip(kase.decided.reason, 2000) : null,
+    reason: kase.decided.reason.trim() ? cut(kase.decided.reason, 2000) : null,
     decidedAt: iso(at),
     decidedByRoleId: roleOfUser(ctx, kase.decided.byUserId),
     decidedByUserId: null,
@@ -104,7 +104,7 @@ export function projectRefOf(p: ReducedProject, ctx: MapCtx): ProjectRef {
     id: p.id,
     companyId: ctx.companyId,
     caseId: p.sources[0] ?? null,
-    title: clip(p.title.trim() || "Untitled", 200),
+    title: cut(p.title.trim() || "Untitled", 200),
     state: PROJECT_STATE[p.status],
     leadRoleId: roleOfUser(ctx, p.leadUserId),
     links: p.links.flatMap((l) => {
@@ -113,7 +113,7 @@ export function projectRefOf(p: ReducedProject, ctx: MapCtx): ProjectRef {
       } catch {
         return [];
       }
-      return [{ system: clip(l.system, 32), key: l.key ? clip(l.key, 64) : null, url: l.url }];
+      return [{ system: cut(l.system, 32), key: l.key ? cut(l.key, 64) : null, url: l.url }];
     }),
   };
 }
@@ -127,8 +127,8 @@ export function orgOf(k: Knowledge, companyId: string): ApiV1Org {
       units: k.units.map((u) => ({
         id: u.id,
         companyId,
-        key: clip(u.key || u.id, 32),
-        name: clip(u.name || u.key || u.id, 120),
+        key: cut(u.key || u.id, 32),
+        name: cut(u.name || u.key || u.id, 120),
         kind: UNIT_KINDS.find((x) => x === u.kind) ?? "dept",
         parentId: u.parentId,
         externalIds: {},
@@ -136,8 +136,8 @@ export function orgOf(k: Knowledge, companyId: string): ApiV1Org {
       roles: k.roles.map((r) => ({
         id: r.id,
         companyId,
-        key: clip(r.id, 64),
-        title: clip(r.title || r.id, 120),
+        key: cut(r.id, 64),
+        title: cut(r.title || r.id, 120),
         orgUnitId: r.orgUnitId || null,
         reportsToRoleId: r.reportsToId,
       })),
@@ -146,7 +146,7 @@ export function orgOf(k: Knowledge, companyId: string): ApiV1Org {
         companyId,
         roleId: h.roleId,
         userId: h.userId,
-        label: clip(h.name || h.id, 120),
+        label: cut(h.name || h.id, 120),
         kind: "holder" as const,
         validFrom: null,
         validTo: null,

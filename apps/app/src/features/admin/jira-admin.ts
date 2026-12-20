@@ -5,6 +5,7 @@ import { STEP_COLUMNS, type ReducedProject, type StepColumn } from "@/features/p
 import { parseJiraSettings, type JiraSettingsResult } from "@/features/integrations/jira/settings";
 import { syncMode } from "@/features/integrations/jira/map";
 import type { JiraIssueType, JiraProblem, JiraStatusView } from "@/features/integrations/jira/types";
+import { asObjectLike, textOr } from "@/lib/utils/guards";
 
 /** What the page sends. The token is the only secret: empty means "keep the one that is saved". */
 export type JiraForm = {
@@ -24,12 +25,12 @@ export type JiraForm = {
 
 export const emptyStatusFor = (): Record<StepColumn, string> => ({ todo: "", doing: "", blocked: "", done: "" });
 
-const str = (v: unknown, max = 300): string => (typeof v === "string" ? v.slice(0, max) : "");
+const str = (v: unknown, max = 300): string => textOr(v).slice(0, max);
 
 /** Read what a client sent. Anything of the wrong type becomes empty or false; the settings parser has the final say. */
 export function readJiraForm(raw: unknown): JiraForm {
-  const r = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
-  const sf = typeof r.statusFor === "object" && r.statusFor !== null ? (r.statusFor as Record<string, unknown>) : {};
+  const r = asObjectLike(raw);
+  const sf = asObjectLike(r.statusFor);
   const statusFor = emptyStatusFor();
   for (const c of STEP_COLUMNS) statusFor[c] = str(sf[c], 20).trim();
   return {
@@ -62,7 +63,7 @@ export function formFromSettings(raw: unknown): Omit<JiraForm, "token"> {
   const base = { flavor: "cloud", siteUrl: "", email: "", projectKey: "", epicTypeId: "", stepTypeId: "", autoEpic: true, pullNewIssues: false, pullComments: true, statusFor: emptyStatusFor() };
   if (!parsed.ok) {
     // Keep what can be kept of a half-saved row, so the admin corrects it instead of retyping it.
-    const r = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+    const r = asObjectLike(raw);
     return { ...base, siteUrl: str(r.siteUrl), email: str(r.email, 200), projectKey: str(r.projectKey, 20) };
   }
   const s = parsed.settings;

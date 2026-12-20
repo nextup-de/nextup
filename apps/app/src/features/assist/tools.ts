@@ -9,6 +9,7 @@
 import type { Knowledge, Profile } from "@/features/knowledge";
 import { canUse, type Level } from "./classify";
 import { markerOf } from "./redact";
+import { asObjectLike, textOr } from "@/lib/utils/guards";
 
 export type SourceKind = "profile" | "goal" | "role" | "route" | "doc";
 /** `url` is set for a file read live from Microsoft 365 - the only thing stored of it besides its title. */
@@ -100,10 +101,7 @@ export function wholeText(d: DocHit, ceiling: Level, budget: number): string | n
   return marker && !canUse(marker, ceiling) ? null : t;
 }
 
-const str = (input: unknown, key: string): string => {
-  const v = typeof input === "object" && input !== null ? (input as Record<string, unknown>)[key] : undefined;
-  return typeof v === "string" ? v.slice(0, 200) : "";
-};
+const str = (input: unknown, key: string): string => textOr(asObjectLike(input)[key]).slice(0, 200);
 
 export async function runTool(name: string, input: unknown, ctx: ToolContext, src: Sources): Promise<string> {
   const k = ctx.knowledge;

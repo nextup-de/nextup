@@ -1,5 +1,6 @@
 // The company clock's types and the working calendar spec (docs/plans CLK, D6/D8). Pure: no date
 // arithmetic yet (CLK-A1), no database. A company without a CompanyCalendar row has DEFAULT_CALENDAR.
+import { asObjectLike } from "@/lib/utils/guards";
 
 export const REGIONS = [
   "DE", "DE-BW", "DE-BY", "DE-BE", "DE-BB", "DE-HB", "DE-HH", "DE-HE", "DE-MV", "DE-NI", "DE-NW", "DE-RP", "DE-SL", "DE-SN", "DE-ST", "DE-SH", "DE-TH",
@@ -33,7 +34,7 @@ function isoDates(v: unknown): string[] {
 
 /** Checks a stored row (or anything) and falls back per field. Never throws. */
 export function calendarSpec(row: unknown): CalendarSpec {
-  const r = typeof row === "object" && row !== null ? (row as Record<string, unknown>) : {};
+  const r = asObjectLike(row);
   const region = (REGIONS as readonly unknown[]).includes(r.region) ? (r.region as Region) : DEFAULT_CALENDAR.region;
   const days = Array.isArray(r.workdays)
     ? [...new Set(r.workdays.filter((d): d is number => Number.isInteger(d) && d >= 1 && d <= 7))].sort((a, b) => a - b)

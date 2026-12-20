@@ -5,11 +5,10 @@ import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage, type N
 import { NOTICE_ACTOR, noticeKey, noticeText } from "@/features/cases/notice";
 import { appendEventRow } from "@/lib/db/events";
 import { mailConfigured, sendMail } from "@/server/mail";
+import { textOrNull } from "@/lib/utils/guards";
 
 /** The error text of "no relay configured": the row waits instead of counting a failed try (deliver.ts). */
 export const MAIL_WAITING = "SMTP_URL is not set";
-
-const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
 
 export const mailChannel: NotifyChannel = {
   info: { kind: "NotifyChannel", id: "mail", contractVersion: PUBLIC_CONTRACT_VERSION },
@@ -26,8 +25,8 @@ export const mailChannel: NotifyChannel = {
     if (!sent.ok) return { ok: false, error: sent.error.slice(0, 500), retryable: !sent.permanent };
 
     if (message.template === "raised") {
-      const eventId = str(message.data.eventId);
-      const caseId = str(message.data.caseId);
+      const eventId = textOrNull(message.data.eventId);
+      const caseId = textOrNull(message.data.caseId);
       if (eventId && caseId) {
         const key = noticeKey(eventId);
         const noted = await appendEventRow(

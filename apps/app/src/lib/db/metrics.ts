@@ -22,11 +22,10 @@ import { loadSeats } from "./holders";
 import { loadMembers } from "./knowledge";
 import { companyDay, loadLog } from "./events";
 import { loadCompanyRules } from "./rules";
+import { asRecord } from "@/lib/utils/guards";
 
 export type DashboardInput = { unitId: string | null; kind: "30d" | "quarter" | "golive" };
 
-type Payload = Record<string, unknown>;
-const asPayload = (v: unknown): Payload => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Payload) : {});
 const minOf = (a: number | null, b: number): number => (a === null || b < a ? b : a);
 
 /** The company's clock and today, as the rest of the app reads them (CLK/D8, D9). */
@@ -127,7 +126,7 @@ export async function ledgerInputs(companyId: string, period: Period, projects?:
   const inPeriod = (day: number) => day >= period.from && day <= period.to;
 
   for (const e of answers) {
-    const p = asPayload(e.payload);
+    const p = asRecord(e.payload);
     const a = e.targetId ? of(e.targetId) : null;
     if (a) a.response = minOf(a.response, e.day);
     if (e.type === "case.asked") {
@@ -149,20 +148,20 @@ export async function ledgerInputs(companyId: string, period: Period, projects?:
   }
   for (const e of handed) {
     if (inPeriod(e.day)) facts.answers.handed++;
-    if (e.targetId && asPayload(e.payload).why === "deadline") {
+    if (e.targetId && asRecord(e.payload).why === "deadline") {
       const a = of(e.targetId);
       a.escalated = minOf(a.escalated, e.day);
     }
   }
   for (const e of due) {
-    if (e.targetId && asPayload(e.payload).kind === "deadline") {
+    if (e.targetId && asRecord(e.payload).kind === "deadline") {
       const a = of(e.targetId);
       a.escalated = minOf(a.escalated, e.day);
     }
   }
 
   const asEvent = (e: { type: string; day: number; targetId: string | null; payload: unknown }): CaseEvent => ({
-    id: "", ts: 0, actor: "", type: e.type as CaseEvent["type"], day: e.day, target: e.targetId, payload: asPayload(e.payload) as CaseEvent["payload"],
+    id: "", ts: 0, actor: "", type: e.type as CaseEvent["type"], day: e.day, target: e.targetId, payload: asRecord(e.payload) as CaseEvent["payload"],
   });
   facts.override = overrideRate([...raised, ...overrides].map(asEvent), period.from, period.to);
 

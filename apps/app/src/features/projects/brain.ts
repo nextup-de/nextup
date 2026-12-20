@@ -6,17 +6,16 @@
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { EventLog } from "@/features/cases/events";
 import { commentsOn } from "@/features/cases/selectors";
-
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+import { ellipsize } from "@/lib/utils/text";
 
 export type PlanRequest = { company: string; idea: { title: string; body: string }; goals: { name: string; kpi: string }[] };
 export type PlanProposal = { steps: string[]; metric: { name: string; unit: string; better: "up" | "down" } | null; version: string };
 
 export function planRequest(company: string, idea: { title: string; body: string }, goals: readonly { goal: string }[]): PlanRequest {
   return {
-    company: clip(company, 120),
-    idea: { title: clip(idea.title.trim(), 300), body: clip(idea.body.trim(), 5000) },
-    goals: goals.slice(0, 20).map((g) => ({ name: clip(g.goal, 200), kpi: "" })),
+    company: ellipsize(company, 120),
+    idea: { title: ellipsize(idea.title.trim(), 300), body: ellipsize(idea.body.trim(), 5000) },
+    goals: goals.slice(0, 20).map((g) => ({ name: ellipsize(g.goal, 200), kpi: "" })),
   };
 }
 
@@ -38,16 +37,16 @@ export function roundSaid(c: ReducedCase, log: EventLog, roleOf: (name: string) 
   return commentsOn(log, c.id)
     .filter((m) => m.day >= since && !m.by.startsWith("system:"))
     .slice(-30)
-    .map((m) => ({ who: m.byUserId !== null && m.byUserId === c.fromUserId ? "the author" : roleOf(m.by) ?? "a colleague", text: clip(m.text, 2000) }));
+    .map((m) => ({ who: m.byUserId !== null && m.byUserId === c.fromUserId ? "the author" : roleOf(m.by) ?? "a colleague", text: ellipsize(m.text, 2000) }));
 }
 
 export function checkinRequest(company: string, c: ReducedCase, said: { who: string; text: string }[], weak: readonly string[]): CheckinRequest {
   return {
-    company: clip(company, 120),
-    idea: { title: clip(c.title.trim(), 300), body: clip(c.body.trim(), 5000) },
-    missing: clip(c.discussion?.missing ?? "", 500),
+    company: ellipsize(company, 120),
+    idea: { title: ellipsize(c.title.trim(), 300), body: ellipsize(c.body.trim(), 5000) },
+    missing: ellipsize(c.discussion?.missing ?? "", 500),
     said,
-    weak: weak.slice(0, 10).map((w) => clip(w, 200)),
+    weak: weak.slice(0, 10).map((w) => ellipsize(w, 200)),
     round: Math.min(20, Math.max(1, c.discussion?.round ?? 1)),
   };
 }

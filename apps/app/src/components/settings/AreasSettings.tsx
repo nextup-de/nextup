@@ -10,6 +10,7 @@ import { removeAreaAction, saveAreaAction, setAreaOnAction, type AreaResult } fr
 import { SettingsHead } from "./SettingsParts";
 import s from "./settings.module.css";
 import styles from "./AreasSettings.module.css";
+import { formTrimmed } from "@/lib/utils/form";
 
 export type AreaView = { id: string; key: string; name: string; unitId: string; unitName: string; roleId: string; roleTitle: string; anonymous: boolean; on: boolean };
 type Props = {
@@ -20,8 +21,6 @@ type Props = {
   units: { id: string; name: string }[];
   roles: { id: string; title: string; orgUnitId: string }[];
 };
-
-const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 export function AreasSettings({ slug, prefix, areas, units, roles }: Props) {
   const t = useT();
@@ -53,7 +52,7 @@ export function AreasSettings({ slug, prefix, areas, units, roles }: Props) {
     const editing = open && open !== "new" ? open : null;
     const input = {
       ...(editing ? { id: editing.id } : {}),
-      key: text(f, "key"), name: text(f, "name"), unitId: text(f, "unitId"), roleId: text(f, "roleId"),
+      key: formTrimmed(f, "key"), name: formTrimmed(f, "name"), unitId: formTrimmed(f, "unitId"), roleId: formTrimmed(f, "roleId"),
       anonymous: f.get("anonymous") === "on", on: editing ? editing.on : true,
     };
     run(() => saveAreaAction(slug, input), () => setOpen(null));

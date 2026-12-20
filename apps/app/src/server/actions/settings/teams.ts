@@ -15,21 +15,17 @@ import { recordAudit, settingsActor } from "@/server/audit/record";
 import { sendActivity } from "@/server/teams/connector";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
+import { formText } from "@/lib/utils/form";
 
 /** `detail` fills the {error} of `testFailed`. */
 export type TeamsFormState = { ok?: boolean; error?: MessageKey; detail?: string; note?: MessageKey };
 
-const str = (f: FormData, k: string) => {
-  const v = f.get(k);
-  return typeof v === "string" ? v : "";
-};
-
 /** Switch Teams on or off. On needs this stack's bot registration and the company's Microsoft tenant id. */
 export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): Promise<TeamsFormState> {
-  const slug = str(form, "slug");
+  const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return { error: "settingsTeams.forbidden" };
-  const on = str(form, "on") === "on";
+  const on = formText(form, "on") === "on";
   if (on) {
     if (!teamsApp()) return { error: "settingsTeams.notConfigured" };
     const company = await getDb().company.findUnique({ where: { id: viewer.companyId }, select: { entraTenantId: true } });
@@ -59,7 +55,7 @@ export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): P
 
 /** A text card straight through the connector to the admin's own conversation with the bot. */
 export async function sendTestCardAction(_prev: TeamsFormState, form: FormData): Promise<TeamsFormState> {
-  const slug = str(form, "slug");
+  const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return { error: "settingsTeams.forbidden" };
   const app = teamsApp();

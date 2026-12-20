@@ -4,6 +4,7 @@
 // exercised, without a network call. Deterministic.
 import type { Provider } from ".";
 import { gapsOf, standsOf } from "./idea";
+import { ellipsizeAtWord } from "@/lib/utils/text";
 
 const WHOLE = ", whole document:";
 /** The first hit as one line: a whole document (features/assist/tools.ts) by its title and first line, cut short. */
@@ -13,7 +14,7 @@ const first = (out: string) => {
   if (i < 0) return null;
   if (!lines[i].endsWith(WHOLE)) return lines[i];
   const line = (lines[i + 1] ?? "").trim();
-  return `${lines[i].slice(0, -WHOLE.length)}: ${line.length > 160 ? line.slice(0, 159).replace(/\s+\S*$/, "") + "…" : line}`;
+  return `${lines[i].slice(0, -WHOLE.length)}: ${ellipsizeAtWord(line, 160)}`;
 };
 const body = (line: string) => line.replace(/^\[S\d+\]\s*/, "").replace(/[.\s…]+$/, "");
 const tagOf = (line: string) => line.match(/^\[(S\d+)\]/)?.[0] ?? "";

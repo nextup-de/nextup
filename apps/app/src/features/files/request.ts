@@ -2,6 +2,7 @@
 // shared, and links the folder to each. No external or anonymous upload link. Pure; the dialog sends what this plans.
 import { toStepAdded, type StepAddedPayload } from "@/features/projects/create-step";
 import type { ReducedProject } from "@/features/projects/types";
+import { ellipsizeTrimmed } from "@/lib/utils/text";
 
 export type RequestMode = "each" | "shared";
 export type Person = { userId: string; name: string };
@@ -22,17 +23,15 @@ export function requestIssue(p: Pick<ReducedProject, "leadUserId" | "memberUserI
   return null;
 }
 
-const clip = (text: string, max: number) => (text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text);
-
 /**
  * One project.step.added per person ("Upload <what> to <folder>", due on the chosen day), or one shared step that names the
  * people in its details. `title` builds the sentence in the viewer's language.
  */
 export function requestSteps(input: RequestInput, title: (what: string, folder: string) => string, shared: (names: string) => string, ids: (prefix: "s") => string): StepAddedPayload[] {
-  const text = clip(title(clip(input.what.trim(), 200), input.folder.trim()), 500);
+  const text = ellipsizeTrimmed(title(ellipsizeTrimmed(input.what.trim(), 200), input.folder.trim()), 500);
   const dueDay = input.dueDay;
   if (input.mode === "shared") {
-    return [toStepAdded({ title: text, dueDay, note: clip(shared(input.people.map((person) => person.name).join(", ")), 2000) }, undefined, ids)];
+    return [toStepAdded({ title: text, dueDay, note: ellipsizeTrimmed(shared(input.people.map((person) => person.name).join(", ")), 2000) }, undefined, ids)];
   }
   return input.people.map((person) => toStepAdded({ title: text, owner: person.name, ownerUserId: person.userId, dueDay }, undefined, ids));
 }

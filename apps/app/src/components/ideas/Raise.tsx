@@ -74,6 +74,7 @@ import s from "./Raise.module.css";
 import { track } from "@/lib/test-analytics";
 import { ideaPath } from "@/features/ideas/page-path";
 import { sectionTabsFor } from "@/config/nav";
+import { wordsUpTo } from "@/lib/utils/text";
 
 // Runs `run` after every render: how handlers made after the page's early return reach a ref.
 function Sync({ run }: { run: () => void }) { useEffect(run); return null; }
@@ -796,7 +797,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
     cases: S.cases, promiseDays: seed.promiseDays, spendLimitEur: seed.spend?.limitEur ?? null,
   }, locale);
   const company = reading ? noLookups : lookups();
-  const summaryOf = (text: string) => ((x) => (x.length > 320 ? x.slice(0, 320).replace(/\s+\S*$/, "") + "…" : x))(text.replace(/\s+/g, " ").trim()) || t("ideas.pageNothingToSummarise");
+  const summaryOf = (text: string) => wordsUpTo(text.replace(/\s+/g, " ").trim(), 320) || t("ideas.pageNothingToSummarise");
   const analysis: AnalysisData = { dials: liveDials, company, summary: reading?.summary ?? summaryOf(idea.text || ""), advice, pattern, cats, similar: sims, reviewers, sources, byAi };
 
   const dials = analysis.dials;
