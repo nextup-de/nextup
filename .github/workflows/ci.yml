@@ -83,16 +83,19 @@ jobs:
       db: ${{ steps.changed.outputs.db }}
       heavy: ${{ steps.changed.outputs.heavy }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: List changed files
         id: changed
         shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" > changed.txt
+            git diff --name-only --diff-filter=ACMR "origin/$BASE_REF...HEAD" > changed.txt
           else
             git diff --name-only --diff-filter=ACMR HEAD~1 HEAD > changed.txt || : > changed.txt
           fi
@@ -102,7 +105,7 @@ jobs:
           # The other three outputs: what this PR needs (header of this file). All true off a PR.
           brain=true; app=true; db=true; heavy=true
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --name-only "origin/${{ github.base_ref }}...HEAD" > touched.txt
+            git diff --name-only "origin/$BASE_REF...HEAD" > touched.txt
             if ! grep -q '^\.github/workflows/ci\.yml$' touched.txt; then
               grep -q '^services/brain/' touched.txt || brain=false
               # Anything beyond docs, the stack and the brain is app work.
@@ -111,7 +114,7 @@ jobs:
               # dependencies and its runner.
               grep -E '^apps/app/(src|prisma|tests/(db|helpers|fixtures))/|^apps/app/(package\.json|vitest\.db\.config\.ts)$|^packages/|^package(-lock)?\.json$|^ops/test-db\.sh$' touched.txt \
                 | grep -Ev '\.css$' > /dev/null || db=false   # no -q: an early exit would break the pipe
-              [ "${{ github.base_ref }}" = "main" ] || heavy=false
+              [ "$BASE_REF" = "main" ] || heavy=false
             fi
           fi
           for k in brain app db heavy; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
@@ -139,9 +142,10 @@ jobs:
           fail=0
           # Author check is advisory, not security — the ruleset is the real gate.
           # .github/ is Kevin's; the rules (.gitignore, CLAUDE.md, CONTRIBUTING.md) are Kevin's and Sam's
-          # (CLAUDE.md › Ownership, 4 Dec 2026).
+          # (CLAUDE.md › Ownership, 4 Dec 2026). ops/sammelzug.sh too: Kevin's Mac runs it from sammel every 3 h with
+          # his token, which may bypass the branch rules (docs/ops/SAMMELZUG.md), and work PRs land on sammel unreviewed.
           actor="${{ github.actor }}"
-          owned='^\.github/'
+          owned='^\.github/|^ops/sammelzug\.sh$'
           [ "$actor" = "Samito26" ] || owned="$owned|^\.gitignore$|^CLAUDE\.md$|^CONTRIBUTING\.md$"
           if [ "$actor" != "selluxhenner" ]; then
             if grep -Eq "$owned" changed.txt; then
@@ -232,8 +236,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -248,8 +254,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -263,8 +271,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -304,8 +314,10 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -324,7 +336,7 @@ jobs:
 
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-demo-${{ matrix.shard }}
           path: apps/app/playwright-report/
@@ -362,8 +374,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -398,7 +412,7 @@ jobs:
 
       - name: Upload the ZAP report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zap-report
           path: zap-report.json
@@ -431,8 +445,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://nextup:nextup@127.0.0.1:5432/nextup_e2e
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -459,7 +475,7 @@ jobs:
 
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-db
           path: apps/app/playwright-report/
@@ -490,8 +506,10 @@ jobs:
       TST_ACCOUNTS: 200
       CI: 1
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -516,7 +534,7 @@ jobs:
 
       - name: Upload the figures
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: load-figures
           path: apps/app/test-results/load/
@@ -553,8 +571,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://nextup:nextup@127.0.0.1:5432/nextup_test
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -587,7 +607,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # The brain's own toolchain in the uv image, so no setup action is needed. --frozen keeps uv.lock as is.
       - name: Run the brain suite (services/brain/tests)
         run: docker run --rm -v "$PWD/services/brain:/w" -w /w ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -c "uv sync --frozen && uv run --frozen pytest"
@@ -601,6 +623,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check the eval set and score the recorded answers
         run: docker run --rm -v "$PWD/services/brain:/w" -w /w ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -c "uv sync --frozen && uv run --frozen pytest eval/test_eval_set.py && uv run --frozen python -m eval.run_eval --recorded eval/recorded/routing.json"

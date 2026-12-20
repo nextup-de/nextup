@@ -1,7 +1,7 @@
 // AUD-A1: CI runs the database suite and the brain suite, not only the unit and e2e suites.
 // Reads .github/workflows/ci.yml as text; a job's block runs from its key to the next job key.
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { repoRoot } from "./register";
 
@@ -55,5 +55,27 @@ describe("CI runs e2e-db before a train lands", () => {
     expect(block).toMatch(/needs: \[[^\]]*\be2e-db\b[^\]]*\]/);
     expect(block).toContain("needs.e2e-db.result");
     expect(block).toMatch(/case "\$DB" in success\|skipped\)/);
+  });
+});
+
+// Supply chain (20 Dec 2026): every third-party action is pinned to a full commit SHA with its version in a comment,
+// so a moved tag cannot change what runs. Dependabot (github-actions) keeps the pins current.
+describe("CI workflows pin every action to a commit", () => {
+  const dir = path.join(repoRoot(), ".github", "workflows");
+  const files = readdirSync(dir).filter((f) => f.endsWith(".yml"));
+
+  it.each(files)("%s: every remote `uses:` is <owner>/<repo>@<40-hex sha> # v<version>", (file) => {
+    const uses = readFileSync(path.join(dir, file), "utf8")
+      .split(/\r?\n/)
+      .map((l) => /^\s*(?:- )?uses: (\S+.*)$/.exec(l)?.[1])
+      .filter((u): u is string => !!u && !u.startsWith("./"));
+    for (const u of uses) expect(u).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+(\.\d+)*$/);
+  });
+
+  it("images.yml grants packages: write only to the jobs that push, not to the whole workflow", () => {
+    const yaml = readFileSync(path.join(dir, "images.yml"), "utf8");
+    const top = /^permissions:\n((?: {2}.*\n)+)/m.exec(yaml)?.[1] ?? "";
+    expect(top).toContain("contents: read");
+    expect(top).not.toContain("packages");
   });
 });
