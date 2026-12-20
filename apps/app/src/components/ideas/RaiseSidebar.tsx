@@ -9,9 +9,9 @@ import type { WhenGroup } from "@/features/ideas/raise";
 import { ShowAll, useCapped } from "@/components/ui/elements";
 import { LIST_TOP } from "@/lib/utils/quiet";
 import { useT } from "@/i18n/client";
-import { Icon, Search, Solid } from "./raiseIcons";
-import { PersonButton } from "./RaisePerson";
+import { Icon, Search } from "./raiseIcons";
 import type { Chip } from "./RaiseComposer";
+import { SidebarCard } from "./SidebarCard";
 import s from "./Raise.module.css";
 
 export type IdeaRow = { id: string; title: string; when: string; group: WhenGroup; preview: string; published: boolean; pinned: boolean; current: boolean };
@@ -62,7 +62,7 @@ export function RaiseSidebar({ pages = [], query, onQuery, onHide, card, rows, l
         </nav>
       )}
 
-      {card && <Card key={card.title} c={card} />}
+      {card && <SidebarCard key={card.title} c={card} />}
 
       <div className={s.ideasHead}>
         <span className={s.ideasTitle}>{t("ideas.sideIdeas")}</span>
@@ -117,77 +117,6 @@ function Row({ r, onPick, onPin }: { r: IdeaRow; onPick: (id: string) => void; o
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" role="img" aria-label={t("ideas.sideDraftHint")}><circle cx="5" cy="5" r="4" stroke="currentColor" strokeWidth="1.5" strokeDasharray="1.6 1.5" /></svg>
         </span>
       )}
-    </div>
-  );
-}
-
-function Card({ c }: { c: DraftCard }) {
-  const t = useT();
-  const [sure, setSure] = useState(false); // "Remove from list" / "Discard draft" pressed once: the confirming button shows
-
-  return (
-    <div className={s.card}>
-      <div className={s.cardAnchor}>{c.menu}</div>
-      {/* One Publish, in the chat's dock (DESIGN_RULES §9); finding the desk is a window in the middle. Here only that it went out. */}
-      {c.published ? <div className={s.publish} data-state="published"><Icon name="check" size={11.25} width={2.8} />{t("ideas.sidePublished")}</div> : null}
-
-      <div className={s.halves}>
-        {c.hasIdea && (
-          <button type="button" className={s.half} data-on={c.ideaOn} onClick={c.onIdea}>
-            <Icon name="idea" size={12} width={2} />{t("ideas.sideIdea")}{c.ideaEdited && <span className={s.dot} />}
-          </button>
-        )}
-        <button type="button" className={s.half} data-on={c.aiOn} onClick={c.onAI}>
-          <span className={s.sparkle} data-on={c.analysed}><Solid name="sparkle" size={10.5} /></span>{t("ideas.sideAnalysis")}
-        </button>
-      </div>
-
-      <List label={t("ideas.sideActions")} icon="bolt" items={c.acts} />
-      <List label={t("ideas.cardAttachments")} icon="file" items={c.files} />
-
-      <div className={s.foot}>
-        <button type="button" className={s.save} data-saved={c.saved} onClick={c.onSave}><Icon name="download" size={9} width={2.4} />{c.saveLabel}</button>
-        {sure ? (
-          // The second button: only this one takes the idea off the page.
-          <span className={s.sure} role="group" aria-label={c.discardLabel + "?"}>
-            <button type="button" className={s.discard} onClick={() => setSure(false)}>{t("ideas.sideKeep")}</button>
-            <button type="button" className={s.discardYes} onClick={() => { setSure(false); c.onDiscard(); }}>{c.published ? t("ideas.sideYesRemove") : t("ideas.sideYesDiscard")}</button>
-          </span>
-        ) : (
-          <button type="button" className={s.discard} onClick={() => setSure(true)}>{c.discardLabel}</button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function List({ label, icon, items }: { label: string; icon: "bolt" | "file"; items: Chip[] }) {
-  const t = useT();
-  const [all, setAll] = useState(false);
-  if (!items.length) return null;
-  const shown = all ? items : items.slice(-1);
-  return (
-    <div className={s.list}>
-      <div className={s.listHead}>
-        {icon === "bolt" ? <Solid name="bolt" size={10.5} fill="var(--nh-mute)" /> : <Icon name="file" size={10.5} stroke="var(--nh-mute)" width={2} />}
-        <span className={s.listLabel}>{label}</span>
-        <span className={s.listCount}>{items.length}</span>
-        {items.length > 1 && (
-          <button type="button" className={s.listMore} aria-expanded={all} onClick={() => setAll(!all)} title={all ? t("ideas.sideShowLess") : t("ideas.sideShowAll", { count: items.length })} aria-label={all ? t("ideas.sideShowLess") : t("ideas.sideShowAll", { count: items.length })}>
-            <Icon name="down" size={9} width={2.8} />
-          </button>
-        )}
-      </div>
-      {shown.map((c) => (
-        <div key={c.key} className={s.listRow}>
-          {c.person && <PersonButton name={c.person} className={s.lead}>{c.lead}</PersonButton>}
-          <button type="button" className={s.listOpen} onClick={c.open} title={t("ideas.composerViewEdit")}>
-            {!c.person && <span className={s.lead} data-kind={c.kind} style={c.img ? { backgroundImage: `url(${c.img})` } : undefined}>{c.icon ? <Icon name={c.icon} size={11.25} /> : !c.img && c.lead}</span>}
-            <span className={s.listTitle}>{c.title}</span><span className={s.listSub}>{c.sub}</span>
-          </button>
-          <button type="button" className={s.listX} onClick={c.remove} title={t("ideas.cardRemove")} aria-label={t("ideas.cardRemoveWhat", { what: c.title })}><Icon name="x" size={7.5} width={3} /></button>
-        </div>
-      ))}
     </div>
   );
 }
