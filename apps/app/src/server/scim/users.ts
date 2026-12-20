@@ -12,6 +12,7 @@ import {
 } from "@/features/scim";
 import { recordAudit, tokenActor } from "@/server/audit/record";
 import type { ResolvedToken } from "@/lib/db/tokens";
+import { sameText } from "@/lib/db/exact-match";
 
 const USER_SELECT = { id: true, email: true, name: true, active: true, line: true, dept: true, managerId: true } as const;
 const LINKS = { where: { provider: "scim", issuer: SCIM_LINK_ISSUER }, select: { subject: true } } as const;
@@ -88,7 +89,7 @@ export async function listUsers(companyId: string, params: URLSearchParams): Pro
   if (filter?.attr === "externalId") where.externalIdentities = { some: { provider: "scim", issuer: SCIM_LINK_ISSUER, subject: filter.value } };
   if (filter?.attr === "userName") {
     where.OR = [
-      { email: { equals: filter.value, mode: "insensitive" } },
+      { email: sameText(filter.value) },
       { externalIdentities: { some: { provider: "scim", issuer: SCIM_LINK_ISSUER, subject: filter.value } } },
     ];
   }
@@ -111,7 +112,7 @@ export async function createUser(token: ResolvedToken, body: unknown): Promise<S
   await apply(token, entry);
   const made = await findBySubject(token.companyId, entry.externalId);
   if (!made) {
-    const taken = await getDb().user.findFirst({ where: { companyId: token.companyId, email: { equals: entry.email, mode: "insensitive" } }, select: { id: true } });
+    const taken = await getDb().user.findFirst({ where: { companyId: token.companyId, email: sameText(entry.email) }, select: { id: true } });
     if (taken) throw new ScimFailure(409, "uniqueness", "This email belongs to a user with another SCIM link.");
     if (!entry.active) throw new ScimFailure(400, "invalidValue", "An inactive user is not created.");
     throw new ScimFailure(400, "invalidValue", "The department does not match a unit of the company.");

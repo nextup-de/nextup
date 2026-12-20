@@ -27,6 +27,7 @@ import { fromDirectory, memberEditProblem } from "@/features/tenant/member-edit"
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
+import { sameText } from "@/lib/db/exact-match";
 
 /** A message of this file's actions, in the language of the request (D5). */
 async function say(key: MessageKey, params?: Record<string, string | number>): Promise<string> {
@@ -383,7 +384,7 @@ export async function saveMemberDetailsAction(_prev: EditState, form: FormData):
   const pseudonymisedAt = (await pseudonymOf(admin.companyId, [userId])).get(userId)?.at ?? null;
   const email = input.email.trim().toLowerCase();
   const taken = email !== "" && (await getDb().user.findFirst({
-    where: { companyId: admin.companyId, id: { not: userId }, email: { equals: email, mode: "insensitive" } },
+    where: { companyId: admin.companyId, id: { not: userId }, email: sameText(email) },
     select: { id: true },
   })) !== null;
   const problem = memberEditProblem(input, { entraOid: user.entraOid, directorySyncedAt: user.directorySyncedAt, pseudonymisedAt }, taken);
