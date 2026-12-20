@@ -6,9 +6,8 @@
 // Remind and Follow are stand-ins until their events exist (overviewListPrefs.ts, OVERVIEW-LIST-FOR-KEVIN.txt).
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { libraryCoverFor } from "@/features/cases/thumbs";
 import {
   deskItems, deskStats, isShow, searchItems, showCounts, showItems, sortItems, SORT_KEYS, SHOWS,
@@ -20,13 +19,12 @@ import { useLocale, useT } from "@/i18n/client";
 import type { Locale, T } from "@/i18n";
 import { useOverviewPrefs } from "./overviewListPrefs";
 import s from "./OverviewList.module.css";
+import { usePhone } from "@/lib/use-media";
+import { isTyping } from "@/lib/utils/dom";
+import { faceInitials } from "@/lib/utils/format";
 
 type View = "list" | "grid";
 type Pop = { id: string; kind: "more" | "chip" | "person" } | { id: "sort"; kind: "sort" } | null;
-
-const PHONE = "(max-width: 760px)";
-const onPhoneChange = (fn: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener("change", fn); return () => m.removeEventListener("change", fn); };
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 
 export function OverviewList({ items }: { items: OverviewItem[] }) {
   const t = useT();
@@ -43,7 +41,7 @@ export function OverviewList({ items }: { items: OverviewItem[] }) {
   const [pop, setPop] = useState<Pop>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const phone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  const phone = usePhone();
   const view: View = phone ? "list" : prefs.view;
 
   // "/" finds, Escape closes a menu first, then clears the search.
@@ -270,7 +268,7 @@ function StageCell({ i, t }: { i: OverviewItem; t: T }) {
 function Face({ name, you, small }: { name: string | null; you: boolean; small?: boolean }) {
   return (
     <span className={s.face} data-you={you ? "true" : undefined} data-small={small ? "true" : undefined} data-avatar={you || !name ? undefined : avatarTone(name)} aria-hidden="true">
-      {name ? initialsOf(name) : "?"}
+      {name ? faceInitials(name) : "?"}
     </span>
   );
 }
@@ -299,7 +297,7 @@ function PersonCard({ i, ctx }: { i: OverviewItem; ctx: RowCtx }) {
   return (
     <div className={s.pop} data-side="left" role="dialog" aria-label={name}>
       <div className={s.personHead}>
-        <span className={s.faceLg} data-avatar={avatarTone(name)}>{initialsOf(name)}</span>
+        <span className={s.faceLg} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>
         <span className={s.personName}><b>{name}</b>{role && role.kind === "desk" && role.role && <span>{role.role}</span>}</span>
       </div>
       <div className={s.personStats}>

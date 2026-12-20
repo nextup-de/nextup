@@ -2,7 +2,7 @@
 // The idea as it was raised, on the dashboard's idea card (OverviewIdea, without the projects frame): the text, who,
 // what it affects, its context, the attachments, then the versions - each section editable by double-click.
 import { Fragment } from "react";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
+import { faceInitials } from "@/lib/utils/format";
 import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
 import { avatarTone } from "@/lib/avatar";
@@ -35,7 +35,7 @@ export function IdeaText({ p, d, editable, affects, whyOf, extras }: Props) {
               <span className={s.label4}>{k === 0 ? t("team.ideaResponsible") : t("team.ideaNextInLine")}</span>
               <span className={s.text}>
                 <span className={s.person}>
-                  <span className={s.initials2} data-avatar={avatarTone(r.name)} aria-hidden="true">{initialsOf(r.name)}</span>
+                  <span className={s.initials2} data-avatar={avatarTone(r.name)} aria-hidden="true">{faceInitials(r.name)}</span>
                   <span>{r.name}{r.role ? " · " + r.role : ""}<span className={s.why}>{r.why}</span></span>
                 </span>
               </span>

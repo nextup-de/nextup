@@ -15,6 +15,7 @@ import type { T } from "@/i18n";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { missingRuleApprovals } from "@/features/cases/rule-steps";
 import { yesBlockedBy } from "@/features/cases/steps";
+import { faceInitials } from "@/lib/utils/format";
 
 type IdeaHeader = { id: string; kind: "idea" | "case"; title: string; badge: string; tone: BadgeTone; raised: string };
 export type FeedEntry = { name: string; role: string; text: string; when: string; mine: boolean; person: Person | null }; // person: their card, when they are on the org chart
@@ -34,8 +35,6 @@ export type IdeaProps = {
 };
 /** `quote`: what the raiser answered, `changed`: the version they revised it to. Both stand in "Your move". */
 type StatusNote = { label: string; lines: string[]; quote?: string | null; changed?: string | null };
-
-export const initialsOf = (name: string) => name.startsWith("Anonymous") ? "?" : name.split(/[\s.]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 export function Sparkle({ size = 11 }: { size?: number }) {
   return <svg className={styles.sparkle} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor" /></svg>;
@@ -68,7 +67,7 @@ export function PersonCard({ p, why, userId }: { p: Person; why?: string | null;
   return (
     <>
       <div className={styles.popHead}>
-        <span className={styles.popAvatar} data-avatar={avatarTone(p.name)}>{initialsOf(p.name)}</span>
+        <span className={styles.popAvatar} data-avatar={avatarTone(p.name)}>{faceInitials(p.name)}</span>
         <span className={styles.popWho}><span className={styles.popName}>{p.name}</span><span className={styles.popRole}>{p.role}</span></span>
       </div>
       <dl className={styles.popGrid}>
@@ -108,7 +107,7 @@ function Blocks({ blocks, srcId }: { blocks: NumberedBlock[]; srcId: string }) {
               <div key={i} className={styles.section}>
                 <span className={styles.label}>{b.h}</span>
                 <p className={`${styles.para} ${styles.quote}`}>“{b.q}”<Cites ns={b.cites} to={srcId} /></p>
-                <div className={styles.quoteBy}><span className={styles.chip}><span className={styles.chipAvatar} data-avatar={avatarTone(b.who)}>{initialsOf(b.who)}</span>{b.who}</span><span className={styles.small}>{b.role}</span></div>
+                <div className={styles.quoteBy}><span className={styles.chip}><span className={styles.chipAvatar} data-avatar={avatarTone(b.who)}>{faceInitials(b.who)}</span>{b.who}</span><span className={styles.small}>{b.role}</span></div>
               </div>
             );
           case "split":
@@ -267,7 +266,7 @@ export function AiBrief({ brief, srcId, children }: { brief: IdeaBrief; srcId: s
           <ul className={styles.group}>
             {brief.routing.map((r) => (
               <li key={r.name} className={styles.gRow}>
-                <span className={styles.chipAvatar} data-avatar={avatarTone(r.name)}>{initialsOf(r.name)}</span>
+                <span className={styles.chipAvatar} data-avatar={avatarTone(r.name)}>{faceInitials(r.name)}</span>
                 <span className={styles.gMain}>
                   <span className={styles.gTitle}>{r.name}<span className={styles.gRole}> · {r.role}</span></span>
                   <span className={styles.gSub}>{r.why}</span>
@@ -338,12 +337,12 @@ export function FeedBody({ brief, feed, open = null, onPerson, onComment }: { br
           {c.person && onPerson ? (
             <span className={styles.commentWho} data-aff="1">
               <button type="button" className={styles.commentPerson} onClick={() => onPerson(i)} aria-expanded={open === i} title={t("leader.viewPerson", { name: c.name })}>
-                <span className={styles.commentAvatar} data-avatar={avatarTone(c.name)}>{initialsOf(c.name)}</span>
+                <span className={styles.commentAvatar} data-avatar={avatarTone(c.name)}>{faceInitials(c.name)}</span>
               </button>
               {open === i && <div className={styles.pop}><PersonCard p={c.person} /></div>}
             </span>
           ) : (
-            <span className={styles.commentAvatar} data-mine={c.mine ? "true" : undefined} data-avatar={c.mine ? undefined : avatarTone(c.name)}>{c.mine ? t("leader.me") : initialsOf(c.name)}</span>
+            <span className={styles.commentAvatar} data-mine={c.mine ? "true" : undefined} data-avatar={c.mine ? undefined : avatarTone(c.name)}>{c.mine ? t("leader.me") : faceInitials(c.name)}</span>
           )}
           <div className={styles.commentBody}>
             <div className={styles.commentHead}>

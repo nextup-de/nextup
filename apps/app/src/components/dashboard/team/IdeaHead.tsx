@@ -1,7 +1,7 @@
 "use client";
 // The idea card's head on the dashboard (OverviewIdea): when and by whom it was raised, the title, the five steps, whose
 // desk it is on and how much of the promise is used - or what came back to the raiser - and the steps before the yes.
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
+import { faceInitials } from "@/lib/utils/format";
 import { useT } from "@/i18n/client";
 import { IdeaTitle, type IdeaEditor } from "@/components/projects/IdeaPage";
 import s from "./Overview.module.css";
@@ -44,7 +44,7 @@ export function IdeaHead({ p, ed, d, editable }: { p: OverviewIdeaProps; ed: Ide
       {!p.status && !p.deskBelow && <div className={s.div30}>
         <span className={s.dept}>{t("team.ideaOnDeskOf")}</span>
         <span className={s.deskProfile}>
-          <span className={s.initials2} data-avatar={avatarTone(desk.role ?? "")}>{initialsOf(desk.role ?? "?")}</span>
+          <span className={s.initials2} data-avatar={avatarTone(desk.role ?? "")}>{faceInitials(desk.role ?? "?")}</span>
           {desk.role ?? t("overview.deskNone")}
           <span className={s.role2}>
             {desk.names.join(", ")}{desk.more > 0 ? " " + t("overview.deskMore", { count: desk.more }) : ""}

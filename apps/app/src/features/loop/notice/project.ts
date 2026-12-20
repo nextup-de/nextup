@@ -1,13 +1,13 @@
 // The project area of the loop mails (REG/D10): one builder per project.* event type. MOV and RES add theirs here, never in notice.ts.
 import { usersOfRole } from "@/features/auth/identity";
 import { hasClosedAudience } from "@/features/cases/visibility";
-import { isHandle } from "@/features/projects/views";
 import { closingEvent } from "@/features/projects/close";
 import { CONFIRM_DAYS, confirmerIds, unconfirmedOf } from "@/features/projects/confirm";
 import { projectLabel } from "@/features/projects/selectors";
 import type { ReducedProject } from "@/features/projects/types";
 import type { MessageKey, T } from "@/i18n";
 import { inDays, type NoticeBuilder, type NoticeBuilders } from "./shared";
+import { isHandle } from "@/lib/utils/format";
 
 /** The roles an invitation is for, as the catalog names them. */
 const INVITE_ROLES: Record<"sponsor" | "colead" | "member" | "contributor" | "follower", MessageKey> = {

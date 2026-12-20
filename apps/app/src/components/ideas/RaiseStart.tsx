@@ -1,7 +1,7 @@
 "use client";
 // The raise page's start: the greeting (by the hour) and the question, then the composer at the optical centre.
 // After send the chat opens, and the evaluation (`Evaluating`, here) plays there under the first message. Props in.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { OrbState } from "thinking-orbs/engine";
 import { EvalOrb } from "@/components/dashboard/team/EvalOrb";
 import { useLocale, useT } from "@/i18n/client";
@@ -10,6 +10,7 @@ import type { Coach, Phase } from "@/features/ideas/progress";
 import { bars, phaseIndex, phaseOf, PHASES, remaining } from "@/features/ideas/progress";
 import type { EvalRun } from "@/lib/use-idea-studio";
 import s from "./Raise.module.css";
+import { useReducedMotion } from "@/lib/use-media";
 
 // Each real phase: what it is called, and how the orb moves while it runs. The coach's wait is said by who answers.
 const PHASE_LABEL: Record<Exclude<Phase, "coach">, MessageKey> = { draft: "ideas.evalDraft", score: "ideas.evalScore" };
@@ -41,15 +42,11 @@ export function RaiseStart({ name, now, composer }: {
   );
 }
 
-const MOTION = "(prefers-reduced-motion: reduce)";
-const prefersReduced = () => window.matchMedia(MOTION).matches;
-const onMotionPref = (f: () => void) => { const m = window.matchMedia(MOTION); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
-
 // `inChat`: under the first message in the chat, until NextUp's first reply is ready. It shows the turn's
 // real phases (features/ideas/progress) as they happen, the time gone and, while the wait is a usual one, about how much is left.
 export function Evaluating({ run, sub, inChat = false }: { run: EvalRun; sub: string; inChat?: boolean }) {
   const t = useT(), locale = useLocale();
-  const reduced = useSyncExternalStore(onMotionPref, prefersReduced, () => false); // the orb holds still
+  const reduced = useReducedMotion(); // the orb holds still
   const [now, setNow] = useState(() => performance.now());
   useEffect(() => { const id = setInterval(() => setNow(performance.now()), 200); return () => clearInterval(id); }, []);
   const { progress: p, timings } = run;

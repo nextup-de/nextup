@@ -15,6 +15,7 @@ import { holdsRole } from "@/features/auth/identity";
 import { scoreCase } from "@/features/scoring";
 import { createT, type MessageKey, type T } from "@/i18n";
 import { BRIEFS } from "./brief-demo";
+import { isHandle } from "@/lib/utils/format";
 
 // ── what a written brief contains ──
 
@@ -299,7 +300,6 @@ export type CaseFacts = {
 };
 
 const round5 = (n: number) => Math.max(10, Math.min(95, Math.round(n / 5) * 5));
-const isHandle = (name: string) => name.startsWith("Anonymous");
 
 // A case body as the raise page writes it: the first paragraph says what it is, a "*Label* text" line is a
 // fact (the start page's prompts, the demo script's main points), every other paragraph is context.

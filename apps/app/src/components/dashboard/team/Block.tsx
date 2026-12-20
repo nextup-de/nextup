@@ -1,6 +1,6 @@
 "use client";
 import { Fragment } from "react";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
+import { faceInitials } from "@/lib/utils/format";
 import { useT } from "@/i18n/client";
 import type { NumberedBlock } from "@/features/ideas/brief";
 import s from "./Overview.module.css";
@@ -35,7 +35,7 @@ export function Block({ b }: { b: NumberedBlock }) {
         <div className={s.sec}>
           <span className={s.dept}>{b.h}</span>
           <p className={s.q}>“{b.q}”<Cites ns={b.cites} /></p>
-          <div className={s.div16}><span className={s.who}><span className={s.ini} data-avatar={avatarTone(b.who)}>{initialsOf(b.who)}</span>{b.who}</span><span className={s.count}>{b.role}</span></div>
+          <div className={s.div16}><span className={s.who}><span className={s.ini} data-avatar={avatarTone(b.who)}>{faceInitials(b.who)}</span>{b.who}</span><span className={s.count}>{b.role}</span></div>
         </div>
       );
     case "split":

@@ -5,7 +5,6 @@
 // feed with the case's real comments. Props in, JSX out. A message to the desk answers the open
 // question when it is the viewer's to answer (onSend), and a feed comment is a comment (onComment).
 import { useEffect, useRef, useState } from "react";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { useT } from "@/i18n/client";
 import type { MessageKey, T } from "@/i18n";
 import type { Me } from "@/features/auth/identity";
@@ -15,6 +14,7 @@ import s from "./Overview.module.css";
 import { ChannelPicker, DeliveryLine, type SendVia } from "./ChannelPicker";
 import type { Delivery } from "@/features/notify/delivery";
 import { avatarTone } from "@/lib/avatar";
+import { faceInitials } from "@/lib/utils/format";
 
 type Opener = ((e: React.MouseEvent<HTMLElement>) => void) | null;
 type FeedComment = { name: string; userId: string | null; role: string; text: string; when: string; mine: boolean };
@@ -180,7 +180,7 @@ export function OverviewChats(p: OverviewChatsProps) {
           <svg className={s.svg5} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
           {(() => { const n = threads.reduce((sum, x) => sum + unreadOf(x.id), 0) || (p.yourMove && thread !== "desk" ? 1 : 0); return n > 0 ? <span className={s.backCount} data-testid="chats-unread-total">{n}</span> : null; })()}
         </button>
-        <span className={s.threadProfile} data-kind={cur.kind} data-avatar={cur.kind === "person" ? avatarTone(cur.name) : undefined}>{cur.kind === "feed" ? <FeedIcon /> : cur.kind === "ai" ? <AiMark /> : cur.kind === "start" ? "+" : initialsOf(cur.name)}</span>
+        <span className={s.threadProfile} data-kind={cur.kind} data-avatar={cur.kind === "person" ? avatarTone(cur.name) : undefined}>{cur.kind === "feed" ? <FeedIcon /> : cur.kind === "ai" ? <AiMark /> : cur.kind === "start" ? "+" : faceInitials(cur.name)}</span>
         <div className={s.div74}>
           <span className={s.name3}>{cur.name}</span>
           <span className={s.role}>{cur.sub}</span>
@@ -202,7 +202,7 @@ export function OverviewChats(p: OverviewChatsProps) {
             </div>
             {threads.map((x) => (
               <button key={x.id} type="button" className={s.onClick} data-on={x.id === thread ? "true" : undefined} onClick={() => pick(x.id)}>
-                <span className={s.initials3} data-kind={x.kind} data-avatar={x.kind === "person" ? avatarTone(x.name) : undefined}>{x.kind === "feed" ? <FeedIcon /> : x.kind === "ai" ? <AiMark /> : initialsOf(x.name)}</span>
+                <span className={s.initials3} data-kind={x.kind} data-avatar={x.kind === "person" ? avatarTone(x.name) : undefined}>{x.kind === "feed" ? <FeedIcon /> : x.kind === "ai" ? <AiMark /> : faceInitials(x.name)}</span>
                 <span className={s.span8}>
                   <span className={s.span9}><span className={s.name4}>{x.name}</span><span className={s.when2}>{x.when}</span></span>
                   <span className={s.div10}><span className={s.preview}>{x.preview}</span>{unreadOf(x.id) > 0 ? <span className={s.unreadCount} data-testid="chats-unread">{unreadOf(x.id)}</span> : x.unread && <span className={s.span10} />}</span>
@@ -232,8 +232,8 @@ export function OverviewChats(p: OverviewChatsProps) {
               return (
                 <div key={e.id} className={s.div80}>
                   {open
-                    ? <button type="button" className={s.deskProfile2} data-avatar={avatarTone(e.by)} onClick={open} title={t("team.chatsView", { name: e.by })}>{initialsOf(e.by)}</button>
-                    : <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>}
+                    ? <button type="button" className={s.deskProfile2} data-avatar={avatarTone(e.by)} onClick={open} title={t("team.chatsView", { name: e.by })}>{faceInitials(e.by)}</button>
+                    : <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>}
                   <div className={s.div81}>
                     <div className={s.text3}>{lineOf(t, e)}</div>
                     <span className={s.dept}>{p.f(e.day)}{"via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""}</span>
@@ -268,7 +268,7 @@ export function OverviewChats(p: OverviewChatsProps) {
               if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, e.text, p.f(e.day) + (e.via ? " · " + t("team.chatsViaTeams") : ""));
               return (
                 <div key={e.id} className={s.div80}>
-                  <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{initialsOf(e.by)}</div>
+                  <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>
                   <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{p.f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span></div>
                 </div>
               );
@@ -331,8 +331,8 @@ export function OverviewChats(p: OverviewChatsProps) {
               return (
                 <div key={k} className={s.div96}>
                   {open
-                    ? <button type="button" className={s.onProfile2} data-feed="true" data-avatar={avatarTone(c.name)} onClick={open} title={t("team.chatsView", { name: c.name })}>{initialsOf(c.name)}</button>
-                    : <div className={s.onProfile2} data-feed={c.mine ? undefined : "true"} data-avatar={c.mine ? undefined : avatarTone(c.name)}>{c.mine ? "ME" : initialsOf(c.name)}</div>}
+                    ? <button type="button" className={s.onProfile2} data-feed="true" data-avatar={avatarTone(c.name)} onClick={open} title={t("team.chatsView", { name: c.name })}>{faceInitials(c.name)}</button>
+                    : <div className={s.onProfile2} data-feed={c.mine ? undefined : "true"} data-avatar={c.mine ? undefined : avatarTone(c.name)}>{c.mine ? "ME" : faceInitials(c.name)}</div>}
                   <div className={s.div97}>
                     <div className={s.div98}>
                       {open ? <button type="button" className={s.onProfile3} onClick={open}>{c.name}</button> : <span className={s.onProfile3}>{c.name}</span>}

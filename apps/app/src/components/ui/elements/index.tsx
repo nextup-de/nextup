@@ -5,6 +5,7 @@ import Link from "next/link";
 import { avatarTone } from "@/lib/avatar";
 import { deptTone } from "@/lib/dept-tone";
 import s from "./elements.module.css";
+import { nameInitials } from "@/lib/utils/format";
 
 export { ConfirmDialog, EditDrawer, RowMenu, SecretOnce } from "./interactive";
 export { ShowAll, useCapped,  } from "./capped";
@@ -158,12 +159,10 @@ export function TooFewToShow({ title, why }: { title: string; why: string }) {
   );
 }
 
-const initials = (name: string) => name.split(/[\s.]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
 /** A person's initials in their own tint, the same on every page. Anonymous people and nobody stay grey. */
 export function PersonFace({ name, size }: { name: string; size?: "sm" }) {
   const tone = avatarTone(name);
-  return <span className={s.face} data-size={size} data-avatar={tone} data-person-face="" aria-hidden="true">{tone ? initials(name) : "?"}</span>;
+  return <span className={s.face} data-size={size} data-avatar={tone} data-person-face="" aria-hidden="true">{tone ? nameInitials(name) : "?"}</span>;
 }
 
 /** A department in its own tint, the same on every page. `name` can carry more ("Production, Line 3"). */
