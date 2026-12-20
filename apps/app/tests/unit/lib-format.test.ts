@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faceInitials, ini, isHandle, nameInitials, percentOf } from "@/lib/utils/format";
+import { faceInitials, fileBadge, ini, isHandle, nameInitials, percentOf } from "@/lib/utils/format";
 
 // People and numbers as the copies in components and features showed them, now from one place.
 describe("format", () => {
@@ -28,5 +28,13 @@ describe("format", () => {
   it("percentOf rounds to a whole percent and has no value without a whole", () => {
     expect(percentOf(1, 3)).toBe(33);
     expect(percentOf(2, 0)).toBeNull();
+  });
+
+  it("fileBadge is the extension, four letters at most, FILE without one", () => {
+    expect(fileBadge("report.xlsx")).toBe("XLSX");
+    expect(fileBadge("photo.jpeg2000")).toBe("JPEG");
+    expect(fileBadge("a.pdf")).toBe("PDF");
+    expect(fileBadge("notes.")).toBe("FILE");
+    expect(fileBadge("README")).toBe("README".slice(0, 4));
   });
 });

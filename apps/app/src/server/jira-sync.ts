@@ -20,6 +20,7 @@ import { parseJiraSettings } from "@/features/integrations/jira/settings";
 import { JiraError, type JiraAccount } from "@/features/integrations/jira/types";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import {
   claimLease, companiesWithIntegrationOn, getIntegration, integrationSecrets, JIRA, recordRun, releaseLease,
@@ -139,7 +140,8 @@ let kickTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** A company that switched Jira on since the last pass (the admin's "Sync now" comes right after the switch). */
 async function lookupEnabled(slug: string): Promise<{ id: string; slug: string } | null> {
-  return getDb().company.findFirst({ where: { slug, integrations: { some: { system: JIRA, on: true } } }, select: { id: true, slug: true } });
+  const row = await companyBySlug(slug, { id: true, slug: true, integrations: { where: { system: JIRA, on: true }, select: { id: true }, take: 1 } });
+  return row?.integrations.length ? { id: row.id, slug: row.slug } : null;
 }
 
 /**

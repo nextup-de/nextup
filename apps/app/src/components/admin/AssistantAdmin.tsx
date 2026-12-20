@@ -9,9 +9,13 @@ import { AssistSettingsForm } from "./AssistSettingsForm";
 import { AssistantDocuments } from "./AssistantDocuments";
 import { Banner, PageHeader, SectionCard } from "@/components/ui/elements";
 import { useLocale, useT } from "@/i18n/client";
+import { percentOf } from "@/lib/utils/format";
 import c from "@/app/admin/people/console.module.css";
 
-const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) + "%" : "-");
+const pct = (n: number, of: number) => {
+  const p = percentOf(n, of);
+  return p === null ? "-" : p + "%";
+};
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 export function AssistantAdmin({ view, privacyHref, connectorsHref }: { view: NonNullable<AssistantView>; privacyHref?: string; connectorsHref: string }) {

@@ -6,6 +6,7 @@
 // show it, so the idea looks and edits the same in both. `locked`: published, read only. Props in.
 import { useState } from "react";
 import { useT } from "@/i18n/client";
+import { fileBadge } from "@/lib/utils/format";
 import type { MessageKey } from "@/i18n";
 import s from "./PublishPreview.module.css";
 
@@ -95,7 +96,7 @@ export function IdeaCard(p: IdeaCardProps) {
         <span className={s.label}>{t("ideas.cardAttachments")}</span>
         <div className={s.files}>
           {p.files.map((f) => {
-            const ext = (f.name.split(".").pop() || "file").slice(0, 4).toUpperCase();
+            const ext = fileBadge(f.name);
             return (
               <span key={f.id} className={s.file}>
                 <span className={s.ext} data-tone={toneOf(ext)}>{ext}</span>
