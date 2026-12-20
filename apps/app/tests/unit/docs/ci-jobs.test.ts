@@ -32,15 +32,20 @@ describe("AUD CI runs every suite", () => {
   });
 });
 
-// Main was red only from e2e-db, which ran after the merge (5 of 16 main runs, Dec 2026). Since 20 Dec 2026 it also
-// runs on the train PR (zug/*), and the required gate e2e-ok waits for it, so a train lands only with it green.
+// Main was red only from e2e-db, which ran after the merge (5 of 16 main runs, Dec 2026). Since 20 Dec 2026 it runs
+// whenever e2e does, so also on every PR to main (the train zug/*, Dependabot, a hotfix), and the required gate e2e-ok
+// waits for it: nothing lands on main without e2e-db green.
 describe("CI runs e2e-db before a train lands", () => {
   const yaml = readFileSync(path.join(repoRoot(), ".github", "workflows", "ci.yml"), "utf8");
 
-  it("runs e2e-db on a train PR (head zug/*) and off a PR, never on a work PR", () => {
-    const block = jobBlock(yaml, "e2e-db");
-    expect(block).not.toBeNull();
-    expect(block).toMatch(/^ {4}if: github\.event_name != 'pull_request' \|\| \(startsWith\(github\.head_ref, 'zug\/'\)/m);
+  it("runs e2e-db under the same condition as e2e: a PR to main (train, Dependabot, hotfix) and off a PR", () => {
+    const db = jobBlock(yaml, "e2e-db");
+    const e2e = jobBlock(yaml, "e2e");
+    expect(db).not.toBeNull();
+    const cond = "if: needs.guard.outputs.heavy == 'true' && needs.guard.outputs.app == 'true'";
+    expect(db).toContain(cond);
+    expect(e2e).toContain(cond);
+    expect(db).toMatch(/^ {4}needs: guard$/m);
   });
 
   it("makes the required gate e2e-ok wait for e2e-db and accept it skipped", () => {
