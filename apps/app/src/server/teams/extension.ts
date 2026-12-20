@@ -18,6 +18,7 @@ import { kickJira } from "@/server/jira-sync";
 import { proposeOnRaise } from "@/server/routing";
 import type { BotActivity, BotCompany, BotPerson, BotResult } from "./bot";
 import { formData, messageText, teamsCaseSource } from "./case-source";
+import { cutChars } from "@/lib/utils/text";
 
 const message = (text: string): BotResult => ({ status: 200, body: { task: { type: "message", value: text } } });
 
@@ -27,8 +28,6 @@ function idsFor(companyId: string, activityId: string): { eventId: string; caseI
   return { eventId: `e_teams_${hex}`, caseId: `c_teams_${hex}` };
 }
 
-const clip = (s: string, max: number) => Array.from(s).slice(0, max).join("");
-
 function fetchTask(company: BotCompany, activity: BotActivity, locale: Locale): BotResult {
   const t = createT(locale);
   const fromMessage = (activity.value as { commandContext?: unknown } | undefined)?.commandContext === "message";
@@ -37,8 +36,8 @@ function fetchTask(company: BotCompany, activity: BotActivity, locale: Locale): 
     {
       company: company.name,
       kind: "problem",
-      title: clip(text.split("\n")[0] ?? "", RAISE_TITLE_MAX),
-      body: clip(text, RAISE_BODY_MAX),
+      title: cutChars(text.split("\n")[0] ?? "", RAISE_TITLE_MAX),
+      body: cutChars(text, RAISE_BODY_MAX),
       visibility: "everyone",
     },
     locale,

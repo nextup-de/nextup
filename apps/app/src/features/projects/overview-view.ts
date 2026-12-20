@@ -22,7 +22,7 @@ export function parseOverviewRange(value: string | null | undefined): OverviewRa
   return OVERVIEW_RANGES.find((r) => r === value) ?? DEFAULT_OVERVIEW_RANGE;
 }
 
-export type WaitingKey = { kind: "person" | "outside" | "nobody"; userId: string | null; name: string | null };
+type WaitingKey = { kind: "person" | "outside" | "nobody"; userId: string | null; name: string | null };
 export type OverviewFacts = {
   range: OverviewRange;
   /** First and last day of the range, both included. */

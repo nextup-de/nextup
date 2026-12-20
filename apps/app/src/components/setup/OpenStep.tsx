@@ -53,7 +53,7 @@ export function OpenStep({ slug, company, prefix, openedAt, checks: first, check
     const waiting = invitations ? invitations.waiting : held;
     const again = () => start(async () => {
       const r = await sendInvitationsAgainAction(slug);
-      if (r.ok) { setInvitations(r.invitations); router.refresh(); } else setError(t("settingsSetupOpen.errFailed"));
+      if (r.ok) { setInvitations(r.data.invitations); router.refresh(); } else setError(t("settingsSetupOpen.errFailed"));
     });
     return (
       <section className={s.page} data-testid="setup-step-open">
@@ -88,23 +88,23 @@ export function OpenStep({ slug, company, prefix, openedAt, checks: first, check
   const recheck = () => start(async () => {
     const r = await checkGoLiveAction(slug);
     if (!r.ok) return setError(t("settingsSetupOpen.checksFailed"));
-    setChecks(r.checks); setAt(r.at); setError(null);
+    setChecks(r.data.checks); setAt(r.data.at); setError(null);
   });
   const openNow = () => start(async () => {
     const r = await openCompanyAction(slug);
     setAsking(false);
     if (r.ok) {
       setError(null);
-      setInvitations(r.invitations);
+      setInvitations(r.data.invitations);
       router.refresh();
       return;
     }
     if (r.checks) { setChecks(r.checks); setAt(new Date().toISOString()); }
-    if (r.reason === "opened" || r.reason === "changed") return router.refresh(); // someone else was quicker
+    if (r.error === "opened" || r.error === "changed") return router.refresh(); // someone else was quicker
     const blocking = r.checks ? blockers(r.checks)[0] : undefined;
     setError(
-      r.reason === "blocked" && blocking ? t("settingsSetupOpen.errBlocked", { check: t(checkName(blocking)) })
-        : r.reason === "setup" ? t("settingsSetupOpen.errSetup")
+      r.error === "blocked" && blocking ? t("settingsSetupOpen.errBlocked", { check: t(checkName(blocking)) })
+        : r.error === "setup" ? t("settingsSetupOpen.errSetup")
         : t("settingsSetupOpen.errFailed"),
     );
   });

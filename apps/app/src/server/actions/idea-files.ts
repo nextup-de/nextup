@@ -5,12 +5,12 @@
 // anything else, and a path that tries to leave the folder, is no-access. Never throws.
 import { liveViewer } from "@/server/live-viewer";
 import { reduce } from "@/features/cases/reducer";
-import type { FolderAnswer, VersionsAnswer } from "@/features/files/items";
+import type { FolderAnswer } from "@/features/files/items";
 import { ideaShareId } from "@/features/files/idea-folder";
 import { hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
-import { listFolder, versionsOf } from "@/server/files/graph-files";
+import { listFolder } from "@/server/files/graph-files";
 
 type Reader = { companyId: string; userId: string; shareId: string };
 
@@ -43,10 +43,4 @@ export async function ideaFolderAction(caseId: string, path: string, next?: stri
   const reader = await readerFor(caseId);
   if (typeof reader === "string") return { state: reader };
   return listFolder(reader, reader.shareId, path, next);
-}
-
-export async function ideaVersionsAction(caseId: string, itemId: string): Promise<VersionsAnswer> {
-  const reader = await readerFor(caseId);
-  if (typeof reader === "string") return { state: reader };
-  return versionsOf(reader, reader.shareId, itemId);
 }

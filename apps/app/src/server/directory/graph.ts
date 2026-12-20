@@ -12,11 +12,12 @@
 // the same pages say of relationships in general; it has not met a live tenant yet (PILOT_CHECK C2).
 import { PUBLIC_CONTRACT_VERSION, type DirectoryEntry, type DirectoryPage, type DirectorySource } from "@nextup/contracts/public";
 import { tokenUrl, type EntraApp } from "@/features/auth/entra";
+import { trimmedOrNull } from "@/lib/utils/guards";
 
 const GRAPH = "https://graph.microsoft.com/";
 const SCOPE = `${GRAPH}.default`;
 const EARLY_MS = 5 * 60_000;
-export const FIRST_PAGE =
+const FIRST_PAGE =
   `${GRAPH}v1.0/users/delta?$select=id,displayName,mail,userPrincipalName,department,jobTitle,employeeId,accountEnabled,manager`;
 
 export type GraphDirectory = DirectorySource & {
@@ -37,27 +38,25 @@ type GraphUser = {
   "@removed"?: unknown;
 };
 
-const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-
 /** The entry without @removed is the manager; only removed ones mean none. No annotation says nothing about the manager. */
 function managerOf(u: GraphUser): Pick<DirectoryEntry, "managerExternalId" | "managerUnchanged"> {
   const links = u["manager@delta"];
   if (!Array.isArray(links)) return { managerExternalId: null, managerUnchanged: true };
   const current = (links as ({ id?: unknown; "@removed"?: unknown } | null)[]).find((l) => l && l["@removed"] === undefined);
-  return { managerExternalId: text(current?.id) };
+  return { managerExternalId: trimmedOrNull(current?.id) };
 }
 
 function entryOf(u: GraphUser, id: string): DirectoryEntry {
-  const upn = text(u.userPrincipalName);
+  const upn = trimmedOrNull(u.userPrincipalName);
   return {
     externalId: id,
-    displayName: (text(u.displayName) ?? upn ?? id).slice(0, 120),
-    email: text(u.mail) ?? upn,
-    department: text(u.department),
-    jobTitle: text(u.jobTitle),
+    displayName: (trimmedOrNull(u.displayName) ?? upn ?? id).slice(0, 120),
+    email: trimmedOrNull(u.mail) ?? upn,
+    department: trimmedOrNull(u.department),
+    jobTitle: trimmedOrNull(u.jobTitle),
     ...managerOf(u),
     groupExternalIds: [],
-    employeeId: text(u.employeeId),
+    employeeId: trimmedOrNull(u.employeeId),
     active: u.accountEnabled !== false,
   };
 }
@@ -132,13 +131,13 @@ export function graphDirectory(opts: { tenantId: string; app: EntraApp; fetch?: 
       const entries: DirectoryEntry[] = [];
       const removedExternalIds: string[] = [];
       for (const u of body.value ?? []) {
-        const id = text(u.id);
+        const id = trimmedOrNull(u.id);
         if (!id) continue;
         if (u["@removed"] !== undefined) removedExternalIds.push(id);
         else entries.push(entryOf(u, id));
       }
-      const nextCursor = text(body["@odata.nextLink"]);
-      if (!nextCursor) stored = text(body["@odata.deltaLink"]);
+      const nextCursor = trimmedOrNull(body["@odata.nextLink"]);
+      if (!nextCursor) stored = trimmedOrNull(body["@odata.deltaLink"]);
       return { entries, groups: [], removedExternalIds, nextCursor };
     },
   };

@@ -6,6 +6,7 @@
 // Server only. It answers for the stack's own company (TENANT_MODE single, COMPANY_SLUG set) and for
 // nobody else: in multi-tenant mode there is no console, and every /admin path is a 404.
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { singleCompany } from "@/features/tenant/urls";
 import type { AdminVia } from "@/features/auth/cookie";
 import { grantActive } from "@/features/admin/support-code";
@@ -18,7 +19,7 @@ import { m365SearchOn } from "@/lib/db/connections";
 import { getIntegration } from "@/lib/db/integrations";
 
 /** How the viewer came in. */
-export type ConsoleVia = AdminVia | "support";
+type ConsoleVia = AdminVia | "support";
 
 /** `supportUntil` is set for a support session only: when its grant ends. */
 export type ConsoleCompany = { companyId: string; slug: string; via: ConsoleVia; supportUntil?: Date };
@@ -30,7 +31,7 @@ export async function consoleCompany(): Promise<ConsoleCompany | null> {
   if (!(await isAdmin())) return null;
   const via = await adminWayIn();
   if (!via) return null;
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true, slug: true } });
+  const company = await companyBySlug(slug, { id: true, slug: true });
   if (!company) return null;
   if (via !== "support") return { companyId: company.id, slug: company.slug, via };
   // isAdmin() has already refused an ended grant; this one is read for its end time.

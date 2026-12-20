@@ -12,7 +12,7 @@ export type RouteRow = { id: string; keys: string[] };
 // 3. A longer keyword may sit anywhere in a word: "werkzeug" is found in "Werkzeugwechsel" and "schicht"
 //    in "Spätschicht". German builds compounds, and the general word is often the last part.
 // 4. A keyword of several words ("change note", "beim Kunden") must be found as those words in a row.
-export const SHORT_KEYWORD = 4;
+const SHORT_KEYWORD = 4;
 
 const fold = (s: string) => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
 // The words of a text, one space between them and one at each end: " schichtplan fuer linie 3 ".

@@ -3,7 +3,7 @@
 // before that, invitations wait for it, and the first case a member raises reaches the leader who holds
 // the route's owner seat. The fixture creates the company in the database and deletes it. Own company, like
 // structure.spec.ts. Runs on its own server, with a mail relay and a backup file (playwright.db.config.ts).
-import type { Browser, Locator, Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, publishIdea, test, vis } from "../helpers";
 import { createTestCompany, deleteTestCompany } from "./company-fixture";
 

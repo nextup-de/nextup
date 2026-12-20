@@ -9,6 +9,7 @@ import { brainRequest, type BrainItem } from "@/features/routing/brain";
 import { weakest, type Benchmark, type BenchmarkContext, type IdeaInput } from "./benchmarks";
 import { coachReading, goalsOut, type Reading } from "./reading";
 import type { Reply } from "./replies";
+import { ellipsize } from "@/lib/utils/text";
 
 export type CoachAnswer = {
   open_point: string; earlier_id: string | null;
@@ -19,15 +20,13 @@ export type CoachAnswer = {
 export const COACH_MAX_HISTORY = 20; // the brain's own limit (services/brain/brain/schemas.py)
 const MAX_REPLIES = 3; // as many suggested answers as features/ideas/replies offers
 
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-
 export function coachRequest(
   company: string, idea: { title: string; body: string }, turns: readonly Turn[], reading: Reading, known: readonly BrainItem[],
   routes: readonly Route[], depts: readonly Dept[], goals: readonly { goal: string }[], locale: Locale,
 ) {
   return {
     ...brainRequest(company, idea, routes, depts, known),
-    history: turns.slice(-COACH_MAX_HISTORY).map((t) => ({ role: t.role, text: clip(t.text, 4000) })),
+    history: turns.slice(-COACH_MAX_HISTORY).map((t) => ({ role: t.role, text: ellipsize(t.text, 4000) })),
     reading: coachReading(reading),
     goals: goalsOut(goals),
     locale,

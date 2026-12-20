@@ -4,7 +4,7 @@ import { isWorkday } from "@/features/clock/calendar";
 import { holidaysOf } from "@/features/clock/holidays";
 import type { CalendarSpec } from "@/features/clock";
 
-export type OffReason = "weekend" | "holiday" | "extra";
+type OffReason = "weekend" | "holiday" | "extra";
 export type DayOff = { date: string; reason: OffReason };
 
 const DAY_MS = 86_400_000;

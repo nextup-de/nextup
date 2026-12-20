@@ -6,9 +6,10 @@ import { cleanReason, isDeclinable } from "@/features/settings/declined";
 import { declineSystem, reopenSystem } from "@/lib/db/declined";
 import { setupPersonOf } from "@/server/setup-overview";
 import { revalidateSetup } from "@/server/setup-paths";
+import { type ActionResult, fail, ok } from "../result";
 
-export type DeclineFailure = "forbidden" | "system" | "reason" | "failed";
-export type DeclineResult = { ok: true } | { ok: false; reason: DeclineFailure };
+type DeclineFailure = "forbidden" | "system" | "reason" | "failed";
+export type DeclineResult = ActionResult<null, DeclineFailure>;
 
 async function stackAdminOf(slug: string) {
   const person = await setupPersonOf(slug);
@@ -17,28 +18,28 @@ async function stackAdminOf(slug: string) {
 
 export async function declineSystemAction(slug: string, system: string, reason: string): Promise<DeclineResult> {
   const viewer = await stackAdminOf(slug);
-  if (!viewer) return { ok: false, reason: "forbidden" };
-  if (!isDeclinable(system)) return { ok: false, reason: "system" };
+  if (!viewer) return fail("forbidden");
+  if (!isDeclinable(system)) return fail("system");
   const why = cleanReason(reason);
-  if (!why) return { ok: false, reason: "reason" };
+  if (!why) return fail("reason");
   try {
     await declineSystem(viewer.companyId, viewer.userId, system, why);
   } catch {
-    return { ok: false, reason: "failed" };
+    return fail("failed");
   }
   revalidateSetup();
-  return { ok: true };
+  return ok();
 }
 
 export async function reopenSystemAction(slug: string, system: string): Promise<DeclineResult> {
   const viewer = await stackAdminOf(slug);
-  if (!viewer) return { ok: false, reason: "forbidden" };
-  if (!isDeclinable(system)) return { ok: false, reason: "system" };
+  if (!viewer) return fail("forbidden");
+  if (!isDeclinable(system)) return fail("system");
   try {
     await reopenSystem(viewer.companyId, viewer.userId, system);
   } catch {
-    return { ok: false, reason: "failed" };
+    return fail("failed");
   }
   revalidateSetup();
-  return { ok: true };
+  return ok();
 }

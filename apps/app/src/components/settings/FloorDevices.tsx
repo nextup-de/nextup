@@ -54,7 +54,7 @@ export function FloorDevices({ slug, devices, members, areas }: FloorDevicesProp
           <button className={s.soft} type="button" disabled={pending} onClick={() => run(async () => {
             const r = await newPairCodeAction(slug, d.id);
             if (!r.ok) return r;
-            setSecret({ kind: "pair", label: d.label, code: r.pairCode });
+            setSecret({ kind: "pair", label: d.label, code: r.data.pairCode });
             return { ok: true };
           })}>{t("floorDevices.newPairCode")}</button>
           <button className={s.ghostDanger} type="button" disabled={pending} onClick={() => setRemoving(d)}>{t("floorDevices.remove")}</button>
@@ -79,7 +79,7 @@ export function FloorDevices({ slug, devices, members, areas }: FloorDevicesProp
         <button className={s.soft} type="button" disabled={pending} onClick={() => run(async () => {
           const r = await issueFloorCodeAction(slug, m.id);
           if (!r.ok) return r;
-          setSecret({ kind: "floor", label: m.name, code: r.code });
+          setSecret({ kind: "floor", label: m.name, code: r.data.code });
           return { ok: true };
         })}>{t("floorDevices.newFloorCode")}</button>
       ),
@@ -144,7 +144,7 @@ export function FloorDevices({ slug, devices, members, areas }: FloorDevicesProp
               run(async () => {
                 const r = await createDeviceAction(slug, { label, areaIds: picked });
                 if (!r.ok) return r;
-                setSecret({ kind: "pair", label: r.label, code: r.pairCode });
+                setSecret({ kind: "pair", label: r.data.label, code: r.data.pairCode });
                 closeAdd();
                 return { ok: true };
               });

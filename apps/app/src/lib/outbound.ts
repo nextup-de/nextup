@@ -37,7 +37,7 @@ export type OutboundAnswer = { status: number; headers: http.IncomingHttpHeaders
 const TEST_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 /** The tests' fakes on this machine, and nothing else. */
-export function isTestLoopback(url: URL, env: Record<string, string | undefined> = process.env): boolean {
+function isTestLoopback(url: URL, env: Record<string, string | undefined> = process.env): boolean {
   return !!env.VITEST && TEST_HOSTS.has(url.hostname) && url.port !== "";
 }
 

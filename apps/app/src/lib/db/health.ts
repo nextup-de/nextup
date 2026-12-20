@@ -17,7 +17,7 @@ export type TableCounts = {
   pilotRequests: number;
 };
 
-export type MigrationState = {
+type MigrationState = {
   applied: number;
   latest: string | null;
   appliedAt: string | null;

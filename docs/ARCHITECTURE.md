@@ -62,6 +62,9 @@ api/                   route handlers (health; auth in Phase 2)
 - **Params are async:** `const { company } = await params;` (Next 15+).
 - **Tests:** `tests/unit/` mirrors `src/features/`. `tests/e2e/` (Playwright, Phase 3) drives
   the login flow and the inbox loop.
+- **No dead code:** `npm run lint` runs `knip` (`apps/app/knip.ts`) and fails on a file nothing imports and on an
+  export nobody imports. Used only in its own file: drop the `export`. Used nowhere: delete it. A file that must stay
+  without an importer (a script run by hand, a feature not wired yet) goes into `knip.ts` with a comment saying why.
 - **Nothing named `data/`** - the repo `.gitignore` ignores that folder name everywhere.
 
 ## Contracts and decisions

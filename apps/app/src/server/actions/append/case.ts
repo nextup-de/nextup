@@ -26,7 +26,7 @@ const STAMPED: readonly string[] = ["case.handed", "case.appealed", "case.appeal
  * a missing id, another company's and a private case all answer the same, so the answer never shows that one exists (VIS, FX4).
  * A project is reached through the case whose yes opened it.
  */
-export async function mayLinkTo(companyId: string, viewer: LogViewer, id: string): Promise<boolean> {
+async function mayLinkTo(companyId: string, viewer: LogViewer, id: string): Promise<boolean> {
   if (await loadCaseFor(companyId, viewer, id)) return true;
   const yes = await getDb().caseEvent.findFirst({
     where: { companyId, type: "case.decided", payload: { path: ["projectId"], equals: id } },

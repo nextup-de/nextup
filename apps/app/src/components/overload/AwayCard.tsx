@@ -8,7 +8,7 @@ import { SectionCard } from "@/components/ui/elements";
 import { takeBackable } from "@/features/overload/away";
 import { currentOrNextSpan, mayTakeBack } from "@/features/overload/rights";
 import { useT } from "@/i18n/client";
-import { endAway, takeBack } from "@/server/actions/overload";
+import { endAway, takeBack, type AwayOutcome } from "@/server/actions/overload";
 import styles from "./AwayCard.module.css";
 import { AwayDialog } from "./AwayDialog";
 
@@ -23,7 +23,7 @@ export function AwayCard() {
   const span = currentOrNextSpan(S, actorUserId, S.day);
   // The reduced state keeps what changes a case; the log knows about a comment too, so both decide (D19).
   const back = takeBackable(S, actorUserId, S.day).filter((c) => mayTakeBack({ userId: actorUserId }, c.id, S, S.day, log.events).ok);
-  const act = (run: () => Promise<{ ok: true } | { ok: false; error: string }>) =>
+  const act = (run: () => Promise<AwayOutcome>) =>
     start(async () => {
       const res = await run();
       if (res.ok) { setError(null); router.refresh(); } else setError(res.error);

@@ -8,10 +8,9 @@ import type { MessageKey } from "@/i18n";
 import { addGoalAction, removeGoalAction, updateGoalAction, type GoalResult } from "@/server/actions/settings/goals";
 import { DeptChip } from "@/components/ui/elements";
 import styles from "./GoalsEditor.module.css";
+import { formTrimmed } from "@/lib/utils/form";
 
 type Props = { slug: string; goals: GoalRow[]; units: UnitRow[] };
-
-const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 /** Units in tree order with their depth. */
 function unitTree(units: readonly UnitRow[]): { unit: UnitRow; depth: number }[] {
@@ -57,9 +56,9 @@ export function GoalsEditor({ slug, goals, units }: Props) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const goal = {
-      title: text(f, "title"), kpi: text(f, "kpi"), target: text(f, "target"), period: text(f, "period"),
-      orgUnitId: text(f, "orgUnitId") || null,
-      keywords: text(f, "keywords").split(",").map((k) => k.trim()).filter(Boolean),
+      title: formTrimmed(f, "title"), kpi: formTrimmed(f, "kpi"), target: formTrimmed(f, "target"), period: formTrimmed(f, "period"),
+      orgUnitId: formTrimmed(f, "orgUnitId") || null,
+      keywords: formTrimmed(f, "keywords").split(",").map((k) => k.trim()).filter(Boolean),
     };
     run(() => (open === "new" || open === null ? addGoalAction(slug, goal) : updateGoalAction(slug, open.id, goal)), () => setOpen(null));
   };

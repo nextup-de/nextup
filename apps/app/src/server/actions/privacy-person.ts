@@ -7,13 +7,14 @@ import { confirmMatches } from "@/features/privacy/pseudonymise";
 import { getDb } from "@/lib/db/client";
 import { pseudonymiseUser, type Pseudonymised } from "@/lib/db/pseudonymise";
 import { settingsActor } from "@/server/audit/record";
+import { type ActionResult, fail, ok } from "./result";
 import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
 
 export type PseudonymiseRefusal = "not-allowed" | "not-found" | "active" | "self" | "holds-seat" | "already" | "name-mismatch";
-export type PseudonymiseResult = { ok: true; label: string } | { ok: false; code: PseudonymiseRefusal };
+export type PseudonymiseResult = ActionResult<{ label: string }, PseudonymiseRefusal>;
 
-const refuse = (code: PseudonymiseRefusal): PseudonymiseResult => ({ ok: false, code });
+const refuse = (code: PseudonymiseRefusal): PseudonymiseResult => fail(code);
 
 export async function pseudonymisePerson(slug: string, userId: string, confirmName: string): Promise<PseudonymiseResult> {
   const admin = await companyAdminOf(slug);
@@ -38,5 +39,5 @@ export async function pseudonymisePerson(slug: string, userId: string, confirmNa
   if (!saved.ok) throw new Error("pseudonymise: the audit row could not be written, nothing was changed");
   if (!saved.value) return refuse("already");
   revalidatePath(`/${slug}/settings/members`);
-  return { ok: true, label: saved.value.label };
+  return ok({ label: saved.value.label });
 }

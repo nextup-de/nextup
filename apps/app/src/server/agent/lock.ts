@@ -7,7 +7,7 @@
 import { getDb } from "@/lib/db/client";
 
 /** The longest the lock is held; a runner that dies loses it with its connection, one that hangs loses it here. */
-export const LOCK_MAX_MS = 30 * 60_000;
+const LOCK_MAX_MS = 30 * 60_000;
 
 /** A word for the lock: the same name always maps to the same number. */
 const keyOf = (companyId: string, name: string): string => `${name}:${companyId}`;

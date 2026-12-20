@@ -12,7 +12,7 @@ import { hasDatabase } from "@/lib/db/client";
 import { REQUEST_ID, settleApproval, type ApprovalAnswerInput, type SettleResult } from "@/server/approvals-settle";
 import { kickJira } from "@/server/jira-sync";
 
-export type { ApprovalAnswerInput, SettleActor, SettleHooks, SettleResult } from "@/server/approvals-settle";
+export type { ApprovalAnswerInput,   SettleResult } from "@/server/approvals-settle";
 
 const NoCategorySchema = z.enum(NO_CATEGORIES);
 const Input = z.object({

@@ -3,7 +3,7 @@ import { SignInForm } from "@/components/floor/SignInForm";
 import styles from "@/components/floor/Floor.module.css";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { findArea } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
 
@@ -14,7 +14,7 @@ export async function generateMetadata() {
 export default async function FloorSignInPage({ params }: { params: Promise<{ company: string; area: string }> }) {
   const { company, area: areaKey } = await params;
   const t = await getT();
-  const co = hasDatabase() ? await getDb().company.findUnique({ where: { slug: company }, select: { id: true } }) : null;
+  const co = hasDatabase() ? await companyBySlug(company, { id: true }) : null;
   const area = co ? await findArea(co.id, areaKey) : null;
   if (!area) return <p className={styles.heading} data-testid="floor-signin-state">{t("floor.unknownTitle")}</p>;
   if (!area.on) return <p className={styles.heading} data-testid="floor-signin-state">{t("floor.pausedTitle")}</p>;

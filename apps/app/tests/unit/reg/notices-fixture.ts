@@ -31,7 +31,7 @@ const route: Route = {
 };
 
 /** People as the planner reads them: one without an address, one Deutsch, a manager, and three with a Teams chat. */
-export const FIXTURE_PEOPLE: PlanPerson[] = [
+const FIXTURE_PEOPLE: PlanPerson[] = [
   { id: "u_own1", email: "own1@fx.test", locale: "en", name: "Owner One", teams: true },
   { id: "u_own2", email: "own2@fx.test", locale: "de", name: "Owner Two" },
   { id: "u_dep", email: "dep@fx.test", locale: "en", name: "Deputy" },
@@ -87,7 +87,7 @@ const baseline = { none: false as const, metric: "Changeover", unit: "min", valu
 const confirmAbove = ev("fx_due_confirm_above", "clock.due", null, "p_one", { kind: "confirm", dueDay: 44, check: 30, toRoleHolderId: "s_head" }, 45);
 const stopEvent = ev("fx_stop", "project.stopped", "K. Head", "p_stop", { why: "Not this quarter" }, 12);
 
-export const FIXTURE_STATE: State = {
+const FIXTURE_STATE: State = {
   day: 14,
   cases: [
     kase("c_raise"),

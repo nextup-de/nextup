@@ -9,7 +9,7 @@ import tls from "node:tls";
 import { PUBLIC_CONTRACT_VERSION, type LogRecord, type LogSink } from "@nextup/contracts/public";
 
 /** Facility log audit (13) * 8 + severity info (6). */
-export const PRI = 110;
+const PRI = 110;
 /** The documentation enterprise number until NextUp has its own. */
 const ENTERPRISE = 32473;
 const TIMEOUT_MS = 10_000;

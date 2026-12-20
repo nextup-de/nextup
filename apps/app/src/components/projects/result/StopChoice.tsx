@@ -43,7 +43,7 @@ export function StopChoice({ p, stop, onClose }: { p: ReducedProject; stop: NonN
       if (serverMode) {
         const res = await stopProjectAction({ slug: tenant.slug, projectId: p.id, why: text, pick: chosen, requestId: attempt.current.id });
         if (!res.ok) { setError(res.error); return; }
-        for (const id of res.skipped) showToast(t("projectResult.stopNotReturned", { label: S.cases.find((c) => c.id === id)?.title ?? id }));
+        for (const id of res.data.skipped) showToast(t("projectResult.stopNotReturned", { label: S.cases.find((c) => c.id === id)?.title ?? id }));
       } else {
         const res = await act.project.stopAndReturn(p.id, text, chosen);
         if (!res.ok) { setError(t("projectResult.stopFailed", { error: res.error })); return; }

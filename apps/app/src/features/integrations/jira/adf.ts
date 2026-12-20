@@ -2,6 +2,7 @@
 // ADF). Pure. The sync only deals in plain text: textToAdf for what NextUp writes into Jira,
 // adfToText for what Jira's people wrote. Data Center (API v2) uses plain strings, which
 // adfToText passes through.
+import { recordOrNull } from "@/lib/utils/guards";
 
 type Node = { type?: unknown; text?: unknown; content?: unknown; attrs?: unknown };
 
@@ -20,7 +21,7 @@ export function textToAdf(text: string): { version: 1; type: "doc"; content: unk
 
 const BLOCKS = new Set(["paragraph", "heading", "blockquote", "codeBlock", "listItem", "panel", "rule", "tableRow", "mediaSingle", "mediaGroup", "expand", "decisionItem", "taskItem"]);
 
-const asNode = (v: unknown): Node | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Node) : null);
+const asNode = (v: unknown): Node | null => recordOrNull(v);
 const attr = (n: Node, key: string): string | null => {
   const a = asNode(n.attrs);
   const v = a ? (a as Record<string, unknown>)[key] : undefined;

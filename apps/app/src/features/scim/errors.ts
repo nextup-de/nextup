@@ -1,6 +1,6 @@
 // SCIM error bodies (RFC 7644 section 3.12). Pure.
 
-export const SCIM_ERROR_SCHEMA = "urn:ietf:params:scim:api:messages:2.0:Error";
+const SCIM_ERROR_SCHEMA = "urn:ietf:params:scim:api:messages:2.0:Error";
 export const SCIM_CONTENT_TYPE = "application/scim+json";
 
 export type ScimErrorType =

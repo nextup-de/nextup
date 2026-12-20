@@ -5,7 +5,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { EDIT_IDEA_EVENT, type RaiserBox } from "@/features/cases/raiser-box";
 import { isPrivateIdea } from "@/features/cases/visibility";
@@ -13,6 +12,7 @@ import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
 import { avatarTone } from "@/lib/avatar";
 import styles from "./RaiserStatus.module.css";
+import { faceInitials } from "@/lib/utils/format";
 
 export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
   const { f, act, openSheet, showToast, href, S, role, actorUserId } = useDemo();
@@ -37,7 +37,7 @@ export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
         </div>
       ) : (
         <div className={styles.body}>
-          <span className={styles.avatar} data-avatar={avatarTone(box.by)} aria-hidden="true">{initialsOf(box.by)}</span>
+          <span className={styles.avatar} data-avatar={avatarTone(box.by)} aria-hidden="true">{faceInitials(box.by)}</span>
           <div className={styles.main}>
             <span className={styles.by}>{box.by}</span>
             <p className={styles.text}>{box.kind === "back" ? box.text : box.reason}</p>

@@ -7,7 +7,7 @@ import type { MessageKey } from "@/i18n";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The longest name a member can have, after trimming. */
-export const MEMBER_NAME_MAX = 120;
+const MEMBER_NAME_MAX = 120;
 
 /** What decides whether a member can be corrected: where the person comes from. */
 export type EditableUser = { entraOid: string | null; directorySyncedAt: Date | null; pseudonymisedAt: Date | null };

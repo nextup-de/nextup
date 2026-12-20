@@ -9,7 +9,7 @@ import { getIntegration, integrationSecrets } from "@/lib/db/integrations";
 import { successFactorsDirectory } from "@/server/directory/successfactors";
 import { successFactorsClient } from "@/server/directory/successfactors/client";
 
-export const SUCCESSFACTORS = "successfactors";
+const SUCCESSFACTORS = "successfactors";
 
 export async function successFactorsFor(companyId: string, now?: Date): Promise<DirectorySource | null> {
   try {

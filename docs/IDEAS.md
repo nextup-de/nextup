@@ -226,25 +226,15 @@ company, no login, no database, no model. It opens on `/demo/raise`; the bar's D
 - **The published case carries the main points** (`DEMO_CASE`): one sentence as the idea, the context,
   then `*Label* text` lines (Goal, First step, Cost, Then, Still open) that the case view lists as facts
   next to Worth (`splitBody` in `features/ideas/brief.ts` - the start page's prompts use the same lines).
-  About 8 s after publishing, whoever received it reads it and asks one question (`DESK_REPLY`, written
-  by the demo frame), so the case shows a conversation and "Your move" without switching person.
 - **Cases have an address**: on the demo, a dashboard row and "Open the case" go to `/demo/cases/<id>`,
   the dashboard's case overview opened on that case (`DashboardView linkCases`); ✕ goes back.
 - **The board is never empty**: three more of the employee's ideas - a question waiting for them (Your
   move), a question they answered (Replied), one past the 5-day promise that moved to the deputy - and
   the changeover-sheet problem handed to Quality with a question and an answer. All seed history, so
   "Reset demo" keeps them; acme's own seed is untouched (`tests/unit/static-demo.test.ts`).
-- **What happens next** (`features/ideas/demo-loop.ts`; its player `LoopPlayer` left the demo page in #221 and the
-  code on 20 Dec 2026): once the
-  script's idea is published, a player in the bottom left plays the rest of the loop one step at a
-  time (docs/plans/2026-10-15_idea-to-project.md): Jonas answers the desk's question, the team lead
-  asks Quality for a number (a discussion), Quality posts it, Jonas posts version 2, the check-in three
-  days later says "ready to decide", the yes archives the idea and opens P-1 with its steps and the
-  number to beat (38 min per changeover), the team starts, a week later it is done, and the checks
-  after 30 and 90 days measure 24 and 19 minutes - then the plant manager's thanks. Each step is the
-  events its people would send, written into this browser's log; where the story stands is read from
-  the log, so the app's own buttons can take a turn in between (a yes clicked by hand is picked up).
-  `tests/unit/demo-loop.test.ts` plays it through.
+- **What happens next** used to play itself (a player in the bottom left, `LoopPlayer` and
+  `features/ideas/demo-loop.ts`): it left the demo page in #221 and the code on 20 Dec 2026. The rest of the
+  loop is now shown by switching person and using the app's own buttons.
 - **The dev panel is on**: "Viewing as" switches person in this browser (the inbox and the overview
   live under `/demo` too), "Reset demo" goes back to the seed, "+1 day" moves the clock.
 - **Clear names**: the demo's copy of the seed and of the written briefs uses full German names, mostly

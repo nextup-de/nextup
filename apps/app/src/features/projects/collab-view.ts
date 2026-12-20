@@ -16,7 +16,7 @@ const byStatus = (a: ReducedProject, b: ReducedProject) => RANK[a.status] - RANK
 const live = (p: ReducedProject) => p.status !== "stopped" && !p.closed;
 
 /** Lead first, then the members, matched by id where there is one. */
-export function teamPeople(p: ReducedProject): TeamPerson[] {
+function teamPeople(p: ReducedProject): TeamPerson[] {
   return [{ userId: p.leadUserId, name: p.lead }, ...p.members.map((name, i) => ({ userId: p.memberUserIds[i] ?? null, name }))];
 }
 

@@ -1,14 +1,14 @@
 "use server";
 // The status page's actions (plan FLR, D8, D12). The reference travels in the POST body only, never in a URL.
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/mode";
 import { floorDeviceOf } from "@/server/floor/raise";
 import { floorReply, floorStatus, type FloorReplyResult, type FloorStatusResult } from "@/server/floor/status";
 
 async function deviceKeyOf(slug: string): Promise<string | null> {
   if (!hasDatabase()) return null;
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   return company ? (await floorDeviceOf(slug, company.id, true)).key : null;
 }
 

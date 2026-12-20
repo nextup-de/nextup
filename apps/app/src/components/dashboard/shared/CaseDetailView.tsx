@@ -27,7 +27,6 @@ import { timelineSentence, type TimelineFacts } from "@/features/cases/timeline"
 import { stepLabel } from "@/features/approvals/steps";
 import { approverName } from "@/features/approvals/approvers";
 import { formatEuro } from "@/i18n/format";
-import { isHandle } from "@/features/projects/views";
 import { projectLabel, projectOfCase } from "@/features/projects/selectors";
 import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
@@ -38,6 +37,7 @@ import { scoreBand, scoreCase } from "@/features/scoring";
 import { loadShots } from "@/lib/shots";
 import styles from "./CaseDetailView.module.css";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
+import { isHandle } from "@/lib/utils/format";
 
 const STATUS_LABEL = { open: "dashboard.statusSent", discussion: "dashboard.statusInDiscussion", asked: "dashboard.statusQuestion", decided: "dashboard.statusDecided", building: "dashboard.statusBuilding", shipped: "dashboard.statusShipped", withdrawn: "dashboard.statusWithdrawn", merged: "caseSee.statusMerged", approval: "approvals.waitsForApproval" } as const satisfies Record<string, MessageKey>;
 

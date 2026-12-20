@@ -17,11 +17,12 @@ import {
   type TileId,
   type TrendMonth,
 } from "./types";
+import { percentOf } from "@/lib/utils/format";
 
 const DAY_MS = 86_400_000;
 /** The trend buckets: six runs of this many days, the last one ending where the period ends. */
-export const TREND_MONTHS = 6;
-export const TREND_DAYS = 30;
+const TREND_MONTHS = 6;
+const TREND_DAYS = 30;
 
 const msOf = (iso: string): number => Date.parse(iso + "T12:00:00Z");
 
@@ -45,7 +46,6 @@ export function periodRange(kind: "30d" | "quarter" | "golive", today: number, c
 }
 
 const inPeriod = (day: number | null, p: Period): boolean => day !== null && day >= p.from && day <= p.to;
-const pct = (n: number, of: number): number | null => (of === 0 ? null : Math.round((n / of) * 100));
 
 type Counted = { value: number | null; of: number | null };
 
@@ -61,7 +61,7 @@ export function onTimeOf(cases: readonly LedgerCase[], promiseDays: number, toda
       if (answeredOnTime(c, promiseDays)) ok++;
     } else if (c.open && today - c.raisedDay > promiseDays) all++;
   }
-  return { value: pct(ok, all), of: all };
+  return { value: percentOf(ok, all), of: all };
 }
 
 /** Median wait to the first reasoned answer over the cases raised in the period. */

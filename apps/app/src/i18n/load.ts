@@ -9,7 +9,7 @@ export const I18N_VERSION = process.env.NEXTUP_I18N_VERSION ?? "dev";
 /** Where the browser gets one language's catalog (app/api/i18n/[locale]/route.ts). */
 export const catalogUrl = (locale: Locale): string => `/api/i18n/${locale}?v=${I18N_VERSION}`;
 
-export const catalogLoaded = (locale: Locale): boolean => CATALOGS[locale] !== undefined;
+const catalogLoaded = (locale: Locale): boolean => CATALOGS[locale] !== undefined;
 
 /** A promise React's use() reads as done (status "fulfilled") without waiting: what loadCatalogs gives once all are here. */
 const settled = (p: Promise<void>): Promise<void> => Object.assign(p, { status: "fulfilled", value: undefined });

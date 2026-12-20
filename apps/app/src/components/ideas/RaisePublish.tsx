@@ -3,7 +3,7 @@
 // to 3 desks (a role that owns a route, its holders second, D13) with the reasons, or any other desk by search.
 // After sending one line, "Sent to {desk} · answer by {date}" (who answers when the holder cannot, plan OVL D25),
 // and one link, to Ideas › Mine, where the raiser follows it (DESIGN_RULES §8, §9). Props in.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { OrbState } from "thinking-orbs/engine";
 import Link from "next/link";
 import { useT } from "@/i18n/client";
@@ -13,16 +13,14 @@ import type { Desk } from "@/features/ideas/desks";
 import { SENT_LINE, type AnswerWhy } from "@/features/overload/answer";
 import { Icon } from "./raiseIcons";
 import s from "./Raise.module.css";
+import { useReducedMotion } from "@/lib/use-media";
 
 // What NextUp is doing right now, said in the button: our thinking orb, in the mode that fits the step,
 // and the step itself ("Asking the router…").
 export type Work = { label: string; orb: OrbState };
-const MOTION = "(prefers-reduced-motion: reduce)";
-const prefersReduced = () => window.matchMedia(MOTION).matches;
-const onMotionPref = (f: () => void) => { const m = window.matchMedia(MOTION); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
 
 function Working({ work }: { work: Work }) {
-  const reduced = useSyncExternalStore(onMotionPref, prefersReduced, () => false);
+  const reduced = useReducedMotion();
   return (
     <span className={s.working} role="status">
       <span className={s.workingOrb} aria-hidden="true"><EvalOrb state={work.orb} size={18} paused={reduced} /></span>
@@ -36,7 +34,7 @@ function Working({ work }: { work: Work }) {
 // The desks then open in their own window (DeskDialog).
 export function DeskFinding({ work, steps }: { work: Work; steps: string[] }) {
   const t = useT();
-  const reduced = useSyncExternalStore(onMotionPref, prefersReduced, () => false);
+  const reduced = useReducedMotion();
   const at = Math.max(0, steps.indexOf(work.label));
   return (
     <div className={s.dlgWrap}>

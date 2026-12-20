@@ -23,7 +23,7 @@ type Props = {
   onSaved: () => void;
 };
 
-const ERROR: Record<Exclude<AgreementResult, { ok: true }>["reason"], MessageKey> = {
+const ERROR: Record<Exclude<AgreementResult, { ok: true }>["error"], MessageKey> = {
   date: "settingsGoLive.agreementErrDate", future: "settingsGoLive.agreementErrFuture", signer: "settingsGoLive.agreementErrSigner",
   reason: "settingsGoLive.agreementErrReason", kind: "settingsGoLive.agreementErrFailed", status: "settingsGoLive.agreementErrFailed",
   forbidden: "settingsGoLive.agreementErrFailed", failed: "settingsGoLive.agreementErrFailed",
@@ -51,7 +51,7 @@ function Form({ slug, kind, record, onDone, onCancel }: { slug: string; kind: Ag
     e.preventDefault();
     start(async () => {
       const r = await recordAgreementAction(slug, status === "signed" ? { kind, status, date, signer } : { kind, status, reason });
-      if (!r.ok) return setError(ERROR[r.reason]);
+      if (!r.ok) return setError(ERROR[r.error]);
       setError(null);
       onDone();
     });

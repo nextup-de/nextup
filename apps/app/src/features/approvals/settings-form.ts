@@ -7,16 +7,13 @@ import {
   APPROVAL_DAYS_RANGE, COST_EUR_MAX, COUNCIL_EVERY, REVIEW_DAYS_DEFAULT, REVIEW_DAYS_RANGE,
   type ApprovalConfig, type ApprovalRule, type Council, type ReviewMode,
 } from "./types";
+import { formTrimmed } from "@/lib/utils/form";
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; field: string; error: MessageKey };
 
 const BAD: MessageKey = "approvals.permConfig";
 const refuse = (field: string): { ok: false; field: string; error: MessageKey } => ({ ok: false, field, error: BAD });
 
-const text = (form: FormData, key: string): string => {
-  const v = form.get(key);
-  return typeof v === "string" ? v.trim() : "";
-};
 const all = (form: FormData, key: string): string[] => form.getAll(key).filter((v): v is string => typeof v === "string").map((v) => v.trim()).filter(Boolean);
 const whole = (v: string): number | null => (/^\d{1,9}$/.test(v) ? Number(v) : null);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -42,16 +39,16 @@ const known = (roles: readonly { id: string }[], id: string): boolean => roles.s
  * `council:<id>`; a council row carries a hidden `id` (an old one, or a temporary one of a row added in the browser, which gets a new id here).
  */
 export function parseApprovalsForm(form: FormData, roles: readonly { id: string }[], councilsBefore: readonly Council[], env: ParseEnv): Checked<ApprovalConfig> {
-  const on = text(form, "reviewOn") === "on";
-  const reviewRole = text(form, "reviewRole");
+  const on = formTrimmed(form, "reviewOn") === "on";
+  const reviewRole = formTrimmed(form, "reviewRole");
   if (on && reviewRole === "") return refuse("reviewRole");
   if (reviewRole !== "" && !known(roles, reviewRole)) return refuse("reviewRole");
-  const deputy = text(form, "reviewDeputy");
+  const deputy = formTrimmed(form, "reviewDeputy");
   if (deputy !== "" && !known(roles, deputy)) return refuse("reviewDeputy");
-  const reviewDaysText = text(form, "reviewDays");
+  const reviewDaysText = formTrimmed(form, "reviewDays");
   const reviewDays = reviewDaysText === "" ? REVIEW_DAYS_DEFAULT : whole(reviewDaysText);
   if (reviewDays === null || reviewDays < REVIEW_DAYS_RANGE[0] || reviewDays > REVIEW_DAYS_RANGE[1]) return refuse("reviewDays");
-  const approvalDaysText = text(form, "approvalDays");
+  const approvalDaysText = formTrimmed(form, "approvalDays");
   const approvalDays = approvalDaysText === "" ? env.base.approvalDays : whole(approvalDaysText);
   if (approvalDays === null || approvalDays < APPROVAL_DAYS_RANGE[0] || approvalDays > APPROVAL_DAYS_RANGE[1]) return refuse("approvalDays");
 
@@ -61,17 +58,17 @@ export function parseApprovalsForm(form: FormData, roles: readonly { id: string 
   const before = new Set(councilsBefore.map((c) => c.id));
   for (const n of rowsOf(form, "council")) {
     const f = (k: string) => `council.${n}.${k}`;
-    const name = text(form, f("name"));
+    const name = formTrimmed(form, f("name"));
     if (name === "" || name.length > 120) return refuse(f("name"));
-    const secretary = text(form, f("secretary"));
+    const secretary = formTrimmed(form, f("secretary"));
     if (secretary === "" || !known(roles, secretary)) return refuse(f("secretary"));
     const members = [...new Set(all(form, f("members")))];
     if (!members.every((m) => known(roles, m))) return refuse(f("members"));
-    const every = whole(text(form, f("every")));
+    const every = whole(formTrimmed(form, f("every")));
     if (every === null || every < COUNCIL_EVERY[0] || every > COUNCIL_EVERY[1]) return refuse(f("every"));
-    const first = /^\d{4}-\d{2}-\d{2}$/.test(text(form, f("first"))) ? env.dayOfDate(text(form, f("first"))) : null;
+    const first = /^\d{4}-\d{2}-\d{2}$/.test(formTrimmed(form, f("first"))) ? env.dayOfDate(formTrimmed(form, f("first"))) : null;
     if (first === null || first < 1) return refuse(f("first"));
-    const given = text(form, f("id"));
+    const given = formTrimmed(form, f("id"));
     const id = before.has(given) && !idOf.has(given) ? given : env.newId();
     idOf.set(given, id);
     councils.push({ id, name, memberRoleIds: members, secretaryRoleId: secretary, everyDays: every, firstDay: first });
@@ -81,7 +78,7 @@ export function parseApprovalsForm(form: FormData, roles: readonly { id: string 
   const used = new Set<string>();
   for (const n of rowsOf(form, "rule")) {
     const f = (k: string) => `rule.${n}.${k}`;
-    const picked = text(form, f("approver"));
+    const picked = formTrimmed(form, f("approver"));
     const colon = picked.indexOf(":");
     const kind = colon < 0 ? "" : picked.slice(0, colon);
     const ref = colon < 0 ? "" : picked.slice(colon + 1);
@@ -89,12 +86,12 @@ export function parseApprovalsForm(form: FormData, roles: readonly { id: string 
     if (kind === "role" && ref !== "" && known(roles, ref)) approver = { kind: "role", roleId: ref };
     else if (kind === "council" && ref !== "" && idOf.has(ref)) approver = { kind: "council", councilId: idOf.get(ref) };
     else return refuse(f("approver"));
-    const routeKey = text(form, f("route"));
+    const routeKey = formTrimmed(form, f("route"));
     if (routeKey.length > 64) return refuse(f("route"));
-    const minText = text(form, f("minEur"));
+    const minText = formTrimmed(form, f("minEur"));
     const minEur = minText === "" ? null : whole(minText);
     if (minText !== "" && (minEur === null || minEur > COST_EUR_MAX)) return refuse(f("minEur"));
-    const given = text(form, f("id"));
+    const given = formTrimmed(form, f("id"));
     const id = ID.test(given) && !used.has(given) ? given : env.newId();
     used.add(id);
     rules.push({ id, ...approver, routeKey: routeKey === "" ? null : routeKey, minEur });
@@ -114,11 +111,11 @@ const MODES: readonly ReviewMode[] = ["company", "always", "never"];
 
 /** The Routing page: the triage role and one review mode per route (`review.<route key>`). 'company' is the default and is not stored; a route the form does not name keeps it. */
 export function parseRoutingReviewForm(form: FormData, routeKeys: readonly string[], roleIds: readonly string[]): Checked<{ triageRoleId: string | null; routes: Record<string, ReviewMode> }> {
-  const triage = text(form, "triageRole");
+  const triage = formTrimmed(form, "triageRole");
   if (triage !== "" && !roleIds.includes(triage)) return refuse("triageRole");
   const routes: Record<string, ReviewMode> = {};
   for (const key of routeKeys) {
-    const mode = text(form, `review.${key}`) || "company";
+    const mode = formTrimmed(form, `review.${key}`) || "company";
     if (!MODES.includes(mode as ReviewMode)) return refuse(`review.${key}`);
     if (mode !== "company") routes[key] = mode as ReviewMode;
   }
@@ -127,7 +124,7 @@ export function parseRoutingReviewForm(form: FormData, routeKeys: readonly strin
 
 /** The Rules page: the fallback desk role; empty = none = the first manager role (D16). */
 export function parseFallbackRoleForm(form: FormData, roleIds: readonly string[]): Checked<string | null> {
-  const role = text(form, "fallbackRole");
+  const role = formTrimmed(form, "fallbackRole");
   if (role !== "" && !roleIds.includes(role)) return refuse("fallbackRole");
   return { ok: true, value: role === "" ? null : role };
 }

@@ -76,12 +76,12 @@ const otherSnapshot = async () =>
 describe("GDP pseudonymise", () => {
   it("refuses an active member, oneself, a wrong name, a stranger and a non-admin", async () => {
     viewer = asBoss();
-    expect(await pseudonymisePerson(SLUG, ids.active, "Still Here")).toEqual({ ok: false, code: "active" });
-    expect(await pseudonymisePerson(SLUG, ids.boss, "boss")).toEqual({ ok: false, code: "self" });
-    expect(await pseudonymisePerson(SLUG, ids.leaver, "Someone Else")).toEqual({ ok: false, code: "name-mismatch" });
-    expect(await pseudonymisePerson(SLUG, ids.foreign, NAME)).toEqual({ ok: false, code: "not-found" });
+    expect(await pseudonymisePerson(SLUG, ids.active, "Still Here")).toEqual({ ok: false, error: "active" });
+    expect(await pseudonymisePerson(SLUG, ids.boss, "boss")).toEqual({ ok: false, error: "self" });
+    expect(await pseudonymisePerson(SLUG, ids.leaver, "Someone Else")).toEqual({ ok: false, error: "name-mismatch" });
+    expect(await pseudonymisePerson(SLUG, ids.foreign, NAME)).toEqual({ ok: false, error: "not-found" });
     viewer = null;
-    expect(await pseudonymisePerson(SLUG, ids.leaver, NAME)).toEqual({ ok: false, code: "not-allowed" });
+    expect(await pseudonymisePerson(SLUG, ids.leaver, NAME)).toEqual({ ok: false, error: "not-allowed" });
     expect(await db.pseudonym.count({ where: { companyId } })).toBe(0);
     expect(await db.auditEvent.count({ where: { companyId, action: "audit.privacy.pseudonymised" } })).toBe(0);
   });
@@ -94,7 +94,7 @@ describe("GDP pseudonymise", () => {
     viewer = asBoss();
     const r = await pseudonymisePerson(SLUG, ids.leaver, " l.  brandt ");
     expect(r.ok).toBe(true);
-    const label = r.ok ? r.label : "";
+    const label = r.ok ? r.data.label : "";
     expect(label).toMatch(/^Former member #\d{4}$/);
 
     const user = await db.user.findFirstOrThrow({ where: { id: ids.leaver, companyId } });
@@ -129,7 +129,7 @@ describe("GDP pseudonymise", () => {
     expect(await otherSnapshot()).toBe(otherBefore);
     expect(await db.pseudonym.count({ where: { companyId: otherId } })).toBe(0);
 
-    expect(await pseudonymisePerson(SLUG, ids.leaver, label)).toEqual({ ok: false, code: "already" });
+    expect(await pseudonymisePerson(SLUG, ids.leaver, label)).toEqual({ ok: false, error: "already" });
     expect(await db.auditEvent.count({ where: { companyId, action: "audit.privacy.pseudonymised" } })).toBe(1);
   });
 });

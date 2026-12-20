@@ -9,8 +9,8 @@ import { extendTo, grantActive, hashSupportCode, newSupportCode } from "@/featur
 import { listAudit } from "@/lib/db/audit";
 import { getDb } from "./client";
 
-export const GRANT_LOG_PAGE = 20;
-export const SUPPORT_AUDIT_ACTIONS = [
+const GRANT_LOG_PAGE = 20;
+const SUPPORT_AUDIT_ACTIONS = [
   "audit.access.support_granted",
   "audit.access.support_extended",
   "audit.access.support_revoked",
@@ -111,7 +111,7 @@ export async function endGrant(companyId: string, byUserId: string, now: Date = 
   });
 }
 
-export type GrantLogRow = {
+type GrantLogRow = {
   id: string;
   at: Date;
   action: string;

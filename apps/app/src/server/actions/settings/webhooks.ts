@@ -7,18 +7,18 @@ import { auditChanges } from "@/features/audit";
 import { checkWebhook, hostOf, newWebhookSecret, type WebhookInput } from "@/features/api/webhook-form";
 import { seal, vaultKey } from "@/features/connectors/vault";
 import { companyPrefix } from "@/features/tenant/urls";
-import type { MessageKey } from "@/i18n";
 import { webhookContext } from "@/lib/db/webhooks";
 import { settingsActor, type AuditEntry } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { type ActionResult, ok, fail } from "../result";
 
-export type WebhookResult = { ok: true; id?: string; secret?: string } | { ok: false; error: MessageKey };
+export type WebhookResult = ActionResult<{ id?: string; secret?: string }>;
 
-const FORBIDDEN: WebhookResult = { ok: false, error: "settingsCompany.forbidden" };
-const AUDIT_FAILED: WebhookResult = { ok: false, error: "settingsCompany.auditFailed" };
-const GONE: WebhookResult = { ok: false, error: "settingsWebhooks.gone" };
-const NO_KEY: WebhookResult = { ok: false, error: "settingsWebhooks.noVaultKey" };
+const FORBIDDEN: WebhookResult = fail("settingsCompany.forbidden");
+const AUDIT_FAILED: WebhookResult = fail("settingsCompany.auditFailed");
+const GONE: WebhookResult = fail("settingsWebhooks.gone");
+const NO_KEY: WebhookResult = fail("settingsWebhooks.noVaultKey");
 
 const fields = (w: WebhookInput) => ({ host: hostOf(w.url), events: w.events, on: w.on });
 
@@ -54,7 +54,7 @@ export async function createWebhookAction(slug: string, input: { url: unknown; e
   );
   if (!r.ok) return AUDIT_FAILED;
   done(slug);
-  return { ok: true, id: r.value, secret };
+  return ok({ id: r.value, secret });
 }
 
 export async function updateWebhookAction(slug: string, input: { id: string; url: unknown; events: unknown; on?: unknown }): Promise<WebhookResult> {
@@ -76,7 +76,7 @@ export async function updateWebhookAction(slug: string, input: { id: string; url
   if (!r.ok) return AUDIT_FAILED;
   if (!r.value) return GONE;
   done(slug);
-  return { ok: true, id: input.id };
+  return ok({ id: input.id });
 }
 
 /** Add a second secret; both sign until the old one is dropped. At most two at a time. */
@@ -101,9 +101,9 @@ export async function rotateSecretAction(slug: string, id: string): Promise<Webh
   );
   if (!r.ok) return AUDIT_FAILED;
   if (r.value === "gone") return GONE;
-  if (r.value === "two") return { ok: false, error: "settingsWebhooks.dropOldFirst" };
+  if (r.value === "two") return fail("settingsWebhooks.dropOldFirst");
   done(slug);
-  return { ok: true, id, secret };
+  return ok({ id, secret });
 }
 
 /** Keep only the newest secret. */
@@ -123,9 +123,9 @@ export async function dropOldSecretAction(slug: string, id: string): Promise<Web
   );
   if (!r.ok) return AUDIT_FAILED;
   if (r.value === "gone") return GONE;
-  if (r.value === "one") return { ok: false, error: "settingsWebhooks.noOldSecret" };
+  if (r.value === "one") return fail("settingsWebhooks.noOldSecret");
   done(slug);
-  return { ok: true, id };
+  return ok({ id });
 }
 
 export async function deleteWebhookAction(slug: string, id: string): Promise<WebhookResult> {
@@ -144,7 +144,7 @@ export async function deleteWebhookAction(slug: string, id: string): Promise<Web
   if (!r.ok) return AUDIT_FAILED;
   if (!r.value) return GONE;
   done(slug);
-  return { ok: true, id };
+  return ok({ id });
 }
 
 /** CompanyConfig.n8n, the switch NTF's gate reads for the webhook channel. */
@@ -162,7 +162,7 @@ export async function setWebhooksSendingAction(slug: string, on: boolean): Promi
   );
   if (!r.ok) return AUDIT_FAILED;
   done(slug);
-  return { ok: true };
+  return ok({});
 }
 
 /** A failed webhook delivery of this company goes back to pending, first attempt, due now (what retryOutboxRow does, in the audit's transaction). */
@@ -181,7 +181,7 @@ export async function retryDeliveryAction(slug: string, id: string): Promise<Web
     },
   );
   if (!r.ok) return AUDIT_FAILED;
-  if (!r.value) return { ok: false, error: "settingsWebhooks.retryGone" };
+  if (!r.value) return fail("settingsWebhooks.retryGone");
   done(slug);
-  return { ok: true, id };
+  return ok({ id });
 }

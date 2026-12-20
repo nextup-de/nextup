@@ -25,7 +25,7 @@ export function mailConfigured(): boolean {
   return Boolean(process.env.SMTP_URL);
 }
 
-export function mailFrom(): string {
+function mailFrom(): string {
   return process.env.MAIL_FROM || `NextUp <hello@${appHost()}>`;
 }
 

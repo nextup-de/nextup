@@ -73,30 +73,30 @@ afterAll(async () => {
 describe("FLR devices and codes", () => {
   it("an admin creates a device and gets a pairing code once; only its hash is stored and the audit row holds no secret", async () => {
     const r = await okCreate();
-    expect(r.pairCode).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
-    const row = await db.floorDevice.findFirstOrThrow({ where: { id: r.deviceId, companyId: co.a.id } });
-    expect(row.pairCodeHash).toBe(hashFloor(co.a.id, r.pairCode));
+    expect(r.data.pairCode).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
+    const row = await db.floorDevice.findFirstOrThrow({ where: { id: r.data.deviceId, companyId: co.a.id } });
+    expect(row.pairCodeHash).toBe(hashFloor(co.a.id, r.data.pairCode));
     expect(row.tokenHash).toBeNull();
     const a = (await audits(co.a.id)).at(-1)!;
-    expect(a.targetId).toBe(r.deviceId);
-    expect(JSON.stringify(a.changes)).not.toContain(r.pairCode);
+    expect(a.targetId).toBe(r.data.deviceId);
+    expect(JSON.stringify(a.changes)).not.toContain(r.data.pairCode);
     expect(JSON.stringify(a.changes)).toContain("set");
   });
 
   it("the code pairs one browser within 30 minutes and then never again", async () => {
     const r = await okCreate("Pair once");
-    const first = await pairDeviceAction(SLUG, r.pairCode.toLowerCase());
+    const first = await pairDeviceAction(SLUG, r.data.pairCode.toLowerCase());
     expect(first).toEqual({ ok: true, label: "Pair once" });
     const cookie = jar.get(FLOOR_DEVICE_COOKIE)!;
     expect(cookie.options).toMatchObject({ httpOnly: true, sameSite: "lax", path: `/${SLUG}/floor`, maxAge: 400 * 24 * 60 * 60 });
     const token = readSignedValue(cookie.value, SECRET)!;
-    const row = await db.floorDevice.findFirstOrThrow({ where: { id: r.deviceId, companyId: co.a.id } });
+    const row = await db.floorDevice.findFirstOrThrow({ where: { id: r.data.deviceId, companyId: co.a.id } });
     expect(row.tokenHash).toBe(hashDeviceToken(token));
     expect(row.pairedAt).not.toBeNull();
     expect(row.pairCodeHash).toBeNull();
 
     jar.clear();
-    const again = await pairDeviceAction(SLUG, r.pairCode);
+    const again = await pairDeviceAction(SLUG, r.data.pairCode);
     expect(again).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
     expect(jar.has(FLOOR_DEVICE_COOKIE)).toBe(false);
   });
@@ -104,31 +104,31 @@ describe("FLR devices and codes", () => {
   it("an expired code fails and a code of another company fails", async () => {
     const r = await okCreate("Late");
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 31 * 60_000 });
-    expect(await pairDeviceAction(SLUG, r.pairCode)).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
+    expect(await pairDeviceAction(SLUG, r.data.pairCode)).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
     vi.useRealTimers();
-    expect(await pairDeviceAction(OTHER, r.pairCode)).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
+    expect(await pairDeviceAction(OTHER, r.data.pairCode)).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
     expect(jar.has(FLOOR_DEVICE_COOKIE)).toBe(false);
     // still unpaired and the code still works inside its window
-    expect(await pairDeviceAction(SLUG, r.pairCode)).toMatchObject({ ok: true });
+    expect(await pairDeviceAction(SLUG, r.data.pairCode)).toMatchObject({ ok: true });
   });
 
   it("a new pairing code replaces the old one", async () => {
     const r = await okCreate("Renewed");
     viewer = as(co.a, co.a.admin, "manager");
-    const n = await newPairCodeAction(SLUG, r.deviceId);
+    const n = await newPairCodeAction(SLUG, r.data.deviceId);
     if (!n.ok) throw new Error("no code");
-    expect(await pairDeviceAction(SLUG, r.pairCode)).toMatchObject({ ok: false });
-    expect(await pairDeviceAction(SLUG, n.pairCode)).toMatchObject({ ok: true });
+    expect(await pairDeviceAction(SLUG, r.data.pairCode)).toMatchObject({ ok: false });
+    expect(await pairDeviceAction(SLUG, n.data.pairCode)).toMatchObject({ ok: true });
   });
 
   it("pairing is rate-limited and a limited try writes nothing", async () => {
     const r = await okCreate("Limited");
     for (let i = 0; i < 5; i++) expect(await pairDeviceAction(SLUG, "AAAAAA")).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
-    const blocked = await pairDeviceAction(SLUG, r.pairCode);
+    const blocked = await pairDeviceAction(SLUG, r.data.pairCode);
     expect(blocked.ok).toBe(false);
     expect(blocked).toHaveProperty("message");
     expect(jar.has(FLOOR_DEVICE_COOKIE)).toBe(false);
-    expect((await db.floorDevice.findFirstOrThrow({ where: { id: r.deviceId, companyId: co.a.id } })).tokenHash).toBeNull();
+    expect((await db.floorDevice.findFirstOrThrow({ where: { id: r.data.deviceId, companyId: co.a.id } })).tokenHash).toBeNull();
   });
 
   it("a new floor code for a member replaces the old one and is audited without the code", async () => {
@@ -136,15 +136,15 @@ describe("FLR devices and codes", () => {
     const one = await issueFloorCodeAction(SLUG, co.a.member);
     const two = await issueFloorCodeAction(SLUG, co.a.member);
     if (!one.ok || !two.ok) throw new Error("no code");
-    expect(one.code).toMatch(/^\d{6}$/);
+    expect(one.data.code).toMatch(/^\d{6}$/);
     const rows = await db.floorCode.findMany({ where: { companyId: co.a.id } });
     expect(rows).toHaveLength(1);
-    expect(rows[0].codeHash).toBe(hashFloor(co.a.id, two.code));
-    expect(rows[0].codeHash).not.toBe(hashFloor(co.a.id, one.code));
+    expect(rows[0].codeHash).toBe(hashFloor(co.a.id, two.data.code));
+    expect(rows[0].codeHash).not.toBe(hashFloor(co.a.id, one.data.code));
     const log = (await audits(co.a.id)).filter((a) => a.targetId === co.a.member);
     expect(log).toHaveLength(2);
     expect(JSON.stringify(log[1].changes)).toContain("replaced");
-    for (const a of log) for (const c of [one.code, two.code]) expect(JSON.stringify(a)).not.toContain(c);
+    for (const a of log) for (const c of [one.data.code, two.data.code]) expect(JSON.stringify(a)).not.toContain(c);
   });
 
   it("a person of another company or a deactivated person gets no floor code", async () => {
@@ -158,11 +158,11 @@ describe("FLR devices and codes", () => {
   it("an admin removes a device, audited; another company's device is not found", async () => {
     const r = await okCreate("Doomed");
     viewer = as(co.b, co.b.admin, "manager");
-    expect(await removeDeviceAction(OTHER, r.deviceId)).toEqual({ ok: false, error: "floorDevices.errDevice" });
+    expect(await removeDeviceAction(OTHER, r.data.deviceId)).toEqual({ ok: false, error: "floorDevices.errDevice" });
     viewer = as(co.a, co.a.admin, "manager");
-    expect(await removeDeviceAction(SLUG, r.deviceId)).toEqual({ ok: true });
-    expect(await db.floorDevice.count({ where: { id: r.deviceId, companyId: co.a.id } })).toBe(0);
-    expect((await audits(co.a.id)).at(-1)!.targetId).toBe(r.deviceId);
+    expect(await removeDeviceAction(SLUG, r.data.deviceId)).toEqual({ ok: true, data: null });
+    expect(await db.floorDevice.count({ where: { id: r.data.deviceId, companyId: co.a.id } })).toBe(0);
+    expect((await audits(co.a.id)).at(-1)!.targetId).toBe(r.data.deviceId);
   });
 
   it("a non-admin is refused and nothing is written", async () => {

@@ -52,7 +52,7 @@ describe("FLR areas page", () => {
   it("an admin saves, edits, switches off and removes an area, each change audited", async () => {
     viewer = asViewer(co.admin, "manager");
     const input = { key: "line-3", name: "Linie 3", unitId: co.unit, roleId: co.role, anonymous: true, on: true };
-    expect(await saveAreaAction(co.slug, input)).toEqual({ ok: true });
+    expect(await saveAreaAction(co.slug, input)).toEqual({ ok: true, data: null });
     const area = await db.floorArea.findFirstOrThrow({ where: { companyId: co.id, key: "line-3" } });
     expect(area).toMatchObject({ name: "Linie 3", anonymous: true, on: true });
 
@@ -60,13 +60,13 @@ describe("FLR areas page", () => {
     expect(await saveAreaAction(co.slug, input)).toEqual({ ok: false, error: "settingsAreas.errKeyTaken" });
     expect(await saveAreaAction(co.slug, { ...input, key: "line-9", roleId: co.otherRole })).toEqual({ ok: false, error: "settingsAreas.errRole" });
 
-    expect(await saveAreaAction(co.slug, { ...input, id: area.id, name: "Linie 3 Nord", anonymous: false })).toEqual({ ok: true });
+    expect(await saveAreaAction(co.slug, { ...input, id: area.id, name: "Linie 3 Nord", anonymous: false })).toEqual({ ok: true, data: null });
     expect(await db.floorArea.findFirstOrThrow({ where: { id: area.id, companyId: co.id } })).toMatchObject({ name: "Linie 3 Nord", anonymous: false });
 
-    expect(await setAreaOnAction(co.slug, area.id, false)).toEqual({ ok: true });
+    expect(await setAreaOnAction(co.slug, area.id, false)).toEqual({ ok: true, data: null });
     expect((await db.floorArea.findFirstOrThrow({ where: { id: area.id, companyId: co.id } })).on).toBe(false);
 
-    expect(await removeAreaAction(co.slug, area.id)).toEqual({ ok: true });
+    expect(await removeAreaAction(co.slug, area.id)).toEqual({ ok: true, data: null });
     expect(await db.floorArea.count({ where: { companyId: co.id } })).toBe(0);
 
     const rows = await audits();

@@ -8,7 +8,7 @@ export type OrgError = Extract<MessageKey, `settingsOrg.err${string}`>;
 export type UnitInput = { key: string; name: string; kind: string; headcount: number; parentId: string | null };
 export type UnitPatch = Omit<UnitInput, "key">;
 export type RoleInput = { orgUnitId: string; title: string; reportsToId: string | null; decides: string[]; spendLimitEur: number | null };
-export type SeatInput = { roleId: string; name: string; userId: string | null };
+type SeatInput = { roleId: string; name: string; userId: string | null };
 export type RouteInput = {
   key: string; type: string; keywords: string[]; ownerRoleId: string | null;
   deputyRoleId: string | null; buddyRoleId: string | null; wait: string;
@@ -41,7 +41,7 @@ export function keywordsRule(keywords: readonly string[]): OrgError | null {
 }
 
 /** Key shape, then uniqueness among `existing` keys. */
-export function keyRule(key: string, existing: readonly string[], shape: RegExp = UNIT_KEY): OrgError | null {
+function keyRule(key: string, existing: readonly string[], shape: RegExp = UNIT_KEY): OrgError | null {
   if (!shape.test(key)) return "settingsOrg.errKeyFormat";
   return existing.includes(key) ? "settingsOrg.errKeyDuplicate" : null;
 }
@@ -58,7 +58,7 @@ function loops(id: string, parentId: string | null, parentOf: (x: string) => str
 }
 
 /** A role may not report to itself, directly or through others. `roleId` null = a new role (cannot loop). */
-export function reportsToRule(k: Knowledge, roleId: string | null, reportsToId: string | null): OrgError | null {
+function reportsToRule(k: Knowledge, roleId: string | null, reportsToId: string | null): OrgError | null {
   if (reportsToId === null) return null;
   if (!k.roles.some((r) => r.id === reportsToId)) return "settingsOrg.errNotFound";
   if (roleId === null) return null;
@@ -70,12 +70,12 @@ export function reportsToRule(k: Knowledge, roleId: string | null, reportsToId: 
 const routeNames = (k: Knowledge, roleId: string) =>
   k.rules.some((r) => r.ownerRoleId === roleId || r.deputyRoleId === roleId || r.buddyRoleId === roleId);
 
-export function removeRoleRule(k: Knowledge, roleId: string): OrgError | null {
+function removeRoleRule(k: Knowledge, roleId: string): OrgError | null {
   if (!k.roles.some((r) => r.id === roleId)) return "settingsOrg.errNotFound";
   return routeNames(k, roleId) ? "settingsOrg.errRoleOnRoute" : null;
 }
 
-export function removeUnitRule(k: Knowledge, unitId: string): OrgError | null {
+function removeUnitRule(k: Knowledge, unitId: string): OrgError | null {
   if (!k.units.some((u) => u.id === unitId)) return "settingsOrg.errNotFound";
   return k.roles.some((r) => r.orgUnitId === unitId && routeNames(k, r.id)) ? "settingsOrg.errUnitOnRoute" : null;
 }

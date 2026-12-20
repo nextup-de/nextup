@@ -14,7 +14,7 @@ export function mergeRows(into: ProjectPage, from: ProjectPage): MergeRow[] {
   ];
 }
 
-export type ImportEvent = { type: "project.page.added" | "project.tool.edited"; payload: Record<string, unknown> };
+type ImportEvent = { type: "project.page.added" | "project.tool.edited"; payload: Record<string, unknown> };
 export type ImportStep = { browserId: string; events: ImportEvent[]; tooLong: boolean };
 
 const KIND_OF = { page: "doc", checklist: "checklist", table: "table", link: "links" } as const;

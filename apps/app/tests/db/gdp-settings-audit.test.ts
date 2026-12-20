@@ -100,23 +100,23 @@ describe("GDP settings audit", () => {
       expect(await saveCalendarAction({}, form({ slug: A, region: "DE-BY", workdays: ["1", "2", "3", "4"], extraHolidays: "2026-12-24", extraWorkdays: "" }))).toEqual({ ok: true }));
 
     const unit = await step("audit.settings.org", "unit", async () =>
-      expect(await addUnitAction(A, { key: "ENG", name: "Engineering", kind: "dept", headcount: 3, parentId: null })).toEqual({ ok: true }));
+      expect(await addUnitAction(A, { key: "ENG", name: "Engineering", kind: "dept", headcount: 3, parentId: null })).toEqual({ ok: true, data: null }));
     const unitRow = await db.orgUnit.findFirstOrThrow({ where: { companyId: a.id, key: "ENG" } });
     expect(unit.targetId).toBe(unitRow.id);
     await step("audit.settings.org", "role", async () =>
-      expect(await addRoleAction(A, { orgUnitId: unitRow.id, title: "Eng lead", reportsToId: null, decides: ["tools"], spendLimitEur: 500 })).toEqual({ ok: true }));
+      expect(await addRoleAction(A, { orgUnitId: unitRow.id, title: "Eng lead", reportsToId: null, decides: ["tools"], spendLimitEur: 500 })).toEqual({ ok: true, data: null }));
     const role = await db.orgRole.findFirstOrThrow({ where: { companyId: a.id, title: "Eng lead" } });
     const route = await step("audit.settings.routing", "route", async () =>
-      expect(await saveRouteAction(A, { key: "r1", type: "Tools", keywords: ["tool"], ownerRoleId: role.id, deputyRoleId: null, buddyRoleId: null, wait: "1d" })).toEqual({ ok: true }));
+      expect(await saveRouteAction(A, { key: "r1", type: "Tools", keywords: ["tool"], ownerRoleId: role.id, deputyRoleId: null, buddyRoleId: null, wait: "1d" })).toEqual({ ok: true, data: null }));
     expect(route.targetId).toBe((await db.routingRule.findFirstOrThrow({ where: { companyId: a.id, key: "r1" } })).id);
 
     const seat = await step("audit.member.seat", "seat", async () =>
-      expect(await linkSeatAction(A, a.seat, a.member)).toEqual({ ok: true }));
+      expect(await linkSeatAction(A, a.seat, a.member)).toEqual({ ok: true, data: null }));
     expect(seat.targetId).toBe(a.seat);
     expect(seat.changes).toEqual({ userId: { before: null, after: a.member } });
 
     await step("audit.settings.goals", "goal", async () =>
-      expect(await addGoalAction(A, { title: "Fewer errors", kpi: "errors", target: "10", period: "Q1", orgUnitId: null, keywords: ["error"] })).toEqual({ ok: true }));
+      expect(await addGoalAction(A, { title: "Fewer errors", kpi: "errors", target: "10", period: "Q1", orgUnitId: null, keywords: ["error"] })).toEqual({ ok: true, data: null }));
 
     await step("audit.settings.notifications", "company", async () =>
       expect(await saveNotificationsSwitchAction({}, form({ slug: A, on: "off" }))).toEqual({ ok: true }));
@@ -125,7 +125,7 @@ describe("GDP settings audit", () => {
     await retryOutboxAction({}, form({ slug: A, id: "nope" }));
     expect(await count()).toBe(before);
 
-    await step("audit.member.totp_reset", "user", async () => expect(await resetTotpAction(A, a.manager2)).toEqual({ ok: true }));
+    await step("audit.member.totp_reset", "user", async () => expect(await resetTotpAction(A, a.manager2)).toEqual({ ok: true, data: null }));
     expect((await last(a.id)).targetId).toBe(a.manager2);
 
     const added = await step("audit.member.added", "user", async () => {

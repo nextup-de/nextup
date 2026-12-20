@@ -30,7 +30,7 @@ import { companyOf, askBrainAgent, type AgentBrainOptions } from "./brain";
 import { agentGateFor } from "./gate";
 import { withCompanyLock } from "./lock";
 
-export const AGENT_ACTOR = "system:agent";
+const AGENT_ACTOR = "system:agent";
 const AGENT_SOURCE = "agent";
 const LOCK_NAME = "agt";
 
@@ -67,7 +67,7 @@ const idOf = (companyId: string, idemKey: string): string => `e_agt_${companyId}
  * What the model was shown of a project, as one string: the last event on it that is not the agent's own (clock facts count) and the steps that
  * fell due. The project is asked again only when this differs from the mark of its last finished turn.
  */
-export function inputMarkOf(p: ReducedProject, log: { events: readonly { id: string; type: string; target: string | null }[] }, today: number): string {
+function inputMarkOf(p: ReducedProject, log: { events: readonly { id: string; type: string; target: string | null }[] }, today: number): string {
   let last = "-";
   for (const e of log.events) if (e.target === p.id && !e.type.startsWith("agent.")) last = e.id;
   const fell = p.steps.filter((s) => stepIsOpen(s) && s.dueDay !== null && s.dueDay < today).map((s) => s.id).sort();
@@ -212,7 +212,7 @@ export async function runAgentForCompany(company: AgentCompanyRow, now: Date = n
 }
 
 /** One pass over every company that is not a demo: one that fails is logged and the others go on. */
-export async function runAgentsOnce(now: Date = new Date(), opts: AgentRunOptions = {}): Promise<{ slug: string; result: AgentRunResult }[]> {
+async function runAgentsOnce(now: Date = new Date(), opts: AgentRunOptions = {}): Promise<{ slug: string; result: AgentRunResult }[]> {
   const out: { slug: string; result: AgentRunResult }[] = [];
   const companies = await getDb().company.findMany({ where: { stage: { not: "demo" } }, select: { id: true, slug: true, stage: true, seedJson: true }, orderBy: { createdAt: "asc" } });
   for (const company of companies) {

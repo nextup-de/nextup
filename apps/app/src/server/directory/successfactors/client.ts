@@ -15,7 +15,7 @@ const MAX_PAGES = 10_000;
 // D3: the only entities the adapter may read.
 const ENTITIES = new Set(["User", "EmpEmployment", "EmpJob", "FODepartment"]);
 
-export type GetOptions = { select: string[]; filter?: string; asOfDate?: string };
+type GetOptions = { select: string[]; filter?: string; asOfDate?: string };
 
 export type SuccessFactorsClient = {
   token(): Promise<string>;

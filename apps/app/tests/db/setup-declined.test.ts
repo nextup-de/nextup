@@ -52,34 +52,34 @@ afterAll(async () => {
 
 describe("We do not use this", () => {
   it("is for a stack admin only", async () => {
-    expect(await declineSystemAction(SLUG, "jira", "SAP PS")).toEqual({ ok: false, reason: "forbidden" });
+    expect(await declineSystemAction(SLUG, "jira", "SAP PS")).toEqual({ ok: false, error: "forbidden" });
     viewer = as("member");
-    expect(await declineSystemAction(SLUG, "jira", "SAP PS")).toEqual({ ok: false, reason: "forbidden" });
+    expect(await declineSystemAction(SLUG, "jira", "SAP PS")).toEqual({ ok: false, error: "forbidden" });
     viewer = as("manager");
-    expect(await declineSystemAction(SLUG, "jira", "SAP PS")).toEqual({ ok: false, reason: "forbidden" });
+    expect(await declineSystemAction(SLUG, "jira", "SAP PS")).toEqual({ ok: false, error: "forbidden" });
     expect(await db.auditEvent.count({ where: { companyId, action: "audit.connector.declined" } })).toBe(0);
   });
 
   it("needs a known system and a one-line reason", async () => {
     viewer = as("itAdmin");
-    expect(await declineSystemAction(SLUG, "sap", "no")).toEqual({ ok: false, reason: "system" });
-    expect(await declineSystemAction(SLUG, "jira", "   ")).toEqual({ ok: false, reason: "reason" });
+    expect(await declineSystemAction(SLUG, "sap", "no")).toEqual({ ok: false, error: "system" });
+    expect(await declineSystemAction(SLUG, "jira", "   ")).toEqual({ ok: false, error: "reason" });
   });
 
   it("writes audit.connector.declined with the system and the reason, and reopening clears it", async () => {
     viewer = as("itAdmin");
-    expect(await declineSystemAction(SLUG, "jira", "Projects stay\nin SAP PS")).toEqual({ ok: true });
-    expect(await declineSystemAction(SLUG, "teams", "Mail is enough")).toEqual({ ok: true });
+    expect(await declineSystemAction(SLUG, "jira", "Projects stay\nin SAP PS")).toEqual({ ok: true, data: null });
+    expect(await declineSystemAction(SLUG, "teams", "Mail is enough")).toEqual({ ok: true, data: null });
     const row = await db.auditEvent.findFirstOrThrow({ where: { companyId, action: "audit.connector.declined", targetId: "jira" } });
     expect(row).toMatchObject({ actorKind: "admin", actorUserId: ids.itAdmin, targetKind: "connector", source: "settings" });
     expect(row.changes).toEqual({ system: "jira", reason: "Projects stay in SAP PS" });
     expect(Object.keys(await loadDeclined(companyId)).sort()).toEqual(["jira", "teams"]);
 
-    expect(await reopenSystemAction(SLUG, "jira")).toEqual({ ok: true });
+    expect(await reopenSystemAction(SLUG, "jira")).toEqual({ ok: true, data: null });
     expect(await db.auditEvent.findFirstOrThrow({ where: { companyId, action: "audit.connector.reopened" } })).toMatchObject({ targetId: "jira", changes: { system: "jira" } });
     expect(Object.keys(await loadDeclined(companyId))).toEqual(["teams"]);
     // Reopening what is not declined writes nothing.
-    expect(await reopenSystemAction(SLUG, "jira")).toEqual({ ok: true });
+    expect(await reopenSystemAction(SLUG, "jira")).toEqual({ ok: true, data: null });
     expect(await db.auditEvent.count({ where: { companyId, action: "audit.connector.reopened" } })).toBe(1);
   });
 });
@@ -87,20 +87,20 @@ describe("We do not use this", () => {
 describe("Agreements", () => {
   it("is for a company admin only", async () => {
     viewer = as("itAdmin");
-    expect(await recordAgreementAction(SLUG, { kind: "dpa", status: "signed", date: "2026-11-02", signer: "CEO" })).toEqual({ ok: false, reason: "forbidden" });
+    expect(await recordAgreementAction(SLUG, { kind: "dpa", status: "signed", date: "2026-11-02", signer: "CEO" })).toEqual({ ok: false, error: "forbidden" });
   });
 
   it("refuses what the card would refuse", async () => {
     viewer = as("manager");
-    expect(await recordAgreementAction(SLUG, { kind: "dpa", status: "notNeeded", reason: "trust" })).toEqual({ ok: false, reason: "status" });
-    expect(await recordAgreementAction(SLUG, { kind: "dpa", status: "signed", date: "2999-01-01", signer: "CEO" })).toEqual({ ok: false, reason: "future" });
+    expect(await recordAgreementAction(SLUG, { kind: "dpa", status: "notNeeded", reason: "trust" })).toEqual({ ok: false, error: "status" });
+    expect(await recordAgreementAction(SLUG, { kind: "dpa", status: "signed", date: "2999-01-01", signer: "CEO" })).toEqual({ ok: false, error: "future" });
     expect(await db.auditEvent.count({ where: { companyId, action: "audit.company.agreement" } })).toBe(0);
   });
 
   it("records an agreement, and the newest record of a kind wins", async () => {
     viewer = as("manager");
-    expect(await recordAgreementAction(SLUG, { kind: "works", status: "signed", date: "2026-10-30", signer: "Works council chair" })).toEqual({ ok: true });
-    expect(await recordAgreementAction(SLUG, { kind: "works", status: "notNeeded", reason: "No works council" })).toEqual({ ok: true });
+    expect(await recordAgreementAction(SLUG, { kind: "works", status: "signed", date: "2026-10-30", signer: "Works council chair" })).toEqual({ ok: true, data: null });
+    expect(await recordAgreementAction(SLUG, { kind: "works", status: "notNeeded", reason: "No works council" })).toEqual({ ok: true, data: null });
     expect((await loadAgreements(companyId)).works).toMatchObject({ status: "notNeeded", reason: "No works council" });
   });
 });

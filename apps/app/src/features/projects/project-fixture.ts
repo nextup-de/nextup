@@ -7,7 +7,7 @@ import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import type { ReducedProject, Step } from "@/features/projects/types";
 
-export const WORKDAYS: ClockSpec = { mode: "workdays", calendar: DEFAULT_CALENDAR };
+const WORKDAYS: ClockSpec = { mode: "workdays", calendar: DEFAULT_CALENDAR };
 export const SEATS: SeatRow[] = [
   { id: "seat_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },
   { id: "seat_lb", roleId: "role_lead", label: "L. Brandt", userId: "u_lb", sort: 1 },
@@ -24,7 +24,7 @@ export const ev = (type: CaseEventType, actor: string, target: string | null, pa
   ({ id: "a" + n++, ts: 0, type, actor, actorUserId: USERS[actor] ?? null, target, payload, day });
 
 export const raised = (id = "c_a") => ev("case.raised", "J. Schmidt", id, { kind: "idea", title: "Idea", body: "text", routeId: "r1", assignee: "T. Vogel" });
-export const yes = (caseId = "c_a", projectId = "p_one") =>
+const yes = (caseId = "c_a", projectId = "p_one") =>
   ev("case.decided", "T. Vogel", caseId, { answer: "yes", projectId, lead: "L. Brandt", leadUserId: "u_lb", title: "Changeover cart" });
 /** A raised idea, a yes with L. Brandt leading, a baseline and the start on day 10. */
 export const startedLog = (): CaseEvent[] => [

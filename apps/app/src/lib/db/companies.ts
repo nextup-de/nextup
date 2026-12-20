@@ -1,6 +1,7 @@
 // Company reads. The only place that turns database rows into the shapes the app already knows
 // (`Tenant` from features/tenant, `Seed` from features/demo), so swapping the store never
 // reaches the pages.
+import type { Prisma } from "@prisma/client";
 import type { Role } from "@/config/roles";
 import type { DemoCompany, DemoUser } from "@/features/tenant/demo-companies";
 import type { Seed } from "@/features/demo/types";
@@ -9,7 +10,7 @@ import { parseSeed } from "@/features/demo/parse";
 import { structureSeed, type Knowledge } from "@/features/knowledge";
 import { loadApprovalConfig } from "./approvals-config";
 import { loadCalendar } from "./calendar";
-import { getDb } from "./client";
+import { getDb, type Db } from "./client";
 import { memo } from "./company-memo";
 import { loadKnowledge } from "./knowledge";
 import { loadCompanyRules, loadMovSinceDay } from "./rules";
@@ -71,6 +72,20 @@ export function findCompanyBySlug(slug: string): Promise<CompanyRecord | null> {
   });
 }
 
+/**
+ * The company with this slug, only the fields in `select`, or null. Read fresh every time (not memoised like
+ * `findCompanyBySlug`), so it is the one to use for a check that must see the latest stage or right after a write.
+ * `db`: a transaction's client when the read belongs to one.
+ */
+export function companyBySlug<S extends Prisma.CompanySelect>(slug: string, select: S, db: Pick<Db, "company"> = getDb()) {
+  return db.company.findUnique({ where: { slug }, select });
+}
+
+/** The id of the company with this slug, or null. Read fresh, as `companyBySlug`. */
+export async function companyIdBySlug(slug: string, db: Pick<Db, "company"> = getDb()): Promise<string | null> {
+  return (await companyBySlug(slug, { id: true }, db))?.id ?? null;
+}
+
 /** Login step 1: which company owns this work-email domain? */
 export async function findCompanyByEmailDomain(email: string): Promise<CompanyRecord | null> {
   const domain = email.split("@")[1]?.toLowerCase();
@@ -89,7 +104,7 @@ export async function findCompanyByEmailDomain(email: string): Promise<CompanyRe
  */
 export function loadSeed(slug: string): Promise<Seed | null> {
   return memo("seed", slug, async () => {
-    const row = await getDb().company.findUnique({ where: { slug }, select: { id: true, seedJson: true, stage: true } });
+    const row = await companyBySlug(slug, { id: true, seedJson: true, stage: true });
     return row ? companySeed(row) : null;
   });
 }
