@@ -15,7 +15,7 @@ const intervalMs = (): number => {
 let running = false;
 
 /** One round: plan, then deliver. Never throws, and a slow round is not started twice. */
-export async function notifyRound(now: Date = new Date()): Promise<void> {
+async function notifyRound(now: Date = new Date()): Promise<void> {
   if (running) return;
   running = true;
   try {

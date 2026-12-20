@@ -16,7 +16,7 @@ import { mailStatus } from "@/server/mail";
 import { call, opsConfig } from "@/server/tickets-sync";
 
 /** What this stack would report right now. Never throws: a broken part is a verdict, not an error. */
-export async function healthReport(slug: string): Promise<HealthReport> {
+async function healthReport(slug: string): Promise<HealthReport> {
   const [database, mail] = await Promise.all([databaseSnapshot(), mailStatus()]);
   const automation = await noticesSnapshot(mail).catch(() => null);
   const tasks = automation ? await noticeTasks().catch(() => []) : [];

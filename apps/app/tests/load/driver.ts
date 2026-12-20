@@ -21,8 +21,8 @@ import { loadKnowledge } from "../../src/lib/db/knowledge";
 
 /** D8's budget; the k6 script's thresholds repeat it (D9). */
 export const BUDGET = { p95Ms: 1000, maxErrorRate: 0.01, maxBodyBytes: 2 * 1024 * 1024 } as const;
-export const THINK_MS: readonly [number, number] = [1000, 3000];
-export const PAGES = ["inbox", "case"] as const;
+const THINK_MS: readonly [number, number] = [1000, 3000];
+const PAGES = ["inbox", "case"] as const;
 export type Page = (typeof PAGES)[number];
 
 export type LoadAccount = {
@@ -104,7 +104,7 @@ export async function selectAccounts(opts: SelectOptions): Promise<Selection> {
 export type CookieFile = { format: 1; baseUrl: string; slug: string; prefix: string; cookieName: string; thinkMs: [number, number]; accounts: LoadAccount[] };
 
 /** What comes before a page's path: the slug in path mode, nothing on a one-company stack. */
-export const prefixOf = (slug: string, single: boolean) => (single ? "" : `/${slug}`);
+const prefixOf = (slug: string, single: boolean) => (single ? "" : `/${slug}`);
 
 export function buildCookieFile(baseUrl: string, slug: string, accounts: LoadAccount[], single = false): CookieFile {
   return { format: 1, baseUrl, slug, prefix: prefixOf(slug, single), cookieName: SESSION_COOKIE, thinkMs: [THINK_MS[0], THINK_MS[1]], accounts };
@@ -133,11 +133,11 @@ export function writeCookieFile(path: string, file: CookieFile): void {
 
 // ---- the run -------------------------------------------------------------------------------------------------
 
-export type PageFigures = { page: Page; requests: number; errors: number; errorRate: number; p50: number; p95: number; p99: number; maxBytes: number; oversize: number };
+type PageFigures = { page: Page; requests: number; errors: number; errorRate: number; p50: number; p95: number; p99: number; maxBytes: number; oversize: number };
 export type Report = { baseUrl: string; slug: string; vus: number; accounts: number; durationSeconds: number; pages: PageFigures[] };
 
 /** Nearest-rank percentile of an ascending list. */
-export function percentile(sorted: readonly number[], p: number): number {
+function percentile(sorted: readonly number[], p: number): number {
   if (sorted.length === 0) return 0;
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))];
 }
@@ -184,7 +184,7 @@ async function visit(o: RunOptions, a: LoadAccount, page: Page, path: string): P
   }
 }
 
-export function summarise(samples: readonly Sample[]): PageFigures[] {
+function summarise(samples: readonly Sample[]): PageFigures[] {
   return PAGES.map((page) => {
     const mine = samples.filter((s) => s.page === page);
     const ms = mine.map((s) => s.ms).sort((a, b) => a - b);

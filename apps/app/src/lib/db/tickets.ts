@@ -111,22 +111,6 @@ export async function ticketsOf(companyId: string, reporterId: string): Promise<
   return rows.map(toRow);
 }
 
-/** /admin -> Tickets: every report of a company, newest first. */
-export async function ticketsOfCompany(companyId: string): Promise<TicketListRow[]> {
-  const rows = await getDb().ticket.findMany({
-    where: { companyId },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    select: listSelect,
-  });
-  return rows.map(toRow);
-}
-
-export async function openTicketCount(companyIds: string[]): Promise<number> {
-  if (companyIds.length === 0) return 0;
-  return getDb().ticket.count({ where: { companyId: { in: companyIds }, status: { in: ["new", "in_progress"] } } });
-}
-
 /** The screenshot of one report, for its owner or an admin - the caller checks which. */
 export async function ticketScreenshot(companyId: string, id: string) {
   return getDb().ticket.findFirst({

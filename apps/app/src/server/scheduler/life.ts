@@ -17,13 +17,13 @@ import { companySeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 
-export const LIFE_COMPANY_NAME = "Musterwerk GmbH";
+const LIFE_COMPANY_NAME = "Musterwerk GmbH";
 /**
  * The accounts the team demos Musterwerk from: they get something to click every working day (features/demo/life/plan.ts).
  * Kevin Schmid and Julia Rossi are the team's own. The other four are the click-through accounts for a prospect
  * (Dec 2026): an employee, a team leader, the production manager who decides, and the managing director.
  */
-export const LIFE_FOCUS_NAMES: readonly string[] = [
+const LIFE_FOCUS_NAMES: readonly string[] = [
   "Kevin Schmid",
   "Julia Rossi",
   "Omar Wolf",
@@ -44,7 +44,7 @@ const berlinHour = (now: Date): number =>
   Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(now));
 
 /** One company's day. Returns how many events were newly written. */
-export async function runLifeDay(company: { id: string; slug: string; seedJson: unknown; stage: string }, now: Date): Promise<number> {
+async function runLifeDay(company: { id: string; slug: string; seedJson: unknown; stage: string }, now: Date): Promise<number> {
   const db = getDb();
   const calendar = await loadCalendar(company.id);
   const iso = berlinDate(now);
@@ -86,7 +86,7 @@ export async function runLifeDay(company: { id: string; slug: string; seedJson: 
 }
 
 /** One pass over the generated demo companies. Never throws. */
-export async function runLifeOnce(now: Date = new Date()): Promise<{ slug: string; written: number }[]> {
+async function runLifeOnce(now: Date = new Date()): Promise<{ slug: string; written: number }[]> {
   const out: { slug: string; written: number }[] = [];
   const companies = await getDb().company.findMany({
     where: { name: LIFE_COMPANY_NAME, stage: { in: ["sandbox", "pilot"] } },

@@ -5,9 +5,9 @@
 import { decodeIdToken, idTokenKeyId, verifyIdTokenSignature, type Jwk } from "@/features/auth/entra";
 import type { TeamsApp } from "@/features/teams/config";
 
-export const BOT_ISSUER = "https://api.botframework.com";
+const BOT_ISSUER = "https://api.botframework.com";
 
-export type BotAuthFailure = "missing" | "token" | "keys" | "signature" | "issuer" | "audience" | "expired" | "serviceurl";
+type BotAuthFailure = "missing" | "token" | "keys" | "signature" | "issuer" | "audience" | "expired" | "serviceurl";
 export type BotAuth = { ok: true } | { ok: false; reason: BotAuthFailure };
 
 const SKEW_SECONDS = 300;

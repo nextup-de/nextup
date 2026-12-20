@@ -74,7 +74,7 @@ export function getSnapshot(slug: string): Persisted {
 }
 export const getServerSnapshot = () => SERVER;
 
-export function setLog(slug: string, log: EventLog) {
+function setLog(slug: string, log: EventLog) {
   cache.set(slug, { ...getSnapshot(slug), log });
   write(logKey(slug), log);
   emit();

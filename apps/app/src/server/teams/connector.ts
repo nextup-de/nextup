@@ -1,7 +1,7 @@
 // Outbound to the Bot Framework (TMS D8): an app token by client credentials, and the activity post.
 import type { TeamsApp } from "@/features/teams/config";
 
-export const BOT_SCOPE = "https://api.botframework.com/.default";
+const BOT_SCOPE = "https://api.botframework.com/.default";
 /** The token is renewed this long before it expires. */
 const EARLY_MS = 5 * 60 * 1000;
 

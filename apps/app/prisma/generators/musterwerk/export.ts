@@ -12,7 +12,7 @@ import { musterwerkStructure } from "./structure";
 export const DEFAULT_EMAIL_DOMAIN = "musterwerk.test";
 
 /** A DNS name in lower case: what stands after the @ of every generated address. */
-export function checkEmailDomain(domain: string): string {
+function checkEmailDomain(domain: string): string {
   if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(domain)) {
     throw new Error(`email domain "${domain}" must be a host name in lower case, e.g. nextuptest.onmicrosoft.com`);
   }
@@ -32,7 +32,7 @@ export function musterwerkCrew(opts: { slug: string; people: number; seed: numbe
   return { rng, knowledge, people };
 }
 
-export type ExportPerson = {
+type ExportPerson = {
   name: string;
   /** The sign-in name (userPrincipalName) and the address NextUp knows the person by. */
   email: string;

@@ -34,7 +34,7 @@ import { readBackupStatus } from "../../../src/server/backup-status";
 import { mailStatus } from "../../../src/server/mail";
 import { calendarOf, stackAdminProblems, wantsStackAdmin, type PilotConfig } from "./config";
 
-export type CsvProblem = { file: FileKind; line: number; column: string; text: string };
+type CsvProblem = { file: FileKind; line: number; column: string; text: string };
 export type CheckLine = GoLiveCheck & { text: string };
 export type BootstrapResult = {
   /**
@@ -73,7 +73,7 @@ export type BootstrapOptions = {
 
 const ACTOR = "pilot bootstrap";
 
-export function readStructureFiles(dir: string): StructureFiles {
+function readStructureFiles(dir: string): StructureFiles {
   const files: StructureFiles = {};
   for (const k of KINDS) {
     const p = path.join(dir, `${k}.csv`);

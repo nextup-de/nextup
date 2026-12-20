@@ -121,7 +121,7 @@ export async function syncCompany(company: { id: string; slug: string }, now = n
 }
 
 /** One pass over every company that has Jira on. */
-export async function syncJira(): Promise<void> {
+async function syncJira(): Promise<void> {
   if (!hasDatabase()) return;
   try {
     const companies = await companiesWithIntegrationOn(JIRA);

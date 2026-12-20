@@ -6,8 +6,8 @@ import { COLUMNS, type FileKind } from "../../../src/features/api/structure-csv"
 import { ascii, nameAt, namePermutation } from "../musterwerk/names";
 import { makeRng } from "../musterwerk/rng";
 
-export const SAMPLE_MIN_PEOPLE = 12;
-export const SAMPLE_MAX_PEOPLE = 2000;
+const SAMPLE_MIN_PEOPLE = 12;
+const SAMPLE_MAX_PEOPLE = 2000;
 export type SampleFiles = Record<FileKind, string>;
 
 const SITES = [{ key: "NORD", name: "Standort Nord" }, { key: "SUED", name: "Standort Süd" }, { key: "WEST", name: "Standort West" }] as const;

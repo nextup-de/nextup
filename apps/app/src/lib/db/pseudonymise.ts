@@ -13,7 +13,7 @@ import { loadSeats } from "./holders";
 import { loadMembers } from "./knowledge";
 import type { Tx } from "./org-edit";
 
-export type PseudonymiseCounts = {
+type PseudonymiseCounts = {
   /** Structured identity references changed: the user row, saved-by names and seat labels. */
   identityRefs: number;
   /** Private rows deleted: assistant turns, unpublished drafts, connections, notification choices, the Teams link, notices to them. */

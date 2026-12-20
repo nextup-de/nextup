@@ -20,7 +20,7 @@ function revalidateAssistant() {
   revalidatePath(adminBase() + "/company-data");
 }
 
-export type AssistSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid" | "bad-pattern";
+type AssistSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid" | "bad-pattern";
 export type AssistSettingsState = { ok?: boolean; code?: AssistSettingsCode; /** The pattern that does not compile. */ detail?: string };
 
 const Form = z.object({

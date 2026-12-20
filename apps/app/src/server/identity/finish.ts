@@ -15,7 +15,7 @@ import { safeNext } from "@/server/microsoft-login";
 import { entryFor, homeOf } from "@/server/setup-open";
 import { sameText } from "@/lib/db/exact-match";
 
-export const SSO_ERRORS = [
+const SSO_ERRORS = [
   "demo_company", "not_on", "state", "expired", "invalid_response", "email_unverified",
   "no_email", "unknown_user", "ambiguous", "inactive", "closed", "failed",
 ] as const;
@@ -32,7 +32,7 @@ export class SsoError extends Error {
 export type SsoProvider = "oidc" | "saml";
 
 export const loginErrorUrl = (slug: string, code: SsoErrorCode) => `${companyPrefix(slug)}/login?sso_error=${code}`;
-export const testedUrl = (slug: string, provider: SsoProvider) => `${companyPrefix(slug)}/settings/sign-in?tested=${provider}`;
+const testedUrl = (slug: string, provider: SsoProvider) => `${companyPrefix(slug)}/settings/sign-in?tested=${provider}`;
 
 type Found = { id: string; name: string; handle: string | null; role: string; active: boolean; isStackAdmin: boolean };
 

@@ -8,10 +8,10 @@ import { PILOT_REPORT_TEMPLATE } from "@/features/pilot/report-mail";
 import { MAIL_WAITING } from "./channels/mail";
 import { channelFor } from "./registry";
 
-export const DELIVER_BATCH = 50;
+const DELIVER_BATCH = 50;
 /** Wait after failed attempt 1..5; attempt 6 is the last. */
-export const BACKOFF_MS = [1, 5, 30, 120, 720].map((m) => m * 60_000);
-export const MAX_ATTEMPTS = BACKOFF_MS.length + 1;
+const BACKOFF_MS = [1, 5, 30, 120, 720].map((m) => m * 60_000);
+const MAX_ATTEMPTS = BACKOFF_MS.length + 1;
 /** How long a mail row waits for a relay before it is looked at again. */
 const WAIT_MS = 5 * 60_000;
 

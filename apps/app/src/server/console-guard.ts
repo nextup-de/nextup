@@ -18,7 +18,7 @@ import { m365SearchOn } from "@/lib/db/connections";
 import { getIntegration } from "@/lib/db/integrations";
 
 /** How the viewer came in. */
-export type ConsoleVia = AdminVia | "support";
+type ConsoleVia = AdminVia | "support";
 
 /** `supportUntil` is set for a support session only: when its grant ends. */
 export type ConsoleCompany = { companyId: string; slug: string; via: ConsoleVia; supportUntil?: Date };

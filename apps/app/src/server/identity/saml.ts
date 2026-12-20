@@ -84,15 +84,15 @@ function assertionFacts(xml: string): { id: string; notOnOrAfter: Date | null } 
   return { id, notOnOrAfter: t && !Number.isNaN(t.getTime()) ? t : null };
 }
 
-export type SamlCompleted = { claims: IdentityClaims; next: string; test: boolean };
+type SamlCompleted = { claims: IdentityClaims; next: string; test: boolean };
 
-export type SamlProvider = IdentityProvider & {
+type SamlProvider = IdentityProvider & {
   startLogin(input: { companyId: string; returnTo: string; test?: boolean }): Promise<LoginStart>;
   complete(input: LoginCallback): Promise<SamlCompleted>;
 };
 
 /** Null when the SAML row is missing, off or unparsable. */
-export async function samlProvider(companyId: string, origin: string): Promise<SamlProvider | null> {
+async function samlProvider(companyId: string, origin: string): Promise<SamlProvider | null> {
   if (!hasDatabase()) return null;
   const row = await getIntegration(companyId, "saml");
   if (!row || !row.on) return null;

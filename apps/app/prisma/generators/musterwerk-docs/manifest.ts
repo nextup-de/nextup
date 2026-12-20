@@ -33,7 +33,7 @@ export const MW_SITES: readonly { name: MwSiteName; groups: readonly MwGroup[] }
   { name: "Board", groups: ["MW-EXEC"] },
 ];
 
-export const MW_TENANT_DOMAIN = "nextuptest.onmicrosoft.com";
+const MW_TENANT_DOMAIN = "nextuptest.onmicrosoft.com";
 
 const PERSONA_GROUPS: readonly (readonly [string, readonly MwGroup[]])[] = [
   ["lena", ["MW-ALL", "MW-NORD"]],

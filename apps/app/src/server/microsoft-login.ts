@@ -58,7 +58,7 @@ import { entryFor, homeOf } from "@/server/setup-open";
 export { companyPrefix };
 
 /** Where Microsoft sends people back to. Must match the app registration exactly. */
-export function microsoftCallbackUrl(origin: string, slug: string): string {
+function microsoftCallbackUrl(origin: string, slug: string): string {
   return `${origin}${companyPrefix(slug)}/login/microsoft/callback`;
 }
 

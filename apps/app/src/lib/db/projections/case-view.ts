@@ -39,24 +39,24 @@ async function loadBase(companyId: string, now: Date): Promise<Base> {
   return { seed: { ...seed, seats }, ctx: { seats, roles, projects: [], members: await loadMembers(companyId), approvals: seed.approvals }, day };
 }
 
-export type CaseViewData = {
+type CaseViewData = {
   kind: string; status: string; open: boolean; routeId: string | null; assigneeSeatId: string | null; assigneeRoleId: string | null;
   escalatedRoleId: string | null; fromUserId: string | null; dueDay: number; firstAnswerDay: number | null; lastDay: number; lastSeq: number; accessKeys: string[];
 };
 
 /** The day of the last thing that happened to the case (its raising when nothing else did). */
-export function lastDayOf(c: ReducedCase): number {
+function lastDayOf(c: ReducedCase): number {
   return c.history.reduce((m, e) => Math.max(m, e.day | 0), c.raisedDay);
 }
 
 /** The day of the first answer, question, hand-over or decision, or null while none. */
-export function firstAnswerDayOf(c: ReducedCase): number | null {
+function firstAnswerDayOf(c: ReducedCase): number | null {
   const e = c.history.find((x) => ANSWER_TYPES.has(x.type));
   return e ? e.day | 0 : null;
 }
 
 /** One case as its row. */
-export function rowOf(c: ReducedCase, ctx: VisCtx, lastSeq: number): CaseViewData {
+function rowOf(c: ReducedCase, ctx: VisCtx, lastSeq: number): CaseViewData {
   return {
     kind: c.kind, status: c.status, open: c.open, routeId: c.routeId, assigneeSeatId: c.assigneeSeatId, assigneeRoleId: c.assigneeRoleId,
     escalatedRoleId: c.escalated?.toRoleId ?? null, fromUserId: c.fromUserId, dueDay: c.dueDay, firstAnswerDay: firstAnswerDayOf(c),

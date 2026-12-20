@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { ReportInput, confirmationMail, parseScreenshot, ticketLabel, type Screenshot } from "@/features/tickets";
 import { getViewerFor } from "@/features/auth/session";
-import { companyPrefix, companyUrl, singleCompany } from "@/features/tenant/urls";
+import { companyUrl, singleCompany } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { loadPrivacyPolicy } from "@/lib/db/privacy-settings";
 import { createTicket } from "@/lib/db/tickets";
@@ -104,9 +104,4 @@ export async function reportFromAdmin(raw: unknown): Promise<ReportResult> {
   const company = await getDb().company.findUnique({ where: { slug }, select: { id: true, stage: true } });
   if (!company) return { ok: false, error: `There is no company "${slug}" yet - create it first.` };
   return file({ companyId: company.id, slug, stage: company.stage, userId: null, role: "admin", email: null }, raw);
-}
-
-/** Where "My reports" lives for a company, as a link. */
-export async function reportsPath(slug: string): Promise<string> {
-  return `${companyPrefix(slug)}/reports`;
 }
