@@ -1,7 +1,7 @@
 // The Projects sidebar (features/projects/sidebar.ts): which projects layer 1 lists, and the editable
 // list of pages in layer 2.
 import { describe, expect, it } from "vitest";
-import { IDEA_EXTRA_TABS, IDEA_TABS, NO_PAGES, addPage, addTab, removeTab, shownTabs, mayReviseIdea, caseIdAt, daysLate, mayEditIdeaPages, movePage, pageList, projectIdAt, removePage, ringOf, sidebarIdeas, sidebarProjects, updatePage } from "@/features/projects/sidebar";
+import { IDEA_EXTRA_TABS, IDEA_TABS, NO_PAGES, addPage, addTab, removeTab, shownTabs, mayReviseIdea, caseIdAt, daysLate, mayEditIdeaPages, movePage, pageList, projectIdAt, removePage, ringOf, sidebarProjects, updatePage } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
 
 const proj = (number: number, status: ReducedProject["status"], overdue = false, title = "P" + number) =>
@@ -67,22 +67,9 @@ describe("project pages", () => {
 });
 
 describe("ideas in the sidebar", () => {
-  const row = (id: string, o: Partial<Parameters<typeof sidebarIdeas>[0][number]> = {}) =>
-    ({ id, title: id, open: true, paused: false, overdue: false, talk: false, status: "waiting", archive: null, sortDay: 0, ...o });
-
   it("finds an idea's page", () => {
     expect(caseIdAt("/cases/c7")).toBe("c7");
     expect(caseIdAt("/cases")).toBeNull();
-  });
-
-  it("lists the open ones by stage: late first, then your move, then the newest", () => {
-    const list = sidebarIdeas([
-      row("old", { sortDay: 1 }), row("new", { sortDay: 5 }), row("mine", { sortDay: 0 }), row("late", { overdue: true }),
-      row("talk", { talk: true, sortDay: 3 }), row("done", { open: false }), row("project", { archive: "project" }),
-    ], (id) => id === "mine");
-    expect(list.map((i) => i.id)).toEqual(["late", "mine", "new", "talk", "old"]);
-    expect(list.find((i) => i.id === "talk")?.stage).toBe("decision");
-    expect(list.find((i) => i.id === "new")?.stage).toBe("lead");
   });
 
   it("lets everyone signed in who can open an idea edit its pages, an employee as much as a team lead", () => {

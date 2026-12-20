@@ -4,7 +4,6 @@
 // number comes from what the raiser wrote, how many back it, or how long it has been open.
 import type { Me, SeatRow } from "@/features/auth/identity";
 import type { Dept } from "@/features/demo/types";
-import { MIN_GROUP } from "@/features/metrics/types";
 import type { EventLog } from "./events";
 import { actorLabel, type ActorLabels } from "./actor-label";
 import type { ReducedCase } from "./reducer";
@@ -67,15 +66,6 @@ export function feedCover(c: Pick<ReducedCase, "upside" | "age" | "open">, suppo
 // "You" is whoever has your user id; the names are labels, only shown.
 export type Backer = { userId: string | null; name: string };
 export const isMe = (b: Backer, me: Me): boolean => me.userId !== null && b.userId === me.userId;
-export function supportLine(backers: readonly Backer[], me: Me): string {
-  const mine = backers.some((b) => isMe(b, me));
-  const shown = [...(mine ? ["You"] : []), ...backers.filter((b) => !isMe(b, me)).map((b) => b.name)];
-  if (!shown.length) return "Nobody backs this yet";
-  if (shown.length === 1) return mine ? "You back this" : shown[0] + " backs this";
-  if (shown.length === 2) return shown[0] + " and " + shown[1];
-  const rest = shown.length - 2;
-  return shown[0] + ", " + shown[1] + " and " + rest + (rest === 1 ? " other" : " others");
-}
 
 // A card matches a department chip when it was raised there or names that department as affected.
 export const inDept = (tags: readonly string[], dept: string) => dept === "All" || tags.includes(dept);
@@ -110,18 +100,6 @@ export function deptChips(seed: { depts: readonly UnitNode[] }, countOf: (name: 
   const chips = ranked.filter((x) => x.n > 0).slice(0, max).map((x) => x.name);
   if (chosen !== "All" && names.includes(chosen) && !chips.includes(chosen)) chips.splice(Math.min(chips.length, max - 1), 1, chosen);
   return { chips, more: ranked.map((x) => x.name).filter((n) => !chips.includes(n)) };
-}
-
-// The supporters line on a card: a unit is named only with at least MIN_GROUP supporters from it (a
-// disclosure control, D6); otherwise the count. "You" alone, or nobody, have their own lines.
-export type SupportSummary = { kind: "none" } | { kind: "you" } | { kind: "count"; count: number } | { kind: "unit"; count: number; unit: string };
-export function supportSummary(backers: readonly (Backer & { unit?: string | null })[], me: Me): SupportSummary {
-  if (!backers.length) return { kind: "none" };
-  if (backers.length === 1 && isMe(backers[0], me)) return { kind: "you" };
-  const per = new Map<string, number>();
-  for (const b of backers) if (b.unit) per.set(b.unit, (per.get(b.unit) ?? 0) + 1);
-  const top = [...per.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
-  return top && top[1] >= MIN_GROUP ? { kind: "unit", count: top[1], unit: top[0] } : { kind: "count", count: backers.length };
 }
 
 // The case's newest visible event, for the line on the card (D16). `role` is the actor's role id when

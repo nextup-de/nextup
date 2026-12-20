@@ -37,22 +37,6 @@ export const daysLate = (p: Pick<ReducedProject, "overdue" | "dueDay">, day: num
 
 // ── Ideas in layer 1 ────────────────────────────────────────────────────────────────────────────────
 
-/** Where an open idea stands: on the team lead's desk, or talked over on its way to a decision. */
-type IdeaStage = "lead" | "decision";
-/** What layer 1 needs of an Overview row (features/cases/rows.ts DashRow). */
-export type IdeaRowFacts = { id: string; title: string; open: boolean; paused: boolean; overdue: boolean; talk: boolean; status: string; archive: unknown; sortDay: number };
-export type SidebarIdea = { id: string; title: string; stage: IdeaStage; late: boolean; yourMove: boolean };
-
-/** The ideas still moving (the Overview's "Open"), by stage: late ones first, then your move, then the newest. */
-export function sidebarIdeas(rows: readonly IdeaRowFacts[], yourMove: (id: string) => boolean, query = ""): SidebarIdea[] {
-  const q = query.trim().toLowerCase();
-  return rows
-    .filter((r) => r.archive === null && (r.open || r.paused) && (!q || r.title.toLowerCase().includes(q)))
-    .map((r) => ({ id: r.id, title: r.title, stage: (r.talk ? "decision" : "lead") as IdeaStage, late: r.overdue, yourMove: yourMove(r.id), sortDay: r.sortDay }))
-    .sort((a, b) => Number(b.late) - Number(a.late) || Number(b.yourMove) - Number(a.yourMove) || b.sortDay - a.sortDay)
-    .map((i) => ({ id: i.id, title: i.title, stage: i.stage, late: i.late, yourMove: i.yourMove }));
-}
-
 /**
  * May this person add and edit an idea's pages? Everyone signed in who can open it: an employee as much as the team
  * lead who has it on their desk (the list only shows ideas the viewer may open).

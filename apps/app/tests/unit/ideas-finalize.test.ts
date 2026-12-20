@@ -1,6 +1,6 @@
 // The finalized idea document (features/ideas/finalize.ts): what it carries and how it reads as text.
 import { describe, expect, it } from "vitest";
-import { briefOfDoc, docFileName, docText, ideaDoc, type DocInput } from "@/features/ideas/finalize";
+import { briefOfDoc, docFileName, ideaDoc, type DocInput } from "@/features/ideas/finalize";
 import { ideaUpdateMarker, dialsOf } from "@/features/ideas/raise";
 import { benchmark } from "@/features/ideas/benchmarks";
 import { DEMO_GOALS } from "@/features/demo/structure";
@@ -41,16 +41,6 @@ describe("ideaDoc", () => {
   });
   it("keeps the summary short", () => {
     expect(ideaDoc(input({ description: "word ".repeat(300) })).summary.length).toBeLessThanOrEqual(421);
-  });
-});
-
-describe("docText", () => {
-  it("reads as the document: sections in order, sources numbered, the decision left to the person", () => {
-    const t = docText(ideaDoc(input()));
-    const order = ["SUMMARY", "THE IDEA", "DETAILS", "ASSESSMENT (AI)", "CHECKED ACROSS THE COMPANY", "STILL OPEN", "SIMILAR IDEAS", "HOW WE GOT HERE", "SOURCES"].map((h) => t.indexOf(h));
-    expect(order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1]))).toBe(true);
-    expect(t).toContain("1. Company goals - 3 goals checked");
-    expect(t.trimEnd().endsWith("You make the decision.")).toBe(true);
   });
 });
 

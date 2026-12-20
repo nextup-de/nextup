@@ -169,8 +169,6 @@ export type UnitPeople = {
   ofUnit: (unitId: string) => number;
 };
 
-export const NO_UNITS: UnitPeople = { ofUser: () => null, ofUnit: () => 0 };
-
 /** A person's unit is the unit of their first seat, else the one their department names (lib/db/metrics.ts counts the same way). */
 export function unitPeople(org: DeptOrg): UnitPeople {
   const unitOfRole = new Map(org.roles.map((r) => [r.id, r.orgUnitId]));

@@ -195,7 +195,7 @@ The demo script (`/demo`) reads as the AI does but is prepared text, with no mod
   each, ticked once answered, opening to that reply's words. With a reading the model words its questions
   anew each turn, so an earlier one that is no longer listed stays with no tick: it may only have been
   reworded.
-- **The rail on the right: the five points a decision needs** (`RAIL`, `railOf`; with a reading the rail
+- **The rail on the right: the five points a decision needs** (`RAIL_DEFS`, `railOf`; with a reading the rail
   lists the reading's open questions instead, in the order the model gave them): the same five, each
   with the one fact the person who decides cannot do without - a number on what it saves, who can
   decide it, a rough cost, the company goal, a small first step. A photo, who else it helps or how far a

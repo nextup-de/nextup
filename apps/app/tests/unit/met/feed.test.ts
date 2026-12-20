@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LOCAL_SEED } from "@/features/demo";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
-import { latestActivity, siteFilters, sortFeed, supportSummary, unitFilters } from "@/features/cases/feed";
+import { latestActivity, siteFilters, sortFeed, unitFilters } from "@/features/cases/feed";
 
 const SEED = LOCAL_SEED;
 // H. Sander holds the Quality lead desk (route r3), M. Roth the Engineering lead desk (the deputy).
@@ -71,15 +71,6 @@ describe("MET feed on real events", () => {
     expect(siteFilters(tree).map((u) => u.id)).toEqual(["S", "N", "X"]);
     expect(unitFilters(tree, "S")).toEqual([{ id: "S1", name: "Assembly" }]);
     expect(unitFilters(tree, "N")).toEqual([]);
-  });
-
-  it("5 supporters from one unit name the unit, 4 give the count", () => {
-    const me = { userId: "demo-u-1", seatIds: [], roleIds: [] };
-    const from = (k: number, unit: string) => Array.from({ length: k }, (_, i) => ({ userId: unit + i, name: unit + i, unit }));
-    expect(supportSummary([...from(5, "Werk Nord"), ...from(2, "Werk Süd")], me)).toEqual({ kind: "unit", count: 5, unit: "Werk Nord" });
-    expect(supportSummary([...from(4, "Werk Nord"), ...from(2, "Werk Süd")], me)).toEqual({ kind: "count", count: 6 });
-    expect(supportSummary([], me)).toEqual({ kind: "none" });
-    expect(supportSummary([{ userId: "demo-u-1", name: "Me", unit: "Werk Nord" }], me)).toEqual({ kind: "you" });
   });
 
   it("feedPreview.ts is gone and nothing under src imports it", () => {

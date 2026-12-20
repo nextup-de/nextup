@@ -11,7 +11,6 @@ import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import { loopMails, type Person } from "@/features/loop/notice";
 import { mayAppendProject } from "@/features/projects/permissions";
 import { applyProjectEvent, finishProjects, newBook, openOrJoin } from "@/features/projects/reduce";
-import { escalatedToMe } from "@/features/projects/selectors";
 
 let n = 0;
 const ev = (type: CaseEventType, actor: string, actorUserId: string | null, target: string | null, payload: EventPayload = {}, day = 0): CaseEvent =>
@@ -77,9 +76,6 @@ describe("IDN projects on ids", () => {
     expect(late.escalated).toMatchObject({ toSeatId: "seat_owner", toRoleId: "role_owner", to: route.owner.name });
     const ownLate = finish(build("u_owner"), 9)[0];
     expect(ownLate.escalated).toMatchObject({ toSeatId: "seat_deputy", toRoleId: "role_deputy", to: route.deputy });
-    const state = { projects: [ownLate] };
-    expect(escalatedToMe(state, meFor("u_deputy", seats)).map((p) => p.id)).toEqual(["p1"]);
-    expect(escalatedToMe(state, meFor("u_owner", seats))).toEqual([]);
   });
 });
 

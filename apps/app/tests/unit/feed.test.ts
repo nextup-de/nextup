@@ -1,7 +1,7 @@
 // The Feed's pure parts: the stage pill, the cover's number and line, the supporters line, the sorts.
 import { describe, expect, it } from "vitest";
 import { appendEvent, emptyLog } from "@/features/cases/events";
-import { deptChips, feedCover, feedStage, inDept, shortHook, shortStat, sortFeed, supportLine } from "@/features/cases/feed";
+import { deptChips, feedCover, feedStage, inDept, shortHook, shortStat, sortFeed } from "@/features/cases/feed";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
 
@@ -51,21 +51,6 @@ describe("feedCover", () => {
     expect(shortHook("one two three four five")).toBe("one two three four");
     expect(shortHook("of paid waiting per hire")).toBe("of paid waiting");
     expect(shortHook("every changeover under the old plan")).toBe("every changeover");
-  });
-});
-
-describe("supportLine", () => {
-  it("names first, the rest as a count; you first when you back it", () => {
-    const b = (name: string, userId: string | null = "u_" + name) => ({ name, userId });
-    const me = { userId: "u_SD", seatIds: [], roleIds: [] };
-    expect(supportLine([], me)).toBe("Nobody backs this yet");
-    expect(supportLine([b("Tom")], me)).toBe("Tom backs this");
-    expect(supportLine([b("SD")], me)).toBe("You back this");
-    expect(supportLine([b("Tom"), b("Lena")], me)).toBe("Tom and Lena");
-    expect(supportLine([b("Tom"), b("SD"), b("Lena"), b("Ana")], me)).toBe("You, Tom and 2 others");
-    expect(supportLine([b("Tom"), b("Lena"), b("Ana")], me)).toBe("Tom, Lena and 1 other");
-    // the same label under another id is somebody else
-    expect(supportLine([b("SD", "u_other")], me)).toBe("SD backs this");
   });
 });
 

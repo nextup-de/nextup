@@ -20,7 +20,6 @@ export type BenchmarkContext = {
 };
 
 export const DEFAULT_PUBLISH_THRESHOLD = 70;
-export const canPublish = (overall: number, threshold: number) => overall >= threshold;
 
 // Labels as the page shows them; the order is the order of the bars.
 const LABEL_KEY: Record<BenchmarkId, MessageKey> = {

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { meFor, meOfSeat, type Me } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { inviteSuggestions, invitedTo } from "@/features/cases/discussion";
-import { supportLine } from "@/features/cases/feed";
+import { isMe } from "@/features/cases/feed";
 import { reduce } from "@/features/cases/reducer";
 import { cosignRow, dashboardRow } from "@/features/cases/rows";
 import { deskPeople, deskThread } from "@/features/cases/thread";
@@ -88,9 +88,9 @@ describe("IDN case helpers by id", () => {
   it("the feed's you follows the user id", () => {
     const me = meOf("T. Vogel");
     const b = (name: string, userId: string | null) => ({ name, userId });
-    expect(supportLine([b("T. Vogel", me.userId)], me)).toBe("You back this");
-    expect(supportLine([b("T. Vogel", "u_other")], me)).toBe("T. Vogel backs this");
-    expect(supportLine([b("T. Vogel", null)], me)).toBe("T. Vogel backs this");
+    expect(isMe(b("T. Vogel", me.userId), me)).toBe(true);
+    expect(isMe(b("T. Vogel", "u_other"), me)).toBe(false);
+    expect(isMe(b("T. Vogel", null), me)).toBe(false);
   });
 
   it("viewing as a seat is that seat's role, not a name", () => {
