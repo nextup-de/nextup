@@ -87,7 +87,7 @@ export async function supportSignIn(code: string): Promise<SupportSignInState> {
   await forgive("adminLogin", who);
   console.info(`[admin] support ${now.toISOString()}`);
   await db.$transaction(async (tx) => {
-    await tx.supportGrant.update({ where: { id: grant.id }, data: { signins: appendSignin(grant.signins, now) } });
+    await tx.supportGrant.update({ where: { id: grant.id, companyId: grant.companyId }, data: { signins: appendSignin(grant.signins, now) } });
     await recordAudit(grant.companyId, { actor: { kind: "support", userId: null }, action: "audit.access.support_signin", target: { kind: "support_grant", id: grant.id }, source: "console" }, tx);
   });
   await issueAdminSession(supportBy(grant.id), false, "support", grant.expiresAt);

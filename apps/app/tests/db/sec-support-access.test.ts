@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } 
 import { ADMIN_COOKIE, signAdmin } from "@/features/auth/cookie";
 import type { Viewer } from "@/features/auth/session";
 import { getDb } from "@/lib/db/client";
+import { everyCompany, wipe } from "./tenant-wide";
 
 const SECRET = "sec-support-access-secret-0123456789";
 let cookie: string | undefined;
@@ -74,8 +75,8 @@ beforeEach(async () => {
   process.env.BREAK_GLASS_DIR = "/nonexistent-break-glass";
   cookie = undefined;
   viewer = null;
-  await db.supportGrant.deleteMany({});
-  await db.auditEvent.deleteMany({});
+  await wipe("SupportGrant");
+  await wipe("AuditEvent");
   forgive("adminLogin", "unknown");
 });
 
@@ -87,7 +88,7 @@ afterEach(() => {
 });
 
 afterAll(async () => {
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   await db.company.deleteMany({});
   await db.$disconnect();
 });
@@ -158,8 +159,8 @@ describe("SEC support access", () => {
 
     viewer = asViewer("manager:sup-demo", "sup-demo", "manager");
     expect(await grantSupportAction("sup-demo", { hours: 4, reason: "x" })).toEqual({ ok: false, error: "settingsSupport.errDemo" });
-    expect(await db.supportGrant.count()).toBe(0);
-    expect(await db.auditEvent.count({ where: { action: { startsWith: "audit.access.support" } } })).toBe(0);
+    expect(await db.supportGrant.count({ where: await everyCompany() })).toBe(0);
+    expect(await db.auditEvent.count({ where: { ...(await everyCompany()), action: { startsWith: "audit.access.support" } } })).toBe(0);
   });
 
   it("the log pages by 20 and the console's own support access still works", async () => {

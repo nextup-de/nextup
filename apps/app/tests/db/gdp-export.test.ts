@@ -162,9 +162,9 @@ describe("GDP export", () => {
     viewer = as(co.a, co.a.manager, "manager");
     const r = await requestExport(A, { kind: "company", deliverTo: "admin" });
     if (!r.ok) throw new Error("export failed");
-    await db.dataExport.update({ where: { id: r.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await db.dataExport.update({ where: { id: r.id, companyId: co.a.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
     expect((await req(co.a, r.id)).status).toBe(410);
-    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.id } });
+    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } });
     expect(row.file).toBeNull();
     expect(row.status).toBe("expired");
     expect(await exportFile(co.a.id, r.id, new Date())).toBeNull();
@@ -229,7 +229,7 @@ describe("GDP export", () => {
     // any company admin may mark it, not only the requester
     viewer = as(co.a, co.a.manager2, "manager");
     expect(await markExportDelivered(A, r.id, "  by HR,\n 12 Nov ")).toEqual({ ok: true });
-    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.id } });
+    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } });
     expect(row).toMatchObject({ deliveredByUserId: co.a.manager2, deliveryNote: "by HR, 12 Nov" });
     expect(row.deliveredAt).toBeInstanceOf(Date);
     const [audit] = await auditOf(co.a.id, "audit.privacy.delivered");
@@ -242,7 +242,7 @@ describe("GDP export", () => {
     viewer = as(co.a, co.a.manager, "manager");
     expect((await markExportDelivered(A, r.id)).ok).toBe(false);
     expect(await auditOf(co.a.id, "audit.privacy.delivered")).toHaveLength(1);
-    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id } })).deliveryNote).toBe("by HR, 12 Nov");
+    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } })).deliveryNote).toBe("by HR, 12 Nov");
   });
 
   it("marks two at once only once, needs no note, and refuses a copy NextUp sent or a company export", async () => {
@@ -264,7 +264,7 @@ describe("GDP export", () => {
     const marked = await auditOf(co.a.id, "audit.privacy.delivered");
     expect(marked.filter((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.id)).toHaveLength(1);
     expect(marked.find((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.id)!.changes).not.toHaveProperty("note");
-    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id } })).deliveryNote).toBeNull();
+    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } })).deliveryNote).toBeNull();
   });
 
   it("keeps the export unmarked when the audit row cannot be written", async () => {
@@ -280,7 +280,7 @@ describe("GDP export", () => {
       flags.failAudit = false;
       err.mockRestore();
     }
-    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id } })).deliveredAt).toBeNull();
+    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } })).deliveredAt).toBeNull();
   });
 
   it("keeps no ready export when the audit row cannot be written", async () => {

@@ -95,12 +95,12 @@ export async function createExport(companyId: string, a: { kind: "company" | "pe
 }
 
 /** Stores the file and flips the row to ready. Pass the transaction client to make it part of a larger commit. */
-export async function markReady(id: string, file: Buffer, size: number, expiresAt: Date, client: ExportClient = getDb()): Promise<void> {
-  await client.dataExport.update({ where: { id }, data: { status: "ready", file: new Uint8Array(file), sizeBytes: size, expiresAt, error: null } });
+export async function markReady(companyId: string, id: string, file: Buffer, size: number, expiresAt: Date, client: ExportClient = getDb()): Promise<void> {
+  await client.dataExport.update({ where: { id, companyId }, data: { status: "ready", file: new Uint8Array(file), sizeBytes: size, expiresAt, error: null } });
 }
 
-export async function markFailed(id: string, error: string): Promise<void> {
-  await getDb().dataExport.updateMany({ where: { id }, data: { status: "failed", file: null, error: error.slice(0, 300) || "failed" } });
+export async function markFailed(companyId: string, id: string, error: string): Promise<void> {
+  await getDb().dataExport.updateMany({ where: { id, companyId }, data: { status: "failed", file: null, error: error.slice(0, 300) || "failed" } });
 }
 
 /** The company's exports, newest first, without file bytes. */

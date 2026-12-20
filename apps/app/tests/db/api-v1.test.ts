@@ -174,7 +174,7 @@ describe("API acceptance", () => {
     const created = await createWebhookAction(slug, { url: "https://hooks.example.com/in", events: ["case.raised"], on: true });
     if (!created.ok || !created.id || !created.secret) throw new Error("webhook creation failed");
     // The page only takes https; the receiver is local http, so point the stored subscription at it.
-    await db.webhookSubscription.update({ where: { id: created.id }, data: { url: receiverUrl } });
+    await db.webhookSubscription.update({ where: { id: created.id, companyId }, data: { url: receiverUrl } });
 
     await dispatchOnce(); // starts the company's cursor at its newest event: history sends nothing
     const posted = await casesCreate(

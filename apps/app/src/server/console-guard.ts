@@ -35,7 +35,7 @@ export async function consoleCompany(): Promise<ConsoleCompany | null> {
   if (via !== "support") return { companyId: company.id, slug: company.slug, via };
   // isAdmin() has already refused an ended grant; this one is read for its end time.
   const id = await supportGrantId();
-  const grant = id ? await getDb().supportGrant.findUnique({ where: { id } }) : null;
+  const grant = id ? await getDb().supportGrant.findFirst({ where: { id, companyId: company.id } }) : null;
   if (!grant || grant.companyId !== company.id || !grantActive(grant, new Date())) return null;
   return { companyId: company.id, slug: company.slug, via, supportUntil: grant.expiresAt };
 }

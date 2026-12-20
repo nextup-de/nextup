@@ -69,7 +69,7 @@ export async function updateWebhookAction(slug: string, input: { id: string; url
     async (tx) => {
       const row = await find(tx, admin.companyId, input.id);
       if (!row) return null;
-      await tx.webhookSubscription.update({ where: { id: row.id }, data: { url: w.url, events: w.events, on: w.on, updatedBy: admin.userId } });
+      await tx.webhookSubscription.update({ where: { id: row.id, companyId: admin.companyId }, data: { url: w.url, events: w.events, on: w.on, updatedBy: admin.userId } });
       return { url: row.url, events: row.events, on: row.on };
     },
   );
@@ -94,7 +94,7 @@ export async function rotateSecretAction(slug: string, id: string): Promise<Webh
       if (!row) return "gone" as const;
       if (row.secrets.length >= 2) return "two" as const;
       await tx.webhookSubscription.update({
-        where: { id }, data: { secrets: [...row.secrets, seal(secret, key, webhookContext(admin.companyId))], updatedBy: admin.userId },
+        where: { id, companyId: admin.companyId }, data: { secrets: [...row.secrets, seal(secret, key, webhookContext(admin.companyId))], updatedBy: admin.userId },
       });
       return "ok" as const;
     },
@@ -117,7 +117,7 @@ export async function dropOldSecretAction(slug: string, id: string): Promise<Web
       const row = await find(tx, admin.companyId, id);
       if (!row) return "gone" as const;
       if (row.secrets.length < 2) return "one" as const;
-      await tx.webhookSubscription.update({ where: { id }, data: { secrets: row.secrets.slice(-1), updatedBy: admin.userId } });
+      await tx.webhookSubscription.update({ where: { id, companyId: admin.companyId }, data: { secrets: row.secrets.slice(-1), updatedBy: admin.userId } });
       return "ok" as const;
     },
   );
@@ -137,7 +137,7 @@ export async function deleteWebhookAction(slug: string, id: string): Promise<Web
     async (tx) => {
       const row = await find(tx, admin.companyId, id);
       if (!row) return null;
-      await tx.webhookSubscription.delete({ where: { id } });
+      await tx.webhookSubscription.delete({ where: { id, companyId: admin.companyId } });
       return { url: row.url, events: row.events, on: row.on };
     },
   );

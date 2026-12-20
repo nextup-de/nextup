@@ -37,8 +37,8 @@ describe("EID sso store", () => {
   it("touches an identity and lists a person's links", async () => {
     const link = await findIdentity(a.companyId, "oidc", ISSUER, "s1");
     expect(link?.lastSeenAt).toBeNull();
-    await touchIdentity(link!.id);
-    expect((await identitiesOf(a.people.Ann.id))[0].lastSeenAt).toBeInstanceOf(Date);
+    await touchIdentity(a.companyId, link!.id);
+    expect((await identitiesOf(a.companyId, a.people.Ann.id))[0].lastSeenAt).toBeInstanceOf(Date);
   });
 
   it("accepts a replay key once, and again only after it expired", async () => {
@@ -52,16 +52,16 @@ describe("EID sso store", () => {
 
   it("lets a stored request id be taken once", async () => {
     await saveOnce("req-1", a.companyId, new Date(Date.now() + 60_000));
-    expect(await takeOnce("req-1")).toBe(true);
-    expect(await takeOnce("req-1")).toBe(false);
-    expect(await takeOnce("never-stored")).toBe(false);
+    expect(await takeOnce("req-1", a.companyId)).toBe(true);
+    expect(await takeOnce("req-1", a.companyId)).toBe(false);
+    expect(await takeOnce("never-stored", a.companyId)).toBe(false);
     await saveOnce("req-2", a.companyId, new Date(Date.now() - 1000));
-    expect(await takeOnce("req-2")).toBe(false); // expired
+    expect(await takeOnce("req-2", a.companyId)).toBe(false); // expired
   });
 
   it("removes a person's links when the user is deleted", async () => {
     await getDb().user.delete({ where: { id: a.people.Ann.id, companyId: a.companyId } });
-    expect(await identitiesOf(a.people.Ann.id)).toEqual([]);
+    expect(await identitiesOf(a.companyId, a.people.Ann.id)).toEqual([]);
     expect(await findIdentity(a.companyId, "oidc", ISSUER, "s1")).toBeNull();
     expect(await findIdentity(b.companyId, "oidc", ISSUER, "s1")).not.toBeNull();
   });

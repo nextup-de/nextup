@@ -68,7 +68,7 @@ describe("API webhooks page", () => {
     const created = await createWebhookAction("api-a", { url: "https://hooks.example.com/in?token=abc", events: ["case.raised", "case.decided"], on: true });
     if (!created.ok || !created.id || !created.secret) throw new Error("create failed");
     expect(created.secret).toMatch(/^whsec_/);
-    const stored = await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.id } });
+    const stored = await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.id, companyId: ids.managerA.companyId } });
     expect(stored.secrets).toHaveLength(1);
     expect(stored.secrets[0]).not.toContain(created.secret);
     expect(open(stored.secrets[0], vaultKey()!, `webhook:${ids.managerA.companyId}`)).toBe(created.secret);
@@ -82,7 +82,7 @@ describe("API webhooks page", () => {
     expect((await dropOldSecretAction("api-a", created.id)).ok).toBe(false);
 
     expect((await updateWebhookAction("api-a", { id: created.id, url: "https://hooks.example.com/in", events: ["case.raised"], on: false })).ok).toBe(true);
-    expect(await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.id } })).toMatchObject({ on: false, events: ["case.raised"] });
+    expect(await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.id, companyId: ids.managerA.companyId } })).toMatchObject({ on: false, events: ["case.raised"] });
     expect(await updateWebhookAction("api-a", { id: created.id, url: "http://x.example", events: ["case.raised"] })).toEqual({ ok: false, error: "settingsWebhooks.errorHttps" });
 
     expect((await deleteWebhookAction("api-a", created.id)).ok).toBe(true);
@@ -119,8 +119,8 @@ describe("API webhooks page", () => {
     expect((await retryDeliveryAction("api-a", other.id)).ok).toBe(false);
     expect((await retryDeliveryAction("api-a", mail.id)).ok).toBe(false);
     expect((await retryDeliveryAction("api-a", hook.id)).ok).toBe(true);
-    expect(await db.outboxMessage.findUniqueOrThrow({ where: { id: hook.id } })).toMatchObject({ status: "pending", attempt: 0 });
-    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: other.id } })).status).toBe("failed");
+    expect(await db.outboxMessage.findUniqueOrThrow({ where: { id: hook.id, companyId: hook.companyId } })).toMatchObject({ status: "pending", attempt: 0 });
+    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: other.id, companyId: other.companyId } })).status).toBe("failed");
     expect((await audits(a)).length).toBe(before + 1);
   });
 
@@ -135,7 +135,7 @@ describe("API webhooks page", () => {
       expect(await retryDeliveryAction("api-a", hook.id)).toEqual(forbidden);
       await expect(pageProps()).rejects.toThrow("NOT_FOUND");
     }
-    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: hook.id } })).status).toBe("failed");
+    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: hook.id, companyId: hook.companyId } })).status).toBe("failed");
     expect(await db.webhookSubscription.count({ where: { companyId: ids.managerA.companyId } })).toBe(0);
     expect((await audits(ids.managerA.companyId)).length).toBe(before);
   });

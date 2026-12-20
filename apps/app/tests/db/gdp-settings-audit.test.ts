@@ -16,6 +16,7 @@ import { addGoalAction } from "@/server/actions/settings/goals";
 import { saveNotificationsSwitchAction, retryOutboxAction } from "@/server/actions/settings/notifications";
 import { addRoleAction, addUnitAction, linkSeatAction, saveRouteAction } from "@/server/actions/settings/org";
 import { resetTotpAction } from "@/server/actions/settings/totp-reset";
+import { everyCompany } from "./tenant-wide";
 
 const db = getDb();
 const A = "gdp-set-a";
@@ -154,7 +155,7 @@ describe("GDP settings audit", () => {
     expect(del.targetId).toBe(a.leaver);
     // The row stays after the user is gone.
     expect(await db.user.count({ where: { id: a.leaver, companyId: a.id } })).toBe(0);
-    expect(await db.auditEvent.count({ where: { id: del.id } })).toBe(1);
+    expect(await db.auditEvent.count({ where: { id: del.id, companyId: a.id } })).toBe(1);
 
     // No member's name or email occurs in any row.
     const dump = JSON.stringify(await rows(a.id)).toLowerCase();
@@ -166,7 +167,7 @@ describe("GDP settings audit", () => {
 
   it("a member calling an action is refused and nothing is written", async () => {
     const a = co.a;
-    const before = await db.auditEvent.count();
+    const before = await db.auditEvent.count({ where: await everyCompany() });
     viewer = as(a, a.plain, "member");
     expect(await saveCompanyAction({}, form({ slug: A, name: "Hacked" }))).toEqual({ error: "settingsCompany.forbidden" });
     expect(await addUnitAction(A, { key: "HAX", name: "Hax", kind: "dept", headcount: 1, parentId: null })).toEqual({ ok: false, error: "settingsOrg.errForbidden" });
@@ -177,7 +178,7 @@ describe("GDP settings audit", () => {
     expect((await setMemberRoleAction({}, form({ slug: A, userId: a.manager, role: "member" }))).error).toBeTruthy();
     expect((await deactivateMemberAction({}, form({ slug: A, userId: a.manager }))).error).toBeTruthy();
     expect((await memberSeatAction({}, form({ slug: A, userId: a.manager, seatId: a.seat }))).error).toBeTruthy();
-    expect(await db.auditEvent.count()).toBe(before);
+    expect(await db.auditEvent.count({ where: await everyCompany() })).toBe(before);
   });
 
   it("nothing is written for the other company", async () => {

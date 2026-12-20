@@ -13,6 +13,7 @@ import type { GoLiveDeps } from "@/lib/db/go-live";
 import { bootstrapPilot, exitCodeOf } from "../../prisma/generators/pilot/bootstrap";
 import { parsePilotConfig, type PilotConfig } from "../../prisma/generators/pilot/config";
 import { pilotSample } from "../../prisma/generators/pilot/sample";
+import { everyCompany } from "./tenant-wide";
 
 const db = getDb();
 const now = new Date("2026-11-03T09:00:00+01:00");
@@ -49,7 +50,7 @@ const counts = async (slug: string) => {
     audit: await db.auditEvent.count({ where }),
   };
 };
-const outbox = () => db.outboxMessage.count({});
+const outbox = async () => db.outboxMessage.count({ where: await everyCompany() });
 const hashes = async (companyId: string) =>
   (await db.user.findMany({ where: { companyId }, orderBy: { email: "asc" }, select: { email: true, loginCodeHash: true, loginCodeAt: true } }))
     .map((u) => `${u.email}|${u.loginCodeHash}|${u.loginCodeAt?.toISOString()}`);

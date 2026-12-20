@@ -35,12 +35,12 @@ function requestCache(companyId: string): CacheProvider {
       return { value, createdAt: Date.now() };
     },
     async getAsync(key: string): Promise<string | null> {
-      const row = await getDb().ssoReplay.findUnique({ where: { key: keyOf(key) } });
+      const row = await getDb().ssoReplay.findFirst({ where: { key: keyOf(key), companyId } });
       if (!row || row.expiresAt <= new Date()) return null;
       return new Date(row.expiresAt.getTime() - REQUEST_TTL_MS).toISOString();
     },
     async removeAsync(key: string | null): Promise<string | null> {
-      if (key) await takeOnce(keyOf(key));
+      if (key) await takeOnce(keyOf(key), companyId);
       return key;
     },
   };
@@ -130,7 +130,7 @@ export async function samlProvider(companyId: string, origin: string): Promise<S
       if (typeof profile.nameID !== "string" || !profile.nameID) throw new SsoError("invalid_response");
 
       // The request id is used up whatever node-saml did with it.
-      if (typeof profile.inResponseTo === "string") await takeOnce(`saml-req:${companyId}:${profile.inResponseTo}`);
+      if (typeof profile.inResponseTo === "string") await takeOnce(`saml-req:${companyId}:${profile.inResponseTo}`, companyId);
 
       const facts = profile.getAssertionXml ? assertionFacts(profile.getAssertionXml()) : null;
       if (!facts) throw new SsoError("invalid_response");
