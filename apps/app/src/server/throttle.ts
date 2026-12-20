@@ -51,6 +51,12 @@ export const RULES = {
   floorRaiseAll: { limit: 60, windowMs: 60 * 60_000 },
   /** Shop floor, a floor code tried, per device. Key `<device key>`. */
   floorCode: { limit: 5, windowMs: 15 * 60_000 },
+  /**
+   * Shop floor, a wrong floor code, per company from every device and address: a six-digit code cannot hold out
+   * against a guess spread over many addresses, so the whole company has one budget. A right code is refunded
+   * (server/actions/floor.ts). Key `<company id>`.
+   */
+  floorCodeAll: { limit: 50, windowMs: 60 * 60_000 },
   /** Shop floor, a status lookup by reference, per device. Key `<device key>`. */
   floorStatus: { limit: 20, windowMs: 10 * 60_000 },
   /** Shop floor, a pairing code tried, per address. Key clientKey(). */
