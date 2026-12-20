@@ -1,7 +1,7 @@
 // The Database card's three states and its warnings. The one that matters is "down": the app
 // keeps working on the demo tenant, so nothing looks broken and the card is the only signal.
 import { describe, expect, it } from "vitest";
-import { countRows, describeDatabase, SLOW_MS } from "@/features/admin/health";
+import { describeDatabase, SLOW_MS } from "@/features/admin/health";
 import { databaseNameOf, serverOf, type DatabaseFacts } from "@/lib/db/health";
 
 const facts = (over: Partial<DatabaseFacts> = {}): DatabaseFacts => ({
@@ -67,14 +67,6 @@ describe("describeDatabase", () => {
   it("warns about a slow round trip", () => {
     const r = describeDatabase({ configured: true, outage: null, facts: facts({ latencyMs: SLOW_MS + 1 }) });
     expect(r.warnings.join(" ")).toContain("slow");
-  });
-});
-
-describe("countRows", () => {
-  it("singularises the company count", () => {
-    const one = countRows(facts().counts);
-    expect(one[0].label).toBe("Company");
-    expect(countRows({ ...facts().counts, companies: 2 })[0].label).toBe("Companies");
   });
 });
 

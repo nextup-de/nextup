@@ -51,11 +51,6 @@ export function staticDemoPrefix(env: Env = process.env): string {
   return singleCompany(env) === STATIC_DEMO ? "" : "/" + STATIC_DEMO;
 }
 
-/** Where /admin lives: the host root on the admin subdomain, "/admin" otherwise. */
-export function adminBase(env: Env = process.env): string {
-  return tenantMode(env) === "subdomain" ? "" : "/admin";
-}
-
 /** An /admin page, absolute, for a mail: "/assistant" -> https://admin.<domain>/assistant or <origin>/admin/assistant. */
 export function adminUrl(path: string, env: Env = process.env): string {
   return tenantMode(env) === "subdomain" ? hostOrigin(`admin.${rootDomain(env)}`, env) + path : appOrigin(env) + "/admin" + path;

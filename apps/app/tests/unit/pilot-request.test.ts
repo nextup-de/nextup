@@ -1,6 +1,6 @@
 // The pilot request rules. Pure - no database.
 import { describe, expect, it } from "vitest";
-import { isRealRequest, pilotMailto, readPilotRequest, validatePilotRequest, type PilotRequest } from "@/features/pilot/request";
+import { readPilotRequest, validatePilotRequest, type PilotRequest } from "@/features/pilot/request";
 
 const good: PilotRequest = {
   name: "P. Meier",
@@ -14,7 +14,6 @@ const good: PilotRequest = {
 describe("validatePilotRequest", () => {
   it("accepts a real request", () => {
     expect(validatePilotRequest(good)).toEqual({});
-    expect(isRealRequest(good)).toBe(true);
   });
 
   it("names every empty required field, with its own message", () => {
@@ -50,15 +49,5 @@ describe("readPilotRequest", () => {
     expect(r.email).toBe("p.meier@globex.test");
     expect(r.council).toBe("not sure");
     expect(r.message).toBe("");
-  });
-});
-
-describe("pilotMailto", () => {
-  it("puts the company in the subject and every field in the body", () => {
-    const href = pilotMailto("hello@example.test", good);
-    expect(href.startsWith("mailto:hello@example.test?subject=")).toBe(true);
-    const body = decodeURIComponent(href.split("body=")[1]);
-    expect(body).toContain("Work e-mail: p.meier@globex.test");
-    expect(body).toContain("approving a tool under 5k");
   });
 });

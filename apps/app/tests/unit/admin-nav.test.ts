@@ -2,26 +2,19 @@
 // is wallpaper; the point is that "3 stuck" only appears when three are stuck.
 import { describe, expect, it } from "vitest";
 import { adminBase, jiraBadge, lockedOut } from "@/features/admin/nav";
-import { nextStage, STAGES, isStage } from "@/features/admin/stages";
+import { STAGES, isStage } from "@/features/admin/stages";
 
 describe("adminBase", () => {
   it("is /admin in path mode and the host root on the admin subdomain", () => {
     expect(adminBase("path")).toBe("/admin");
     expect(adminBase(undefined)).toBe("/admin");
     expect(adminBase("subdomain")).toBe("");
+    expect(adminBase("single")).toBe("/admin");
   });
 });
 
 describe("stages", () => {
-  it("walks demo -> sandbox -> pilot -> live and stops there", () => {
-    expect(nextStage("demo")).toBe("sandbox");
-    expect(nextStage("sandbox")).toBe("pilot");
-    expect(nextStage("pilot")).toBe("live");
-    expect(nextStage("live")).toBeNull();
-  });
-
-  it("has no next step for something that is not a stage", () => {
-    expect(nextStage("banana")).toBeNull();
+  it("knows a stage from something that is not one", () => {
     expect(isStage("banana")).toBe(false);
     expect(STAGES.every(isStage)).toBe(true);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signsOutOnMove, stageMeaning, STAGES } from "@/features/admin/stages";
+import { signsOutOnMove, STAGES } from "@/features/admin/stages";
 import { SETTINGS_SECTIONS } from "@/features/settings/sections";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
@@ -16,11 +16,6 @@ describe("PIL scaffold", () => {
     expect(signsOutOnMove("pilot", "live")).toBe(false);
     expect(signsOutOnMove("demo", "sandbox")).toBe(true);
     expect(signsOutOnMove("pilot", "sandbox")).toBe(true);
-  });
-
-  it("reads the promise days in the pilot line", () => {
-    expect(stageMeaning("pilot", 3)).toBe("Their real cases, with the 3-working-day promise running.");
-    expect(stageMeaning("sandbox", 3)).not.toContain("3");
   });
 
   it("has both sections", () => {
