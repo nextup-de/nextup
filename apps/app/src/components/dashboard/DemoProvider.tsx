@@ -19,35 +19,38 @@
 //     synchronously and only then fires the server action.
 //   * `ready` must stay false on the server and flip after hydration, or ten views that gate on
 //     it start rendering dates during SSR and every page hydration-mismatches at once.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+//
+// The parts live next to it: the seed and log in useDemoLog, the page look in usePageLook, the shell's passing state in
+// useShellUi, who is acting in usePersona, the one append in useEmit, switching person in usePersonaSwitch, the dev
+// panel's tools in useDevTools, the access check and the server-mode poll in useAccessAndRefresh.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { canAccess, ROLE_HOME, type Role } from "@/config/roles";
+import type { Role } from "@/config/roles";
 import { FLAGS, type FlagKey } from "@/config/flags";
-import type { SeedProject } from "@/features/projects/types";
-import { meFor, meOfSeat, type Me } from "@/features/auth/identity";
-import { appendEvent, emptyLog, newId, type CaseEvent, type EventLog, type EventPayload } from "@/features/cases/events";
-import type { AppEventType } from "@/features/cases/persist";
+import type { Me } from "@/features/auth/identity";
+import type { EventLog } from "@/features/cases/events";
 import { reduce, type State } from "@/features/cases/reducer";
 import { dayFormatter, type DayFmt } from "@/features/cases/rows";
-import { exportSnippet } from "@/features/cases/selectors";
-import { isSampleId, sampleDataOn, sampleFolderLinks, withSampleData, withSampleFolders } from "@/features/demo/sample-data";
-import { isAddedSample, sampleProjectEvents } from "@/features/demo/sample-project";
-import type { Persona, RolePersona, Seed, SeedCase } from "@/features/demo/types";
+import { sampleFolderLinks, withSampleFolders } from "@/features/demo/sample-data";
+import type { Persona, RolePersona, Seed } from "@/features/demo/types";
 import { normalizeDots, type Dots } from "@/features/design/dots";
 import { counts, demoData, type Counts, type DemoData } from "@/features/metrics";
-import { clearPrefs, getServerSnapshot, getSnapshot, resetLog, setPrefs, subscribe, updateLog } from "@/lib/demo-log";
-import { clearShots, dropShots } from "@/lib/shots";
+import { getServerSnapshot, getSnapshot, setPrefs, subscribe, updateLog } from "@/lib/demo-log";
 import { deptName as deptNameOf } from "@/lib/utils/format";
-import { trackCaseEvent } from "@/lib/test-analytics";
-import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
-import { loadCaseLog } from "@/server/actions/case-log";
-import { appendEventAction, deleteAddedAction, resetCompanyAction, switchUserAction, type AppendOutcome } from "@/server/actions/events";
-import { signOut } from "@/server/actions/auth";
 import type { ActDeps } from "./demo/act-deps";
 import { caseActs, type CaseActs } from "./demo/case-acts";
 import { projectActs, type ProjectAct } from "./demo/project-acts";
 import { useLocale, useT } from "@/i18n/client";
 import type { Locale } from "@/i18n";
+import { rememberDays, roleFromPath } from "./providerHelpers";
+import { useAccessAndRefresh } from "./useAccessAndRefresh";
+import { useDemoLog } from "./useDemoLog";
+import { useDevTools } from "./useDevTools";
+import { useEmit } from "./useEmit";
+import { usePageLook } from "./usePageLook";
+import { usePersona } from "./usePersona";
+import { usePersonaSwitch } from "./usePersonaSwitch";
+import { useShellUi } from "./useShellUi";
 
 export type Pop = "search" | "decisions" | "me" | "sort" | "filter" | "bell";
 type SheetKind = "no" | "ask" | "reply" | "hand" | "assign" | "askIdea" | "discuss" | "invite" | "checkin" | "accept" | "merge"; // the last five: components/shell/LoopSheets.tsx
@@ -110,28 +113,6 @@ export function useDemo(): DemoContext {
   return c;
 }
 
-// First visit: the URL says which role the visitor meant (/dashboard, /manager or /settings -> manager, /inbox or /leader -> leader: the one inbox is the leader's home, plan INB D3).
-// Everything else - the front door /[company] included - starts as the employee: the login sends
-// people in there, and the employee's Raise page is where every case begins.
-function roleFromPath(path: string): Role {
-  if (path === "/dashboard" || path.startsWith("/dashboard/") || path === "/manager" || path.startsWith("/manager/") || path === "/settings" || path.startsWith("/settings/")) return "manager";
-  if (path === "/leader" || path.startsWith("/leader/") || path === "/inbox" || path.startsWith("/inbox/")) return "leader";
-  return "member";
-}
-
-// A page with thousands of dates asks for a few hundred distinct days, and each answer walks the calendar and builds
-// an Intl formatter: remember what a formatter has said.
-function rememberDays(fmt: DayFmt): DayFmt {
-  const seen = new Map<number, string>();
-  return (d) => {
-    let out = seen.get(d);
-    if (out === undefined) { out = fmt(d); seen.set(d, out); }
-    return out;
-  };
-}
-
-const iniOf = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
-
 // What the shell knows about the company: slug + name for chrome, and the people - used for the
 // email in the profile menu, and (in server mode) to switch person from the dev panel.
 export type TenantInfo = {
@@ -176,12 +157,6 @@ type Props = {
 export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, children }: Props) {
   const serverMode = Boolean(viewer);
   const router = useRouter();
-  // Only the poll below refreshes by hand. The server actions here all end in revalidatePath, so their
-  // answer already carries the page as it now is (node_modules/next/dist/docs: revalidatePath, "Server
-  // Functions"). A router.refresh() after one is a second fetch of the old address: when it lands after the
-  // click that follows (Open the case, a row in the inbox, another person in the dev panel), Next goes back
-  // to that address or falls back to loading the whole page - the e2e:live smoke on staging hung on both.
-  const router_refresh = router.refresh;
   const pathname = usePathname();
   const slug = tenant.slug;
   const prefix = tenant.prefix;
@@ -194,24 +169,7 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   // gate their date rendering on it, so making it true on the server would hydration-mismatch
   // every page at once. The external store already has exactly this shape, so no effect is needed.
   const ready = persisted.loaded;
-
-  // Server mode: events this browser just appended, held until the server echoes them back.
-  // Appended synchronously so act.raise() can still return the new id to its caller.
-  const [pending, setPending] = useState<CaseEvent[]>([]);
   const [, startTransition] = useTransition();
-
-  // Drop optimistic events once the server's copy contains them. Adjusted during render rather
-  // than in an effect - React supports this for "derive state from a changed prop", and it avoids
-  // the extra commit an effect would cost.
-  const [seenLog, setSeenLog] = useState(initialLog);
-  if (serverMode && initialLog !== seenLog) {
-    setSeenLog(initialLog);
-    const have = new Set((initialLog?.events ?? []).map((e) => e.id));
-    setPending((p) => (p.some((e) => have.has(e.id)) ? p.filter((e) => !have.has(e.id)) : p));
-  }
-
-  // Cases loaded on their own page (VIS/D9). Kept in state, so the 8 s refreshes of the same page do not drop them.
-  const [loaded, setLoaded] = useState<{ events: CaseEvent[]; cases: SeedCase[]; projects: SeedProject[] }>({ events: [], cases: [], projects: [] });
 
   // The guess is made once per page load, so following a link (/raise -> /cases/x) keeps the persona.
   const [guessedRole] = useState(() => roleFromPath(appPath));
@@ -219,42 +177,7 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   // enforcing it in proxy.ts.
   const role: Role = viewer ? viewer.role : (persisted.prefs.role ?? guessedRole);
 
-  // The dev panel's Demo data switch: sample cases, ideas and projects around whoever is looking, in this tab only.
-  const sampleData = sampleDataOn(tenant, persisted.prefs.demo);
-  const [sampleDay] = useState(() => initialLog?.day ?? 0); // fixed at load, so +1 day still ages the sample cases
-  const sampleWho = useMemo(() => {
-    if (viewer) return { userId: viewer.userId, name: viewer.name, handle: viewer.handle };
-    const who = (shippedSeed.personas.find((r) => r.id === role) ?? shippedSeed.personas[shippedSeed.personas.length - 1]).who;
-    return { userId: who.userId ?? null, name: who.name, handle: who.handle };
-  }, [viewer, shippedSeed.personas, role]);
-
-  const seed = useMemo<Seed>(() => {
-    if (sampleData) return withSampleData(shippedSeed, { ...sampleWho, role }, sampleDay);
-    if (loaded.cases.length + loaded.projects.length === 0) return shippedSeed;
-    const cases = new Set(shippedSeed.cases.map((c) => c.id));
-    const projects = new Set((shippedSeed.projects ?? []).map((p) => p.id));
-    return {
-      ...shippedSeed,
-      cases: shippedSeed.cases.concat(loaded.cases.filter((c) => !cases.has(c.id))),
-      projects: (shippedSeed.projects ?? []).concat(loaded.projects.filter((p) => !projects.has(p.id))),
-    };
-  }, [shippedSeed, loaded, sampleData, sampleWho, role, sampleDay]);
-
-  const log = useMemo<EventLog>(() => {
-    if (!serverMode) return persisted.log;
-    const shipped = initialLog ?? emptyLog();
-    const known = new Set(shipped.events.map((e) => e.id));
-    const older = loaded.events.filter((e) => !known.has(e.id));
-    // What was done to the sample data stays in this browser: the server has no such cases.
-    // The dev panel's added sample projects stay too, with the switch on or off.
-    const sample = persisted.log.events.filter((e) => isSampleId(e.target) && (sampleData || isAddedSample(e.target)));
-    const base = older.length + sample.length === 0 ? shipped : { events: older.concat(shipped.events, sample), day: shipped.day };
-    const have = new Set(base.events.map((e) => e.id));
-    const extra = pending.filter((e) => !have.has(e.id));
-    if (extra.length === 0) return base;
-    const dayDelta = extra.reduce((n, e) => (e.type === "day.advanced" ? n + (e.payload.by ?? 1) : n), 0);
-    return { events: base.events.concat(extra), day: base.day + dayDelta };
-  }, [serverMode, persisted.log, initialLog, pending, loaded, sampleData]);
+  const { seed, log, sampleData, setPending, setLoaded } = useDemoLog({ tenant, shippedSeed, initialLog, viewer, persisted, role });
 
   // A seat id; an old stored name is not a seat of this company, so it reads as none.
   const leadAs = serverMode ? null : (seed.seats.some((s) => s.id === persisted.prefs.leadAs) ? persisted.prefs.leadAs ?? null : null);
@@ -264,79 +187,11 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   // A company with real people has no dev panel: its lists read through this switch, so for it the switch stays on.
   const demo = hasDemoContent && (tenant.demoTools === false || (persisted.prefs.demo ?? tenant.demoDataDefault ?? false));
   const dept = persisted.prefs.dept ?? "PRD";
-  const motion = persisted.prefs.motion ?? true;
-  // Animations off is a page-wide switch: globals.css stops every transition and keyframe under it.
-  useEffect(() => {
-    if (motion) delete document.documentElement.dataset.motion;
-    else document.documentElement.dataset.motion = "off";
-  }, [motion]);
-  // Round corners is page-wide too: globals.css unsets the --radius-* tokens under it.
-  const roundCorners = persisted.prefs.roundCorners ?? false;
-  useEffect(() => {
-    if (roundCorners) document.documentElement.dataset.corners = "round";
-    else delete document.documentElement.dataset.corners;
-  }, [roundCorners]);
-  // Black accent is page-wide too: globals.css points the --nh-brand* tokens at black under it.
-  const blackAccent = persisted.prefs.blackAccent ?? false;
-  useEffect(() => {
-    if (blackAccent) document.documentElement.dataset.accent = "black";
-    else delete document.documentElement.dataset.accent;
-  }, [blackAccent]);
-  // The dot grid: this browser's values when it has any, else the config default the Ground carries.
-  const { dotsStrength, dotSpacing } = persisted.prefs;
-  const dotsCustom = dotsStrength !== undefined || dotSpacing !== undefined;
-  const dots = normalizeDots({ dotsStrength, dotSpacing });
-  useEffect(() => {
-    const st = document.documentElement.style;
-    if (dotsStrength === undefined) st.removeProperty("--dots-strength"); else st.setProperty("--dots-strength", String(dotsStrength));
-    if (dotSpacing === undefined) st.removeProperty("--dot-spacing"); else st.setProperty("--dot-spacing", dotSpacing + "px");
-  }, [dotsStrength, dotSpacing]);
+  const { motion, roundCorners, blackAccent, dots, dotsCustom } = usePageLook(persisted.prefs);
 
-  const [q, setQ] = useState("");
-  const [pop, setPop] = useState<Pop | null>(null);
-  const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const [menu, setMenu] = useState(false);
-  const [dev, setDev] = useState(false);
   const [today] = useState(() => new Date()); // views render dates only once `ready`, so server/client never disagree on screen
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Set by logout: the persona is being forgotten and the login page is next, so the access
-  // check below must not send a manager on /dashboard "home" as whatever role the URL guessed.
-  const leaving = useRef(false);
-
-  // Roles are data: a role that may not open this path is sent home.
-  useEffect(() => {
-    if (ready && !leaving.current && !canAccess(role, appPath)) router.replace(prefix + ROLE_HOME[role]);
-  }, [ready, role, appPath, router, prefix]);
-
-  // Server mode: pick up what other people did. Without this, two testers each see only their
-  // own writes until they reload by hand - which is the whole thing this change exists to fix.
-  // Paused while the tab is hidden so a forgotten tab does not poll all afternoon.
-  useEffect(() => {
-    if (!serverMode) return;
-    const tick = () => { if (document.visibilityState === "visible") router_refresh(); };
-    const timer = setInterval(tick, 8000);
-    document.addEventListener("visibilitychange", tick);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
-  }, [serverMode, router_refresh]);
-
-  // ⌘K / Ctrl+K focuses the search box; Escape closes whatever is open.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        document.getElementById("nh-search")?.focus();
-        setPop("search");
-      } else if (e.key === "Escape") {
-        const el = document.getElementById("nh-search");
-        if (el && e.target === el) return; // the box clears its text first, closes on the second press
-        el?.blur();
-        setPop(null); setQ(""); setMenu(false); setSheet(null); setDev(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, serverMode });
+  const { q, setQ, pop, setPop, sheet, setSheet, toast, menu, setMenu, dev, setDev, showToast, closeAll } = useShellUi();
 
   const S = useMemo(() => reduce(seed, log), [seed, log]);
   // A sample project opened in this browser (a yes, the dev panel's Add sample project) gets its folder, as a real one does
@@ -350,87 +205,8 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   const t = useT();
   const locale = useLocale();
   const deptName = useCallback((id: string) => deptNameOf(seed.depts, id), [seed.depts]);
-
-  // The effective role + person. The team-leader role can be viewed as any desk holder (dev
-  // panel -> "inbox of"), so a hand-over or an escalation can be followed into the other inbox.
-  const persona = useMemo(() => {
-    const rp = seed.personas.find((r) => r.id === role) ?? seed.personas[seed.personas.length - 1];
-    // Server mode: the person is whoever is signed in, not a seed persona. Their name has to
-    // match a name used in the company's seed, or derive.ts matches nothing - the admin
-    // create-company action warns about that.
-    if (viewer) {
-      return {
-        role: rp,
-        who: { name: viewer.name, ini: iniOf(viewer.name), line: viewer.line || rp.who.line, handle: viewer.handle },
-      };
-    }
-    const seat = leadAs ? seed.seats.find((s) => s.id === leadAs) : undefined;
-    if (rp.id !== "leader" || !seat || (seat.userId !== null && seat.userId === rp.who.userId)) return { role: rp, who: rp.who };
-    // The persona shown for a seat takes the seat's label; the route and the buddy only tell which line to print.
-    const name = seat.label;
-    const r = seed.routes.find((x) => x.ownerSeatId === seat.id) ?? seed.routes.find((x) => x.ownerRoleId === seat.roleId);
-    const b = seed.buddies.find((x) => x.name === name);
-    const bDept = b ? seed.depts.find((d) => d.name === b.dept)?.id : undefined;
-    const pDept = r ? r.owner.dept : bDept ?? rp.dept;
-    const line = r ? r.owner.role + " · " + deptName(r.owner.dept) : b ? t("dashboard.providerTeamLead", { dept: b.dept }) : t("dashboard.providerDeputy", { dept: deptName(pDept) });
-    return { role: { ...rp, dept: pDept }, who: { name, ini: iniOf(name), line, handle: null, userId: seat.userId } };
-  }, [seed, role, leadAs, deptName, viewer, t]);
-
-  // Who is acting: the employee posts under their handle, everyone else by name.
-  const actor = persona.role.id === "member" && persona.who.handle ? persona.who.handle : persona.who.name;
-  const actorUserId = viewer ? viewer.userId : persona.who.userId ?? null;
-  // Looking at a desk through the dev panel: that seat alone (and its role), whoever holds it.
-  const me = useMemo(() => (leadAs && persona.who.userId !== (seed.personas.find((r) => r.id === "leader")?.who.userId ?? null) ? meOfSeat(leadAs, seed.seats) : meFor(actorUserId, seed.seats)), [leadAs, persona.who.userId, seed.personas, actorUserId, seed.seats]);
-  const email = tenant.users?.find((u) => u.name === persona.who.name)?.email ?? null;
-
-  const showToast = useCallback((msg: string) => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    setToast(msg);
-    toastTimer.current = setTimeout(() => setToast(null), 3600);
-  }, []);
-
-  // One append. Local mode writes straight to localStorage; server mode renders the event
-  // optimistically (synchronously, so act.raise can return its id) and then persists it.
-  // Resolves with the server's answer once it has one (at once in local mode); most callers do not wait for it.
-  const emit = useCallback((type: AppEventType, target: string | null, payload?: EventPayload, id?: string, draftId?: string): Promise<AppendOutcome> => {
-    trackCaseEvent(type, payload); // a user test's funnel step; a no-op outside one (lib/test-analytics.ts)
-    // The label this event goes out under, by the server's rule: a raise as the member chose (decision Q1.7), their
-    // own case under the label it was raised with. In server mode the server decides again; this is the optimistic copy.
-    const own = target ? S.cases.find((c) => c.id === target) : undefined;
-    const poster = { role: persona.role.id, name: persona.who.name, handle: persona.who.handle ?? null, userId: actorUserId };
-    const label = eventLabel(poster, { type, payload: payload ?? {} }, own, seed.postAs ?? DEFAULT_POST_AS);
-    if (!serverMode) {
-      updateLog(slug, (prev) => appendEvent(prev, { type, actor: label, actorUserId, target, payload }));
-      return Promise.resolve({ ok: true });
-    }
-    const ev: CaseEvent = {
-      id: id ?? newId("e"),
-      ts: Date.now(),
-      day: log.day,
-      type,
-      actor: label,
-      actorUserId,
-      target,
-      payload: payload ?? {},
-    };
-    if (isSampleId(target)) {
-      updateLog(slug, (prev) => ({ ...prev, events: prev.events.concat([ev]) }));
-      return Promise.resolve({ ok: true });
-    }
-    setPending((p) => p.concat([ev]));
-    return new Promise<AppendOutcome>((resolve) => startTransition(async () => {
-      let res: AppendOutcome = { ok: false, error: "" };
-      try {
-        res = await appendEventAction({ slug, id: ev.id, type, target, payload: ev.payload, draftId });
-        if (!res.ok) {
-          setPending((p) => p.filter((x) => x.id !== ev.id));
-          showToast(res.error);
-        }
-      } finally {
-        resolve(res);
-      }
-    }));
-  }, [serverMode, slug, S.cases, persona, seed.postAs, actorUserId, log.day, showToast]);
+  const { persona, actor, actorUserId, me, email } = usePersona({ seed, role, leadAs, deptName, viewer, t, tenant });
+  const emit = useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, showToast, setPending, startTransition });
 
   // Composer (docs/process/README.md): a phase adds acts to demo/<area>-acts.ts, never here.
   const act = useMemo<Act>(() => {
@@ -453,143 +229,8 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   const flag = useCallback((key: FlagKey) => flags?.[key] ?? FLAGS[key].defaults.demo, [flags]);
 
   const href = useCallback((path: string) => prefix + path, [prefix]);
-  // Close the popovers and the mobile menu; the dev panel stays open so settings can be changed in a row.
-  const closeAll = useCallback(() => { setPop(null); setQ(""); setMenu(false); }, []);
-
-  const setRole = useCallback((r: Role) => {
-    const rp = seed.personas.find((x) => x.id === r);
-    // Server mode: the role comes from the session, so "viewing as" has to actually become
-    // somebody else. Only allowed while the company is in demo stage - the action checks.
-    if (serverMode) {
-      // The persona's own person first (Team leader is T. Vogel, as without a database): the users
-      // come sorted by name, so the first leader would be H. Sander, whose inbox the demo never fills.
-      const target = tenant.users?.find((u) => u.role === r && u.id && u.name === rp?.who.name) ?? tenant.users?.find((u) => u.role === r && u.id);
-      if (!target?.id) { showToast("No " + r + " in this company to switch to."); return; }
-      closeAll();
-      startTransition(async () => {
-        const res = await switchUserAction(slug, target.id!);
-        if (!res.ok) { showToast(res.error); return; }
-        router.push(href(ROLE_HOME[r]));
-      });
-      return;
-    }
-    setPrefs(slug, { role: r, leadAs: null, dept: rp?.dept ?? dept });
-    closeAll();
-    router.push(href(ROLE_HOME[r]));
-  }, [seed.personas, slug, dept, closeAll, router, href, serverMode, tenant.users, showToast]);
-
-  // Dev panel: look at the team-leader screens as another desk holder.
-  const setLeadAs = useCallback((seatId: string) => {
-    const seat = seed.seats.find((s) => s.id === seatId);
-    if (!seat) return;
-    if (serverMode) {
-      const target = seat.userId ? tenant.users?.find((u) => u.id === seat.userId) : undefined;
-      if (!target?.id) { showToast(seat.label + " is seed data, not a person who can sign in here."); return; }
-      closeAll();
-      startTransition(async () => {
-        const res = await switchUserAction(slug, target.id!);
-        if (!res.ok) { showToast(res.error); return; }
-        router.push(href(ROLE_HOME.leader));
-      });
-      return;
-    }
-    const lead = seed.personas.find((r) => r.id === "leader");
-    const r = seed.routes.find((x) => x.ownerSeatId === seat.id) ?? seed.routes.find((x) => x.ownerRoleId === seat.roleId);
-    const b = seed.buddies.find((x) => x.name === seat.label);
-    const nextDept = r ? r.owner.dept : b ? (seed.depts.find((d) => d.name === b.dept)?.id ?? lead?.dept ?? "PRD") : lead?.dept ?? "PRD";
-    setPrefs(slug, { role: "leader", leadAs: lead && seat.userId !== null && seat.userId === lead.who.userId ? null : seat.id, dept: nextDept });
-    closeAll();
-    router.push(href(ROLE_HOME.leader));
-  }, [seed, slug, closeAll, router, href, serverMode, tenant.users, showToast]);
-
-  const resetDemo = useCallback(() => {
-    clearShots(slug);
-    setQ(""); setPop(null); setSheet(null);
-    if (serverMode) {
-      updateLog(slug, (prev) => ({ ...prev, events: prev.events.filter((e) => !isSampleId(e.target)) }));
-      // Shared: this resets the company for everyone looking at it, not just this browser.
-      startTransition(async () => {
-        const res = await resetCompanyAction(slug);
-        showToast(res.ok ? t("dashboard.providerResetShared") : res.error);
-      });
-      return;
-    }
-    resetLog(slug);
-    setPrefs(slug, { leadAs: null });
-    showToast(t("dashboard.providerResetLocal"));
-  }, [slug, showToast, serverMode, t]);
-
-  // Dev panel: drop the cases raised in this browser (and everything done to them); seed cases and
-  // what was done to them stay. A log purge, not an event - it only exists for the demo.
-  const deleteAdded = useCallback(() => {
-    const ids = new Set(S.cases.filter((c) => !c.seed).map((c) => c.id));
-    if (!ids.size) { showToast(t("dashboard.providerNothingDelete")); return; }
-    const said = t("dashboard.providerDeleted", { count: ids.size });
-    dropShots(slug, ids);
-    setSheet(null);
-    // Sample projects added from the dev panel live in this browser only: drop them here, the server never had them.
-    if (serverMode && [...ids].some(isAddedSample)) updateLog(slug, (prev) => ({ ...prev, events: prev.events.filter((e) => !isAddedSample(e.target)) }));
-    const server = [...ids].filter((id) => !isAddedSample(id));
-    if (serverMode) {
-      if (server.length === 0) { showToast(said); return; }
-      startTransition(async () => {
-        const res = await deleteAddedAction(slug, server);
-        showToast(res.ok ? said : res.error);
-      });
-      return;
-    }
-    updateLog(slug, (prev) => ({ ...prev, events: prev.events.filter((e) => !(e.target && ids.has(e.target))) }));
-    showToast(said);
-  }, [S, slug, showToast, serverMode, t]);
-
-  // Dev panel: one more running sample project, from an idea the viewer raised; its events stay in this browser.
-  const addSampleProject = useCallback(() => {
-    const n = S.cases.filter((c) => isAddedSample(c.id)).length;
-    const { projectId, events } = sampleProjectEvents(n, newId("x"), { userId: actorUserId, name: persona.who.name });
-    for (const e of events) void emit(e.type, e.target, e.payload);
-    return projectId;
-  }, [S, actorUserId, persona.who.name, emit]);
-
-  // Log out: forget the persona in this browser and go back to the company login. Demo log stays.
-  // `leaving` first: clearing the prefs drops the role to the page-load guess, and without the
-  // flag the access effect would bounce a manager or team leader back to that role's home
-  // instead of the login page (the employee never noticed - /raise is open to every role).
-  const logout = useCallback(() => {
-    leaving.current = true;
-    clearPrefs(slug);
-    closeAll(); setSheet(null);
-    if (serverMode) {
-      // Clears the cookie server-side and redirects; a client-side push would leave the session.
-      startTransition(async () => { await signOut(slug); });
-      return;
-    }
-    router.push(href("/login"));
-  }, [slug, closeAll, router, href, serverMode]);
-
-  // Session-created cases as seed rows (with their history) for src/features/demo/seed.ts.
-  const copySnippet = useCallback(() => {
-    const txt = exportSnippet(S);
-    const n = S.cases.filter((c) => !c.seed).length;
-    if (!txt) { showToast(t("dashboard.providerNothingCopy")); return; }
-    const done = () => showToast(t("dashboard.providerCopied", { count: n }));
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done, () => window.prompt(t("dashboard.providerCopyPrompt"), txt));
-    else window.prompt(t("dashboard.providerCopyPrompt"), txt);
-  }, [S, showToast, t]);
-
-  const loadCase = useCallback(async (id: string): Promise<boolean> => {
-    if (!serverMode) return true;
-    const got = await loadCaseLog(slug, id);
-    if (!got.ok) return false;
-    setLoaded((cur) => {
-      const have = new Set(cur.events.map((e) => e.id));
-      return {
-        events: cur.events.concat(got.events.filter((e) => !have.has(e.id))),
-        cases: got.seedCase && !cur.cases.some((c) => c.id === got.seedCase?.id) ? cur.cases.concat(got.seedCase) : cur.cases,
-        projects: cur.projects.concat(got.seedProjects.filter((p) => !cur.projects.some((x) => x.id === p.id))),
-      };
-    });
-    return true;
-  }, [serverMode, slug]);
+  const { setRole, setLeadAs, logout } = usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router, href, leavingRef, closeAll, setSheet, showToast, startTransition });
+  const { resetDemo, deleteAdded, addSampleProject, copySnippet, loadCase } = useDevTools({ slug, serverMode, S, t, actorUserId, persona, emit, setQ, setPop, setSheet, showToast, setLoaded, startTransition });
 
   const f = useMemo<DayFmt>(() => rememberDays(dayFormatter(today, S.day, locale, seed.clock)), [today, S.day, locale, seed.clock]);
 
@@ -610,22 +251,4 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
-
-/**
- * Around one case's page: a case the shipped log does not hold (outside the window, VIS/D9) is
- * fetched from the server once and merged into the log; the page renders when that is answered.
- */
-export function LoadCase({ caseId, children }: { caseId: string; children: React.ReactNode }) {
-  const { S, serverMode, loadCase } = useDemo();
-  const present = S.cases.some((c) => c.id === caseId);
-  const [answered, setAnswered] = useState<string | null>(null);
-  useEffect(() => {
-    if (!serverMode || present) return;
-    let live = true;
-    loadCase(caseId).then(() => live && setAnswered(caseId), () => live && setAnswered(caseId));
-    return () => { live = false; };
-  }, [serverMode, present, caseId, loadCase]);
-  if (serverMode && !present && answered !== caseId) return null;
-  return <>{children}</>;
 }

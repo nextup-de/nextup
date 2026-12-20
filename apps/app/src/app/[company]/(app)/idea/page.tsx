@@ -3,7 +3,7 @@
 // not in the shipped log is loaded first. Without an id the view moves the address on (to the Inbox with projects on).
 // It sits in the Inbox's side view, with the walk through the inbox and the idea's pages (IdeaInboxSide, Kevin 17 Nov 2026).
 import { notFound } from "next/navigation";
-import { LoadCase } from "@/components/dashboard/DemoProvider";
+import { LoadCase } from "@/components/dashboard/LoadCase";
 import { IdeaInboxSide } from "@/components/inbox/IdeaInboxSide";
 import { IdeaAiSide } from "@/components/ideas/ai/IdeaAi";
 import { ProjectsHub } from "@/components/projects/ProjectsHub";
