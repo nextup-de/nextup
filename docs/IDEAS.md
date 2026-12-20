@@ -302,8 +302,8 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
   manager records it, an anonymous author claims it. Counts only, no ranking of people.
 - **The author sees every step** on `/team`: Sent · Read · In discussion · Approved · Planning ·
   In progress · Done · Measured · Recognised, with a mail at each (`features/loop/notice.ts`).
-- **The team lead's inbox** lists the projects waiting on them (`ProjectDesk`): their next move as a
-  lead, and a late start or measure that moved to them.
+- **The team lead's inbox** lists the projects waiting on them (the one inbox, `features/inbox`): their
+  next move as a lead, and a late start or measure that moved to them.
 
 ## Privacy
 
