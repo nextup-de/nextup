@@ -4,7 +4,7 @@
 // playwright.db.config.ts (the one itc-console.spec.ts uses) and sets up the company that server serves.
 import { expect, test } from "../helpers";
 import { createTestCompany, deleteTestCompany, type TestCompany } from "../../db/test-company";
-import { totpAt } from "../../../src/features/auth/totp";
+import { freshTotp } from "../totp";
 import { checkoutPort } from "../../../playwright.ports";
 import { sweepPages } from "./fixtures/page-sweep";
 
@@ -34,7 +34,7 @@ test.describe.serial("UIP console", () => {
     const person = company.people[ADMIN.name];
     await page.goto("/admin/login");
     await page.locator("#code").fill(person.code);
-    await page.locator("#totp").fill(totpAt(person.totpSecret, Date.now()));
+    await page.locator("#totp").fill(await freshTotp(person.totpSecret));
     await page.getByRole("button", { name: "Unlock" }).click();
     await expect(page).toHaveURL(/\/admin$/);
 
