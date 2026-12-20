@@ -10,7 +10,7 @@ import type { ApprovalReturn, ApprovalStep, CaseApprovals } from "./types";
 /** What one approver said: approved (yes or yes with conditions), still pending, or no. */
 export type ApproverAnswer = "approved" | "pending" | "no";
 
-export type ApproverView = {
+type ApproverView = {
   stepId: string;
   /** The named person (decision A); null on an old run's step, which a role or a council answers. */
   userId: string | null;
@@ -23,7 +23,7 @@ export type ApproverView = {
  * `none`: no approval was asked; `pending`: the approvers are voting; `returned`: one no sent the idea back to its raiser (decision B); `approved`: every
  * approver said yes; `refused`: an old sequential run said no, which decided the idea no (D22).
  */
-export type IdeaApprovalState = "none" | "pending" | "returned" | "approved" | "refused";
+type IdeaApprovalState = "none" | "pending" | "returned" | "approved" | "refused";
 
 export type IdeaApprovalStatus = {
   state: IdeaApprovalState;

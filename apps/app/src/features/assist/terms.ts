@@ -98,10 +98,8 @@ for (const g of GROUPS) for (const w of g) BY_STEM.set(stem(w), [...new Set([...
 /** Glossary words long enough to be the end of a compound, longest first. */
 const TAILS = [...TWINS.keys()].filter((w) => w.length >= 5 && /^\p{L}+$/u.test(w)).sort((a, b) => b.length - a.length);
 
-export const isStopWord = (w: string) => STOP.has(w.toLowerCase());
-
 /** The glossary's other words for `w` (lower case), the question-word ones included. */
-export function twinsOf(w: string): readonly string[] {
+function twinsOf(w: string): readonly string[] {
   const l = w.toLowerCase();
   if (Object.hasOwn(INTENT, l)) return INTENT[l];
   return TWINS.get(l) ?? (BY_STEM.get(stem(l)) ?? []).filter((x) => x !== l);

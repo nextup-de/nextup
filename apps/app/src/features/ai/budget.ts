@@ -16,7 +16,7 @@ export const MAX_MONTHLY_CAP_EUR = 100_000;
  * The prices (usage.ts) are US dollar list prices; the cap is in euros. One dollar is counted as one euro: an
  * upper bound while a euro buys more than a dollar, and one constant to change when that stops being true.
  */
-export const EUR_PER_USD = 1;
+const EUR_PER_USD = 1;
 
 /** The token cap of a company that has none of its own: input and output tokens of models without a price, per month. */
 export const DEFAULT_MONTHLY_TOKEN_CAP = 20_000_000;
@@ -24,7 +24,7 @@ export const DEFAULT_MONTHLY_TOKEN_CAP = 20_000_000;
 export const MAX_MONTHLY_TOKEN_CAP = 2_000_000_000;
 
 /** The shares of the cap, in percent, at which /admin/assistant warns. */
-export const WARN_AT = [70, 90] as const;
+const WARN_AT = [70, 90] as const;
 
 /** Past the cap, the raise path may still call a model up to this share of it, in percent (decision Q7.4). */
 export const GRACE_PCT = 120;
@@ -109,7 +109,7 @@ export function spendOf(
 export const capReached = (b: Pick<AiBudget, "capEur" | "spentEur">): boolean => b.spentEur >= b.capEur;
 
 /** The grace is used up too: the spend reached GRACE_PCT of the cap. A cap of 0 has no grace. */
-export const graceUsed = (b: Pick<AiBudget, "capEur" | "spentEur">): boolean => b.spentEur * 100 >= b.capEur * GRACE_PCT;
+const graceUsed = (b: Pick<AiBudget, "capEur" | "spentEur">): boolean => b.spentEur * 100 >= b.capEur * GRACE_PCT;
 
 /**
  * The token cap is used up. Only tokens of a model without a price count, so a cap of 0 lets the first such call
@@ -118,7 +118,7 @@ export const graceUsed = (b: Pick<AiBudget, "capEur" | "spentEur">): boolean => 
 export const tokensReached = (b: Pick<AiBudget, "tokensUnpriced" | "tokenCap">): boolean => b.tokensUnpriced > 0 && b.tokensUnpriced >= b.tokenCap;
 
 /** The token cap's grace is used up too: GRACE_PCT of it. */
-export const tokenGraceUsed = (b: Pick<AiBudget, "tokensUnpriced" | "tokenCap">): boolean =>
+const tokenGraceUsed = (b: Pick<AiBudget, "tokensUnpriced" | "tokenCap">): boolean =>
   b.tokensUnpriced > 0 && b.tokensUnpriced * 100 >= b.tokenCap * GRACE_PCT;
 
 /** Which cap closes the gate, or null: the euro cap first. With `grace` (the raise path) a cap closes at GRACE_PCT. */

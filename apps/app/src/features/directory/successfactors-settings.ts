@@ -8,7 +8,7 @@ export type SuccessFactorsSettings = {
   apiUserId: string;
 };
 
-export type SettingsError = { field: keyof SuccessFactorsSettings; message: string };
+type SettingsError = { field: keyof SuccessFactorsSettings; message: string };
 export type SettingsResult = { ok: true; value: SuccessFactorsSettings } | { ok: false; errors: SettingsError[] };
 
 function hostOf(raw: unknown): string | null {

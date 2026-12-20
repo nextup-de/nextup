@@ -35,7 +35,7 @@ export type CompanyInput = {
   spendLimitEur: number | null;
 };
 
-export const LAST_DECISIONS = 5; // the last decisions on a desk its record looks at
+const LAST_DECISIONS = 5; // the last decisions on a desk its record looks at
 const TREND: Record<Problem["trend"], MessageKey> = {
   Worsening: "ideas.readTrendWorse",
   Flat: "ideas.readTrendFlat",

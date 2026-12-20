@@ -4,7 +4,6 @@
 import type { Role } from "@/config/roles";
 
 export type PostAs = "handle" | "name";
-export const POST_AS: readonly PostAs[] = ["handle", "name"];
 /** What a company has until it chooses: the handle, as the works-agreement template describes (docs/compliance). */
 export const DEFAULT_POST_AS: PostAs = "handle";
 

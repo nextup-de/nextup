@@ -19,7 +19,7 @@ import { MAX_IDEA } from "./idea";
 export { ASSIST_PROMPT_VERSION } from "./prompt";
 export type { Source } from "./tools";
 
-export type ChatMessage = { role: "user" | "assistant"; text: string };
+type ChatMessage = { role: "user" | "assistant"; text: string };
 
 export type ProviderRun = {
   system: string;
@@ -57,7 +57,7 @@ export type AssistOutcome =
   | { blocked: true; question: string; hits: Hits; reason: string }
   | { blocked: false; question: string; hits: Hits; answer: Checked; model: string; tokensIn: number; tokensOut: number };
 
-export function blockedReason(marker: Level, ceiling: Level): string {
+function blockedReason(marker: Level, ceiling: Level): string {
   return `This reads as ${LEVEL_LABEL[marker].toLowerCase()}, and the assistant may only use information up to ${LEVEL_LABEL[ceiling].toLowerCase()}. Nothing was sent. Raise it without the sensitive part, or talk to the owner directly.`;
 }
 

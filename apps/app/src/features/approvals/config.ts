@@ -9,7 +9,6 @@ import {
 } from "./types";
 
 export const APPROVAL_CONFIG_KEYS = ["review", "triage_role", "fallback_role", "approval_days", "approval_rules", "councils"] as const;
-export type ApprovalConfigKey = (typeof APPROVAL_CONFIG_KEYS)[number];
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const intIn = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;

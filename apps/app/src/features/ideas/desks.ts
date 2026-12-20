@@ -33,7 +33,7 @@ export type DeskInput = {
   spendLimitEur: number | null; // the company's spend rule; null: none set
 };
 
-export const MAX_DESKS = 3;
+const MAX_DESKS = 3;
 const MAX_KEYWORD_DESKS = 2;
 
 const list = (xs: string[], locale: Locale) =>

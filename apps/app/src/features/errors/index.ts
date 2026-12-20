@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { ERRORS_CONTRACT_VERSION, type ErrorBatch } from "@nextup/contracts";
 
-export const ERROR_SOURCES = ["server", "client"] as const;
+const ERROR_SOURCES = ["server", "client"] as const;
 export type ErrorSource = (typeof ERROR_SOURCES)[number];
 
 export const ERROR_LIMITS = { name: 80, message: 300, frame: 200, route: 200, stack: 4000, groups: 200 } as const;
@@ -139,7 +139,7 @@ export function normalizeRoute(path: string, slug?: string): string {
 }
 
 /** The message with what changes from one occurrence to the next taken out: numbers, long or several-word quotes. */
-export function normalizeMessage(message: string): string {
+function normalizeMessage(message: string): string {
   return message
     .replace(/(["'`])([^"'`\n]*)\1/g, (m, q: string, inner: string) => (inner.length > 30 || /\s/.test(inner) ? `${q}…${q}` : m))
     .replace(/\b0x[0-9a-f]+\b/gi, "#")

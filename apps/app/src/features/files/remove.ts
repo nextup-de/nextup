@@ -28,7 +28,7 @@ export function recycleBinUrl(folderUrl: string): string | null {
   } catch { return null; }
 }
 
-export const removeText = {
+const removeText = {
   en: {
     openRecycleBin: "Open recycle bin",
     deletedOk: "Deleted {name}. It is in the recycle bin.",

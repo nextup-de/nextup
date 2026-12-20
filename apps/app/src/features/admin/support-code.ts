@@ -3,7 +3,7 @@ import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto
 
 /** No I, O, 0 or 1: a code read over the phone is not mistaken. */
 export const SUPPORT_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const SUPPORT_CODE_LENGTH = 12;
+const SUPPORT_CODE_LENGTH = 12;
 /** How long a grant lasts. */
 export const SUPPORT_GRANT_HOURS = 24;
 /** What a company admin can choose in Settings (SEC/D7), the default first shown, and the longest a grant may run from now. */
