@@ -40,6 +40,9 @@ model User {
   // lets this person open /admin with their code and a TOTP; an admin sets it in /admin People.
   totpSecretSealed String?
   totpEnabledAt    DateTime?
+  // The 30 s step of the last TOTP code that signed this person in (features/auth/totp.ts): the same
+  // step or an older one is refused, so one code works once (review of 18 Dec 2026).
+  totpLastStep     Int?
   isStackAdmin     Boolean   @default(false)
 
   // Directory sync (phase DIR). employeeId is the personnel number: never shown, never logged, never sent to the AI.
