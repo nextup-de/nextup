@@ -40,7 +40,7 @@ case "$action" in
   add)
     [[ "$port" =~ ^3[1-9][0-9][0-9]$ ]] || die "PORT must be 3100-3999"
     # Another site on the box must not already answer for this host name.
-    if grep -rlsw -- "server_name $host;" "$AVAILABLE" "$ENABLED" 2>/dev/null | grep -vqx -e "$AVAILABLE/$name" -e "$ENABLED/$name"; then
+    if grep -vqx -e "$AVAILABLE/$name" -e "$ENABLED/$name" < <(grep -rlsw -- "server_name $host;" "$AVAILABLE" "$ENABLED" 2>/dev/null); then
       die "another nginx site already serves $host"
     fi
     new="$(mktemp)"

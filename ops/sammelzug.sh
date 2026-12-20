@@ -84,7 +84,7 @@ catch_up_main() {
   if [ -n "$train" ]; then
     nr=$(echo "$train" | cut -f1); head=$(echo "$train" | cut -f2)
     if git merge-base --is-ancestor "$head" "origin/$SAMMEL" \
-       && ! git log --first-parent --format=%B "origin/$SAMMEL" | grep -q "(head $head)"; then
+       && ! grep -q "(head $head)" < <(git log --first-parent --format=%B "origin/$SAMMEL"); then
       back_into_sammel "$nr"; return 0
     fi
   fi

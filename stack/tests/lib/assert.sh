@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Tiny test assertions (stack/tests/README.md). Source it; it sets no shell options.
 #
 #   t_init <title>              start a run
