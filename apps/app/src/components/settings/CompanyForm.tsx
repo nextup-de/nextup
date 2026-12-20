@@ -1,53 +1,14 @@
 "use client";
 // /settings/company: name, mark and the profile. Props in, the action out; no fetching here.
+// The principles chips are Principles.tsx.
 import { useActionState, useState } from "react";
 import { useFormat, useT } from "@/i18n/client";
 import type { CompanyForm as Values } from "@/features/settings/company-forms";
 import type { LastSaved } from "@/features/settings/last-saved";
 import { saveCompanyAction, type SettingsFormState } from "@/server/actions/settings/company";
+import { Principles } from "./Principles";
 import { Card, Foot, Row } from "./SettingsParts";
 import s from "./settings.module.css";
-
-/** Principles as chips; the form still sends them one per line. */
-function Principles({ initial, invalid }: { initial: string[]; invalid: boolean }) {
-  const t = useT();
-  const [items, setItems] = useState(initial);
-  const [draft, setDraft] = useState<string | null>(null);
-  const add = () => {
-    const v = (draft ?? "").trim();
-    if (v && !items.includes(v)) setItems([...items, v]);
-    setDraft(null);
-  };
-  return (
-    <div className={s.chips}>
-      <input type="hidden" name="principles" value={items.join("\n")} data-testid="settings-company-principles" />
-      {items.map((p) => (
-        <span key={p} className={s.chip}>
-          {p}
-          <button type="button" className={s.chipX} aria-label={t("settingsCompany.removeItem", { name: p })} onClick={() => setItems(items.filter((x) => x !== p))}>×</button>
-        </span>
-      ))}
-      {draft === null ? (
-        <button type="button" className={s.dashed} onClick={() => setDraft("")} data-testid="settings-company-principle-add">{t("settingsCompany.addPrinciple")}</button>
-      ) : (
-        <input
-          className={`${s.input} ${s.chipInput}`}
-          autoFocus
-          value={draft}
-          placeholder={t("settingsCompany.newPrinciple")}
-          aria-label={t("settingsCompany.newPrinciple")}
-          aria-invalid={invalid || undefined}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={add}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") { e.preventDefault(); add(); }
-            if (e.key === "Escape") setDraft(null);
-          }}
-        />
-      )}
-    </div>
-  );
-}
 
 export function CompanyForm({ slug, values, address, demo, lastSaved }: { slug: string; values: Values; address: string; demo?: boolean; lastSaved?: LastSaved | null }) {
   const t = useT();
