@@ -1,6 +1,6 @@
 "use client";
 import s from "./Overview.module.css";
-import { DeliveryLine } from "./ChannelPicker";
+import { DeliveryLine } from "./DeliveryLine";
 import type { Delivery } from "@/features/notify/delivery";
 
 // The viewer's own message in a conversation (OverviewChats): the text and when, or how far it got by Teams or mail -
