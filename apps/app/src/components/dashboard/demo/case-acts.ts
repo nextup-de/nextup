@@ -75,7 +75,7 @@ export type CaseActs = {
   resend: (caseId: string) => void;
 };
 
-export type ApprovalAnswerFields = Pick<EventPayload, "dueRev" | "step" | "reason" | "conditions" | "present" | "category" | "changeIf" | "revisitDay">;
+type ApprovalAnswerFields = Pick<EventPayload, "dueRev" | "step" | "reason" | "conditions" | "present" | "category" | "changeIf" | "revisitDay">;
 
 export function caseActs(d: ActDeps): CaseActs {
   const { emit, S, seed, serverMode, slug, actor, actorUserId, log } = d;

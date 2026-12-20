@@ -17,7 +17,7 @@ import type { Delivery } from "@/features/notify/delivery";
 import { avatarTone } from "@/lib/avatar";
 
 type Opener = ((e: React.MouseEvent<HTMLElement>) => void) | null;
-export type FeedComment = { name: string; userId: string | null; role: string; text: string; when: string; mine: boolean };
+type FeedComment = { name: string; userId: string | null; role: string; text: string; when: string; mine: boolean };
 
 export type OverviewChatsProps = {
   me: Me; // the viewer's own messages sit on the right (by user id)
@@ -44,7 +44,7 @@ export type OverviewChatsProps = {
   /** Start a conversation with someone about the idea: the people to pick from, and the first message. Absent: no such row. */
   start?: { people: { userId: string; name: string }[]; onStart: (userId: string, text: string) => void };
 };
-export type MoreThread = {
+type MoreThread = {
   id: string; name: string; sub: string; lines: { id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" }[]; onSend: (text: string, sendVia?: "teams" | "mail") => void;
   /** A step's conversation (Paper "Messages · funding chat"): the step on the right of the head, and how it began - who started it, and the idea as a card. */
   aside?: string;

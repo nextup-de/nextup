@@ -12,8 +12,8 @@ import s from "./settings.module.css";
 import styles from "./FloorDevices.module.css";
 
 export type DeviceView = { id: string; label: string; areaNames: string[]; pairedAt: string | null; lastUsedAt: string | null };
-export type MemberView = { id: string; name: string };
-export type AreaView = { id: string; name: string };
+type MemberView = { id: string; name: string };
+type AreaView = { id: string; name: string };
 export type FloorDevicesProps = { slug: string; devices: DeviceView[]; members: MemberView[]; areas: AreaView[] };
 
 type Secret = { kind: "pair" | "floor"; label: string; code: string };

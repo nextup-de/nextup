@@ -21,7 +21,7 @@ const MOTION = "(prefers-reduced-motion: reduce)";
 const prefersReduced = () => window.matchMedia(MOTION).matches;
 const onMotionPref = (f: () => void) => { const m = window.matchMedia(MOTION); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
 
-export function Working({ work }: { work: Work }) {
+function Working({ work }: { work: Work }) {
   const reduced = useSyncExternalStore(onMotionPref, prefersReduced, () => false);
   return (
     <span className={s.working} role="status">

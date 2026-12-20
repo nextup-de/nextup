@@ -1,36 +1,26 @@
 // Lists derived from the demo context that more than one component needs (rail counts, the
 // decisions dropdown, the inbox and My cases views). Pure over the context value.
 import { invitedTo, scoreVersions, versionReader, type VersionScore } from "@/features/cases/discussion";
-import type { Me } from "@/features/auth/identity";
 import { cosignRow, mineRow, raisedWith, type MineRow } from "@/features/cases/rows";
-import { affectedOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
+import { affectedOn, onDeskOf } from "@/features/cases/selectors";
 import { ideaContext } from "@/features/ideas/drafts";
 import { followingOf } from "@/features/inbox/following";
 import { projectOfCase } from "@/features/projects/selectors";
-import { scoreCase } from "@/features/scoring";
 import { canOpen as canOpenCase, unitsOf } from "@/features/cases/visibility";
-import { DEFAULT_LOCALE, translate, type Locale } from "@/i18n";
 import type { DemoContext } from "./DemoProvider";
-import { withoutLinkedCases } from "./inbox-order";
+import type { ReducedCase } from "@/features/cases/reducer";
+import { decisionsWaiting } from "@/features/metrics";
 import { inboxCounts, inboxItems, type CommentsInboxInput } from "@/features/inbox";
 import { agentForInbox } from "@/features/inbox/sources/agent";
 import { visibleSimpleNav } from "@/config/nav";
 
 // Live cases on someone's desk (open) - the number the rail shows as "Inbox" and the dev panel
 // shows next to each leader; the desk including those paused on a question.
-export const openCasesOf = (ctx: DemoContext, me: Me) => ctx.D.cases.filter((c) => onDeskOf(c, me) && c.open);
-export const openCases = (ctx: DemoContext) => openCasesOf(ctx, ctx.me);
 export const deskCases = (ctx: DemoContext) => ctx.D.cases.filter((c) => onDeskOf(c, ctx.me) && (c.open || c.status === "asked"));
-
-// Inbox order: live cases first (oldest clock on top), then the ones paused on a question.
-export const inboxSorted = (ctx: DemoContext) =>
-  deskCases(ctx).slice().sort((a, b) => (a.open === b.open ? 0 : a.open ? -1 : 1) || b.clock - a.clock || b.age - a.age);
 
 // A manager's inbox also holds the ideas waiting on their decision (the Overview's "Waiting on
 // you"): oldest wait on top. Leaders and members decide no ideas, so they get none.
 export const inboxIdeas = (ctx: DemoContext) => (ctx.role === "manager" ? decisionsWaiting(ctx.D) : []);
-// The ids of those ideas: a case that became one of them is not listed or counted a second time.
-export const inboxIdeaIds = (ctx: DemoContext): ReadonlySet<string> => new Set(inboxIdeas(ctx).map((i) => i.id));
 // What the one inbox lists for the person looking: the input of `inboxItems`, built the way components/inbox/InboxPage builds it.
 export const inboxInputOf = (ctx: DemoContext): CommentsInboxInput => ({
   state: ctx.S, me: ctx.me, seats: ctx.seed.seats ?? [], today: ctx.S.day, demo: ctx.demo, role: ctx.role,
@@ -50,8 +40,6 @@ export const followingTotal = (ctx: DemoContext): number => followingOf(ctx.S, c
  */
 export const ideaHomeOf = (ctx: DemoContext): "inbox" | "mine" =>
   visibleSimpleNav(ctx.role, ctx.flag, { inbox: inboxTotal(ctx), decisions: 0, following: followingTotal(ctx) }).some((n) => n.href === "/inbox") ? "inbox" : "mine";
-/** @deprecated Use `inboxTotal`. Kept so nothing that still imports it breaks; it is the same number now. */
-export const inboxCount = inboxTotal;
 
 // My cases: what I raised plus the ideas I co-signed, newest first. "I" is my user id (ctx.me): the
 // cases whose raiser it is, the ideas it co-signed. The names on the rows are labels, only shown.
@@ -79,10 +67,6 @@ export function standingOn(ctx: DemoContext, c: ReducedCase): string[] {
   return [...raised, ...affectedOn(ctx.log, c.id).map((a) => a.name).filter((n) => !raised.includes(n))];
 }
 
-// The case score as the case page shows it: the case's facts, who stands behind it, the evidence and the news since.
-export const caseScore = (ctx: DemoContext, c: ReducedCase): number =>
-  scoreCase({ ...c, affected: standingOn(ctx, c).length, evidence: raisedWith(c).attachments, updates: rescoresOn(ctx.log, c.id).length }, ctx.seed.promiseDays).value;
-
 // Every version of a case, scored by the idea benchmarks (v1 as raised, then each revision), with the ▲.
 export function versionsOf(ctx: DemoContext, c: ReducedCase): VersionScore[] {
   const read = versionReader(ideaContext(ctx.seed.routes, ctx.seed.goals, ctx.S.cases, ctx.seed.spend), c.id, { affected: standingOn(ctx, c), attachments: raisedWith(c).attachments });
@@ -94,42 +78,3 @@ export const askedForView = (ctx: DemoContext) => {
   const { me } = ctx;
   return ctx.D.cases.filter((c) => invitedTo(c, me) && !onDeskOf(c, me) && c.fromUserId !== me.userId);
 };
-
-// ── problems / ideas in the current department scope, with the list views' sort orders ──
-import type { ReducedCase, ReducedIdea, ReducedProblem } from "@/features/cases/reducer";
-import { criteriaCount, decisionsWaiting, upsideNum } from "@/features/metrics";
-
-export const problemOf = (ctx: DemoContext, i: ReducedIdea) => ctx.S.problems.find((p) => p.id === i.problem);
-export const scopedProblems = (ctx: DemoContext) => ctx.D.problems.filter((p) => ctx.matches(p.depts));
-export const scopedIdeas = (ctx: DemoContext) => ctx.D.ideas.filter((i) => ctx.matches(problemOf(ctx, i)?.depts ?? []));
-
-export type ProblemSort = "people" | "trend" | "age" | "title";
-export function sortProblems(list: ReducedProblem[], sort: ProblemSort): ReducedProblem[] {
-  return list.slice().sort((a, b) => {
-    if (sort === "people") return b.people - a.people;
-    if (sort === "trend") return b.spark[6] - b.spark[0] - (a.spark[6] - a.spark[0]);
-    if (sort === "title") return a.title.localeCompare(b.title);
-    return (b.months || 0) - (a.months || 0);
-  });
-}
-
-export type IdeaSort = "score" | "wait" | "upside" | "title";
-const byCriteria = (a: ReducedIdea, b: ReducedIdea) => criteriaCount(b.criteria) - criteriaCount(a.criteria) || (b.wait || 0) - (a.wait || 0);
-export function sortIdeas(list: ReducedIdea[], sort: IdeaSort): ReducedIdea[] {
-  return list.slice().sort((a, b) => {
-    if (sort === "wait") return (b.wait || 0) - (a.wait || 0) || byCriteria(a, b);
-    if (sort === "upside") return upsideNum(b.upside) - upsideNum(a.upside) || byCriteria(a, b);
-    if (sort === "title") return a.title.localeCompare(b.title);
-    return byCriteria(a, b);
-  });
-}
-
-// The three case criteria as tags - the KPI tag is the routing criterion and gets the ink.
-export function criteriaTags(c: ReducedIdea["criteria"], locale: Locale = DEFAULT_LOCALE): { label: string; strong: boolean; none?: boolean }[] {
-  const t: { label: string; strong: boolean; none?: boolean }[] = [];
-  if (c.fit) t.push({ label: translate(locale, "dashboard.criteriaFit"), strong: false });
-  if (c.urgent) t.push({ label: translate(locale, "dashboard.criteriaUrgent"), strong: false });
-  if (c.kpi) t.push({ label: translate(locale, "dashboard.criteriaMoves", { kpi: c.kpi }), strong: true });
-  if (!t.length) t.push({ label: translate(locale, "dashboard.criteriaNone"), strong: false, none: true });
-  return t;
-}

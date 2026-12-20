@@ -7,7 +7,7 @@ import { deptTone } from "@/lib/dept-tone";
 import s from "./elements.module.css";
 
 export { ConfirmDialog, EditDrawer, RowMenu, SecretOnce } from "./interactive";
-export { ShowAll, useCapped, type Capped } from "./capped";
+export { ShowAll, useCapped,  } from "./capped";
 
 /** A page's title: the same size and test id as SettingsHead, for pages outside Settings. */
 export function PageHeader({ title, lede, action }: { title: string; lede?: string; action?: React.ReactNode }) {

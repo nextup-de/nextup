@@ -63,7 +63,7 @@ const focusEnd = (el: HTMLTextAreaElement | null) => {
 const dbl = (ed: IdeaEditor, k: Part, hint: string) => (ed.can && !ed.editing(k) ? { title: hint, onDoubleClick: () => ed.begin(k) } : {});
 
 /** Cancel and Save for a part opened on its own; with Edit (all) the bar on top has them. */
-export function OwnButtons({ ed, part }: { ed: IdeaEditor; part: Part }) {
+function OwnButtons({ ed, part }: { ed: IdeaEditor; part: Part }) {
   const t = useT();
   if (!ed.editing(part) || ed.all) return null;
   return (

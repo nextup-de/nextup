@@ -107,27 +107,3 @@ function LinkPage({ page, editor, save }: Part) {
     </div>
   );
 }
-
-/** An idea's files (the projects sidebar's "Files" page): what was attached when it was raised, then the screenshots kept in this browser. */
-export function FilesCard({ title, files, empty }: { title: string; files: { name: string; ext: string; meta: string }[]; empty: string }) {
-  return (
-    <section className={s.page} aria-label={title}>
-      <div className={s.head}>
-        <span className={s.glyph}><PageGlyph icon="box" /></span>
-        <h2 className={s.title}>{title}</h2>
-        <span className={s.count}>{files.length}</span>
-      </div>
-      {files.length === 0 ? <p className={s.empty}>{empty}</p> : (
-        <ul className={s.files}>
-          {files.map((f, k) => (
-            <li key={f.name + k} className={s.file} title={f.name}>
-              <span className={s.ext}>{f.ext}</span>
-              <span className={s.fileName}>{f.name}</span>
-              <span className={s.fileMeta}>{f.meta}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}

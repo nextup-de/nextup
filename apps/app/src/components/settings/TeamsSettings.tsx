@@ -9,7 +9,7 @@ import { Foot } from "./SettingsParts";
 import s from "./settings.module.css";
 import styles from "./TeamsSettings.module.css";
 
-export type TeamsCardView = { template: string; at: string; error: string | null };
+type TeamsCardView = { template: string; at: string; error: string | null };
 
 export type TeamsSettingsProps = {
   slug: string;

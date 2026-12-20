@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./settings.module.css";
 
-export type MenuItem = { key: string; href: string; label: string };
+type MenuItem = { key: string; href: string; label: string };
 export type MenuGroup = { key: string; label: string | null; items: MenuItem[] };
 
 // Test ids sit on the desktop links only, so each stays unique on the page.

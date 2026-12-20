@@ -43,7 +43,7 @@ function jiraHead({ jira, t, title, editor, onAddStep }: HeadProps): PageHeadPro
   };
 }
 
-export const TOOL_HEADS: Partial<Record<ToolKind, (c: HeadProps) => PageHeadProps>> = {
+const TOOL_HEADS: Partial<Record<ToolKind, (c: HeadProps) => PageHeadProps>> = {
   idea: ({ title }) => ({ title }),
   // Paper "Jira pages · new header": the Overview carries the Jira pill too, but no Add step.
   overview: (c) => { const { open: _open, ...head } = jiraHead({ ...c, editor: false }); void _open; return head; },

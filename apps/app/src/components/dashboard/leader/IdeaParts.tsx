@@ -16,7 +16,7 @@ import type { ReducedCase, State } from "@/features/cases/reducer";
 import { missingRuleApprovals } from "@/features/cases/rule-steps";
 import { yesBlockedBy } from "@/features/cases/steps";
 
-export type IdeaHeader = { id: string; kind: "idea" | "case"; title: string; badge: string; tone: BadgeTone; raised: string };
+type IdeaHeader = { id: string; kind: "idea" | "case"; title: string; badge: string; tone: BadgeTone; raised: string };
 export type FeedEntry = { name: string; role: string; text: string; when: string; mine: boolean; person: Person | null }; // person: their card, when they are on the org chart
 
 export type IdeaProps = {
@@ -33,7 +33,7 @@ export type IdeaProps = {
   wait?: string | null;
 };
 /** `quote`: what the raiser answered, `changed`: the version they revised it to. Both stand in "Your move". */
-export type StatusNote = { label: string; lines: string[]; quote?: string | null; changed?: string | null };
+type StatusNote = { label: string; lines: string[]; quote?: string | null; changed?: string | null };
 
 export const initialsOf = (name: string) => name.startsWith("Anonymous") ? "?" : name.split(/[\s.]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
@@ -45,7 +45,7 @@ export function Chevron({ back = false }: { back?: boolean }) {
 }
 
 // Superscript citation numbers pointing at a sources list.
-export function Cites({ ns, to }: { ns: number[]; to: string }) {
+function Cites({ ns, to }: { ns: number[]; to: string }) {
   if (!ns.length) return null;
   return <>{ns.map((n) => <a key={n} href={"#" + to} className={styles.cite}>{n}</a>)}</>;
 }
@@ -84,7 +84,7 @@ export function PersonCard({ p, why, userId }: { p: Person; why?: string | null;
   );
 }
 
-export function Blocks({ blocks, srcId }: { blocks: NumberedBlock[]; srcId: string }) {
+function Blocks({ blocks, srcId }: { blocks: NumberedBlock[]; srcId: string }) {
   const t = useT();
   return (
     <>
@@ -127,7 +127,7 @@ export function Blocks({ blocks, srcId }: { blocks: NumberedBlock[]; srcId: stri
 export function PanelRow({ k, children }: { k: string; children: React.ReactNode }) {
   return <><dt className={styles.panelSub}>{k}</dt><dd className={styles.panelFg}>{children}</dd></>;
 }
-export function Bar({ label, pct, display, wide = false }: { label: string; pct: number; display: string; wide?: boolean }) {
+function Bar({ label, pct, display, wide = false }: { label: string; pct: number; display: string; wide?: boolean }) {
   return (
     <div className={styles.barRow} data-wide={wide ? "true" : undefined}>
       <span className={styles.panelFg}>{label}</span>
@@ -153,7 +153,7 @@ export function FileRows({ files }: { files: IdeaBrief["files"] }) {
 
 // The numbered sources, tucked into one row - a peek at the file types and the count - that opens
 // into a compact list; a citation link opens it too (the target sits inside).
-export function Sources({ id, list }: { id: string; list: Numbered[] }) {
+function Sources({ id, list }: { id: string; list: Numbered[] }) {
   const t = useT();
   return (
     <details className={`${styles.section} ${styles.srcFold}`}>

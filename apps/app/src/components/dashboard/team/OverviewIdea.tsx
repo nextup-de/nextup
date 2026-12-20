@@ -20,7 +20,7 @@ import { avatarTone } from "@/lib/avatar";
 import { DeptChip, Fold, PersonFace } from "@/components/ui/elements";
 
 export type IdeaMode = "idea" | "ai";
-export type IdeaFile = { name: string; ext: string; meta: string };
+type IdeaFile = { name: string; ext: string; meta: string };
 export type OverviewIdeaProps = {
   id: string;
   title: string;
@@ -61,7 +61,7 @@ export type OverviewIdeaProps = {
 
 const NO_CONTENT: IdeaContent = { title: "", description: "", affects: [], context: "", lines: [], files: [], worth: null, routedAs: null };
 
-export const Cites = ({ ns, dark }: { ns: number[]; dark?: boolean }) => <>{ns.map((c) => <a key={c} className={dark ? s.c2 : s.c} href="#aisrc">{c}</a>)}</>;
+const Cites = ({ ns, dark }: { ns: number[]; dark?: boolean }) => <>{ns.map((c) => <a key={c} className={dark ? s.c2 : s.c} href="#aisrc">{c}</a>)}</>;
 const Star = ({ size }: { size: number }) => (
   <svg className={s.svg2} width={size} height={size} viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="var(--nh-brand)" /></svg>
 );

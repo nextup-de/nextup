@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import s from "./PageHead.module.css";
 
-export type PageHeadSource = {
+type PageHeadSource = {
   system: "jira" | "sharepoint" | (string & {});
   /** The system's name as shown: "Jira", "SharePoint". */
   label: string;

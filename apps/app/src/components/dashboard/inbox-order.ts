@@ -1,6 +1,5 @@
 // The leader inbox's order and its one duplicate rule. Pure: rows in, rows out; InboxView renders them.
 export type InboxSort = "urgent" | "newest" | "score";
-export const INBOX_SORTS: readonly InboxSort[] = ["urgent", "newest", "score"];
 
 export type InboxOrderRow = {
   due: number; // days left on the promise or the check-in; negative when late
