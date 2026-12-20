@@ -20,9 +20,6 @@ export const stepIsOpen = (s: Step): boolean => s.column !== "done" && !(s as { 
 
 const isRideKind = (k: unknown): k is Ride["kind"] => (RIDE_KINDS as readonly unknown[]).includes(k);
 
-/** The day the run looks back to: the previous run's, and before the first one the working day before today. */
-export const sinceDayOf = (agent: Pick<AgentState, "lastRunDay">, today: number): number => agent.lastRunDay ?? today - 1;
-
 /** The days a project has been seen since: its own last finished turn, else the company's previous run (a log from before per-project entries), else nothing. */
 function lastSeenDay(ap: AgentProject, agent: Pick<AgentState, "lastRunDay">): number | null {
   return ap.lastRun?.runDay ?? agent.lastRunDay;

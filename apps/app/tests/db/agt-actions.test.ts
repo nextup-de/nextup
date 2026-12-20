@@ -5,7 +5,6 @@
 // The suggestions are written directly as events with AgentText rows: no brain.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { dueWeekOf, followUpIdOf, stepIdOf } from "@/features/agent/accept";
-import { suggestionTextToJson } from "@/features/agent/accept";
 import { agentStateOf } from "@/features/agent/reduce";
 import type { SuggestionText } from "@/features/agent/types";
 import type { Viewer } from "@/features/auth/session";
@@ -90,7 +89,7 @@ async function suggest(projectId: string, kind: "unblock" | "report" | "plan", o
     title: "t", why: "w", draft: kind === "plan" ? "" : kind === "report" ? "The fixture is built; the trial is next week." : "Can you take the crane slot today?",
     step: kind === "plan" ? { title: "Book the crane for the trial", role: "lead", dueInDays: 3 } : null, ...over,
   };
-  await saveAgentText(ids.company, "suggestion", suggestionTextToJson(words), { id: textId });
+  await saveAgentText(ids.company, "suggestion", JSON.stringify(words), { id: textId });
   const payload: Record<string, unknown> = { suggestionKind: kind, textId, refs: [], brainModel: "test", brainVersion: "test" };
   if (kind === "unblock") payload.stepId = over.stepId ?? `${name}-s-owned`;
   if (kind === "report") {

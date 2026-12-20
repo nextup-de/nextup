@@ -68,10 +68,6 @@ export const PROJECTS_TABS: ProjectsTabItem[] = [
   { key: "progress", labelKey: "shell.navProgress", href: "/projects/progress" },
 ];
 
-export function projectsTabsFor(role: Role): ProjectsTabItem[] {
-  return PROJECTS_TABS.filter((tab) => !tab.roles || tab.roles.includes(role));
-}
-
 /** Which tab an address (relative to /[company]) is, or null outside the area: a project's own page has its own tabs. */
 export function projectsTabAt(path: string): ProjectsTabKey | null {
   // Ideas are not part of Projects (Kevin and Sam, 16 Nov 2026): an idea's page (/idea, /cases/<id>) and the old ideas
@@ -164,11 +160,6 @@ export function adminMenuLinks(a: { role: Role; serverMode: boolean; prefix: str
   if (a.role === "manager" && a.serverMode) links.push({ key: "shell.navSettings", href: a.prefix + "/settings" });
   if (a.consoleHref) links.push({ key: "shell.itConsole", href: a.consoleHref });
   return links;
-}
-
-/** The rail for a role; `flag` answers whether a flagged item is on (DemoProvider's flag()). */
-export function navFor(role: Role, flag: (key: FlagKey) => boolean = () => true): NavItem[] {
-  return NAV.filter((n) => n.roles.includes(role) && (!n.flag || flag(n.flag)));
 }
 
 /** The simple shell's places for a role, flagged ones only while their flag is on. */

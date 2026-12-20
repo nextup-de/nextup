@@ -127,9 +127,6 @@ export function usedUpBy(b: GateBudget, grace = false): "budget" | "tokens" | nu
   return capReached(b) ? "budget" : tokensReached(b) ? "tokens" : null;
 }
 
-/** Over a cap and under GRACE_PCT of both: only the raise path still calls a model. */
-export const inGrace = (b: GateBudget): boolean => usedUpBy(b) !== null && usedUpBy(b, true) === null;
-
 /** The share of the cap that is spent, in whole percent, rounded down; 100 for a cap of 0. */
 export function budgetShare(b: Pick<AiBudget, "capEur" | "spentEur">): number {
   if (b.capEur <= 0) return 100;
