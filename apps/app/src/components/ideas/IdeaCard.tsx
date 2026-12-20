@@ -2,7 +2,7 @@
 // The idea as the receiver's inbox will show it (Claude Design handoff "Publish Preview", the white card):
 // title, description, who it affects, the context with its
 // labelled lines, and the attachments - each part the author's to edit in place, the missing ones
-// addable. The publish preview (PublishPreview.tsx) and the Idea view (RaiseSheets.tsx IdeaSheet) both
+// addable. The publish preview (PublishPreview.tsx) and the Idea view (IdeaSheet.tsx) both
 // show it, so the idea looks and edits the same in both. `locked`: published, read only. Props in.
 import { useState } from "react";
 import { useT } from "@/i18n/client";

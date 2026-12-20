@@ -89,10 +89,10 @@ export function useMeasureCheck(p: ReducedProject, c: CheckDue) {
     const lineErrors = parseKpiCsv(text).errors.map((e) => t("projects.importLineError", { line: e.line, reason: e.reason }));
     const res = await importMeasuresAction(tenant.slug, p.id, c.check, { name: file.name, text });
     if (res.ok) {
-      setImportMsg([t("projects.importOk", { value: fmtNumber(res.value, locale), date: res.date }), ...lineErrors]);
+      setImportMsg([t("projects.importOk", { value: fmtNumber(res.data.value, locale), date: res.data.date }), ...lineErrors]);
       router.refresh();
     } else {
-      setImportMsg([t(IMPORT_ERR[res.code]), ...lineErrors]);
+      setImportMsg([t(IMPORT_ERR[res.error]), ...lineErrors]);
     }
   };
 

@@ -1,20 +1,18 @@
 // What the folder picker knows about a Graph driveItem (plan FIL, D4, frame 6.4). Pure.
-import { textOr } from "@/lib/utils/guards";
+import { isRecord, textOr } from "@/lib/utils/guards";
 export type PickerFolder = { id: string; driveId: string; name: string; webUrl: string; path: string; count: number };
 export type PickerAnswer = { state: "ok"; folders: PickerFolder[] } | { state: "not-connected" | "no-access" | "offline" };
-
-const record = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 
 /** Only plain Graph ids are put into a request address. */
 export const SAFE_ID = /^[A-Za-z0-9!_.$-]{1,200}$/;
 
 /** The folders among Graph's driveItems; files and items without a drive or an address are left out. */
 export function foldersOf(json: unknown): PickerFolder[] {
-  const items = record(json) && Array.isArray(json.value) ? json.value : [];
+  const items = isRecord(json) && Array.isArray(json.value) ? json.value : [];
   const out: PickerFolder[] = [];
   for (const item of items) {
-    if (!record(item) || !record(item.folder)) continue;
-    const ref = record(item.parentReference) ? item.parentReference : {};
+    if (!isRecord(item) || !isRecord(item.folder)) continue;
+    const ref = isRecord(item.parentReference) ? item.parentReference : {};
     const id = textOr(item.id), name = textOr(item.name), driveId = textOr(ref.driveId), webUrl = textOr(item.webUrl);
     if (!id || !name || !driveId || !webUrl) continue;
     const at = textOr(ref.path).indexOf("root:");

@@ -10,7 +10,9 @@ import { saveContextReviewAction } from "@/server/actions/settings/setup-context
 import type { ContextPanelData } from "@/server/setup-context";
 import settings from "@/components/settings/settings.module.css";
 import { ContextPanel, draftedFields } from "./ContextPanel";
-import { Field, StepCard, type StepFormProps } from "./parts";
+import { Field } from "./Field";
+import { StepCard } from "./StepCard";
+import type { StepFormProps } from "./stepForm";
 import s from "./Setup.module.css";
 
 export function CompanyStep({ slug, formId, onDirty, demo, values, context }: StepFormProps & { values: CompanyForm; context: ContextPanelData }) {

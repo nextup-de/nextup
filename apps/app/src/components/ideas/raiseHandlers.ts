@@ -15,7 +15,7 @@ import type { RaiseCtx } from "./useRaisePage";
 
 type Inputs = { go: (v: View) => void; openLook: () => void; lastAi: string | null; unclear: Topic[]; extraLines: string[] };
 
-export function raiseActions(r: RaiseCtx, { go, openLook, lastAi, unclear, extraLines }: Inputs) {
+export function raiseHandlers(r: RaiseCtx, { go, openLook, lastAi, unclear, extraLines }: Inputs) {
   const { t, locale, showToast, studio, preview, draft, sending, urlIdea, nav, toStart, startField, chatField, caretRef, slot, setAliases, setSb,
     setFiles, startAff, setStartAff, setMenu, setTopics, setStage, startText, setStartText, segs, setSegs, setEvalOn, text, setText, ask, setAsk, setAsked,
     keepEdit, setKeepEdit, menu, key, myFiles, affected, evaluating, benchCtx, published, gaps, scriptAt, reading, myTopics, rounds, parts, edit, said, current } = r;

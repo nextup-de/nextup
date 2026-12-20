@@ -58,20 +58,20 @@ describe("FLR status by reference", () => {
   it("shows the case, then its answer after the desk decides", async () => {
     const reference = await raise("flr-status-a");
     const before = await floorStatus("flr-status-a", reference, devKey());
-    expect(before).toMatchObject({ ok: true, view: { title: "Coolant leak", area: "Line 3", step: "sent", roleTitle: "Shift lead", decision: null } });
+    expect(before).toMatchObject({ ok: true, data: { view: { title: "Coolant leak", area: "Line 3", step: "sent", roleTitle: "Shift lead", decision: null } } });
 
     const caseId = await caseOf(aId);
     await desk(aId, caseId, "case.decided", { answer: "yes", reason: "Seal is changed on Monday" });
     const after = await floorStatus("flr-status-a", reference, devKey());
-    expect(after).toMatchObject({ ok: true, view: { step: "decided", decision: { answer: "yes", reason: null } } }); // NOR D25: the floor shows the answer, never the desk's text
+    expect(after).toMatchObject({ ok: true, data: { view: { step: "decided", decision: { answer: "yes", reason: null } } } }); // NOR D25: the floor shows the answer, never the desk's text
     expect(JSON.stringify(after)).not.toContain("Lena");
   });
 
   it("an unknown reference and another company's reference show nothing", async () => {
     const reference = await raise("flr-status-b");
-    expect(await floorStatus("flr-status-a", "12345678", devKey())).toEqual({ ok: false, reason: "unknown" });
-    expect(await floorStatus("flr-status-a", "not-a-number", devKey())).toEqual({ ok: false, reason: "unknown" });
-    expect(await floorStatus("flr-status-a", reference, devKey())).toEqual({ ok: false, reason: "unknown" });
+    expect(await floorStatus("flr-status-a", "12345678", devKey())).toEqual({ ok: false, error: "unknown" });
+    expect(await floorStatus("flr-status-a", "not-a-number", devKey())).toEqual({ ok: false, error: "unknown" });
+    expect(await floorStatus("flr-status-a", reference, devKey())).toEqual({ ok: false, error: "unknown" });
     expect(await floorStatus("flr-status-b", reference, devKey())).toMatchObject({ ok: true });
   });
 
@@ -82,9 +82,9 @@ describe("FLR status by reference", () => {
     const key = devKey();
 
     const open = await floorStatus("flr-status-a", reference, key);
-    expect(open).toMatchObject({ ok: true, view: { step: "asked", question: { text: "Which shift saw it?" } } });
+    expect(open).toMatchObject({ ok: true, data: { view: { step: "asked", question: { text: "Which shift saw it?" } } } });
 
-    expect(await floorReply("flr-status-a", reference, "Nights", key)).toEqual({ ok: true, duplicate: false });
+    expect(await floorReply("flr-status-a", reference, "Nights", key)).toEqual({ ok: true, data: { duplicate: false } });
     const answers = () => db.caseEvent.findMany({ where: { companyId: aId, type: "case.answered", targetId: row.caseId } });
     const rows = await answers();
     expect(rows).toHaveLength(1);
@@ -94,14 +94,14 @@ describe("FLR status by reference", () => {
     const second = await floorReply("flr-status-a", reference, "Nights again", key);
     expect(second.ok).toBe(false);
     expect(await answers()).toHaveLength(1);
-    expect(await floorReply("flr-status-a", reference, "   ", key)).toEqual({ ok: false, reason: "invalid" });
+    expect(await floorReply("flr-status-a", reference, "   ", key)).toEqual({ ok: false, error: "invalid" });
   });
 
   it("refuses the 21st lookup from one device within 10 minutes", async () => {
     const key = devKey();
     for (let i = 0; i < 20; i++) expect((await floorStatus("flr-status-a", "12345678", key)).ok).toBe(false);
     const last = await floorStatus("flr-status-a", "12345678", key);
-    expect(last).toMatchObject({ ok: false, reason: "limited" });
-    expect(await floorStatus("flr-status-a", "12345678", devKey())).toEqual({ ok: false, reason: "unknown" });
+    expect(last).toMatchObject({ ok: false, error: "limited" });
+    expect(await floorStatus("flr-status-a", "12345678", devKey())).toEqual({ ok: false, error: "unknown" });
   });
 });
