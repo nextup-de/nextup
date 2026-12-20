@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { getViewer } from "@/features/auth/session";
 import { getDb } from "@/lib/db/client";
+import { sameText } from "@/lib/db/exact-match";
 import { hasDatabase } from "@/lib/db/mode";
 import { createT, DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, resolveLocale, resolveRecipientLocale, type Locale, type T } from "./index";
 
@@ -15,7 +16,7 @@ export async function companyLocale(companyId: string): Promise<Locale> {
   }
 }
 
-async function recipient(companyId: string, where: { id: string } | { email: { equals: string; mode: "insensitive" } }): Promise<Locale> {
+async function recipient(companyId: string, where: { id: string } | { email: ReturnType<typeof sameText> }): Promise<Locale> {
   if (!hasDatabase()) return DEFAULT_LOCALE;
   try {
     const db = getDb();
@@ -31,8 +32,9 @@ async function recipient(companyId: string, where: { id: string } | { email: { e
 
 export const localeForUser = (companyId: string, userId: string): Promise<Locale> => recipient(companyId, { id: userId });
 
+// Exact, ignoring case (lib/db/exact-match.ts): as an ILIKE pattern a_b@x.ch would also find axb@x.ch.
 export const localeForEmail = (companyId: string, email: string): Promise<Locale> =>
-  recipient(companyId, { email: { equals: email.trim(), mode: "insensitive" } });
+  recipient(companyId, { email: sameText(email.trim()) });
 
 export async function getLocale(): Promise<Locale> {
   const cookie = (await cookies()).get(LOCALE_COOKIE)?.value;
