@@ -8,7 +8,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
-import { Block, OverviewIdea, type OverviewIdeaProps } from "./OverviewIdea";
+import { OverviewIdea, type OverviewIdeaProps } from "./OverviewIdea";
+import { Block } from "./Block";
 
 type Nav = { index: number; count: number; onPrev: () => void; onNext: () => void };
 const PAGES = ["team.phoneIdea", "team.phoneChat"] as const;
