@@ -7,6 +7,7 @@ import { mayAppend } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
 import { createT, INTL_LOCALE, type Locale, type MessageKey } from "@/i18n";
 import { ellipsizeChars } from "@/lib/utils/text";
+import { isRecord } from "@/lib/utils/guards";
 
 /** When an earlier answer was given, for the caller to hand in: the time on the same day, else date and time. */
 export function decidedAt(ts: number, locale: Locale, now: number = Date.now(), timeZone?: string): string {
@@ -501,8 +502,6 @@ export type Submit = {
   withUserId?: string;
   stepId?: string;
 };
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function idOf(v: unknown): string | null {
   return typeof v === "string" && v.length > 0 && v.length <= ID_MAX ? v : null;

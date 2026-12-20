@@ -7,20 +7,20 @@ import {
   APPROVAL_DAYS_DEFAULT, APPROVAL_DAYS_RANGE, COST_EUR_MAX, COUNCIL_EVERY, EMPTY_APPROVAL_CONFIG, REVIEW_DAYS_DEFAULT, REVIEW_DAYS_RANGE,
   type ApprovalConfig, type ApprovalRule, type Council, type ReviewMode,
 } from "./types";
+import { isRecord } from "@/lib/utils/guards";
 
 export const APPROVAL_CONFIG_KEYS = ["review", "triage_role", "fallback_role", "approval_days", "approval_rules", "councils"] as const;
 export type ApprovalConfigKey = (typeof APPROVAL_CONFIG_KEYS)[number];
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const intIn = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 const REVIEW_MODES: readonly ReviewMode[] = ["company", "always", "never"];
 
 function reviewOf(value: unknown): ApprovalConfig["review"] {
   const d = EMPTY_APPROVAL_CONFIG.review;
-  if (!isObj(value)) return { ...d, routes: {} };
+  if (!isRecord(value)) return { ...d, routes: {} };
   const routes: Record<string, ReviewMode> = {};
-  if (isObj(value.routes)) for (const [k, m] of Object.entries(value.routes)) if (REVIEW_MODES.includes(m as ReviewMode)) routes[k] = m as ReviewMode;
+  if (isRecord(value.routes)) for (const [k, m] of Object.entries(value.routes)) if (REVIEW_MODES.includes(m as ReviewMode)) routes[k] = m as ReviewMode;
   return {
     on: value.on === true,
     roleId: text(value.roleId),
@@ -30,14 +30,14 @@ function reviewOf(value: unknown): ApprovalConfig["review"] {
   };
 }
 
-const roleOf = (value: unknown): string | null => (isObj(value) ? text(value.roleId) : null);
+const roleOf = (value: unknown): string | null => (isRecord(value) ? text(value.roleId) : null);
 
 function approvalDaysOf(value: unknown): number {
-  return isObj(value) && intIn(value.days, APPROVAL_DAYS_RANGE[0], APPROVAL_DAYS_RANGE[1]) ? value.days : APPROVAL_DAYS_DEFAULT;
+  return isRecord(value) && intIn(value.days, APPROVAL_DAYS_RANGE[0], APPROVAL_DAYS_RANGE[1]) ? value.days : APPROVAL_DAYS_DEFAULT;
 }
 
 function ruleOf(v: unknown): ApprovalRule | null {
-  if (!isObj(v)) return null;
+  if (!isRecord(v)) return null;
   const id = text(v.id);
   if (id === null) return null;
   const routeKey = v.routeKey === null || v.routeKey === undefined ? null : text(v.routeKey);
@@ -56,7 +56,7 @@ function ruleOf(v: unknown): ApprovalRule | null {
 }
 
 function councilOf(v: unknown): Council | null {
-  if (!isObj(v)) return null;
+  if (!isRecord(v)) return null;
   const id = text(v.id);
   const name = text(v.name);
   const secretaryRoleId = text(v.secretaryRoleId);

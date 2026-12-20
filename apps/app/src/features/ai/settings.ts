@@ -4,6 +4,7 @@
 import { AI_PROVIDER_CHOICES, type AiProviderChoice } from "@nextup/contracts/public";
 import { policyFor } from "@/features/admin/stages";
 import { pricesOf, type ModelPrices } from "./prices";
+import { trimmedOr, trimmedOrNull } from "@/lib/utils/guards";
 
 export const AI_SYSTEM = "ai";
 export const DEFAULT_REGION = "eu-central-1";
@@ -38,9 +39,6 @@ export type AiRow = { on: boolean; settings: unknown };
 
 export const AI_OFF: AiSettings = { choice: "off", region: DEFAULT_REGION, model: "", endpoint: null, deployment: null };
 
-const str = (v: unknown, fallback: string): string => (typeof v === "string" && v.trim() ? v.trim() : fallback);
-const strOrNull = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-
 /** Bedrock is the choice and no model is set for the brain (plan REM): the brain's purposes have nothing to call. Every other choice names its own or runs on this stack. */
 export const noBrainModel = (s: Pick<AiSettings, "choice" | "brainModel">): boolean => s.choice === "bedrock" && !s.brainModel;
 
@@ -53,14 +51,14 @@ export function aiSettings(row: AiRow | null, env: Record<string, string | undef
   if (row) {
     const s = row.settings && typeof row.settings === "object" ? (row.settings as Record<string, unknown>) : {};
     const choice = (AI_PROVIDER_CHOICES as readonly unknown[]).includes(s.choice) ? (s.choice as AiProviderChoice) : "off";
-    const brainModel = strOrNull(s.brainModel);
+    const brainModel = trimmedOrNull(s.brainModel);
     const prices = pricesOf(s.prices);
     return {
       choice: row.on ? choice : "off",
-      region: str(s.region, DEFAULT_REGION),
-      model: str(s.model, ""),
-      endpoint: strOrNull(s.endpoint),
-      deployment: strOrNull(s.deployment),
+      region: trimmedOr(s.region, DEFAULT_REGION),
+      model: trimmedOr(s.model, ""),
+      endpoint: trimmedOrNull(s.endpoint),
+      deployment: trimmedOrNull(s.deployment),
       ...(brainModel ? { brainModel } : {}), // absent, not null, so existing settings compare as before
       ...(Object.keys(prices).length ? { prices } : {}),
     };

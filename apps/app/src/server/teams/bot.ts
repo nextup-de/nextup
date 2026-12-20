@@ -15,6 +15,7 @@ import { handleSubmit } from "./card-actions";
 import { sendActivity } from "./connector";
 import { handleExtension } from "./extension";
 import { personOf, rememberConversation, tenantOf, type TeamsPerson } from "./identity";
+import { isRecord } from "@/lib/utils/guards";
 
 /** What the route sends back: the HTTP status and, when there is one, the JSON body (an invoke response). */
 export type BotResult = { status: number; body?: unknown };
@@ -36,8 +37,6 @@ export type BotActivity = {
   value?: unknown;
   text?: string;
 };
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Tenant ids compare without case (D7). */
 const sameTenant = (a: string, b: string) => a !== "" && a.toLowerCase() === b.toLowerCase();

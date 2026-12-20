@@ -18,6 +18,7 @@ import { DeptChip, PersonFace } from "@/components/ui/elements";
 import { SettingsHead } from "./SettingsParts";
 import s from "./settings.module.css";
 import o from "./OrgEditor.module.css";
+import { formTrimmed } from "@/lib/utils/form";
 
 export type MemberOption = { id: string; name: string };
 /** `people`: unit id -> active people, sub-units included (features/settings/org-view peoplePerUnit). Without it, the stored head count. */
@@ -28,7 +29,6 @@ const KIND_LABEL: Record<(typeof UNIT_KINDS)[number], MessageKey> = {
 };
 const kindLabel = (kind: string): MessageKey => KIND_LABEL[kind as (typeof UNIT_KINDS)[number]] ?? "settingsOrg.unitKindDept";
 
-const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const orNull = (v: string) => (v === "" ? null : v);
 const whole = (v: string) => (v === "" ? 0 : Number(v));
 
@@ -104,9 +104,9 @@ export function OrgEditor({ slug, knowledge: k, members, demo, showHead = true, 
   const saveUnit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const patch = { name: text(f, "name"), kind: text(f, "kind"), headcount: whole(text(f, "headcount")), parentId: orNull(text(f, "parentId")) };
+    const patch = { name: formTrimmed(f, "name"), kind: formTrimmed(f, "kind"), headcount: whole(formTrimmed(f, "headcount")), parentId: orNull(formTrimmed(f, "parentId")) };
     if (unitDrawer === "new") {
-      const key = text(f, "key").toUpperCase();
+      const key = formTrimmed(f, "key").toUpperCase();
       run(() => addUnitAction(slug, { key, ...patch }), () => {
         setUnitDrawer(null);
         setPicked(key);
@@ -122,8 +122,8 @@ export function OrgEditor({ slug, knowledge: k, members, demo, showHead = true, 
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const input = {
-      orgUnitId: text(f, "orgUnitId"), title: text(f, "title"), reportsToId: orNull(text(f, "reportsToId")),
-      decides: text(f, "decides").split("\n").filter(Boolean), spendLimitEur: text(f, "spend") === "" ? null : whole(text(f, "spend")),
+      orgUnitId: formTrimmed(f, "orgUnitId"), title: formTrimmed(f, "title"), reportsToId: orNull(formTrimmed(f, "reportsToId")),
+      decides: formTrimmed(f, "decides").split("\n").filter(Boolean), spendLimitEur: formTrimmed(f, "spend") === "" ? null : whole(formTrimmed(f, "spend")),
     };
     if (roleDrawer === "new") run(() => addRoleAction(slug, input), () => setRoleDrawer(null));
     else if (roleDrawer) { const id = roleDrawer.id; run(() => updateRoleAction(slug, id, input), () => setRoleDrawer(null)); }
@@ -323,8 +323,8 @@ export function OrgEditor({ slug, knowledge: k, members, demo, showHead = true, 
                         const form = e.currentTarget.form;
                         if (!form) return;
                         const f = new FormData(form);
-                        const userId = orNull(text(f, "seatUser"));
-                        const name = text(f, "seatName") || members.find((m) => m.id === userId)?.name || "";
+                        const userId = orNull(formTrimmed(f, "seatUser"));
+                        const name = formTrimmed(f, "seatName") || members.find((m) => m.id === userId)?.name || "";
                         run(() => addSeatAction(slug, roleEdit.id, name, userId), () => {
                           const input = form.elements.namedItem("seatName");
                           if (input instanceof HTMLInputElement) input.value = "";

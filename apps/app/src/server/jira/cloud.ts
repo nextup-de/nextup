@@ -16,6 +16,7 @@ import {
   type JiraTransition,
   type JiraVersion,
 } from "@/features/integrations/jira/types";
+import { asObjectLike } from "@/lib/utils/guards";
 
 const TIMEOUT_MS = 20_000;
 /** A 429 that asks for a short wait is waited out once; a longer one ends the round (the runner backs off). */
@@ -29,13 +30,12 @@ type Fetch = typeof fetch;
 type Opts = { fetch?: Fetch; sleep?: (ms: number) => Promise<void> };
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const record = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 
 /** Jira's own words for what went wrong, short, for the error line. */
 function reasonOf(body: unknown): string {
-  const b = record(body);
+  const b = asObjectLike(body);
   const msgs = Array.isArray(b.errorMessages) ? b.errorMessages.filter((m): m is string => typeof m === "string") : [];
-  const fields = Object.values(record(b.errors)).filter((m): m is string => typeof m === "string");
+  const fields = Object.values(asObjectLike(b.errors)).filter((m): m is string => typeof m === "string");
   return [...msgs, ...fields].join("; ").slice(0, 200);
 }
 
@@ -47,7 +47,7 @@ function retryAfterOf(res: Response): number | null {
 
 /** A Jira version as the contract has it: dates stay `YYYY-MM-DD`, a missing or empty one is undefined. */
 function versionOf(raw: unknown): JiraVersion {
-  const v = record(raw);
+  const v = asObjectLike(raw);
   const date = (x: unknown): string | undefined => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(0, 10) : undefined);
   if (typeof v.id !== "string" && typeof v.id !== "number") throw new JiraError("502 Jira did not return the version's id", 502);
   return {
@@ -111,37 +111,37 @@ export function createCloudApi(
 
   return {
     async myself() {
-      const r = record(await call("GET", "/myself"));
+      const r = asObjectLike(await call("GET", "/myself"));
       if (typeof r.accountId !== "string") throw new JiraError("502 Jira did not say who the token belongs to", 502);
       return { id: r.accountId, name: typeof r.displayName === "string" ? r.displayName : r.accountId };
     },
 
     async project(key): Promise<JiraProjectInfo | null> {
-      const r = record(await call("GET", `/project/${enc(key)}`, undefined, true));
+      const r = asObjectLike(await call("GET", `/project/${enc(key)}`, undefined, true));
       return typeof r.key === "string" ? { id: String(r.id ?? ""), key: r.key, name: typeof r.name === "string" ? r.name : r.key } : null;
     },
 
     async issueTypes(projectKey): Promise<JiraIssueType[]> {
       const pick = (list: unknown): JiraIssueType[] =>
         (Array.isArray(list) ? list : []).flatMap((t) => {
-          const x = record(t);
+          const x = asObjectLike(t);
           return typeof x.id === "string" && typeof x.name === "string" ? [{ id: x.id, name: x.name, subtask: x.subtask === true }] : [];
         });
       try {
-        const r = record(await call("GET", `/issue/createmeta/${enc(projectKey)}/issuetypes`));
+        const r = asObjectLike(await call("GET", `/issue/createmeta/${enc(projectKey)}/issuetypes`));
         const types = pick(r.issueTypes ?? r.values);
         if (types.length) return types;
       } catch (e) {
         if (!(e instanceof JiraError) || e.status === 401 || e.status === 429) throw e;
       }
       // Older sites and restricted accounts: the project itself lists its types.
-      return pick(record(await call("GET", `/project/${enc(projectKey)}`)).issueTypes);
+      return pick(asObjectLike(await call("GET", `/project/${enc(projectKey)}`)).issueTypes);
     },
 
     async permissions(projectKey): Promise<JiraPermissions> {
       const names = ["BROWSE_PROJECTS", "CREATE_ISSUES", "EDIT_ISSUES", "TRANSITION_ISSUES", "ADD_COMMENTS", "ADMINISTER_PROJECTS"];
-      const r = record(record(await call("GET", `/mypermissions?projectKey=${enc(projectKey)}&permissions=${names.join(",")}`)).permissions);
-      const has = (n: string) => record(r[n]).havePermission === true;
+      const r = asObjectLike(asObjectLike(await call("GET", `/mypermissions?projectKey=${enc(projectKey)}&permissions=${names.join(",")}`)).permissions);
+      const has = (n: string) => asObjectLike(r[n]).havePermission === true;
       return { browse: has(names[0]), create: has(names[1]), edit: has(names[2]), transition: has(names[3]), comment: has(names[4]), administer: has(names[5]) };
     },
 
@@ -150,7 +150,7 @@ export function createCloudApi(
       // Jira Cloud pages a project's versions; every page is read (archived versions included).
       const out: JiraVersion[] = [];
       for (let page = 0; page < MAX_PAGES; page++) {
-        const r = record(await call("GET", `/project/${enc(projectKey)}/version?startAt=${page * VERSION_PAGE}&maxResults=${VERSION_PAGE}`));
+        const r = asObjectLike(await call("GET", `/project/${enc(projectKey)}/version?startAt=${page * VERSION_PAGE}&maxResults=${VERSION_PAGE}`));
         const values = Array.isArray(r.values) ? r.values : [];
         for (const v of values) out.push(versionOf(v));
         if (r.isLast === true || values.length === 0) break;
@@ -179,7 +179,7 @@ export function createCloudApi(
       const out: JiraIssue[] = [];
       let nextPageToken: string | undefined;
       for (let page = 0; page < MAX_PAGES; page++) {
-        const r = record(
+        const r = asObjectLike(
           await call("POST", "/search/jql", {
             jql, maxResults: PAGE, fields: FIELDS, ...(o?.changelog ? { expand: "changelog" } : {}), ...(nextPageToken ? { nextPageToken } : {}),
           }),
@@ -200,7 +200,7 @@ export function createCloudApi(
     async comments(key): Promise<JiraComment[]> {
       const out: JiraComment[] = [];
       for (let page = 0; page < MAX_PAGES; page++) {
-        const r = record(await call("GET", `/issue/${enc(key)}/comment?startAt=${page * PAGE}&maxResults=${PAGE}&orderBy=created`));
+        const r = asObjectLike(await call("GET", `/issue/${enc(key)}/comment?startAt=${page * PAGE}&maxResults=${PAGE}&orderBy=created`));
         const list = Array.isArray(r.comments) ? r.comments : [];
         out.push(...(list as JiraComment[]));
         if (list.length < PAGE) break;
@@ -209,7 +209,7 @@ export function createCloudApi(
     },
 
     async createIssue(p) {
-      const r = record(
+      const r = asObjectLike(
         await call("POST", "/issue", {
           fields: {
             project: { key: s.projectKey }, issuetype: { id: p.typeId }, summary: p.summary, labels: p.labels,
@@ -234,7 +234,7 @@ export function createCloudApi(
     },
 
     async transitions(key): Promise<JiraTransition[]> {
-      const r = record(await call("GET", `/issue/${enc(key)}/transitions`));
+      const r = asObjectLike(await call("GET", `/issue/${enc(key)}/transitions`));
       return (Array.isArray(r.transitions) ? r.transitions : []) as JiraTransition[];
     },
 

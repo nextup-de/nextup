@@ -17,13 +17,13 @@ import { DeptChip, PersonFace } from "@/components/ui/elements";
 import { SettingsHead } from "./SettingsParts";
 import s from "./settings.module.css";
 import r from "./RoutingEditor.module.css";
+import { formTrimmed } from "@/lib/utils/form";
 
 /** `approvals`: the company's review settings (plan GAT); without it the triage role and the review column are not shown. */
 type Props = { slug: string; knowledge: Knowledge; demo?: boolean; showHead?: boolean; approvals?: ApprovalConfig };
 
 const REVIEW_FORM = "routing-review-form";
 
-const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const orNull = (v: string) => (v === "" ? null : v);
 const splitWords = (v: string) => v.split(",").map((w) => w.trim()).filter(Boolean);
 /** Closes the row menu a button sits in. */
@@ -98,11 +98,11 @@ export function RoutingEditor({ slug, knowledge: k, demo, showHead = true, appro
     e.preventDefault();
     const rule = open === "new" ? null : open;
     const f = new FormData(e.currentTarget);
-    const type = text(f, "type");
+    const type = formTrimmed(f, "type");
     const key = rule ? rule.key : routeKeyFor(type, k.rules.map((x) => x.key));
     run(() => saveRouteAction(slug, {
-      key, type, keywords: splitWords(text(f, "keywords")), ownerRoleId: orNull(text(f, "owner")),
-      deputyRoleId: orNull(text(f, "deputy")), buddyRoleId: orNull(text(f, "buddy")), wait: text(f, "wait"),
+      key, type, keywords: splitWords(formTrimmed(f, "keywords")), ownerRoleId: orNull(formTrimmed(f, "owner")),
+      deputyRoleId: orNull(formTrimmed(f, "deputy")), buddyRoleId: orNull(formTrimmed(f, "buddy")), wait: formTrimmed(f, "wait"),
     }), () => setOpen(null));
   };
 

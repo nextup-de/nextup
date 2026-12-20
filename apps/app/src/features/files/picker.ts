@@ -1,8 +1,8 @@
 // What the folder picker knows about a Graph driveItem (plan FIL, D4, frame 6.4). Pure.
+import { textOr } from "@/lib/utils/guards";
 export type PickerFolder = { id: string; driveId: string; name: string; webUrl: string; path: string; count: number };
 export type PickerAnswer = { state: "ok"; folders: PickerFolder[] } | { state: "not-connected" | "no-access" | "offline" };
 
-const text = (v: unknown): string => (typeof v === "string" ? v : "");
 const record = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 
 /** Only plain Graph ids are put into a request address. */
@@ -15,10 +15,10 @@ export function foldersOf(json: unknown): PickerFolder[] {
   for (const item of items) {
     if (!record(item) || !record(item.folder)) continue;
     const ref = record(item.parentReference) ? item.parentReference : {};
-    const id = text(item.id), name = text(item.name), driveId = text(ref.driveId), webUrl = text(item.webUrl);
+    const id = textOr(item.id), name = textOr(item.name), driveId = textOr(ref.driveId), webUrl = textOr(item.webUrl);
     if (!id || !name || !driveId || !webUrl) continue;
-    const at = text(ref.path).indexOf("root:");
-    out.push({ id, driveId, name, webUrl, path: at < 0 ? "" : text(ref.path).slice(at + 5).replace(/^\/+|\/+$/g, ""), count: typeof item.folder.childCount === "number" ? item.folder.childCount : 0 });
+    const at = textOr(ref.path).indexOf("root:");
+    out.push({ id, driveId, name, webUrl, path: at < 0 ? "" : textOr(ref.path).slice(at + 5).replace(/^\/+|\/+$/g, ""), count: typeof item.folder.childCount === "number" ? item.folder.childCount : 0 });
   }
   return out;
 }

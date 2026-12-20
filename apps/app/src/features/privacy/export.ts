@@ -4,6 +4,7 @@
 // a person is named by their user id, with the label they have now (D9), never by a stored display string.
 import { formatDate } from "@/i18n/format";
 import { translate, type Locale, type MessageKey } from "@/i18n";
+import { textOrNull } from "@/lib/utils/guards";
 
 export type Row = Record<string, unknown>;
 
@@ -81,7 +82,6 @@ export type ExportFile = {
 export const UNKNOWN_PERSON = "former member";
 
 const rowsOf = (rows: ExportRows, table: string): Row[] => rows.tables[table] ?? [];
-const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /** The company as the file shows it: id, slug, name, mark, stage, when it was made. No access code, no seed. */
 function companyHead(company: Row): Row {
@@ -91,7 +91,7 @@ function companyHead(company: Row): Row {
 
 /** An event with its actor read from the person's current identity. `actorUserId` stays; a stale `actor` text does not. */
 function eventOf(ev: Row, rows: ExportRows): Row {
-  const uid = str(ev.actorUserId);
+  const uid = textOrNull(ev.actorUserId);
   return uid ? { ...ev, actor: rows.identities[uid] ?? UNKNOWN_PERSON } : ev;
 }
 
