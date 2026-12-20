@@ -37,7 +37,7 @@ export type PullInput = {
 };
 
 export const MAX_COMMENT = 2000;
-export const MAX_STEP_TEXT = 500;
+const MAX_STEP_TEXT = 500;
 
 const cut = (text: string, max: number) => (text.length > max ? text.slice(0, max - 1) + "…" : text);
 

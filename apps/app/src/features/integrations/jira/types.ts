@@ -75,8 +75,6 @@ export type Job =
   /** A person removed a step: a comment and the label `nextup-removed`. Never a delete. */
   | { kind: "remove"; seq: number; projectId: string; stepId: string; issueKey: string };
 
-export type JobKind = Job["kind"];
-
 // ---- Jira's JSON, as the pure pull code reads it -------------------------------------------------
 
 export type JiraStatus = { id: string; name: string; statusCategory: { key: JiraCategory } };
@@ -97,7 +95,7 @@ export type JiraVersion = {
 };
 
 /** A version as an issue names it in `fixVersions`. */
-export type JiraVersionRef = { id: string; name: string; released?: boolean; releaseDate?: string };
+type JiraVersionRef = { id: string; name: string; released?: boolean; releaseDate?: string };
 
 /** An attachment of an issue. `content` is Jira's own download URL: it is linked, never fetched. */
 export type JiraAttachment = { id: string; filename: string; size: number; mimeType?: string; created: string; author?: JiraUserRef; content: string };

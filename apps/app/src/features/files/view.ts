@@ -5,7 +5,6 @@ import type { FileKind, FileRow } from "./items";
 
 export type SortField = "name" | "changed" | "size";
 export type FileFilter = "all" | "sheet" | "pdf" | "doc" | "image" | "linked";
-export const FILE_FILTERS: readonly FileFilter[] = ["all", "sheet", "pdf", "doc", "image", "linked"];
 
 const byName = (a: FileRow, b: FileRow) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" });
 

@@ -18,7 +18,7 @@ type RuleState = Pick<State, "approvals" | "rules" | "seats">;
 export const onStepsWay = (c: Pick<ReducedCase, "approvals" | "approvalRuns">): boolean => c.approvals === null && c.approvalRuns.length === 0;
 
 /** The people the company's rules ask to approve this idea, in the rules' order, with the cost on the budget step. */
-export function ruleApprovals(c: RuleCase, state: RuleState): RuleApproval[] {
+function ruleApprovals(c: RuleCase, state: RuleState): RuleApproval[] {
   const desk = state.seats.find((s) => s.id === c.assigneeSeatId)?.userId ?? null;
   const named = nameApprovers({ steps: requiredApprovals(c, state), seats: state.seats, config: state.approvals, exclude: [desk, c.fromUserId] });
   return named.flatMap((s) => (s.userId === undefined ? [] : [{ userId: s.userId, name: approverName(state.seats, s.userId), amountEur: s.kind === "budget" ? c.cost?.eur ?? null : null }]));

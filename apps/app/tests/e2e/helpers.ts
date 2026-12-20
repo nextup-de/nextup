@@ -280,8 +280,8 @@ export async function passSecondFactor(page: Page, who: string) {
     secret = shown.replace(/\s+/g, "");
     totpSecrets.set(who, secret);
   }
-  const { totpAt } = await import("../../src/features/auth/totp");
-  await field.fill(totpAt(secret, Date.now()));
+  const { freshTotp } = await import("./totp");
+  await field.fill(await freshTotp(secret));
   await page.locator("form button[type=submit]").last().click();
 }
 

@@ -14,7 +14,7 @@ import type { InboxItem } from "./types";
 
 export type { InboxAsk, InboxInput, InboxItem, InboxKind } from "./types";
 export type { InboxSourceInput } from "./sources/cases";
-export type { AgentInboxInput } from "./sources/agent";
+;
 export type { CommentsInboxInput } from "./sources/comments";
 
 /**

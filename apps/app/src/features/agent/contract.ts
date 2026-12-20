@@ -10,7 +10,7 @@ const Locale = z.enum(["en", "de"]);
 /** The company's own model endpoint for this request, as every brain call carries it (brain/schemas.py LlmOverride, BedrockOverride). */
 const Llm = z.record(z.string(), z.unknown());
 
-export const AGENT_KINDS = ["unblock", "report", "plan"] as const;
+const AGENT_KINDS = ["unblock", "report", "plan"] as const;
 const Kind = z.enum(AGENT_KINDS);
 
 // ── POST /v1/agent ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ export type AgentReply = z.infer<typeof AgentReply>;
 
 const Goal = z.object({ name: z.string().min(1).max(200), kpi: z.string().max(200).default("") });
 /** The v1 request: an accepted idea in. */
-export const PlanRequest = z.object({
+const PlanRequest = z.object({
   company: z.string().min(1).max(120),
   idea: z.object({ title: z.string().max(300), body: z.string().max(5000) }),
   goals: z.array(Goal).max(20).default([]),

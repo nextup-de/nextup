@@ -43,7 +43,7 @@ export type ApprovalStepInput = {
 };
 
 /** What one approver said at a step; a council's answer carries how many were present and nothing about who voted how (D3). */
-export type StepAnswer = {
+type StepAnswer = {
   answer: "yes" | "conditions" | "back" | "no";
   reason: string;
   conditions: string | null;

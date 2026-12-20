@@ -5,7 +5,7 @@ import type { EventLog } from "./events";
 import type { ReducedCase } from "./reducer";
 import { currentSteps, type CaseStep } from "./steps";
 
-export type ConversationLine = { id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" };
+type ConversationLine = { id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" };
 export type Conversation =
   | { kind: "step"; id: string; step: CaseStep; userId: string; name: string; lines: ConversationLine[] }
   | { kind: "with"; id: string; userId: string; name: string; lines: ConversationLine[] };

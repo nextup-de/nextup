@@ -28,7 +28,7 @@ export type PlanUser = {
  * The unit whose name or key equals `department` (case-insensitive, trimmed, first by sort) - the same
  * comparison as `jitSeatRole` in features/auth/entra.ts (IDN/D12). Null for an empty or unknown one.
  */
-export function unitForDepartment<U extends { key: string; name: string; sort: number }>(
+function unitForDepartment<U extends { key: string; name: string; sort: number }>(
   units: readonly U[],
   department: string | null | undefined,
 ): U | null {
@@ -40,7 +40,7 @@ export function unitForDepartment<U extends { key: string; name: string; sort: n
 /** A user in the plan: one that exists (by id) or one the plan creates (by index into `creates`). */
 export type PlanRef = { userId: string } | { create: number };
 
-export type PlanCreate = {
+type PlanCreate = {
   externalId: string;
   name: string;
   email: string;
@@ -52,12 +52,12 @@ export type PlanCreate = {
   entraOid: string | null;
   employeeId: string | null;
 };
-export type PlanUpdate = {
+type PlanUpdate = {
   userId: string;
   /** Only what changed. `active: true` is a comeback (the writer also clears deactivatedAt). */
   fields: Partial<{ name: string; email: string; dept: string; line: string; entraOid: string; employeeId: string; active: true }>;
 };
-export type PlanSkip = { externalId: string; reason: "no-unit" | "no-email" | "email-taken" | "duplicate" | "inactive" };
+type PlanSkip = { externalId: string; reason: "no-unit" | "no-email" | "email-taken" | "duplicate" | "inactive" };
 
 export type DirectoryPlan = {
   creates: PlanCreate[];

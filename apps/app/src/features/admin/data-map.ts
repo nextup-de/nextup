@@ -56,8 +56,8 @@ export const DATA_MAP: { nodes: readonly MapNode[]; edges: readonly (readonly [s
 
 export const COLUMN_TITLE: Record<MapColumn, string> = { from: "Comes from", stored: "Stored in", read: "Read by" };
 
-export type Placed = MapNode & { x: number; y: number };
-export type Line = { from: string; to: string; x1: number; y1: number; x2: number; y2: number };
+type Placed = MapNode & { x: number; y: number };
+type Line = { from: string; to: string; x1: number; y1: number; x2: number; y2: number };
 export type MapLayout = { width: number; height: number; nodeWidth: number; nodeHeight: number; nodes: Placed[]; lines: Line[] };
 
 const COLUMNS: readonly MapColumn[] = ["from", "stored", "read"];

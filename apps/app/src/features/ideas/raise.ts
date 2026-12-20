@@ -39,7 +39,7 @@ export const RAIL: readonly { key: DialKey; label: string; ask: string; need: st
 }));
 
 // A topic is keyed by its question; the "already raised" question names a case, so it keys on its start.
-export const topicKey = (q: string, locale: Locale = DEFAULT_LOCALE) => {
+const topicKey = (q: string, locale: Locale = DEFAULT_LOCALE) => {
   const raised = translate(locale, "ideas.topicRaised");
   return q.startsWith(raised) ? raised : q;
 };
@@ -64,7 +64,7 @@ export function railOf(parts: readonly BenchmarkPart[], unknown: readonly string
 // one every question the benchmark still has (up to 20). Each topic is checked off once the idea answers it,
 // or once the author has answered it when it was asked (answeredOf), or marked unknown when the author does
 // not know yet either. The idea can be published once none is open (components/ideas/Raise.tsx).
-export const MIN_TOPICS = 2;
+const MIN_TOPICS = 2;
 export const MAX_TOPICS = 20;
 
 // Short names for the benchmark's questions (benchmarks.ts), as the rail shows them.
@@ -200,7 +200,7 @@ function costDial(p: BenchmarkPart | undefined, locale: Locale): Dial {
 // Risk, where higher is safer like every other dial: read from facts the benchmark already has - a small
 // first step and no spend lower it, spend above the team's authority and a wide reach raise it.
 // Safety and quality checks are not part of it yet, and the basis says so.
-export function riskDial(parts: readonly BenchmarkPart[], locale: Locale = DEFAULT_LOCALE): Dial {
+function riskDial(parts: readonly BenchmarkPart[], locale: Locale = DEFAULT_LOCALE): Dial {
   const t = (k: MessageKey, params?: Record<string, string | number>) => translate(locale, k, params);
   const found = parts.flatMap((p) => p.found);
   const has = (k: MessageKey) => found.some((f) => f.startsWith(lead(locale, k)));

@@ -24,7 +24,7 @@ export type TaskInput = {
   noticeAt: string | null;
 };
 
-export type TaskState =
+type TaskState =
   /** The owner was emailed and the case says so. */
   | "done"
   /** No route owner with an address, so there was nobody to email. Correct. */

@@ -2,7 +2,7 @@
 // project it becomes after a yes: a measure a plant would really track, a believable baseline, the better direction and the
 // four steps a team would plan. German, as the company is. A route the catalogue does not know draws from GENERAL.
 
-export type LifeProject = {
+type LifeProject = {
   metric: string; unit: string; base: readonly [number, number]; better: "up" | "down";
   /** The share the measure moves by when the project worked, e.g. 0.3 = 30 % better. */
   gain: number;

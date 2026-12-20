@@ -14,7 +14,7 @@ import type { ProjectAreaEventType, ProjectAreaPayload } from "./events/project"
 
 // The core types: the idea.* events, day.advanced and clock.due. The case.* and project.* types (and the stubs of
 // the other areas) are in events/<area>.ts and composed into CaseEventType below.
-export type CoreEventType =
+type CoreEventType =
   | "idea.cosigned" // -
   | "idea.uncosigned" // -
   | "idea.asked" // { text }
@@ -43,7 +43,7 @@ export type RouteProposal = {
 
 // The fields that core events carry, and every field more than one file uses (an area file declares only the fields
 // that its own events carry). Which ones apply is documented per type in the area files.
-export type CorePayload = {
+type CorePayload = {
   title?: string; routeId?: string | null; kind?: CaseKind | DueKind | ToolKind; reason?: string;
   note?: string;
   to?: string; why?: string;

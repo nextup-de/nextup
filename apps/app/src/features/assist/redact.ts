@@ -6,7 +6,7 @@
 // a leaked IBAN costs a finding in the audit.
 import { rank, type Level } from "./classify";
 
-export type HitKind = "secret" | "email" | "iban" | "card" | "vin" | "phone" | "custom" | "name";
+type HitKind = "secret" | "email" | "iban" | "card" | "vin" | "phone" | "custom" | "name";
 export type Hits = Partial<Record<HitKind, number>>;
 
 export type RedactOptions = {
@@ -105,8 +105,4 @@ export function redact(input: string, opts: RedactOptions = {}): Redaction {
 /** True when the text says it is more sensitive than the company lets the assistant see. */
 export function isAboveCeiling(r: Redaction, ceiling: Level): boolean {
   return r.marker !== null && rank(r.marker) > rank(ceiling);
-}
-
-export function hitCount(h: Hits): number {
-  return Object.values(h).reduce((a, b) => a + (b ?? 0), 0);
 }

@@ -4,7 +4,7 @@ import { noCategoryLabel, noCategoryOf } from "@/features/cases/no";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { MessageKey } from "@/i18n";
 
-export type StatusStep = "sent" | "read" | "asked" | "decided" | "handed";
+type StatusStep = "sent" | "read" | "asked" | "decided" | "handed";
 
 export type StatusView = {
   title: string;

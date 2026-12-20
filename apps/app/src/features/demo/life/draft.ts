@@ -13,7 +13,7 @@ const ALL_IDEAS: readonly LifeIdea[] = [...Object.values(LIFE_IDEAS).flat(), ...
 export const ideaByTitle = (title: string): LifeIdea | null => ALL_IDEAS.find((i) => i.title === title) ?? null;
 
 /** Running simulated projects a demo account joins at most (they get a step of their own in each). */
-export const FOCUS_PROJECTS_MAX = 2;
+const FOCUS_PROJECTS_MAX = 2;
 
 const DECLINE = "Ich bin die nächsten Wochen im Kundenaudit gebunden. Gerne beim nächsten Mal.";
 

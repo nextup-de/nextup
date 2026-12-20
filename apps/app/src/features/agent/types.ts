@@ -6,7 +6,7 @@
 export type AgentSuggestionKind = "unblock" | "report" | "plan";
 
 /** open: waits for a person. accepted / dismissed: a person answered. expired: nobody did within SUGGESTION_EXPIRE_DAYS (D17). */
-export type AgentSuggestionStatus = "open" | "accepted" | "dismissed" | "expired";
+type AgentSuggestionStatus = "open" | "accepted" | "dismissed" | "expired";
 
 /**
  * What one project's turn of a daily run came to (RES review, 12 Nov). Only `suggested` and `none` finish the turn: the model answered
@@ -69,7 +69,7 @@ export type AgentProject = {
 };
 
 /** A planning draft someone asked for on a case (agent.planned). */
-export type AgentPlanRef = { id: string; caseId: string; day: number; textId: string; byUserId: string | null };
+type AgentPlanRef = { id: string; caseId: string; day: number; textId: string; byUserId: string | null };
 
 export type AgentState = {
   projects: Record<string, AgentProject>;

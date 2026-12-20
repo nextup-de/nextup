@@ -19,7 +19,7 @@ import { isHandle } from "@/lib/utils/format";
 
 // ── what a written brief contains ──
 
-export type SourceKind = "PDF" | "XLSX" | "CSV" | "DOCX" | "PPTX" | "PNG" | "DATA" | "IDEA" | "WEB";
+type SourceKind = "PDF" | "XLSX" | "CSV" | "DOCX" | "PPTX" | "PNG" | "DATA" | "IDEA" | "WEB";
 export type Source = { name: string; where: string; ext: SourceKind };
 
 // Reasoning blocks. `c` lists source keys; they become numbered citations in numberBlocks().
@@ -32,13 +32,13 @@ export type Block =
   | { t: "split"; ups: { t: string; c: string[] }[]; downs: { t: string; c: string[] }[] };
 
 export const SCORE_LABELS = ["Value", "Feasibility", "Cost", "Fit", "Risk"] as const;
-export type ScoreLabel = (typeof SCORE_LABELS)[number];
+type ScoreLabel = (typeof SCORE_LABELS)[number];
 
 // One button in the decision card. An idea offers DECISIONS; a case offers its own four, all live.
 export type Action = { key: string; label: string; live: boolean; danger?: boolean };
 // The five decisions on an idea. Only approve and info have events today (idea.approved,
 // idea.asked); the other three wait on new event types.
-export type DecisionKey = "approve" | "pilot" | "info" | "route" | "decline";
+type DecisionKey = "approve" | "pilot" | "info" | "route" | "decline";
 const DECISIONS: { key: DecisionKey; label: MessageKey; live: boolean; danger?: boolean }[] = [
   { key: "approve", label: "brief.decisionApprove", live: true },
   { key: "pilot", label: "brief.decisionPilot", live: false },
@@ -50,7 +50,7 @@ const decisionsIn = (t: T): Action[] => DECISIONS.map((d) => ({ ...d, label: t(d
 const IDEA_SCORE_LABEL: Record<ScoreLabel, MessageKey> = { Value: "brief.scoreValue", Feasibility: "brief.scoreFeasibility", Cost: "brief.scoreCost", Fit: "brief.scoreFit", Risk: "brief.scoreRisk" };
 const EN = createT("en");
 
-export type BriefCiteField = "summary" | "lead" | "bars" | "after" | "rec" | "pattern" | "similar";
+type BriefCiteField = "summary" | "lead" | "bars" | "after" | "rec" | "pattern" | "similar";
 
 export type WrittenBrief = {
   description: string;
@@ -174,7 +174,7 @@ export function numberBlocks(blocks: readonly Block[], pool: Readonly<Record<str
 }
 
 // "C. Ilg, Ops" -> "C. Ilg"
-export const proposerOf = (idea: Pick<Idea, "proposedBy">) => idea.proposedBy.split(", ")[0];
+const proposerOf = (idea: Pick<Idea, "proposedBy">) => idea.proposedBy.split(", ")[0];
 
 function personOf(name: string, ctx: BriefContext, fallbackRole = ""): Person {
   const p = ctx.people.find((x) => x.name === name);
