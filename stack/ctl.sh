@@ -11,7 +11,7 @@ slug="${1:?usage: stack/ctl.sh SLUG <docker compose args>}"; shift
 env_file="${NEXTUP_INSTANCES:-$here/instances}/$slug/.env"
 [ -f "$env_file" ] || { echo "No stack '$slug' installed ($env_file missing)." >&2; exit 1; }
 
-if [ "${1:-}" = down ] && printf '%s\n' "$@" | grep -qx -- '-v\|--volumes'; then
+if [ "${1:-}" = down ] && grep -qx -- '-v\|--volumes' < <(printf '%s\n' "$@"); then
   read -r -p "This deletes the database of '$slug'. Type the slug to confirm: " answer
   [ "$answer" = "$slug" ] || { echo "Not confirmed - nothing deleted."; exit 1; }
 fi

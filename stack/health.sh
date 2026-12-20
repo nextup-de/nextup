@@ -108,7 +108,7 @@ ENV
   { crontab -l 2>/dev/null | grep -v 'stack/health.sh' | grep -v '^# NextUp health checks'
     echo "# NextUp health checks (stack/health.sh): every 5 min, weekly summary Monday 08:00 (UTC)."
     echo "$line1"; echo "$line2"; } | crontab -
-  crontab -l | grep -q 'stack/health.sh --summary' || { echo "cron not written" >&2; exit 1; }
+  grep -q 'stack/health.sh --summary' < <(crontab -l) || { echo "cron not written" >&2; exit 1; }
   push "NextUp alerts are on" "You'll get a push here when a check on the box fails, and when it recovers." default white_check_mark
   echo "Cron installed and a test push sent. Subscribe to the topic in the ntfy app:"
   echo "  grep NTFY_URL $conf"

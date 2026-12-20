@@ -9,7 +9,8 @@
 # Four checks, required by the main ruleset under these names. Each one is a small gate job (`app`, `e2e-ok`,
 # `db-tests-ok`) over parallel parts, so the names stay while the work is split:
 #   guard   — no secrets / forbidden files / oversized files / Kevin-owned paths; decides what this run needs
-#   app     — gate over lint (+ typecheck), unit (vitest) and build (+ npm audit), three jobs side by side
+#   app     — gate over lint (+ typecheck), unit (vitest) and build (+ npm audit), three jobs side by side, and over
+#             stack (shellcheck + the host-free stack tests) when stack/ or ops/ changed
 #   e2e     — Playwright, demo mode (no database), in 3 shards: the inbox loop, role homes, escalation to the deputy.
 #             On a PR the desktop project only; main and nightly add the phone project (mobile.spec.ts).
 #             On a PR to main (the train zug/*, Dependabot, a hotfix) the gate also waits for e2e-db, so nothing lands
@@ -82,6 +83,7 @@ jobs:
       app: ${{ steps.changed.outputs.app }}
       db: ${{ steps.changed.outputs.db }}
       heavy: ${{ steps.changed.outputs.heavy }}
+      stack: ${{ steps.changed.outputs.stack }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,12 +104,13 @@ jobs:
           echo "Changed files:"; cat changed.txt
           # A PR runs the brain jobs only when it touches services/brain/ or this file, deleted files included.
           # Main pushes and the nightly run always run them.
-          # The other three outputs: what this PR needs (header of this file). All true off a PR.
-          brain=true; app=true; db=true; heavy=true
+          # The other outputs: what this PR needs (header of this file). All true off a PR.
+          brain=true; app=true; db=true; heavy=true; stack=true
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git diff --name-only "origin/$BASE_REF...HEAD" > touched.txt
             if ! grep -q '^\.github/workflows/ci\.yml$' touched.txt; then
               grep -q '^services/brain/' touched.txt || brain=false
+              grep -Eq '^(stack|ops)/' touched.txt || stack=false
               # Anything beyond docs, the stack and the brain is app work.
               grep -Evq '^(docs|context|artifacts|stack|services/brain)/|\.md$' touched.txt || app=false
               # What the database suite reaches: app code except CSS, Prisma, its own tests and helpers, packages,
@@ -117,8 +120,8 @@ jobs:
               [ "$BASE_REF" = "main" ] || heavy=false
             fi
           fi
-          for k in brain app db heavy; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
-          echo "brain jobs: $brain · app checks: $app · db-tests: $db · e2e and db-tests at all: $heavy"
+          for k in brain app db heavy stack; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
+          echo "brain jobs: $brain · app checks: $app · db-tests: $db · e2e and db-tests at all: $heavy · stack: $stack"
 
       - name: Block forbidden files
         shell: bash
@@ -285,19 +288,46 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - run: npm run build
 
+  # The scripts that change real machines (stack/, ops/): shellcheck at error level, the stack tests that need no
+  # Docker-in-Docker host (stack/tests/README.md; the runner has docker compose and node for the compose renders),
+  # and the two node --test files. The host tests (install, backup, release drills) still run on a dev machine.
+  # A PR that touches stack/ or ops/ (or this file), every main push and nightly run. ~1 min.
+  stack:
+    name: stack · shellcheck and host-free tests
+    needs: guard
+    if: needs.guard.outputs.stack == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: shellcheck (errors) on every script in stack/ and ops/
+        run: git ls-files -z 'stack/*.sh' 'ops/*.sh' | xargs -0 shellcheck -S error
+      - name: The host-free stack tests
+        run: |
+          fail=0
+          for t in stack/tests/{backup-offbox,backup-status,brain-cloud,break-glass-window,entra-tenant-env,postgres-settings,rotate-keys,stack-mounts,teams-env}.test.sh stack/provision/break-glass.test.sh; do
+            echo "::group::$t"; bash "$t" || { echo "::error file=$t::failed"; fail=1; }; echo "::endgroup::"
+          done
+          exit $fail
+      - name: The caddy webhook and the automation gate (node --test)
+        run: node --test stack/caddy/webhook.test.mjs stack/automation/gate/server.test.mjs
+
   # The required check "app · lint, typecheck, test, build": green when every part passed or was skipped by guard.
+  # The stack job counts as a part: a red stack script blocks the merge like a red unit test.
   app:
     name: app · lint, typecheck, test, build
-    needs: [guard, lint, unit, build]
+    needs: [guard, lint, unit, build, stack]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Every part passed or was not needed
         env:
-          RESULTS: ${{ needs.guard.result }} ${{ needs.lint.result }} ${{ needs.unit.result }} ${{ needs.build.result }}
+          RESULTS: ${{ needs.guard.result }} ${{ needs.lint.result }} ${{ needs.unit.result }} ${{ needs.build.result }} ${{ needs.stack.result }}
         run: |
-          echo "guard lint unit build: $RESULTS"
+          echo "guard lint unit build stack: $RESULTS"
           [ "${RESULTS%% *}" = success ] || { echo "::error::guard did not pass"; exit 1; }
           for r in $RESULTS; do case "$r" in success|skipped) ;; *) echo "::error::a part ended $r"; exit 1 ;; esac; done
 
