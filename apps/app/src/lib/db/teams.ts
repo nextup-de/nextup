@@ -22,7 +22,3 @@ export async function teamsUserIds(companyId: string): Promise<Set<string>> {
   const rows = await getDb().teamsConversation.findMany({ where: { companyId }, select: { userId: true } });
   return new Set(rows.map((r) => r.userId));
 }
-
-export async function removeConversation(companyId: string, userId: string): Promise<void> {
-  await getDb().teamsConversation.deleteMany({ where: { companyId, userId } });
-}

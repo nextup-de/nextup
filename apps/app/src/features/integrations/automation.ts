@@ -97,9 +97,3 @@ export function summarise(
     next: "The tasks below say why for each raise - usually the route owner has no email address in that company.",
   };
 }
-
-/** The per-company line: what this company's notices have actually done. */
-export function describeCompany(c: CompanyAutomation): string {
-  if (c.notices === 0) return "No owner notified yet.";
-  return `${c.notices} ${c.notices === 1 ? "owner" : "owners"} notified.`;
-}

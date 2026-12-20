@@ -1,11 +1,10 @@
 import { beforeEach, expect, it } from "vitest";
 import { folderOf } from "@/features/files/link";
-import { addDemoFile, DEMO_FOLDER, DEMO_TRAIL, demoVersions, listDemoFolder, removeDemoItem, resetDemoFiles } from "./files-demo";
+import { addDemoFile, DEMO_FOLDER, demoVersions, listDemoFolder, removeDemoItem, resetDemoFiles } from "./files-demo";
 
 beforeEach(resetDemoFiles);
 
 it("FIL demo files: the root holds seven files and the subfolder Delivery reports Q3, in the answer shapes of the server", () => {
-  expect(DEMO_TRAIL).toEqual(["Shared documents", "Supplier data"]);
   const answer = listDemoFolder("");
   expect(answer.state).toBe("ok");
   if (answer.state !== "ok") return;

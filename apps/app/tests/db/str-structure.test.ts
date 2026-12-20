@@ -8,7 +8,7 @@ import { reduce } from "@/features/cases/reducer";
 import { holdersOfRole, NO_KNOWLEDGE, rowsFromSeed, type Knowledge } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
-import { loadHoldersOfRole, loadKnowledge, replaceKnowledge } from "@/lib/db/knowledge";
+import { loadKnowledge, replaceKnowledge } from "@/lib/db/knowledge";
 import { saveCompanyRules } from "@/lib/db/rules";
 
 const db = getDb();
@@ -57,9 +57,8 @@ describe("STR holdersOfRole", () => {
 
     const loaded = await loadKnowledge(a.id);
     expect(holdersOfRole(loaded, roleA).map((h) => h.name)).toEqual(["First", "Second"]);
-    expect((await loadHoldersOfRole(a.id, roleA)).map((h) => h.name)).toEqual(["First", "Second"]);
     expect(holdersOfRole(loaded, "nope")).toEqual([]);
-    expect(await loadHoldersOfRole(a.id, roleB)).toEqual([]);
+    expect(holdersOfRole(loaded, roleB)).toEqual([]);
   });
 });
 

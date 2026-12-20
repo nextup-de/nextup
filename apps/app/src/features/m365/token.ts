@@ -8,7 +8,7 @@ import { asObjectLike } from "@/lib/utils/guards";
  * The refresh asks for exactly what the person (or their IT) already granted, and nothing new: `.default` returns
  * the Graph rights on the existing grant, so a connection made before Files.ReadWrite.All keeps reading
  * (Files.Read.All) instead of being refused with consent_required. New rights come only through the connect flow
- * (M365_SCOPE in features/auth/entra.ts), which stores the granted scopes that m365CanWrite reads.
+ * (M365_SCOPE in features/auth/entra.ts), which stores the granted scopes that canWriteFiles checks.
  */
 export const GRAPH_SCOPE = "https://graph.microsoft.com/.default offline_access";
 

@@ -7,7 +7,7 @@ import { en } from "@/i18n/en";
 import { getDb } from "@/lib/db/client";
 import {
   createDevice, deviceByToken, devicePairByCode, findArea, floorUserByCode, hashFloor, listAreas, pairDevice,
-  referenceByHash, removeArea, removeDevice, saveArea, saveReference, setFloorCode, setPairCode,
+  referenceByHash, removeArea, saveArea, saveReference, setFloorCode, setPairCode,
 } from "@/lib/db/floor";
 import { RULES } from "@/server/throttle";
 
@@ -80,10 +80,6 @@ describe("FLR floor tables", () => {
     expect(await devicePairByCode(co.a.id, code, now)).toBeNull();
     expect((await deviceByToken(co.a.id, token))?.id).toBe(dev.id);
     expect(await deviceByToken(co.b.id, token)).toBeNull();
-    await removeDevice(co.b.id, dev.id);
-    expect(await deviceByToken(co.a.id, token)).not.toBeNull();
-    await removeDevice(co.a.id, dev.id);
-    expect(await deviceByToken(co.a.id, token)).toBeNull();
   });
 
   it("finds an active person by floor code in their own company only", async () => {

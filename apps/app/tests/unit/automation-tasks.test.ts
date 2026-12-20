@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   classify,
   countByState,
-  describeTasks,
   PENDING_WINDOW_MS,
   type TaskInput,
 } from "@/features/integrations/tasks";
@@ -61,23 +60,5 @@ describe("classify", () => {
     expect(t.state).toBe("done");
     expect(t.tookMs).toBeNull();
     expect(t.explain).not.toContain("-");
-  });
-});
-
-describe("describeTasks", () => {
-  it("says so when nothing has been raised", () => {
-    expect(describeTasks(countByState([]))).toContain("nobody has been notified");
-  });
-
-  it("leads with what is wrong", () => {
-    const tasks = [
-      classify(raise({ eventId: "a", raisedAt: ago(600_000) }), NOW),
-      classify(raise({ eventId: "b", raisedAt: ago(600_000), noticeAt: ago(599_000) }), NOW),
-      classify(raise({ eventId: "c", ownerEmail: null, raisedAt: ago(600_000) }), NOW),
-    ];
-    const line = describeTasks(countByState(tasks));
-    expect(line).toContain("3 raises");
-    expect(line.indexOf("1 not notified")).toBeGreaterThanOrEqual(0);
-    expect(line.indexOf("1 not notified")).toBeLessThan(line.indexOf("1 notified"));
   });
 });

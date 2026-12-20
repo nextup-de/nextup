@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_SEED } from "@/features/demo";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { conversationOf, removeConversation, saveConversation, teamsUserIds } from "@/lib/db/teams";
+import { conversationOf, saveConversation, teamsUserIds } from "@/lib/db/teams";
 import { SETTINGS_SECTIONS } from "@/features/settings/sections";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
@@ -37,9 +37,6 @@ describe("TMS tables", () => {
     expect(await teamsUserIds(co.a.id)).toEqual(new Set(["u-1", "u-2"]));
     expect(await teamsUserIds(co.b.id)).toEqual(new Set(["u-1"]));
     expect(await conversationOf(co.b.id, "u-2")).toBeNull();
-    await removeConversation(co.a.id, "u-2");
-    expect(await teamsUserIds(co.a.id)).toEqual(new Set(["u-1"]));
-    expect(await teamsUserIds(co.b.id)).toEqual(new Set(["u-1"]));
   });
 
   it("deletes the rows with the company", async () => {

@@ -16,19 +16,3 @@ export function loadSeats(companyId: string): Promise<SeatRow[]> {
     return rows.map(toSeat);
   });
 }
-
-/** A user's first seat in this company, or null. */
-export async function loadHolderOf(companyId: string, userId: string): Promise<SeatRow | null> {
-  const row = await getDb().orgRoleHolder.findFirst({ where: { companyId, userId }, orderBy: { sort: "asc" }, select: seat });
-  return row ? toSeat(row) : null;
-}
-
-/** The distinct user ids that hold a seat in this role, by sort. */
-export async function loadUsersOfRole(companyId: string, roleId: string): Promise<string[]> {
-  const rows = await getDb().orgRoleHolder.findMany({
-    where: { companyId, roleId, userId: { not: null } },
-    orderBy: { sort: "asc" },
-    select: { userId: true },
-  });
-  return [...new Set(rows.flatMap((r) => (r.userId === null ? [] : [r.userId])))];
-}

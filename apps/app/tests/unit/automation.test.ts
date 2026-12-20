@@ -3,7 +3,6 @@
 // "working".
 import { describe, expect, it } from "vitest";
 import {
-  describeCompany,
   summarise,
   type CompanyAutomation,
   type NoticeFacts,
@@ -60,13 +59,5 @@ describe("summarise", () => {
     expect(s.state).toBe("live");
     expect(s.headline).toContain("1 of 2");
     expect(s.next).toBeNull();
-  });
-});
-
-describe("describeCompany", () => {
-  it("counts the owners told", () => {
-    expect(describeCompany(company())).toBe("No owner notified yet.");
-    expect(describeCompany(company({ notices: 1 }))).toBe("1 owner notified.");
-    expect(describeCompany(company({ notices: 3 }))).toBe("3 owners notified.");
   });
 });

@@ -120,16 +120,3 @@ export function countByState(tasks: readonly AutomationTask[]): TaskCounts {
   for (const t of tasks) counts[t.state] += 1;
   return counts;
 }
-
-/** The line above the list. Leads with what is wrong, because that is why anyone opens this. */
-export function describeTasks(counts: TaskCounts): string {
-  const total = counts.done + counts.skipped + counts.pending + counts.failed;
-  if (total === 0) return "No case has been raised yet, so nobody has been notified.";
-
-  const parts: string[] = [];
-  if (counts.failed) parts.push(`${counts.failed} not notified`);
-  if (counts.pending) parts.push(`${counts.pending} still sending`);
-  if (counts.done) parts.push(`${counts.done} notified`);
-  if (counts.skipped) parts.push(`${counts.skipped} with no owner to notify`);
-  return `${total} ${total === 1 ? "raise" : "raises"}: ${parts.join(", ")}.`;
-}
