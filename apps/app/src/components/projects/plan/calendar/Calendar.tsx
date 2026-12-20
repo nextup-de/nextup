@@ -4,19 +4,18 @@ import { useDemo } from "@/components/dashboard/DemoProvider";
 import { newId } from "@/features/cases/events";
 import { calendarWeeks, dropOnDay, quickAdd, shiftPeriod, unscheduled, type CalendarScale } from "@/features/projects/calendar-view";
 import type { StepColumn } from "@/features/projects/types";
-import { STEP_COLUMNS } from "@/features/projects/types";
 import { columnLabel } from "@/features/projects/views";
 import { stepKey } from "@/features/projects/list-view";
 import { INTL_LOCALE } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
 import { formatDate } from "@/i18n/format";
-import type { projectCalendar } from "@/i18n/messages/projectCalendar";
 import { teamOf, useRights, useSend, withIds } from "../../parts";
 import { CreateStepDialog } from "../../steps/CreateStepDialog";
 import { StepPanel } from "../../steps/StepPanel";
 import type { ToolProps } from "../../tools/types";
 import { HeadSlot } from "../../tools/HeadSlot";
 import { useDayMap } from "./days";
+import { QuickAdd, type Cx } from "./QuickAdd";
 import styles from "./Calendar.module.css";
 
 export function Calendar({ p, jira, page, tool }: ToolProps) {
@@ -130,42 +129,10 @@ export function Calendar({ p, jira, page, tool }: ToolProps) {
   </section>;
 }
 
-type CalKey = keyof typeof projectCalendar.en;
-type Cx = (key: CalKey, params?: Record<string, string>) => string;
-
 function DayPicker({ label, date, onPick, onClose, c }: { label: string; date: string; onPick: (date: string) => void; onClose: () => void; c: Cx }) {
   const [value, setValue] = useState(date);
   return <form className={styles.picker} aria-label={label} onSubmit={(e) => { e.preventDefault(); if (value) onPick(value); }} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
     <label>{c("date")}<input className="nh-input" type="date" autoFocus required value={value} onChange={(e) => setValue(e.target.value)} /></label>
     <button type="submit" className="nh-btn nh-btn-primary nh-btn-sm">{c("move")}</button>
-  </form>;
-}
-
-function QuickAdd({ date, day, team, me, c, onAdd, onMore, onCancel }: {
-  date: string; day: number; team: { userId: string; name: string }[]; me: string | null; c: Cx;
-  onAdd: (input: { day: number; title: string; column: StepColumn; owner: { userId: string; name: string } | null }) => void;
-  onMore: (input: { day: number; title: string; column: StepColumn }) => void;
-  onCancel: () => void;
-}) {
-  const t = useT();
-  const locale = useLocale();
-  const [title, setTitle] = useState("");
-  const [owner, setOwner] = useState(team.some((x) => x.userId === me) ? me ?? "" : "");
-  const [column, setColumn] = useState<StepColumn>("todo");
-  return <form className={styles.quick} aria-label={c("newStepOn", { date })} onSubmit={(e) => { e.preventDefault(); onAdd({ day, title, column, owner: team.find((x) => x.userId === owner) ?? null }); }} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onCancel(); } }}>
-    <strong>{c("newStepOn", { date })}</strong>
-    <input className="nh-input" autoFocus aria-label={t("projectPlan.createLabel")} placeholder={t("projectPlan.quickAddPlaceholder")} maxLength={500} value={title} onChange={(e) => setTitle(e.target.value)} />
-    <select className="nh-input" aria-label={t("projectPlan.fieldOwner")} value={owner} onChange={(e) => setOwner(e.target.value)}>
-      <option value="">{t("projectPlan.fieldNoOwner")}</option>
-      {team.map((x) => <option key={x.userId} value={x.userId}>{x.name}</option>)}
-    </select>
-    <select className="nh-input" aria-label={t("projectSteps.column")} value={column} onChange={(e) => setColumn(e.target.value as StepColumn)}>
-      {STEP_COLUMNS.filter((col) => col !== "blocked").map((col) => <option key={col} value={col}>{columnLabel(col, locale)}</option>)}
-    </select>
-    <div className={styles.quickRow}>
-      <button type="submit" className="nh-btn nh-btn-primary nh-btn-sm" disabled={!title.trim()}>{t("projectPlan.quickAddSubmit")}</button>
-      <button type="button" className={styles.moreFields} onClick={() => onMore({ day, title, column })}>{c("moreFields")}</button>
-      <button type="button" className={styles.control} onClick={onCancel}>{t("projectPlan.quickAddCancel")}</button>
-    </div>
   </form>;
 }
