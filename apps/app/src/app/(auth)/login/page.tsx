@@ -1,7 +1,10 @@
 // STEP 1 of login: work email or company name -> that company's /[company]/login (findCompany).
 import Link from "next/link";
 import { getT } from "@/i18n/server";
-import { AuthShell, AuthTitle, AuthFoot, AuthRoles } from "@/components/auth/AuthShell";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthTitle } from "@/components/auth/AuthTitle";
+import { AuthFoot } from "@/components/auth/AuthFoot";
+import { AuthRoles } from "@/components/auth/AuthRoles";
 import { FindCompanyForm } from "@/components/auth/FindCompanyForm";
 
 export async function generateMetadata() {
