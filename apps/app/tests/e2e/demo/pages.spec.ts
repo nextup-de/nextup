@@ -34,7 +34,8 @@ test("PGB acceptance: build a page from tools, add a tool, merge it into Steps",
 
   await test.step("Add page offers the ready-made pages: Steps and Team are added with one click each", async () => {
     await addPages(page, "/acme/projects/pj2", ["Steps", "Team"]);
-    expect(await rowTitles()).toEqual(["Overview", "Idea", "Files", "Steps", "Team"]);
+    // The sidebar opens after hydration (the server draws it hidden), so wait for the rows rather than read them once.
+    await expect.poll(rowTitles).toEqual(["Overview", "Idea", "Files", "Steps", "Team"]);
     await pages.getByRole("button", { name: /Add page/ }).click();
     const ready = page.getByRole("dialog", { name: "New page" }).getByRole("region", { name: "Ready-made pages" });
     await expect(ready.getByRole("button", { name: /^Plan/ })).toBeVisible();
@@ -136,6 +137,6 @@ test("PGB acceptance: build a page from tools, add a tool, merge it into Steps",
     await expect(row("Team")).toHaveCount(0);
     await page.getByRole("status").filter({ hasText: "Team removed" }).getByRole("button", { name: "Undo" }).click();
     await expect(row("Team")).toBeVisible();
-    expect(await rowTitles()).toEqual(before);
+    await expect.poll(rowTitles).toEqual(before);
   });
 });
