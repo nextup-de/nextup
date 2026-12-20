@@ -10,6 +10,7 @@ import { translate } from "@/i18n";
 import { localeForEmail } from "@/i18n/server";
 import { MAIL_WAITING } from "@/server/notify/channels/mail";
 import { deliverOnce } from "@/server/notify/deliver";
+import { sameText } from "@/lib/db/exact-match";
 
 export type Delivery = { ok: true } | { ok: false; error: string };
 
@@ -36,7 +37,7 @@ export async function deliverRaisedNotice(
     const locale = email ? await localeForEmail(companyId, email) : undefined;
     const mail = composeNoticeMail(notice, locale);
     if (!mail || !email) return { ok: false, error: translate("en", "mail.noticeNoOwner") };
-    const user = await db.user.findFirst({ where: { companyId, email: { equals: email.trim(), mode: "insensitive" } }, select: { id: true } });
+    const user = await db.user.findFirst({ where: { companyId, email: sameText(email.trim()) }, select: { id: true } });
     await enqueue(companyId, [{
       channel: "mail", key, recipientUserId: user?.id ?? null, address: email, template: "raised", locale: locale ?? "en",
       subject: mail.subject, text: mail.text, link: notice.links.case, status: "pending", lastError: null,

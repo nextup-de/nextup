@@ -14,6 +14,7 @@ import { memo } from "./company-memo";
 import { loadKnowledge } from "./knowledge";
 import { loadCompanyRules, loadMovSinceDay } from "./rules";
 import { loadLoopRules } from "./loop";
+import { likeLiteral } from "./exact-match";
 
 /** A company row plus its people, in the shape the app has always used. */
 export type CompanyRecord = DemoCompany & { id: string; stage: string; demoDay: number };
@@ -75,7 +76,7 @@ export async function findCompanyByEmailDomain(email: string): Promise<CompanyRe
   const domain = email.split("@")[1]?.toLowerCase();
   if (!domain) return null;
   const row = await getDb().company.findFirst({
-    where: { users: { some: { email: { endsWith: "@" + domain, mode: "insensitive" } } } },
+    where: { users: { some: { email: { endsWith: "@" + likeLiteral(domain), mode: "insensitive" } } } },
     include: withUsers,
   });
   return row ? toRecord(row) : null;

@@ -6,6 +6,7 @@ import { getDb } from "./client";
 import { loadKnowledge } from "./knowledge";
 import * as write from "./org-edit";
 import type { Tx } from "./org-edit";
+import { sameText } from "./exact-match";
 
 export async function loadCurrent(companyId: string): Promise<Current> {
   const [k, members] = await Promise.all([
@@ -85,7 +86,7 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
     }
 
     for (const m of plan.members) {
-      const found = await tx.user.findFirst({ where: { companyId, email: { equals: m.email, mode: "insensitive" } }, select: { id: true } });
+      const found = await tx.user.findFirst({ where: { companyId, email: sameText(m.email) }, select: { id: true } });
       let userId: string;
       if (found) {
         userId = found.id;
