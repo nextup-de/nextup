@@ -6,6 +6,7 @@ import { Banner, DataTable, SectionCard } from "@/components/ui/elements";
 import type { NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
 import type { FailedRow, OptOutCount } from "@/features/settings/notifications";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { retryOutboxAction, saveNotificationsSwitchAction } from "@/server/actions/settings/notifications";
@@ -30,7 +31,8 @@ const stageTone = (line: MessageKey, on: boolean) => (line === "settingsNotifica
 
 function RetryButton({ slug, id }: { slug: string; id: string }) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(retryOutboxAction, {});
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(retryOutboxAction, null);
+  const bad = refusalOf(state);
   return (
     <form action={act} className={styles.retry}>
       <input type="hidden" name="slug" value={slug} />
@@ -38,15 +40,16 @@ function RetryButton({ slug, id }: { slug: string; id: string }) {
       <button className={s.soft} type="submit" disabled={pending} data-testid={`settings-notifications-retry-${id}`}>
         {t("settingsNotifications.retry")}
       </button>
-      {state.error ? <span className={s.fieldError} role="alert">{t(state.error)}</span> : null}
+      {bad ? <span className={s.fieldError} role="alert">{t(bad.error)}</span> : null}
     </form>
   );
 }
 
 export function NotificationsSettings({ slug, on, stageLine, noticeRules, optOuts, failed }: NotificationsSettingsProps) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNotificationsSwitchAction, {});
-  const status = state.error ? t(state.error) : state.ok ? t("settingsNotifications.saved") : undefined;
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNotificationsSwitchAction, null);
+  const bad = refusalOf(state);
+  const status = bad ? t(bad.error) : state?.ok ? t("settingsNotifications.saved") : undefined;
   return (
     <>
       <SectionCard name="switch">
@@ -59,7 +62,7 @@ export function NotificationsSettings({ slug, on, stageLine, noticeRules, optOut
           <div data-testid="settings-notifications-stage">
             <Banner tone={stageTone(stageLine, on)}>{t(stageLine)}</Banner>
           </div>
-          <Foot status={status} tone={state.error ? "error" : undefined} statusTestId={state.error ? "settings-notifications-error" : state.ok ? "settings-notifications-saved" : undefined}>
+          <Foot status={status} tone={bad ? "error" : undefined} statusTestId={bad ? "settings-notifications-error" : state?.ok ? "settings-notifications-saved" : undefined}>
             <button className={s.save} type="submit" disabled={pending} data-testid="settings-notifications-save">
               {t("settingsNotifications.save")}
             </button>

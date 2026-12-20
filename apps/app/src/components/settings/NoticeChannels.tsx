@@ -5,6 +5,7 @@ import { SectionCard } from "@/components/ui/elements";
 import type { NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
 import { NOTICE_GROUP_ORDER, NOTICE_RULE_ORDER, noticeRuleField } from "@/features/settings/notifications";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { saveNoticeChannelsAction } from "@/server/actions/settings/notifications";
@@ -27,8 +28,9 @@ const RULE_LABEL: Record<NoticeChannelRule, MessageKey> = {
 
 export function NoticeChannels({ slug, rules }: { slug: string; rules: Record<NotifyGroup, NoticeChannelRule> }) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNoticeChannelsAction.bind(null, slug), {});
-  const status = state.error ? t(state.error) : state.ok ? t("settingsNotifications.saved") : undefined;
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNoticeChannelsAction.bind(null, slug), null);
+  const bad = refusalOf(state);
+  const status = bad ? t(bad.error) : state?.ok ? t("settingsNotifications.saved") : undefined;
   return (
     <SectionCard name="notices" title={t("settingsNotifications.noticesTitle")} hint={t("settingsNotifications.noticesHint")}>
       <form action={act} className={styles.form} data-testid="settings-notices-form">
@@ -42,7 +44,7 @@ export function NoticeChannels({ slug, rules }: { slug: string; rules: Record<No
             </li>
           ))}
         </ul>
-        <Foot status={status} tone={state.error ? "error" : undefined} statusTestId={state.error ? "settings-notices-error" : state.ok ? "settings-notices-saved" : undefined}>
+        <Foot status={status} tone={bad ? "error" : undefined} statusTestId={bad ? "settings-notices-error" : state?.ok ? "settings-notices-saved" : undefined}>
           <button className={s.save} type="submit" disabled={pending} data-testid="settings-notices-save">
             {t("settingsNotifications.noticesSave")}
           </button>

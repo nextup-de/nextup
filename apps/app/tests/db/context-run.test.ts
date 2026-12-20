@@ -143,7 +143,7 @@ describe("the review", () => {
 
   it("saves what was accepted through the company form, keeps every other value and the rest of the draft", async () => {
     const c = await ready("accept");
-    const state = await saveContextReviewAction({}, saveForm(c, {
+    const state = await saveContextReviewAction(null, saveForm(c, {
       vision: "New vision, edited", mission: "Old mission", principles: "Old principle", businessModel: "Old model", complianceRules: "Old rules", contextAccepted: "vision",
     }));
     expect(state.ok).toBe(true);
@@ -157,7 +157,7 @@ describe("the review", () => {
 
   it("empties the draft once nothing is left to decide, and stays ready", async () => {
     const c = await ready("all");
-    await saveContextReviewAction({}, saveForm(c, { vision: "V", mission: "M", principles: "", businessModel: "", complianceRules: "", contextAccepted: "vision,mission" }));
+    await saveContextReviewAction(null, saveForm(c, { vision: "V", mission: "M", principles: "", businessModel: "", complianceRules: "", contextAccepted: "vision,mission" }));
     const row = await db.companyContextRun.findUnique({ where: { companyId: c.id } });
     expect(row?.draft).toBeNull();
     expect(row?.reviewedAt).not.toBeNull();
@@ -167,7 +167,7 @@ describe("the review", () => {
 
   it("a save of the name alone leaves the profile and the draft alone", async () => {
     const c = await ready("name");
-    const state = await saveContextReviewAction({}, saveForm(c, { vision: "Old vision", mission: "Old mission", principles: "Old principle", businessModel: "Old model", complianceRules: "Old rules", contextAccepted: "" }));
+    const state = await saveContextReviewAction(null, saveForm(c, { vision: "Old vision", mission: "Old mission", principles: "Old principle", businessModel: "Old model", complianceRules: "Old rules", contextAccepted: "" }));
     expect(state.ok).toBe(true);
     expect((await profile(c))?.vision).toBe("Old vision");
     expect(Object.keys((await loadContextRun(c.id))?.draft?.fields ?? {})).toEqual(["vision", "mission"]);
@@ -175,8 +175,8 @@ describe("the review", () => {
 
   it("a refused save changes nothing and keeps the draft", async () => {
     const c = await ready("refused");
-    const state = await saveContextReviewAction({}, saveForm(c, { vision: "x".repeat(2001), contextAccepted: "vision" }));
-    expect(state.ok).toBeUndefined();
+    const state = await saveContextReviewAction(null, saveForm(c, { vision: "x".repeat(2001), contextAccepted: "vision" }));
+    expect(state.ok).toBe(false);
     expect((await profile(c))?.vision).toBe("Old vision");
     expect(Object.keys((await loadContextRun(c.id))?.draft?.fields ?? {})).toEqual(["vision", "mission"]);
   });

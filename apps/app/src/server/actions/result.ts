@@ -24,3 +24,7 @@ export function fail<E extends string, X extends object>(error: E, more?: X): Ac
 
 /** The data of a result, or null when it was refused: for a caller that only needs to know whether it got one. */
 export const dataOrNull = <T>(r: ActionOk<T> | { ok: false }): T | null => (r.ok ? r.data : null);
+
+/** A form state's refusal: the failed result, or null before the first submit and after a success. */
+export const refusalOf = <R extends { ok: boolean }>(r: R | null): Extract<R, { ok: false }> | null =>
+  r && !r.ok ? (r as Extract<R, { ok: false }>) : null;

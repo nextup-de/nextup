@@ -10,7 +10,7 @@ export function RulesFoot({ v, last }: { v: RulesState; last?: boolean }) {
   const { status, formError, state, pending, demo } = v;
   return (
     <Foot status={last ? status : undefined} tone={formError ? "error" : undefined}
-      statusTestId={last ? (formError ? "settings-rules-error" : state.ok ? "settings-rules-saved" : undefined) : undefined}>
+      statusTestId={last ? (formError ? "settings-rules-error" : state?.ok ? "settings-rules-saved" : undefined) : undefined}>
       <button className={s.save} type="submit" disabled={pending || demo} data-testid={last ? "settings-rules-save" : undefined}>
         {pending ? t("settingsCompany.saving") : t("settingsCompany.save")}
       </button>

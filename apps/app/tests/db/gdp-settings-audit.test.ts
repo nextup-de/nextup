@@ -87,17 +87,17 @@ describe("GDP settings audit", () => {
     };
 
     const company = await step("audit.company.saved", "company", async () =>
-      expect(await saveCompanyAction({}, form({ slug: A, name: "Renamed Co", mark: "RC", vision: "v", mission: "m", principles: "one", businessModel: "b", complianceRules: "c" }))).toEqual({ ok: true }));
+      expect(await saveCompanyAction(null, form({ slug: A, name: "Renamed Co", mark: "RC", vision: "v", mission: "m", principles: "one", businessModel: "b", complianceRules: "c" }))).toEqual({ ok: true, data: null }));
     expect(company.targetId).toBe(a.id);
     expect(Object.keys(company.changes as object)).toContain("name");
 
     await step("audit.settings.rules", "company", async () =>
-      expect(await saveRulesAction({}, form({
+      expect(await saveRulesAction(null, form({
         slug: A, promiseDays: "4", outcomeDays: "20", spendLimitEur: "900", spendText: "Up to 900 euros",
         discussEveryDays: "5", discussMaxRounds: "2", fastLaneEur: "300", measureDays: "45", tolerancePct: "4", rewardRule: "fixed", rewardAmountEur: "150",
-      }))).toEqual({ ok: true }));
+      }))).toEqual({ ok: true, data: null }));
     await step("audit.settings.calendar", "company", async () =>
-      expect(await saveCalendarAction({}, form({ slug: A, region: "DE-BY", workdays: ["1", "2", "3", "4"], extraHolidays: "2026-12-24", extraWorkdays: "" }))).toEqual({ ok: true }));
+      expect(await saveCalendarAction(null, form({ slug: A, region: "DE-BY", workdays: ["1", "2", "3", "4"], extraHolidays: "2026-12-24", extraWorkdays: "" }))).toEqual({ ok: true, data: null }));
 
     const unit = await step("audit.settings.org", "unit", async () =>
       expect(await addUnitAction(A, { key: "ENG", name: "Engineering", kind: "dept", headcount: 3, parentId: null })).toEqual({ ok: true, data: null }));
@@ -119,10 +119,10 @@ describe("GDP settings audit", () => {
       expect(await addGoalAction(A, { title: "Fewer errors", kpi: "errors", target: "10", period: "Q1", orgUnitId: null, keywords: ["error"] })).toEqual({ ok: true, data: null }));
 
     await step("audit.settings.notifications", "company", async () =>
-      expect(await saveNotificationsSwitchAction({}, form({ slug: A, on: "off" }))).toEqual({ ok: true }));
+      expect(await saveNotificationsSwitchAction(null, form({ slug: A, on: "off" }))).toEqual({ ok: true, data: null }));
     // A retry of one outbox row writes nothing.
     const before = await count();
-    await retryOutboxAction({}, form({ slug: A, id: "nope" }));
+    await retryOutboxAction(null, form({ slug: A, id: "nope" }));
     expect(await count()).toBe(before);
 
     await step("audit.member.totp_reset", "user", async () => expect(await resetTotpAction(A, a.manager2)).toEqual({ ok: true, data: null }));
@@ -169,10 +169,10 @@ describe("GDP settings audit", () => {
     const a = co.a;
     const before = await db.auditEvent.count({ where: await everyCompany() });
     viewer = as(a, a.plain, "member");
-    expect(await saveCompanyAction({}, form({ slug: A, name: "Hacked" }))).toEqual({ error: "settingsCompany.forbidden" });
+    expect(await saveCompanyAction(null, form({ slug: A, name: "Hacked" }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect(await addUnitAction(A, { key: "HAX", name: "Hax", kind: "dept", headcount: 1, parentId: null })).toEqual({ ok: false, error: "settingsOrg.errForbidden" });
     expect(await addGoalAction(A, { title: "x", kpi: "x", target: "x", period: "x", orgUnitId: null, keywords: ["x"] })).toEqual({ ok: false, error: "settingsGoals.errForbidden" });
-    expect(await saveNotificationsSwitchAction({}, form({ slug: A, on: "on" }))).toEqual({ error: "settingsCompany.forbidden" });
+    expect(await saveNotificationsSwitchAction(null, form({ slug: A, on: "on" }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect(await resetTotpAction(A, a.manager)).toEqual({ ok: false, error: "settings.totpResetForbidden" });
     expect((await issueMemberCodeAction({}, form({ slug: A, userId: a.manager }))).error).toBeTruthy();
     expect((await setMemberRoleAction({}, form({ slug: A, userId: a.manager, role: "member" }))).error).toBeTruthy();

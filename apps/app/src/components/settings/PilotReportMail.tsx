@@ -3,6 +3,7 @@
 // mail to yourself. Props in, JSX out. Recipients are chosen by user id; the names are only labels.
 import { useActionState } from "react";
 import { SectionCard } from "@/components/ui/elements";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { SettingsFormState } from "@/server/actions/settings/company";
 import { savePilotReportRecipientsAction, sendMeThisWeekAction } from "@/server/actions/settings/pilot-report";
@@ -22,10 +23,12 @@ export type PilotReportMailProps = {
 
 export function PilotReportMail({ slug, email, managers, chosen }: PilotReportMailProps) {
   const t = useT();
-  const [saveState, save, saving] = useActionState<SettingsFormState, FormData>(savePilotReportRecipientsAction, {});
-  const [sendState, send, sending] = useActionState<SettingsFormState, FormData>(sendMeThisWeekAction, {});
-  const saveStatus = saveState.error ? t(saveState.error) : saveState.ok ? t("settingsPilotReport.saved") : undefined;
-  const sendStatus = sendState.error ? t(sendState.error) : sendState.ok ? t("settingsPilotReport.emailSent", { email }) : undefined;
+  const [saveState, save, saving] = useActionState<SettingsFormState, FormData>(savePilotReportRecipientsAction, null);
+  const saveBad = refusalOf(saveState);
+  const [sendState, send, sending] = useActionState<SettingsFormState, FormData>(sendMeThisWeekAction, null);
+  const sendBad = refusalOf(sendState);
+  const saveStatus = saveBad ? t(saveBad.error) : saveState?.ok ? t("settingsPilotReport.saved") : undefined;
+  const sendStatus = sendBad ? t(sendBad.error) : sendState?.ok ? t("settingsPilotReport.emailSent", { email }) : undefined;
   return (
     <SectionCard title={t("settingsPilotReport.emailTitle")} name="email">
       <form action={save} className={styles.mailForm} data-testid="pilot-mail-form">
@@ -42,13 +45,13 @@ export function PilotReportMail({ slug, email, managers, chosen }: PilotReportMa
             </li>
           ))}
         </ul>
-        <Foot status={saveStatus} tone={saveState.error ? "error" : undefined} statusTestId="pilot-mail-saved">
+        <Foot status={saveStatus} tone={saveBad ? "error" : undefined} statusTestId="pilot-mail-saved">
           <button className={s.save} type="submit" disabled={saving} data-testid="pilot-mail-save">{t("settingsPilotReport.save")}</button>
         </Foot>
       </form>
       <form action={send} className={styles.mailForm} data-testid="pilot-mail-send-form">
         <input type="hidden" name="slug" value={slug} />
-        <Foot status={sendStatus} tone={sendState.error ? "error" : undefined} statusTestId="pilot-mail-sent">
+        <Foot status={sendStatus} tone={sendBad ? "error" : undefined} statusTestId="pilot-mail-sent">
           <button className={s.soft} type="submit" disabled={sending} data-testid="pilot-mail-send">{t("settingsPilotReport.emailSendMe")}</button>
         </Foot>
       </form>

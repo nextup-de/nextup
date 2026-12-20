@@ -5,6 +5,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { REGIONS, type CalendarSpec } from "@/features/clock";
 import type { DayOff } from "@/features/settings/calendar-view";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { saveCalendarAction, type SettingsFormState } from "@/server/actions/settings/company";
@@ -32,13 +33,14 @@ export function CalendarForm({ slug, calendar, holidays, nextOff, demo }: {
     const r = await saveCalendarAction(prev, f);
     setToast(r.ok && wasAuto ? { removed: lastRemoved.current } : null);
     return r;
-  }, {});
+  }, null);
+  const bad = refusalOf(state);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(id);
   }, [toast]);
-  const err = (f: string) => (state.field === f && state.error ? t(state.error) : undefined);
+  const err = (f: string) => (bad?.field === f ? t(bad.error) : undefined);
   const [extraOff, setExtraOff] = useState(calendar.extraHolidays);
   const [extraWork, setExtraWork] = useState(calendar.extraWorkdays);
   // A change to the extra days is saved right away; the region and weekdays wait for Save.
@@ -63,9 +65,9 @@ export function CalendarForm({ slug, calendar, holidays, nextOff, demo }: {
     edit(r.list, list, set, [...list, r.date].sort());
   };
 
-  const formError = state.error && !state.field ? t(state.error) : undefined;
+  const formError = bad && !bad.field ? t(bad.error) : undefined;
   const fieldError = err("extraHolidays") ?? err("extraWorkdays");
-  const status = formError ?? fieldError ?? (state.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : undefined);
+  const status = formError ?? fieldError ?? (state?.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : undefined);
   const reason: Record<DayOff["reason"], MessageKey> = { weekend: "settingsCompany.offWeekend", holiday: "settingsCompany.offHoliday", extra: "settingsCompany.offExtra" };
 
   return (
@@ -88,7 +90,7 @@ export function CalendarForm({ slug, calendar, holidays, nextOff, demo }: {
           </div>
         </Row>
         <Foot status={status} tone={formError || fieldError ? "error" : undefined}
-          statusTestId={formError ? "settings-calendar-error" : state.ok ? "settings-calendar-saved" : undefined}>
+          statusTestId={formError ? "settings-calendar-error" : state?.ok ? "settings-calendar-saved" : undefined}>
           <button className={s.save} type="submit" disabled={pending || demo} data-testid="settings-calendar-save">
             {pending ? t("settingsCompany.saving") : t("settingsCompany.save")}
           </button>

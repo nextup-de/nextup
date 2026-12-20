@@ -102,25 +102,25 @@ describe("PIL mail", () => {
     const bad = new FormData();
     bad.set("slug", PILOT);
     bad.append("userId", co.member);
-    expect(await savePilotReportRecipientsAction({}, bad)).toMatchObject({ error: "settingsPilotReport.emailNotManager" });
+    expect(await savePilotReportRecipientsAction(null, bad)).toMatchObject({ ok: false, error: "settingsPilotReport.emailNotManager" });
 
     const good = new FormData();
     good.set("slug", PILOT);
     good.append("userId", co.nopref);
-    expect(await savePilotReportRecipientsAction({}, good)).toEqual({ ok: true });
+    expect(await savePilotReportRecipientsAction(null, good)).toEqual({ ok: true, data: null });
     const on = await db.notifyPreference.findMany({ where: { companyId: co.companyId, template: "pilot.report", on: true }, select: { userId: true } });
     expect(on.map((p) => p.userId)).toEqual([co.nopref]);
 
     const send = new FormData();
     send.set("slug", PILOT);
-    expect(await sendMeThisWeekAction({}, send)).toEqual({ ok: true });
+    expect(await sendMeThisWeekAction(null, send)).toEqual({ ok: true, data: null });
     const mine = (await db.outboxMessage.findMany({ where: { companyId: co.companyId, template: "pilot.report", recipientUserId: co.chosen } }));
     expect(mine.some((r) => r.key.startsWith(`pilot-me:2026-W`) && r.address === `chosen@${PILOT}.example`)).toBe(true);
 
     viewer = { userId: ids[BOX].chosen, companyId: ids[BOX].companyId, companySlug: BOX, role: "manager" } as Viewer;
     send.set("slug", BOX);
-    expect(await sendMeThisWeekAction({}, send)).toEqual({ error: "settingsPilotReport.emailSandbox" });
+    expect(await sendMeThisWeekAction(null, send)).toEqual({ ok: false, error: "settingsPilotReport.emailSandbox" });
     viewer = null;
-    expect(await sendMeThisWeekAction({}, send)).toEqual({ error: "settingsCompany.forbidden" });
+    expect(await sendMeThisWeekAction(null, send)).toEqual({ ok: false, error: "settingsCompany.forbidden" });
   });
 });

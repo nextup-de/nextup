@@ -9,7 +9,7 @@ import { settingsActor } from "@/server/audit/record";
 import { contextFacts, contextUsable } from "@/server/setup-context";
 import { revalidateSetup } from "@/server/setup-paths";
 import { audited } from "./audited";
-import { saveCompanyAction, type SettingsFormState } from "./company";
+import { saveCompanyAction, type SettingsFormState, type SettingsResult } from "./company";
 import { companyAdminOf } from "./guard";
 import { type ActionResult, ok, fail } from "../result";
 
@@ -40,7 +40,7 @@ export async function startContextRunAction(slug: string): Promise<ContextAction
  * The Company step's form. saveCompanyAction replaces the whole profile: the step sends the accepted text for
  * what was accepted and the current value for everything else. What was saved then leaves the draft.
  */
-export async function saveContextReviewAction(prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveContextReviewAction(prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const state = await saveCompanyAction(prev, form);
   const accepted = form.get("contextAccepted");
   const slug = form.get("slug");

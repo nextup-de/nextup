@@ -3,6 +3,7 @@
 // One form in three cards; any Save sends all of it. Props in, JSX out: the page loads the config, the roles and the calendar.
 import { useActionState, useState } from "react";
 import type { ApprovalConfig } from "@/features/approvals/types";
+import { refusalOf } from "@/server/actions/result";
 import { useFormat, useT } from "@/i18n/client";
 import { saveApprovalsAction } from "@/server/actions/settings/approvals";
 import type { SettingsFormState } from "@/server/actions/settings/company";
@@ -21,7 +22,8 @@ type CouncilRow = { key: number; id: string; name: string; members: string[]; se
 export function ApprovalsSettings({ slug, config, roles, routes, councils, demo }: Props) {
   const t = useT();
   const fmt = useFormat();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveApprovalsAction, {});
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveApprovalsAction, null);
+  const bad = refusalOf(state);
   // Row keys: the stored rows take their place in the list, a row added in the browser takes the next number from `seq`.
   const [seq, setSeq] = useState(1000);
   const [on, setOn] = useState(config.review.on);
@@ -30,9 +32,9 @@ export function ApprovalsSettings({ slug, config, roles, routes, councils, demo 
   const [rows, setRows] = useState<CouncilRow[]>(() =>
     councils.map((c, key) => ({ key, id: c.id, name: c.name, members: c.memberRoleIds, secretary: c.secretaryRoleId, every: String(c.everyDays), first: c.firstDate, next: c.nextDate })));
 
-  const err = (field: string) => (state.field === field && state.error ? t(state.error) : undefined);
-  const formError = state.error && !state.field ? t(state.error) : undefined;
-  const status = formError ?? (state.ok ? t("approvals.saved") : demo ? t("approvals.demoOff") : undefined);
+  const err = (field: string) => (bad?.field === field ? t(bad.error) : undefined);
+  const formError = bad && !bad.field ? t(bad.error) : undefined;
+  const status = formError ?? (state?.ok ? t("approvals.saved") : demo ? t("approvals.demoOff") : undefined);
   const patchRule = (key: number, p: Partial<RuleRow>) => setRules((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
   const patchCouncil = (key: number, p: Partial<CouncilRow>) => setRows((cs) => cs.map((c) => (c.key === key ? { ...c, ...p } : c)));
   const roleOptions = (empty: string) => (
@@ -42,7 +44,7 @@ export function ApprovalsSettings({ slug, config, roles, routes, councils, demo 
     </>
   );
   const foot = (last?: boolean) => (
-    <Foot status={last ? status : undefined} tone={formError ? "error" : undefined} statusTestId={last ? (formError ? "settings-approvals-error" : state.ok ? "settings-approvals-saved" : undefined) : undefined}>
+    <Foot status={last ? status : undefined} tone={formError ? "error" : undefined} statusTestId={last ? (formError ? "settings-approvals-error" : state?.ok ? "settings-approvals-saved" : undefined) : undefined}>
       <button className={s.save} type="submit" disabled={pending || demo} data-testid={last ? "settings-approvals-save" : undefined}>{pending ? t("settingsCompany.saving") : t("settingsCompany.save")}</button>
     </Foot>
   );

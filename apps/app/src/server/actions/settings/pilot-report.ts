@@ -15,20 +15,21 @@ import { companyBaseUrl } from "@/server/case-notice";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
-import type { SettingsFormState } from "./company";
+import { fail, ok } from "../result";
+import type { SettingsFormState, SettingsResult } from "./company";
 import { formText } from "@/lib/utils/form";
 
 /** Replaces the recipient list with the `userId` fields of the form. Anybody who is not an active manager is refused. */
-export async function savePilotReportRecipientsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function savePilotReportRecipientsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsCompany.forbidden" };
+  if (!viewer) return fail("settingsCompany.forbidden");
   const wanted = [...new Set(form.getAll("userId").filter((v): v is string => typeof v === "string" && v !== ""))].sort();
   const managers = await getDb().user.findMany({
     where: { companyId: viewer.companyId, id: { in: wanted }, active: true, role: "manager" },
     select: { id: true },
   });
-  if (managers.length !== wanted.length) return { error: "settingsPilotReport.emailNotManager", field: "userId" };
+  if (managers.length !== wanted.length) return fail("settingsPilotReport.emailNotManager", { field: "userId" });
 
   const saved = await audited(
     viewer.companyId,
@@ -54,35 +55,35 @@ export async function savePilotReportRecipientsAction(_prev: SettingsFormState, 
       return was;
     },
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   revalidatePath(`${companyPrefix(slug)}/settings/pilot-report`);
-  return { ok: true };
+  return ok();
 }
 
 /**
  * Mails the signed-in admin the newest report week now. Its own key (pilot-me:<week>:<user>:<instant>), so it never
  * collides with, or uses up, the Monday mail. A sandbox writes nothing: the person is told so.
  */
-export async function sendMeThisWeekAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function sendMeThisWeekAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsCompany.forbidden" };
+  if (!viewer) return fail("settingsCompany.forbidden");
   const db = getDb();
   const company = await db.company.findUnique({ where: { id: viewer.companyId }, select: { name: true, stage: true } });
   const me = await db.user.findFirst({ where: { id: viewer.userId, companyId: viewer.companyId }, select: { email: true } });
-  if (!company || !me || !me.email.trim()) return { error: "settingsCompany.forbidden" };
+  if (!company || !me || !me.email.trim()) return fail("settingsCompany.forbidden");
   const config = await db.companyConfig.findUnique({ where: { companyId: viewer.companyId }, select: { notifications: true, n8n: true } });
   if (!gateOf({ stage: company.stage, notifications: config?.notifications ?? false, n8n: config?.n8n ?? false }, "mail", PILOT_REPORT_TEMPLATE, { template: true, all: null }).send) {
-    return { error: "settingsPilotReport.emailSandbox" };
+    return fail("settingsPilotReport.emailSandbox");
   }
   const now = new Date();
   const weeks = (await pilotWeekList(viewer.companyId, now)).weeks;
   // The newest week that has a working day.
   let data = null;
   for (let i = weeks.length - 1; i >= 0 && !data; i--) data = await pilotWeek(viewer.companyId, weeks[i].monday, now);
-  if (!data) return { error: "settingsPilotReport.emailNoWeek" };
+  if (!data) return fail("settingsPilotReport.emailNoWeek");
   const email = me.email.trim();
   const draft = pilotReportDraft({ userId: viewer.userId, company: company.name, week: data.week, report: data.report, locale: await localeForUser(viewer.companyId, viewer.userId), baseUrl: companyBaseUrl(slug) });
   await enqueue(viewer.companyId, [{ ...draft, address: email, key: `pilot-me:${draft.key.slice("pilot:".length)}:${now.getTime()}` }]);
-  return { ok: true };
+  return ok();
 }

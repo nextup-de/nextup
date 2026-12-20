@@ -2,6 +2,7 @@
 // /settings/company: name, mark and the profile. Props in, the action out; no fetching here.
 // The principles chips are Principles.tsx.
 import { useActionState, useState } from "react";
+import { refusalOf } from "@/server/actions/result";
 import { useFormat, useT } from "@/i18n/client";
 import type { CompanyForm as Values } from "@/features/settings/company-forms";
 import type { LastSaved } from "@/features/settings/last-saved";
@@ -13,13 +14,14 @@ import s from "./settings.module.css";
 export function CompanyForm({ slug, values, address, demo, lastSaved }: { slug: string; values: Values; address: string; demo?: boolean; lastSaved?: LastSaved | null }) {
   const t = useT();
   const format = useFormat();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveCompanyAction, {});
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveCompanyAction, null);
+  const bad = refusalOf(state);
   const [mark, setMark] = useState(values.mark);
-  const err = (f: string) => (state.field === f && state.error ? t(state.error) : undefined);
+  const err = (f: string) => (bad?.field === f ? t(bad.error) : undefined);
   const p = values.profile;
-  const formError = state.error && !state.field ? t(state.error) : undefined;
+  const formError = bad && !bad.field ? t(bad.error) : undefined;
   const saved = lastSaved ? t("settingsCompany.lastSaved", { date: format.date(lastSaved.at, "dayMonth"), name: lastSaved.name ?? t(lastSaved.kindKey) }) : undefined;
-  const status = formError ?? (state.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : saved);
+  const status = formError ?? (state?.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : saved);
   const save = (tid?: string) => (
     <button className={s.save} type="submit" disabled={pending || demo} data-testid={tid}>
       {pending ? t("settingsCompany.saving") : t("settingsCompany.save")}
@@ -59,7 +61,7 @@ export function CompanyForm({ slug, values, address, demo, lastSaved }: { slug: 
         <Row id="complianceRules" label={t("settingsCompany.complianceRules")} top help={t("settingsCompany.complianceHint")} error={err("complianceRules")}>
           <textarea className={s.input} id="complianceRules" name="complianceRules" rows={3} defaultValue={p.complianceRules} data-testid="settings-company-compliance" />
         </Row>
-        <Foot status={status} tone={formError ? "error" : undefined} statusTestId={formError ? "settings-company-error" : state.ok ? "settings-company-saved" : undefined}>
+        <Foot status={status} tone={formError ? "error" : undefined} statusTestId={formError ? "settings-company-error" : state?.ok ? "settings-company-saved" : undefined}>
           {save("settings-company-save")}
         </Foot>
       </Card>
