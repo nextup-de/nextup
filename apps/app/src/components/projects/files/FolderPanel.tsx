@@ -22,7 +22,7 @@ export function sizeText(bytes: number, locale: string): string {
 }
 
 /** "10 Nov" from a Graph timestamp; empty when it has none. */
-export function dateText(iso: string, locale: string): string {
+function dateText(iso: string, locale: string): string {
   const at = Date.parse(iso);
   return Number.isFinite(at) ? new Date(at).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "";
 }

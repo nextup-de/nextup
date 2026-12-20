@@ -8,8 +8,8 @@ import { formatEuro, formatNumber } from "@/i18n/format";
 type Zi = { company: ZiRow; units: ZiRow[] };
 
 /** `empty`: no number or zero, which the page leaves out. `share`: a percentage cell's value, for its bar. */
-export type KpiCell = { id: string; label: string; value: string; empty: boolean; share: number | null };
-export type KpiRowView = { key: string; label: string; depth: number; hidden: boolean; cells: KpiCell[] };
+type KpiCell = { id: string; label: string; value: string; empty: boolean; share: number | null };
+type KpiRowView = { key: string; label: string; depth: number; hidden: boolean; cells: KpiCell[] };
 export type KpiView = {
   tiles: KpiCell[];
   rows: KpiRowView[];

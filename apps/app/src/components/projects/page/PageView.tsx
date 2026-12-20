@@ -19,8 +19,8 @@ import { AddToolMenu } from "./AddToolMenu";
 import styles from "./PageView.module.css";
 
 /** The events the Files page listens for: its page header lives above it, so it asks by event. */
-export const FILES_UPLOAD = "nextup:files-upload";
-export const FILES_SOURCE = "nextup:files-source";
+const FILES_UPLOAD = "nextup:files-upload";
+const FILES_SOURCE = "nextup:files-source";
 
 /** `titled`: false under the project's own head (its Overview), where the page's name would only repeat the side view (DESIGN_RULES §9). */
 export type PageViewProps = { p: ReducedProject; page: ProjectPage; jira: JiraRow; agent: boolean; titled?: boolean };

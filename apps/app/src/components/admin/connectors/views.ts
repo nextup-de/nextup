@@ -7,8 +7,8 @@ import type { JiraForm } from "@/features/admin/jira-admin";
 import type { DirectoryCounts, DirectorySourceKind } from "@/features/directory";
 import { isTokenError } from "@/features/integrations/jira/view";
 
-export type SecretState = "set" | "not set";
-export const secretState = (has: boolean): SecretState => (has ? "set" : "not set");
+type SecretState = "set" | "not set";
+const secretState = (has: boolean): SecretState => (has ? "set" : "not set");
 
 export type JiraRowFacts = {
   on: boolean;
@@ -72,7 +72,7 @@ export type AiBlockView = {
   brain: BrainState;
 };
 
-export const BRAIN_MODEL_MAX = 120;
+const BRAIN_MODEL_MAX = 120;
 
 /** A typed brain model: trimmed, at most 120 characters, empty is null (so the assistant's model applies). */
 export function cleanBrainModel(v: unknown): string | null {
@@ -88,7 +88,7 @@ export function aiBlockView(settings: AiSettings, hasKey: boolean, vault: boolea
 }
 
 /** The non-secret half of the SuccessFactors credentials (D7); the private key is only "set" or "not set". */
-export type SuccessFactorsFormView = { apiHost: string; companyId: string; clientId: string; apiUserId: string };
+type SuccessFactorsFormView = { apiHost: string; companyId: string; clientId: string; apiUserId: string };
 
 /** Counts and times only: never a personnel number, never the key (SFX/D3, D7). */
 export type DirectoryBlockView = {

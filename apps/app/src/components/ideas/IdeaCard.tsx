@@ -24,7 +24,7 @@ export type IdeaCardProps = {
 const PRESETS: MessageKey[] = ["ideas.cardPresetImpact", "ideas.cardPresetBlocked", "ideas.cardPresetTried", "ideas.cardPresetTrial", "ideas.cardPresetDeadline"];
 const toneOf = (ext: string) => (ext === "XLSX" || ext === "CSV" ? "sheet" : ext === "PDF" ? "pdf" : /^(PNG|JPG|JPEG)$/.test(ext) ? "image" : undefined);
 
-export const Plus = () => <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
+const Plus = () => <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 const Remove = ({ onClick, what }: { onClick: () => void; what: string }) => {
   const t = useT();
   return (

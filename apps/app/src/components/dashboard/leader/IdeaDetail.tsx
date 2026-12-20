@@ -14,7 +14,7 @@ import { avatarTone } from "@/lib/avatar";
 import { deptTone } from "@/lib/dept-tone";
 import { useT } from "@/i18n/client";
 
-export type { FeedEntry, IdeaHeader } from "./IdeaParts";
+;
 
 /** `steps`: the steps before the desk's yes (components/cases/IdeaSteps), above the idea in its column (Paper "KEEP · Inbox idea"). */
 /** `side`: the cards under Your move (components/cases/IdeaSide: From the feed, History; Paper "KEEP · Inbox idea · steps open"). */
