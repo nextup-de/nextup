@@ -5,8 +5,8 @@ import { ADD_MAIL_PREFIX, isDuty, NOTICE_RULE_DEFAULT, type NoticeChannelRule } 
 import { groupOn, NOTIFY_GROUPS, type NotifyGroup } from "@/features/notify/digest";
 
 /** Below this many people a count is not shown as a number. */
-export const MIN_SHOWN = 5;
-export const FAILED_DAYS = 14;
+const MIN_SHOWN = 5;
+const FAILED_DAYS = 14;
 
 export type OptOutRow = { userId: string; template: string; on: boolean };
 export type OptOutCount = { template: string; count: number | null }; // null = fewer than MIN_SHOWN

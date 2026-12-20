@@ -7,7 +7,7 @@ import type { Outcome, Stall } from "@/features/demo/types";
 // Two of the four stall reasons are routing (the case went to the wrong desk, or to nobody); the
 // other two are the receiver's time and priority. The split says whether to fix the map or the load.
 const ROUTING = ["Wrong department", "Not responsible"];
-export const isRouting = (reason: string) => ROUTING.includes(reason);
+const isRouting = (reason: string) => ROUTING.includes(reason);
 
 export type StallSplit = { total: number; routing: number; parts: (Stall & { routing: boolean; pct: number })[] };
 

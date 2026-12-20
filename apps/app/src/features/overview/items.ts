@@ -7,10 +7,10 @@ import { board, nextMove, projectLabel } from "@/features/projects/selectors";
 import type { ProjectStatus, ReducedProject, VerdictWord } from "@/features/projects/types";
 import type { DeskLabel } from "./rows";
 
-export type ItemKind = "idea" | "project";
+type ItemKind = "idea" | "project";
 
 /** What the status chip says. `n`: days (late, left) or steps (blocked); `day`: a due date; `verdict`: a measured result. */
-export type ItemStatus =
+type ItemStatus =
   | { what: "yourMove" }
   | { what: "pastPromise"; n: number }
   | { what: "daysLeft"; n: number }
@@ -22,11 +22,11 @@ export type ItemStatus =
   | { what: "none" };
 
 /** Where it stands: an idea on a desk (the role, or the role it moved up to), or a project in its stage with its board. */
-export type ItemStage =
+type ItemStage =
   | { kind: "desk"; role: string | null; movedUp: boolean }
   | { kind: "project"; status: ProjectStatus; done: number; total: number; blocked: number };
 
-export type ItemDesk = { name: string | null; userId: string | null; you: boolean };
+type ItemDesk = { name: string | null; userId: string | null; you: boolean };
 
 export type OverviewItem = {
   id: string;

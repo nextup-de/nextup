@@ -8,7 +8,7 @@ export type RetentionRunRow = { lastRunAt: Date | null; lastOkAt: Date | null; l
 export type RetentionHealth = { status: "ok" } | { status: "warn"; error: string; nights: number; lastOkAt: Date | null };
 
 /** The failed nights in a row it takes to warn. */
-export const WARN_AFTER_NIGHTS = 2;
+const WARN_AFTER_NIGHTS = 2;
 
 /** 03:00 of the day `d` is on (the scheduler's own time of day, in the server's zone). */
 const threeOf = (d: Date): Date => {

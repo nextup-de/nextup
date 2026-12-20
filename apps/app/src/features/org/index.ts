@@ -2,8 +2,8 @@
 // page draws what comes out of here; nothing in this file knows about React or SVG.
 import type { Initiative, OrgPerson } from "@/features/demo/types";
 
-export type TreeNode = { person: OrgPerson; depth: number; x: number; y: number };
-export type TreeEdge = { from: string; to: string };
+type TreeNode = { person: OrgPerson; depth: number; x: number; y: number };
+type TreeEdge = { from: string; to: string };
 export type TreeLayout = { nodes: TreeNode[]; edges: TreeEdge[]; cols: number; rows: number };
 
 // Classic top-down layout: leaves take consecutive columns, a parent sits over the middle of its

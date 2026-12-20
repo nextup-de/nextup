@@ -71,7 +71,7 @@ export function isTicketStatus(s: string): s is TicketStatus {
   return (TICKET_STATUSES as readonly string[]).includes(s);
 }
 
-export const STATUS_LABEL: Record<TicketStatus, string> = {
+const STATUS_LABEL: Record<TicketStatus, string> = {
   new: "Received",
   in_progress: "Being worked on",
   fixed: "Fixed",

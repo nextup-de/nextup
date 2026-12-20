@@ -12,7 +12,7 @@ export const isObj = (v: unknown): v is ScimDoc => typeof v === "object" && v !=
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 /** Case-insensitive attribute lookup. */
-export const docKey = (o: ScimDoc, name: string): unknown => {
+const docKey = (o: ScimDoc, name: string): unknown => {
   const k = Object.keys(o).find((x) => x.toLowerCase() === name.toLowerCase());
   return k === undefined ? undefined : o[k];
 };
@@ -29,7 +29,7 @@ export function asBool(v: unknown): boolean | null {
 }
 
 /** The work email, else the primary, else the first. */
-export function workEmail(emails: unknown): string | null {
+function workEmail(emails: unknown): string | null {
   if (!Array.isArray(emails)) return null;
   const list = emails.filter(isObj).filter((e) => str(e.value));
   const pick = list.find((e) => String(e.type ?? "").toLowerCase() === "work") ?? list.find((e) => asBool(e.primary) === true) ?? list[0];

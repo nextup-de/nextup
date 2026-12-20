@@ -34,7 +34,7 @@ export type LedgerFacts = {
 };
 
 export type MetricsUnit = { id: string; name: string; parentId: string | null; people: number; headcount: number };
-export type MetricsRole = { id: string; title: string; unitId: string; people: number };
+type MetricsRole = { id: string; title: string; unitId: string; people: number };
 export type MetricsOrg = { units: MetricsUnit[]; roles: MetricsRole[] };
 
 export type LedgerInput = {

@@ -5,7 +5,7 @@ import type { PhaseStatus } from "./setup-phases";
 
 /** How the confirming person came into the console. Break-glass and support are NextUp's ways in, not IT's. */
 export type HandOverBy = "entra" | "stack-admin";
-export const HAND_OVER_BY: readonly HandOverBy[] = ["entra", "stack-admin"];
+const HAND_OVER_BY: readonly HandOverBy[] = ["entra", "stack-admin"];
 
 export type HandOver = { at: Date; by: HandOverBy };
 
