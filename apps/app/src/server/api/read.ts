@@ -4,7 +4,7 @@ import type { ApiV1Case, ApiV1CaseList, ApiV1DecisionList, ApiV1ListQuery, ApiV1
 import { reduce, type State } from "@/features/cases/reducer";
 import { caseRefOf, decidedAtMs, decisionOf, isPrivate, orgOf, pageOf, projectRefOf, raisedAtMs, type MapCtx } from "@/features/api/map";
 import { seedFor } from "@/features/demo";
-import { loadLogForSlug } from "@/lib/db/events";
+import { loadLogAround, loadLogForSlug } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { companyBaseUrl } from "@/server/case-notice";
 
@@ -13,12 +13,26 @@ type Snap = { state: State; ctx: MapCtx };
 
 const DAY_MS = 86_400_000;
 
+const snapOf = (slug: string, companyId: string, state: State): Snap => ({
+  state,
+  ctx: { companyId, baseUrl: companyBaseUrl(slug), nowMs: Date.now(), day: state.day, seats: state.seats, projects: state.projects },
+});
+
+/** The whole company: the lists need every case and project. */
 async function snapshot(slug: string, companyId: string): Promise<Snap | null> {
   const log = await loadLogForSlug(slug);
   if (!log) return null;
-  const state = reduce(await seedFor(slug), log);
-  const ctx: MapCtx = { companyId, baseUrl: companyBaseUrl(slug), nowMs: Date.now(), day: state.day, seats: state.seats, projects: state.projects };
-  return { state, ctx };
+  return snapOf(slug, companyId, reduce(await seedFor(slug), log));
+}
+
+/**
+ * One case or project: only the part of the log that decides it (lib/db/events.ts loadLogAround), which gives it the
+ * same state as the whole log - with its project, and a project with its source cases. The one field that differs,
+ * a project's `number`, is not in the API's model.
+ */
+async function snapshotOf(slug: string, companyId: string, id: string): Promise<Snap> {
+  const seed = await seedFor(slug);
+  return snapOf(slug, companyId, reduce(seed, await loadLogAround(companyId, seed, [id])));
 }
 
 export async function listCases(slug: string, companyId: string, query: Query): Promise<ApiV1CaseList | null> {
@@ -30,7 +44,7 @@ export async function listCases(slug: string, companyId: string, query: Query): 
 }
 
 export async function getCase(slug: string, companyId: string, id: string): Promise<ApiV1Case | null> {
-  const snap = await snapshot(slug, companyId);
+  const snap = await snapshotOf(slug, companyId, id);
   const kase = snap?.state.cases.find((c) => c.id === id);
   if (!snap || !kase || isPrivate(kase)) return null;
   return { data: caseRefOf(kase, snap.ctx) };
@@ -66,7 +80,7 @@ export async function listProjects(slug: string, companyId: string, query: Query
 }
 
 export async function getProject(slug: string, companyId: string, id: string): Promise<ApiV1Project | null> {
-  const snap = await snapshot(slug, companyId);
+  const snap = await snapshotOf(slug, companyId, id);
   const p = snap?.state.projects.find((x) => x.id === id);
   if (!snap || !p || !projectVisible(snap, p.sources)) return null;
   return { data: projectRefOf(p, snap.ctx) };
