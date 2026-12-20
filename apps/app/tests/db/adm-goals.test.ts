@@ -60,7 +60,7 @@ describe("ADM goals editor", () => {
     viewer = asViewer(co.a, co.a.admin, "manager");
     const slug = co.a.slug;
 
-    expect(await addGoalAction(slug, input({ orgUnitId: co.a.unit }))).toEqual({ ok: true });
+    expect(await addGoalAction(slug, input({ orgUnitId: co.a.unit }))).toEqual({ ok: true, data: null });
     const added = (await goalsOf(co.a.id)).find((g) => g.title === "Faster handovers")!;
     expect(added).toMatchObject({ orgUnitId: co.a.unit, keywords: ["handover", "speed"], updatedBy: "Admin " + slug });
 
@@ -69,12 +69,12 @@ describe("ADM goals editor", () => {
     expect(await updateGoalAction(slug, co.b.goal, input())).toEqual({ ok: false, error: "settingsGoals.errNotFound" });
     expect(await removeGoalAction(slug, co.b.goal)).toEqual({ ok: false, error: "settingsGoals.errNotFound" });
 
-    expect(await updateGoalAction(slug, added.id, input({ title: "Renamed", keywords: ["renamed"] }))).toEqual({ ok: true });
+    expect(await updateGoalAction(slug, added.id, input({ title: "Renamed", keywords: ["renamed"] }))).toEqual({ ok: true, data: null });
     const seed = await companySeed(await db.company.findUniqueOrThrow({ where: { id: co.a.id } }));
     expect(seed.goals).toContainEqual({ goal: "Renamed", keys: ["renamed"] });
     expect(seed.goals.map((g) => g.goal)).not.toContain("Faster handovers");
 
-    expect(await removeGoalAction(slug, added.id)).toEqual({ ok: true });
+    expect(await removeGoalAction(slug, added.id)).toEqual({ ok: true, data: null });
     expect((await loadKnowledge(co.a.id)).goals.map((g) => g.title)).toEqual(["Existing"]);
 
     expect(JSON.stringify(await goalsOf(co.b.id))).toBe(otherBefore);

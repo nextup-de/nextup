@@ -100,14 +100,14 @@ describe("SEC support access", () => {
     const granted = await grantSupportAction("sup-a", { hours: 4, reason: "Ticket 1042" });
     expect(granted.ok).toBe(true);
     if (!granted.ok) return;
-    expect(granted.code).toMatch(/^[A-HJ-NP-Z2-9]{12}$/);
+    expect(granted.data.code).toMatch(/^[A-HJ-NP-Z2-9]{12}$/);
     const row = await db.supportGrant.findFirstOrThrow({ where: { companyId: A.companyId } });
     expect(row).toMatchObject({ reason: "Ticket 1042", grantedById: A.userId, extendedAt: null });
-    expect(JSON.stringify(row)).not.toContain(granted.code);
+    expect(JSON.stringify(row)).not.toContain(granted.data.code);
 
     // NextUp signs in with the code
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    expect((await signIn(granted.code)).redirected).toBe(true);
+    expect((await signIn(granted.data.code)).redirected).toBe(true);
     info.mockRestore();
     const session = cookie;
     expect((await consoleCompany())?.via).toBe("support");
@@ -123,12 +123,12 @@ describe("SEC support access", () => {
     const capped = await db.supportGrant.findFirstOrThrow({ where: { companyId: A.companyId } });
     expect(capped.expiresAt.getTime() - Date.now()).toBeLessThanOrEqual(72 * 3_600_000);
 
-    expect(await endSupportAction("sup-a")).toEqual({ ok: true });
+    expect(await endSupportAction("sup-a")).toEqual({ ok: true, data: null });
     expect(await endSupportAction("sup-a")).toEqual({ ok: false, error: "settingsSupport.errNone" });
 
     cookie = session;
     expect(await consoleCompany()).toBeNull();
-    expect((await signIn(granted.code)).redirected).toBe(false);
+    expect((await signIn(granted.data.code)).redirected).toBe(false);
 
     const audit = await actions(A.companyId);
     expect(audit.map((r) => r.action)).toEqual([
@@ -138,7 +138,7 @@ describe("SEC support access", () => {
       "audit.access.support_extended",
       "audit.access.support_revoked",
     ]);
-    expect(JSON.stringify(audit)).not.toContain(granted.code);
+    expect(JSON.stringify(audit)).not.toContain(granted.data.code);
 
     const log = await grantLog(A.companyId);
     expect(log.rows.map((r) => r.action)).toEqual([...audit.map((r) => r.action)].reverse());
