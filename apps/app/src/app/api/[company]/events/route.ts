@@ -6,7 +6,7 @@
 // Thin by design: read params, verify the token, hand off to features/integrations (pure) and
 // lib/db. Note the proxy's matcher excludes /api, so these are never host-rewritten - the API is
 // always path-addressed and authenticates by bearer token, never by cookie.
-import { findCompanyBySlug } from "@/lib/db/companies";
+import { companyBySlug, findCompanyBySlug } from "@/lib/db/companies";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { closedTargets } from "@/lib/db/audience";
 import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
@@ -63,10 +63,7 @@ export async function GET(request: Request, { params }: Ctx) {
   const since = parseCursor(url.searchParams.get("since"));
   const limit = parseLimit(url.searchParams.get("limit"));
 
-  const row = await getDb().company.findUnique({
-    where: { slug: company },
-    select: { id: true, demoDay: true },
-  });
+  const row = await companyBySlug(company, { id: true, demoDay: true });
   if (!row) return json({ error: "No such company." }, 404);
 
   const rows = await getDb().caseEvent.findMany({

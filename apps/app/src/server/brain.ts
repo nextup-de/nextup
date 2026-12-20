@@ -19,7 +19,8 @@ import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } f
 import { checkinRequest, planRequest, roundSaid, type CheckinProposal, type PlanProposal } from "@/features/projects/brain";
 import { brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
 import { findTenant } from "@/features/tenant";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { dbLedger, type Estimate, type Ledger, type Unknown } from "@/server/agent/ledger";
 import { brainTarget } from "@/server/brain-health";
 import { loadLogForSlug } from "@/lib/db/events";
@@ -198,7 +199,7 @@ export async function post<T extends Counted>(slug: string, purpose: string, pat
   if (!url || !key) return null;
   let reservation: Awaited<ReturnType<Ledger["reserve"]>> = null;
   if (hasDatabase()) {
-    const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } }).catch(() => null);
+    const company = await companyBySlug(slug, { id: true }).catch(() => null);
     if (!company) return null; // without the company there is nothing to count the call against
     reservation = await ledger.reserve(company.id, purpose, estimateOf(purpose, body));
     if (!reservation) {

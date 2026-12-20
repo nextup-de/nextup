@@ -21,6 +21,7 @@ import type { Tx } from "@/lib/db/integrations";
 import { draftToPublish } from "@/server/ideas";
 import { stampAudience } from "@/lib/db/audience";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { loadMembers } from "@/lib/db/knowledge";
 import { issueSession } from "@/server/issue-session";
 import { prepareAgentAppend } from "./append/agent";
@@ -200,10 +201,7 @@ export async function switchUserAction(slug: string, userId: string): Promise<Ap
   const viewer = await getViewerFor(slug);
   if (!viewer) return { ok: false, error: t("cases.actionSessionExpired") };
 
-  const company = await getDb().company.findUnique({
-    where: { slug },
-    select: { id: true, stage: true },
-  });
+  const company = await companyBySlug(slug, { id: true, stage: true });
   if (!company || !policyFor(company.stage).switchPerson) {
     return { ok: false, error: t("cases.actionSwitchDemoOnly") };
   }

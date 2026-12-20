@@ -7,7 +7,7 @@ import { attachment, notSetUpCard, textCard, type Card } from "@/features/teams/
 import { TEAMS_SYSTEM, teamsApp, type TeamsApp } from "@/features/teams/config";
 import { createT, type Locale } from "@/i18n";
 import { companyLocale, localeForUser } from "@/i18n/server";
-import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { getIntegration } from "@/lib/db/integrations";
 import { companyBaseUrl } from "@/server/case-notice";
 import { verifyBotRequest } from "./auth";
@@ -72,10 +72,7 @@ export async function handleActivity(slug: string, raw: unknown, authorization: 
   if (!isRecord(raw)) return { status: 400, body: { error: "Not an activity." } };
   const activity = raw as BotActivity;
 
-  const company = await getDb().company.findUnique({
-    where: { slug },
-    select: { id: true, slug: true, name: true, stage: true, entraTenantId: true, openedAt: true },
-  });
+  const company = await companyBySlug(slug, { id: true, slug: true, name: true, stage: true, entraTenantId: true, openedAt: true });
   if (!company) return { status: 404, body: { error: "No such company." } };
 
   // No tenant bound: Teams cannot be on for this company (D6), whatever the switch says.

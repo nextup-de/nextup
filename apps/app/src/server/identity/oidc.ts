@@ -15,6 +15,7 @@ import {
 import { parseOidcSettings, type OidcSettings } from "@/features/identity/settings";
 import { companyOrigin, companyPrefix } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { getIntegration, integrationSecrets } from "@/lib/db/integrations";
 import { secureCookies } from "@/server/issue-session";
 import { SsoError, finishSsoLogin, loginErrorUrl, storeFailedTest, type SsoErrorCode } from "@/server/identity/finish";
@@ -176,14 +177,14 @@ export async function oidcProvider(companyId: string): Promise<OidcProvider | nu
   };
 }
 
-async function companyBySlug(slug: string): Promise<{ id: string; stage: string } | null> {
+async function ssoCompany(slug: string): Promise<{ id: string; stage: string } | null> {
   if (!hasDatabase()) return null;
-  return getDb().company.findUnique({ where: { slug }, select: { id: true, stage: true } });
+  return companyBySlug(slug, { id: true, stage: true });
 }
 
 /** Step 1. `test` has been checked by the route (a company admin's session). Returns where to redirect. */
 export async function startOidcLogin(slug: string, next: string | null, test: boolean): Promise<string> {
-  const company = await companyBySlug(slug);
+  const company = await ssoCompany(slug);
   if (!company) return loginErrorUrl(slug, "not_on");
   if (!holdsRealPeople(company.stage)) return loginErrorUrl(slug, "demo_company");
   const provider = await oidcProvider(company.id);
@@ -199,7 +200,7 @@ export async function startOidcLogin(slug: string, next: string | null, test: bo
 
 /** Step 2. Returns where to redirect: home, the login page with a reason, or the settings card after a test. */
 export async function finishOidcLogin(slug: string, origin: string, params: URLSearchParams): Promise<string> {
-  const company = await companyBySlug(slug);
+  const company = await ssoCompany(slug);
   if (!company) return loginErrorUrl(slug, "not_on");
   const provider = await oidcProvider(company.id);
   if (!provider) {

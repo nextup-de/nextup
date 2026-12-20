@@ -14,6 +14,7 @@ import {
 } from "@/features/admin/support-code";
 import { getT } from "@/i18n/server";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { openGrant } from "@/lib/db/support-grants";
 import { adminActor, issueAdminSession, supportBy } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
@@ -75,7 +76,7 @@ export async function supportSignIn(code: string): Promise<SupportSignInState> {
 
   const given = normalizeSupportCode(String(code ?? ""));
   const db = getDb();
-  const company = given ? await db.company.findUnique({ where: { slug }, select: { id: true } }) : null;
+  const company = given ? await companyBySlug(slug, { id: true }) : null;
   const now = new Date();
   const grants = company ? await db.supportGrant.findMany({ where: { companyId: company.id, revokedAt: null, expiresAt: { gt: now } } }) : [];
   const grant = grants.find((g) => grantActive(g, now) && verifySupportCode(given, g.codeHash));
