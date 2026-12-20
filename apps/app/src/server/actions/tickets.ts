@@ -16,7 +16,7 @@ import { createTicket } from "@/lib/db/tickets";
 import { mailConfigured, sendMail } from "@/server/mail";
 import { throttle } from "@/server/throttle";
 import { syncTickets } from "@/server/tickets-sync";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { policyFor } from "@/features/admin/stages";
 import { type ActionResult, fail, ok } from "./result";

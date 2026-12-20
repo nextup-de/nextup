@@ -8,7 +8,8 @@ import { aiSettings } from "@/features/ai/settings";
 import { seedTemplate } from "@/features/demo";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { aiUsage, recordAiCall } from "@/lib/db/ai-usage";
+import { aiUsage } from "@/lib/db/ai-usage";
+import { recordAiCall } from "@/server/ai/record-call";
 import { readingFrom, type Reading } from "@/features/ideas/reading";
 import { askBrain, askBrainCoach, askBrainRead } from "@/server/brain";
 

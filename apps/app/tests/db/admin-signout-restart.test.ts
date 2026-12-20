@@ -28,7 +28,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { adminSignOut, isAdmin } = await import("@/server/actions/admin");
+const { adminSignOut } = await import("@/server/actions/admin");
+const { isAdmin } = await import("@/server/admin-auth");
 const { issueAdminSession, supportBy } = await import("@/server/admin-session");
 const { openGrant } = await import("@/lib/db/support-grants");
 

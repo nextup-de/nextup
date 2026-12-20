@@ -1,7 +1,7 @@
 // People (company admin only): pick anyone in this company to see whether they can sign in, issue
 // personal login codes, manage console access and second factors, and the "Continue with Microsoft" switch.
 import { notFound, redirect } from "next/navigation";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { consoleCompany } from "@/server/console-guard";
 import { getT } from "@/i18n/server";
 import { adminContext } from "@/server/admin-context";

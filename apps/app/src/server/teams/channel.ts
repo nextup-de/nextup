@@ -13,7 +13,7 @@ import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { conversationOf } from "@/lib/db/teams";
-import { companyBaseUrl } from "@/server/case-notice";
+import { companyUrl } from "@/features/tenant/urls";
 import { retryableStatus, sendActivity } from "./connector";
 import { textOrNull } from "@/lib/utils/guards";
 
@@ -44,7 +44,7 @@ async function loopCardFor(message: NotifyMessage, kind: LoopCardKind): Promise<
   const ev = log.events.find((e) => e.id === eventId);
   if (!ev) return null;
   const pl: EventPayload = ev.payload;
-  const base = companyBaseUrl(company.slug);
+  const base = companyUrl(company.slug);
   const mine = meFor(userId, state.seats);
 
   if (kind === "step") {

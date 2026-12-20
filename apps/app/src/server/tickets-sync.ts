@@ -18,7 +18,7 @@ import {
 } from "@nextup/contracts";
 import { replyMail, toIntake } from "@/features/tickets";
 import { companyUrl } from "@/features/tenant/urls";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { getDb } from "@/lib/db/client";
 import {
   lastReplyAt,
   markEmailed,
@@ -28,31 +28,12 @@ import {
   ticketsToForward,
 } from "@/lib/db/tickets";
 import { mailConfigured, sendMail } from "@/server/mail";
+import { call, opsConfig, type Ops } from "@/server/ops";
 import { reportErrors } from "@/server/errors-report";
 import { reportHealth } from "@/server/health-report";
 import { pullFlags } from "@/server/flags-sync";
 import { pullPlatformJobs } from "@/server/platform-jobs-sync";
 import { pullDemoLogins } from "@/server/demo-logins-sync";
-
-export type Ops = { url: string; token: string; secret: string };
-
-/** OPS_URL + OPS_TOKEN, or null: then nothing leaves this stack. Also read by server/health-report.ts. */
-export function opsConfig(): Ops | null {
-  const url = process.env.OPS_URL?.replace(/\/+$/, "");
-  const token = process.env.OPS_TOKEN;
-  const secret = process.env.AUTH_SECRET;
-  if (!url || !token || !secret || !hasDatabase()) return null;
-  return { url, token, secret };
-}
-
-export async function call(ops: Ops, path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(ops.url + path, {
-    ...init,
-    headers: { ...init.headers, authorization: `Bearer ${ops.token}`, "content-type": "application/json" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(15_000),
-  });
-}
 
 /** Send every ticket admin.sellux.ch does not have yet. A failure stays on the ticket and is retried. */
 async function forward(ops: Ops, company: { id: string; slug: string }): Promise<void> {

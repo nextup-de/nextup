@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db/client";
 type Guard = { companyId: string; slug: string; via: "entra" | "support" } | null;
 let guard: Guard = null;
 vi.mock("@/server/console-guard", () => ({ consoleCompany: async () => guard }));
-vi.mock("@/server/actions/admin", () => ({ isAdmin: async () => true }));
+vi.mock("@/server/admin-auth", () => ({ isAdmin: async () => true }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 const { saveAssistSettingsAction } = await import("@/server/actions/assist-admin");

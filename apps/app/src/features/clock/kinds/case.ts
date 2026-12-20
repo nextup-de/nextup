@@ -27,7 +27,7 @@ export const QUESTION_RETURN_DAYS = 5;
 export type CaseClockExtra = {
   /** The company's answer length in working days (seed.promiseDays): a second look is due this long after it was asked. */
   promiseDays?: number;
-  /** The fallback desk of the company's org chart (features/cases/stamp.ts fallbackSeat): where a revisit goes when its route is gone; null when there is none. */
+  /** The fallback desk of the company's org chart (features/cases/fallback-seat.ts): where a revisit goes when its route is gone; null when there is none. */
   fallbackSeatId?: string | null;
 };
 /** The reducer's answer length when a company has none (reducer.ts). */

@@ -6,7 +6,7 @@ import { SEED } from "@/features/demo/seed";
 let viewer: Viewer | null = null;
 let stackAdmin = false;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));
-vi.mock("@/server/actions/admin", () => ({ isAdmin: vi.fn(async () => stackAdmin) }));
+vi.mock("@/server/admin-auth", () => ({ isAdmin: vi.fn(async () => stackAdmin) }));
 vi.mock("@/server/console-write", () => ({ consoleWriteRefusal: vi.fn(async () => (stackAdmin ? null : "refused")) }));
 // isAdmin above is faked without a cookie, so there is no console session to name the actor from.
 vi.mock("@/server/audit/record", async (actual) => ({

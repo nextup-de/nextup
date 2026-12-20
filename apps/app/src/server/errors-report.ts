@@ -10,7 +10,7 @@ import { toErrorBatch } from "@/features/errors";
 import { singleCompany } from "@/features/tenant/urls";
 import { markErrorsFailed, markErrorsSent, pendingErrorGroups } from "@/lib/db/errors";
 import { flushErrors } from "@/server/errors";
-import { call, opsConfig } from "@/server/tickets-sync";
+import { call, opsConfig } from "@/server/ops";
 
 const g = globalThis as unknown as { __nextupErrorsReport?: Promise<void> | null; __nextupErrorsNotBefore?: number };
 

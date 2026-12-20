@@ -7,7 +7,7 @@ import { findCompanyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/client";
 import { ticketScreenshot } from "@/lib/db/tickets";
 import { getViewerFor } from "@/features/auth/session";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 
 export const dynamic = "force-dynamic";
 

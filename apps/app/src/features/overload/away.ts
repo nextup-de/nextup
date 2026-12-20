@@ -6,12 +6,7 @@ import { byClock } from "@/features/clock/actor";
 import type { SeatAbove } from "@/features/clock/due";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { deskLoads } from "./load";
-import { overloadOf } from "./reduce";
-
-/** Is the person away on `day`: a span with from <= day <= to that no person.back ended on or before that day (D19). */
-export function awayOn(state: Pick<State, "overload">, userId: string, day: number): boolean {
-  return overloadOf(state).away.some((s) => s.userId === userId && s.from <= day && day <= s.to && (s.endedDay === null || s.endedDay > day));
-}
+import { awayOn, overloadOf } from "./reduce";
 
 type Seats = Pick<State, "seats" | "overload">;
 
