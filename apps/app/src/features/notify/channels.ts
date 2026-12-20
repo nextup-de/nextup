@@ -1,5 +1,6 @@
 // How a notice reaches a person (plan INB, decisions D6 to D8): the company's rule per notice group, the notices that
 // are a duty and cannot be switched off, and the prefix of the per-person "add mail" preference.
+import { isRecord } from "@/lib/utils/guards";
 import { AGENT_DUTY_TEMPLATES } from "./areas/agent";
 import { APPROVAL_DUTY_TEMPLATES } from "./areas/approval";
 import { CASE_DUTY_TEMPLATES } from "./areas/case";
@@ -36,8 +37,8 @@ export const ADD_MAIL_PREFIX = "+mail:";
 /** The company's rule for a group: the stored one when it is valid, else today's default. */
 export function noticeChannelFor(config: { noticeChannels: unknown } | null, group: NotifyGroup): NoticeChannelRule {
   const stored = config?.noticeChannels;
-  if (typeof stored === "object" && stored !== null && !Array.isArray(stored)) {
-    const rule = (stored as Record<string, unknown>)[group];
+  if (isRecord(stored)) {
+    const rule = stored[group];
     const found = RULES.find((r) => r === rule);
     if (found) return found;
   }

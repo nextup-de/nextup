@@ -10,7 +10,16 @@ import { linkSeatAction } from "@/server/actions/settings/org";
 import type { MemberOption } from "@/components/settings/OrgEditor";
 import settings from "@/components/settings/settings.module.css";
 import { PersonFace } from "@/components/ui/elements";
-import { AddButton, Added, AddedRow, Field, Refusal, StepCard, StepDrawer, StepSection, useRun, type StepFormProps } from "./parts";
+import { AddButton } from "./AddButton";
+import { Added } from "./Added";
+import { AddedRow } from "./AddedRow";
+import { Field } from "./Field";
+import { Refusal } from "./Refusal";
+import { StepCard } from "./StepCard";
+import { StepDrawer } from "./StepDrawer";
+import { StepSection } from "./StepSection";
+import { useRun } from "./useRun";
+import type { StepFormProps } from "./stepForm";
 import s from "./Setup.module.css";
 
 type Props = StepFormProps & { me: string; members: MemberRow[]; knowledge: Knowledge; options: MemberOption[] };

@@ -9,7 +9,7 @@ import { initials, type Advice, type Dial } from "@/features/ideas/raise";
 import { ideaPath } from "@/features/ideas/page-path";
 import { wordsUpTo } from "@/lib/utils/text";
 import type { Look } from "./PublishPreview";
-import { repeatsAsk } from "./RaiseChat";
+import { repeatsAsk } from "./raisePage";
 import type { AnalysisData, Reviewer, Similar, Source } from "./RaiseSheets";
 import type { RaiseCtx } from "./useRaisePage";
 

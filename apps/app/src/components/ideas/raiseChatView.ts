@@ -8,8 +8,8 @@ import { DEFAULT_LOCALE } from "@/i18n";
 import { adviceFromReading, dialsFromReading } from "@/features/ideas/reading";
 import { adviceOf, dialsMoved, dialsOf, splitIdea, splitUpdate, topicLabel, type Dial, type Topic } from "@/features/ideas/raise";
 import { ideaPath } from "@/features/ideas/page-path";
-import { repeatsAsk, type ChatMsg, type PastTopic, type Read } from "./RaiseChat";
-import { isExtraLine } from "./raisePage";
+import type { ChatMsg, PastTopic, Read } from "./RaiseChat";
+import { isExtraLine, repeatsAsk } from "./raisePage";
 import type { RaiseCtx } from "./useRaisePage";
 
 export function chatView(r: RaiseCtx, lead: string, team: string) {

@@ -30,14 +30,14 @@ export function StatusView({ slug }: { slug: string }) {
     start(async () => {
       const res = await floorStatusAction(slug, reference);
       if (res.ok) {
-        setShown({ reference, view: res.view, raisedOn: res.raisedOn });
+        setShown({ reference, view: res.data.view, raisedOn: res.data.raisedOn });
         if (!keepReplied) setReplied(false);
         setReply("");
         return;
       }
       setDigits("");
-      if (res.reason === "limited") setLocked(true);
-      setError(res.reason === "limited" ? (res.message ?? t("floor.statusUnknown")) : t("floor.statusUnknown"));
+      if (res.error === "limited") setLocked(true);
+      setError(res.error === "limited" ? (res.message ?? t("floor.statusUnknown")) : t("floor.statusUnknown"));
     });
   }, [slug, t]);
 
@@ -60,7 +60,7 @@ export function StatusView({ slug }: { slug: string }) {
         look(shown.reference, true);
         return;
       }
-      setError(res.reason === "closed" ? t("floor.statusReplyClosed") : (res.message ?? t("floor.statusReplyFailed")));
+      setError(res.error === "closed" ? t("floor.statusReplyClosed") : (res.message ?? t("floor.statusReplyFailed")));
     });
   };
 

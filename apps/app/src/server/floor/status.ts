@@ -9,15 +9,13 @@ import { companyBySlug } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { hashFloor, referenceByHash } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
+import { type ActionResult, fail, ok } from "@/server/actions/result";
 import { floorAddressLimit } from "@/server/floor/raise";
 import { throttle } from "@/server/throttle";
 
-export type FloorStatusResult =
-  | { ok: true; view: StatusView; raisedOn: string }
-  | { ok: false; reason: "unknown" | "limited"; message?: string };
-export type FloorReplyResult =
-  | { ok: true; duplicate: boolean }
-  | { ok: false; reason: "unknown" | "limited" | "invalid" | "closed"; message?: string };
+/** A refusal for too many tries carries the sentence to show (`message`). */
+export type FloorStatusResult = ActionResult<{ view: StatusView; raisedOn: string }, "unknown" | "limited", { message?: string }>;
+export type FloorReplyResult = ActionResult<{ duplicate: boolean }, "unknown" | "limited" | "invalid" | "closed", { message?: string }>;
 
 const REFERENCE = /^\d{8}$/;
 
@@ -39,10 +37,10 @@ async function reduced(slug: string, found: Found) {
 
 export async function floorStatus(slug: string, reference: string, deviceKey: string): Promise<FloorStatusResult> {
   const limited = (await throttle("floorStatus", deviceKey)) ?? (await floorAddressLimit("floorStatusAddress", deviceKey));
-  if (limited) return { ok: false, reason: "limited", message: limited };
+  if (limited) return fail("limited", { message: limited });
   const found = await find(slug, reference);
   const kase = found ? await reduced(slug, found) : null;
-  if (!found || !kase) return { ok: false, reason: "unknown" };
+  if (!found || !kase) return fail("unknown");
 
   const db = getDb();
   const [area, roles] = await Promise.all([
@@ -53,27 +51,27 @@ export async function floorStatus(slug: string, reference: string, deviceKey: st
     areaName: area?.name ?? null,
     roleTitleOf: (id) => (id === null ? null : (roles.find((r) => r.id === id)?.title ?? null)),
   });
-  return { ok: true, view, raisedOn: found.createdAt.toISOString() };
+  return ok({ view, raisedOn: found.createdAt.toISOString() });
 }
 
 /** Appends `case.answered` as system:floor; one reply per question through the idempotency key. */
 export async function floorReply(slug: string, reference: string, text: string, deviceKey: string): Promise<FloorReplyResult> {
   const checked = checkReply(text);
-  if (!checked.ok) return { ok: false, reason: "invalid" };
+  if (!checked.ok) return fail("invalid");
   // A reply also tells whether a reference exists, so it counts against the same limit as a lookup.
   const limited = (await throttle("floorStatus", deviceKey)) ?? (await floorAddressLimit("floorStatusAddress", deviceKey));
-  if (limited) return { ok: false, reason: "limited", message: limited };
+  if (limited) return fail("limited", { message: limited });
   const found = await find(slug, reference);
   const kase = found ? await reduced(slug, found) : null;
-  if (!found || !kase) return { ok: false, reason: "unknown" };
+  if (!found || !kase) return fail("unknown");
 
   const question = statusView(kase, { roleTitleOf: () => null, areaName: null }).question;
-  if (!question) return { ok: false, reason: "closed" };
+  if (!question) return fail("closed");
   const result = await appendEventRow(
     found.companyId,
     { id: `e_${randomUUID()}`, day: 0, type: "case.answered", actor: "system:floor", targetId: found.caseId, payload: { text: checked.text } },
     { actorUserId: null, source: "floor", idemKey: `floor-reply:${question.eventId}` },
   );
-  if (!result.ok) return { ok: false, reason: "unknown" };
-  return { ok: true, duplicate: result.duplicate };
+  if (!result.ok) return fail("unknown");
+  return ok({ duplicate: result.duplicate });
 }

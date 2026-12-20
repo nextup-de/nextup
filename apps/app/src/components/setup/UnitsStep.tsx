@@ -9,7 +9,15 @@ import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { addUnitAction, updateUnitAction } from "@/server/actions/settings/org";
 import settings from "@/components/settings/settings.module.css";
-import { AddButton, Added, AddedRow, Field, Refusal, StepCard, StepDrawer, useRun, type StepFormProps } from "./parts";
+import { AddButton } from "./AddButton";
+import { Added } from "./Added";
+import { AddedRow } from "./AddedRow";
+import { Field } from "./Field";
+import { Refusal } from "./Refusal";
+import { StepCard } from "./StepCard";
+import { StepDrawer } from "./StepDrawer";
+import { useRun } from "./useRun";
+import type { StepFormProps } from "./stepForm";
 import s from "./Setup.module.css";
 
 const KIND: Record<(typeof UNIT_KINDS)[number], MessageKey> = {
