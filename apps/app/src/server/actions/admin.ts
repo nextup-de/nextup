@@ -23,7 +23,7 @@ import { companyUrl, dashboardUrl, landingUrl, singleCompany } from "@/features/
 import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
 import { clientKey, forgive, throttle } from "@/server/throttle";
 import { checkTotp } from "@/server/totp-check";
-import { usableSecret } from "@/features/admin/environment";
+import { usableAuthSecret, usableSecret } from "@/features/admin/environment";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { breakGlassBy, codeMatches as windowCodeMatches, windowOpen } from "@/features/admin/break-glass";
 import { readBreakGlassWindow } from "@/server/break-glass-window";
@@ -57,7 +57,7 @@ async function revokedAt(): Promise<number | null> {
 
 export async function isAdmin(): Promise<boolean> {
   // Not the placeholder on a public box: anyone could sign an admin cookie with it.
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!secret) return false;
   const issued = adminIssuedAt((await cookies()).get(ADMIN_COOKIE)?.value, secret);
   if (issued === null) return false;
@@ -74,7 +74,7 @@ export type AdminLoginState = { error?: string };
 
 export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promise<AdminLoginState> {
   const expected = usableSecret(process.env.ADMIN_ACCESS_CODE);
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!secret) {
     return { error: "ADMIN_ACCESS_CODE and AUTH_SECRET must be set on the server, and not to the .env.example placeholder." };
   }

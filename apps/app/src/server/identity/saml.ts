@@ -5,6 +5,7 @@
 import type { IdentityClaims, IdentityProvider, LoginCallback, LoginStart } from "@nextup/contracts/public";
 import { SAML, ValidateInResponseTo, type CacheItem, type CacheProvider } from "@node-saml/node-saml";
 import { DOMParser } from "@xmldom/xmldom";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { holdsRealPeople } from "@/features/admin/stages";
 import { FLOW_TTL_SECONDS, randomToken, signFlow, verifyFlow, type Flow } from "@/features/auth/entra";
 import { parseSamlSettings, type SamlSettings } from "@/features/identity/settings";
@@ -101,7 +102,7 @@ export async function samlProvider(companyId: string, origin: string): Promise<S
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { slug: true } });
   if (!company) return null;
   const slug = company.slug;
-  const authSecret = process.env.AUTH_SECRET;
+  const authSecret = usableAuthSecret(process.env.AUTH_SECRET);
   const saml = samlFor(companyId, slug, origin, settings);
 
   const complete = async (input: LoginCallback): Promise<SamlCompleted> => {

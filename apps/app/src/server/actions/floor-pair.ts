@@ -6,7 +6,7 @@ import {
   DEVICE_COOKIE_SECONDS, FLOOR_DEVICE_COOKIE, hashDeviceToken, looksLikePairCode, newDeviceToken, normalizePairCode, signCookieValue,
 } from "@/features/floor/codes";
 import type { MessageKey } from "@/i18n";
-import { usableSecret } from "@/features/admin/environment";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { devicePairByCode, hashFloor, pairDevice } from "@/lib/db/floor";
 import { secureCookies } from "@/server/issue-session";
@@ -17,7 +17,7 @@ export type PairState = { ok: true; label: string } | { ok: false; error?: Messa
 const wrong: PairState = { ok: false, error: "floorDevices.pairWrong" };
 
 export async function pairDeviceAction(slug: string, rawCode: string): Promise<PairState> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!hasDatabase() || !secret || typeof slug !== "string") return { ok: false, error: "floorDevices.pairUnavailable" };
 
   const blocked = await throttle("floorPair", await clientKey());

@@ -6,7 +6,7 @@
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, ADMIN_TTL_SECONDS, adminBreakGlass, adminBy, adminVia, signAdmin, type AdminVia } from "@/features/auth/cookie";
 import { BREAK_GLASS_BY, windowOpen } from "@/features/admin/break-glass";
-import { usableSecret } from "@/features/admin/environment";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { grantActive } from "@/features/admin/support-code";
 import { singleCompany } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
@@ -25,7 +25,7 @@ import { secureCookies } from "@/server/issue-session";
  * downloads into the admin's own browser - the same rule the app session cookie lives with.
  */
 export async function issueAdminSession(by?: string, breakGlass = false, via?: AdminVia, expiresAt?: Date): Promise<void> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!secret) throw new Error("AUTH_SECRET is not configured, or is still the .env.example placeholder");
   const now = Math.floor(Date.now() / 1000);
   // A support session ends with its grant, never later than the usual admin lifetime.
@@ -44,21 +44,21 @@ const SUPPORT_BY = "support:";
 
 /** The window this break-glass session was opened with (its openedAt), or null (shared code, or not break-glass). */
 export async function breakGlassOpenedAt(): Promise<string | null> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   const by = secret ? adminBy((await cookies()).get(ADMIN_COOKIE)?.value, secret) : null;
   return by?.startsWith(BREAK_GLASS_BY) ? by.slice(BREAK_GLASS_BY.length) : null;
 }
 
 /** Who is signed in to /admin with Microsoft, or null (admin code, support, or nobody). */
 export async function adminActor(): Promise<string | null> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   const by = secret ? adminBy((await cookies()).get(ADMIN_COOKIE)?.value, secret) : null;
   return by && !by.startsWith(SUPPORT_BY) && !by.startsWith(BREAK_GLASS_BY) ? by : null;
 }
 
 /** The support grant this session was opened with, or null (not a support session). */
 export async function supportGrantId(): Promise<string | null> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   const raw = (await cookies()).get(ADMIN_COOKIE)?.value;
   if (!secret || adminVia(raw, secret) !== "support") return null;
   const by = adminBy(raw, secret);
@@ -70,13 +70,13 @@ export const supportBy = (grantId: string) => SUPPORT_BY + grantId;
 
 /** True when this /admin session was opened with the shared code (the layout shows a banner). */
 export async function adminBreakGlassActive(): Promise<boolean> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   return secret ? adminBreakGlass((await cookies()).get(ADMIN_COOKIE)?.value, secret) : false;
 }
 
 /** How this /admin session was opened, or null without a valid admin cookie. */
 export async function adminWayIn(): Promise<AdminVia | null> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   return secret ? adminVia((await cookies()).get(ADMIN_COOKIE)?.value, secret) : null;
 }
 
