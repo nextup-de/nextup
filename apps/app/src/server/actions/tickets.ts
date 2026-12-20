@@ -19,20 +19,21 @@ import { syncTickets } from "@/server/tickets-sync";
 import { isAdmin } from "@/server/actions/admin";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { policyFor } from "@/features/admin/stages";
+import { type ActionResult, fail, ok } from "./result";
 
-export type ReportResult = { ok: true; label: string } | { ok: false; error: string };
+export type ReportResult = ActionResult<{ label: string }, string>;
 
 type Reporter = { companyId: string; slug: string; stage: string; userId: string | null; role: string; email: string | null };
 
 async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Promise<ReportResult> {
   const parsed = ReportInput.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "That report is not complete." };
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "That report is not complete.");
   const input = parsed.data;
 
   let screenshot: Screenshot | null = null;
   if (input.screenshot) {
     const shot = parseScreenshot(input.screenshot);
-    if ("error" in shot) return { ok: false, error: shot.error };
+    if ("error" in shot) return fail(shot.error);
     screenshot = shot;
   }
 
@@ -40,7 +41,7 @@ async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Prom
   if (applyPolicy && screenshot && !(await loadPrivacyPolicy(reporter.companyId)).reportScreenshots) screenshot = null;
 
   const wait = await throttle("ticketReport", `${reporter.companyId}|${reporter.userId ?? "admin"}`);
-  if (wait) return { ok: false, error: wait };
+  if (wait) return fail(wait);
 
   const context: Prisma.InputJsonValue = {
     ...input.context,
@@ -69,14 +70,14 @@ async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Prom
   void syncTickets();
 
   revalidatePath(`/${reporter.slug}/reports`);
-  return { ok: true, label };
+  return ok({ label });
 }
 
 /** A signed-in person of `slug` reports from the dashboard. */
 export async function reportTicket(slug: string, raw: unknown): Promise<ReportResult> {
-  if (!hasDatabase()) return { ok: false, error: "Reports need the database - this is the offline demo." };
+  if (!hasDatabase()) return fail("Reports need the database - this is the offline demo.");
   const viewer = await getViewerFor(slug);
-  if (!viewer) return { ok: false, error: "Your session ended. Log in again, then send the report." };
+  if (!viewer) return fail("Your session ended. Log in again, then send the report.");
   const [company, user] = await Promise.all([
     getDb().company.findUnique({ where: { id: viewer.companyId }, select: { stage: true } }),
     getDb().user.findFirst({ where: { companyId: viewer.companyId, id: viewer.userId }, select: { email: true } }),
@@ -97,12 +98,12 @@ export async function reportTicket(slug: string, raw: unknown): Promise<ReportRe
 
 /** The company admin (/admin) reports. Only where this deployment serves one company. */
 export async function reportFromAdmin(raw: unknown): Promise<ReportResult> {
-  if (!hasDatabase() || !(await isAdmin())) return { ok: false, error: "Log in to the admin area first." };
+  if (!hasDatabase() || !(await isAdmin())) return fail("Log in to the admin area first.");
   const refused = await consoleWriteRefusal();
-  if (refused) return { ok: false, error: refused };
+  if (refused) return fail(refused);
   const slug = singleCompany();
-  if (!slug) return { ok: false, error: "Reports from /admin need a single-company stack." };
+  if (!slug) return fail("Reports from /admin need a single-company stack.");
   const company = await companyBySlug(slug, { id: true, stage: true });
-  if (!company) return { ok: false, error: `There is no company "${slug}" yet - create it first.` };
+  if (!company) return fail(`There is no company "${slug}" yet - create it first.`);
   return file({ companyId: company.id, slug, stage: company.stage, userId: null, role: "admin", email: null }, raw);
 }
