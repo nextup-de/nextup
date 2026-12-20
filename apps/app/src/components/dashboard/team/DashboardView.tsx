@@ -17,13 +17,12 @@ import type { CaseStep } from "@/features/cases/steps";
 import { formatEuro } from "@/i18n/format";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
 import type { MessageKey, T } from "@/i18n";
 import { visibleTo } from "@/components/dashboard/derive";
 import { archiveLabel, inStatus, LIST_STATUSES, type ListStatus } from "@/features/cases/discussion";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, overviewSteps, raisedWith, type DashRow, type OverviewStatus } from "@/features/cases/rows";
 import { chatsSeen, commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
@@ -64,15 +63,15 @@ import { raiserBox } from "@/features/cases/raiser-box";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import { questionOpen, reviseThenAnswer } from "@/features/cases/case-actions";
 import { hasSetupIntent } from "@/lib/setup-intent";
+import { usePhone } from "@/lib/use-media";
+import { isTyping } from "@/lib/utils/dom";
+import { faceInitials } from "@/lib/utils/format";
 
 // A count beside a menu label: nothing at 0 (lib/utils/quiet.ts).
 const quietCount = (n: number) => (n > 0 ? <span className={s.count}>{n}</span> : null);
 
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 // A phone gets its own case layout (OverviewPhone), like the inbox's IdeaDetailPhone.
-const PHONE = "(max-width: 760px)";
-const onPhoneChange = (fn: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener("change", fn); return () => m.removeEventListener("change", fn); };
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 
 type Filter = "all" | "move" | "problem" | "idea" | "mine";
 type Sort = "move" | "wait";
@@ -111,7 +110,7 @@ function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: ()
       <div className={s.div113} data-sheet={sheet ? "true" : undefined} style={sheet ? undefined : { left: profile.x, top: profile.y }} role="dialog" aria-label={name}>
         <div className={s.div114}>
           <div className={s.div77}>
-            <span className={s.initials5} data-avatar={avatarTone(name)}>{initialsOf(name)}</span>
+            <span className={s.initials5} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>
             <span className={s.span2}><span className={s.desk}>{name}</span></span>
           </div>
           <div className={s.div115}>
@@ -201,7 +200,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
   const [pg, setPg] = useState({ key: "", n: 1 }); // the page the table is on, forgotten when the list changes
   const paneRef = useRef<HTMLDivElement>(null);
   const prevSel = useRef<string | null>(null);
-  const phone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  const phone = usePhone();
   const openCase = useCallback((id: string) => (linkCases ? router.push(href("/cases/" + id)) : setSel(id)), [linkCases, router, href]);
   const closeCase = useCallback(() => (linkCases ? router.push(home) : setSel(null)), [linkCases, router, home]);
   // An idea waiting on this person's desk (or asked of them) carries the same decision the inbox shows: yes, no, hand on,
@@ -547,7 +546,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
             // days open and the status on the right. The steps and roles live in the opened case.
             if (phone) return (
               <div key={r.id} className={s.mRow} role="row" tabIndex={0} onClick={() => pick(r.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) pick(r.id); }}>
-                <span className={s.mAvatar} data-avatar={avatarTone(deskName)} aria-hidden="true">{initialsOf(deskName)}</span>
+                <span className={s.mAvatar} data-avatar={avatarTone(deskName)} aria-hidden="true">{faceInitials(deskName)}</span>
                 <span className={s.mBody}>
                   <span className={s.mMain} role="cell">
                     <span className={s.mTitle}>{r.title}</span>

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { deskStats, type OverviewItem } from "@/features/overview/items";
 import { avatarTone } from "@/lib/avatar";
+import { faceInitials } from "@/lib/utils/format";
 import type { RowCtx } from "./rowCtx";
 import s from "./OverviewList.module.css";
 
@@ -15,7 +15,7 @@ export function PersonCard({ i, ctx }: { i: OverviewItem; ctx: RowCtx }) {
   return (
     <div className={s.pop} data-side="left" role="dialog" aria-label={name}>
       <div className={s.personHead}>
-        <span className={s.faceLg} data-avatar={avatarTone(name)}>{initialsOf(name)}</span>
+        <span className={s.faceLg} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>
         <span className={s.personName}><b>{name}</b>{role && role.kind === "desk" && role.role && <span>{role.role}</span>}</span>
       </div>
       <div className={s.personStats}>

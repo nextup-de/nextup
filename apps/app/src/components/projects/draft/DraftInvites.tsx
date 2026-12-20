@@ -11,10 +11,9 @@ import type { Invite, InviteRole, ReducedProject } from "@/features/projects/typ
 import { useT } from "@/i18n/client";
 import { peopleOf, useRights, useSend } from "../parts";
 import styles from "./Draft.module.css";
+import { nameInitials } from "@/lib/utils/format";
 
 const ROLES: readonly InviteRole[] = ["sponsor", "colead", "member", "contributor", "follower"];
-/** Up to two initials of a display name, for the round mark in front of a person. */
-const initialsOf = (name: string) => name.split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
 
 /** `bare`: inside a team block that has its own title: no second heading and no line about nobody invited yet. */
 export function InvitePanel({ p, bare = false }: { p: ReducedProject; bare?: boolean }) {
@@ -44,7 +43,7 @@ export function InvitePanel({ p, bare = false }: { p: ReducedProject; bare?: boo
         ))}
         {p.followerUserIds.map((u) => (
           <li key={"f:" + u} className={styles.row}>
-            <span className={styles.avatar} aria-hidden="true">{initialsOf(nameOf(u))}</span>
+            <span className={styles.avatar} aria-hidden="true">{nameInitials(nameOf(u))}</span>
             <span className={styles.grow}>{nameOf(u)} · {t("projectDraft.role_follower")}</span>
             <span className={styles.state} data-state="accepted">{t("projectDraft.teamAsFollower")}</span>
           </li>
@@ -98,7 +97,7 @@ function InviteRow({ p, invite, name, focus }: { p: ReducedProject; invite: Invi
   return (
     <li ref={ref} id={"invite-" + invite.id} className={styles.rowBlock} data-focus={focus ? "true" : undefined}>
       <div className={styles.row}>
-        <span className={styles.avatar} aria-hidden="true">{initialsOf(name)}</span>
+        <span className={styles.avatar} aria-hidden="true">{nameInitials(name)}</span>
         <span className={styles.grow}>{name} · {role}</span>
         <span className={styles.state} data-state={invite.state}>{t(("projectDraft.inviteState_" + invite.state) as "projectDraft.inviteState_pending")}</span>
       </div>

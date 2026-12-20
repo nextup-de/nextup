@@ -1,6 +1,6 @@
 "use server";
 // The Dashboard's server side (MET D19, D21): every action asks companyAdminOf(slug) first and uses the company
-// id of that viewer, never one from the caller. A refused call is { error: "forbidden" }.
+// id of that viewer, never one from the caller. A refused call is fail("forbidden").
 import { createHash } from "node:crypto";
 import { baselineFromCsv } from "@/features/metrics/baseline";
 import { breakdownCsv, csvFileName } from "@/features/metrics/csv";
@@ -13,6 +13,7 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { dashboardData, type DashboardInput } from "@/lib/db/metrics";
 import { recordAudit } from "@/server/audit/record";
+import { type ActionFail, type ActionResult, fail, ok } from "./result";
 import { companyAdminOf } from "./settings/guard";
 import { formTrimmed } from "@/lib/utils/form";
 
@@ -20,8 +21,7 @@ const KINDS = ["30d", "quarter", "golive"] as const;
 const MAX_CSV_BYTES = 100_000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-const FORBIDDEN = { error: "forbidden" } as const;
-type Forbidden = typeof FORBIDDEN;
+type Forbidden = "forbidden";
 
 function cleanInput(input: DashboardInput): DashboardInput {
   return {
@@ -30,33 +30,31 @@ function cleanInput(input: DashboardInput): DashboardInput {
   };
 }
 
-export async function loadDashboardAction(slug: string, input: DashboardInput): Promise<DashboardData | Forbidden> {
+export async function loadDashboardAction(slug: string, input: DashboardInput): Promise<ActionResult<DashboardData, Forbidden>> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return FORBIDDEN;
-  return dashboardData(viewer.companyId, cleanInput(input));
+  if (!viewer) return fail("forbidden");
+  return ok(await dashboardData(viewer.companyId, cleanInput(input)));
 }
 
 export async function exportDashboardCsvAction(
   slug: string,
   input: DashboardInput,
   kind: "unit" | "role",
-): Promise<{ name: string; body: string } | Forbidden> {
+): Promise<ActionResult<{ name: string; body: string }, Forbidden>> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return FORBIDDEN;
+  if (!viewer) return fail("forbidden");
   const [data, locale] = await Promise.all([dashboardData(viewer.companyId, cleanInput(input)), localeForUser(viewer.companyId, viewer.userId)]);
   const rows = kind === "role" ? data.roles : data.units;
-  return {
+  return ok({
     name: csvFileName(kind === "role" ? "roles" : "units", viewer.companySlug, data.fromDate, data.toDate),
     body: breakdownCsv(rows, locale, createT(locale)),
-  };
+  });
 }
 
+/** A refused CSV says why and on which line; the other refusals carry nothing more. */
 export type SaveBaselineResult =
-  | { ok: true }
-  | Forbidden
-  | { error: "period" | "source" | "too-large" }
-  | { error: "csv"; reason: "header" | "key" | "value"; line: number };
-
+  | ActionResult<null, Forbidden | "period" | "source" | "too-large">
+  | ActionFail<"csv", { reason: "header" | "key" | "value"; line: number }>;
 
 /**
  * Fields: `fromDate`, `toDate` (ISO, first and last day of the fixed period; a working-days company), or
@@ -64,11 +62,11 @@ export type SaveBaselineResult =
  */
 export async function saveBaselineAction(slug: string, form: FormData): Promise<SaveBaselineResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return FORBIDDEN;
+  if (!viewer) return fail("forbidden");
   const companyId = viewer.companyId;
 
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { stage: true } });
-  if (!company) return FORBIDDEN;
+  if (!company) return fail("forbidden");
   let fromDay: number;
   let toDay: number;
   let fromDate: string | null = null;
@@ -79,24 +77,24 @@ export async function saveBaselineAction(slug: string, form: FormData): Promise<
   } else {
     fromDate = formTrimmed(form, "fromDate");
     toDate = formTrimmed(form, "toDate");
-    if (!ISO.test(fromDate) || !ISO.test(toDate)) return { error: "period" };
+    if (!ISO.test(fromDate) || !ISO.test(toDate)) return fail("period");
     const calendar = await loadCalendar(companyId);
     const at = (iso: string) => new Date(iso + "T12:00:00Z");
     const before = new Date(at(fromDate).getTime() - 86_400_000);
     fromDay = workdayOf(before, calendar) + 1;
     toDay = workdayOf(at(toDate), calendar);
   }
-  if (!Number.isInteger(fromDay) || !Number.isInteger(toDay) || fromDay < 1 || fromDay > toDay) return { error: "period" };
+  if (!Number.isInteger(fromDay) || !Number.isInteger(toDay) || fromDay < 1 || fromDay > toDay) return fail("period");
 
   const imported: Baseline["imported"] = {};
   const raw = form.get("csv");
   const csv = typeof raw === "string" ? raw : raw instanceof File ? await raw.text() : "";
   if (csv.trim() !== "") {
-    if (Buffer.byteLength(csv, "utf8") > MAX_CSV_BYTES) return { error: "too-large" };
+    if (Buffer.byteLength(csv, "utf8") > MAX_CSV_BYTES) return fail("too-large");
     const source = formTrimmed(form, "source");
-    if (source === "") return { error: "source" };
+    if (source === "") return fail("source");
     const parsed = baselineFromCsv(csv);
-    if ("error" in parsed) return { error: "csv", reason: parsed.error, line: parsed.line };
+    if ("error" in parsed) return fail("csv", { reason: parsed.error, line: parsed.line });
     const sha256 = createHash("sha256").update(csv).digest("hex");
     const importedAt = new Date().toISOString();
     for (const [key, value] of Object.entries(parsed.values)) {
@@ -106,5 +104,5 @@ export async function saveBaselineAction(slug: string, form: FormData): Promise<
 
   const baseline: Baseline = { fromDay, toDay, fromDate, toDate, imported };
   await saveBaseline(companyId, baseline, viewer.userId, recordAudit);
-  return { ok: true };
+  return ok();
 }

@@ -5,7 +5,6 @@
 // the company's rules ask for are offered until they are steps. Who may do what is asked of the rights code (features/cases/permissions.ts).
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { actorOf, peopleOf } from "@/components/projects/parts";
 import { backFrom, type BackFrom } from "@/features/cases/back";
 import type { EventPayload } from "@/features/cases/events";
@@ -17,6 +16,7 @@ import { currentSteps, stepAnswerer, type CaseStep, type StepKind } from "@/feat
 import { useFormat, useLocale, useT } from "@/i18n/client";
 import { avatarTone } from "@/lib/avatar";
 import styles from "./IdeaSteps.module.css";
+import { faceInitials } from "@/lib/utils/format";
 
 const KINDS: readonly StepKind[] = ["approval", "check", "ask", "trial", "own"];
 
@@ -139,7 +139,7 @@ function Back({ b, f }: { b: BackFrom; f: (day: number) => string }) {
         <span className={styles.backWhen}>{f(b.day)} · v{b.now.version}</span>
       </div>
       <div className={styles.backBody}>
-        <span className={styles.backAvatar} data-avatar={avatarTone(b.by)} aria-hidden="true">{initialsOf(b.by)}</span>
+        <span className={styles.backAvatar} data-avatar={avatarTone(b.by)} aria-hidden="true">{faceInitials(b.by)}</span>
         <div className={styles.backMain}>
           <p className={styles.backText}>{b.text ?? t("inbox.backResent")}</p>
           {parts.length > 0 && (

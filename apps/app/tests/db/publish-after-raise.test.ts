@@ -59,7 +59,7 @@ describe("publishing a draft with its raise", () => {
 
     // The check before the raise writes nothing.
     viewer = ann();
-    expect(await publishIdeaDraftAction({ slug: SLUG, id: draftId, caseId: "c_taken" })).toMatchObject({ ok: true, title: "Fixed rig day" });
+    expect(await publishIdeaDraftAction({ slug: SLUG, id: draftId, caseId: "c_taken" })).toMatchObject({ ok: true, data: { title: "Fixed rig day" } });
     expect(await draftOf(ids.ann, draftId)).toEqual({ status: "draft", caseId: null });
 
     // The raise is refused (the id is taken): no second case, and the draft is still open and takes turns.

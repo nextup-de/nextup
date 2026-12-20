@@ -45,25 +45,3 @@ export function ConnectorCard({ id, icon, title, status, statusLabel, lede, note
     </section>
   );
 }
-
-/** The on/off switch in a card's corner. */
-export function Switch({ on, label, disabled, onChange, testId }: { on: boolean; label: string; disabled?: boolean; onChange: (next: boolean) => void; testId: string }) {
-  return (
-    <label className={c.switch}>
-      <input type="checkbox" role="switch" checked={on} disabled={disabled} aria-label={label} onChange={(e) => onChange(e.target.checked)} data-testid={testId} />
-    </label>
-  );
-}
-
-/** A label column and a field column inside a card. */
-export function Row({ id, label, hint, children }: { id?: string; label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div className={c.row}>
-      {id ? <label className={c.label} htmlFor={id}>{label}</label> : <span className={c.label}>{label}</span>}
-      <div className={c.field}>
-        {children}
-        {hint ? <span className={c.hint}>{hint}</span> : null}
-      </div>
-    </div>
-  );
-}

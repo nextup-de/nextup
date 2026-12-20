@@ -2,21 +2,19 @@
 // The Overview list's state: the pill in the address (?show=), the search, the person filter, the open popover, list or
 // grid (always a list on a phone), the keys ("/" finds, Escape closes), and what the rows share (RowCtx).
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import {
   deskItems, isShow, searchItems, showCounts, showItems, sortItems,
   type OverviewItem, type Show,
 } from "@/features/overview/items";
 import { useLocale, useT } from "@/i18n/client";
+import { usePhone } from "@/lib/use-media";
+import { isTyping } from "@/lib/utils/dom";
 import { useOverviewPrefs } from "./overviewListPrefs";
 import type { Pop, RowCtx } from "./rowCtx";
 
 type View = "list" | "grid";
-
-const PHONE = "(max-width: 760px)";
-const onPhoneChange = (fn: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener("change", fn); return () => m.removeEventListener("change", fn); };
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 
 export function useOverviewList(items: OverviewItem[]) {
   const t = useT();
@@ -33,7 +31,7 @@ export function useOverviewList(items: OverviewItem[]) {
   const [pop, setPop] = useState<Pop>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const phone = useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
+  const phone = usePhone();
   const view: View = phone ? "list" : prefs.view;
 
   // "/" finds, Escape closes a menu first, then clears the search.

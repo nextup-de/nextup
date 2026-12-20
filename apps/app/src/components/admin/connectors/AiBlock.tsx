@@ -7,7 +7,8 @@ import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { saveConsoleAi, type ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { CODE_KEY } from "./codes";
-import { ConnectorCard, Row, STATUS_KEY, type Note } from "./ConnectorCard";
+import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
+import { Row } from "./Row";
 import type { AiBlockView } from "./views";
 import c from "./Connectors.module.css";
 

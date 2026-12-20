@@ -7,18 +7,6 @@ import { consoleTodo } from "@/features/admin/console-overview";
 import { formatDate } from "@/i18n/format";
 import type { T } from "@/i18n";
 import styles from "@/app/admin/admin.module.css";
-import { getT } from "@/i18n/server";
-
-/** A company stack whose database does not hold its COMPANY_SLUG yet - the seed has not run. */
-export async function CompanyMissing() {
-  const t = await getT();
-  return (
-    <section className={styles.card}>
-      <h1>{t("adminConsole.missingTitle")}</h1>
-      <p className="nh-hint">{t("adminConsole.missingText")}</p>
-    </section>
-  );
-}
 
 /** The console's own front page (ITC-G1, ITC-H1): who can get in, what is connected, what to do. */
 export function ConsoleOverview({ company, facts, base, t }: { company: CompanyRow; facts: ConsoleOverviewFacts; base: string; t: T }) {

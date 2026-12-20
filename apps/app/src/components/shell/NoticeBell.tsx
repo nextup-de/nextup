@@ -7,12 +7,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { avatarTone } from "@/lib/avatar";
 import { needsYou, type NoticeView } from "@/features/inbox/notices";
 import { useT } from "@/i18n/client";
 import { markNoticesReadAction } from "@/server/actions/notices";
 import styles from "./NoticeBell.module.css";
+import { faceInitials } from "@/lib/utils/format";
 
 const SHOWN = 8;
 
@@ -52,7 +52,7 @@ export function NoticeBell({ notices }: { notices: NoticeView[] }) {
     const body = (
       <>
         <span className={styles.dot} data-on={isRead(n) ? undefined : "true"} aria-hidden="true" />
-        {senderOf(n) ? <span className={styles.face} data-avatar={avatarTone(senderOf(n) ?? "")} aria-hidden="true">{initialsOf(senderOf(n) ?? "")}</span> : <span className={styles.face} data-none="true" aria-hidden="true" />}
+        {senderOf(n) ? <span className={styles.face} data-avatar={avatarTone(senderOf(n) ?? "")} aria-hidden="true">{faceInitials(senderOf(n) ?? "")}</span> : <span className={styles.face} data-none="true" aria-hidden="true" />}
         <span className={styles.rowMain}>
           <span className={styles.rowSubject}>{n.subject}</span>
           <span className={styles.rowText}>{n.text.split("\n").find((l) => l.trim() && !/^[A-ZÄÖÜ][^,]{0,40},$/.test(l.trim())) ?? ""}</span>
