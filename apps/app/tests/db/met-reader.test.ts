@@ -189,9 +189,9 @@ describe("MET dashboard actions", () => {
     const a = co.a;
     for (const v of [as(a, a.leader, "leader"), as(a, a.inactiveManager, "manager"), as(co.b, co.b.manager, "manager"), null]) {
       viewer = v;
-      expect(await loadDashboardAction(a.slug, input)).toEqual({ error: "forbidden" });
-      expect(await exportDashboardCsvAction(a.slug, input, "unit")).toEqual({ error: "forbidden" });
-      expect(await saveBaselineAction(a.slug, new FormData())).toEqual({ error: "forbidden" });
+      expect(await loadDashboardAction(a.slug, input)).toEqual({ ok: false, error: "forbidden" });
+      expect(await exportDashboardCsvAction(a.slug, input, "unit")).toEqual({ ok: false, error: "forbidden" });
+      expect(await saveBaselineAction(a.slug, new FormData())).toEqual({ ok: false, error: "forbidden" });
     }
     expect(await db.companyRule.count({ where: { companyId: a.id, key: "metrics_baseline" } })).toBe(0);
   });
@@ -200,22 +200,22 @@ describe("MET dashboard actions", () => {
     const a = co.a;
     viewer = as(a, a.manager, "manager");
     const data = await loadDashboardAction(a.slug, input);
-    expect("error" in data).toBe(false);
+    if (!data.ok) throw new Error("forbidden");
     const out = await exportDashboardCsvAction(a.slug, input, "unit");
-    if ("error" in out) throw new Error("forbidden");
-    const lines = out.body.trim().split("\n");
-    const units = (data as { units: unknown[] }).units;
+    if (!out.ok) throw new Error("forbidden");
+    const lines = out.data.body.trim().split("\n");
+    const units = data.data.units;
     expect(lines).toHaveLength(units.length + 1);
     expect(lines[0].split(";")).toHaveLength(6);
     const tooFew = createT("en")("metrics.csvTooFew");
     expect(lines.find((l) => l.startsWith("Unit Two;"))).toContain(tooFew);
     // Unit One is visible on its own, but it is Unit Two's only sibling: complementary suppression hides it too (D6).
     expect(lines.find((l) => l.startsWith("Unit One;"))).toContain(tooFew);
-    expect(out.name).toMatch(/\.csv$/);
-    for (const n of [...a.names, ...Object.values(a.users), ...Object.values(a.seats), a.manager]) expect(out.body).not.toContain(n);
+    expect(out.data.name).toMatch(/\.csv$/);
+    for (const n of [...a.names, ...Object.values(a.users), ...Object.values(a.seats), a.manager]) expect(out.data.body).not.toContain(n);
     const roles = await exportDashboardCsvAction(a.slug, input, "role");
-    if ("error" in roles) throw new Error("forbidden");
-    expect(roles.body.trim().split("\n")).toHaveLength(4);
+    if (!roles.ok) throw new Error("forbidden");
+    expect(roles.data.body.trim().split("\n")).toHaveLength(4);
   });
 
   it("stores the baseline and compares the next dashboard with it", async () => {
@@ -226,14 +226,14 @@ describe("MET dashboard actions", () => {
     const bad = new FormData();
     bad.set("fromDate", "2026-09-11");
     bad.set("toDate", "2026-09-07");
-    expect(await saveBaselineAction(a.slug, bad)).toEqual({ error: "period" });
+    expect(await saveBaselineAction(a.slug, bad)).toEqual({ ok: false, error: "period" });
 
     const form = new FormData();
     form.set("fromDate", "2026-09-07");
     form.set("toDate", "2026-09-11");
     form.set("csv", "metric;value\nwithinPromisePct;70\n");
     form.set("source", "Sheet Q3");
-    expect(await saveBaselineAction(a.slug, form)).toEqual({ ok: true });
+    expect(await saveBaselineAction(a.slug, form)).toEqual({ ok: true, data: null });
 
     const data = await dashboardData(a.id, input);
     expect(data.baseline).toMatchObject({ fromDay: D0, toDay: D0 + 4, fromDate: "2026-09-07", toDate: "2026-09-11" });
@@ -248,6 +248,6 @@ describe("MET dashboard actions", () => {
     bad2.set("toDate", "2026-09-11");
     bad2.set("csv", "metric;value\nnope;1\n");
     bad2.set("source", "x");
-    expect(await saveBaselineAction(a.slug, bad2)).toMatchObject({ error: "csv", reason: "key", line: 2 });
+    expect(await saveBaselineAction(a.slug, bad2)).toMatchObject({ ok: false, error: "csv", reason: "key", line: 2 });
   });
 });

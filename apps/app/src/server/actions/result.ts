@@ -21,3 +21,6 @@ export function fail<E extends string, X extends object>(error: E, more: X): Act
 export function fail<E extends string, X extends object>(error: E, more?: X): ActionFail<E, X | NoMore> {
   return { ...more, ok: false, error };
 }
+
+/** The data of a result, or null when it was refused: for a caller that only needs to know whether it got one. */
+export const dataOrNull = <T>(r: ActionOk<T> | { ok: false }): T | null => (r.ok ? r.data : null);

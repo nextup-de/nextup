@@ -203,12 +203,12 @@ describe("MET acceptance: dashboard numbers match the fixture", () => {
     viewer = { userId: manager, companyId, companySlug: SLUG, name: "n", handle: null, role: "manager", epoch: 0, issuedAt: 0 };
     const units = await exportDashboardCsvAction(SLUG, input, "unit");
     const roles = await exportDashboardCsvAction(SLUG, input, "role");
-    if ("error" in units || "error" in roles) throw new Error("forbidden");
+    if (!units.ok || !roles.ok) throw new Error("forbidden");
     const few = "too few";
     const header = "Unit or role;Cases;First reasoned answer (days, median);On time (%);Open cases past promise;Escalated";
-    expect(units.body).toBe([header, "Assembly;7;1.5;83;2;1", `Logistics;${Array(5).fill(few).join(";")}`, `Quality;${Array(5).fill(few).join(";")}`, ""].join("\n"));
-    expect(roles.body).toBe([header, "Desk Assembly;7;1.5;83;2;1", "Desk Logistics;4;7;50;1;0", `Desk Quality;${Array(5).fill(few).join(";")}`, ""].join("\n"));
-    expect(units.name).toBe("units-met-acceptance-2026-09-21-2026-10-02.csv"); // DATES[10] .. DATES[19]
+    expect(units.data.body).toBe([header, "Assembly;7;1.5;83;2;1", `Logistics;${Array(5).fill(few).join(";")}`, `Quality;${Array(5).fill(few).join(";")}`, ""].join("\n"));
+    expect(roles.data.body).toBe([header, "Desk Assembly;7;1.5;83;2;1", "Desk Logistics;4;7;50;1;0", `Desk Quality;${Array(5).fill(few).join(";")}`, ""].join("\n"));
+    expect(units.data.name).toBe("units-met-acceptance-2026-09-21-2026-10-02.csv"); // DATES[10] .. DATES[19]
   });
 
   it("gives the pilot report values", async () => {
