@@ -2,8 +2,8 @@
 // Pure - no React, no database - so the client form and the server action run the SAME checks
 // and the messages are written once. tests/unit/pilot-request.test.ts covers it.
 
-export const COUNCIL = ["no", "yes", "not sure"] as const;
-export type Council = (typeof COUNCIL)[number];
+const COUNCIL = ["no", "yes", "not sure"] as const;
+type Council = (typeof COUNCIL)[number];
 
 export type PilotRequest = {
   name: string;
@@ -14,11 +14,11 @@ export type PilotRequest = {
   message: string;
 };
 
-export type PilotField = keyof PilotRequest;
+type PilotField = keyof PilotRequest;
 export type PilotErrors = Partial<Record<PilotField, string>>;
 
 /** Upper bounds, so a pasted novel is a message and not a row. */
-export const LIMITS = { name: 120, company: 160, email: 254, decision: 300, message: 4000 } as const;
+const LIMITS = { name: 120, company: 160, email: 254, decision: 300, message: 4000 } as const;
 
 // Loose on purpose: we reply by hand, so the only thing worth rejecting is something no mail
 // server would accept. The strict RFC grammar rejects real addresses and helps nobody.

@@ -4,7 +4,7 @@ import type { MilestoneInput } from "@/components/dashboard/demo/project-acts";
 import type { Milestone, ReducedProject, Step, StepColumn } from "./types";
 import type { MessageKey } from "@/i18n";
 
-export type MilestoneState = "planned" | "running" | "atRisk" | "shipped";
+type MilestoneState = "planned" | "running" | "atRisk" | "shipped";
 export type Estimate = { kind: "none" } | { kind: "some"; endDay: number; lateDays: number };
 export type MilestoneCard = {
   milestone: Milestone;

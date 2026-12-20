@@ -51,45 +51,6 @@ export function counts(seed: Seed, D: DemoData): Counts {
   };
 }
 
-// People come from initiative members, idea teams and proposers, signal authors and the buddy list.
-export type Person = { name: string; roles: string[]; teams: string[]; ideas: string[] };
-
-export function people(D: DemoData): Person[] {
-  const map: Record<string, Person> = {};
-  const add = (raw: string | undefined, role: string, ref: { team?: string; idea?: string } | null) => {
-    const name = (raw ?? "").trim();
-    if (!name || name === "—" || name.startsWith("Anonymous") || /^\d/.test(name)) return;
-    const e = map[name] ?? (map[name] = { name, roles: [], teams: [], ideas: [] });
-    if (role && !e.roles.includes(role)) e.roles.push(role);
-    if (ref?.team && !e.teams.includes(ref.team)) e.teams.push(ref.team);
-    if (ref?.idea && !e.ideas.includes(ref.idea)) e.ideas.push(ref.idea);
-  };
-  D.initiatives.forEach((t) => t.members.forEach((m) => add(m.name, m.role, { team: t.id })));
-  D.ideas.forEach((i) => {
-    i.team.forEach((n) => add(n, "", { idea: i.id }));
-    const pb = i.proposedBy.split(",");
-    add(pb[0], (pb[1] ?? "").trim(), { idea: i.id });
-  });
-  D.problems.forEach((p) => p.signals.forEach((x) => { const b = x.by.split("·"); add(b[0], (b[1] ?? "").trim(), null); }));
-  D.buddies.forEach((b) => add(b.name, b.dept, null));
-  return Object.keys(map).sort().map((k) => map[k]);
-}
-
 // Overview -> "Answer owed": ideas awaiting a decision, longest wait first.
 export const decisionsWaiting = (D: DemoData) =>
   D.ideas.filter((i) => i.status === "Awaiting decision").sort((a, b) => b.wait - a.wait);
-
-// Seed reads "6 of 54" (or a bare percentage); every live override adds one to both sides.
-export function overridesLabel(seedValue: string, live: number): string {
-  if (!live) return seedValue;
-  const m = /^(\d+)\s+of\s+(\d+)$/.exec(seedValue);
-  return m ? +m[1] + live + " of " + (+m[2] + live) : (parseFloat(seedValue) || 0) + live + "%";
-}
-
-// "€240k" -> 240, "€1.2M" -> 1200, anything else -> -1 (sorts last)
-export function upsideNum(v: string): number {
-  const m = /€\s*([\d.]+)\s*(k|M)?/i.exec(v || "");
-  return m ? parseFloat(m[1]) * (m[2] === "M" ? 1000 : 1) : -1;
-}
-
-export const criteriaCount = (c: { fit: boolean; urgent: boolean; kpi: string | null }) => (c.fit ? 1 : 0) + (c.urgent ? 1 : 0) + (c.kpi ? 1 : 0);

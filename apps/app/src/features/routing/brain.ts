@@ -19,7 +19,7 @@ export type BrainAnswer = {
 // What the page gets: the proposal to store, and the earlier item it repeats, if any.
 export type BrainProposal = { proposal: RouteProposal; reason: string; sameAs: string | null; related: string | null };
 
-export const BRAIN_MAX_KNOWN = 80; // the brain's own limit (services/brain/brain/schemas.py)
+const BRAIN_MAX_KNOWN = 80; // the brain's own limit (services/brain/brain/schemas.py)
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 

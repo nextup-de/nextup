@@ -41,8 +41,8 @@ function wholeIn(s: string, min: number, max: number): number | null {
   return n !== null && n >= min && n <= max ? n : null;
 }
 
-export const NAME_MAX = 120;
-export const MARK_MAX = 8;
+const NAME_MAX = 120;
+const MARK_MAX = 8;
 export const LONG_MAX = 2000;
 export const COMPLIANCE_MAX = 4000;
 export const PRINCIPLES_MAX = 12;
@@ -194,7 +194,7 @@ export function parseRulesForm(f: FormFields): Parsed<RulesForm> {
 }
 
 /** A real calendar date written yyyy-mm-dd. */
-export function isIsoDate(s: string): boolean {
+function isIsoDate(s: string): boolean {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];

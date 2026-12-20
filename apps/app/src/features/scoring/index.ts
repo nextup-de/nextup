@@ -6,7 +6,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { createT, type T } from "@/i18n";
 import { routeSourceOf, type RouteSource } from "./route-source";
 
-export type ScorePart = { label: string; points: number };
+type ScorePart = { label: string; points: number };
 export type Score = { value: number; parts: ScorePart[] };
 
 export type Scorable = {

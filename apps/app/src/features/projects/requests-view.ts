@@ -7,7 +7,7 @@ export type RequestFilter = "new" | "stepped" | "declined";
 export const REQUEST_FILTERS: readonly RequestFilter[] = ["new", "stepped", "declined"];
 
 /** One answer with the question it was given on its own revision of the form. Unanswered optional questions are left out. */
-export type AnsweredField = { field: FormField; value: string };
+type AnsweredField = { field: FormField; value: string };
 
 export type RequestRow = {
   request: Request;

@@ -6,8 +6,8 @@ import type { MessageKey } from "@/i18n";
 import type { SettingsSectionKey } from "@/features/settings/sections";
 import { AGREEMENT_NAME, missingAgreements, type Agreements } from "./agreements";
 
-export const BACKUP_MAX_AGE_HOURS = 26;
-export const DIRECTORY_MAX_AGE_HOURS = 24;
+const BACKUP_MAX_AGE_HOURS = 26;
+const DIRECTORY_MAX_AGE_HOURS = 24;
 /** A restore test counts for this many days (REM-O3): the backups are only as good as the last time somebody restored one. */
 export const RESTORE_MAX_AGE_DAYS = 30;
 /** Where the AI is switched on and the provider's agreement is dated: the console's assistant section, not a company setting. */
@@ -20,7 +20,7 @@ export type CheckKey =
 export type CheckLevel = "needed" | "recommended";
 /** What a check is asked for: Open, or the move to pilot (which also asks for every check Open asks for). */
 export type CheckGate = "open" | "pilot";
-export type CheckState = "done" | "needs" | "unknown" | "unset";
+type CheckState = "done" | "needs" | "unknown" | "unset";
 export type LineValues = Record<string, string | number>;
 
 export type GoLiveCheck = {

@@ -26,7 +26,7 @@ export type Card = {
   actions?: CardNode[];
 };
 
-export type CardSeat = { id: string; label: string };
+type CardSeat = { id: string; label: string };
 
 /** Everything the cards need. Each builder reads only the fields its card shows. */
 export type CardInput = {
@@ -79,20 +79,20 @@ export type CardInput = {
 export const SUBMIT_KINDS = ["answer", "handover"] as const;
 /** What a card sends back: those two, the answer to a question from the question's own card (REM-T1), and a reply in an idea's
  *  conversation from a message's card (Paper "via Teams"; Kevin, 4 Dec 2026). */
-export type SubmitKind = (typeof SUBMIT_KINDS)[number] | "reply" | "message";
+type SubmitKind = (typeof SUBMIT_KINDS)[number] | "reply" | "message";
 const PARSED_KINDS: readonly SubmitKind[] = [...SUBMIT_KINDS, "reply", "message"];
 
 export const MAX_CARD_BYTES = 28 * 1024;
-export const MAX_SEATS = 150;
-export const ANSWER_TEXT_MAX = 1000;
-export const WHY_MAX = 500;
+const MAX_SEATS = 150;
+const ANSWER_TEXT_MAX = 1000;
+const WHY_MAX = 500;
 /** What would make it a yes: up to this many characters (plan NOR, D17). */
-export const CHANGE_IF_MAX = 400;
+const CHANGE_IF_MAX = 400;
 /** The company rule's default, for a card built without it. */
 const NO_REASON_MIN_DEFAULT = 40;
 /** The categories the card offers for a no: Already solved or in work needs a link to the case or project, so it is in NextUp (D22). */
-export const CARD_NO_CATEGORIES = ["not-now", "no-budget", "no-fit", "risk", "not-feasible"] as const satisfies readonly NoCategory[];
-export type CardNoCategory = (typeof CARD_NO_CATEGORIES)[number];
+const CARD_NO_CATEGORIES = ["not-now", "no-budget", "no-fit", "risk", "not-feasible"] as const satisfies readonly NoCategory[];
+type CardNoCategory = (typeof CARD_NO_CATEGORIES)[number];
 export const RAISE_TITLE_MAX = 120;
 export const RAISE_BODY_MAX = 2000;
 
