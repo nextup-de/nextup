@@ -7,7 +7,7 @@ import { getT } from "@/i18n/server";
 import { adminContext } from "@/server/admin-context";
 import { adminBase } from "@/features/admin/nav";
 import { CompanyAccess } from "@/components/admin/CompanyAccess";
-import { CompanyMissing } from "@/components/admin/CompanyOverview";
+import { CompanyMissing } from "@/components/admin/CompanyMissing";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
 import c from "./console.module.css";
 

@@ -9,7 +9,7 @@ import { dataView, ideasView, knowledgeView } from "@/server/admin-insight";
 import { adminBase } from "@/features/admin/nav";
 import { DataOverview } from "@/components/admin/DataOverview";
 import { KnowledgeView } from "@/components/admin/KnowledgeView";
-import { CompanyMissing } from "@/components/admin/CompanyOverview";
+import { CompanyMissing } from "@/components/admin/CompanyMissing";
 import { IdeaStudioAdmin } from "@/components/admin/IdeaStudioAdmin";
 import { PageHeader } from "@/components/ui/elements";
 import { getT } from "@/i18n/server";

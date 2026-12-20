@@ -5,7 +5,8 @@ import { m365Status } from "@/features/connectors/status";
 import { useFormat, useT } from "@/i18n/client";
 import { disconnectEveryoneConsole, setConsoleM365, type ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { CODE_KEY } from "./codes";
-import { ConnectorCard, STATUS_KEY, Switch, type Note } from "./ConnectorCard";
+import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
+import { Switch } from "./Switch";
 import type { M365BlockView } from "./views";
 import c from "./Connectors.module.css";
 

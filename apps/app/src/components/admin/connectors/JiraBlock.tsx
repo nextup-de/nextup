@@ -8,7 +8,9 @@ import { useFormat, useT } from "@/i18n/client";
 import type { JiraForm } from "@/features/admin/jira-admin";
 import { saveConsoleJira, setConsoleJiraOn, syncConsoleJiraNow, testConsoleJira, type ConsoleConnectorState, type ConsoleJiraTestState } from "@/server/actions/console-connectors";
 import { CODE_KEY } from "./codes";
-import { ConnectorCard, Row, STATUS_KEY, Switch, type Note } from "./ConnectorCard";
+import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
+import { Row } from "./Row";
+import { Switch } from "./Switch";
 import type { JiraBlockView } from "./views";
 import c from "./Connectors.module.css";
 
