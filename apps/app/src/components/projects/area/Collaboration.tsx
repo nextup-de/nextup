@@ -3,21 +3,18 @@
 // requests people outside a team sent to your projects or your unit's (help, resources, a handoff), open ones first;
 // and the projects run across units, with the units as a column. A list with nothing in it is one quiet line, not an
 // empty card; with nothing in any of them the page says so in one sentence (docs/DESIGN_RULES.md §1).
-import Link from "next/link";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
-import { DataTable, DeptChip, SectionCard, ShowAll, useCapped } from "@/components/ui/elements";
-import { crossUnitProjects, incomingRequests, worksOn, type IncomingRequest, type TeamPerson } from "@/features/projects/collab-view";
-import { projectLabel } from "@/features/projects/selectors";
-import { nextSteps } from "@/features/projects/tabs";
-import type { ReducedProject } from "@/features/projects/types";
+import { SectionCard } from "@/components/ui/elements";
+import { crossUnitProjects, incomingRequests, worksOn, type TeamPerson } from "@/features/projects/collab-view";
 import { visibleProjectsFor } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
 import { idViewerOf, peopleOf } from "../parts";
+import { AcrossUnits } from "./AcrossUnits";
+import { CollabRequests } from "./CollabRequests";
+import { WorksOn } from "./WorksOn";
 import ui from "@/components/dashboard/shared/ui.module.css";
 import styles from "./Area.module.css";
-
-const ref = (p: { id: string; number: number; title: string }) => projectLabel(p) + " · " + p.title;
 
 export function Collaboration() {
   const ctx = useDemo();
@@ -41,97 +38,12 @@ export function Collaboration() {
   // The lists with something in them, in their order; an empty one is not drawn and no hint explains a card (DESIGN_RULES §1, §9).
   const sections = [
     { name: "works-on", title: t("progress.collabWorksHead"), body: mine.length > 0 ? <WorksOn list={mine} /> : null },
-    { name: "requests", title: t("progress.collabRequestsHead"), body: asks.length > 0 ? <Requests rows={asks} /> : null },
+    { name: "requests", title: t("progress.collabRequestsHead"), body: asks.length > 0 ? <CollabRequests rows={asks} /> : null },
     { name: "across-units", title: t("progress.collabUnitsHead"), body: across.length > 0 ? <AcrossUnits rows={across} /> : null },
   ];
   return (
     <div className={styles.stack}>
       {sections.filter((x) => x.body).map((x) => <SectionCard key={x.name} title={x.title} name={x.name}>{x.body}</SectionCard>)}
     </div>
-  );
-}
-
-function WorksOn({ list }: { list: ReducedProject[] }) {
-  const { href, actorUserId } = useDemo();
-  const t = useT();
-  const capped = useCapped(list);
-  return (
-    <>
-      <ul className={styles.rows}>
-        {capped.shown.map((p) => {
-          const step = nextSteps(p.steps.filter((s) => !s.dropped && actorUserId !== null && s.ownerUserId === actorUserId), 1)[0];
-          return (
-            <li key={p.id} className={styles.row}>
-              <div className={styles.rowMain}>
-                <Link href={href("/projects/" + p.id)} className={styles.link}>{ref(p)}</Link>
-                <span className={styles.status}>{t(("projects.status_" + p.status) as "projects.status_planning")}</span>
-              </div>
-              <div className={styles.meta}>
-                <span>{t("projects.cardLead", { name: p.lead })}</span>
-                {step && <span>{t("progress.collabYourStep", { text: step.text })}</span>}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <ShowAll list={capped} showAll={(count) => t("common.showAll", { count })} showLess={t("common.showLess")} />
-    </>
-  );
-}
-
-const STATE_KEY = {
-  new: "projectRequests.requestStateNew", stepped: "projectRequests.requestStateStepped", declined: "projectRequests.requestStateDeclined",
-} as const;
-
-function Requests({ rows }: { rows: IncomingRequest[] }) {
-  const { href, f, seed } = useDemo();
-  const t = useT();
-  const people = peopleOf(seed.seats);
-  const capped = useCapped(rows);
-  return (
-    <>
-      <ul className={styles.rows}>
-        {capped.shown.map((r) => {
-          const asker = (r.request.byUserId !== null ? people.find((x) => x.userId === r.request.byUserId)?.name : null) ?? t("projectRequests.inboxSomeone");
-          const from = r.fromProjects[0];
-          return (
-            <li key={r.project.id + r.request.id} className={styles.row} data-open={r.request.state === "new" ? "true" : undefined}>
-              <div className={styles.rowMain}>
-                <span className={styles.what}>{r.what ?? r.formTitle ?? t("projectRequests.inboxSomeone")}</span>
-                <span className={styles.status} data-tone={r.request.state === "new" ? "open" : undefined}>{t(STATE_KEY[r.request.state])}</span>
-              </div>
-              <div className={styles.meta}>
-                <span>{asker}{from ? " · " + t("progress.collabRequestFrom", { project: ref(from) }) : ""}</span>
-                <span>{r.byDay !== null ? t("progress.collabRequestBy", { date: f(r.byDay) }) : t("progress.collabRequestAsked", { date: f(r.request.day) })}</span>
-                <Link href={href("/projects/" + r.project.id)} className={styles.link}>{t("progress.collabRequestTo", { project: ref(r.project) })}</Link>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <ShowAll list={capped} showAll={(count) => t("common.showAll", { count })} showLess={t("common.showLess")} />
-    </>
-  );
-}
-
-function AcrossUnits({ rows }: { rows: { project: ReducedProject; units: string[] }[] }) {
-  const { href, deptName } = useDemo();
-  const t = useT();
-  const capped = useCapped(rows);
-  return (
-    <>
-      <DataTable
-        rows={capped.shown}
-        rowKey={(r) => r.project.id}
-        empty={t("progress.collabUnitsEmpty")}
-        columns={[
-          { key: "project", header: t("progress.collabColProject"), width: "minmax(0, 2fr)", render: (r) => <Link href={href("/projects/" + r.project.id)} className={styles.link}>{ref(r.project)}</Link> },
-          { key: "units", header: t("progress.collabColUnits"), width: "minmax(0, 2fr)", render: (r) => <span className={styles.chips}>{r.units.map((u) => <DeptChip key={u} name={deptName(u)} />)}</span> },
-          { key: "lead", header: t("progress.collabColLead"), width: "minmax(0, 1fr)", render: (r) => r.project.lead },
-          { key: "status", header: t("progress.collabColStatus"), width: "minmax(0, 1fr)", render: (r) => t(("projects.status_" + r.project.status) as "projects.status_planning") },
-        ]}
-      />
-      <ShowAll list={capped} showAll={(count) => t("common.showAll", { count })} showLess={t("common.showLess")} />
-    </>
   );
 }
