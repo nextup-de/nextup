@@ -10,7 +10,7 @@ export type WriterCtx = { state: State; today: number; companyId: string; promis
 export type WriterResult = { type: CaseEventType; payload: EventPayload } | { skip: true } | null;
 
 /** Fields of a Due that never go into a clock.due payload: `why` and `lapse` belong to the events the scheduler writes instead of a fact (hand-over, lapse), as before the split. */
-export const NOT_IN_CLOCK_DUE = ["why", "lapse"] as const;
+const NOT_IN_CLOCK_DUE = ["why", "lapse"] as const;
 
 /** The payload of the clock.due fact for a Due: kind and dueDay, then every other own field that is set, in the order the Due has them. */
 export function clockDuePayload(d: Due): Record<string, unknown> {

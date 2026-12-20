@@ -3,7 +3,7 @@
 import { CATALOGS } from "#i18n/catalogs";
 import type { en } from "./en";
 
-export { defineMessages } from "./define";
+;
 
 export const LOCALES = ["de", "en"] as const;
 export type Locale = (typeof LOCALES)[number];

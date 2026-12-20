@@ -7,7 +7,7 @@ import { declineSystem, reopenSystem } from "@/lib/db/declined";
 import { setupPersonOf } from "@/server/setup-overview";
 import { revalidateSetup } from "@/server/setup-paths";
 
-export type DeclineFailure = "forbidden" | "system" | "reason" | "failed";
+type DeclineFailure = "forbidden" | "system" | "reason" | "failed";
 export type DeclineResult = { ok: true } | { ok: false; reason: DeclineFailure };
 
 async function stackAdminOf(slug: string) {

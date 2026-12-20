@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { companyWide, loadPack } from "./load";
 import type { PackFile } from "./manifest";
 
-export function parseArgs(argv: string[]): { base: string; slug: string; pack: string } {
+function parseArgs(argv: string[]): { base: string; slug: string; pack: string } {
   const get = (k: string) => {
     const i = argv.indexOf(`--${k}`);
     return i >= 0 ? argv[i + 1] : undefined;
@@ -22,7 +22,7 @@ export function parseArgs(argv: string[]): { base: string; slug: string; pack: s
 }
 
 /** Reads manifest.json and the company-wide files (companyWide in load.ts) of a pack written by run-pack. */
-export function readPack(dir: string): PackFile[] {
+function readPack(dir: string): PackFile[] {
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as Omit<PackFile, "body">[];
   return manifest
     .filter((m) => companyWide({ ...m, body: "" }))

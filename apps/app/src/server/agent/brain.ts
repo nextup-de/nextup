@@ -13,7 +13,7 @@ import {
   AgentReply, HintReply, PlanV2Reply, type AgentRequest, type HintRequest, type PlanV2Request,
 } from "@/features/agent/contract";
 import { AGENT_TIMEOUT_MS, HINT_TIMEOUT_MS, PLAN_TIMEOUT_MS } from "@/features/agent/limits";
-import { getDb } from "@/lib/db/client";
+import { companyIdBySlug } from "@/lib/db/companies";
 import { brainConfigured, companyFor, llmFor, withLlm, type BrainOptions, type BrainPolicy, type Counted } from "@/server/brain";
 import { dbLedger, type Estimate, type Ledger, type Unknown } from "./ledger";
 
@@ -32,13 +32,13 @@ export type AgentBrainOptions = BrainOptions & {
   companyId?: string;
 };
 
-export const AGENT_PURPOSE = "agent";
-export const PLAN_PURPOSE = "agent-plan";
-export const HINT_PURPOSE = "hint";
+const AGENT_PURPOSE = "agent";
+const PLAN_PURPOSE = "agent-plan";
+const HINT_PURPOSE = "hint";
 /** The most a reply may use, in tokens: the estimate a call reserves. A call is reserved at its request's size plus this. */
-export const MAX_OUT_TOKENS = { [AGENT_PURPOSE]: 2000, [PLAN_PURPOSE]: 3000, [HINT_PURPOSE]: 300 } as const;
+const MAX_OUT_TOKENS = { [AGENT_PURPOSE]: 2000, [PLAN_PURPOSE]: 3000, [HINT_PURPOSE]: 300 } as const;
 /** A model without a name of its own (the brain's stack model) is booked under this name until the answer says which one it was. */
-export const STACK_MODEL = "brain-stack";
+const STACK_MODEL = "brain-stack";
 
 const clip = (s: string, max: number): string => (s.length <= max ? s : s.slice(0, max));
 
@@ -98,7 +98,7 @@ function countsOf(raw: unknown): { model: string; tokensIn: number; tokensOut: n
 
 async function companyIdOf(slug: string, opts: AgentBrainOptions): Promise<string | null> {
   if (opts.companyId) return opts.companyId;
-  return (await getDb().company.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+  return companyIdBySlug(slug);
 }
 
 type CallSpec<T extends Counted> = {

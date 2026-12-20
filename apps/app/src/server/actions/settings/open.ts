@@ -12,7 +12,7 @@ import { sendHeldInvitations, type HeldResult } from "@/server/setup-open";
 import { revalidateSetup } from "@/server/setup-paths";
 import { companyAdminOf } from "./guard";
 
-export type OpenFailure = OpenRefusal | "forbidden" | "changed" | "failed";
+type OpenFailure = OpenRefusal | "forbidden" | "changed" | "failed";
 export type OpenActionResult = { ok: true; invitations: HeldResult } | { ok: false; reason: OpenFailure; checks?: GoLiveCheck[] };
 export type ResendResult = { ok: true; invitations: HeldResult } | { ok: false };
 

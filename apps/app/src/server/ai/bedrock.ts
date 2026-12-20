@@ -10,7 +10,7 @@ import type { AiRequest, AiResponse } from "@nextup/contracts/public";
 import type { Provider, ProviderRun, ProviderResult } from "@/features/assist";
 import type { AiSettings } from "@/features/ai/settings";
 
-export const MAX_ROUNDS = 4; // tool round trips per answer - the tools are cheap lookups, four is plenty
+const MAX_ROUNDS = 4; // tool round trips per answer - the tools are cheap lookups, four is plenty
 const MAX_TOKENS = 4000; // a 150-word answer plus thinking; streaming, so no timeout concern
 
 const clients = new Map<string, AnthropicBedrockMantle>();

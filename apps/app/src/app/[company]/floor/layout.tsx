@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { FloorShell } from "@/components/floor/FloorShell";
 import { findTenant } from "@/features/tenant";
-import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/mode";
 import { floorUserFromCookie } from "@/server/floor/raise";
 
@@ -17,7 +17,7 @@ export default async function FloorLayout({ children, params }: { children: Reac
   if (!tenant) notFound();
   let signedIn: string | null = null;
   if (hasDatabase()) {
-    const row = await getDb().company.findUnique({ where: { slug: tenant.slug }, select: { id: true } });
+    const row = await companyBySlug(tenant.slug, { id: true });
     signedIn = row ? ((await floorUserFromCookie(row.id))?.name ?? null) : null;
   }
   return <FloorShell slug={tenant.slug} companyName={tenant.name} mark={tenant.mark} signedInName={signedIn}>{children}</FloorShell>;

@@ -18,7 +18,7 @@ export function scimJson(body: unknown, status = 200, headers: Record<string, st
   });
 }
 
-export function scimFail(status: number, scimType: ScimErrorType | null, detail: string, headers: Record<string, string> = {}): Response {
+function scimFail(status: number, scimType: ScimErrorType | null, detail: string, headers: Record<string, string> = {}): Response {
   return scimJson(scimError(status, scimType, detail), status, headers);
 }
 

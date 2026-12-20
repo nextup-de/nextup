@@ -5,10 +5,10 @@ import { createHash, createHmac, createSign, generateKeyPairSync, randomBytes } 
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 
-export type Attack = "wrong_issuer" | "wrong_audience" | "wrong_nonce" | "expired" | "hs256" | "unknown_kid";
+type Attack = "wrong_issuer" | "wrong_audience" | "wrong_nonce" | "expired" | "hs256" | "unknown_kid";
 
 export type FakeIssuerOptions = { clientId?: string; clientSecret?: string; kid?: string };
-export type SignOptions = { alg?: "RS256" | "HS256" | "none"; kid?: string };
+type SignOptions = { alg?: "RS256" | "HS256" | "none"; kid?: string };
 
 export type FakeIssuer = {
   issuer: string;

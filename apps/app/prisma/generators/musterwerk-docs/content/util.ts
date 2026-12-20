@@ -1,7 +1,7 @@
 // Helpers every content module uses: build a PackFile with the site's readers and the classification line.
 import { CLASSIFICATION_LABEL, MW_SITES, type Classification, type MwSiteName, type PackFile } from "../manifest";
 
-export type Format = PackFile["format"];
+type Format = PackFile["format"];
 
 export type M365Spec = {
   site: MwSiteName;
@@ -73,6 +73,4 @@ export function chunkCsv(header: string, rows: readonly string[], max = 18_000):
   return parts;
 }
 
-export const eur = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 0 });
 export const pad = (n: number, w = 2) => String(n).padStart(w, "0");
-export const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"] as const;

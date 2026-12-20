@@ -3,7 +3,7 @@
 // A failed call throws JiraError whose message starts with the HTTP status ("401 Unauthorized"), so
 // Integration.lastError tells the admin an expired token at a glance (isTokenError).
 // Not a "use server" module.
-import { adfToText, textToAdf } from "@/features/integrations/jira/adf";
+import { textToAdf } from "@/features/integrations/jira/adf";
 import {
   JiraError,
   type JiraApi,
@@ -243,8 +243,5 @@ export function createCloudApi(
     },
   };
 }
-
-/** Plain text of a Jira comment body, for the pull code. */
-export const commentText = (c: JiraComment): string => adfToText(c.body);
 
 export const cloudApi: JiraApiFactory = (settings, token) => createCloudApi(settings, token);

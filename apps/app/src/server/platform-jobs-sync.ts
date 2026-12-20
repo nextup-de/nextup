@@ -24,6 +24,7 @@ import { templateWrites } from "@/features/demo/content";
 import { initialsOf, markFor } from "@/features/tenant/create";
 import { companyUrl, tenantMode } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/lib/db/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { PLATFORM_ACTOR, recordAudit } from "@/server/audit/record";
@@ -110,7 +111,7 @@ async function run(job: PlatformJob): Promise<PlatformJobResult> {
     case "set_stage": {
       // Sessions end only when leaving demo or moving back to a lower stage (PIL D7). An unknown stage signs out.
       await getDb().$transaction(async (tx) => {
-        const row = await tx.company.findUnique({ where: { slug: job.slug }, select: { id: true, stage: true } });
+        const row = await companyBySlug(job.slug, { id: true, stage: true }, tx);
         if (!row) throw new Error("company not found");
         const keeps = isStage(row.stage) && !signsOutOnMove(row.stage, job.stage);
         await tx.company.update({ where: { slug: job.slug }, data: { stage: job.stage, ...(keeps ? {} : { sessionEpoch: { increment: 1 } }) } });
@@ -120,7 +121,7 @@ async function run(job: PlatformJob): Promise<PlatformJobResult> {
     }
     case "delete_company": {
       // A company rolled back from a pilot is still a former pilot: its history says so, and it stays.
-      const target = await getDb().company.findUnique({ where: { slug: job.slug }, select: { id: true } });
+      const target = await companyBySlug(job.slug, { id: true });
       if (target) {
         const moves = await getDb().auditEvent.findMany({ where: { companyId: target.id, action: "audit.company.stage" }, select: { changes: true } });
         const wasPilot = moves.some((m) => {
@@ -148,7 +149,7 @@ async function handle(raw: unknown): Promise<PlatformJobResult | null> {
   let result: PlatformJobResult;
   try {
     const slug = typeof input.slug === "string" ? input.slug : null;
-    const current = slug ? ((await getDb().company.findUnique({ where: { slug }, select: { stage: true } }))?.stage ?? null) : null;
+    const current = slug ? ((await companyBySlug(slug, { stage: true }))?.stage ?? null) : null;
     let checked = checkPlatformJob(input, current);
     if (checked.ok && input.action === "set_stage" && current !== null && typeof input.stage === "string") checked = checkStageGuard(current, input.stage, tenantMode());
     if (!checked.ok) {

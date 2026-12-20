@@ -55,7 +55,7 @@ function strings(v: unknown, path: string, out: { path: string; text: string; ke
 }
 
 /** Every place in the parsed JSON that looks like a secret (keys and values). */
-export function secretProblems(raw: unknown): string[] {
+function secretProblems(raw: unknown): string[] {
   const found: { path: string; text: string; key: boolean }[] = [];
   strings(raw, "config", found);
   const out: string[] = [];

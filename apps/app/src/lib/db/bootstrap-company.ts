@@ -18,9 +18,10 @@ import { toSeedJson } from "@/features/demo/parse";
 import { markFor } from "@/features/tenant/create";
 import { appendAudit } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "./companies";
 
 /** What happened to the tenant: copied in, left as the console has it, not given, or not a tenant ID. */
-export type BootstrapTenant = "set" | "kept" | "none" | "invalid";
+type BootstrapTenant = "set" | "kept" | "none" | "invalid";
 export type BootstrapResult = { slug: string; created: boolean; tenant: BootstrapTenant };
 
 const INSTALL = { actorKind: "install", actorUserId: null, source: "install", targetKind: "company" } as const;
@@ -34,7 +35,7 @@ export async function bootstrapCompany(env: Record<string, string | undefined> =
   const tenant = rawTenant && isTenantId(rawTenant) ? rawTenant : null;
 
   return getDb().$transaction(async (tx) => {
-    let company = await tx.company.findUnique({ where: { slug }, select: { id: true, entraTenantId: true } });
+    let company = await companyBySlug(slug, { id: true, entraTenantId: true }, tx);
     const created = !company;
     if (!company) {
       company = await tx.company.create({

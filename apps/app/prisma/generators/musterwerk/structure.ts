@@ -61,7 +61,7 @@ const ROUTES: readonly (readonly [string, string, readonly string[], string, str
 ];
 
 /** The people a structure needs for its seats, at least. */
-export const MIN_PEOPLE = 40;
+const MIN_PEOPLE = 40;
 
 /** Largest-remainder split of `total` by weight, so the parts add up exactly. */
 function split(total: number, weights: readonly number[]): number[] {

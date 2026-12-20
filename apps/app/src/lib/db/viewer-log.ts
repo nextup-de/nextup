@@ -24,9 +24,9 @@ import { caseView, visibleCaseIds } from "./projections/readers";
 import { relabelRows } from "./pseudonymise";
 
 /** The window of VIS/D9: open cases, and closed ones whose last day is within this many working days. */
-export const WINDOW_DAYS = 90;
+const WINDOW_DAYS = 90;
 /** At most this many cases (the newest by lastDay) are shipped. */
-export const WINDOW_CASES = 500;
+const WINDOW_CASES = 500;
 
 const SELECT = { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true, source: true } as const;
 
@@ -112,7 +112,7 @@ function holdsDraftEscalation(p: ReducedProject, viewer: LogViewer, seats: reado
  * a draft that visibleProjectsFor hides and the case page describes as "being set up". Pure over the rows; the case
  * events themselves are untouched, so a project that has started, and every legacy project, passes unchanged.
  */
-export async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[], seed: Seed, day: number): Promise<EventRow[]> {
+async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[], seed: Seed, day: number): Promise<EventRow[]> {
   // A draft opens with a yes that carries `draft: true`, or with a provisional yes (GAT D21), whose project is the one it names or p_<its event id>.
   const drafts = new Set(rows.flatMap((r) => {
     const pl = r.payload as EventPayload | null;
@@ -161,7 +161,7 @@ export async function cutDrafts(companyId: string, viewer: LogViewer, rows: Even
  * The reducer builds the other side (followedBy, mergedIn, links) from the events it is given, so an edge from a case the viewer cannot
  * open is not in the log at all. Pure over the rows: `visible` holds the ids the viewer may open.
  */
-export function cutRelations(rows: EventRow[], visible: ReadonlySet<string>): EventRow[] {
+function cutRelations(rows: EventRow[], visible: ReadonlySet<string>): EventRow[] {
   const shown = (id: unknown): boolean => typeof id === "string" && visible.has(id);
   return rows.flatMap((r): EventRow[] => {
     const pl = (r.payload ?? {}) as EventPayload;

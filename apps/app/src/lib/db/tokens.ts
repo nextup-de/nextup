@@ -1,16 +1,16 @@
 // API tokens for the integration endpoints. The raw token is shown once at creation and never
 // stored - only sha256(raw), so a database dump does not hand anyone the keys.
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "./client";
 import { recordAudit, type AuditActor } from "@/server/audit/record";
 
-export const TOKEN_PREFIX = "nxt_";
+const TOKEN_PREFIX = "nxt_";
 
-export function hashToken(raw: string): string {
+function hashToken(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
 }
 
-export function generateToken(): string {
+function generateToken(): string {
   return TOKEN_PREFIX + randomBytes(24).toString("hex");
 }
 
@@ -122,11 +122,4 @@ export async function revokeToken(companyId: string, id: string, nowOrActor: Dat
     if (by) await recordAudit(companyId, { actor: by, action: "audit.token.revoked", target: { kind: "token", id }, source: sourceOf(by) }, tx);
     return true;
   });
-}
-
-/** Constant-time compare for anything else that needs it. */
-export function sameToken(a: string, b: string): boolean {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
 }

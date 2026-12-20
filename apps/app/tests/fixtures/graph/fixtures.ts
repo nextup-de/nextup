@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 
 export type Level = "public" | "internal" | "confidential" | "strictly_confidential";
-export type FileClass = "public" | "internal" | "confidential" | "strict";
+type FileClass = "public" | "internal" | "confidential" | "strict";
 
 export type Question = {
   id: string;
@@ -77,7 +77,7 @@ export function ceilingFor(question: Question): Level {
   return "internal";
 }
 
-export const levelOf = (c: FileClass): Level => (c === "strict" ? "strictly_confidential" : c);
+const levelOf = (c: FileClass): Level => (c === "strict" ? "strictly_confidential" : c);
 
 export function canRead(persona: string, file: FileRow): boolean {
   const groups = PERSONA_GROUPS[persona] ?? [];

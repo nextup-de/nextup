@@ -129,7 +129,7 @@ export const hasSideView = (section: SectionKey): boolean => SIDE_VIEW_SECTIONS.
  * Pages of a side-view section that bring their own side view, so the shell does not wrap them in a second one (AreaFrame):
  * the raise page's sidebar is the Ideas side view, with the area's pages at its top (components/ideas/RaiseSidebar.tsx).
  */
-export const OWN_SIDE_VIEW_PAGES: readonly string[] = [
+const OWN_SIDE_VIEW_PAGES: readonly string[] = [
   "/raise",
 ];
 export const bringsOwnSideView = (path: string): boolean => OWN_SIDE_VIEW_PAGES.includes(path);
