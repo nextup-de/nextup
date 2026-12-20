@@ -45,10 +45,10 @@ afterAll(async () => {
 describe("ADM notifications settings", () => {
   it("saves the switch for the admin's company only", async () => {
     viewer = asViewer("managerA", "adm-a", "manager");
-    expect(await saveNotificationsSwitchAction({}, form({ slug: "adm-a", on: "on" }))).toEqual({ ok: true });
+    expect(await saveNotificationsSwitchAction(null, form({ slug: "adm-a", on: "on" }))).toEqual({ ok: true, data: null });
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: ids.managerA.companyId } })).notifications).toBe(true);
     expect(await db.companyConfig.count({ where: { companyId: ids.managerB.companyId } })).toBe(0);
-    await saveNotificationsSwitchAction({}, form({ slug: "adm-a" }));
+    await saveNotificationsSwitchAction(null, form({ slug: "adm-a" }));
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: ids.managerA.companyId } })).notifications).toBe(false);
   });
 
@@ -57,21 +57,21 @@ describe("ADM notifications settings", () => {
     const a2 = await failedRow(ids.managerA.companyId, "k2");
     const b1 = await failedRow(ids.managerB.companyId, "k3");
     viewer = asViewer("managerA", "adm-a", "manager");
-    expect(await retryOutboxAction({}, form({ slug: "adm-a", id: a1.id }))).toEqual({ ok: true });
+    expect(await retryOutboxAction(null, form({ slug: "adm-a", id: a1.id }))).toEqual({ ok: true, data: null });
     const r = await db.outboxMessage.findUniqueOrThrow({ where: { id: a1.id, companyId: a1.companyId } });
     expect(r).toMatchObject({ status: "pending", attempt: 0, lastError: "boom", text: "x" });
     expect(r.nextAt.getTime()).toBeGreaterThan(Date.now() - 60_000);
     expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: a2.id, companyId: a2.companyId } })).status).toBe("failed");
-    const other = await retryOutboxAction({}, form({ slug: "adm-a", id: b1.id }));
-    expect(other.error).toBe("settingsNotifications.retryGone");
+    const other = await retryOutboxAction(null, form({ slug: "adm-a", id: b1.id }));
+    expect(other).toEqual({ ok: false, error: "settingsNotifications.retryGone" });
     expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: b1.id, companyId: b1.companyId } })).status).toBe("failed");
   });
 
   it("changes nothing for a leader", async () => {
     const row = await failedRow(ids.managerA.companyId, "k4");
     viewer = asViewer("leaderA", "adm-a", "leader");
-    expect((await saveNotificationsSwitchAction({}, form({ slug: "adm-a", on: "on" }))).error).toBe("settingsCompany.forbidden");
-    expect((await retryOutboxAction({}, form({ slug: "adm-a", id: row.id }))).error).toBe("settingsCompany.forbidden");
+    expect(await saveNotificationsSwitchAction(null, form({ slug: "adm-a", on: "on" }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
+    expect(await retryOutboxAction(null, form({ slug: "adm-a", id: row.id }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: row.id, companyId: row.companyId } })).status).toBe("failed");
   });
 });

@@ -3,6 +3,7 @@
 // for here; it passes through untouched, because saveCompanyAction replaces the whole profile. A field the
 // draft proposes is sent by the review in ContextPanel instead: its accepted text, or the value it has now.
 import { useActionState, useEffect } from "react";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { CompanyForm } from "@/features/settings/company-forms";
 import { type SettingsFormState } from "@/server/actions/settings/company";
@@ -17,11 +18,12 @@ import s from "./Setup.module.css";
 
 export function CompanyStep({ slug, formId, onDirty, demo, values, context }: StepFormProps & { values: CompanyForm; context: ContextPanelData }) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveContextReviewAction, {});
-  useEffect(() => { if (state.ok) onDirty(false); }, [state, onDirty]);
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveContextReviewAction, null);
+  const bad = refusalOf(state);
+  useEffect(() => { if (state?.ok) onDirty(false); }, [state, onDirty]);
   const p = values.profile;
-  const nameError = state.field === "name" && state.error ? t(state.error) : undefined;
-  const otherError = state.error && state.field !== "name" ? t(state.error) : undefined;
+  const nameError = bad?.field === "name" ? t(bad.error) : undefined;
+  const otherError = bad && bad.field !== "name" ? t(bad.error) : undefined;
   const drafted = draftedFields(context);
   const pass = (name: "vision" | "mission" | "principles" | "businessModel" | "complianceRules", value: string) =>
     drafted.includes(name) ? null : <input type="hidden" name={name} value={value} />;
@@ -44,7 +46,7 @@ export function CompanyStep({ slug, formId, onDirty, demo, values, context }: St
           {otherError ? <p className={s.refusal} role="alert" data-testid="setup-company-error">{otherError}</p> : null}
           <p className={s.fieldHelp}>{t("settingsSetup.cardCompanyLater")}</p>
           <div className={s.formFoot}>
-            <span className={s.fieldHelp} role="status">{state.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : ""}</span>
+            <span className={s.fieldHelp} role="status">{state?.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : ""}</span>
             <button type="submit" className={s.submit} disabled={pending || demo} data-testid="setup-company-save">
               {pending ? t("settingsCompany.saving") : t("settingsCompany.save")}
             </button>

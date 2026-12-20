@@ -4,6 +4,7 @@
 import { useActionState, useState } from "react";
 import type { RulesForm as Values } from "@/features/settings/company-forms";
 import { LOOP_DEFAULTS, overloadAtOf, type RewardKind } from "@/features/loop/rules";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { saveRulesAction, type SettingsFormState } from "@/server/actions/settings/company";
@@ -57,20 +58,21 @@ function MeasureDays({ initial, unit }: { initial: number[]; unit: string }) {
 
 export function RulesForm({ slug, values, demo }: { slug: string; values: Values; demo?: boolean }) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveRulesAction, {});
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveRulesAction, null);
+  const bad = refusalOf(state);
   const [kind, setKind] = useState<RewardKind>(values.loop.reward.kind);
   const [spendOn, setSpendOn] = useState(values.rules.spend !== null);
   const [steps, setSteps] = useState(values.rules.steps);
   const [handover, setHandover] = useState(values.rules.deadlineHandover);
-  const err = (f: string) => (state.field === f && state.error ? t(state.error) : undefined);
+  const err = (f: string) => (bad?.field === f ? t(bad.error) : undefined);
   const { rules, loop } = values;
   const days = t("settingsCompany.daysUnit");
   const overload = overloadAtOf(rules);
-  const formError = state.error && !state.field ? t(state.error) : undefined;
-  const status = formError ?? (state.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : undefined);
+  const formError = bad && !bad.field ? t(bad.error) : undefined;
+  const status = formError ?? (state?.ok ? t("settingsCompany.saved") : demo ? t("settingsCompany.demoData") : undefined);
   const foot = (last?: boolean) => (
     <Foot status={last ? status : undefined} tone={formError ? "error" : undefined}
-      statusTestId={last ? (formError ? "settings-rules-error" : state.ok ? "settings-rules-saved" : undefined) : undefined}>
+      statusTestId={last ? (formError ? "settings-rules-error" : state?.ok ? "settings-rules-saved" : undefined) : undefined}>
       <button className={s.save} type="submit" disabled={pending || demo} data-testid={last ? "settings-rules-save" : undefined}>
         {pending ? t("settingsCompany.saving") : t("settingsCompany.save")}
       </button>

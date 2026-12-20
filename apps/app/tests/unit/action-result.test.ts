@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dataOrNull, fail, ok, type ActionResult } from "@/server/actions/result";
+import { dataOrNull, fail, ok, refusalOf, type ActionResult } from "@/server/actions/result";
 
 // The one shape every server action returns (src/server/actions/result.ts).
 describe("action result", () => {
@@ -25,5 +25,11 @@ describe("action result", () => {
   it("dataOrNull gives the data, or null for a refusal", () => {
     expect(dataOrNull(ok({ id: "d1" }))).toEqual({ id: "d1" });
     expect(dataOrNull(fail("signed-out"))).toBeNull();
+  });
+
+  it("refusalOf gives a form state's refusal, or null before the first submit and after a success", () => {
+    expect(refusalOf(null)).toBeNull();
+    expect(refusalOf(ok())).toBeNull();
+    expect(refusalOf(fail("invalid", { field: "name" }))).toEqual({ ok: false, error: "invalid", field: "name" });
   });
 });

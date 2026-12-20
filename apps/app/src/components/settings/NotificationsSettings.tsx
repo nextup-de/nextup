@@ -5,6 +5,7 @@ import { Banner, DataTable, SectionCard } from "@/components/ui/elements";
 import type { NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
 import { NOTICE_GROUP_ORDER, NOTICE_RULE_ORDER, noticeRuleField, type FailedRow, type OptOutCount } from "@/features/settings/notifications";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { retryOutboxAction, saveNoticeChannelsAction, saveNotificationsSwitchAction } from "@/server/actions/settings/notifications";
@@ -40,7 +41,8 @@ const stageTone = (line: MessageKey, on: boolean) => (line === "settingsNotifica
 
 function RetryButton({ slug, id }: { slug: string; id: string }) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(retryOutboxAction, {});
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(retryOutboxAction, null);
+  const bad = refusalOf(state);
   return (
     <form action={act} className={styles.retry}>
       <input type="hidden" name="slug" value={slug} />
@@ -48,15 +50,16 @@ function RetryButton({ slug, id }: { slug: string; id: string }) {
       <button className={s.soft} type="submit" disabled={pending} data-testid={`settings-notifications-retry-${id}`}>
         {t("settingsNotifications.retry")}
       </button>
-      {state.error ? <span className={s.fieldError} role="alert">{t(state.error)}</span> : null}
+      {bad ? <span className={s.fieldError} role="alert">{t(bad.error)}</span> : null}
     </form>
   );
 }
 
 function NoticeChannels({ slug, rules }: { slug: string; rules: Record<NotifyGroup, NoticeChannelRule> }) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNoticeChannelsAction.bind(null, slug), {});
-  const status = state.error ? t(state.error) : state.ok ? t("settingsNotifications.saved") : undefined;
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNoticeChannelsAction.bind(null, slug), null);
+  const bad = refusalOf(state);
+  const status = bad ? t(bad.error) : state?.ok ? t("settingsNotifications.saved") : undefined;
   return (
     <SectionCard name="notices" title={t("settingsNotifications.noticesTitle")} hint={t("settingsNotifications.noticesHint")}>
       <form action={act} className={styles.form} data-testid="settings-notices-form">
@@ -70,7 +73,7 @@ function NoticeChannels({ slug, rules }: { slug: string; rules: Record<NotifyGro
             </li>
           ))}
         </ul>
-        <Foot status={status} tone={state.error ? "error" : undefined} statusTestId={state.error ? "settings-notices-error" : state.ok ? "settings-notices-saved" : undefined}>
+        <Foot status={status} tone={bad ? "error" : undefined} statusTestId={bad ? "settings-notices-error" : state?.ok ? "settings-notices-saved" : undefined}>
           <button className={s.save} type="submit" disabled={pending} data-testid="settings-notices-save">
             {t("settingsNotifications.noticesSave")}
           </button>
@@ -82,8 +85,9 @@ function NoticeChannels({ slug, rules }: { slug: string; rules: Record<NotifyGro
 
 export function NotificationsSettings({ slug, on, stageLine, noticeRules, optOuts, failed }: NotificationsSettingsProps) {
   const t = useT();
-  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNotificationsSwitchAction, {});
-  const status = state.error ? t(state.error) : state.ok ? t("settingsNotifications.saved") : undefined;
+  const [state, act, pending] = useActionState<SettingsFormState, FormData>(saveNotificationsSwitchAction, null);
+  const bad = refusalOf(state);
+  const status = bad ? t(bad.error) : state?.ok ? t("settingsNotifications.saved") : undefined;
   return (
     <>
       <SectionCard name="switch">
@@ -96,7 +100,7 @@ export function NotificationsSettings({ slug, on, stageLine, noticeRules, optOut
           <div data-testid="settings-notifications-stage">
             <Banner tone={stageTone(stageLine, on)}>{t(stageLine)}</Banner>
           </div>
-          <Foot status={status} tone={state.error ? "error" : undefined} statusTestId={state.error ? "settings-notifications-error" : state.ok ? "settings-notifications-saved" : undefined}>
+          <Foot status={status} tone={bad ? "error" : undefined} statusTestId={bad ? "settings-notifications-error" : state?.ok ? "settings-notifications-saved" : undefined}>
             <button className={s.save} type="submit" disabled={pending} data-testid="settings-notifications-save">
               {t("settingsNotifications.save")}
             </button>
