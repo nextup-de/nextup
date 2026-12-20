@@ -16,6 +16,7 @@
 // prepared reply, the rail shows the script's eight topics, and nothing leaves the browser. The company's
 // /raise never sets it.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { mineOf } from "@/features/cases/selectors";
@@ -35,6 +36,7 @@ import { splitBody } from "@/features/ideas/brief";
 import { ideaContext, routingTextHash, turnLimitReached, type ShownProposal } from "@/features/ideas/drafts";
 import { DEMO_CASE, DEMO_SCRIPT, FILLED_ANSWERS, SCRIPT_MOVES, scriptDials, scriptOverall, scriptRail, scriptStep } from "@/features/ideas/demo-script";
 import { useCatalogs, useLocale, useT } from "@/i18n/client";
+import { catalogUrl } from "@/i18n/load";
 import { formatDate } from "@/i18n/format";
 import { DEFAULT_LOCALE, LOCALES, translate, type MessageKey } from "@/i18n";
 import { adviceFromReading, dialsFromReading, gapsFromReading, latestReading, proposalOf } from "@/features/ideas/reading";
@@ -107,6 +109,9 @@ const VIEWS: readonly string[] = ["idea", "analysis", "preview", "export"];
 
 // useSearchParams needs a Suspense boundary above it; the skeleton is what shows until the URL is read.
 export function Raise(p: { script?: boolean }) {
+  // RaisePage waits for every language's texts (useCatalogs below), not only the page's: start those fetches with the
+  // HTML, as the root layout does for the page's own language, so the page is not held back by a second round trip.
+  for (const l of LOCALES) preload(catalogUrl(l), { as: "fetch", crossOrigin: "anonymous" });
   return <Suspense fallback={<PageSkeleton kind="raise" delay />}><RaisePage {...p} /></Suspense>;
 }
 
