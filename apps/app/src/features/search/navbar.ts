@@ -2,7 +2,7 @@
 // the Overview's row facts (status, stage, whose desk), a manager's decisions owed, and the people. Pure over the context.
 import type { DemoContext } from "@/components/dashboard/DemoProvider";
 import { canOpen, inboxIdeas } from "@/components/dashboard/derive";
-import { dashboardRow, OVERVIEW_STEPS, type OverviewStatus } from "@/features/cases/rows";
+import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewStatus } from "@/features/cases/rows";
 import { onDeskOf } from "@/features/cases/selectors";
 import { caseHay, ideaHay, type SearchItem } from ".";
 
@@ -18,7 +18,7 @@ export function navbarIndex(ctx: DemoContext): NavHit[] {
     const desk = row.chain[row.chain.length - 1];
     // The Overview's "Your move": a question for you, or someone's open case waiting on your desk.
     const yourMove = row.status === "move" || (!row.mine && row.open && onDeskOf(c, ctx.me));
-    const stage = row.step >= OVERVIEW_STEPS.length ? "Shipped" : OVERVIEW_STEPS[row.step];
+    const stage = row.step >= OVERVIEW_STEP_COUNT ? "Shipped" : overviewStepLabels()[row.step];
     index.push({
       kind: c.kind === "idea" ? "Idea" : "Problem", group: c.kind === "idea" ? 1 : 0, title: c.title,
       sub: row.mine ? "You · " + row.fromDept : [row.from, row.fromDept].filter(Boolean).join(" · "),

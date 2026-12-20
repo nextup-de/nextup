@@ -39,10 +39,6 @@ const PROJECT_STATUS_LOWER: Record<ReducedProject["status"], MessageKey> = {
 /** The project status as a row shows it; English by default, the locale's text when given. */
 export const projectStatus = (status: ReducedProject["status"], locale: Locale = DEFAULT_LOCALE): LifeStatus =>
   translate(locale, PROJECT_STATUS_KEY[status]) as LifeStatus;
-export const PROJECT_STATUS: Record<ReducedProject["status"], LifeStatus> = {
-  planning: projectStatus("planning"), running: projectStatus("running"), measuring: projectStatus("measuring"),
-  measured: projectStatus("measured"), recognised: projectStatus("recognised"), stopped: projectStatus("stopped"),
-};
 
 export type MineRow = {
   id: string; kind: "case" | "idea"; sortDay: number; title: string; status: MineStatus; overdue: boolean;
@@ -424,7 +420,8 @@ export type DashRow = {
 // is - "move" only for the person who raised it, since the question is theirs to answer.
 const OVERVIEW_KEYS = ["cases.overviewRaised", "cases.overviewAiCheck", "cases.overviewTeamLead", "cases.overviewDecision", "cases.overviewInProgress"] as const;
 export const overviewStepLabels = (locale: Locale = DEFAULT_LOCALE): string[] => OVERVIEW_KEYS.map((k) => translate(locale, k));
-export const OVERVIEW_STEPS: readonly string[] = overviewStepLabels();
+/** How many steps the Overview shows; their English labels are overviewStepLabels() (read at call time, src/i18n/load.ts). */
+export const OVERVIEW_STEP_COUNT = OVERVIEW_KEYS.length;
 export type OverviewStatus = "move" | "asked" | "replied" | "waiting" | "approved" | "declined" | "building" | "shipped";
 /** `back`: sent back to the raiser (amber); `off`: not taken on (grey); `project`: it became a project (green). */
 export type OverviewStep = { label: string; sub: string; tone: "done" | "now" | "todo" | "back" | "off" | "project" };

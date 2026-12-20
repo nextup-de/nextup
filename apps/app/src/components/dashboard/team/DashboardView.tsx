@@ -25,7 +25,7 @@ import { visibleTo } from "@/components/dashboard/derive";
 import { archiveLabel, inStatus, LIST_STATUSES, type ListStatus } from "@/features/cases/discussion";
 import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import type { ReducedCase } from "@/features/cases/reducer";
-import { dashboardRow, OVERVIEW_STEPS, overviewSteps, raisedWith, type DashRow, type OverviewStatus } from "@/features/cases/rows";
+import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, overviewSteps, raisedWith, type DashRow, type OverviewStatus } from "@/features/cases/rows";
 import { chatsSeen, commentsOn, onDeskOf, rescoresOn } from "@/features/cases/selectors";
 import { deskThread } from "@/features/cases/thread";
 import { briefForCase, extOf } from "@/features/ideas/brief";
@@ -81,7 +81,7 @@ const SORT_LABEL: Record<Sort, MessageKey> = { move: "team.dashSortMove", wait: 
 const STATUS_LABEL: Record<OverviewStatus, MessageKey> = {
   move: "team.dashStatusMove", asked: "team.dashStatusAsked", replied: "team.dashStatusReplied", waiting: "team.dashStatusWaiting", approved: "team.dashStatusApproved", declined: "team.dashStatusDeclined", building: "team.dashStatusBuilding", shipped: "team.dashStatusShipped",
 };
-const stepLabel = (t: T, step: number) => (step >= OVERVIEW_STEPS.length ? t("team.dashStatusShipped") : OVERVIEW_STEPS[step]);
+const stepLabel = (t: T, step: number) => (step >= OVERVIEW_STEP_COUNT ? t("team.dashStatusShipped") : overviewStepLabels()[step]);
 // A case in a discussion is still waiting on its desk; the status says it is being talked over.
 const statusLabel = (t: T, r: DashRow, st: OverviewStatus) => (r.talk && (st === "waiting" || st === "replied") ? t("team.dashInDiscussion") : t(STATUS_LABEL[st]));
 // Still running: open, or waiting on an answer to a question (the clock is paused, nothing is answered yet).
@@ -573,7 +573,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
                 </div>
                 <div className={s.div18} role="cell">
                   <span className={s.stage}>{stepLabel(t, r.step)}</span>
-                  <div className={s.div19}>{OVERVIEW_STEPS.map((x, k) => <span key={x} className={s.span} data-tone={k < r.step ? "done" : k === r.step ? "now" : undefined} />)}</div>
+                  <div className={s.div19}>{overviewStepLabels().map((x, k) => <span key={x} className={s.span} data-tone={k < r.step ? "done" : k === r.step ? "now" : undefined} />)}</div>
                 </div>
                 <div className={s.onProfile} role="cell">
                   <PersonFace name={deskName} size="sm" />

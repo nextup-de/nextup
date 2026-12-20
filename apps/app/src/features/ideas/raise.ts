@@ -149,7 +149,8 @@ export function withoutSkipped(b: Benchmark, skip: readonly string[], locale: Lo
 
 // Edits made in the Idea view travel with the next message after this marker (components/ideas/Raise.tsx).
 // The marker is sent in English; a message from a German session carries the German one, and both are read.
-export const IDEA_UPDATE = translate(DEFAULT_LOCALE, "ideas.updateMarker");
+// A function, not a constant: in the browser the catalog arrives after this module loads (src/i18n/load.ts).
+export const ideaUpdateMarker = (): string => translate(DEFAULT_LOCALE, "ideas.updateMarker");
 const markerAt = (text: string): { at: number; end: number } | null => {
   for (const locale of ["en", "de"] as const) {
     const marker = translate(locale, "ideas.updateMarker");

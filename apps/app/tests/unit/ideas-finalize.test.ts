@@ -1,7 +1,7 @@
 // The finalized idea document (features/ideas/finalize.ts): what it carries and how it reads as text.
 import { describe, expect, it } from "vitest";
 import { briefOfDoc, docFileName, docText, ideaDoc, type DocInput } from "@/features/ideas/finalize";
-import { IDEA_UPDATE, dialsOf } from "@/features/ideas/raise";
+import { ideaUpdateMarker, dialsOf } from "@/features/ideas/raise";
 import { benchmark } from "@/features/ideas/benchmarks";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { DEPTS, PEOPLE, ROUTES } from "@/features/demo/seed";
@@ -20,7 +20,7 @@ const input = (over: Partial<DocInput> = {}): DocInput => ({
   turns: [
     { role: "user", text: "A shared setup cart for line 3" },
     { role: "assistant", text: "How much time does a changeover lose?" },
-    { role: "user", text: "About 20 minutes." + IDEA_UPDATE + "edited idea" },
+    { role: "user", text: "About 20 minutes." + ideaUpdateMarker() + "edited idea" },
   ],
   ...over,
 });
