@@ -2,7 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { IdeaDetail } from "@/components/dashboard/leader/IdeaDetail";
-import { FeedCard, HistoryCard, IdeaSide } from "@/components/cases/IdeaSide";
+import { FeedCard } from "@/components/cases/FeedCard";
+import { HistoryCard } from "@/components/cases/HistoryCard";
+import { IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { inboxWalk } from "@/features/inbox/walk";
