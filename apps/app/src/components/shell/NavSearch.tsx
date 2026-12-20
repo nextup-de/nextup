@@ -4,28 +4,23 @@
 // and the five steps, as on the Overview) and people. With nothing typed it offers what waits on you,
 // what you opened last and the places. ↑↓ move, ↵ opens, esc clears the text, then closes.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { simpleNavFor } from "@/config/nav";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewStatus } from "@/features/cases/rows";
-import { highlight, runSearch, tokens } from "@/features/search";
-import { navbarIndex, type NavHit } from "@/features/search/navbar";
+import { highlight } from "@/features/search";
+import type { NavHit } from "@/features/search/navbar";
 import styles from "./SimpleShell.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { faceInitials } from "@/lib/utils/format";
+import { useNavSearch, type Filter } from "./useNavSearch";
 
-type Filter = "all" | "Problem" | "Idea" | "Person";
 const FILTERS: [Filter, MessageKey][] = [["all", "shell.searchAll"], ["Problem", "shell.searchProblems"], ["Idea", "shell.searchIdeas"], ["Person", "shell.searchPeople"]];
-const GROUP_LABEL: Record<NavHit["kind"], MessageKey> = { Problem: "shell.searchProblems", Idea: "shell.searchIdeas", Person: "shell.searchPeople", Team: "shell.searchTeams", Case: "shell.searchCases" };
 // The Overview's status words and badge tones (team/DashboardView), so a case reads the same in both places.
 const STATUS_LABEL: Record<OverviewStatus, MessageKey> = {
   move: "shell.statusMove", asked: "shell.statusAsked", replied: "shell.statusReplied", waiting: "shell.statusWaiting", approved: "shell.statusApproved", declined: "shell.statusDeclined", building: "shell.statusBuilding", shipped: "shell.statusShipped",
 };
-
-type Section = { label: string; items: NavHit[] };
 
 const NAV_KEYS: Record<string, MessageKey> = {
   Dashboard: "shell.navDashboard", Inbox: "shell.navInbox", "My cases": "shell.navMyCases", Problems: "shell.navProblems", Ideas: "shell.navIdeas", Raise: "shell.navRaise", Explore: "shell.navExplore",
@@ -38,63 +33,9 @@ export function navLabel(t: (key: MessageKey) => string, label: string): string 
 }
 
 export function NavSearch({ children }: { children: (open: boolean) => React.ReactNode }) {
-  const ctx = useDemo(), router = useRouter();
+  const ctx = useDemo();
   const t = useT();
-  const open = ctx.pop === "search";
-  const input = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null);
-  const [filter, setFilter] = useState<Filter>("all"), [cursor, setCursor] = useState(0);
-  const [recent, setRecent] = useState<string[]>([]); // hrefs, newest first
-  // Closing (button, backdrop, a link, Escape) puts the filter and the cursor back.
-  const [wasOpen, setWasOpen] = useState(open);
-  if (wasOpen !== open) { setWasOpen(open); if (!open) { setFilter("all"); setCursor(0); } }
-
-  const index = navbarIndex(ctx);
-  const query = ctx.q.trim();
-  const toks = tokens(query);
-  const matches = runSearch(index, query, { perGroup: Infinity, total: Infinity });
-  const count = (f: Filter) => (f === "all" ? matches.length : matches.filter((r) => r.kind === f).length);
-
-  // What the card lists: matches grouped by kind (All keeps the best four of each), or the suggestions.
-  const sections: Section[] = [];
-  if (query) {
-    const shown = filter === "all" ? runSearch(index, query, { perGroup: 4, total: 12 }) : matches.filter((r) => r.kind === filter);
-    for (const r of shown) {
-      const label = t(GROUP_LABEL[r.kind]);
-      const at = sections.find((x) => x.label === label);
-      if (at) at.items.push(r); else sections.push({ label, items: [r] });
-    }
-  } else {
-    const waiting = index.filter((r) => r.case?.yourMove && r.case.open).sort((a, b) => (b.case?.days ?? 0) - (a.case?.days ?? 0)).slice(0, 3);
-    const last = recent.map((h) => index.find((r) => r.href === h)).filter((r): r is NavHit => !!r && !waiting.includes(r));
-    if (waiting.length) sections.push({ label: t("shell.searchWaiting"), items: waiting });
-    if (last.length) sections.push({ label: t("shell.searchRecent"), items: last });
-  }
-  const items = sections.flatMap((x) => x.items);
-  const active = Math.min(cursor, Math.max(0, items.length - 1));
-
-  const close = () => { ctx.setPop(null); ctx.setQ(""); };
-  const pick = (r: NavHit) => {
-    setRecent((hs) => [r.href, ...hs.filter((h) => h !== r.href)].slice(0, 3));
-    close();
-    router.push(r.href);
-  };
-  const choose = (f: Filter) => { setFilter(f); setCursor(0); input.current?.focus(); };
-
-  useEffect(() => { if (open) { input.current?.focus(); input.current?.select(); } }, [open]);
-  useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" }); }, [active]);
-
-  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing) return;
-    if (e.key === "Escape") {
-      e.preventDefault(); e.nativeEvent.stopImmediatePropagation(); // the provider's Escape would close everything at once
-      if (ctx.q) { ctx.setQ(""); setCursor(0); } else close();
-    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (items.length) setCursor((active + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length);
-    } else if (e.key === "Enter" && items[active]) {
-      e.preventDefault(); pick(items[active]);
-    }
-  };
+  const { open, input, list, filter, setCursor, query, toks, matches, count, sections, items, active, close, pick, choose, onKey } = useNavSearch();
 
   const row = (r: NavHit, i: number) => {
     const c = r.case;

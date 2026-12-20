@@ -67,39 +67,3 @@ export async function AuthShell({ side, children, art, step = "find", backHref =
     </div>
   );
 }
-
-// Small building blocks pages compose inside the card.
-export function AuthTitle({ step, title, sub }: { step?: string; title: string; sub?: string }) {
-  return (
-    <>
-      {step && <p className="nh-eyebrow">{step}</p>}
-      <h1 className={styles.title}>{title}</h1>
-      {sub && <p className={styles.sub}>{sub}</p>}
-    </>
-  );
-}
-
-export function AuthFoot({ children }: { children: React.ReactNode }) {
-  return <p className={styles.foot}>{children}</p>;
-}
-
-export function AuthStats({ items }: { items: [string, string][] }) {
-  return (
-    <div className={styles.stats}>
-      {items.map(([v, l]) => (
-        <div key={l}><span className="nh-mono">{v}</span><small>{l}</small></div>
-      ))}
-    </div>
-  );
-}
-
-// The three home screens, one line each - what a visitor will see after the second step.
-export function AuthRoles({ items }: { items: [string, string, string][] }) {
-  return (
-    <ul className={styles.roles}>
-      {items.map(([who, screen, line]) => (
-        <li key={who}><span className="nh-eyebrow">{who}</span><strong>{screen}</strong><small>{line}</small></li>
-      ))}
-    </ul>
-  );
-}

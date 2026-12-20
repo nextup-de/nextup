@@ -4,7 +4,10 @@
 import { companyFinderUrl, tenantMode } from "@/features/tenant/urls";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AuthShell, AuthTitle, AuthFoot, AuthStats } from "@/components/auth/AuthShell";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthTitle } from "@/components/auth/AuthTitle";
+import { AuthFoot } from "@/components/auth/AuthFoot";
+import { AuthStats } from "@/components/auth/AuthStats";
 import { CompanyLoginForm } from "@/components/auth/CompanyLoginForm";
 import { DemoButton } from "@/components/auth/DemoButton";
 import { Button } from "@/components/ui/Button";
