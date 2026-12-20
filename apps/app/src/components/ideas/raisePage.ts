@@ -3,6 +3,7 @@
 import { LOCALES, translate, type MessageKey } from "@/i18n";
 import { FILLED_ANSWERS } from "@/features/ideas/demo-script";
 import type { Desk } from "@/features/ideas/desks";
+import type { Topic } from "@/features/ideas/raise";
 import type { MenuView } from "./RaiseMenu";
 
 // Older drafts carry the start page's former receiver, colleague and meeting lines in the first message; these
@@ -14,6 +15,9 @@ let extraLineRes: RegExp[][] | null = null;
 const extraLines = () => (extraLineRes ??= [lineRes("ideas.pageExtraReceiver"), lineRes("ideas.pageExtraColleagues"), lineRes("ideas.pageExtraMeeting")]);
 const lineMatch = (res: RegExp[], line: string) => { for (const re of res) { const m = line.match(re); if (m) return m; } return null; };
 export const isExtraLine = (line: string) => extraLines().some((res) => lineMatch(res, line.trim()));
+
+// A reading's point is one question, so its short name is the same words: said once.
+export const repeatsAsk = (g: Topic) => g.label === g.ask.replace(/[.?]$/, "");
 
 // The author's messages (the idea, then answers) before it can be published: the demo script's pace, and the most a
 // rail from the AI reading can hold it back (its questions are asked afresh each turn, so they cannot be checked off).
