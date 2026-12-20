@@ -35,23 +35,24 @@ const config: KnipConfig = {
   playwright: { "config": ["playwright.config.ts", "playwright.db.config.ts", "playwright.visual.config.ts"] },
   vitest: { "config": ["vitest.config.ts", "vitest.db.config.ts", "vitest.load.config.ts"] },
   ignoreIssues: {
-    // Files this check may not change on its own: rights, sign-in and access, what an event means
-    // (CLAUDE.md › Ask Kevin first), and the files of the security review. Their unused exports are
-    // listed for a PR by their owner (nextup-context/plans/2026-12-20_code-cleanup-to-4.6.md).
-    "src/features/auth/**": ["exports", "types", "files"],
-    "src/proxy.ts": ["exports", "types"],
-    "src/config/roles.ts": ["exports", "types"],
-    "src/features/*/permissions.ts": ["exports", "types"],
-    "src/features/*/rights.ts": ["exports", "types"],
-    "src/features/cases/visibility.ts": ["exports", "types"],
-    "src/features/cases/reducer.ts": ["exports", "types"],
+    // Only what is left after the cleanup of 20 Dec 2026, each in a file this check may not change on its own.
+    // Remove a line once its file is clean; `npx knip` then holds that file too.
+    // Sign-in and access (CLAUDE.md › Ask Kevin first): RESERVED_SLUGS, getSession, Session, TOTP_STEP_SECONDS,
+    // TOTP_DIGITS are exported and used only in their own files.
+    "src/features/auth/request.ts": ["exports"],
+    "src/features/auth/session.ts": ["exports", "types"],
+    "src/features/auth/totp.ts": ["exports"],
+    // Rights (own rights: PR, Kevin decides): holdsRole, AWAY_MAX_DAYS, isHandle, escalatedToViewer, VisRole,
+    // ToolLink, JiraRowChip.
+    "src/features/agent/permissions.ts": ["exports"],
+    "src/features/overload/rights.ts": ["exports"],
     "src/features/projects/views.ts": ["exports", "types"],
-    "src/features/projects/confirm.ts": ["exports", "types"],
-    "src/lib/db/scope.ts": ["exports", "types"],
+    "src/features/cases/visibility.ts": ["types"],
+    // Files of the security review, left to their owner: NEEDS_WHERE, NEEDS_DATA, IDENTIFYING_LOOKUPS;
+    // MAX_WEBHOOK_URL, DeliveryStatus; the structure import's plan types.
+    "src/lib/db/scope.ts": ["exports"],
     "src/features/api/webhook-form.ts": ["exports", "types"],
-    "src/features/api/saml-metadata.ts": ["exports", "types"],
-    "src/features/admin/environment.ts": ["exports", "types"],
-    "src/features/api/structure-csv.ts": ["exports", "types"],
+    "src/features/api/structure-csv.ts": ["types"],
     // The loop's mail types are its notify types under a second name with a wider type, on purpose.
     "src/features/notify/areas/case.ts": ["duplicates"],
     "src/features/notify/areas/project.ts": ["duplicates"]
