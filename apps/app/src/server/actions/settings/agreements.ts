@@ -7,21 +7,22 @@ import { parseAgreement, type AgreementError, type AgreementInput } from "@/feat
 import { companyPrefix } from "@/features/tenant/urls";
 import { recordAgreement } from "@/lib/db/agreements";
 import { revalidateSetup } from "@/server/setup-paths";
+import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
-export type AgreementResult = { ok: true } | { ok: false; reason: AgreementError | "forbidden" | "failed" };
+export type AgreementResult = ActionResult<null, AgreementError | "forbidden" | "failed">;
 
 export async function recordAgreementAction(slug: string, input: AgreementInput): Promise<AgreementResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, reason: "forbidden" };
+  if (!viewer) return fail("forbidden");
   const parsed = parseAgreement(input, new Date());
-  if (!parsed.ok) return { ok: false, reason: parsed.error };
+  if (!parsed.ok) return fail(parsed.error);
   try {
     await recordAgreement(viewer.companyId, viewer.userId, parsed.fields);
   } catch {
-    return { ok: false, reason: "failed" };
+    return fail("failed");
   }
   revalidatePath(`${companyPrefix(slug)}/settings/go-live`);
   revalidateSetup(); // the Open step and the overview count the check
-  return { ok: true };
+  return ok();
 }

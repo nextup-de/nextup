@@ -125,7 +125,7 @@ describe("GDP settings audit", () => {
     await retryOutboxAction({}, form({ slug: A, id: "nope" }));
     expect(await count()).toBe(before);
 
-    await step("audit.member.totp_reset", "user", async () => expect(await resetTotpAction(A, a.manager2)).toEqual({ ok: true }));
+    await step("audit.member.totp_reset", "user", async () => expect(await resetTotpAction(A, a.manager2)).toEqual({ ok: true, data: null }));
     expect((await last(a.id)).targetId).toBe(a.manager2);
 
     const added = await step("audit.member.added", "user", async () => {

@@ -64,7 +64,7 @@ afterAll(async () => {
 describe("ADM second factor reset", () => {
   it("a manager resets another manager of the company, who must enrol again, with one log line without personal data", async () => {
     expect(await enrolledManagersAction(A)).toEqual(expect.arrayContaining([co.a.other]));
-    expect(await resetTotpAction(A, co.a.other)).toEqual({ ok: true });
+    expect(await resetTotpAction(A, co.a.other)).toEqual({ ok: true, data: null });
     expect(await state(co.a.other, co.a.id)).toEqual({ totpSecretSealed: null, totpEnabledAt: null });
     const lines = log.mock.calls.map((c: unknown[]) => String(c[0])).filter((l: string) => l.startsWith("[auth] totp reset"));
     expect(lines).toHaveLength(1);
