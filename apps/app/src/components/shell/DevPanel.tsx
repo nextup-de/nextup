@@ -5,52 +5,37 @@
 // localhost can save as the default for every device). It stays open
 // while settings change; a click anywhere else or Escape closes it. Demo only - sessions replace it.
 // On the static demo the demo controls sit right under it (DemoControls.tsx).
+// Its state in useDevPanel.ts; the "Inbox of" seats in deskPicks.ts.
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { meOfSeat, type SeatRow } from "@/features/auth/identity";
-import { deskSeats, inboxOf } from "@/features/cases/selectors";
-import { DOTS_DEFAULT, DOTS_RANGE } from "@/features/design/dots";
-import { devFill, hasDevFill, subscribeDevFill } from "@/lib/dev-fill";
+import { meOfSeat } from "@/features/auth/identity";
+import { inboxOf } from "@/features/cases/selectors";
+import { DOTS_RANGE } from "@/features/design/dots";
+import { devFill } from "@/lib/dev-fill";
 import { saveDesignDefaultsAction } from "@/server/actions/design";
 import { DemoControls } from "./DemoControls";
+import { deskPicksOf } from "./deskPicks";
+import { useDevPanel } from "./useDevPanel";
 import styles from "./DevPanel.module.css";
 
 
 export function DevPanel() {
   const ctx = useDemo();
   const { seed, S, role, persona, demo, dev, setDev, leadAs, motion, setMotion, roundCorners, setRoundCorners, blackAccent, setBlackAccent, dots, dotsCustom, setDots, resetDots } = ctx;
-  const [page, setPage] = useState<"demo" | "design">("demo");
+  const { page, setPage, saved, setSaved, canSave, isDefault, box, canFill } = useDevPanel();
   const router = useRouter();
   // A running project led by whoever is looking, kept in this browser; it opens right away.
   const addSampleProject = () => { const id = ctx.addSampleProject(); setDev(false); ctx.showToast("Sample project added"); router.push(ctx.href("/projects/" + encodeURIComponent(id))); };
-  const [saved, setSaved] = useState<string | null>(null); // the "Set as default" outcome
-  const canSave = process.env.NODE_ENV === "development"; // the default is a source file: localhost writes it
-  const isDefault = dots.dotsStrength === DOTS_DEFAULT.dotsStrength && dots.dotSpacing === DOTS_DEFAULT.dotSpacing;
   const saveDefault = async () => {
     const r = await saveDesignDefaultsAction(dots);
     if (r.ok) { resetDots(); setSaved("Saved as the default for every device - commit it to ship"); } else setSaved(r.error);
   };
-  const box = useRef<HTMLDivElement>(null);
-  const canFill = useSyncExternalStore(subscribeDevFill, hasDevFill, () => false); // the raise page's start view is open
   const isLead = role === "leader";
   const day = S.day;
   // "Inbox of": the route owners' seats, then any other seat that holds a case right now; one button per seat.
-  const deskPicks: SeatRow[] = [];
-  for (const id of [...seed.routes.map((r) => r.ownerSeatId), ...deskSeats(S).map((s) => s.id)]) {
-    const seat = id ? seed.seats.find((s) => s.id === id) : undefined;
-    if (seat && !deskPicks.some((s) => s.id === seat.id)) deskPicks.push(seat);
-  }
+  const deskPicks = deskPicksOf(seed, S);
   const newCount = S.cases.filter((c) => !c.seed).length;
   const status = (isLead && leadAs ? persona.who.name : persona.role.label) + " · demo " + (demo ? "on" : "off") + (day ? " · +" + day + " d" : "");
-
-  // A click outside the panel closes it.
-  useEffect(() => {
-    if (!dev) return;
-    const onDown = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setDev(false); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [dev, setDev]);
 
   // A company with real people gets no demo controls; the actions refuse them anyway.
   if (ctx.tenant.demoTools === false) return null;
