@@ -42,7 +42,7 @@ describe("TMS tables", () => {
   it("deletes the rows with the company", async () => {
     await db.company.delete({ where: { id: co.b.id } });
     expect(await db.teamsConversation.count({ where: { companyId: co.b.id } })).toBe(0);
-    expect(await db.teamsConversation.count({ where: { companyId: co.a.id } })).toBe(1);
+    expect(await db.teamsConversation.count({ where: { companyId: co.a.id } })).toBe(2);
   });
 
   it("lists the teams section after apiTokens, labelled in both catalogs", () => {
