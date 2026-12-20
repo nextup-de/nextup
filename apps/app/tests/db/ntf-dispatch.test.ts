@@ -15,7 +15,7 @@ import { bindDemoCompany } from "@/lib/db/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { deliverRaisedNotice } from "@/server/case-notice";
 import { deliverOnce } from "@/server/notify/deliver";
-import { dispatchOnce } from "@/server/notify/dispatch";
+import { dispatchOnce, PLAN_BATCH } from "@/server/notify/dispatch";
 
 const sent: { to: string; subject: string }[] = [];
 vi.mock("@/server/mail", async (orig) => ({
@@ -143,6 +143,22 @@ describe("NTF dispatcher", () => {
       await db.user.updateMany({ where: { companyId, email: gone }, data: { active: true } });
     }
   });
+
+  it("plans at most PLAN_BATCH events a run, the rest in the next, each one once", async () => {
+    const ids = Array.from({ length: PLAN_BATCH + 2 }, (_, i) => `b${String(i).padStart(3, "0")}`);
+    for (const id of ids) await raise(id);
+    const first = await dispatchOnce();
+    expect(first.events).toBe(PLAN_BATCH);
+    expect((await cursor()).seq).toBe(await seqOf(ids[PLAN_BATCH - 1]));
+    expect((await rowsOf(`notify:${ids[PLAN_BATCH - 1]}`)).length).toBe(ownerEmails.length);
+    expect(await rowsOf(`notify:${ids[PLAN_BATCH]}`)).toEqual([]);
+
+    const second = await dispatchOnce();
+    expect(second.events).toBe(2);
+    expect((await cursor()).seq).toBe(await seqOf(ids[PLAN_BATCH + 1]));
+    expect(await db.outboxMessage.count({ where: { companyId, channel: { not: "inapp" }, key: { startsWith: "notify:b" } } })).toBe(ids.length * ownerEmails.length);
+    expect((await dispatchOnce()).events).toBe(0);
+  }, 120_000);
 });
 
 describe("NTF old senders off", () => {
