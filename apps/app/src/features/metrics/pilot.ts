@@ -3,12 +3,12 @@
 import { countedIn, countsAsVerified, euroOf, REPORT_RULE, verifiedSum } from "./impact";
 import { median } from "./index";
 import { MIN_GROUP, PILOT_METRIC_KEYS, type Baseline, type KpiProject, type LedgerInput, type PilotMetric, type PilotMetricKey, type Period } from "./types";
+import { percentOf } from "@/lib/utils/format";
 
 type Counted = Record<PilotMetricKey, Pick<PilotMetric, "value" | "hidden" | "note">>;
 
 const ok = (value: number | null) => ({ value, hidden: false, note: null });
 const tooFew = { value: null, hidden: true, note: "too-few" as const };
-const pct = (part: number, whole: number) => (whole === 0 ? null : Math.round((part / whole) * 100));
 const inPeriod = (d: number | null, p: Period): d is number => d !== null && d >= p.from && d <= p.to;
 
 function count(ledger: LedgerInput, projects: KpiProject[], period: Period, peopleInScope: number, hourCostEur: number | null): Counted {
@@ -51,18 +51,18 @@ function count(ledger: LedgerInput, projects: KpiProject[], period: Period, peop
 
   return {
     firstReasonedAnswer: ok(median(firstReasoned)),
-    withinPromisePct: ok(pct(onTime, judged)),
-    deputyHandoverPct: ok(pct(a.handed, a.yes + a.yesProject + a.question + a.handed + a.no)),
-    participationPct: raisers < MIN_GROUP || !scoped ? tooFew : ok(pct(raisers, peopleInScope)),
+    withinPromisePct: ok(percentOf(onTime, judged)),
+    deputyHandoverPct: ok(percentOf(a.handed, a.yes + a.yesProject + a.question + a.handed + a.no)),
+    participationPct: raisers < MIN_GROUP || !scoped ? tooFew : ok(percentOf(raisers, peopleInScope)),
     casesPer10: scoped ? ok(Math.round((raised.length / peopleInScope) * 100) / 10) : tooFew,
     shopFloorPct: { value: null, hidden: false, note: "not-recorded" },
-    implementationPct: ok(pct(decided.filter((p) => inPeriod(p.doneDay, period)).length, decided.length)),
+    implementationPct: ok(percentOf(decided.filter((p) => inPeriod(p.doneDay, period)).length, decided.length)),
     verifiedOutcomes: ok(good.filter((m) => m.length > 0).length),
     verifiedSavingsEur: ok(sum((m) => euroOf(m, hourCostEur))),
     verifiedEnergyKwh: ok(sum((m) => m.kwh)),
     verifiedCo2Kg: ok(sum((m) => m.co2Kg)),
-    overrideRatePct: ok(pct(o.overridden, o.proposed)),
-    resubmissionAfterNoPct: firstNo.size < MIN_GROUP ? tooFew : ok(pct(again, firstNo.size)),
+    overrideRatePct: ok(percentOf(o.overridden, o.proposed)),
+    resubmissionAfterNoPct: firstNo.size < MIN_GROUP ? tooFew : ok(percentOf(again, firstNo.size)),
   };
 }
 

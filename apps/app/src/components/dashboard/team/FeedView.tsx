@@ -26,10 +26,10 @@ import type { T } from "@/i18n";
 import s from "./Feed.module.css";
 import { libraryCoverFor, sampleCoverFor } from "@/features/cases/thumbs";
 import { ideaPath } from "@/features/ideas/page-path";
+import { isHandle } from "@/lib/utils/format";
 
 const ALL_SITES = "*"; // the "every site" filter value; shown as feedAllSites
 const ALL_UNITS = "*"; // the "every unit" filter value; shown as feed.allUnits
-const isHandle = (name: string) => name.startsWith("Anonymous");
 // A count beside a label: nothing at 0 (lib/utils/quiet.ts).
 const quietCount = (n: number, className: string) => (n > 0 ? <span className={className}>{n}</span> : null);
 const ago = (t: T, days: number) => (days <= 0 ? t("common.today") : days === 1 ? t("common.yesterday") : t("team.feedDaysAgo", { count: days }));

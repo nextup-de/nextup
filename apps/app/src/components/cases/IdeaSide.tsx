@@ -5,7 +5,6 @@
 // the log and the reduced case; who may comment or revise is asked of the rights code.
 import { useEffect, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { initialsOf } from "@/components/dashboard/leader/IdeaParts";
 import { actorOf } from "@/components/projects/parts";
 import { useRelatedCase } from "@/components/cases/useRelatedCase";
 import { approverName } from "@/features/approvals/approvers";
@@ -21,6 +20,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { formatEuro } from "@/i18n/format";
 import { avatarTone } from "@/lib/avatar";
 import styles from "./IdeaSide.module.css";
+import { faceInitials } from "@/lib/utils/format";
 
 export function IdeaSide({ c }: { c: ReducedCase }) {
   return (
@@ -108,7 +108,7 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
           const v = vOf(e);
           return (
             <li key={e.id} className={styles.row} hidden={!all && k > 0} data-compare={v !== null && v > 1 && compare === v ? "true" : undefined}>
-              <span className={styles.avatar} data-avatar={avatarTone(label)} aria-hidden="true">{initialsOf(label)}</span>
+              <span className={styles.avatar} data-avatar={avatarTone(label)} aria-hidden="true">{faceInitials(label)}</span>
               <span className={styles.rowMain}>
                 <span className={styles.rowText}>{rest !== null ? <><b>{mine ? t("inbox.sideYou") : label}</b>{rest}</> : sentence}</span>
                 <span className={styles.rowWhen}>{f(e.day)}{v !== null ? " · " + (v === current ? t("inbox.sideVersionCurrent", { v }) : "v" + v) : ""}</span>
@@ -119,7 +119,7 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
         })}
         {raisedRow && (
           <li className={styles.row} hidden={!all && rows.length > 0}>
-            <span className={styles.avatar} data-avatar={avatarTone(raisedRow.by)} aria-hidden="true">{initialsOf(raisedRow.by)}</span>
+            <span className={styles.avatar} data-avatar={avatarTone(raisedRow.by)} aria-hidden="true">{faceInitials(raisedRow.by)}</span>
             <span className={styles.rowMain}>
               <span className={styles.rowText}><b>{raisedRow.mine ? t("inbox.sideYou") : raisedRow.by}</b> {t("inbox.sideRaised")}</span>
               <span className={styles.rowWhen}>{f(raisedRow.day)} · {current === 1 ? t("inbox.sideVersionCurrent", { v: 1 }) : "v1"}</span>

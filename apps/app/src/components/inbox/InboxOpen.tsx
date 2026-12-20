@@ -14,8 +14,7 @@ import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
 import type { WalkItem } from "@/features/inbox/walk";
 import { InboxWalk, type IdeaPageKey } from "./InboxWalk";
 import styles from "./InboxOpen.module.css";
-
-const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+import { isTyping } from "@/lib/utils/dom";
 
 export function InboxOpen({ items, openId, counts, detail, onPick, onClose, sheetOpen }: {
   items: WalkItem[]; openId: string; counts: Partial<Record<IdeaPageKey, number>>; detail: IdeaProps;

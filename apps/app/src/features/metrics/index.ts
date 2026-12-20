@@ -3,6 +3,7 @@
 // Port of the counting half of legacy/demo/js/dashboard.js renderVals().
 import type { ReducedCase, ReducedIdea, ReducedProblem, State } from "@/features/cases/reducer";
 import type { Buddy, Initiative, Outcome, OrgPerson, Seed, Stall, WaitingOn } from "@/features/demo/types";
+import { isHandle } from "@/lib/utils/format";
 
 export function median(values: readonly number[]): number | null {
   if (values.length === 0) return null;
@@ -58,7 +59,7 @@ export function people(D: DemoData): Person[] {
   const map: Record<string, Person> = {};
   const add = (raw: string | undefined, role: string, ref: { team?: string; idea?: string } | null) => {
     const name = (raw ?? "").trim();
-    if (!name || name === "—" || name.startsWith("Anonymous") || /^\d/.test(name)) return;
+    if (!name || name === "—" || isHandle(name) || /^\d/.test(name)) return;
     const e = map[name] ?? (map[name] = { name, roles: [], teams: [], ideas: [] });
     if (role && !e.roles.includes(role)) e.roles.push(role);
     if (ref?.team && !e.teams.includes(ref.team)) e.teams.push(ref.team);
