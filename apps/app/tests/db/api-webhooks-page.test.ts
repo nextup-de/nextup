@@ -66,26 +66,26 @@ describe("API webhooks page", () => {
   it("creates a subscription, shows its secret once, rotates, drops the old one, switches off and deletes", async () => {
     viewer = asViewer("managerA", "api-a", "manager");
     const created = await createWebhookAction("api-a", { url: "https://hooks.example.com/in?token=abc", events: ["case.raised", "case.decided"], on: true });
-    if (!created.ok || !created.id || !created.secret) throw new Error("create failed");
-    expect(created.secret).toMatch(/^whsec_/);
-    const stored = await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.id, companyId: ids.managerA.companyId } });
+    if (!created.ok || !created.data.id || !created.data.secret) throw new Error("create failed");
+    expect(created.data.secret).toMatch(/^whsec_/);
+    const stored = await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.data.id, companyId: ids.managerA.companyId } });
     expect(stored.secrets).toHaveLength(1);
-    expect(stored.secrets[0]).not.toContain(created.secret);
-    expect(open(stored.secrets[0], vaultKey()!, `webhook:${ids.managerA.companyId}`)).toBe(created.secret);
+    expect(stored.secrets[0]).not.toContain(created.data.secret);
+    expect(open(stored.secrets[0], vaultKey()!, `webhook:${ids.managerA.companyId}`)).toBe(created.data.secret);
 
-    const rotated = await rotateSecretAction("api-a", created.id);
-    if (!rotated.ok || !rotated.secret) throw new Error("rotate failed");
-    expect((await subscriptionsOf(ids.managerA.companyId))[0].secrets).toEqual([created.secret, rotated.secret]);
-    expect((await rotateSecretAction("api-a", created.id)).ok).toBe(false);
-    expect((await dropOldSecretAction("api-a", created.id)).ok).toBe(true);
-    expect((await subscriptionsOf(ids.managerA.companyId))[0].secrets).toEqual([rotated.secret]);
-    expect((await dropOldSecretAction("api-a", created.id)).ok).toBe(false);
+    const rotated = await rotateSecretAction("api-a", created.data.id);
+    if (!rotated.ok || !rotated.data.secret) throw new Error("rotate failed");
+    expect((await subscriptionsOf(ids.managerA.companyId))[0].secrets).toEqual([created.data.secret, rotated.data.secret]);
+    expect((await rotateSecretAction("api-a", created.data.id)).ok).toBe(false);
+    expect((await dropOldSecretAction("api-a", created.data.id)).ok).toBe(true);
+    expect((await subscriptionsOf(ids.managerA.companyId))[0].secrets).toEqual([rotated.data.secret]);
+    expect((await dropOldSecretAction("api-a", created.data.id)).ok).toBe(false);
 
-    expect((await updateWebhookAction("api-a", { id: created.id, url: "https://hooks.example.com/in", events: ["case.raised"], on: false })).ok).toBe(true);
-    expect(await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.id, companyId: ids.managerA.companyId } })).toMatchObject({ on: false, events: ["case.raised"] });
-    expect(await updateWebhookAction("api-a", { id: created.id, url: "http://x.example", events: ["case.raised"] })).toEqual({ ok: false, error: "settingsWebhooks.errorHttps" });
+    expect((await updateWebhookAction("api-a", { id: created.data.id, url: "https://hooks.example.com/in", events: ["case.raised"], on: false })).ok).toBe(true);
+    expect(await db.webhookSubscription.findUniqueOrThrow({ where: { id: created.data.id, companyId: ids.managerA.companyId } })).toMatchObject({ on: false, events: ["case.raised"] });
+    expect(await updateWebhookAction("api-a", { id: created.data.id, url: "http://x.example", events: ["case.raised"] })).toEqual({ ok: false, error: "settingsWebhooks.errorHttps" });
 
-    expect((await deleteWebhookAction("api-a", created.id)).ok).toBe(true);
+    expect((await deleteWebhookAction("api-a", created.data.id)).ok).toBe(true);
     expect(await db.webhookSubscription.count({ where: { companyId: ids.managerA.companyId } })).toBe(0);
 
     const log = await audits(ids.managerA.companyId);
@@ -93,7 +93,7 @@ describe("API webhooks page", () => {
     const text = JSON.stringify(log);
     expect(text).not.toContain("whsec_");
     expect(text).not.toContain("token=abc");
-    expect(text).not.toContain(rotated.secret);
+    expect(text).not.toContain(rotated.data.secret);
   });
 
   it("flips the send switch and audits it", async () => {

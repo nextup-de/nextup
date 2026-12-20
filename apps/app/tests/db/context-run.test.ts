@@ -84,7 +84,7 @@ describe("with the mock provider", () => {
     signIn(c);
     expect(await loadContextStatus(c.id)).toBe("idle");
 
-    expect(await startContextRunAction(c.slug)).toEqual({ ok: true });
+    expect(await startContextRunAction(c.slug)).toEqual({ ok: true, data: null });
     expect(await loadContextStatus(c.id)).toBe("running");
 
     const { providerFor } = await realProvider();
@@ -183,7 +183,7 @@ describe("the review", () => {
 
   it("discarding removes the text and leaves the profile", async () => {
     const c = await ready("discard");
-    expect(await discardContextDraftAction(c.slug)).toEqual({ ok: true });
+    expect(await discardContextDraftAction(c.slug)).toEqual({ ok: true, data: null });
     expect((await db.companyContextRun.findUnique({ where: { companyId: c.id } }))?.draft).toBeNull();
     expect((await profile(c))?.vision).toBe("Old vision");
   });
@@ -194,7 +194,7 @@ describe("the review", () => {
     expect(await discardContextDraftAction(c.slug)).toEqual({ ok: false, error: "settingsSetupContext.errForbidden" });
     expect(await startContextRunAction(c.slug)).toEqual({ ok: false, error: "settingsSetupContext.errForbidden" });
     signIn(c);
-    expect(await startContextRunAction(c.slug)).toEqual({ ok: true });
+    expect(await startContextRunAction(c.slug)).toEqual({ ok: true, data: null });
     const run = await loadContextRun(c.id);
     expect(run?.status).toBe("running");
     expect(run?.draft).toBeNull();

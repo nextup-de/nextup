@@ -71,23 +71,23 @@ describe("ADM org editor", () => {
     viewer = asViewer(co.a, co.a.admin, "manager");
     const slug = co.a.slug;
 
-    expect(await addUnitAction(slug, { key: "ENG", name: "Engineering", kind: "dept", headcount: 3, parentId: null })).toEqual({ ok: true });
+    expect(await addUnitAction(slug, { key: "ENG", name: "Engineering", kind: "dept", headcount: 3, parentId: null })).toEqual({ ok: true, data: null });
     const unit = (await loadKnowledge(co.a.id)).units[0];
     expect(unit).toMatchObject({ key: "ENG" });
     expect(await addUnitAction(slug, { key: "ENG", name: "Again", kind: "dept", headcount: 1, parentId: null })).toEqual({ ok: false, error: "settingsOrg.errKeyDuplicate" });
 
-    expect(await addRoleAction(slug, { orgUnitId: unit.id, title: "Engineering lead", reportsToId: null, decides: ["tools"], spendLimitEur: 500 })).toEqual({ ok: true });
+    expect(await addRoleAction(slug, { orgUnitId: unit.id, title: "Engineering lead", reportsToId: null, decides: ["tools"], spendLimitEur: 500 })).toEqual({ ok: true, data: null });
     const role = (await loadKnowledge(co.a.id)).roles[0];
-    expect(await addSeatAction(slug, role.id, "Seat 1", null)).toEqual({ ok: true });
+    expect(await addSeatAction(slug, role.id, "Seat 1", null)).toEqual({ ok: true, data: null });
     const seat = (await loadKnowledge(co.a.id)).holders[0];
 
     // A user of another company cannot be linked; a member of this one can.
     expect(await linkSeatAction(slug, seat.id, co.b.member)).toEqual({ ok: false, error: "settingsOrg.errMember" });
-    expect(await linkSeatAction(slug, seat.id, co.a.member)).toEqual({ ok: true });
+    expect(await linkSeatAction(slug, seat.id, co.a.member)).toEqual({ ok: true, data: null });
 
     const route = { key: "r1", type: "Engineering request", keywords: ["tool", "build"], ownerRoleId: role.id, deputyRoleId: null, buddyRoleId: null, wait: "2d" };
     expect(await saveRouteAction(slug, { ...route, ownerRoleId: null })).toEqual({ ok: false, error: "settingsOrg.errRouteNoOwner" });
-    expect(await saveRouteAction(slug, route)).toEqual({ ok: true });
+    expect(await saveRouteAction(slug, route)).toEqual({ ok: true, data: null });
 
     const row = await db.company.findUniqueOrThrow({ where: { id: co.a.id } });
     const seed = await companySeed(row);

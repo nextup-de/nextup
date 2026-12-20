@@ -72,12 +72,12 @@ export function SupportAccess({ slug, grant, breakGlassUntil, log, newerHref, ol
       if (kind === "grant") {
         const r = await grantSupportAction(slug, { hours, reason });
         if (!r.ok) return setError(r.error);
-        setCode(r.code);
-        setNotice(t("settingsSupport.toastGranted", { time: time(r.until) }));
+        setCode(r.data.code);
+        setNotice(t("settingsSupport.toastGranted", { time: time(r.data.until) }));
       } else {
         const r = await extendSupportAction(slug, { hours });
         if (!r.ok) return setError(r.error);
-        setNotice(t("settingsSupport.toastExtended", { time: time(r.until) }));
+        setNotice(t("settingsSupport.toastExtended", { time: time(r.data.until) }));
       }
       setError(null);
       setDialog(null);

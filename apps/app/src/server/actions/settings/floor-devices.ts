@@ -12,13 +12,13 @@ import { hashFloor } from "@/lib/db/floor";
 import { settingsActor } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { type ActionResult, ok, fail } from "../result";
 
 export type DeviceResult =
-  | { ok: true; deviceId: string; label: string; pairCode: string; until: string }
-  | { ok: false; error: MessageKey };
-export type DeviceActionResult = { ok: true } | { ok: false; error: MessageKey };
-export type PairCodeResult = { ok: true; pairCode: string; until: string } | { ok: false; error: MessageKey };
-export type FloorCodeResult = { ok: true; code: string } | { ok: false; error: MessageKey };
+  ActionResult<{ deviceId: string; label: string; pairCode: string; until: string }>;
+export type DeviceActionResult = ActionResult;
+export type PairCodeResult = ActionResult<{ pairCode: string; until: string }>;
+export type FloorCodeResult = ActionResult<{ code: string }>;
 
 const FORBIDDEN: MessageKey = "settingsCompany.forbidden";
 const AUDIT_FAILED: MessageKey = "settingsCompany.auditFailed";
@@ -48,18 +48,18 @@ async function withFreshCode<T>(
       const r = await run(code, hashFloor(companyId, code));
       return r.ok ? { ok: true, code, value: r.value } : { ok: false, error: AUDIT_FAILED };
     } catch (e) {
-      if (e instanceof Refused) return { ok: false, error: e.key };
+      if (e instanceof Refused) return fail(e.key);
       if (!clash(e)) throw e;
     }
   }
-  return { ok: false, error: "floorDevices.errCode" };
+  return fail("floorDevices.errCode");
 }
 
 export async function createDeviceAction(slug: string, input: { label: string; areaIds: string[] }): Promise<DeviceResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, error: FORBIDDEN };
+  if (!viewer) return fail(FORBIDDEN);
   const label = typeof input.label === "string" ? input.label.trim() : "";
-  if (label.length < 1 || label.length > 60) return { ok: false, error: "floorDevices.errLabel" };
+  if (label.length < 1 || label.length > 60) return fail("floorDevices.errLabel");
   const areaIds = [...new Set(Array.isArray(input.areaIds) ? input.areaIds.filter((a): a is string => typeof a === "string") : [])];
   const { companyId } = viewer;
 
@@ -85,13 +85,13 @@ export async function createDeviceAction(slug: string, input: { label: string; a
   );
   if (!r.ok) return r;
   refresh(slug);
-  return { ok: true, deviceId: r.value, label, pairCode: r.code, until: until.toISOString() };
+  return ok({ deviceId: r.value, label, pairCode: r.code, until: until.toISOString() });
 }
 
 export async function newPairCodeAction(slug: string, deviceId: string): Promise<PairCodeResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, error: FORBIDDEN };
-  if (typeof deviceId !== "string" || !deviceId) return { ok: false, error: "floorDevices.errDevice" };
+  if (!viewer) return fail(FORBIDDEN);
+  if (typeof deviceId !== "string" || !deviceId) return fail("floorDevices.errDevice");
   const { companyId } = viewer;
 
   const until = pairUntil();
@@ -111,13 +111,13 @@ export async function newPairCodeAction(slug: string, deviceId: string): Promise
   );
   if (!r.ok) return r;
   refresh(slug);
-  return { ok: true, pairCode: r.code, until: until.toISOString() };
+  return ok({ pairCode: r.code, until: until.toISOString() });
 }
 
 export async function removeDeviceAction(slug: string, deviceId: string): Promise<DeviceActionResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, error: FORBIDDEN };
-  if (typeof deviceId !== "string" || !deviceId) return { ok: false, error: "floorDevices.errDevice" };
+  if (!viewer) return fail(FORBIDDEN);
+  if (typeof deviceId !== "string" || !deviceId) return fail("floorDevices.errDevice");
   const { companyId } = viewer;
   try {
     const r = await audited<string>(
@@ -133,19 +133,19 @@ export async function removeDeviceAction(slug: string, deviceId: string): Promis
         return row.label;
       },
     );
-    if (!r.ok) return { ok: false, error: AUDIT_FAILED };
+    if (!r.ok) return fail(AUDIT_FAILED);
   } catch (e) {
-    if (e instanceof Refused) return { ok: false, error: e.key };
+    if (e instanceof Refused) return fail(e.key);
     throw e;
   }
   refresh(slug);
-  return { ok: true };
+  return ok();
 }
 
 export async function issueFloorCodeAction(slug: string, userId: string): Promise<FloorCodeResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, error: FORBIDDEN };
-  if (typeof userId !== "string" || !userId) return { ok: false, error: "floorDevices.errMember" };
+  if (!viewer) return fail(FORBIDDEN);
+  if (typeof userId !== "string" || !userId) return fail("floorDevices.errMember");
   const { companyId } = viewer;
 
   // Six digits are a small space: when another person of this company holds the same code, draw again.
@@ -171,5 +171,5 @@ export async function issueFloorCodeAction(slug: string, userId: string): Promis
   );
   if (!r.ok) return r;
   refresh(slug);
-  return { ok: true, code: r.code };
+  return ok({ code: r.code });
 }
