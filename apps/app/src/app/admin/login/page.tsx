@@ -4,7 +4,8 @@
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/server/actions/admin";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
-import { AuthShell, AuthTitle } from "@/components/auth/AuthShell";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthTitle } from "@/components/auth/AuthTitle";
 import { isMicrosoftError, MICROSOFT_ERRORS } from "@/features/auth/entra";
 import { getT } from "@/i18n/server";
 import { companyForFlags } from "@/lib/db/flags";

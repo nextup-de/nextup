@@ -11,17 +11,6 @@ import { useFormat, useT } from "@/i18n/client";
 import { shows } from "@/lib/utils/quiet";
 import s from "./DashboardBoard.module.css";
 
-export function SavedTile({ saved, onOpen, delay }: { saved: Saved; onOpen: () => void; delay: number }) {
-  const t = useT();
-  const fmt = useFormat();
-  return (
-    <button type="button" className={s.tile} data-accent="saved" onClick={onOpen} data-testid="dashboard-tile-saved" style={{ animationDelay: delay + "ms" }}>
-      <span className={s.tileLabel}><span className={s.tileDot} aria-hidden="true" />{t("metrics.savedTitle")}</span>
-      <span className={s.tileValue}>{fmt.euro(saved.eur)}</span>
-    </button>
-  );
-}
-
 export function SavedOverlay({ saved, onClose, close }: { saved: Saved; onClose: () => void; close: React.ReactNode }) {
   const t = useT();
   const fmt = useFormat();

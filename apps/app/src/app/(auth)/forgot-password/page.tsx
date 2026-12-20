@@ -1,6 +1,7 @@
 // No password reset: a login code is personal and a manager issues a new one (ADM D11, G-018).
 import { getT } from "@/i18n/server";
-import { AuthShell, AuthTitle } from "@/components/auth/AuthShell";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthTitle } from "@/components/auth/AuthTitle";
 export async function generateMetadata() {
   return { title: (await getT())("auth.metaResetPassword") };
 }

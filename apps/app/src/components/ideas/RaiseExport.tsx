@@ -6,11 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { exportFileName, exportHtml, exportParts, exportText, type ExportAnalysis, type ExportIdea } from "@/features/ideas/export";
+import { Copy, Doc, Pdf } from "./exportIcons";
 import s from "./RaiseExport.module.css";
 
-const Copy = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>;
-const Doc = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>;
-const Pdf = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>;
 
 export function RaiseExport({ idea, analysis, byAi, onBack, onClose }: {
   idea: ExportIdea; // what the author wrote and chose, with the byline and receiver

@@ -3,21 +3,19 @@
 // the work the person shares; and Language, Mails and Microsoft 365 as one line each that opens. Ideas › Mine is in the
 // nav, so nothing here links to what you sent; an empty block is not drawn.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { profileOf } from "@/features/demo/profiles";
 import { personHref } from "@/features/people/links";
 import styles from "./ProfileView.module.css";
 import { M365Card } from "./M365Card";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { NotifySettings } from "./NotifySettings";
 import type { M365Card as M365CardData } from "@/server/m365-profile";
 import { AwayCard } from "@/components/overload/AwayCard";
 import { AwayForOthers } from "@/components/overload/AwayForOthers";
-import { Banner, DeptChip, Fold, PageHeader, PersonFace, SectionCard, ShowAll, useCapped } from "@/components/ui/elements";
-import { setLocale } from "@/i18n/actions";
-import { useLocale, useT } from "@/i18n/client";
-import { LOCALES, type Locale, type MessageKey } from "@/i18n";
+import { DeptChip, PageHeader, PersonFace, SectionCard, ShowAll, useCapped } from "@/components/ui/elements";
+import { useT } from "@/i18n/client";
+import type { MessageKey } from "@/i18n";
 import { ideaPath } from "@/features/ideas/page-path";
 
 type WorkKind = "ideaRaised" | "problemRaised" | "collaboration" | "idea";
@@ -35,8 +33,6 @@ const CASE_STATUS: Record<string, MessageKey> = {
   building: "profile.statusBuilding",
   shipped: "profile.statusShipped",
 };
-// Each language is named in its own language, so these are never translated.
-const LANGUAGE_KEY: Record<Locale, MessageKey> = { de: "profile.languageGerman", en: "profile.languageEnglish" };
 
 export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; mailPrefs?: { template: string; on: boolean }[] | null }) {
   const ctx = useDemo();
@@ -110,28 +106,4 @@ function PersonLink({ name, subtitle, href }: { name: string; subtitle: string; 
   const { href: withPrefix } = useDemo();
   const body = <><PersonFace name={name} /><span><strong>{name}</strong><small>{subtitle}</small></span></>;
   return href ? <Link href={withPrefix(href)} className={styles.person}>{body}<span className={styles.arrow} aria-hidden="true">→</span></Link> : <div className={styles.person}>{body}</div>;
-}
-
-/** The language of the app for this person: a cookie (and the profile when signed in), then a refresh. */
-function LanguageSwitch() {
-  const t = useT();
-  const locale = useLocale();
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const choose = (next: Locale) => {
-    if (next === locale) return;
-    setError(null);
-    start(async () => {
-      const res = await setLocale(next);
-      if (res.ok) router.refresh();
-      else setError(res.error);
-    });
-  };
-  return <Fold name="language" summary={t("profile.language")} meta={t(LANGUAGE_KEY[locale])} open={error !== null}>
-    <div role="radiogroup" aria-label={t("profile.language")} className={styles.languages}>
-      {LOCALES.map((l) => <button key={l} type="button" role="radio" lang={l} aria-checked={l === locale} disabled={pending} className={styles.segment} onClick={() => choose(l)}>{t(LANGUAGE_KEY[l])}</button>)}
-    </div>
-    {error ? <Banner tone="error">{error}</Banner> : null}
-  </Fold>;
 }
