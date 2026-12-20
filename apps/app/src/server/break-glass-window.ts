@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseWindow, type BreakGlassWindow } from "@/features/admin/break-glass";
 
-export const BREAK_GLASS_DIR_DEFAULT = "/run/nextup/break-glass";
+const BREAK_GLASS_DIR_DEFAULT = "/run/nextup/break-glass";
 
 /** The current window, or null when the file is missing or unreadable. */
 export async function readBreakGlassWindow(): Promise<BreakGlassWindow | null> {

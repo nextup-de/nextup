@@ -37,20 +37,20 @@ describe("API tokens page", () => {
     const made = await createTokenAction("tok-a", { name: "SAP bridge", scopes: ["org:read", "cases:read"], expiry: "90d" });
     expect(made.ok).toBe(true);
     if (!made.ok) return;
-    expect(made.token).toMatch(/^nxt_/);
+    expect(made.data.token).toMatch(/^nxt_/);
 
     const row = await db.apiToken.findFirstOrThrow({ where: { companyId: ids.managerA.companyId, name: "SAP bridge" } });
     expect(row.createdBy).toBe(ids.managerA.userId);
     expect(row.expiresAt).not.toBeNull();
-    expect(row.hash).not.toBe(made.token);
+    expect(row.hash).not.toBe(made.data.token);
 
-    const resolved = await resolveToken(made.token);
+    const resolved = await resolveToken(made.data.token);
     expect(resolved).toMatchObject({ companySlug: "tok-a", scopes: expect.arrayContaining(["org:read"]) });
 
     expect(await createTokenAction("tok-a", { name: "sap bridge", scopes: ["org:read"], expiry: "never" })).toEqual({ ok: false, error: "settingsApiTokens.errNameInUse" });
 
-    expect(await revokeTokenAction("tok-a", row.id)).toEqual({ ok: true });
-    expect(await resolveToken(made.token)).toBeNull();
+    expect(await revokeTokenAction("tok-a", row.id)).toEqual({ ok: true, data: null });
+    expect(await resolveToken(made.data.token)).toBeNull();
     expect(await revokeTokenAction("tok-a", row.id)).toEqual({ ok: false, error: "settingsApiTokens.errGone" });
 
     const audits = await db.auditEvent.findMany({ where: { companyId: ids.managerA.companyId, action: { in: ["audit.token.created", "audit.token.revoked"] } } });

@@ -1,4 +1,5 @@
 // What the Files page knows about a file or folder, read from a Graph driveItem (plan FIL). Pure.
+import { textOr } from "@/lib/utils/guards";
 export type FileKind = "sheet" | "pdf" | "doc" | "slides" | "image" | "folder" | "other";
 
 export type FileRow = {
@@ -47,13 +48,12 @@ export function extOf(name: string): string {
 export const kindOf = (name: string): FileKind => KINDS[extOf(name)] ?? "other";
 
 const record = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
-const text = (v: unknown): string => (typeof v === "string" ? v : "");
 const whole = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0);
-const person = (v: unknown): string => (record(v) && record(v.user) ? text(v.user.displayName) : "");
+const person = (v: unknown): string => (record(v) && record(v.user) ? textOr(v.user.displayName) : "");
 
 /** The path of a driveItem's folder relative to the drive root: Graph says "/drives/<id>/root:/Supplier data". */
 function parentOf(ref: unknown): string {
-  const path = record(ref) ? text(ref.path) : "";
+  const path = record(ref) ? textOr(ref.path) : "";
   const at = path.indexOf("root:");
   return at < 0 ? "" : path.slice(at + 5).replace(/^\/+|\/+$/g, "");
 }
@@ -61,7 +61,7 @@ function parentOf(ref: unknown): string {
 /** One FileRow from a Graph driveItem, or null for an answer that has no id or name. */
 export function rowOf(item: unknown): FileRow | null {
   if (!record(item)) return null;
-  const id = text(item.id), name = text(item.name);
+  const id = textOr(item.id), name = textOr(item.name);
   if (!id || !name) return null;
   const isFolder = record(item.folder);
   return {
@@ -72,10 +72,10 @@ export function rowOf(item: unknown): FileRow | null {
     isFolder,
     childCount: isFolder ? whole((item.folder as Record<string, unknown>).childCount) : 0,
     modifiedBy: person(item.lastModifiedBy),
-    modifiedAt: text(item.lastModifiedDateTime),
+    modifiedAt: textOr(item.lastModifiedDateTime),
     createdBy: person(item.createdBy),
-    createdAt: text(item.createdDateTime),
-    webUrl: text(item.webUrl),
+    createdAt: textOr(item.createdDateTime),
+    webUrl: textOr(item.webUrl),
     parentPath: parentOf(item.parentReference),
   };
 }

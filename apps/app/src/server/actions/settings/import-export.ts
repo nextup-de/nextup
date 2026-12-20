@@ -9,11 +9,12 @@ import type { MessageKey } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { applyStructureCsv, loadCurrent, type Applied } from "@/lib/db/structure-csv";
 import { recordAudit, settingsActor } from "@/server/audit/record";
+import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
 type Failure = Extract<MessageKey, `settingsImport.err${string}`>;
-export type CheckOutcome = { ok: true; result: CheckResult } | { ok: false; error: Failure };
-export type ApplyOutcome = { ok: true; applied: Applied } | { ok: false; error: Failure; errors?: CsvError[] };
+export type CheckOutcome = ActionResult<{ result: CheckResult }, Failure>;
+export type ApplyOutcome = ActionResult<{ applied: Applied }, Failure, { errors?: CsvError[] }>;
 
 /** The files of the form, by kind. A kind that was not chosen is absent; one over 5 MB is refused. */
 async function readFiles(form: FormData): Promise<StructureFiles | Failure> {
@@ -29,21 +30,21 @@ async function readFiles(form: FormData): Promise<StructureFiles | Failure> {
 
 export async function checkImportAction(slug: string, form: FormData): Promise<CheckOutcome> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsImport.errForbidden" };
+  if (!admin) return fail("settingsImport.errForbidden");
   const files = await readFiles(form);
-  if (typeof files === "string") return { ok: false, error: files };
-  return { ok: true, result: checkStructureCsv(files, await loadCurrent(admin.companyId)) };
+  if (typeof files === "string") return fail(files);
+  return ok({ result: checkStructureCsv(files, await loadCurrent(admin.companyId)) });
 }
 
 class AuditFailed extends Error {}
 
 export async function applyImportAction(slug: string, form: FormData): Promise<ApplyOutcome> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsImport.errForbidden" };
+  if (!admin) return fail("settingsImport.errForbidden");
   const files = await readFiles(form);
-  if (typeof files === "string") return { ok: false, error: files };
-  const { ok, errors, plan } = checkStructureCsv(files, await loadCurrent(admin.companyId));
-  if (!ok) return { ok: false, error: "settingsImport.errNotClean", errors };
+  if (typeof files === "string") return fail(files);
+  const { ok: clean, errors, plan } = checkStructureCsv(files, await loadCurrent(admin.companyId));
+  if (!clean) return fail("settingsImport.errNotClean", { errors });
   try {
     const applied = await getDb().$transaction(
       async (tx) => {
@@ -63,10 +64,10 @@ export async function applyImportAction(slug: string, form: FormData): Promise<A
       { timeout: 300_000, maxWait: 10_000 },
     );
     for (const part of ["org", "routing", "members"]) revalidatePath(`${companyPrefix(slug)}/settings/${part}`);
-    return { ok: true, applied };
+    return ok({ applied });
   } catch (err) {
-    if (err instanceof AuditFailed) return { ok: false, error: "settingsImport.errAudit" };
-    if (err instanceof Error && err.message.startsWith("import:")) return { ok: false, error: "settingsImport.errChanged" };
+    if (err instanceof AuditFailed) return fail("settingsImport.errAudit");
+    if (err instanceof Error && err.message.startsWith("import:")) return fail("settingsImport.errChanged");
     throw err;
   }
 }

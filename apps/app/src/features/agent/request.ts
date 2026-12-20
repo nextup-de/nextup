@@ -5,8 +5,8 @@ import type { ReducedProject, Step } from "@/features/projects/types";
 import type { AgentRequest } from "./contract";
 import { stepIsOpen, type Ride } from "./select";
 import type { AgentSuggestionKind } from "./types";
+import { cut } from "@/lib/utils/text";
 
-const clip = (s: string, max: number): string => (s.length <= max ? s : s.slice(0, max));
 /** At most this many steps go out: the open ones first. */
 const MAX_STEPS = 60;
 
@@ -21,14 +21,14 @@ export function agentRequestOf(
   const open = p.steps.filter(stepIsOpen);
   const rest = p.steps.filter((s) => !stepIsOpen(s));
   return {
-    company: clip(company, 120) || "-",
+    company: cut(company, 120) || "-",
     locale: locale === "de" ? "de" : "en",
     today,
     project: {
       id: p.id,
-      title: clip(p.title, 300),
-      goal: p.goal ? clip(p.goal.goal, 400) : null,
-      done_when: p.goal ? clip(p.goal.doneWhen, 400) : null,
+      title: cut(p.title, 300),
+      goal: p.goal ? cut(p.goal.goal, 400) : null,
+      done_when: p.goal ? cut(p.goal.doneWhen, 400) : null,
       done_by: p.doneBy,
       paused_until: p.pausedUntil !== null && p.pausedUntil >= today ? p.pausedUntil : null,
       last_activity_day: p.lastActivityDay,
@@ -37,12 +37,12 @@ export function agentRequestOf(
       week_sent: checkInDay !== null && p.latestUpdate?.week === checkInDay,
       steps: [...open, ...rest].slice(0, MAX_STEPS).map((s) => ({
         id: s.id,
-        title: clip(s.text, 200),
+        title: cut(s.text, 200),
         role: s.role ?? null,
         column: s.column,
         due_day: s.dueDay,
-        owner: s.ownerUserId ? clip(roleLabel(s) ?? "no owner", 80) : "no owner",
-        blocked_why: s.column === "blocked" && s.why ? clip(s.why, 400) : null,
+        owner: s.ownerUserId ? cut(roleLabel(s) ?? "no owner", 80) : "no owner",
+        blocked_why: s.column === "blocked" && s.why ? cut(s.why, 400) : null,
       })),
       facts: rides.slice(0, 40).map((r) => ({ id: r.id, kind: r.kind, step_id: r.stepId, day: r.dueDay ?? r.day })),
     },

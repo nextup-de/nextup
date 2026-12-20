@@ -19,9 +19,9 @@ export type Net = { fetch?: FetchLike; timeoutMs?: number };
 type Kind = "azure-openai" | "openai-compatible" | "local";
 
 /** The model name sent to the stack's brain: it answers with its own model, whatever the request names. */
-export const STACK_MODEL = "stack";
+const STACK_MODEL = "stack";
 
-export function chatUrl(kind: Kind, endpoint: string | null): string {
+function chatUrl(kind: Kind, endpoint: string | null): string {
   if (!endpoint) throw new Error(`The ${kind} endpoint is not set.`);
   if (kind === "azure-openai") {
     const host = endpoint.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
@@ -31,7 +31,7 @@ export function chatUrl(kind: Kind, endpoint: string | null): string {
   return `${endpoint.trim().replace(/\/+$/, "")}/chat/completions`;
 }
 
-export function modelFor(kind: Kind, s: AiSettings): string {
+function modelFor(kind: Kind, s: AiSettings): string {
   if (kind === "local") return STACK_MODEL;
   return kind === "azure-openai" ? s.deployment || s.model : s.model;
 }

@@ -97,7 +97,7 @@ beforeAll(async () => {
   viewer = { userId: adminId, companyId, companySlug: slug, name: "Adm Inistrator", handle: null, role: "manager", epoch: 0, issuedAt: 0 };
   const made = await createTokenAction(slug, { name: "acceptance", scopes: SCOPES, expiry: "never" });
   if (!made.ok) throw new Error("token creation failed: " + made.error);
-  token = made.token;
+  token = made.data.token;
 
   server = http.createServer((req, res) => {
     let body = "";
@@ -172,9 +172,9 @@ describe("API acceptance", () => {
     // 5. Sending on, a subscription from the webhooks page, a v1 POST, one signed delivery.
     expect((await setWebhooksSendingAction(slug, true)).ok).toBe(true);
     const created = await createWebhookAction(slug, { url: "https://hooks.example.com/in", events: ["case.raised"], on: true });
-    if (!created.ok || !created.id || !created.secret) throw new Error("webhook creation failed");
+    if (!created.ok || !created.data.id || !created.data.secret) throw new Error("webhook creation failed");
     // The page only takes https; the receiver is local http, so point the stored subscription at it.
-    await db.webhookSubscription.update({ where: { id: created.id, companyId }, data: { url: receiverUrl } });
+    await db.webhookSubscription.update({ where: { id: created.data.id, companyId }, data: { url: receiverUrl } });
 
     await dispatchOnce(); // starts the company's cursor at its newest event: history sends nothing
     const posted = await casesCreate(
@@ -195,7 +195,7 @@ describe("API acceptance", () => {
     const got = received[0];
     const parsed = parseSignatureHeader(got.signature);
     if (!parsed) throw new Error("the signature header does not parse");
-    expect(parsed.v1).toContain(signBody(created.secret, parsed.timestamp, got.body));
+    expect(parsed.v1).toContain(signBody(created.data.secret, parsed.timestamp, got.body));
     expect(signaturePayload(parsed.timestamp, got.body)).toBe(`${parsed.timestamp}.${got.body}`);
     const envelope = WebhookEnvelope.parse(JSON.parse(got.body));
     expect(envelope.event.type).toBe("case.raised");

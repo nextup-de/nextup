@@ -22,6 +22,7 @@ import { settingsActor, type AuditEntry } from "@/server/audit/record";
 import { sendTestRecord } from "@/server/logsink";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { asRecord } from "@/lib/utils/guards";
 
 export type SignInResult =
   | { ok: true; token?: string; test?: { ok: boolean; detail: string } }
@@ -46,8 +47,6 @@ function entry(admin: Admin, system: System, action: AuditAction, changes: Retur
 
 const rowOf = (tx: Tx, companyId: string, system: System): Promise<Row | null> =>
   tx.integration.findUnique({ where: where(companyId, system), select: { on: true, settings: true, secretSealed: true, account: true } });
-
-const asRecord = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 /** Demo companies hold no real people: the sign-in and provisioning cards stay off there. */
 async function isDemo(companyId: string): Promise<boolean> {

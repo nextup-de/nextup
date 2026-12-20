@@ -14,6 +14,7 @@ import { getDb } from "@/lib/db/client";
 import { dashboardData, type DashboardInput } from "@/lib/db/metrics";
 import { recordAudit } from "@/server/audit/record";
 import { companyAdminOf } from "./settings/guard";
+import { formTrimmed } from "@/lib/utils/form";
 
 const KINDS = ["30d", "quarter", "golive"] as const;
 const MAX_CSV_BYTES = 100_000;
@@ -56,10 +57,6 @@ export type SaveBaselineResult =
   | { error: "period" | "source" | "too-large" }
   | { error: "csv"; reason: "header" | "key" | "value"; line: number };
 
-const text = (form: FormData, key: string): string => {
-  const v = form.get(key);
-  return typeof v === "string" ? v.trim() : "";
-};
 
 /**
  * Fields: `fromDate`, `toDate` (ISO, first and last day of the fixed period; a working-days company), or
@@ -77,11 +74,11 @@ export async function saveBaselineAction(slug: string, form: FormData): Promise<
   let fromDate: string | null = null;
   let toDate: string | null = null;
   if (company.stage === "demo") {
-    fromDay = Number(text(form, "fromDay"));
-    toDay = Number(text(form, "toDay"));
+    fromDay = Number(formTrimmed(form, "fromDay"));
+    toDay = Number(formTrimmed(form, "toDay"));
   } else {
-    fromDate = text(form, "fromDate");
-    toDate = text(form, "toDate");
+    fromDate = formTrimmed(form, "fromDate");
+    toDate = formTrimmed(form, "toDate");
     if (!ISO.test(fromDate) || !ISO.test(toDate)) return { error: "period" };
     const calendar = await loadCalendar(companyId);
     const at = (iso: string) => new Date(iso + "T12:00:00Z");
@@ -96,7 +93,7 @@ export async function saveBaselineAction(slug: string, form: FormData): Promise<
   const csv = typeof raw === "string" ? raw : raw instanceof File ? await raw.text() : "";
   if (csv.trim() !== "") {
     if (Buffer.byteLength(csv, "utf8") > MAX_CSV_BYTES) return { error: "too-large" };
-    const source = text(form, "source");
+    const source = formTrimmed(form, "source");
     if (source === "") return { error: "source" };
     const parsed = baselineFromCsv(csv);
     if ("error" in parsed) return { error: "csv", reason: parsed.error, line: parsed.line };

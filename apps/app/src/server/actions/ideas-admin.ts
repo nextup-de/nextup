@@ -10,7 +10,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
 
-export type IdeaSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid";
+type IdeaSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid";
 export type IdeaSettingsState = { ok?: boolean; code?: IdeaSettingsCode };
 
 const Form = z.object({ publishThreshold: z.coerce.number().int().min(0).max(100) });

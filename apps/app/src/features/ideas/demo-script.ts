@@ -136,14 +136,6 @@ export const DEMO_CASE = {
     "*Then* The rest of line 3, then lines 1 and 2, if 80 % get a status within two days and repeats halve",
 };
 
-// What the desk did with the script's case on its own, a few seconds after it was published. The demo
-// no longer does it (the player, components/demo/LoopPlayer.tsx, plays the desk's side step by step; it
-// made the inbox show the idea as already read), but the loop test still uses the text.
-export const DESK_REPLY = {
-  afterMs: 8000,
-  text: "Good catch - I have watched that walk to the crib myself. Which tools go on the cart first? Send me the list and I will ask maintenance for the spares today.",
-};
-
 // One message as the script compares it: what the author said (not idea edits travelling along), and
 // for the idea itself only its first paragraph - the context and choices added under it may vary.
 const norm = (text: string, first: boolean) => {

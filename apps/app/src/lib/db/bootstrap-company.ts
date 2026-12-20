@@ -21,7 +21,7 @@ import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "./companies";
 
 /** What happened to the tenant: copied in, left as the console has it, not given, or not a tenant ID. */
-export type BootstrapTenant = "set" | "kept" | "none" | "invalid";
+type BootstrapTenant = "set" | "kept" | "none" | "invalid";
 export type BootstrapResult = { slug: string; created: boolean; tenant: BootstrapTenant };
 
 const INSTALL = { actorKind: "install", actorUserId: null, source: "install", targetKind: "company" } as const;

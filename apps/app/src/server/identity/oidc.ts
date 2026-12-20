@@ -21,7 +21,7 @@ import { secureCookies } from "@/server/issue-session";
 import { SsoError, finishSsoLogin, loginErrorUrl, storeFailedTest, type SsoErrorCode } from "@/server/identity/finish";
 import { safeNext } from "@/server/microsoft-login";
 
-export const OIDC_FLOW_COOKIE = "nextup_oidc_flow";
+const OIDC_FLOW_COOKIE = "nextup_oidc_flow";
 const TIMEOUT_MS = 10_000;
 const CACHE_MS = 60 * 60 * 1000;
 
@@ -84,16 +84,16 @@ function flowCookieOptions(maxAge: number) {
   return { httpOnly: true, sameSite: "lax" as const, path: "/", secure: secureCookies(), maxAge };
 }
 
-export type OidcCompleted = { claims: IdentityClaims; next: string; test: boolean };
+type OidcCompleted = { claims: IdentityClaims; next: string; test: boolean };
 
 /** The adapter plus the flow-aware completion the callback route needs (next, test). */
-export type OidcProvider = IdentityProvider & {
+type OidcProvider = IdentityProvider & {
   startLogin(input: { companyId: string; returnTo: string; test?: boolean }): Promise<LoginStart>;
   complete(input: LoginCallback): Promise<OidcCompleted>;
 };
 
 /** Null when the row is missing, off or unparsable, or its secret does not open. */
-export async function oidcProvider(companyId: string): Promise<OidcProvider | null> {
+async function oidcProvider(companyId: string): Promise<OidcProvider | null> {
   if (!hasDatabase()) return null;
   const config = await configOf(companyId);
   if (!config) return null;

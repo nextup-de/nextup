@@ -13,7 +13,7 @@ import { ledgerInputs, reducedProjects } from "./metrics";
 import { loadCompanyRules } from "./rules";
 
 /** Configured top-level headcount when above 0 (customer-supplied), else the active users. */
-export async function peopleInScope(companyId: string): Promise<number> {
+async function peopleInScope(companyId: string): Promise<number> {
   const db = getDb();
   const top = await db.orgUnit.aggregate({ where: { companyId, parentId: null }, _sum: { headcount: true } });
   const configured = top._sum.headcount ?? 0;

@@ -4,6 +4,7 @@
 // people still decide (§11.2).
 import type { RouteProposal } from "@/features/cases/events";
 import type { Dept, Route } from "@/features/demo/types";
+import { ellipsize } from "@/lib/utils/text";
 
 export type BrainItem = { id: string; title: string; status: string };
 export type BrainRequest = {
@@ -21,8 +22,6 @@ export type BrainProposal = { proposal: RouteProposal; reason: string; sameAs: s
 
 const BRAIN_MAX_KNOWN = 80; // the brain's own limit (services/brain/brain/schemas.py)
 
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-
 // Rows go out with the owner's role and department only - never a name.
 export function brainRequest(
   company: string, idea: { title: string; body: string },
@@ -30,10 +29,10 @@ export function brainRequest(
 ): BrainRequest {
   const dept = (id: string) => depts.find((d) => d.id === id)?.name ?? id;
   return {
-    company: clip(company, 120),
-    idea: { title: clip(idea.title.trim(), 300), body: clip(idea.body.trim(), 5000) },
-    routes: routes.slice(0, 50).map((r) => ({ id: r.id, type: clip(r.type, 200), owner: clip(r.owner.role + ", " + dept(r.owner.dept), 200) })),
-    known: known.slice(0, BRAIN_MAX_KNOWN).map((k) => ({ id: k.id, title: clip(k.title, 300), status: clip(k.status, 40) })),
+    company: ellipsize(company, 120),
+    idea: { title: ellipsize(idea.title.trim(), 300), body: ellipsize(idea.body.trim(), 5000) },
+    routes: routes.slice(0, 50).map((r) => ({ id: r.id, type: ellipsize(r.type, 200), owner: ellipsize(r.owner.role + ", " + dept(r.owner.dept), 200) })),
+    known: known.slice(0, BRAIN_MAX_KNOWN).map((k) => ({ id: k.id, title: ellipsize(k.title, 300), status: ellipsize(k.status, 40) })),
   };
 }
 

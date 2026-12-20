@@ -59,7 +59,7 @@ export function Webhooks({ slug, sending, subs, deliveries, docsHref }: Props) {
     const f = new FormData(e.currentTarget);
     const input = { url: String(f.get("url") ?? ""), events: f.getAll("events").map(String), on: f.get("on") === "on" };
     if (editing) run(() => updateWebhookAction(slug, { id: editing.id, ...input }), () => setOpen(null), "settingsWebhooks.saved");
-    else run(() => createWebhookAction(slug, input), (r) => { setSecret(r.secret ?? null); setOpen(null); }, "settingsWebhooks.saved");
+    else run(() => createWebhookAction(slug, input), (r) => { setSecret(r.data.secret ?? null); setOpen(null); }, "settingsWebhooks.saved");
   };
 
   // A new secret shows on the page; one from Rotate shows inside the open drawer, which would cover the page.
@@ -171,7 +171,7 @@ export function Webhooks({ slug, sending, subs, deliveries, docsHref }: Props) {
               <p className={s.help}>{t("settingsWebhooks.secrets", { n: editing.secretCount })}</p>
               <div className={styles.actions}>
                 <button className={s.soft} type="button" disabled={pending} data-testid="settings-webhooks-rotate"
-                  onClick={() => run(() => rotateSecretAction(slug, editing.id), (r) => { setSecret(r.secret ?? null); setOpen({ ...editing, secretCount: editing.secretCount + 1 }); })}>
+                  onClick={() => run(() => rotateSecretAction(slug, editing.id), (r) => { setSecret(r.data.secret ?? null); setOpen({ ...editing, secretCount: editing.secretCount + 1 }); })}>
                   {t("settingsWebhooks.rotate")}
                 </button>
                 {editing.secretCount > 1 ? <button className={s.soft} type="button" onClick={() => setConfirm("dropOld")} data-testid="settings-webhooks-dropold">{t("settingsWebhooks.dropOld")}</button> : null}

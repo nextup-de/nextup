@@ -16,6 +16,7 @@ import { AGENT_TIMEOUT_MS, HINT_TIMEOUT_MS, PLAN_TIMEOUT_MS } from "@/features/a
 import { companyIdBySlug } from "@/lib/db/companies";
 import { brainConfigured, companyFor, llmFor, withLlm, type BrainOptions, type BrainPolicy, type Counted } from "@/server/brain";
 import { dbLedger, type Estimate, type Ledger, type Unknown } from "./ledger";
+import { cut } from "@/lib/utils/text";
 
 /** What the agent needs of the company: its name, the redaction, and for a planning run the case and the goals. */
 export type AgentCompany = {
@@ -32,15 +33,13 @@ export type AgentBrainOptions = BrainOptions & {
   companyId?: string;
 };
 
-export const AGENT_PURPOSE = "agent";
-export const PLAN_PURPOSE = "agent-plan";
-export const HINT_PURPOSE = "hint";
+const AGENT_PURPOSE = "agent";
+const PLAN_PURPOSE = "agent-plan";
+const HINT_PURPOSE = "hint";
 /** The most a reply may use, in tokens: the estimate a call reserves. A call is reserved at its request's size plus this. */
-export const MAX_OUT_TOKENS = { [AGENT_PURPOSE]: 2000, [PLAN_PURPOSE]: 3000, [HINT_PURPOSE]: 300 } as const;
+const MAX_OUT_TOKENS = { [AGENT_PURPOSE]: 2000, [PLAN_PURPOSE]: 3000, [HINT_PURPOSE]: 300 } as const;
 /** A model without a name of its own (the brain's stack model) is booked under this name until the answer says which one it was. */
-export const STACK_MODEL = "brain-stack";
-
-const clip = (s: string, max: number): string => (s.length <= max ? s : s.slice(0, max));
+const STACK_MODEL = "brain-stack";
 
 export async function companyOf(slug: string, policy: BrainPolicy): Promise<AgentCompany | null> {
   const co = await companyFor(slug, policy);
@@ -82,7 +81,7 @@ export function redactAgentRequest(req: AgentRequest, company: Pick<AgentCompany
   const clean = company.cleanAll(texts);
   if (!clean) return null;
   let i = 0;
-  return mapAgentTexts(req, (_s, max) => clip(clean[i++] ?? "", max));
+  return mapAgentTexts(req, (_s, max) => cut(clean[i++] ?? "", max));
 }
 
 /** What a failed or invalid answer may still tell: the usage the provider reported. */
@@ -193,9 +192,9 @@ export async function askBrainPlanV2(
   const clean = company.cleanAll([company.name, idea.title, idea.body, ...goals.map((g) => g.goal)]);
   if (!clean) return null;
   const request: PlanV2Request = {
-    company: clip(clean[0], 120) || "-",
-    idea: { title: clip(clean[1].trim(), 300), body: clip(clean[2].trim(), 5000) },
-    goals: goals.slice(0, 20).map((_g, i) => ({ name: clip(clean[3 + i], 200), kpi: "" })),
+    company: cut(clean[0], 120) || "-",
+    idea: { title: cut(clean[1].trim(), 300), body: cut(clean[2].trim(), 5000) },
+    goals: goals.slice(0, 20).map((_g, i) => ({ name: cut(clean[3 + i], 200), kpi: "" })),
     templates,
   };
   const body = withLlm(gate, opts, request);
@@ -212,7 +211,7 @@ export async function askBrainHint(
   const clean = company?.cleanAll([company.name, input.idea, input.category, input.reason]);
   if (!company || !clean) return null;
   const request: HintRequest = {
-    company: clip(clean[0], 120) || "-", idea: clip(clean[1], 5000), category: clip(clean[2], 80), reason: clip(clean[3], 2000), locale: input.locale,
+    company: cut(clean[0], 120) || "-", idea: cut(clean[1], 5000), category: cut(clean[2], 80), reason: cut(clean[3], 2000), locale: input.locale,
   };
   const body = withLlm(gate, opts, request);
   if (!body) return null;

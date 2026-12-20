@@ -10,7 +10,7 @@ import { formatDate } from "@/i18n/format";
 import { useLocale, useT } from "@/i18n/client";
 import { REASON_MAX } from "@/features/settings/declined";
 import type { LineDecline, PhaseKey, PhaseLine, PhaseOwner, PhaseStatus, SetupPhase } from "@/features/settings/setup-phases";
-import { declineSystemAction, reopenSystemAction } from "@/server/actions/settings/declined";
+import { declineSystemAction, reopenSystemAction, type DeclineResult } from "@/server/actions/settings/declined";
 import s from "./SetupOverview.module.css";
 
 /** The page reads a dozen tables and asks the mail relay, so it looks less often than the case lists. */
@@ -48,8 +48,8 @@ function Decline({ slug, decline }: { slug: string; decline: LineDecline }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<MessageKey | null>(null);
   const [pending, start] = useTransition();
-  const done = (r: { ok: boolean; reason?: string }) => {
-    if (!r.ok) return setError(r.reason === "reason" ? "settingsSetupPhases.declineErrReason" : "settingsSetupPhases.declineErrFailed");
+  const done = (r: DeclineResult) => {
+    if (!r.ok) return setError(r.error === "reason" ? "settingsSetupPhases.declineErrReason" : "settingsSetupPhases.declineErrFailed");
     setError(null); setAsking(false); setReason("");
     router.refresh();
   };

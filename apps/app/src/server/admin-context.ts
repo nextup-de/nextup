@@ -21,5 +21,3 @@ export const adminContext = cache(async () => {
   const nav = consoleNav(t, { locked: company ? lockedOut(company).length : 0 });
   return { live, outage: databaseOutage(), company, nav };
 });
-
-export type AdminContext = Awaited<ReturnType<typeof adminContext>>;

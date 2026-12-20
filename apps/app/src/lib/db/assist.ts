@@ -58,7 +58,7 @@ export function tsQuery(text: string): string {
 
 const MAX_TERMS = 20;
 /** Most hits one search returns. The assistant asks for 8 (features/assist/tools.ts). */
-export const MAX_DOC_HITS = 10;
+const MAX_DOC_HITS = 10;
 
 type DocRow = { id: string; title: string; snippet: string; classification: string; source: string; text: string | null };
 
@@ -139,16 +139,6 @@ export async function recordTurns(companyId: string, turns: readonly TurnInput[]
     select: { id: true },
   })));
   return rows.at(-1)?.id ?? null;
-}
-
-/** "That solved it" / "Raise it anyway" on the viewer's own answer. */
-export async function rateTurn(companyId: string, userId: string, turnId: string, helpful: boolean): Promise<boolean> {
-  const r = await getDb().assistTurn.updateMany({ where: { companyId, userId, id: turnId, role: "assistant" }, data: { helpful } });
-  return r.count > 0;
-}
-
-export async function linkRaise(companyId: string, userId: string, sessionId: string, caseId: string): Promise<void> {
-  await getDb().assistTurn.updateMany({ where: { companyId, userId, sessionId }, data: { raisedCaseId: caseId, helpful: false } });
 }
 
 /** Deletes turns older than the company's retention. Returns how many went. */

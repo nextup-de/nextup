@@ -6,13 +6,13 @@ import { revalidatePath } from "next/cache";
 import { auditChanges } from "@/features/audit";
 import { checkArea, type AreaFormInput } from "@/features/floor/areas";
 import { companyPrefix } from "@/features/tenant/urls";
-import type { MessageKey } from "@/i18n";
 import { listAreas, removeArea, saveArea, type AreaRow } from "@/lib/db/floor";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { companyAdminOf } from "./guard";
+import { type ActionResult, ok, fail } from "../result";
 
-export type AreaResult = { ok: true } | { ok: false; error: MessageKey };
+export type AreaResult = ActionResult;
 
 const fieldsOf = (a: Pick<AreaRow, "key" | "name" | "unitId" | "roleId" | "anonymous" | "on">) => ({
   key: a.key, name: a.name, unitId: a.unitId, roleId: a.roleId, anonymous: a.anonymous, on: a.on,
@@ -27,23 +27,23 @@ async function audit(companyId: string, admin: { userId: string }, id: string, b
       changes: auditChanges(before && fieldsOf(before), after && fieldsOf(after)),
       source: "settings",
     });
-    return { ok: true };
+    return ok();
   } catch {
-    return { ok: false, error: "settingsAreas.errAudit" };
+    return fail("settingsAreas.errAudit");
   }
 }
 
 const done = (slug: string): AreaResult => {
   revalidatePath(`${companyPrefix(slug)}/settings/areas`);
-  return { ok: true };
+  return ok();
 };
 
 export async function saveAreaAction(slug: string, input: AreaFormInput): Promise<AreaResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsAreas.errForbidden" };
+  if (!admin) return fail("settingsAreas.errForbidden");
   const [knowledge, areas] = await Promise.all([loadKnowledge(admin.companyId), listAreas(admin.companyId)]);
   const before = input.id ? (areas.find((a) => a.id === input.id) ?? null) : null;
-  if (input.id && !before) return { ok: false, error: "settingsAreas.errNotFound" };
+  if (input.id && !before) return fail("settingsAreas.errNotFound");
   const checked = checkArea(input, {
     units: knowledge.units,
     roles: knowledge.roles,
@@ -57,9 +57,9 @@ export async function saveAreaAction(slug: string, input: AreaFormInput): Promis
 
 export async function setAreaOnAction(slug: string, id: string, on: boolean): Promise<AreaResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsAreas.errForbidden" };
+  if (!admin) return fail("settingsAreas.errForbidden");
   const before = (await listAreas(admin.companyId)).find((a) => a.id === id);
-  if (!before) return { ok: false, error: "settingsAreas.errNotFound" };
+  if (!before) return fail("settingsAreas.errNotFound");
   const saved = await saveArea(admin.companyId, { id, key: before.key, name: before.name, unitId: before.unitId, roleId: before.roleId, on }, admin.userId);
   const logged = await audit(admin.companyId, admin, id, before, saved);
   return logged.ok ? done(slug) : logged;
@@ -67,9 +67,9 @@ export async function setAreaOnAction(slug: string, id: string, on: boolean): Pr
 
 export async function removeAreaAction(slug: string, id: string): Promise<AreaResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsAreas.errForbidden" };
+  if (!admin) return fail("settingsAreas.errForbidden");
   const before = (await listAreas(admin.companyId)).find((a) => a.id === id);
-  if (!before) return { ok: false, error: "settingsAreas.errNotFound" };
+  if (!before) return fail("settingsAreas.errNotFound");
   await removeArea(admin.companyId, id);
   const logged = await audit(admin.companyId, admin, id, before, null);
   return logged.ok ? done(slug) : logged;

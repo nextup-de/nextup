@@ -47,7 +47,7 @@ export function ApiTokens({ slug, baseUrl, tokens }: Props) {
       if (r.ok) {
         setError(null);
         setOpen(false);
-        setShown(r.token);
+        setShown(r.data.token);
       } else setError(r.error);
     });
   };

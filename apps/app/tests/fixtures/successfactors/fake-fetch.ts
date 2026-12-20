@@ -15,7 +15,7 @@ export function verifyAssertion(xml: string, certPem: string): boolean {
   }
 }
 
-export type FakeRequest = { method: string; url: string; authorization: string | null; body: string | null };
+type FakeRequest = { method: string; url: string; authorization: string | null; body: string | null };
 
 export type FakeSuccessFactors = {
   fetch: typeof fetch;

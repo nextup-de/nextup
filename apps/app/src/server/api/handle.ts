@@ -28,7 +28,7 @@ export class V1Failure extends Error {
 }
 
 /** The error body (D7). `message` is cut to the contract's 500 characters. */
-export function v1Error(code: Code, message: string, requestId: string, status: number = STATUS[code], headers: Record<string, string> = {}): Response {
+function v1Error(code: Code, message: string, requestId: string, status: number = STATUS[code], headers: Record<string, string> = {}): Response {
   const body: ApiV1Error = { error: { code, message: message.slice(0, 500), requestId } };
   return Response.json(body, { status, headers: { "x-request-id": requestId, "cache-control": "no-store", ...headers } });
 }

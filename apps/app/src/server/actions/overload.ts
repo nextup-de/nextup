@@ -99,7 +99,7 @@ export async function endAway(input: { slug: string; awayId: string }): Promise<
   return { ok: true };
 }
 
-export type Refused = { caseId: string; key: MessageKey; error?: string };
+type Refused = { caseId: string; key: MessageKey; error?: string };
 export type ShareOutcome = { done: string[]; refused: Refused[]; error?: string };
 
 /**

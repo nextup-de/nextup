@@ -3,6 +3,8 @@
 // The run itself is server/scheduler/context-run.ts. AI proposes, never decides: nothing here writes the
 // profile, and a proposal without a source that was really found does not survive the parser.
 import { COMPLIANCE_MAX, LONG_MAX, PRINCIPLES_MAX, PRINCIPLE_MAX } from "./company-forms";
+import { cutAtSentence } from "@/lib/utils/text";
+import { recordOrNull } from "@/lib/utils/guards";
 
 export const CONTEXT_FIELDS = ["vision", "mission", "principles", "businessModel", "complianceRules"] as const;
 export type ContextField = (typeof CONTEXT_FIELDS)[number];
@@ -59,9 +61,6 @@ export function contextPrompt(company: string, hits: readonly ContextHit[]): str
   return `Company: ${company}\n\n<excerpts>\n${lines.join("\n\n")}\n</excerpts>`;
 }
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Obj) : null);
-
 /** The JSON object in a model's answer: as it stands, in a code fence, or between its outermost braces. */
 function jsonIn(answer: string): unknown {
   const text = answer.trim();
@@ -79,13 +78,6 @@ function jsonIn(answer: string): unknown {
   return null;
 }
 
-function clip(text: string, max: number): string {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
-  return (stop > max / 2 ? cut.slice(0, stop + 1) : cut).trim();
-}
-
 /** Lines within what the company form takes: a line over the limit goes, it would be refused on save. */
 function principleLines(v: unknown): string {
   const raw = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" ? v.split("\n") : [];
@@ -101,17 +93,17 @@ function principleLines(v: unknown): string {
  * only with a source that was really found, in text the company form would accept.
  */
 export function parseContextAnswer(answer: string, sources: readonly ContextSource[]): ContextDraft | null {
-  const root = obj(jsonIn(answer));
+  const root = recordOrNull(jsonIn(answer));
   if (!root) return null;
   const known = new Set(sources.map((s) => s.id));
   const fields: ContextDraft["fields"] = {};
   const cited = new Set<string>();
   for (const field of CONTEXT_FIELDS) {
-    const p = obj(root[field]);
+    const p = recordOrNull(root[field]);
     if (!p) continue;
     const ids = Array.isArray(p.sources) ? [...new Set(p.sources.filter((s): s is string => typeof s === "string" && known.has(s)))] : [];
     if (ids.length === 0) continue;
-    const text = field === "principles" ? principleLines(p.text) : typeof p.text === "string" ? clip(p.text.trim(), LIMIT[field]) : "";
+    const text = field === "principles" ? principleLines(p.text) : typeof p.text === "string" ? cutAtSentence(p.text.trim(), LIMIT[field]) : "";
     if (!text) continue;
     fields[field] = { text, sources: ids };
     ids.forEach((id) => cited.add(id));
@@ -135,16 +127,16 @@ export function cleanDraft(draft: ContextDraft, clean: (text: string) => string 
 
 /** A stored draft as the pages read it; anything else in the column reads as no draft. */
 export function readDraft(json: unknown): ContextDraft | null {
-  const root = obj(json);
-  const f = obj(root?.fields);
+  const root = recordOrNull(json);
+  const f = recordOrNull(root?.fields);
   if (!root || !f || !Array.isArray(root.sources)) return null;
   const sources = root.sources.flatMap((v): ContextSource[] => {
-    const s = obj(v);
+    const s = recordOrNull(v);
     return s && typeof s.id === "string" && typeof s.title === "string" && typeof s.url === "string" && isLink(s.url) ? [{ id: s.id, title: s.title, url: s.url }] : [];
   });
   const fields: ContextDraft["fields"] = {};
   for (const field of CONTEXT_FIELDS) {
-    const p = obj(f[field]);
+    const p = recordOrNull(f[field]);
     if (p && typeof p.text === "string" && Array.isArray(p.sources)) {
       fields[field] = { text: p.text, sources: p.sources.filter((s): s is string => typeof s === "string") };
     }

@@ -86,7 +86,7 @@ export type SetupOverviewData = {
 };
 
 /** The newest confirmed hand-over of the company, from its audit trail. */
-export async function loadHandOver(companyId: string): Promise<HandOver | null> {
+async function loadHandOver(companyId: string): Promise<HandOver | null> {
   return handOverOf(await lastAudit(companyId, "audit.setup.handed_over"));
 }
 

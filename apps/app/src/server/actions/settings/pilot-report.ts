@@ -16,21 +16,11 @@ import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import type { SettingsFormState } from "./company";
-
-const str = (f: FormData, k: string) => {
-  const v = f.get(k);
-  return typeof v === "string" ? v : "";
-};
-
-/** The chosen recipients (preference rows with the template on) of the company, sorted. */
-async function chosenIds(companyId: string): Promise<string[]> {
-  const rows = await getDb().notifyPreference.findMany({ where: { companyId, template: PILOT_REPORT_TEMPLATE, on: true }, select: { userId: true } });
-  return rows.map((r) => r.userId).sort();
-}
+import { formText } from "@/lib/utils/form";
 
 /** Replaces the recipient list with the `userId` fields of the form. Anybody who is not an active manager is refused. */
 export async function savePilotReportRecipientsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
-  const slug = str(form, "slug");
+  const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return { error: "settingsCompany.forbidden" };
   const wanted = [...new Set(form.getAll("userId").filter((v): v is string => typeof v === "string" && v !== ""))].sort();
@@ -74,7 +64,7 @@ export async function savePilotReportRecipientsAction(_prev: SettingsFormState, 
  * collides with, or uses up, the Monday mail. A sandbox writes nothing: the person is told so.
  */
 export async function sendMeThisWeekAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
-  const slug = str(form, "slug");
+  const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return { error: "settingsCompany.forbidden" };
   const db = getDb();

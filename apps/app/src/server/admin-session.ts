@@ -44,7 +44,7 @@ export async function issueAdminSession(by?: string, breakGlass = false, via?: A
 const SUPPORT_BY = "support:";
 
 /** The window this break-glass session was opened with (its openedAt), or null (shared code, or not break-glass). */
-export async function breakGlassOpenedAt(): Promise<string | null> {
+async function breakGlassOpenedAt(): Promise<string | null> {
   const secret = usableAuthSecret(process.env.AUTH_SECRET);
   const by = secret ? adminBy((await cookies()).get(ADMIN_COOKIE)?.value, secret) : null;
   return by?.startsWith(BREAK_GLASS_BY) ? by.slice(BREAK_GLASS_BY.length) : null;

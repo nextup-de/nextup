@@ -7,7 +7,7 @@ import { LOCAL_SEED } from "@/features/demo";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 
 const UID: Record<string, string> = { "T. Vogel": "u_tv", "L. Brandt": "u_lb", "H. Sander": "u_hs", "B. Hartmann": "u_bh", "C. Ilg": "u_ci", "Anonymous #4471": "u_js" };
-export const SEATS: SeatRow[] = [
+const SEATS: SeatRow[] = [
   { id: "seat_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },
   { id: "seat_hs", roleId: "role_deputy", label: "H. Sander", userId: "u_hs", sort: 1 },
 ];

@@ -14,6 +14,7 @@ import { epicKeyOf, isOpenProject, jiraIndex, summaryOf, syncMode } from "./map"
 import { jiraIssueUrl } from "./settings";
 import { columnFor, sameState } from "./status";
 import type { JiraAccount, JiraComment, JiraHistory, JiraIssue, JiraSettings } from "./types";
+import { ellipsize } from "@/lib/utils/text";
 
 /** An event for the runner to append as the sync actor (after parseInbound and maySystemAppend). */
 export type PullEvent = {
@@ -38,8 +39,6 @@ export type PullInput = {
 
 export const MAX_COMMENT = 2000;
 const MAX_STEP_TEXT = 500;
-
-const cut = (text: string, max: number) => (text.length > max ? text.slice(0, max - 1) + "…" : text);
 
 const when = (iso: string | undefined): number => {
   const t = iso ? Date.parse(iso) : NaN;
@@ -81,7 +80,7 @@ export function planPull(input: PullInput): PullEvent[] {
         if (!ours(h)) {
           out.push({
             type: "project.step.moved", target: p.id,
-            payload: { stepId: step.id, to: columnFor(issue.fields.status, settings, step.column), why: cut(`Moved in Jira (${issue.fields.status.name})`, 500) },
+            payload: { stepId: step.id, to: columnFor(issue.fields.status, settings, step.column), why: ellipsize(`Moved in Jira (${issue.fields.status.name})`, 500) },
             idemKey: `jira:${issue.key}:status:${h?.id ?? "init"}`,
           });
         }
@@ -92,7 +91,7 @@ export function planPull(input: PullInput): PullEvent[] {
       if (sh && !ours(sh) && summary && summary !== summaryOf(step.text)) {
         out.push({
           type: "project.step.edited", target: p.id,
-          payload: { stepId: step.id, text: cut(summary, MAX_STEP_TEXT) },
+          payload: { stepId: step.id, text: ellipsize(summary, MAX_STEP_TEXT) },
           idemKey: `jira:${issue.key}:summary:${sh.id}`,
         });
       }
@@ -109,7 +108,7 @@ export function planPull(input: PullInput): PullEvent[] {
       out.push({
         type: "project.step.added", target: p.id,
         payload: {
-          stepId, text: cut(summaryOf(issue.fields.summary ?? "") || issue.key, MAX_STEP_TEXT), ...(to === "todo" || to === "blocked" ? {} : { to }),
+          stepId, text: ellipsize(summaryOf(issue.fields.summary ?? "") || issue.key, MAX_STEP_TEXT), ...(to === "todo" || to === "blocked" ? {} : { to }),
           external: { system: "jira", key: issue.key, url: jiraIssueUrl(settings, issue.key) },
         },
         idemKey: `jira:added:${issue.key}`,
@@ -129,7 +128,7 @@ export function planPull(input: PullInput): PullEvent[] {
         const text = adfToText(c.body);
         if (!text) continue;
         // No author: the project timeline names a person, Jira's commenter stays in Jira (works council).
-        out.push({ type: "project.commented", target: p.id, payload: { text: cut(`Jira ${key}: ${text}`, MAX_COMMENT) }, idemKey: `jira:comment:${c.id}` });
+        out.push({ type: "project.commented", target: p.id, payload: { text: ellipsize(`Jira ${key}: ${text}`, MAX_COMMENT) }, idemKey: `jira:comment:${c.id}` });
       }
     }
   }

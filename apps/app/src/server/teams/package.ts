@@ -38,7 +38,7 @@ const DOS_TIME = 0;
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
 /** A zip of the files, stored. `entries` keep their order. */
-export function storedZip(entries: { name: string; data: Buffer }[]): Buffer {
+function storedZip(entries: { name: string; data: Buffer }[]): Buffer {
   const locals: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;

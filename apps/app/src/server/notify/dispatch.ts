@@ -27,7 +27,7 @@ import { companyBaseUrl } from "@/server/case-notice";
 import { LIFE_SOURCE } from "@/features/demo/life/plan";
 
 /** A run that dies without releasing loses its lease after this. */
-export const LEASE_MS = 5 * 60_000;
+const LEASE_MS = 5 * 60_000;
 /** Events planned per company and run; the rest waits for the next run. */
 export const PLAN_BATCH = 200;
 const MAX_ERROR = 500;

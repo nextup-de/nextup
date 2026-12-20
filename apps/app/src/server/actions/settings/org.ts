@@ -14,8 +14,9 @@ import { settingsActor, type AuditEntry } from "@/server/audit/record";
 import { revalidateSetup } from "@/server/setup-paths";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { type ActionResult, ok, fail } from "../result";
 
-export type OrgResult = { ok: true } | { ok: false; error: OrgError };
+export type OrgResult = ActionResult<null, OrgError>;
 
 /** What a change records; the actor and the source are the same for all of them. */
 type Described = Pick<AuditEntry, "action" | "target" | "changes">;
@@ -40,10 +41,10 @@ async function apply(
   describe: (before: Knowledge, id: string | undefined) => Described | null,
 ): Promise<OrgResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsOrg.errForbidden" };
+  if (!admin) return fail("settingsOrg.errForbidden");
   const before = await loadKnowledge(admin.companyId);
   const refused = checkChange(before, change);
-  if (refused) return { ok: false, error: refused };
+  if (refused) return fail(refused);
   const saved = await audited<Ran>(
     admin.companyId,
     (r) => {
@@ -56,11 +57,11 @@ async function apply(
       return typeof out === "string" ? { late: out } : (out ?? {});
     },
   );
-  if (!saved.ok) return { ok: false, error: "settingsOrg.errAudit" };
-  if (saved.value.late) return { ok: false, error: saved.value.late };
+  if (!saved.ok) return fail("settingsOrg.errAudit");
+  if (saved.value.late) return fail(saved.value.late);
   for (const part of ["org", "routing"]) revalidatePath(`${companyPrefix(slug)}/settings/${part}`);
   revalidateSetup();
-  return { ok: true };
+  return ok();
 }
 
 export async function addUnitAction(slug: string, unit: UnitInput): Promise<OrgResult> {
@@ -114,7 +115,7 @@ export async function addRoleWithSeatsAction(slug: string, role: RoleInput, seat
     const added = await addSeatAction(slug, roleId, seat.name, seat.userId);
     if (!added.ok) return added;
   }
-  return { ok: true };
+  return ok();
 }
 export async function updateRoleAction(slug: string, id: string, role: RoleInput): Promise<OrgResult> {
   return apply(

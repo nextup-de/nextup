@@ -15,7 +15,7 @@ export function isInsideRepo(out: string, root = REPO_ROOT): boolean {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
-export function parseArgs(argv: string[]): { seed: number; out: string } {
+function parseArgs(argv: string[]): { seed: number; out: string } {
   const get = (k: string) => {
     const i = argv.indexOf(`--${k}`);
     return i >= 0 ? argv[i + 1] : undefined;

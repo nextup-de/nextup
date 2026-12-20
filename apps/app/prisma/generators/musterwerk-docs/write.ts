@@ -4,12 +4,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { MW_GROUPS, MW_PERSONAS, MW_SITES, siteOf, type PackFile } from "./manifest";
 
-export function permissionsCsv(): string {
+function permissionsCsv(): string {
   const rows = MW_SITES.flatMap((s) => s.groups.map((g) => `Musterwerk ${s.name},${g},read`));
   return ["site,group,permission", ...rows].join("\n") + "\n";
 }
 
-export function groupCsv(group: string): string {
+function groupCsv(group: string): string {
   const emails = MW_PERSONAS.filter((p) => (p.groups as readonly string[]).includes(group)).map((p) => p.email);
   return ["email", ...emails].join("\n") + "\n";
 }

@@ -34,13 +34,13 @@ export function ImportExport({ prefix, slug, counts, columns }: Props) {
       setDone(null);
       const r = await checkImportAction(slug, data());
       setError(r.ok ? null : r.error);
-      setResult(r.ok ? r.result : null);
+      setResult(r.ok ? r.data.result : null);
     });
   const apply = () =>
     start(async () => {
       const r = await applyImportAction(slug, data());
       if (r.ok) {
-        const sum = Object.values(r.applied).reduce((a, x) => ({ added: a.added + x.added, changed: a.changed + x.changed }), { added: 0, changed: 0 });
+        const sum = Object.values(r.data.applied).reduce((a, x) => ({ added: a.added + x.added, changed: a.changed + x.changed }), { added: 0, changed: 0 });
         formRef.current?.reset();
         setResult(null);
         setError(null);

@@ -156,9 +156,6 @@ export function withLlm(gate: AiGate, opts: BrainOptions, body: object): object 
 
 export type Counted = { model: string; tokens_in: number; tokens_out: number };
 
-/** What a call needs of the company: the loaded name, routes, redaction and reduced state (the agent reads `clean` and `cleanAll`). */
-export type BrainCompany = NonNullable<Awaited<ReturnType<typeof companyFor>>>;
-
 /** The brain's own model, when the request names none (a `local` choice, a mock or a demo company): what the estimate is priced as. The agent's calls use the same word. */
 const STACK_MODEL = "brain-stack";
 

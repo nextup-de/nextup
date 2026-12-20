@@ -13,8 +13,9 @@ import * as write from "@/lib/db/goals-edit";
 import { settingsActor } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { type ActionResult, ok, fail } from "../result";
 
-export type GoalResult = { ok: true } | { ok: false; error: GoalError };
+export type GoalResult = ActionResult<null, GoalError>;
 
 const fieldsOf = (g: Pick<GoalInput, "title" | "kpi" | "target" | "period" | "orgUnitId" | "keywords">) => ({
   title: g.title.trim(), kpi: g.kpi.trim(), target: g.target.trim(), period: g.period.trim(),
@@ -28,10 +29,10 @@ async function apply(
   describe: (before: Knowledge, id: string) => { id: string; changes: ReturnType<typeof auditChanges> },
 ): Promise<GoalResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settingsGoals.errForbidden" };
+  if (!admin) return fail("settingsGoals.errForbidden");
   const before = await loadKnowledge(admin.companyId);
   const refused = checkGoalChange(before, change);
-  if (refused) return { ok: false, error: refused };
+  if (refused) return fail(refused);
   const saved = await audited<string | undefined>(
     admin.companyId,
     (made) => {
@@ -40,9 +41,9 @@ async function apply(
     },
     async (tx) => (await run(admin.companyId, admin.name, tx)) ?? undefined,
   );
-  if (!saved.ok) return { ok: false, error: "settingsGoals.errAudit" };
+  if (!saved.ok) return fail("settingsGoals.errAudit");
   revalidatePath(`${companyPrefix(slug)}/settings/rules`);
-  return { ok: true };
+  return ok();
 }
 
 export async function addGoalAction(slug: string, goal: GoalInput): Promise<GoalResult> {

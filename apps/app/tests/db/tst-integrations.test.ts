@@ -376,9 +376,9 @@ describe("TST integrations", () => {
       viewer = asViewer(people.manager);
       expect((await setWebhooksSendingAction(SLUG, true)).ok).toBe(true);
       const created = await createWebhookAction(SLUG, { url: "https://hooks.example.com/in", events: ["case.raised"], on: true });
-      if (!created.ok || !created.id || !created.secret) throw new Error("webhook creation failed");
+      if (!created.ok || !created.data.id || !created.data.secret) throw new Error("webhook creation failed");
       // The page only takes https; the receiver is local http.
-      await db.webhookSubscription.update({ where: { id: created.id, companyId }, data: { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/hook` } });
+      await db.webhookSubscription.update({ where: { id: created.data.id, companyId }, data: { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/hook` } });
       await dispatchOnce(); // the cursor starts at the newest event: history sends nothing
       await deliverOnce();
       received.length = 0;
@@ -391,7 +391,7 @@ describe("TST integrations", () => {
       const got = mine[0];
       const parsed = parseSignatureHeader(got.signature);
       if (!parsed) throw new Error("the signature header does not parse");
-      expect(parsed.v1).toContain(signBody(created.secret, parsed.timestamp, got.body));
+      expect(parsed.v1).toContain(signBody(created.data.secret, parsed.timestamp, got.body));
       const envelope = WebhookEnvelope.parse(JSON.parse(got.body));
       expect(envelope.event.type).toBe("case.raised");
       expect(envelope.deliveryId).toBe(got.delivery);

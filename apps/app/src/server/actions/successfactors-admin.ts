@@ -16,6 +16,7 @@ import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
 import { successFactorsClient } from "@/server/directory/successfactors/client";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
+import { asObjectLike, textOr } from "@/lib/utils/guards";
 
 const SYSTEM = "successfactors";
 
@@ -26,8 +27,6 @@ async function door(): Promise<{ ok: true; companyId: string; slug: string } | {
   return d.ok ? { ok: true, companyId: d.c.companyId, slug: d.c.slug } : d;
 }
 
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
-
 /**
  * Save apiHost, companyId, clientId, apiUserId and, when `privateKey` is not empty, the key (a PEM that must
  * parse). An empty key keeps the saved one. Saving turns the integration row on: the directory switch is the gate.
@@ -36,10 +35,10 @@ export async function saveSuccessFactorsAction(form: unknown): Promise<ConsoleCo
   const d = await door();
   if (!d.ok) return d;
   const { companyId, slug } = d;
-  const raw = typeof form === "object" && form !== null ? (form as Record<string, unknown>) : {};
+  const raw = asObjectLike(form);
   const parsed = parseSuccessFactorsSettings(raw);
   if (!parsed.ok) return { ok: false, code: "invalid", detail: parsed.errors.map((e) => e.field).join(", ") };
-  const pem = str(raw.privateKey).trim();
+  const pem = textOr(raw.privateKey).trim();
   const existing = await getIntegration(companyId, SYSTEM);
   let sealed: string | undefined;
   if (pem) {

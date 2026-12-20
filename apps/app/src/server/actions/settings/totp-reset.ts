@@ -9,12 +9,11 @@ import { companyBySlug } from "@/lib/db/companies";
 import { isAdmin } from "@/server/actions/admin";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { consoleActor, recordAudit, settingsActor } from "@/server/audit/record";
+import { type ActionResult, fail, ok } from "../result";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 
-export type TotpResetResult =
-  | { ok: true }
-  | { ok: false; error: "settings.totpResetForbidden" | "settings.totpResetSelf" | "settings.totpResetNone" | "settings.totpResetAudit" };
+export type TotpResetResult = ActionResult<null, "settings.totpResetForbidden" | "settings.totpResetSelf" | "settings.totpResetNone" | "settings.totpResetAudit">;
 
 export type AdminTotpResetState = { saved?: boolean; error?: string };
 
@@ -49,18 +48,18 @@ export async function enrolledManagersAction(slug: string): Promise<string[]> {
 /** A company admin resets another manager's second factor. Never their own, never another company's. */
 export async function resetTotpAction(slug: string, userId: string): Promise<TotpResetResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "settings.totpResetForbidden" };
-  if (userId === admin.userId) return { ok: false, error: "settings.totpResetSelf" };
+  if (!admin) return fail("settings.totpResetForbidden");
+  if (userId === admin.userId) return fail("settings.totpResetSelf");
   const reset = await audited(
     admin.companyId,
     (cleared: boolean) =>
       cleared ? { actor: settingsActor(admin), action: "audit.member.totp_reset", target: { kind: "user", id: userId }, changes: {}, source: "settings" } : null,
     (tx) => clear(admin.companyId, userId, true, tx),
   );
-  if (!reset.ok) return { ok: false, error: "settings.totpResetAudit" };
-  if (!reset.value) return { ok: false, error: "settings.totpResetNone" };
+  if (!reset.ok) return fail("settings.totpResetAudit");
+  if (!reset.value) return fail("settings.totpResetNone");
   revalidatePath(`${companyPrefix(slug)}/settings/members`);
-  return { ok: true };
+  return ok();
 }
 
 /** A stack admin resets the second factor of the selected people of the company, in /admin People. All or nothing. */

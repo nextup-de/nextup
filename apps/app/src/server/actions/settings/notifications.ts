@@ -16,17 +16,13 @@ import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import type { SettingsFormState } from "./company";
-
-const str = (f: FormData, k: string) => {
-  const v = f.get(k);
-  return typeof v === "string" ? v : "";
-};
+import { formText } from "@/lib/utils/form";
 
 export async function saveNotificationsSwitchAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
-  const slug = str(form, "slug");
+  const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return { error: "settingsCompany.forbidden" };
-  const on = str(form, "on") === "on";
+  const on = formText(form, "on") === "on";
   const saved = await audited(
     viewer.companyId,
     (was: boolean | null) => ({
@@ -103,10 +99,10 @@ export async function myTeamsReachableAction(slug: string): Promise<boolean> {
 }
 
 export async function retryOutboxAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
-  const slug = str(form, "slug");
+  const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return { error: "settingsCompany.forbidden" };
-  const id = str(form, "id");
+  const id = formText(form, "id");
   if (!id || !(await retryOutboxRow(viewer.companyId, id))) return { error: "settingsNotifications.retryGone" };
   revalidatePath(`${companyPrefix(slug)}/settings/notifications`);
   return { ok: true };

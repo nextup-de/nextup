@@ -10,7 +10,7 @@ import { pilotReport } from "@/lib/db/pilot-report";
 import { pilotWeekList } from "@/lib/db/pilot-week";
 import { loadCompanyRules } from "@/lib/db/rules";
 
-export type LoadedWeek = { row: WeekRow; report: PilotReport };
+type LoadedWeek = { row: WeekRow; report: PilotReport };
 
 export type LoadedReport = {
   view: PilotReportView;

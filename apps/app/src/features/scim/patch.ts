@@ -2,7 +2,8 @@
 // without `path`, `path` as a dotted name, a value filter (`emails[type eq "work"].value`) or an extension URN
 // (`urn:…:enterprise:2.0:User:department`), and booleans as the strings "True" / "False".
 import { ScimFailure } from "./errors";
-import { asBool, isObj, SCIM_ENTERPRISE, type ScimDoc } from "./map";
+import { asBool, SCIM_ENTERPRISE, type ScimDoc } from "./map";
+import { isRecord } from "@/lib/utils/guards";
 
 export type PatchOp = { op: string; path?: string; value?: unknown };
 
@@ -27,7 +28,7 @@ function resolve(doc: ScimDoc, path: string): Target {
   if (p.toLowerCase().startsWith(urn)) {
     const extKey = findKey(doc, SCIM_ENTERPRISE) ?? SCIM_ENTERPRISE;
     const target = plain({}, p.slice(urn.length));
-    if (!isObj(doc[extKey])) doc[extKey] = {};
+    if (!isRecord(doc[extKey])) doc[extKey] = {};
     return { ...target, container: doc[extKey] as ScimDoc };
   }
   const vm = VALUE_PATH.exec(p);
@@ -36,7 +37,7 @@ function resolve(doc: ScimDoc, path: string): Target {
 }
 
 const matches = (item: unknown, f: Filter): boolean =>
-  isObj(item) && String(item[findKey(item, f.attr) ?? f.attr] ?? "").toLowerCase() === f.value.toLowerCase();
+  isRecord(item) && String(item[findKey(item, f.attr) ?? f.attr] ?? "").toLowerCase() === f.value.toLowerCase();
 
 const normalise = (attr: string, v: unknown): unknown => (attr.toLowerCase() === "active" ? (asBool(v) ?? v) : v);
 
@@ -51,19 +52,19 @@ function setValue(t: Target, op: "add" | "replace", value: unknown): void {
       if (op === "replace") throw new ScimFailure(400, "noTarget", "No value matches the path filter.");
       const item: ScimDoc = { [f.attr]: f.value };
       if (t.sub) item[t.sub] = value;
-      else if (isObj(value)) Object.assign(item, value);
+      else if (isRecord(value)) Object.assign(item, value);
       t.container[k] = [...list, item];
       return;
     }
     for (const i of hit) {
-      if (!isObj(i)) continue;
+      if (!isRecord(i)) continue;
       if (t.sub) i[findKey(i, t.sub) ?? t.sub] = value;
-      else if (isObj(value)) Object.assign(i, value);
+      else if (isRecord(value)) Object.assign(i, value);
     }
     return;
   }
   if (t.sub) {
-    if (!isObj(cur)) t.container[k] = {};
+    if (!isRecord(cur)) t.container[k] = {};
     const o = t.container[k] as ScimDoc;
     o[findKey(o, t.sub) ?? t.sub] = value;
     return;
@@ -72,7 +73,7 @@ function setValue(t: Target, op: "add" | "replace", value: unknown): void {
     t.container[k] = [...cur, ...value];
     return;
   }
-  if (op === "add" && isObj(cur) && isObj(value)) {
+  if (op === "add" && isRecord(cur) && isRecord(value)) {
     Object.assign(cur, value);
     return;
   }
@@ -88,12 +89,12 @@ function removeValue(t: Target): void {
     const f = t.filter;
     if (!Array.isArray(cur)) return;
     if (sub) {
-      for (const i of cur) if (matches(i, f) && isObj(i)) delete i[findKey(i, sub) ?? sub];
+      for (const i of cur) if (matches(i, f) && isRecord(i)) delete i[findKey(i, sub) ?? sub];
     } else t.container[k] = cur.filter((i) => !matches(i, f));
     return;
   }
   if (sub) {
-    if (isObj(cur)) delete cur[findKey(cur, sub) ?? sub];
+    if (isRecord(cur)) delete cur[findKey(cur, sub) ?? sub];
     return;
   }
   delete t.container[k];
@@ -101,10 +102,10 @@ function removeValue(t: Target): void {
 
 /** An op without `path`: its value is an object of attribute (or path) -> value. */
 function applyPathless(doc: ScimDoc, op: "add" | "replace", value: unknown): void {
-  if (!isObj(value)) throw new ScimFailure(400, "invalidValue", "An operation without a path needs an object value.");
+  if (!isRecord(value)) throw new ScimFailure(400, "invalidValue", "An operation without a path needs an object value.");
   for (const [k, v] of Object.entries(value)) {
     // The extension arrives as a nested object under its URN; any other key may itself be a path.
-    if (k.toLowerCase() === SCIM_ENTERPRISE.toLowerCase() && isObj(v)) {
+    if (k.toLowerCase() === SCIM_ENTERPRISE.toLowerCase() && isRecord(v)) {
       for (const [ek, ev] of Object.entries(v)) setValue(resolve(doc, `${SCIM_ENTERPRISE}:${ek}`), op, ev);
       continue;
     }
@@ -133,9 +134,9 @@ export function applyPatch(user: ScimDoc, ops: readonly PatchOp[]): ScimDoc {
 
 /** The Operations array of a PatchOp body, however the client spells the key. Throws ScimFailure 400 otherwise. */
 export function operationsOf(body: unknown): PatchOp[] {
-  if (!isObj(body)) throw new ScimFailure(400, "invalidSyntax", "The body is not a PatchOp.");
+  if (!isRecord(body)) throw new ScimFailure(400, "invalidSyntax", "The body is not a PatchOp.");
   const k = findKey(body, "Operations");
   const ops = k === undefined ? undefined : body[k];
-  if (!Array.isArray(ops) || ops.length === 0 || !ops.every(isObj)) throw new ScimFailure(400, "invalidSyntax", "Operations must be a non-empty array.");
+  if (!Array.isArray(ops) || ops.length === 0 || !ops.every(isRecord)) throw new ScimFailure(400, "invalidSyntax", "Operations must be a non-empty array.");
   return ops as PatchOp[];
 }

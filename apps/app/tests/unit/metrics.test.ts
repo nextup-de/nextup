@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { median, pctWithin } from "@/features/metrics";
+import { median } from "@/features/metrics";
 
 describe("median", () => {
   it("handles odd and even counts", () => {
@@ -11,8 +11,3 @@ describe("median", () => {
   });
 });
 
-describe("pctWithin", () => {
-  it("rounds to whole percent", () => {
-    expect(pctWithin([1, 2, 30], 14)).toBe(67);
-  });
-});

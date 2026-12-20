@@ -9,36 +9,37 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { runGoLiveChecks, moveStage, type GoLiveDeps } from "@/lib/db/go-live";
 import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
+import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
-export type GoLiveFailure = "forbidden" | "refused" | "closed" | "blocked" | "changed" | "failed";
-export type CheckGoLiveResult = { ok: true; checks: GoLiveCheck[]; at: string } | { ok: false; reason: GoLiveFailure };
-export type MoveStageResult = { ok: true; stage: Stage } | { ok: false; reason: GoLiveFailure; checks?: GoLiveCheck[] };
+type GoLiveFailure = "forbidden" | "refused" | "closed" | "blocked" | "changed" | "failed";
+export type CheckGoLiveResult = ActionResult<{ checks: GoLiveCheck[]; at: string }, GoLiveFailure>;
+export type MoveStageResult = ActionResult<{ stage: Stage }, GoLiveFailure, { checks?: GoLiveCheck[] }>;
 
 const deps: GoLiveDeps = { mailStatus, readBackupStatus };
 const refresh = (slug: string) => revalidatePath(`${companyPrefix(slug)}/settings/go-live`);
 
 export async function checkGoLiveAction(slug: string): Promise<CheckGoLiveResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, reason: "forbidden" };
+  if (!viewer) return fail("forbidden");
   const now = new Date();
   try {
-    return { ok: true, checks: await runGoLiveChecks(viewer.companyId, now, deps), at: now.toISOString() };
+    return ok({ checks: await runGoLiveChecks(viewer.companyId, now, deps), at: now.toISOString() });
   } catch {
-    return { ok: false, reason: "failed" };
+    return fail("failed");
   }
 }
 
 export async function moveStageAction(slug: string, to: string): Promise<MoveStageResult> {
   const viewer = await companyAdminOf(slug);
-  if (!viewer) return { ok: false, reason: "forbidden" };
-  if (to !== "pilot" && to !== "sandbox") return { ok: false, reason: "refused" };
+  if (!viewer) return fail("forbidden");
+  if (to !== "pilot" && to !== "sandbox") return fail("refused");
   try {
     const r = await moveStage(viewer.companyId, to, viewer.userId, new Date(), deps);
-    if (!r.ok) return { ok: false, reason: r.reason, ...(r.checks ? { checks: r.checks } : {}) };
+    if (!r.ok) return fail(r.reason, r.checks ? { checks: r.checks } : {});
     refresh(slug);
-    return { ok: true, stage: r.to };
+    return ok({ stage: r.to });
   } catch {
-    return { ok: false, reason: "failed" };
+    return fail("failed");
   }
 }
