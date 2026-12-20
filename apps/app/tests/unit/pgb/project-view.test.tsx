@@ -28,7 +28,6 @@ vi.mock("@/components/projects/move/WeeklyUpdate", () => ({ WeeklyUpdate: () => 
 vi.mock("@/components/projects/move/HowWeWork", () => ({ HowWeWork: () => null }));
 vi.mock("@/components/projects/agent/PlanDraftLink", () => ({ PlanDraftLink: () => null }));
 vi.mock("@/components/projects/draft/DraftView", () => ({ DraftView: () => h("div", null, "Draft setup") }));
-vi.mock("@/components/projects/result/RaiserPanel", () => ({ RaiserPanel: () => h("div", null, "Raiser progress") }));
 vi.mock("@/components/projects/ProjectSummary", () => ({ ProjectSummary: () => h("div", null, "Overview body") }));
 vi.mock("@/components/projects/ProjectNext", () => ({ NextPanel: () => null }));
 vi.mock("@/components/projects/ProjectBoard", () => ({ ProjectBoard: () => h("div", null, "Board body") }));

@@ -6,7 +6,7 @@ import type { AppEventType } from "@/features/cases/persist";
 import { acceptPayload } from "@/features/projects/accept";
 import { SAMPLE_PREFIX } from "./sample-data";
 
-export const ADDED_SAMPLE_PREFIX = SAMPLE_PREFIX + "add-";
+const ADDED_SAMPLE_PREFIX = SAMPLE_PREFIX + "add-";
 
 /** Is this target one of the projects (or their ideas) the dev panel added? */
 export const isAddedSample = (id: string | null | undefined): boolean => Boolean(id?.startsWith(ADDED_SAMPLE_PREFIX));

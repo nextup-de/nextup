@@ -22,7 +22,7 @@ import {
 /** What a person typed and picked on the No sheet. `revisitDay` is a working-day number (the sheet converts the date), `duplicateOf` an id. */
 export type NoInput = { category?: NoCategory | null; reason?: string; changeIf?: string; revisitDay?: number | null; duplicateOf?: string | null };
 
-export type NoCategoryChoice = {
+type NoCategoryChoice = {
   id: NoCategory;
   /** Not now is hidden once the case was answered with it twice in a row (D17). */
   hidden: boolean;

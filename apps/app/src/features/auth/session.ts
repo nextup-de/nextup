@@ -10,7 +10,7 @@
 import { cookies } from "next/headers";
 import type { Role } from "@/config/roles";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, verifySession, type SessionClaims } from "./cookie";
-import { usableSecret } from "@/features/admin/environment";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { hasDatabase } from "@/lib/db/mode";
 import { sessionStillValid } from "@/lib/db/sessions";
 
@@ -47,7 +47,7 @@ function toViewer(c: SessionClaims): Viewer {
  * .env.example placeholder on a public box, which anyone can sign a cookie with.
  */
 export async function getViewer(): Promise<Viewer | null> {
-  const secret = usableSecret(process.env.AUTH_SECRET);
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!secret) return null;
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   const claims = verifySession(raw, secret);

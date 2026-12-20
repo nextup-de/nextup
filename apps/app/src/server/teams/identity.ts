@@ -3,6 +3,7 @@
 import { getDb } from "@/lib/db/client";
 import { saveConversation } from "@/lib/db/teams";
 import type { BotActivity } from "./bot";
+import { sameText } from "@/lib/db/exact-match";
 
 export type TeamsPerson = { id: string; name: string; role: string; handle: string | null; locale: string | null; dept: string };
 
@@ -10,7 +11,7 @@ export type TeamsPerson = { id: string; name: string; role: string; handle: stri
 export async function personOf(companyId: string, aadObjectId: string): Promise<TeamsPerson | null> {
   if (!aadObjectId) return null;
   return getDb().user.findFirst({
-    where: { companyId, active: true, entraOid: { equals: aadObjectId, mode: "insensitive" } },
+    where: { companyId, active: true, entraOid: sameText(aadObjectId) },
     select: { id: true, name: true, role: true, handle: true, locale: true, dept: true },
   });
 }

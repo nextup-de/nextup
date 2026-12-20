@@ -7,7 +7,7 @@ import { useT } from "@/i18n/client";
 import type { SetupFormStep } from "@/server/actions/settings/setup";
 import s from "./Setup.module.css";
 
-export const STEP_LABEL: Record<SetupFormStep, MessageKey> = {
+const STEP_LABEL: Record<SetupFormStep, MessageKey> = {
   company: "settingsSetup.stepCompany", units: "settingsSetup.stepUnits", roles: "settingsSetup.stepRoles",
   routes: "settingsSetup.stepRoutes", members: "settingsSetup.stepMembers",
 };

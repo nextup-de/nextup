@@ -103,7 +103,7 @@ const R3: Reading = {
   ...R2,
   risk: { value: 74, note: "Low risk: a fixed owner for each problem type, so nothing lands on nobody." },
 };
-export const SCRIPT_READS: readonly Reading[] = [R0, R1, R2, R3];
+const SCRIPT_READS: readonly Reading[] = [R0, R1, R2, R3];
 
 /** The overall score the script reads after `answers` answers: the mean of its five checks, for the advice. */
 export function scriptOverall(answers: number): number {

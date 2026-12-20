@@ -6,9 +6,9 @@
 // Keyed by the page's slot: a draft id, or the start form's own key for the draft it made.
 import { useKept } from "@/lib/use-kept";
 
-export type Visibility = "private" | "public" | "custom";
+type Visibility = "private" | "public" | "custom";
 export type Extras = { vis: Visibility; visTo: string[] };
-export type IdeaEdit = { orig: string; text: string }; // the idea as it stood, and as the author has since edited it
+type IdeaEdit = { orig: string; text: string }; // the idea as it stood, and as the author has since edited it
 export type FileItem = { id: string; name: string; url: string; img: boolean; file: File };
 
 export const NO_EXTRAS: Extras = { vis: "public", visTo: [] };

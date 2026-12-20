@@ -25,10 +25,32 @@ export function usableSecret(value: string | undefined, env: Env = process.env):
   return value;
 }
 
+/** The shortest AUTH_SECRET a stack with a database accepts: what `openssl rand -hex 16` gives, half of what install.sh writes. */
+export const AUTH_SECRET_MIN = 32;
+
+/** Values that are somebody's example, not a secret: refused as AUTH_SECRET wherever there is a database. Compared lower case. */
+const KNOWN_PLACEHOLDERS = new Set([PLACEHOLDER, "changeme", "change_me", "change-this", "replace-me", "secret", "dev-secret", "development", "password", "test", "nextup"]);
+
+/**
+ * AUTH_SECRET as the cookies may be signed with it, or null. With a database (a real stack, also over plain http behind a
+ * proxy) it must have at least 32 characters and not be a known placeholder: a short or guessable secret lets anyone sign
+ * a session cookie, the manager's or an admin's included. Without one - the local demo, `npm run dev` from a copied
+ * .env.example - the rule of usableSecret is kept, so nothing changes on a laptop. Review of 18 Dec 2026, finding 8.
+ */
+export function usableAuthSecret(value: string | undefined, env: Env = process.env): string | null {
+  if (!env.DATABASE_URL) return usableSecret(value, env);
+  if (!value) return null;
+  if (KNOWN_PLACEHOLDERS.has(value.trim().toLowerCase()) || value.length < AUTH_SECRET_MIN) return null;
+  return value;
+}
+
 function secret(env: Env, key: string, label: string, why: string): EnvRow {
   const v = env[key];
   if (!v) return { label, value: "not set", tone: "bad", hint: why };
   if (v === PLACEHOLDER) return { label, value: "still the .env.example placeholder", tone: "bad", hint: why };
+  if (key === "AUTH_SECRET" && env.DATABASE_URL && usableAuthSecret(v, env) === null) {
+    return { label, value: `refused: ${v.length < AUTH_SECRET_MIN ? `only ${v.length} characters, at least ${AUTH_SECRET_MIN} needed` : "a known placeholder"}`, tone: "bad", hint: "openssl rand -hex 32" };
+  }
   if (v.length < 16) return { label, value: `set, but only ${v.length} characters`, tone: "warn", hint: "openssl rand -base64 24" };
   return { label, value: "set", tone: "ok" };
 }

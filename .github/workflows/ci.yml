@@ -9,9 +9,12 @@
 # Four checks, required by the main ruleset under these names. Each one is a small gate job (`app`, `e2e-ok`,
 # `db-tests-ok`) over parallel parts, so the names stay while the work is split:
 #   guard   — no secrets / forbidden files / oversized files / Kevin-owned paths; decides what this run needs
-#   app     — gate over lint (+ typecheck), unit (vitest) and build (+ npm audit), three jobs side by side
+#   app     — gate over lint (+ typecheck), unit (vitest) and build (+ npm audit), three jobs side by side, and over
+#             stack (shellcheck + the host-free stack tests) when stack/ or ops/ changed
 #   e2e     — Playwright, demo mode (no database), in 3 shards: the inbox loop, role homes, escalation to the deputy.
-#             On a PR the desktop project only; main and nightly add the phone project (mobile.spec.ts)
+#             On a PR the desktop project only; main and nightly add the phone project (mobile.spec.ts).
+#             On a PR to main (the train zug/*, Dependabot, a hotfix) the gate also waits for e2e-db, so nothing lands
+#             on main without e2e-db green.
 #   db-tests    — vitest against Postgres: apps/app/tests/db via ops/test-db.sh, in 2 shards
 #
 # What a run skips (guard decides; a skipped job counts as passed for the required checks). Main pushes, the nightly
@@ -26,9 +29,13 @@
 #   brain-tests — pytest for services/brain, run in the uv image
 #   brain-eval  — routing eval set rules + recorded answers vs threshold (no model)
 #
-# Main pushes and the nightly run only, never a PR:
+# Main pushes, the nightly run and every PR to main (the train zug/*, Dependabot, a hotfix), never a work PR:
 #   e2e-db  — Playwright against Postgres: a company made in /admin, personal
-#             login codes, the loop across real sessions, Settings -> Members, every page at phone width
+#             login codes, the loop across real sessions, Settings -> Members, every page at phone width.
+#             Until 20 Dec 2026 it ran only after a merge, and was the only reason main went red (5 of 16 main runs
+#             since 1 Dec). Now it runs before the merge too, like e2e, and the required gate `e2e-ok` waits for it.
+#
+# Main pushes and the nightly run only, never a PR:
 #   load    — 200 Musterwerk accounts against the built app: inbox and case pages p95 < 1 s (apps/app/tests/load)
 #   zap     — OWASP ZAP baseline scan of the demo app; fails on a High alert not in .zap/ignore.json
 #
@@ -76,40 +83,45 @@ jobs:
       app: ${{ steps.changed.outputs.app }}
       db: ${{ steps.changed.outputs.db }}
       heavy: ${{ steps.changed.outputs.heavy }}
+      stack: ${{ steps.changed.outputs.stack }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: List changed files
         id: changed
         shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" > changed.txt
+            git diff --name-only --diff-filter=ACMR "origin/$BASE_REF...HEAD" > changed.txt
           else
             git diff --name-only --diff-filter=ACMR HEAD~1 HEAD > changed.txt || : > changed.txt
           fi
           echo "Changed files:"; cat changed.txt
           # A PR runs the brain jobs only when it touches services/brain/ or this file, deleted files included.
           # Main pushes and the nightly run always run them.
-          # The other three outputs: what this PR needs (header of this file). All true off a PR.
-          brain=true; app=true; db=true; heavy=true
+          # The other outputs: what this PR needs (header of this file). All true off a PR.
+          brain=true; app=true; db=true; heavy=true; stack=true
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --name-only "origin/${{ github.base_ref }}...HEAD" > touched.txt
+            git diff --name-only "origin/$BASE_REF...HEAD" > touched.txt
             if ! grep -q '^\.github/workflows/ci\.yml$' touched.txt; then
               grep -q '^services/brain/' touched.txt || brain=false
+              grep -Eq '^(stack|ops)/' touched.txt || stack=false
               # Anything beyond docs, the stack and the brain is app work.
               grep -Evq '^(docs|context|artifacts|stack|services/brain)/|\.md$' touched.txt || app=false
               # What the database suite reaches: app code except CSS, Prisma, its own tests and helpers, packages,
               # dependencies and its runner.
               grep -E '^apps/app/(src|prisma|tests/(db|helpers|fixtures))/|^apps/app/(package\.json|vitest\.db\.config\.ts)$|^packages/|^package(-lock)?\.json$|^ops/test-db\.sh$' touched.txt \
                 | grep -Ev '\.css$' > /dev/null || db=false   # no -q: an early exit would break the pipe
-              [ "${{ github.base_ref }}" = "main" ] || heavy=false
+              [ "$BASE_REF" = "main" ] || heavy=false
             fi
           fi
-          for k in brain app db heavy; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
-          echo "brain jobs: $brain · app checks: $app · db-tests: $db · e2e and db-tests at all: $heavy"
+          for k in brain app db heavy stack; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
+          echo "brain jobs: $brain · app checks: $app · db-tests: $db · e2e and db-tests at all: $heavy · stack: $stack"
 
       - name: Block forbidden files
         shell: bash
@@ -133,9 +145,10 @@ jobs:
           fail=0
           # Author check is advisory, not security — the ruleset is the real gate.
           # .github/ is Kevin's; the rules (.gitignore, CLAUDE.md, CONTRIBUTING.md) are Kevin's and Sam's
-          # (CLAUDE.md › Ownership, 4 Dec 2026).
+          # (CLAUDE.md › Ownership, 4 Dec 2026). ops/sammelzug.sh too: Kevin's Mac runs it from sammel every 3 h with
+          # his token, which may bypass the branch rules (docs/ops/SAMMELZUG.md), and work PRs land on sammel unreviewed.
           actor="${{ github.actor }}"
-          owned='^\.github/'
+          owned='^\.github/|^ops/sammelzug\.sh$'
           [ "$actor" = "Samito26" ] || owned="$owned|^\.gitignore$|^CLAUDE\.md$|^CONTRIBUTING\.md$"
           if [ "$actor" != "selluxhenner" ]; then
             if grep -Eq "$owned" changed.txt; then
@@ -226,8 +239,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -242,8 +257,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -257,8 +274,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -269,19 +288,46 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - run: npm run build
 
+  # The scripts that change real machines (stack/, ops/): shellcheck at error level, the stack tests that need no
+  # Docker-in-Docker host (stack/tests/README.md; the runner has docker compose and node for the compose renders),
+  # and the two node --test files. The host tests (install, backup, release drills) still run on a dev machine.
+  # A PR that touches stack/ or ops/ (or this file), every main push and nightly run. ~1 min.
+  stack:
+    name: stack · shellcheck and host-free tests
+    needs: guard
+    if: needs.guard.outputs.stack == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: shellcheck (errors) on every script in stack/ and ops/
+        run: git ls-files -z 'stack/*.sh' 'ops/*.sh' | xargs -0 shellcheck -S error
+      - name: The host-free stack tests
+        run: |
+          fail=0
+          for t in stack/tests/{backup-offbox,backup-status,brain-cloud,break-glass-window,entra-tenant-env,postgres-settings,rotate-keys,stack-mounts,teams-env}.test.sh stack/provision/break-glass.test.sh; do
+            echo "::group::$t"; bash "$t" || { echo "::error file=$t::failed"; fail=1; }; echo "::endgroup::"
+          done
+          exit $fail
+      - name: The caddy webhook and the automation gate (node --test)
+        run: node --test stack/caddy/webhook.test.mjs stack/automation/gate/server.test.mjs
+
   # The required check "app · lint, typecheck, test, build": green when every part passed or was skipped by guard.
+  # The stack job counts as a part: a red stack script blocks the merge like a red unit test.
   app:
     name: app · lint, typecheck, test, build
-    needs: [guard, lint, unit, build]
+    needs: [guard, lint, unit, build, stack]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Every part passed or was not needed
         env:
-          RESULTS: ${{ needs.guard.result }} ${{ needs.lint.result }} ${{ needs.unit.result }} ${{ needs.build.result }}
+          RESULTS: ${{ needs.guard.result }} ${{ needs.lint.result }} ${{ needs.unit.result }} ${{ needs.build.result }} ${{ needs.stack.result }}
         run: |
-          echo "guard lint unit build: $RESULTS"
+          echo "guard lint unit build stack: $RESULTS"
           [ "${RESULTS%% *}" = success ] || { echo "::error::guard did not pass"; exit 1; }
           for r in $RESULTS; do case "$r" in success|skipped) ;; *) echo "::error::a part ended $r"; exit 1 ;; esac; done
 
@@ -298,8 +344,10 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -318,28 +366,32 @@ jobs:
 
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-demo-${{ matrix.shard }}
           path: apps/app/playwright-report/
           retention-days: 14
 
-  # The required check "e2e · Playwright, demo mode": green when every shard passed, or guard skipped them.
+  # The required check "e2e · Playwright, demo mode": green when every shard passed, or guard skipped them, and
+  # e2e-db passed or did not run. e2e-db runs whenever e2e does (a PR to main: the train zug/*, Dependabot, a hotfix;
+  # and off a PR), so nothing lands on main without it green; on a work PR to sammel both are skipped.
   e2e-ok:
     name: e2e · Playwright, demo mode
-    needs: [guard, e2e]
+    needs: [guard, e2e, e2e-db]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every shard passed or was not needed
+      - name: Every shard and e2e-db passed or was not needed
         env:
           GUARD: ${{ needs.guard.result }}
           SHARDS: ${{ needs.e2e.result }}
+          DB: ${{ needs.e2e-db.result }}
         run: |
-          echo "guard: $GUARD · shards: $SHARDS"
+          echo "guard: $GUARD · shards: $SHARDS · e2e-db: $DB"
           [ "$GUARD" = success ] || { echo "::error::guard did not pass"; exit 1; }
           case "$SHARDS" in success|skipped) ;; *) echo "::error::a shard ended $SHARDS"; exit 1 ;; esac
+          case "$DB" in success|skipped) ;; *) echo "::error::e2e-db ended $DB"; exit 1 ;; esac
 
   # OWASP ZAP baseline (passive scan) of the demo app, D10. Starts the app like the e2e job does
   # (production build, next start on :3100, no database, no sessions), runs the official image pinned by
@@ -352,8 +404,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -388,17 +442,20 @@ jobs:
 
       - name: Upload the ZAP report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zap-report
           path: zap-report.json
           if-no-files-found: ignore
           retention-days: 14
 
-  # Main pushes and nightly only (~16 min). Before a PR that changes server code, run `npm run e2e:db` for the specs it touches.
+  # Whenever e2e runs (~16 min): main pushes, nightly, and a PR to main with app work (the train zug/*, Dependabot, a
+  # hotfix). Never a work PR to sammel: before one that changes server code, run `npm run e2e:db` for the specs it
+  # touches. The gate `e2e-ok` waits for this job.
   e2e-db:
     name: e2e-db · Playwright against Postgres
-    if: github.event_name != 'pull_request'
+    needs: guard
+    if: needs.guard.outputs.heavy == 'true' && needs.guard.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -418,8 +475,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://nextup:nextup@127.0.0.1:5432/nextup_e2e
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -446,7 +505,7 @@ jobs:
 
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-db
           path: apps/app/playwright-report/
@@ -477,8 +536,10 @@ jobs:
       TST_ACCOUNTS: 200
       CI: 1
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -503,7 +564,7 @@ jobs:
 
       - name: Upload the figures
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: load-figures
           path: apps/app/test-results/load/
@@ -540,8 +601,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://nextup:nextup@127.0.0.1:5432/nextup_test
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -574,7 +637,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # The brain's own toolchain in the uv image, so no setup action is needed. --frozen keeps uv.lock as is.
       - name: Run the brain suite (services/brain/tests)
         run: docker run --rm -v "$PWD/services/brain:/w" -w /w ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -c "uv sync --frozen && uv run --frozen pytest"
@@ -588,6 +653,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check the eval set and score the recorded answers
         run: docker run --rm -v "$PWD/services/brain:/w" -w /w ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -c "uv sync --frozen && uv run --frozen pytest eval/test_eval_set.py && uv run --frozen python -m eval.run_eval --recorded eval/recorded/routing.json"

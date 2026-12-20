@@ -5,6 +5,7 @@ import { X509Certificate } from "node:crypto";
 import { generateServiceProviderMetadata } from "@node-saml/node-saml";
 import { DOMParser } from "@xmldom/xmldom";
 import { allowedUrl, type Parsed } from "@/features/identity/settings";
+import { OutboundRefused, outboundRequest } from "@/lib/outbound";
 
 export const METADATA_MAX_BYTES = 1_048_576; // 1 MB
 const MD = "urn:oasis:names:tc:SAML:2.0:metadata";
@@ -87,29 +88,21 @@ export function parseIdpMetadata(xml: string): Parsed<IdpMetadata> {
   return { ok: true, value: { entityId, ssoUrl, certs, certExpiresAt: expires } };
 }
 
-/** Downloads metadata: https (the test fakes on localhost aside), 10 s, 1 MB. */
+/**
+ * Downloads metadata: https (the test fakes on localhost aside), a public address only (lib/outbound.ts), no redirect,
+ * 10 s, 1 MB.
+ */
 export async function fetchIdpMetadata(url: string): Promise<Parsed<string>> {
   if (!allowedUrl(url)) return fail("the metadata address must be https");
   try {
-    const res = await fetch(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { accept: "application/samlmetadata+xml, application/xml, text/xml" } });
-    if (!res.ok) return fail(`the metadata address answered ${res.status}`);
-    const declared = Number(res.headers.get("content-length") ?? "0");
-    if (declared > METADATA_MAX_BYTES || !res.body) return fail(declared ? "metadata is larger than 1 MB" : "the metadata address sent nothing");
-    const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > METADATA_MAX_BYTES) {
-        await reader.cancel();
-        return fail("metadata is larger than 1 MB");
-      }
-      chunks.push(value);
-    }
-    return { ok: true, value: Buffer.concat(chunks).toString("utf8") };
-  } catch {
+    const res = await outboundRequest(url, { method: "GET", timeoutMs: FETCH_TIMEOUT_MS, maxBytes: METADATA_MAX_BYTES, headers: { accept: "application/samlmetadata+xml, application/xml, text/xml" } });
+    if (res.status < 200 || res.status >= 300) return fail(`the metadata address answered ${res.status}`);
+    if (Number(res.headers["content-length"] ?? "0") > METADATA_MAX_BYTES) return fail("metadata is larger than 1 MB");
+    if (res.body.length === 0) return fail("the metadata address sent nothing");
+    return { ok: true, value: res.body.toString("utf8") };
+  } catch (e) {
+    if (e instanceof OutboundRefused) return fail("the metadata address is not a public address");
+    if (e instanceof Error && e.message === "the answer is larger than allowed") return fail("metadata is larger than 1 MB");
     return fail("the metadata could not be downloaded");
   }
 }

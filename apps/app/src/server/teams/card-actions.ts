@@ -16,7 +16,7 @@ import { acceptPayload } from "@/features/projects/accept";
 import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit } from "@/features/teams/cards";
 import { createT, INTL_LOCALE, type Locale, type MessageKey } from "@/i18n";
 import { loadCalendar } from "@/lib/db/calendar";
-import { appendEventRow, hasIdemKey, loadLog } from "@/lib/db/events";
+import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { companyBaseUrl } from "@/server/case-notice";
 import { kickJira } from "@/server/jira-sync";
 import type { BotActivity, BotCompany, BotPerson } from "./bot";
@@ -95,7 +95,9 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   if (idemKey && (await hasIdemKey(company.id, idemKey))) return null;
 
   const seed = await seedFor(company.slug);
-  const state = reduce(seed, await loadLog(company.id));
+  // The case's part of the log: the same state for it as the whole log, the rule the app's appendEventAction checks against
+  // (lib/db/events.ts loadLogAround). A yes names a new draft project, which has no events yet.
+  const state = reduce(seed, await loadLogAround(company.id, seed, [submit.caseId]));
   const who = {
     role: person.role as "manager" | "leader" | "member",
     userId: person.id,

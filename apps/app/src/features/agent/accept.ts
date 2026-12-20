@@ -18,7 +18,7 @@ import { checkAgentText, checkDismissWhy, mayAnswerSuggestion, type PermKey } fr
 import type { AgentSuggestion, SuggestionText } from "./types";
 
 /** Why nothing was written: a permission key, or one of the two keys only the acceptance knows. */
-export type AcceptKey = PermKey | "projectAgent.acceptStale" | "projectAgent.removedText";
+type AcceptKey = PermKey | "projectAgent.acceptStale" | "projectAgent.removedText";
 
 /** One event the action writes: the id and the idempotency key are fixed by the suggestion, so a retried request writes the same rows again or none. */
 export type PlannedEvent = { id: string; type: AppEventType; target: string; payload: EventPayload; idemKey: string };
@@ -73,9 +73,9 @@ export const followUpIdOf = (suggestionId: string): string => derived(suggestion
 export const stepIdOf = (suggestionId: string): string => `s${shortHash(suggestionId)}`;
 
 /** The idempotency keys of D14: the answer's own, and its follow-up's per kind. */
-export const acceptKeyOf = (suggestionId: string): string => `agt:acc:${suggestionId}`;
-export const followUpKeyOf = (suggestionId: string, kind: "project.update" | "project.step.added"): string => `agt:acc:${suggestionId}:${kind}`;
-export const dismissKeyOf = (suggestionId: string): string => `agt:dis:${suggestionId}`;
+const acceptKeyOf = (suggestionId: string): string => `agt:acc:${suggestionId}`;
+const followUpKeyOf = (suggestionId: string, kind: "project.update" | "project.step.added"): string => `agt:acc:${suggestionId}:${kind}`;
+const dismissKeyOf = (suggestionId: string): string => `agt:dis:${suggestionId}`;
 
 /**
  * Who a nudge to this step may go to: the step's owner; else the people of the step's role. `lead`, `sponsor` and `team` are the project's roles

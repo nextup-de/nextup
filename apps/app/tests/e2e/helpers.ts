@@ -95,8 +95,12 @@ export async function answerCoach(page: Page, text: string) {
  */
 export async function showSidebar(page: Page) {
   const show = page.getByRole("button", { name: "Show sidebar" });
+  // Open means the sidebar's own Hide button is on screen. "Show sidebar" being absent is not enough: while the page
+  // still shows its loading skeleton there is no Show button either, and the sidebar comes up closed after it.
+  const hide = page.getByRole("button", { name: "Hide sidebar" }).first();
   await expect(async () => {
     if (await show.isVisible()) await show.click({ timeout: 1_000 }).catch(() => undefined);
+    await expect(hide).toBeInViewport({ timeout: 1_000 });
     await expect(show).toBeHidden({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
 }
@@ -276,8 +280,8 @@ export async function passSecondFactor(page: Page, who: string) {
     secret = shown.replace(/\s+/g, "");
     totpSecrets.set(who, secret);
   }
-  const { totpAt } = await import("../../src/features/auth/totp");
-  await field.fill(totpAt(secret, Date.now()));
+  const { freshTotp } = await import("./totp");
+  await field.fill(await freshTotp(secret));
   await page.locator("form button[type=submit]").last().click();
 }
 

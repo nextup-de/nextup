@@ -50,7 +50,7 @@ import { useLocale, useT } from "@/i18n/client";
 import type { Locale } from "@/i18n";
 
 export type Pop = "search" | "decisions" | "me" | "sort" | "filter" | "bell";
-export type SheetKind = "no" | "ask" | "reply" | "hand" | "assign" | "askIdea" | "discuss" | "invite" | "checkin" | "accept" | "merge"; // the last five: components/shell/LoopSheets.tsx
+type SheetKind = "no" | "ask" | "reply" | "hand" | "assign" | "askIdea" | "discuss" | "invite" | "checkin" | "accept" | "merge"; // the last five: components/shell/LoopSheets.tsx
 export type Sheet = { kind: SheetKind; id: string; text: string; picked: string | null; people: string[] };
 
 /** The acts that are no case's and no project's: the idea's co-sign, its approval and funding, the clock. */
@@ -64,8 +64,8 @@ export type CoreActs = {
 
 export type Act = CoreActs & CaseActs & { project: ProjectAct };
 
-export type { ProjectAct, StepChange, BaselineInput } from "./demo/project-acts";
-export type { CaseActs } from "./demo/case-acts";
+;
+;
 
 export type DemoContext = {
   tenant: TenantInfo;

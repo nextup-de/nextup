@@ -9,15 +9,15 @@ import type { TemplateKey } from "@/features/templates/library";
 import type { ActDeps } from "./act-deps";
 
 /** A change to a step: only the fields given change. owner "" and dueDay null clear them; removed takes it off the board. */
-export type StepChange = { text?: string; owner?: string; ownerUserId?: string | null; dueDay?: number | null; startDay?: number | null; milestoneId?: string | null; note?: string; removed?: boolean };
+type StepChange = { text?: string; owner?: string; ownerUserId?: string | null; dueDay?: number | null; startDay?: number | null; milestoneId?: string | null; note?: string; removed?: boolean };
 
-export type FormInput = { title: string; intro: string; fields: FormField[]; shared: boolean };
-export type RequestStep = { text: string; column: StepColumn; ownerUserId?: string | null; dueDay?: number | null; note?: string };
+type FormInput = { title: string; intro: string; fields: FormField[]; shared: boolean };
+type RequestStep = { text: string; column: StepColumn; ownerUserId?: string | null; dueDay?: number | null; note?: string };
 
 export type MilestoneInput = { title: string; startDay?: number | null; dueDay: number; note?: string };
-export type MilestoneChange = { title?: string; startDay?: number | null; dueDay?: number; note?: string; shipped?: boolean; removed?: boolean };
+type MilestoneChange = { title?: string; startDay?: number | null; dueDay?: number; note?: string; shipped?: boolean; removed?: boolean };
 
-export type BaselineInput = { metric: string; unit: string; value: number; better: "up" | "down"; source: string } | { none: true; why: string };
+type BaselineInput = { metric: string; unit: string; value: number; better: "up" | "down"; source: string } | { none: true; why: string };
 
 // Everything done to a project, each one event (features/projects). Ids are minted here when the caller needs them back.
 /** `pageId` and `toolId` are only for a caller that needs fixed ids (the browser import, PGB D10); everyone else lets the act mint them. */

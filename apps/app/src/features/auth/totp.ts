@@ -65,17 +65,29 @@ export function totpAt(secret: string, time: number, digits: number = TOTP_DIGIT
   return String(bin % 10 ** digits).padStart(digits, "0");
 }
 
+/** The 30 s step that contains `time` (ms): what a used code is remembered by (User.totpLastStep). */
+export const totpStepOf = (time: number) => Math.floor(time / 1000 / TOTP_STEP_SECONDS);
+
+/**
+ * The step whose code `code` is - the current one or the one before or after it, not two away - or null.
+ * The caller stores it and refuses the same step or an older one next time, so a code seen over a
+ * shoulder or in a log cannot be used a second time.
+ */
+export function totpStepMatched(secret: string, code: string, now: number): number | null {
+  const given = code.replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(given) || !base32Decode(secret)) return null;
+  let matched: number | null = null;
+  for (const drift of [-1, 0, 1]) {
+    const at = now + drift * TOTP_STEP_SECONDS * 1000;
+    // No early exit: every step is compared, so timing does not say which one matched.
+    if (timingSafeEqual(Buffer.from(totpAt(secret, at)), Buffer.from(given))) matched = totpStepOf(at);
+  }
+  return matched;
+}
+
 /** True when `code` is the code of the current step or the one before or after it. Not two steps away. */
 export function verifyTotp(secret: string, code: string, now: number): boolean {
-  const given = code.replace(/\s+/g, "");
-  if (!/^\d{6}$/.test(given) || !base32Decode(secret)) return false;
-  let ok = false;
-  for (const drift of [-1, 0, 1]) {
-    const want = totpAt(secret, now + drift * TOTP_STEP_SECONDS * 1000);
-    // No early exit: every step is compared, so timing does not say which one matched.
-    if (timingSafeEqual(Buffer.from(want), Buffer.from(given))) ok = true;
-  }
-  return ok;
+  return totpStepMatched(secret, code, now) !== null;
 }
 
 /** The otpauth:// link an authenticator takes (shown as text; there is no QR image). */

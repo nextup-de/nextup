@@ -10,7 +10,7 @@ import { useT } from "@/i18n/client";
 import { IdeaCard, type Look } from "./IdeaCard";
 import s from "./PublishPreview.module.css";
 
-export type { Look, LookPrompt } from "./IdeaCard";
+export type { Look,  } from "./IdeaCard";
 
 // The second between "Publish" and the last look: the same window, its parts as grey placeholders while NextUp lays it out.
 export function PreviewLoading() {

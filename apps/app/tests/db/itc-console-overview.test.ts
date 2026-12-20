@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db/client";
+import { wipe } from "./tenant-wide";
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
@@ -17,14 +18,14 @@ const grant = (companyId: string, expiresAt: Date, revokedAt: Date | null = null
   db.supportGrant.create({ data: { companyId, codeHash: "s:h", expiresAt, revokedAt, openedBy: "Kim" } });
 
 beforeAll(async () => {
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   await db.company.deleteMany({});
   a = (await db.company.create({ data: { slug: "acme", name: "Acme", seedJson: {} } })).id;
   b = (await db.company.create({ data: { slug: "other", name: "Other", seedJson: {} } })).id;
 });
 
 beforeEach(async () => {
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   for (const companyId of [a, b]) {
     await db.integration.deleteMany({ where: { companyId } });
     await db.companyConfig.deleteMany({ where: { companyId } });
@@ -33,7 +34,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   await db.company.deleteMany({});
   await db.$disconnect();
 });
@@ -44,7 +45,7 @@ describe("ITC console overview facts", () => {
     const until = new Date(Date.now() + HOUR);
     await grant(a, until);
     expect((await consoleOverviewFacts(a)).support).toEqual({ until });
-    await db.supportGrant.deleteMany({});
+    await wipe("SupportGrant");
     await grant(a, new Date(Date.now() - HOUR));
     await grant(a, new Date(Date.now() + HOUR), new Date());
     expect((await consoleOverviewFacts(a)).support).toBeNull();

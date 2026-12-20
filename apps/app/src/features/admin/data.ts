@@ -6,7 +6,7 @@ import { canUse, LEVELS, type Level } from "@/features/assist/classify";
 import type { Knowledge } from "@/features/knowledge";
 import type { Tone } from "./nav";
 
-export type SourceId = "login" | "org" | "routing" | "goals" | "documents" | "tools";
+type SourceId = "login" | "org" | "routing" | "goals" | "documents" | "tools";
 
 export type SourceCard = {
   id: SourceId;

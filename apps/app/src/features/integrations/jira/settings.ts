@@ -4,10 +4,10 @@
 import { STEP_COLUMNS } from "@/features/projects/types";
 import type { JiraFlavor, JiraSettings } from "./types";
 
-export const JIRA_FLAVORS: readonly JiraFlavor[] = ["cloud", "dc"];
+const JIRA_FLAVORS: readonly JiraFlavor[] = ["cloud", "dc"];
 
 /** What a switch is when the form leaves it out. An epic by itself is what Kevin decided on 29 Oct 2026. */
-export const JIRA_TOGGLE_DEFAULTS = { autoEpic: true, pullNewIssues: false, pullComments: true } as const;
+const JIRA_TOGGLE_DEFAULTS = { autoEpic: true, pullNewIssues: false, pullComments: true } as const;
 
 const KEY = /^[A-Z][A-Z0-9_]{1,9}$/;
 const ID = /^\d{1,12}$/;

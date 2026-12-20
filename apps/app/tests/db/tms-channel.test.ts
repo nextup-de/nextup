@@ -100,7 +100,7 @@ describe("TMS channel", () => {
     expect(sent).toHaveLength(1);
     expect(cardOf(sent[0]).body.some((b) => b.text?.includes("Scanner t1"))).toBe(true);
     expect(cardOf(sent[0]).actions.length).toBeGreaterThan(0);
-    const row = await db.outboxMessage.findUniqueOrThrow({ where: { id: rows[0].id } });
+    const row = await db.outboxMessage.findUniqueOrThrow({ where: { id: rows[0].id, companyId } });
     expect(row.status).toBe("sent");
     const noted = await db.caseEvent.findMany({ where: { companyId, targetId: "c_t1", type: "case.commented" } });
     expect(noted).toHaveLength(1);
@@ -134,7 +134,7 @@ describe("TMS channel", () => {
     const mail = await db.outboxMessage.findFirstOrThrow({ where: { companyId, key: "tms:noconv:mail" } });
     expect(mail).toMatchObject({ channel: "mail", status: "pending", recipientUserId: other.id, address: other.email, template: "digest", subject: "s", text: "t" });
     // Retry on Settings -> Notifications fails again and writes no second mail.
-    await db.outboxMessage.updateMany({ where: { id: row.id }, data: { status: "pending", attempt: 0, nextAt: new Date() } });
+    await db.outboxMessage.updateMany({ where: { id: row.id, companyId }, data: { status: "pending", attempt: 0, nextAt: new Date() } });
     await deliverOnce(later());
     expect(await db.outboxMessage.count({ where: { companyId, key: { startsWith: "tms:noconv" } } })).toBe(2);
   });

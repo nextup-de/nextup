@@ -54,8 +54,18 @@ async function claim(companyId: string, now: Date): Promise<boolean> {
 async function planCompany(company: { id: string; slug: string; stage: string; demoDay: number; seedJson: unknown }, now: Date): Promise<{ events: number; rows: number }> {
   const db = getDb();
   const cursor = await db.notifyCursor.findUniqueOrThrow({ where: { companyId: company.id }, select: { seq: true } });
+  // This run plans the first PLAN_BATCH events after the cursor. Most runs find none: then the log is not read at all.
+  // Otherwise only the log up to the last of them is read: every event is planned against the state of the log up
+  // to itself (below), and relabelRows changes each row on its own, so later rows never change what is planned.
+  const batch = await db.caseEvent.findMany({
+    where: { companyId: company.id, seq: { gt: cursor.seq } },
+    orderBy: { seq: "asc" },
+    take: PLAN_BATCH,
+    select: { seq: true },
+  });
+  if (batch.length === 0) return { events: 0, rows: 0 };
   const rows = await db.caseEvent.findMany({
-    where: { companyId: company.id },
+    where: { companyId: company.id, seq: { lte: batch[batch.length - 1].seq } },
     orderBy: { seq: "asc" },
     select: { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true, source: true },
   });

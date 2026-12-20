@@ -24,7 +24,7 @@ export type WeekRow = {
   using: number | null;
 };
 
-export type SelectedWeek = {
+type SelectedWeek = {
   row: WeekRow;
   prev: string | null;
   next: string | null;

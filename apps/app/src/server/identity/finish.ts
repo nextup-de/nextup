@@ -13,6 +13,7 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { issueSession } from "@/server/issue-session";
 import { safeNext } from "@/server/microsoft-login";
 import { entryFor, homeOf } from "@/server/setup-open";
+import { sameText } from "@/lib/db/exact-match";
 
 export const SSO_ERRORS = [
   "demo_company", "not_on", "state", "expired", "invalid_response", "email_unverified",
@@ -60,7 +61,7 @@ async function matchUser(companyId: string, provider: SsoProvider, claims: Ident
 
   if (!claims.email) throw new SsoError("no_email");
   const sameEmail = await db.user.findMany({
-    where: { companyId, email: { equals: claims.email, mode: "insensitive" } },
+    where: { companyId, email: sameText(claims.email) },
     select: { ...select, externalIdentities: { where: { provider }, select: { id: true } } },
   });
   const open = sameEmail.filter((u) => u.active && u.externalIdentities.length === 0);
@@ -122,7 +123,7 @@ export async function finishSsoLogin(p: {
   // Closed until opened: only setup people get a session (features/pilot/open.ts). A test above signs nobody in.
   const entry = await entryFor(companyId, found.user);
   if (entry === "refused") return fail("closed");
-  if (found.identityId) await touchIdentity(found.identityId);
+  if (found.identityId) await touchIdentity(companyId, found.identityId);
   await issueSession(companyId, slug, found.user);
   return { redirect: companyPrefix(slug) + (safeNext(p.next) || homeOf(entry, found.user.role)) };
 }

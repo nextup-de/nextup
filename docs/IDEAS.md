@@ -234,7 +234,8 @@ company, no login, no database, no model. It opens on `/demo/raise`; the bar's D
   move), a question they answered (Replied), one past the 5-day promise that moved to the deputy - and
   the changeover-sheet problem handed to Quality with a question and an answer. All seed history, so
   "Reset demo" keeps them; acme's own seed is untouched (`tests/unit/static-demo.test.ts`).
-- **What happens next** (`features/ideas/demo-loop.ts`, `components/demo/LoopPlayer.tsx`): once the
+- **What happens next** (`features/ideas/demo-loop.ts`; its player `LoopPlayer` left the demo page in #221 and the
+  code on 20 Dec 2026): once the
   script's idea is published, a player in the bottom left plays the rest of the loop one step at a
   time (docs/plans/2026-10-15_idea-to-project.md): Jonas answers the desk's question, the team lead
   asks Quality for a number (a discussion), Quality posts it, Jonas posts version 2, the check-in three
@@ -301,8 +302,8 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
   manager records it, an anonymous author claims it. Counts only, no ranking of people.
 - **The author sees every step** on `/team`: Sent · Read · In discussion · Approved · Planning ·
   In progress · Done · Measured · Recognised, with a mail at each (`features/loop/notice.ts`).
-- **The team lead's inbox** lists the projects waiting on them (`ProjectDesk`): their next move as a
-  lead, and a late start or measure that moved to them.
+- **The team lead's inbox** lists the projects waiting on them (the one inbox, `features/inbox`): their
+  next move as a lead, and a late start or measure that moved to them.
 
 ## Privacy
 
@@ -334,5 +335,5 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
   on to the sponsor (docs/process/MOV.md). Counts are per desk, never per person, for the works council.
 - Customer feedback and market research as inputs to opportunity detection.
 - Similarity by embeddings (pgvector) instead of shared words; connecting authors of close ideas.
-- `AssistAnswer` / `src/lib/use-assist.ts` (the old "ask first, then raise") are no longer used by
-  the page; `/api/[company]/assist` still works. Remove or reuse them.
+- `AssistAnswer` (the old "ask first, then raise") was removed on 20 Dec 2026; `/api/[company]/assist` still
+  works and `src/lib/use-assist.ts` now serves the idea assistant (`components/ideas/ai/IdeaAi.tsx`).

@@ -22,7 +22,7 @@ export const TRIAL_MAX_DAYS = 365;
 /** An approval says yes or no and may change its mind until the idea is decided; every other kind is done once. */
 export type StepAnswer = "yes" | "no" | "done";
 
-export type CaseStepAnswer = { answer: StepAnswer; text: string; day: number; by: string; byUserId: string | null };
+type CaseStepAnswer = { answer: StepAnswer; text: string; day: number; by: string; byUserId: string | null };
 
 export type CaseStep = {
   /** The case.step.added event's id. */
@@ -60,9 +60,6 @@ export const currentSteps = (c: StepsOf): CaseStep[] => c.steps.filter((s) => s.
 
 /** A step still waiting for its person: no answer yet. */
 export const stepOpen = (s: CaseStep): boolean => s.answer === null;
-
-/** The approvals the current round holds, against APPROVAL_STEPS_MAX. */
-export const approvalCount = (c: StepsOf): number => currentSteps(c).filter((s) => s.kind === "approval").length;
 
 /**
  * Why the desk's yes is not possible yet: a step is still open, or an approval said no (nobody overrules it; the desk sends back or

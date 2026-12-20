@@ -11,7 +11,7 @@ import { floorUserByCode, hashFloor } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
 import { floorAddressLimit, floorDeviceOf, floorPath, floorSecret, floorUserFromCookie, raiseFromFloor, type FloorRaiseResult } from "@/server/floor/raise";
 import { loadOpenedAt } from "@/server/setup-open";
-import { throttle } from "@/server/throttle";
+import { refund, throttle } from "@/server/throttle";
 
 const SENT_TTL_SECONDS = 120;
 const USER_TTL_SECONDS = 120;
@@ -73,8 +73,13 @@ export async function floorSignInAction(slug: string, code: string): Promise<Flo
 
   // A wrong code and a deactivated member look the same (D9).
   if (!/^\d{6}$/.test(code)) return { ok: false, reason: "wrong" };
+  // The company's budget of wrong codes, from every device and address: counted before the lookup, given back
+  // for a right one, so a guess spread over many addresses still ends.
+  const companyLimited = await throttle("floorCodeAll", companyId);
+  if (companyLimited) return { ok: false, reason: "limited", message: companyLimited };
   const user = await floorUserByCode(companyId, hashFloor(companyId, code));
   if (!user) return { ok: false, reason: "wrong" };
+  await refund("floorCodeAll", companyId);
 
   const exp = Math.floor(Date.now() / 1000) + USER_TTL_SECONDS;
   const value = signFloorCookie({ cid: companyId, uid: user.id, exp }, secret);

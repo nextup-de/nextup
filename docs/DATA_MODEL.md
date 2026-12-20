@@ -6,8 +6,8 @@ Phase additions after REG: see [docs/process/](process/README.md). The event typ
 
 Everything is scoped by company. Today (Phase 1) the only store is
 `src/features/tenant/demo-companies.ts`: `slug, name, mark, anonymousHandles, users[]` with
-users `id, name, email, role (manager|leader|member), dept, handle?`. TypeScript types for the
-rest are in `src/types/index.ts`.
+users `id, name, email, role (manager|leader|member), dept, handle?`. The TypeScript types live with
+their feature (`src/features/*/types.ts`, the reducer's `Reduced*` types).
 
 Phase 2 target (`apps/app/prisma/schema/`: `Company` in `core.prisma`, the rest in the area file its model sits in), each table with `companyId`:
 

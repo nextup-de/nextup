@@ -27,6 +27,11 @@ export const RULES = {
   findCompany: { limit: 30, windowMs: 10 * 60_000 },
   /** The /admin code opens everything - the tightest door. */
   adminLogin: { limit: 5, windowMs: 15 * 60_000 },
+  /**
+   * The authenticator code, per person (manager login and /admin), from every address: the login code's own
+   * slot is already given back, so this is what stops a guess at the six digits. A right code clears it. Key `<user id>`.
+   */
+  totpUser: { limit: 5, windowMs: 15 * 60_000 },
   /** The public /contact form: a real prospect sends one or two. */
   pilotRequest: { limit: 5, windowMs: 60 * 60_000 },
   /** Raise-page assistant, per person: a conversation, not a script draining the model budget. */
@@ -51,6 +56,12 @@ export const RULES = {
   floorRaiseAll: { limit: 60, windowMs: 60 * 60_000 },
   /** Shop floor, a floor code tried, per device. Key `<device key>`. */
   floorCode: { limit: 5, windowMs: 15 * 60_000 },
+  /**
+   * Shop floor, a wrong floor code, per company from every device and address: a six-digit code cannot hold out
+   * against a guess spread over many addresses, so the whole company has one budget. A right code is refunded
+   * (server/actions/floor.ts). Key `<company id>`.
+   */
+  floorCodeAll: { limit: 50, windowMs: 60 * 60_000 },
   /** Shop floor, a status lookup by reference, per device. Key `<device key>`. */
   floorStatus: { limit: 20, windowMs: 10 * 60_000 },
   /** Shop floor, a pairing code tried, per address. Key clientKey(). */

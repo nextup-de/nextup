@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { benchmark, weakest } from "@/features/ideas/benchmarks";
 import { finishTitle, ideaFromTurns } from "@/features/ideas/coach";
-import { adviceOf, dialsMoved, dialsOf, dialsUp, greetName, IDEA_UPDATE, ideaNow, initials, isUnsure, levelOf, moveView, RAIL, railOf, splitIdea, splitUpdate, whenGroup, whenLabel, withoutSkipped } from "@/features/ideas/raise";
+import { adviceOf, dialsMoved, dialsOf, dialsUp, greetName, ideaUpdateMarker, ideaNow, initials, isUnsure, levelOf, moveView, RAIL, railOf, splitIdea, splitUpdate, whenGroup, whenLabel, withoutSkipped } from "@/features/ideas/raise";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { ROUTES } from "@/features/demo/seed";
 
@@ -50,7 +50,7 @@ describe("the rail: the five points a decision needs", () => {
     expect(weakest(asked)?.missing[0]).not.toBe(first);
   });
   it("shows only what the author typed when an idea edit travels with the message", () => {
-    expect(splitUpdate("Not sure yet" + IDEA_UPDATE + "A printer\n\nMore")).toEqual({ said: "Not sure yet", updated: true });
+    expect(splitUpdate("Not sure yet" + ideaUpdateMarker() + "A printer\n\nMore")).toEqual({ said: "Not sure yet", updated: true });
     expect(splitUpdate("Every shift")).toEqual({ said: "Every shift", updated: false });
   });
   it("recognises an unsure answer", () => {
@@ -175,7 +175,7 @@ describe("labels", () => {
       .toBe("A printer\n\nEvery shift, about 20 minutes");
     expect(ideaNow([t("user", "A printer\n\n*Impact* 40 min"), t("user", "Line 3"), t("user", "jd klafkhdjahjsdhf ajsdhljf")])).toBe("A printer\n\n*Impact* 40 min\nLine 3");
     // An edit sent with a message replaces the idea; the answers after it are added to that.
-    expect(ideaNow([t("user", "A printer"), t("user", "Line 3"), t("user", "Pilot first" + IDEA_UPDATE + "A second printer\n\nLine 3, all shifts"), t("user", "Under 5,000 €")]))
+    expect(ideaNow([t("user", "A printer"), t("user", "Line 3"), t("user", "Pilot first" + ideaUpdateMarker() + "A second printer\n\nLine 3, all shifts"), t("user", "Under 5,000 €")]))
       .toBe("A second printer\n\nLine 3, all shifts\nPilot first\nUnder 5,000 €");
     expect(ideaNow([])).toBe("");
   });

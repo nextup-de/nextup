@@ -5,7 +5,7 @@ import { appealOpen, noCategoryLabel, noCategoryOf, noReasonOf, type AnyNoCatego
 import type { ReducedCase } from "./reducer";
 
 /** Where the second look stands: open to ask for, asked and waiting, answered and the no kept, answered and the case reopened, or no longer possible. */
-export type SecondLookState = "open" | "asked" | "kept" | "reopened" | "closed";
+type SecondLookState = "open" | "asked" | "kept" | "reopened" | "closed";
 
 export type NoBlock = {
   category: AnyNoCategory;

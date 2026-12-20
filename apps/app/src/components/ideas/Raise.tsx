@@ -16,6 +16,7 @@
 // prepared reply, the rail shows the script's eight topics, and nothing leaves the browser. The company's
 // /raise never sets it.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { mineOf } from "@/features/cases/selectors";
@@ -34,11 +35,12 @@ import type { ExportAnalysis, ExportIdea } from "@/features/ideas/export";
 import { splitBody } from "@/features/ideas/brief";
 import { ideaContext, routingTextHash, turnLimitReached, type ShownProposal } from "@/features/ideas/drafts";
 import { DEMO_CASE, DEMO_SCRIPT, FILLED_ANSWERS, SCRIPT_MOVES, scriptDials, scriptOverall, scriptRail, scriptStep } from "@/features/ideas/demo-script";
-import { useLocale, useT } from "@/i18n/client";
+import { useCatalogs, useLocale, useT } from "@/i18n/client";
+import { catalogUrl } from "@/i18n/load";
 import { formatDate } from "@/i18n/format";
 import { DEFAULT_LOCALE, LOCALES, translate, type MessageKey } from "@/i18n";
 import { adviceFromReading, dialsFromReading, gapsFromReading, latestReading, proposalOf } from "@/features/ideas/reading";
-import { adviceOf, clockLabel, dialsMoved, dialsOf, greetName, IDEA_UPDATE, ideaNow, initials, isUnsure, gapsOf, answeredOf, MAX_TOPICS, openCount, splitIdea, topicIn, splitUpdate, topicLabel, topicsOf, dayGroup, whenGroup, whenLabel, type Dial, type Topic } from "@/features/ideas/raise";
+import { adviceOf, clockLabel, dialsMoved, dialsOf, greetName, ideaNow, ideaUpdateMarker, initials, isUnsure, gapsOf, answeredOf, MAX_TOPICS, openCount, splitIdea, topicIn, splitUpdate, topicLabel, topicsOf, dayGroup, whenGroup, whenLabel, type Dial, type Topic } from "@/features/ideas/raise";
 import { registerRaiseHooks } from "@/lib/demo-controls";
 import { DEV_SAMPLES, registerDevFill } from "@/lib/dev-fill";
 import { seatAboveRole } from "@/features/cases/sheets";
@@ -77,12 +79,14 @@ import { sectionTabsFor } from "@/config/nav";
 function Sync({ run }: { run: () => void }) { useEffect(run); return null; }
 
 // Older drafts carry the start page's former receiver, colleague and meeting lines in the first message; these
-// still recognise them (in any language the catalog has) so they stay hidden.
+// still recognise them (in any language the catalog has) so they stay hidden. Built on first use: in the browser the
+// catalogs arrive after this module loads, and Raise waits for every language (useCatalogs below).
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const lineRes = (key: MessageKey) => LOCALES.map((l) => new RegExp("^" + translate(l, key).split(/\{\w+\}/).map(escapeRe).join("(.+)") + "$"));
-const RECV_LINE = lineRes("ideas.pageExtraReceiver"), COLL_LINE = lineRes("ideas.pageExtraColleagues"), MEET_LINE = lineRes("ideas.pageExtraMeeting");
+let extraLineRes: RegExp[][] | null = null;
+const extraLines = () => (extraLineRes ??= [lineRes("ideas.pageExtraReceiver"), lineRes("ideas.pageExtraColleagues"), lineRes("ideas.pageExtraMeeting")]);
 const lineMatch = (res: RegExp[], line: string) => { for (const re of res) { const m = line.match(re); if (m) return m; } return null; };
-const isExtraLine = (line: string) => [RECV_LINE, COLL_LINE, MEET_LINE].some((res) => lineMatch(res, line.trim()));
+const isExtraLine = (line: string) => extraLines().some((res) => lineMatch(res, line.trim()));
 
 // An earlier item's status as the reading carries it (the case's own word, or "known problem"), in the page's language.
 const SIM_STATUS: Record<string, MessageKey> = { open: "ideas.pageSimOpen", discussion: "ideas.pageSimDiscussion", decided: "ideas.pageSimDecided", asked: "ideas.pageSimAsked", building: "ideas.pageSimBuilding", shipped: "ideas.pageSimShipped", "known problem": "ideas.pageSimProblem" };
@@ -105,10 +109,14 @@ const VIEWS: readonly string[] = ["idea", "analysis", "preview", "export"];
 
 // useSearchParams needs a Suspense boundary above it; the skeleton is what shows until the URL is read.
 export function Raise(p: { script?: boolean }) {
+  // RaisePage waits for every language's texts (useCatalogs below), not only the page's: start those fetches with the
+  // HTML, as the root layout does for the page's own language, so the page is not held back by a second round trip.
+  for (const l of LOCALES) preload(catalogUrl(l), { as: "fetch", crossOrigin: "anonymous" });
   return <Suspense fallback={<PageSkeleton kind="raise" delay />}><RaisePage {...p} /></Suspense>;
 }
 
 function RaisePage({ script = false }: { script?: boolean }) {
+  useCatalogs(LOCALES); // isExtraLine reads the old lines in every language
   const t = useT();
   const locale = useLocale();
   const { seed, S, persona, role, act, ready, href, tenant, showToast, serverMode, f, me, sampleData } = useDemo();
@@ -560,7 +568,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
     // This answer counts as the replay will count it (answeredOf), so the coach does not ask the same point straight back.
     if (draft && scriptAt < 1 && !reading) skip.push(...answeredOf(myTopics, [...rounds, { said: typed, parts }], skip, locale));
     // Edits made in the Idea view travel with this message, so the coach and the score see them.
-    const message = edit ? typed + IDEA_UPDATE + edit.text : typed;
+    const message = edit ? typed + ideaUpdateMarker() + edit.text : typed;
     if (draft && edit) preview.edit(draft.id, null);
     if (lastAi && unclear.length) setAsked((a) => (a[lastAi] ? a : { ...a, [lastAi]: unclear.map((g) => g.id) }));
     // In the route's language, at most 20; a reading's question is cut to the 300 characters the route takes (they say which).

@@ -2,7 +2,7 @@
 // Reading a project's SharePoint folder for the page (plan FIL, D4, D6): as the signed-in person, through their own
 // Microsoft token. The viewer must belong to the company and be allowed to read the project; anything else, and a
 // path that tries to leave the folder, is no-access. Never throws.
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { reduce } from "@/features/cases/reducer";
 import { folderOf, projectFolder } from "@/features/files/link";
 import type { FolderAnswer, VersionsAnswer } from "@/features/files/items";
@@ -17,7 +17,7 @@ type Reader = { companyId: string; userId: string; shareId: string };
 async function readerFor(projectId: string): Promise<Reader | "not-connected" | "no-access"> {
   try {
     if (typeof projectId !== "string" || !projectId || projectId.length > 64 || !hasDatabase()) return "no-access";
-    const viewer = await getViewer();
+    const viewer = await liveViewer();
     if (!viewer) return "no-access";
     const seed = await loadSeed(viewer.companySlug);
     if (!seed) return "no-access";

@@ -135,7 +135,7 @@ export function ScoreStrip({ dials, company, sources, byAi, onAnalysis }: Pick<A
 }
 
 // The five dials (each opens to its reasoning) and what the AI found, in the analysis sheet.
-export function Analysis({ dials, company, summary, advice, pattern, cats, similar, reviewers, sources, byAi }: AnalysisData) {
+function Analysis({ dials, company, summary, advice, pattern, cats, similar, reviewers, sources, byAi }: AnalysisData) {
   const t = useT();
   const [open, setOpen] = useState<number | null>(null);
   const d = open === null ? null : dials[open];

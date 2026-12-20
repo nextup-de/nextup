@@ -18,7 +18,7 @@ import type {
 // The two promises the whole page is built around: days to a first answer,
 // and days after launch until the outcome is measured. Change them here only.
 export const PROMISE_DAYS = 5;
-export const OUTCOME_DAYS = 14;
+const OUTCOME_DAYS = 14;
 
 export const DEPTS: Dept[] = [
   { id: 'PRD', name: 'Production', people: 190 },
@@ -287,7 +287,7 @@ export const CASES: SeedCase[] = [
 
 // What the team leader's own team is waiting on elsewhere — the other end of
 // the same asymmetry (§12): the cost is felt here, the authority sits there.
-export const WAITING_ON: WaitingOn[] = [
+const WAITING_ON: WaitingOn[] = [
   { title: 'Team-level spend authority up to €5k', owner: 'CFO office', dept: 'Finance', age: 19, promised: PROMISE_DAYS },
   { title: 'Reserved rig day for unscheduled trials', owner: 'M. Roth', dept: 'Engineering', age: 4, promised: PROMISE_DAYS },
   { title: 'Gauge calibration ownership, station 7', owner: 'H. Sander', dept: 'Quality', age: 2, promised: PROMISE_DAYS },
@@ -305,7 +305,7 @@ export const BUDDIES: Buddy[] = [
 
 // Where the waiting goes — every wait segment in the ledger carries one of
 // the four stall reasons (board 2). Days are the sum over all cases since launch.
-export const STALL: Stall[] = [
+const STALL: Stall[] = [
   { reason: 'Wrong department', days: 23, share: 0.38, note: 'the map was wrong — it went one level up instead of sideways' },
   { reason: 'Not responsible', days: 17, share: 0.28, note: 'the map had no entry — nobody owns it' },
   { reason: 'No time → returned', days: 12, share: 0.21, note: 'bounced back to the sender unread' },
@@ -313,7 +313,7 @@ export const STALL: Stall[] = [
 ];
 
 // The two December numbers (CONCEPT_CHECK_SEP13.md §4.1, step 5).
-export const LEDGER: Ledger = {
+const LEDGER: Ledger = {
   firstAnswer: '26 h', firstAnswerWas: 'was 9 d', withinPromise: '84%', withinPromiseWas: 'was 31%',
   escalated: 9, handedOver: 7, overrides: '6 of 54', overridesNote: 'proposed owners were overruled — the map is right 9 times in 10'
 };
@@ -321,7 +321,7 @@ export const LEDGER: Ledger = {
 // ── Aggregates with no underlying rows ──────────────────────────────────
 // Everything here is a measured (or, in the demo, invented) figure. When
 // demo data is off the page shows "measured in pilot" instead of these.
-export const METRICS: Metrics = {
+const METRICS: Metrics = {
   // Discovery interviews (the total is the sum of DEPTS.people).
   discovery: { round: 2, interviewed: 320, note: 'Production and Field Service still under half' },
   // Raw signals before clustering — more than the quotes kept per problem.
@@ -343,7 +343,7 @@ export const METRICS: Metrics = {
   lead: { medianAnswer: '2 d', withinPromise: '10 / 12' }
 };
 
-export const VIEWS: Record<string, ViewCopy> = {
+const VIEWS: Record<string, ViewCopy> = {
   mine: { title: 'What happened to what you sent', sub: 'Every problem or idea you raised, who is answering it, when they owe you that answer, and what it changed once it shipped.' },
   inbox: { title: 'Inbox', sub: '' },
   overview: { title: 'Overview', sub: '' },
@@ -360,7 +360,7 @@ export const VIEWS: Record<string, ViewCopy> = {
 //
 // c9 sits in SEED.cases but not in CASES: the reducer tests build their seed from CASES and count
 // its inbox and its projects, and this case would change both.
-export const PROJECT_CASES: SeedCase[] = [
+const PROJECT_CASES: SeedCase[] = [
   { id: 'c9', kind: 'idea', title: 'A second deburring bench next to the 4-series press', from: 'S. Dahl', fromDept: 'Production, 4-series',
     routeId: 'r7', assignee: 'T. Vogel', raisedDay: -9, reason: 'no time', upside: '≈ 6 h / week of parts waiting',
     body: 'One deburring station serves the whole 4-series line, so housings queue there at every shift start.\n\n' +
@@ -376,7 +376,7 @@ export const PROJECT_CASES: SeedCase[] = [
     ] }
 ];
 
-export const PROJECTS: SeedProject[] = [
+const PROJECTS: SeedProject[] = [
   { id: 'pj1', title: 'Bundle new-hire access into one request', sources: ['c7'], authors: ['Anonymous #4471'], routeId: 'r4',
     lead: 'L. Brandt', members: ['B. Ehlers'], openedDay: -181, openedBy: 'L. Brandt',
     seedEvents: [

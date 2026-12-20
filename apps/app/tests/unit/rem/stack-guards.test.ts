@@ -10,6 +10,7 @@ vi.mock("@/lib/db/client", () => ({
   getDb: () => ({
     company: {
       findUnique: async () => (store.stage === null ? null : { id: "co1", stage: store.stage }),
+      findMany: async () => [{ id: "co1" }],
       update: async (a: unknown) => { store.updates.push(a); return {}; },
     },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({

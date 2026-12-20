@@ -378,7 +378,7 @@ describe("TST integrations", () => {
       const created = await createWebhookAction(SLUG, { url: "https://hooks.example.com/in", events: ["case.raised"], on: true });
       if (!created.ok || !created.id || !created.secret) throw new Error("webhook creation failed");
       // The page only takes https; the receiver is local http.
-      await db.webhookSubscription.update({ where: { id: created.id }, data: { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/hook` } });
+      await db.webhookSubscription.update({ where: { id: created.id, companyId }, data: { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/hook` } });
       await dispatchOnce(); // the cursor starts at the newest event: history sends nothing
       await deliverOnce();
       received.length = 0;

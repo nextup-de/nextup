@@ -163,7 +163,7 @@ const asStackAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim", false, "sta
 async function asSupport(ended: boolean): Promise<void> {
   const { grant } = await openGrant(companyId, { hours: 4, openedBy: "Kim", actor: { kind: "console", userId: null }, source: "console" });
   cookie = signAdmin(exp(), SECRET, supportBy(grant.id), false, "support");
-  if (ended) await db.supportGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } });
+  if (ended) await db.supportGrant.update({ where: { id: grant.id, companyId }, data: { revokedAt: new Date() } });
 }
 const asClosedBreakGlass = () => (cookie = signAdmin(exp(), SECRET, breakGlassBy(new Date()), true, "break-glass"));
 

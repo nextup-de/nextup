@@ -91,7 +91,7 @@ export async function addSecret(companyId: string, id: string, secret: string, b
   return getDb().$transaction(async (tx) => {
     const row = await tx.webhookSubscription.findFirst({ where: { id, companyId }, select: { secrets: true } });
     if (!row) return false;
-    await tx.webhookSubscription.update({ where: { id }, data: { secrets: [...row.secrets, seal(secret, key, webhookContext(companyId))], updatedBy: by } });
+    await tx.webhookSubscription.update({ where: { id, companyId }, data: { secrets: [...row.secrets, seal(secret, key, webhookContext(companyId))], updatedBy: by } });
     return true;
   });
 }
@@ -101,7 +101,7 @@ export async function keepNewestSecret(companyId: string, id: string, by: string
   return getDb().$transaction(async (tx) => {
     const row = await tx.webhookSubscription.findFirst({ where: { id, companyId }, select: { secrets: true } });
     if (!row) return false;
-    await tx.webhookSubscription.update({ where: { id }, data: { secrets: row.secrets.slice(-1), updatedBy: by } });
+    await tx.webhookSubscription.update({ where: { id, companyId }, data: { secrets: row.secrets.slice(-1), updatedBy: by } });
     return true;
   });
 }

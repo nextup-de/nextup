@@ -10,7 +10,7 @@ export type IssueRef = { projectId: string; stepId: string | null };
 type Projects = { projects: readonly ReducedProject[] };
 
 /** Jira's own limit for a summary is 255 characters on one line. */
-export const MAX_SUMMARY = 255;
+const MAX_SUMMARY = 255;
 export const summaryOf = (text: string): string => text.replace(/\s+/g, " ").trim().slice(0, MAX_SUMMARY);
 
 const isJira = (system: string | undefined) => system === "jira";

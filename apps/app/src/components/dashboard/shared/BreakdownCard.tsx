@@ -10,17 +10,7 @@ import { DeptChip, Fold } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
 import s from "./DashboardBoard.module.css";
 
-export const BREAKDOWN_PAGE = 20;
-
-/** The shared "too few to show" element: a grey box with the reason, never a number. */
-export function TooFewToShow({ inline = false }: { inline?: boolean }) {
-  const t = useT();
-  return (
-    <span className={inline ? s.tooFewInline : s.tooFew} data-testid="dashboard-too-few">
-      {t("metrics.tooFew")} · {t("metrics.tooFewWhy")}
-    </span>
-  );
-}
+const BREAKDOWN_PAGE = 20;
 
 export function BreakdownCard({ units, roles, view, onView, demoClock }: {
   units: BreakdownRow[]; roles: BreakdownRow[]; view: "unit" | "role"; onView: (v: "unit" | "role") => void; demoClock: boolean;

@@ -75,7 +75,7 @@ export function withDiscussion(brief: IdeaBrief, c: Pick<ReducedCase, "status" |
 
 // ── Whom to invite ────────────────────────────────────────────────────────────────────────────
 
-export type InviteWhy = "buddy" | "deputy" | "affected" | "head" | "close";
+type InviteWhy = "buddy" | "deputy" | "affected" | "head" | "close";
 /** A person to ask: the user id is who, the label is what the sheet shows. */
 export type InviteSuggestion = { userId: string; label: string; why: InviteWhy; note: string };
 
@@ -134,7 +134,7 @@ export function inviteSuggestions(c: Pick<ReducedCase, "route" | "from" | "fromU
  * a seat, so the caller gets an id to invite by. Null when the department is unknown or the head
  * holds no seat with a user.
  */
-export function headSeatOf(c: Pick<ReducedCase, "from" | "fromUserId" | "fromDept">, seats: readonly SeatRow[], people: readonly OrgPerson[]): { seat: SeatRow; role: string } | null {
+function headSeatOf(c: Pick<ReducedCase, "from" | "fromUserId" | "fromDept">, seats: readonly SeatRow[], people: readonly OrgPerson[]): { seat: SeatRow; role: string } | null {
   const head = headOf(c, people, seats);
   if (!head) return null;
   const seat = [...seats].sort((a, b) => a.sort - b.sort).find((s) => s.userId !== null && s.label === head.name);
@@ -257,12 +257,11 @@ export function scoreVersions(versions: readonly Version[], read: (v: Version) =
 // ── Open lists and the archive ────────────────────────────────────────────────────────────────
 
 /** Still moving: open, in a discussion, or waiting on an answer. The open lists show these by default. */
-export const isLive = (c: Pick<ReducedCase, "open" | "status">) => c.open || c.status === "asked";
+const isLive = (c: Pick<ReducedCase, "open" | "status">) => c.open || c.status === "asked";
 
 export type ArchiveOutcome = "project" | "declined";
 export const archiveLabel = (outcome: ArchiveOutcome, locale: Locale = DEFAULT_LOCALE): string =>
   translate(locale, outcome === "project" ? "cases.archiveProject" : "cases.archiveDeclined");
-export const ARCHIVE_LABEL: Record<ArchiveOutcome, string> = { project: archiveLabel("project"), declined: archiveLabel("declined") };
 
 /**
  * Where an idea went once it left the open lists: a no is declined, every yes became work - a project,

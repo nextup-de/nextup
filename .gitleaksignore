@@ -7,3 +7,6 @@ e9c0c950d7767573f2f3288af3bd47f1721602d5:apps/app/tests/db/directory-successfact
 
 # Fake AUTH_SECRET in the PIL-F1 wip commit 98a4a3e; the tree replaced it in c579221 and it is not a credential.
 98a4a3ead1fcb827aa6872fcd6a1007a11e86070:apps/app/tests/db/pil-gaps.test.ts:generic-api-key:44
+
+# Fake AUTH_SECRET in the flr-raise db test of commit 0d36ef8; the tree builds it at run time now and it is not a credential.
+0d36ef8439d93955b1b5870a1d26a528c1b1214b:apps/app/tests/db/flr-raise.test.ts:generic-api-key:31

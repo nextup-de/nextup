@@ -12,7 +12,7 @@
 // LOGIN_DEMO_FILL set on the server AND for a company still in demo stage, whose people are made up.
 import { redirect } from "next/navigation";
 import { hashLoginCode, looksLikeLoginCode, looksLikeSharedCode, normalizeLoginCode } from "@/features/auth/login-code";
-import { generateTotpSecret, base32Decode, otpauthUrl, totpContext, verifyTotp } from "@/features/auth/totp";
+import { generateTotpSecret, base32Decode, otpauthUrl, totpContext, totpStepMatched } from "@/features/auth/totp";
 import { open, seal, vaultKey } from "@/features/connectors/vault";
 import { getT } from "@/i18n/server";
 import { getDb, hasDatabase, orDemo } from "@/lib/db/client";
@@ -24,6 +24,7 @@ import { companyPrefix, safeNext } from "@/server/microsoft-login";
 import { clearSession, issueSession } from "@/server/issue-session";
 import { entryFor, homeOf } from "@/server/setup-open";
 import { clientKey, forgive, refund, throttle } from "@/server/throttle";
+import { checkTotp } from "@/server/totp-check";
 
 /**
  * `step` is set when the code was right but a manager still owes the second factor: "totp" asks for
@@ -104,10 +105,14 @@ async function managerSecondFactor(user: Manager, slug: string, form: FormData):
   const context = totpContext(user.companyId, user.id);
   const given = String(form.get("totp") ?? "");
 
+  // A wrong code counts against the person's own budget, from every address, and a code works once
+  // (server/totp-check.ts).
   if (user.totpEnabledAt && user.totpSecretSealed) {
     if (!given.trim()) return { step: "totp" };
     const secret = open(user.totpSecretSealed, key, context);
-    if (!secret || !verifyTotp(secret, given, Date.now())) return { step: "totp", error: t("adminAccess.totpWrong") };
+    if (!secret) return { step: "totp", error: t("adminAccess.totpWrong") };
+    const check = await checkTotp(user, secret, given, Date.now());
+    if (!check.ok) return { step: "totp", error: check.limited ?? t("adminAccess.totpWrong") };
     return null;
   }
 
@@ -119,13 +124,19 @@ async function managerSecondFactor(user: Manager, slug: string, form: FormData):
   const show = { step: "enrol" as const, secret, otpauth: otpauthUrl("NextUp", user.email || slug, secret) };
   if (!known) return show;
   if (!given.trim()) return { ...show, error: t("adminAccess.totpRequired") };
-  if (!verifyTotp(secret, given, Date.now())) return { ...show, error: t("adminAccess.totpWrong") };
+  const limited = await throttle("totpUser", user.id);
+  if (limited) return { ...show, error: limited };
+  const step = totpStepMatched(secret, given, Date.now());
+  if (step === null) return { ...show, error: t("adminAccess.totpWrong") };
 
+  // The confirming code's step is stored with the secret: it cannot sign in a second time.
   const stored = await getDb().user.updateMany({
     where: { id: user.id, companyId: user.companyId, totpEnabledAt: null },
-    data: { totpSecretSealed: seal(secret, key, context), totpEnabledAt: new Date() },
+    data: { totpSecretSealed: seal(secret, key, context), totpEnabledAt: new Date(), totpLastStep: step },
   });
-  return stored.count === 1 ? null : { step: "totp" };
+  if (stored.count !== 1) return { step: "totp" };
+  await forgive("totpUser", user.id);
+  return null;
 }
 
 /** Demo boxes only: become one of a demo company's made-up people in one click. */

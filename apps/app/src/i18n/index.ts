@@ -1,6 +1,7 @@
 // The client-safe half of the catalog: no next/*, no node:*, no database. server.ts and client.tsx build on it.
-import { de } from "./de";
-import { en } from "./en";
+// The texts come from #i18n/catalogs: both languages on the server, the ones load.ts fetched in the browser.
+import { CATALOGS } from "#i18n/catalogs";
+import type { en } from "./en";
 
 export { defineMessages } from "./define";
 
@@ -20,10 +21,13 @@ type Base<K> = K extends `${infer B}_one` ? B : K extends `${infer B}_other` ? B
 export type MessageKey = { [N in keyof Catalog]: `${N & string}.${Base<keyof Catalog[N] & string>}` }[keyof Catalog];
 
 type Params = Record<string, string | number>;
-const CATALOGS: Record<Locale, Record<string, Record<string, string>>> = { de, en };
 
 function lookup(locale: Locale, ns: string, key: string): string | undefined {
-  return CATALOGS[locale][ns]?.[key] ?? (locale === DEFAULT_LOCALE ? undefined : CATALOGS[DEFAULT_LOCALE][ns]?.[key]);
+  if (process.env.NODE_ENV === "development" && CATALOGS[locale] === undefined) {
+    // In the browser a language is there once useCatalogs (client.tsx) loaded it; text read earlier comes out as its key.
+    console.error(`i18n: the ${locale} catalog is not loaded here; render inside I18nProvider or call useCatalogs(["${locale}"])`);
+  }
+  return CATALOGS[locale]?.[ns]?.[key] ?? (locale === DEFAULT_LOCALE ? undefined : CATALOGS[DEFAULT_LOCALE]?.[ns]?.[key]);
 }
 
 export function translate(locale: Locale, key: MessageKey, params?: Params): string {

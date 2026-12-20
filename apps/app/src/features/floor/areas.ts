@@ -1,8 +1,8 @@
 // Shop-floor areas (FLR D5, D6): the rules for an area and the address its QR code points to. Pure.
 import type { MessageKey } from "@/i18n";
 
-export const AREA_KEY = /^[a-z0-9][a-z0-9-]{1,31}$/;
-export const AREA_NAME_MAX = 60;
+const AREA_KEY = /^[a-z0-9][a-z0-9-]{1,31}$/;
+const AREA_NAME_MAX = 60;
 
 export type AreaFormInput = { id?: string; key: string; name: string; unitId: string; roleId: string; anonymous: boolean; on: boolean };
 export type AreaContext = {

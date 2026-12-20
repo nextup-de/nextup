@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # The container host every stack test runs on (stack/tests/README.md).
 #
 # One privileged Docker-in-Docker container is the "customer machine": every script under test

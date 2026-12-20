@@ -8,7 +8,7 @@ import { useT } from "@/i18n/client";
 import { HeadSlot } from "../tools/HeadSlot";
 import styles from "./StepFilterRow.module.css";
 
-export type FilterOwner = { userId: string; name: string };
+type FilterOwner = { userId: string; name: string };
 export type StepFilterRowProps = {
   /** The search field's label and placeholder: 'Search this board' or 'Search this list'. */
   search: MessageKey;

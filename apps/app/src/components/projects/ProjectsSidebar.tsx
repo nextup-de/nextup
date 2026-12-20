@@ -547,7 +547,7 @@ function Svg({ size, fill, children }: { size: number; fill?: boolean; children:
 }
 
 /** Planning: an empty ring; running: half; measuring: three quarters; measured: a green tick. */
-export function RingMark({ ring }: { ring: Ring }) {
+function RingMark({ ring }: { ring: Ring }) {
   if (ring === "measured") {
     return <svg className={s.ring} data-ring={ring} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor" /><path d="M3.6 6.2L5.2 7.8L8.4 4.4" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
   }

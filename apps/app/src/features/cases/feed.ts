@@ -10,7 +10,7 @@ import { actorLabel, type ActorLabels } from "./actor-label";
 import type { ReducedCase } from "./reducer";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
 
-export type FeedTone = "new" | "review" | "piloting" | "approved";
+type FeedTone = "new" | "review" | "piloting" | "approved";
 export type FeedStage = { label: string; tone: FeedTone };
 
 // The pill on the card and in the opened idea: where the case is, in the design's four tones.
@@ -32,7 +32,7 @@ export function feedStage(c: Pick<ReducedCase, "shipped" | "building" | "decided
 export type FeedCover = { stat: string; hook: string };
 const AMOUNT = /(?:[€$£]\s?\d[\d.,]*\s?(?:k|m|bn)?|\d[\d.,]*\s?(?:k|m|bn)?\s?(?:€|eur|%|minutes?|min|hours?|h|days?|weeks?|pcs)?)(?![\w])/i;
 const UNITS: [RegExp, string][] = [[/\s?minutes?$/i, " min"], [/\s?hours?$/i, " h"], [/\s?days?$/i, " d"], [/\s?weeks?$/i, " wk"]];
-export const STAT_MAX = 7, HOOK_MAX = 24;
+const STAT_MAX = 7, HOOK_MAX = 24;
 // The number as short as it goes: "20 minutes" -> "20 min", "5 weeks" -> "5 wk" only when too long.
 export function shortStat(raw: string): string {
   const s = raw.trim().replace(/\s+/g, " ");
@@ -102,7 +102,7 @@ export const inUnit = (unitId: string | null, filterId: string): boolean => unit
 // The department chips: each name once (a department at three sites is one chip), sites left out (the
 // site menu has them), the busiest few as chips and the rest behind "More". The chosen one is always
 // a chip: picked from "More", it takes the last place. Busiest first; a tie keeps the seed's order.
-export const DEPT_CHIPS = 3;
+const DEPT_CHIPS = 3;
 export function deptChips(seed: { depts: readonly UnitNode[] }, countOf: (name: string) => number, chosen: string, max = DEPT_CHIPS): { chips: string[]; more: string[] } {
   const sites = new Set(siteFilters(seed).filter((s) => nodes(seed).some((u) => parentOf(seed, u) === s.id)).map((s) => s.name));
   const names = [...new Set(nodes(seed).map((u) => u.name))].filter((n) => !sites.has(n));
@@ -179,12 +179,12 @@ export const FEED_SORT_KEY = { relevant: "feed.sortRelevant", support: "team.fee
 type FeedOrderRow = { backers: number; raisedDay: number; comments: number; lastDay: number; own?: boolean };
 
 /** Days until an idea's pull halves when nothing happens on it. */
-export const RELEVANCE_HALF_LIFE = 14;
+const RELEVANCE_HALF_LIFE = 14;
 /**
  * How much an idea matters to this reader today: its backers and half its comments (plus one, so a quiet idea
  * still counts), halved for every two weeks without activity, and half again as much from the reader's own unit.
  */
-export const feedRelevance = (x: FeedOrderRow, today: number): number =>
+const feedRelevance = (x: FeedOrderRow, today: number): number =>
   (1 + x.backers + x.comments / 2) * 0.5 ** (Math.max(0, today - x.lastDay) / RELEVANCE_HALF_LIFE) * (x.own ? 1.5 : 1);
 
 // Most relevant: feedRelevance, ties as Most supported. Most supported: backers, then comments, then the

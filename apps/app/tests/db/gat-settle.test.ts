@@ -1,5 +1,5 @@
 // GAT-R2 (B2): the settle operation against a real Postgres (plan GAT, D22, D32): an approval answer and the decision it leads to commit together under the
-// case's lock, once per request. Concurrent answers go through Promise.all; the answers are written by settleApproval, the runs by the events a decider writes.
+// case's lock, once per request. Concurrent answers go through Promise.all; the answers are written by settleApproval (server/approvals-settle.ts), the runs by the events a decider writes.
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
 import { translate } from "@/i18n";
@@ -14,7 +14,8 @@ vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));
 
 const { appendEventAction } = await import("@/server/actions/events");
-const { answerApprovalAction, settleApproval } = await import("@/server/actions/approvals");
+const { answerApprovalAction } = await import("@/server/actions/approvals");
+const { settleApproval } = await import("@/server/approvals-settle");
 type Input = Parameters<typeof settleApproval>[2];
 type Result = Awaited<ReturnType<typeof settleApproval>>;
 

@@ -40,7 +40,7 @@ export function requestSteps(input: RequestInput, title: (what: string, folder: 
 /** The link between the folder and a created step: project.linked, system sharepoint, the folder's URL (D7). */
 export const folderLink = (url: string, stepId: string) => ({ system: "sharepoint" as const, url, stepId });
 
-export const requestText = {
+const requestText = {
   en: {
     stepTitle: "Upload {what} to {folder}",
     sharedNote: "Asked: {names}",

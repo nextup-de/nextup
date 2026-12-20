@@ -185,37 +185,44 @@ export type StoredReply = { replyId: string; ticketNumber: number; status: Ticke
  * Returns only the replies that are new here - the ones the reporter still has to be told about.
  */
 export async function saveReplies(companyId: string, replies: TicketReplyMessage[]): Promise<StoredReply[]> {
+  if (replies.length === 0) return [];
   const db = getDb();
-  const fresh: StoredReply[] = [];
-  for (const r of replies) {
-    const ticket = await db.ticket.findFirst({
-      where: { companyId, id: r.stackTicketId },
+  // Two reads for the whole batch instead of two a reply.
+  const [tickets, known] = await Promise.all([
+    db.ticket.findMany({
+      where: { companyId, id: { in: [...new Set(replies.map((r) => r.stackTicketId))] } },
       select: { id: true, number: true, reporter: { select: { email: true } } },
+    }),
+    db.ticketReply.findMany({ where: { companyId, opsReplyId: { in: replies.map((r) => r.id) } }, select: { opsReplyId: true } }),
+  ]);
+  const ticketOf = new Map(tickets.map((t) => [t.id, t]));
+  const seen = new Set(known.map((k) => k.opsReplyId));
+  const toSave = replies.flatMap((r) => {
+    const ticket = ticketOf.get(r.stackTicketId);
+    if (!ticket || seen.has(r.id)) return []; // a ticket deleted here since, or a reply we already have
+    seen.add(r.id);
+    return [{ r, ticket }];
+  });
+  if (toSave.length === 0) return [];
+  // Each ticket ends in the status of its last new reply, as when they were written one by one.
+  const statusOf = new Map(toSave.map(({ r, ticket }) => [ticket.id, r.status]));
+  const byStatus = new Map<TicketStatus, string[]>();
+  for (const [id, status] of statusOf) byStatus.set(status, [...(byStatus.get(status) ?? []), id]);
+  const saved = await db.$transaction(async (tx) => {
+    const rows = await tx.ticketReply.createManyAndReturn({
+      data: toSave.map(({ r, ticket }) => ({ companyId, ticketId: ticket.id, opsReplyId: r.id, body: r.body, status: r.status, createdAt: new Date(r.createdAt) })),
+      select: { id: true, opsReplyId: true },
     });
-    if (!ticket) continue; // a ticket deleted here since; nothing to attach it to
-    const known = await db.ticketReply.findFirst({ where: { companyId, opsReplyId: r.id }, select: { id: true } });
-    if (known) continue;
-    const saved = await db.ticketReply.create({
-      data: {
-        companyId,
-        ticketId: ticket.id,
-        opsReplyId: r.id,
-        body: r.body,
-        status: r.status,
-        createdAt: new Date(r.createdAt),
-      },
-      select: { id: true },
-    });
-    await db.ticket.updateMany({ where: { companyId, id: ticket.id }, data: { status: r.status } });
-    fresh.push({
-      replyId: saved.id,
-      ticketNumber: ticket.number,
-      status: r.status,
-      body: r.body,
-      reporterEmail: ticket.reporter?.email ?? null,
-    });
-  }
-  return fresh;
+    for (const [status, ids] of byStatus) await tx.ticket.updateMany({ where: { companyId, id: { in: ids } }, data: { status } });
+    return new Map(rows.map((row) => [row.opsReplyId, row.id]));
+  });
+  return toSave.map(({ r, ticket }) => ({
+    replyId: saved.get(r.id) ?? "",
+    ticketNumber: ticket.number,
+    status: r.status,
+    body: r.body,
+    reporterEmail: ticket.reporter?.email ?? null,
+  }));
 }
 
 export async function markEmailed(companyId: string, replyId: string): Promise<void> {
@@ -224,8 +231,12 @@ export async function markEmailed(companyId: string, replyId: string): Promise<v
 
 /** Store who admin.sellux.ch says is on each ticket. Tickets not in this stack (any more) are skipped. */
 export async function saveAssignees(companyId: string, tickets: TicketState[]): Promise<void> {
+  // One update per person instead of one per ticket; a ticket named twice keeps the last, as before.
+  const assigneeOf = new Map(tickets.map((t) => [t.stackTicketId, t.assignee]));
+  const byAssignee = new Map<string, string[]>();
+  for (const [id, assignee] of assigneeOf) byAssignee.set(assignee, [...(byAssignee.get(assignee) ?? []), id]);
   const db = getDb();
-  for (const t of tickets) {
-    await db.ticket.updateMany({ where: { companyId, id: t.stackTicketId, NOT: { assignee: t.assignee } }, data: { assignee: t.assignee } });
+  for (const [assignee, ids] of byAssignee) {
+    await db.ticket.updateMany({ where: { companyId, id: { in: ids }, NOT: { assignee } }, data: { assignee } });
   }
 }

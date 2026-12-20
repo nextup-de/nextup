@@ -5,6 +5,7 @@
 import type { IdentityClaims, IdentityProvider, LoginCallback, LoginStart } from "@nextup/contracts/public";
 import { SAML, ValidateInResponseTo, type CacheItem, type CacheProvider } from "@node-saml/node-saml";
 import { DOMParser } from "@xmldom/xmldom";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { holdsRealPeople } from "@/features/admin/stages";
 import { FLOW_TTL_SECONDS, randomToken, signFlow, verifyFlow, type Flow } from "@/features/auth/entra";
 import { parseSamlSettings, type SamlSettings } from "@/features/identity/settings";
@@ -35,12 +36,12 @@ function requestCache(companyId: string): CacheProvider {
       return { value, createdAt: Date.now() };
     },
     async getAsync(key: string): Promise<string | null> {
-      const row = await getDb().ssoReplay.findUnique({ where: { key: keyOf(key) } });
+      const row = await getDb().ssoReplay.findFirst({ where: { key: keyOf(key), companyId } });
       if (!row || row.expiresAt <= new Date()) return null;
       return new Date(row.expiresAt.getTime() - REQUEST_TTL_MS).toISOString();
     },
     async removeAsync(key: string | null): Promise<string | null> {
-      if (key) await takeOnce(keyOf(key));
+      if (key) await takeOnce(keyOf(key), companyId);
       return key;
     },
   };
@@ -101,7 +102,7 @@ export async function samlProvider(companyId: string, origin: string): Promise<S
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { slug: true } });
   if (!company) return null;
   const slug = company.slug;
-  const authSecret = process.env.AUTH_SECRET;
+  const authSecret = usableAuthSecret(process.env.AUTH_SECRET);
   const saml = samlFor(companyId, slug, origin, settings);
 
   const complete = async (input: LoginCallback): Promise<SamlCompleted> => {
@@ -130,7 +131,7 @@ export async function samlProvider(companyId: string, origin: string): Promise<S
       if (typeof profile.nameID !== "string" || !profile.nameID) throw new SsoError("invalid_response");
 
       // The request id is used up whatever node-saml did with it.
-      if (typeof profile.inResponseTo === "string") await takeOnce(`saml-req:${companyId}:${profile.inResponseTo}`);
+      if (typeof profile.inResponseTo === "string") await takeOnce(`saml-req:${companyId}:${profile.inResponseTo}`, companyId);
 
       const facts = profile.getAssertionXml ? assertionFacts(profile.getAssertionXml()) : null;
       if (!facts) throw new SsoError("invalid_response");

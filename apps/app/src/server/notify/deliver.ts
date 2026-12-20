@@ -79,14 +79,14 @@ export async function deliverOnce(now: Date = new Date()): Promise<DeliverCount>
   for (const row of rows) {
     const channel = channelFor(row.channel);
     if (!channel) {
-      await markFailed(row.id, `no channel "${row.channel}" is registered`);
+      await markFailed(row, `no channel "${row.channel}" is registered`);
       count.failed++;
       continue;
     }
     if (row.template === PILOT_REPORT_TEMPLATE) {
       const why = await pilotReportBlock(row).catch(() => "check failed");
       if (why) {
-        await markSkipped(row.id, why);
+        await markSkipped(row, why);
         continue;
       }
     }
@@ -97,12 +97,12 @@ export async function deliverOnce(now: Date = new Date()): Promise<DeliverCount>
       result = { ok: false, error: e instanceof Error ? e.message : String(e), retryable: true };
     }
     if (result.ok) {
-      await markSent(row.id, now);
+      await markSent(row, now);
       count.sent++;
     } else if (result.error === MAIL_WAITING && row.channel === "mail") {
       // No relay: not a failed try. Give the attempt back and look again later.
       await getDb().outboxMessage.updateMany({
-        where: { id: row.id },
+        where: { id: row.id, companyId: row.companyId },
         data: { attempt: row.attempt - 1, nextAt: new Date(now.getTime() + WAIT_MS), status: "pending" },
       });
       count.waiting++;
@@ -113,10 +113,10 @@ export async function deliverOnce(now: Date = new Date()): Promise<DeliverCount>
       const tryMail = row.channel === "teams" && (over || row.attempt >= TEAMS_ATTEMPTS);
       const mailed = tryMail ? await writeMailInstead(row) : false;
       if (over || mailed) {
-        await markFailed(row.id, mailed ? failedWithMail(result.error) : result.error);
+        await markFailed(row, mailed ? failedWithMail(result.error) : result.error);
         count.failed++;
       } else {
-        await markRetry(row.id, new Date(now.getTime() + BACKOFF_MS[row.attempt - 1]), result.error);
+        await markRetry(row, new Date(now.getTime() + BACKOFF_MS[row.attempt - 1]), result.error);
         count.retried++;
       }
     }

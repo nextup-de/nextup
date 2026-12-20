@@ -23,8 +23,8 @@ type Projects = { projects: readonly ReducedProject[] };
 
 /** At most this many version creates, updates and archives per round (D11); fix-version jobs and adoptions do not count. */
 export const MAX_VERSION_WRITES = 20;
-export const MAX_TITLE = 80;
-export const MAX_NOTE = 1000;
+const MAX_TITLE = 80;
+const MAX_NOTE = 1000;
 const MAX_VERSION_NAME = 255;
 
 // ---- The marker ---------------------------------------------------------------------------------------
@@ -325,7 +325,7 @@ export function planVersionPush(state: Projects, versions: readonly JiraVersion[
 // ---- Pull ---------------------------------------------------------------------------------------------
 
 /** An event for the runner to append as the sync actor (after parseInbound with via "sync" and maySystemAppend). */
-export type VersionPullEvent = {
+type VersionPullEvent = {
   type: "project.milestone.added" | "project.milestone.edited" | "project.step.edited";
   target: string;
   payload: EventPayload;
