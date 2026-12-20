@@ -14,6 +14,7 @@ import { loadPrivacyPolicy } from "@/lib/db/privacy-settings";
 import { countRemovable, loadRetention, type RetentionTotals } from "@/lib/db/retention";
 import { settingsActor } from "@/server/audit/record";
 import { listExportsAction, type ExportListItem } from "@/server/actions/privacy-export";
+import { type ActionResult, fail, ok } from "../result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 
@@ -30,7 +31,7 @@ export type PrivacyPageData = {
   names: Record<string, string>;
 };
 
-export type SaveResult = { ok: true } | { ok: false; error: "forbidden" | "invalid" | "auditFailed"; fields?: Partial<Record<RetentionKind, FormErrorKey>> };
+export type SaveResult = ActionResult<null, "forbidden" | "invalid" | "auditFailed", { fields?: Partial<Record<RetentionKind, FormErrorKey>> }>;
 
 /** The page's data for a company admin, else null. */
 export async function loadPrivacyPage(slug: string): Promise<PrivacyPageData | null> {
@@ -71,11 +72,11 @@ export async function previewRetention(slug: string, kind: RetentionKind, keepDa
 
 export async function saveRetentionAction(slug: string, input: RuleInput): Promise<SaveResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "forbidden" };
+  if (!admin) return fail("forbidden");
   const next = {} as RuleInput;
   for (const k of RETENTION_KINDS) next[k] = typeof input?.[k] === "number" ? input[k] : null;
   const fields = formErrors(next);
-  if (Object.keys(fields).length) return { ok: false, error: "invalid", fields };
+  if (Object.keys(fields).length) return fail("invalid", { fields });
 
   const { companyId } = admin;
   const saved = await audited(
@@ -104,14 +105,14 @@ export async function saveRetentionAction(slug: string, input: RuleInput): Promi
       return { before: pick(before) as RuleInput, after: pick(next) as RuleInput };
     },
   );
-  if (!saved.ok) return { ok: false, error: "auditFailed" };
+  if (!saved.ok) return fail("auditFailed");
   revalidatePath(`${companyPrefix(slug)}/settings/privacy`);
-  return { ok: true };
+  return ok();
 }
 
 export async function saveScreenshotsAction(slug: string, on: boolean): Promise<SaveResult> {
   const admin = await companyAdminOf(slug);
-  if (!admin) return { ok: false, error: "forbidden" };
+  if (!admin) return fail("forbidden");
   const { companyId } = admin;
   const value = on === true;
   const saved = await audited(
@@ -134,9 +135,9 @@ export async function saveScreenshotsAction(slug: string, on: boolean): Promise<
       return before;
     },
   );
-  if (!saved.ok) return { ok: false, error: "auditFailed" };
+  if (!saved.ok) return fail("auditFailed");
   revalidatePath(`${companyPrefix(slug)}/settings/privacy`);
-  return { ok: true };
+  return ok();
 }
 
 /** For the report dialog: any signed-in person of the company may ask. Not signed in: false. */

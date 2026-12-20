@@ -74,7 +74,7 @@ describe("API structure import and export", () => {
     const before = await counts();
     const bad = { ...FILES, members: FILES.members + "Cy,not-an-email,,member,en,,\n" };
     const checked = await checkImportAction(co.slug, form(bad));
-    expect(checked).toMatchObject({ ok: true, result: { ok: false, errors: [{ file: "members", line: 4, column: "email" }] } });
+    expect(checked).toMatchObject({ ok: true, data: { result: { ok: false, errors: [{ file: "members", line: 4, column: "email" }] } } });
     const r = await applyImportAction(co.slug, form(bad));
     expect(r).toMatchObject({ ok: false, error: "settingsImport.errNotClean", errors: [{ file: "members", line: 4 }] });
     expect(await counts()).toEqual(before);
@@ -95,9 +95,9 @@ describe("API structure import and export", () => {
   it("applying the four files to an empty company creates units, roles with seats, members and routes", async () => {
     viewer = asViewer(co.admin, "manager");
     const r = await applyImportAction(co.slug, form(FILES));
-    expect(r).toEqual({ ok: true, applied: {
+    expect(r).toEqual({ ok: true, data: { applied: {
       units: { added: 2, changed: 0 }, roles: { added: 2, changed: 0 }, members: { added: 2, changed: 0 }, routes: { added: 1, changed: 0 },
-    } });
+    } } });
 
     const units = await db.orgUnit.findMany({ where: { companyId: co.id } });
     const ops = units.find((u) => u.key === "OPS")!;
@@ -125,7 +125,7 @@ describe("API structure import and export", () => {
 
     // The same set again has nothing to do.
     const again = await checkImportAction(co.slug, form(FILES));
-    expect(again).toMatchObject({ ok: true, result: { ok: true, plan: { units: [], roles: [], members: [], routes: [] } } });
+    expect(again).toMatchObject({ ok: true, data: { result: { ok: true, plan: { units: [], roles: [], members: [], routes: [] } } } });
   });
 
   it("applying an edited set changes matched rows and deletes nothing", async () => {
@@ -138,9 +138,9 @@ describe("API structure import and export", () => {
       routes: "key,keywords,owner_unit_key,owner_role_title\nrepair,fix;broken;leak,OPS,Head\n",
     };
     const r = await applyImportAction(co.slug, form(edited));
-    expect(r).toEqual({ ok: true, applied: {
+    expect(r).toEqual({ ok: true, data: { applied: {
       units: { added: 0, changed: 1 }, roles: { added: 0, changed: 1 }, members: { added: 0, changed: 1 }, routes: { added: 0, changed: 1 },
-    } });
+    } } });
     expect(await counts()).toEqual(before); // Bo, Lead and the second unit are not in the files and stay
     expect(await db.orgUnit.findFirstOrThrow({ where: { companyId: co.id, key: "TEAM" } })).toMatchObject({ name: "Team Beta", headcount: 6 });
     expect(await db.orgRole.findFirstOrThrow({ where: { companyId: co.id, title: "Head" } })).toMatchObject({ spendLimitEur: 9000, decides: ["approve"] });
@@ -170,7 +170,7 @@ describe("API structure import and export", () => {
 
     // What was exported imports clean and changes nothing.
     const back = await checkImportAction(co.slug, form(body));
-    expect(back).toMatchObject({ ok: true, result: { ok: true, plan: { units: [], roles: [], members: [], routes: [] } } });
+    expect(back).toMatchObject({ ok: true, data: { result: { ok: true, plan: { units: [], roles: [], members: [], routes: [] } } } });
 
     // Only the members export is audited, once.
     const audits = await db.auditEvent.findMany({ where: { companyId: co.id, action: "audit.settings.export" } });
