@@ -1,7 +1,7 @@
 // /admin with no database. The point is that the demo rows are real rows - same shape, links that
 // resolve - and that they never claim to be something a customer could act on.
 import { afterEach, describe, expect, it } from "vitest";
-import { demoCompanies, demoPilotRequests } from "@/features/admin/demo";
+import { demoCompanies } from "@/features/admin/demo";
 import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
 import { dashboardUrl, landingUrl } from "@/features/tenant/urls";
 
@@ -28,20 +28,6 @@ describe("demo companies", () => {
     process.env.APP_DOMAIN = "nextup.example";
     process.env.PUBLIC_SCHEME = "https";
     expect(demoCompanies()[0].url).toBe("https://acme.nextup.example");
-  });
-});
-
-describe("demo pilot requests", () => {
-  it("shows both states, newest first", () => {
-    const rows = demoPilotRequests();
-    expect(rows.some((r) => r.handledAt === null)).toBe(true);
-    expect(rows.some((r) => r.handledAt !== null)).toBe(true);
-    const dates = rows.map((r) => Date.parse(r.createdAt));
-    expect([...dates].sort((a, b) => b - a)).toEqual(dates);
-  });
-
-  it("uses example.com addresses, so a stray reply reaches nobody real", () => {
-    expect(demoPilotRequests().every((r) => r.email.endsWith("@example.com"))).toBe(true);
   });
 });
 

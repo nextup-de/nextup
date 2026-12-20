@@ -34,29 +34,3 @@ export type PersonRow = {
   /** Has enrolled an authenticator. */
   hasTotp: boolean;
 };
-
-export type PilotRequestRow = {
-  id: string;
-  name: string;
-  company: string;
-  email: string;
-  decision: string;
-  council: string;
-  message: string;
-  createdAt: string;
-  handledAt: string | null;
-  /** Internal only - never goes back to the person who wrote in. */
-  notes: string;
-  /** Oldest first, so the panel reads like a thread. */
-  replies: PilotReplyRow[];
-};
-
-type PilotReplyRow = {
-  id: string;
-  to: string;
-  subject: string;
-  body: string;
-  /** smtp: sent from /admin. manual: written in a mail app and logged here. */
-  via: string;
-  sentAt: string;
-};

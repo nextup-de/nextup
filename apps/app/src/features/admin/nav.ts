@@ -32,8 +32,6 @@ export const CONSOLE_SECTIONS = [
   { key: "support", path: "/admin/support", labelKey: "adminConsole.sectionSupport" },
 ] as const satisfies readonly { key: AdminPage; path: string; labelKey: MessageKey }[];
 
-export type ConsoleSection = (typeof CONSOLE_SECTIONS)[number];
-
 /** The console sidebar: one item per section; Access speaks up when someone cannot sign in. */
 export function consoleNav(label: (key: MessageKey) => string, f: Pick<CompanyNavFacts, "locked">): NavItem[] {
   return CONSOLE_SECTIONS.map((s) => ({

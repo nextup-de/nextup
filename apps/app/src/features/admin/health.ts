@@ -4,7 +4,7 @@
 // Three states, not two. "Configured but not answering" is the one that matters on a laptop: the
 // app keeps working on the built-in demo tenant, so nothing looks broken, and without this card
 // the only clue is a warning in a terminal nobody is reading.
-import type { DatabaseFacts, TableCounts } from "@/lib/db/health";
+import type { DatabaseFacts } from "@/lib/db/health";
 
 export type DatabaseState = "off" | "down" | "up";
 
@@ -83,15 +83,4 @@ export function describeDatabase(args: {
     facts,
     warnings,
   };
-}
-
-/** The counts, in the order they are worth reading: the tenant first, its contents after. */
-export function countRows(counts: TableCounts): { label: string; value: number }[] {
-  return [
-    { label: counts.companies === 1 ? "Company" : "Companies", value: counts.companies },
-    { label: "People", value: counts.people },
-    { label: "Events", value: counts.events },
-    { label: "API tokens", value: counts.tokens },
-    { label: "Pilot requests", value: counts.pilotRequests },
-  ];
 }

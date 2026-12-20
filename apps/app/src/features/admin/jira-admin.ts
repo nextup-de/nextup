@@ -1,10 +1,7 @@
 // The pure pieces of the console's Jira connector (docs/plans/2026-10-29_jira-in-app.md, "Admin page"): the
-// form's values -> JiraSettings, the webhook address, what "linked" and "problems" mean, and how a
-// time reads. No next/*, no database - the actions and the page call these.
-import { STEP_COLUMNS, type ReducedProject, type StepColumn } from "@/features/projects/types";
+// form's values -> JiraSettings and back. No next/*, no database - the actions and the page call these.
+import { STEP_COLUMNS, type StepColumn } from "@/features/projects/types";
 import { parseJiraSettings, type JiraSettingsResult } from "@/features/integrations/jira/settings";
-import { syncMode } from "@/features/integrations/jira/map";
-import type { JiraIssueType, JiraProblem, JiraStatusView } from "@/features/integrations/jira/types";
 import { asObjectLike, textOr } from "@/lib/utils/guards";
 
 /** What the page sends. The token is the only secret: empty means "keep the one that is saved". */
@@ -74,94 +71,4 @@ export function formFromSettings(raw: unknown): Omit<JiraForm, "token"> {
     epicTypeId: s.epicTypeId, stepTypeId: s.stepTypeId,
     autoEpic: s.autoEpic, pullNewIssues: s.pullNewIssues, pullComments: s.pullComments, statusFor,
   };
-}
-
-/**
- * Which issue types to preselect after a test: the epic type by its name (Epic, Epos, Épopée), and for
- * steps the first ordinary type that is neither the epic nor a sub-task (Task, Aufgabe, ...).
- * Only a suggestion - the admin picks.
- */
-export function suggestTypes(types: readonly JiraIssueType[]): { epicTypeId: string; stepTypeId: string } {
-  const epic = types.find((t) => /^(epic|epos|épopée|epica|épica)$/i.test(t.name.trim()));
-  const plain = types.filter((t) => !t.subtask && t.id !== epic?.id);
-  const task = plain.find((t) => /^(task|aufgabe|tâche|tarea|tarefa)$/i.test(t.name.trim())) ?? plain[0];
-  return { epicTypeId: epic?.id ?? "", stepTypeId: task?.id ?? "" };
-}
-
-/** Where Jira's admin webhook should post: `<origin>/api/<company>/integrations/jira/webhook`. */
-export function jiraWebhookUrl(origin: string, slug: string): string {
-  return `${origin.replace(/\/+$/, "")}/api/${encodeURIComponent(slug)}/integrations/jira/webhook`;
-}
-
-// ---- What the log says about the sync ------------------------------------------------------------
-
-const isJira = (system: string | undefined): boolean => system === "jira";
-
-/** What the engine needs to decide whether it creates things for a project (see syncMode). */
-export type SyncRules = { autoEpic: boolean; enabledAt: number | null };
-
-type SummaryProject = Pick<ReducedProject, "id" | "title" | "sync" | "links" | "status" | "steps" | "seed" | "history">;
-
-/**
- * Will the sync create an epic and issues for this project? The same question the engine asks
- * (syncMode): a project sent to Jira, or an idea decided yes after the integration was switched on.
- * A project that only carries links (demo data, issues twinned by hand) is never filled in.
- */
-function isSynced(p: SummaryProject, rules: SyncRules): boolean {
-  if (p.status === "stopped") return false;
-  return syncMode(p as ReducedProject, rules, rules.enabledAt) === "sync";
-}
-
-/**
- * How many projects and steps have a Jira twin, and what is still missing a twin: a project the sync
- * will fill in that has no epic, a step of one that has no issue. Each of those is "waiting" when the
- * sync is healthy and a problem when its last round failed - the page decides how to say it. Projects
- * the engine leaves alone are not listed: nothing is coming for them.
- */
-export function jiraLinkSummary(projects: readonly SummaryProject[], rules: SyncRules): {
-  linked: { projects: number; steps: number };
-  problems: JiraProblem[];
-} {
-  let linkedProjects = 0;
-  let linkedSteps = 0;
-  const problems: JiraProblem[] = [];
-  for (const p of projects) {
-    const epic = p.links.some((l) => isJira(l.system) && l.stepId === null);
-    if (epic) linkedProjects += 1;
-    for (const s of p.steps) if (isJira(s.external?.system)) linkedSteps += 1;
-    if (!isSynced(p, rules)) continue;
-    if (!epic) problems.push({ projectId: p.id, stepId: null, message: `"${p.title}" has no epic in Jira yet.` });
-    for (const s of p.steps) {
-      if (!s.external) problems.push({ projectId: p.id, stepId: s.id, message: `Step "${s.text}" of "${p.title}" has no issue in Jira yet.` });
-    }
-  }
-  return { linked: { projects: linkedProjects, steps: linkedSteps }, problems };
-}
-
-// ---- How the status reads ------------------------------------------------------------------------
-
-/** "just now", "3 min ago", "2 h ago", or the date - for a time the server rendered against `now`. */
-export function ago(iso: string | null, now: Date): string {
-  if (!iso) return "never";
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return "never";
-  const s = Math.max(0, Math.round((now.getTime() - t) / 1000));
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return iso.slice(0, 10);
-}
-
-export type JiraHeadline = { tone: "ok" | "warn" | "bad" | "off"; text: string };
-
-/** The one line over the status: is it running, and if not, why. A refused token is said in words, not as "401". */
-export function jiraHeadline(v: Pick<JiraStatusView, "configured" | "on" | "lastError" | "tokenExpired" | "lastOkAt">, now: Date): JiraHeadline {
-  if (!v.configured) return { tone: "off", text: "Not set up yet." };
-  if (v.on && v.lastError) {
-    return v.tokenExpired
-      ? { tone: "bad", text: "Token expired - Jira refused it. Enter a new API token and save." }
-      : { tone: "warn", text: `Last round failed: ${v.lastError}` };
-  }
-  if (v.on) return { tone: "ok", text: v.lastOkAt ? `Syncing. Last good round ${ago(v.lastOkAt, now)}.` : "Switched on. The first round runs within a minute." };
-  return { tone: "off", text: "Set up, switched off." };
 }

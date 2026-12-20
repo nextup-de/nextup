@@ -1,7 +1,6 @@
 // The URL helpers every mode-dependent link goes through (src/features/tenant/urls.ts).
 import { describe, expect, it } from "vitest";
 import {
-  adminBase,
   appHost,
   appOrigin,
   companyFinderUrl,
@@ -59,7 +58,6 @@ describe("links per mode", () => {
     expect(companyUrl("acme", PATH)).toBe("http://localhost:3000/acme");
     expect(companyOrigin("acme", PATH)).toBe("http://localhost:3000");
     expect(dashboardUrl("acme", PATH)).toBe("/acme/dashboard");
-    expect(adminBase(PATH)).toBe("/admin");
     expect(landingUrl(PATH)).toBe("/");
   });
 
@@ -68,7 +66,6 @@ describe("links per mode", () => {
     expect(companyUrl("acme", SUB)).toBe("https://acme.nextup.serviweb.ch");
     expect(companyOrigin("acme", SUB)).toBe("https://acme.nextup.serviweb.ch");
     expect(dashboardUrl("acme", SUB)).toBe("https://acme.nextup.serviweb.ch/dashboard");
-    expect(adminBase(SUB)).toBe("");
     expect(landingUrl(SUB)).toBe("https://nextup.serviweb.ch");
   });
 
@@ -78,7 +75,6 @@ describe("links per mode", () => {
     expect(companyPrefix("acme", SINGLE)).toBe("");
     expect(companyUrl("acme", SINGLE)).toBe("https://nextup.bigcorp.local");
     expect(dashboardUrl("acme", SINGLE)).toBe("/dashboard");
-    expect(adminBase(SINGLE)).toBe("/admin");
     expect(landingUrl(SINGLE)).toBe("/");
     expect(landingUrl({ ...SINGLE, LANDING_URL: "https://sellux.ch" })).toBe("https://sellux.ch");
   });

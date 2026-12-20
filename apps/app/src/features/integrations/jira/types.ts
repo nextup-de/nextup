@@ -268,7 +268,7 @@ export type TestJira = (settings: JiraSettings, token: string, api?: JiraApi) =>
 // ---- What the screens show ------------------------------------------------------------------------
 
 /** A step (or project) the sync could not do something for, shown in the admin status. Computed from the log, not stored. */
-export type JiraProblem = { projectId: string; stepId: string | null; message: string };
+type JiraProblem = { projectId: string; stepId: string | null; message: string };
 
 /**
  * The state of a company's Jira integration for the admin page and (as a summary) the lead UI. Plain
