@@ -4,7 +4,8 @@
 import type React from "react";
 import type { ReactNode } from "react";
 import { RaiseComposer } from "./RaiseComposer";
-import { actionsOf, RaiseActions } from "./RaiseMenu";
+import { actionsOf } from "./RaiseMenu";
+import { RaiseActions } from "./RaiseActions";
 import { Icon } from "./raiseIcons";
 import type { RaiseCtx } from "./useRaisePage";
 import s from "./Raise.module.css";
