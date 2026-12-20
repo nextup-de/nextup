@@ -31,3 +31,24 @@ describe("AUD CI runs every suite", () => {
     expect(block).toContain("services/brain");
   });
 });
+
+// Main was red only from e2e-db, which ran after the merge (5 of 16 main runs, Dec 2026). Since 20 Dec 2026 it also
+// runs on the train PR (zug/*), and the required gate e2e-ok waits for it, so a train lands only with it green.
+describe("CI runs e2e-db before a train lands", () => {
+  const yaml = readFileSync(path.join(repoRoot(), ".github", "workflows", "ci.yml"), "utf8");
+
+  it("runs e2e-db on a train PR (head zug/*) and off a PR, never on a work PR", () => {
+    const block = jobBlock(yaml, "e2e-db");
+    expect(block).not.toBeNull();
+    expect(block).toMatch(/^ {4}if: github\.event_name != 'pull_request' \|\| \(startsWith\(github\.head_ref, 'zug\/'\)/m);
+  });
+
+  it("makes the required gate e2e-ok wait for e2e-db and accept it skipped", () => {
+    const block = jobBlock(yaml, "e2e-ok");
+    expect(block).not.toBeNull();
+    expect(block).toContain("name: e2e · Playwright, demo mode");
+    expect(block).toMatch(/needs: \[[^\]]*\be2e-db\b[^\]]*\]/);
+    expect(block).toContain("needs.e2e-db.result");
+    expect(block).toMatch(/case "\$DB" in success\|skipped\)/);
+  });
+});

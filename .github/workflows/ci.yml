@@ -11,7 +11,8 @@
 #   guard   — no secrets / forbidden files / oversized files / Kevin-owned paths; decides what this run needs
 #   app     — gate over lint (+ typecheck), unit (vitest) and build (+ npm audit), three jobs side by side
 #   e2e     — Playwright, demo mode (no database), in 3 shards: the inbox loop, role homes, escalation to the deputy.
-#             On a PR the desktop project only; main and nightly add the phone project (mobile.spec.ts)
+#             On a PR the desktop project only; main and nightly add the phone project (mobile.spec.ts).
+#             On a train PR (zug/*) the gate also waits for e2e-db, so a train lands only with e2e-db green.
 #   db-tests    — vitest against Postgres: apps/app/tests/db via ops/test-db.sh, in 2 shards
 #
 # What a run skips (guard decides; a skipped job counts as passed for the required checks). Main pushes, the nightly
@@ -26,9 +27,13 @@
 #   brain-tests — pytest for services/brain, run in the uv image
 #   brain-eval  — routing eval set rules + recorded answers vs threshold (no model)
 #
-# Main pushes and the nightly run only, never a PR:
+# Main pushes, the nightly run and the train PR (zug/*), never a work PR:
 #   e2e-db  — Playwright against Postgres: a company made in /admin, personal
-#             login codes, the loop across real sessions, Settings -> Members, every page at phone width
+#             login codes, the loop across real sessions, Settings -> Members, every page at phone width.
+#             Until 20 Dec 2026 it ran only after a merge, and was the only reason main went red (5 of 16 main runs
+#             since 1 Dec). On the train it runs before the merge and the required gate `e2e-ok` waits for it.
+#
+# Main pushes and the nightly run only, never a PR:
 #   load    — 200 Musterwerk accounts against the built app: inbox and case pages p95 < 1 s (apps/app/tests/load)
 #   zap     — OWASP ZAP baseline scan of the demo app; fails on a High alert not in .zap/ignore.json
 #
@@ -324,22 +329,26 @@ jobs:
           path: apps/app/playwright-report/
           retention-days: 14
 
-  # The required check "e2e · Playwright, demo mode": green when every shard passed, or guard skipped them.
+  # The required check "e2e · Playwright, demo mode": green when every shard passed, or guard skipped them, and
+  # e2e-db passed or did not run. e2e-db runs on a train PR (zug/*) and off a PR, so a train lands only with it green;
+  # on a work PR it is skipped and this gate does not wait for it.
   e2e-ok:
     name: e2e · Playwright, demo mode
-    needs: [guard, e2e]
+    needs: [guard, e2e, e2e-db]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every shard passed or was not needed
+      - name: Every shard and e2e-db passed or was not needed
         env:
           GUARD: ${{ needs.guard.result }}
           SHARDS: ${{ needs.e2e.result }}
+          DB: ${{ needs.e2e-db.result }}
         run: |
-          echo "guard: $GUARD · shards: $SHARDS"
+          echo "guard: $GUARD · shards: $SHARDS · e2e-db: $DB"
           [ "$GUARD" = success ] || { echo "::error::guard did not pass"; exit 1; }
           case "$SHARDS" in success|skipped) ;; *) echo "::error::a shard ended $SHARDS"; exit 1 ;; esac
+          case "$DB" in success|skipped) ;; *) echo "::error::e2e-db ended $DB"; exit 1 ;; esac
 
   # OWASP ZAP baseline (passive scan) of the demo app, D10. Starts the app like the e2e job does
   # (production build, next start on :3100, no database, no sessions), runs the official image pinned by
@@ -395,10 +404,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Main pushes and nightly only (~16 min). Before a PR that changes server code, run `npm run e2e:db` for the specs it touches.
+  # Main pushes, nightly and the train PR (zug/*) when it carries app work (~16 min). Never a work PR: before one that
+  # changes server code, run `npm run e2e:db` for the specs it touches. The gate `e2e-ok` waits for this job.
   e2e-db:
     name: e2e-db · Playwright against Postgres
-    if: github.event_name != 'pull_request'
+    needs: guard
+    if: github.event_name != 'pull_request' || (startsWith(github.head_ref, 'zug/') && needs.guard.outputs.app == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
