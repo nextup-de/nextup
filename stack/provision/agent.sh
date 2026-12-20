@@ -239,7 +239,7 @@ box_port() {
 port_busy() {  # any listener on the block's ports
   local p
   for p in "$port" $((port + 1)) $((port + 2)) $((port + 9)); do
-    if command -v ss >/dev/null; then ss -Htln "sport = :$p" | grep -q . && return 0
+    if command -v ss >/dev/null; then grep -q . < <(ss -Htln "sport = :$p") && return 0
     else (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null && return 0
     fi
   done

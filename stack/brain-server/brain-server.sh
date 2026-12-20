@@ -30,7 +30,7 @@ put() { if grep -q "^$1=" "$env_file"; then sed -i "s|^$1=.*|$1=$2|" "$env_file"
 installed() { [ -n "$(get BRAIN_BIND)" ] || die "not installed yet - run: $0 install"; }
 base() { echo "http://$(get BRAIN_BIND):$(get BRAIN_PORT)"; }
 
-private_ip() { ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | grep -m1 '^10\.' || true; }
+private_ip() { grep -m1 '^10\.' < <(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1) || true; }
 
 need_docker() {
   if command -v docker >/dev/null && docker compose version >/dev/null 2>&1; then return; fi

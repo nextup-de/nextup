@@ -11,6 +11,7 @@ import { hiddenTiles, periodRange, scopeCases, unitSubtree, waitLedger } from "@
 import { kpiProjectsOf, savedPerYear } from "@/features/metrics/impact";
 import { stalledOf } from "@/features/metrics/stalled";
 import type { DashboardData, LedgerCase, LedgerFacts, LedgerInput, MetricsOrg, Period } from "@/features/metrics/types";
+import type { ReducedProject } from "@/features/projects/types";
 import { overrideRate } from "@/features/routing/override";
 import { loadAiSettings } from "./ai";
 import { loadBaseline } from "./baseline";
@@ -83,7 +84,11 @@ async function orgOf(companyId: string): Promise<{ org: MetricsOrg; unitOfRole: 
   };
 }
 
-export async function ledgerInputs(companyId: string, period: Period): Promise<LedgerInput> {
+/**
+ * The ledger's inputs for one period. `projects`: the company's reduced projects when the caller already has them
+ * (reducedProjects); they do not depend on the period, so a caller reading two periods reduces the log once.
+ */
+export async function ledgerInputs(companyId: string, period: Period, projects?: Promise<ReducedProject[] | null>): Promise<LedgerInput> {
   const db = getDb();
   const [{ clock, today }, rules, { org, unitOfRole, seatsOfUser, unitOfMember }, views, routes] = await Promise.all([
     clockOf(companyId),
@@ -192,7 +197,7 @@ export async function ledgerInputs(companyId: string, period: Period): Promise<L
       raiserUnitId: raiserRole ? unitOfRole.get(raiserRole) ?? null : v.fromUserId ? unitOfMember.get(v.fromUserId) ?? null : null,
     });
   }
-  return { cases, facts, org, promiseDays: rules.promiseDays, today, demoClock: clock.mode === "demo", hourCostEur: rules.hourCostEur ?? null, ...(await projectFacts(companyId, cases)) };
+  return { cases, facts, org, promiseDays: rules.promiseDays, today, demoClock: clock.mode === "demo", hourCostEur: rules.hourCostEur ?? null, ...projectFacts(await (projects ?? reducedProjects(companyId)), cases) };
 }
 
 /**
@@ -200,14 +205,18 @@ export async function ledgerInputs(companyId: string, period: Period): Promise<L
  * stands today (plan RES, D22), each in the unit its first source case counts in, and every project with its results for
  * the impact figures (features/metrics/impact.ts). Only counts and sums per unit leave the readers that use them.
  */
-async function projectFacts(companyId: string, cases: LedgerCase[]): Promise<Pick<LedgerInput, "stalled" | "projects">> {
-  const company = await getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { slug: true } });
-  const [seed, seats, log] = await Promise.all([loadSeed(company.slug), loadSeats(companyId), loadLog(companyId)]);
-  if (!seed) return { stalled: [], projects: [] };
+function projectFacts(projects: ReducedProject[] | null, cases: LedgerCase[]): Pick<LedgerInput, "stalled" | "projects"> {
+  if (!projects) return { stalled: [], projects: [] };
   const unitOfCase = new Map(cases.map((c) => [c.caseId, c.unitId]));
   const raiserUnitOf = new Map(cases.map((c) => [c.caseId, c.raiserUnitId]));
-  const projects = reduce({ ...seed, seats }, log).projects;
   return { stalled: stalledOf(projects, (id) => unitOfCase.get(id) ?? null), projects: kpiProjectsOf(projects, (id) => raiserUnitOf.get(id) ?? null) };
+}
+
+/** The company's projects from its whole log, reduced once; null when the company has no seed. */
+export async function reducedProjects(companyId: string): Promise<ReducedProject[] | null> {
+  const company = await getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { slug: true } });
+  const [seed, seats, log] = await Promise.all([loadSeed(company.slug), loadSeats(companyId), loadLog(companyId)]);
+  return seed ? reduce({ ...seed, seats }, log).projects : null;
 }
 
 const NO_FACTS: LedgerFacts = { answers: { yes: 0, yesProject: 0, question: 0, handed: 0, no: 0 }, override: { proposed: 0, overridden: 0, rate: null } };
@@ -215,9 +224,10 @@ const NO_FACTS: LedgerFacts = { answers: { yes: 0, yesProject: 0, question: 0, h
 export async function dashboardData(companyId: string, input: DashboardInput): Promise<DashboardData> {
   const [{ clock, today, stage }, baseline] = await Promise.all([clockOf(companyId), loadBaseline(companyId)]);
   const period = periodRange(input.kind, today, clock, baseline) ?? (periodRange("30d", today, clock, baseline) as Period);
+  const projects = reducedProjects(companyId); // one reduce of the log for both periods
   const [now, before, ai] = await Promise.all([
-    ledgerInputs(companyId, period),
-    baseline ? ledgerInputs(companyId, { from: baseline.fromDay, to: baseline.toDay }) : Promise.resolve(null),
+    ledgerInputs(companyId, period, projects),
+    baseline ? ledgerInputs(companyId, { from: baseline.fromDay, to: baseline.toDay }, projects) : Promise.resolve(null),
     loadAiSettings(companyId, stage),
   ]);
 
