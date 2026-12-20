@@ -4,8 +4,8 @@
 import { useSyncExternalStore } from "react";
 
 /** The phone layout (docs/RESPONSIVE.md). */
-export const PHONE_QUERY = "(max-width: 760px)";
-export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const PHONE_QUERY = "(max-width: 760px)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 // One subscribe function per query, so React keeps its subscription across renders.
 const subscribers = new Map<string, (onChange: () => void) => () => void>();
@@ -22,7 +22,7 @@ function subscribeTo(query: string): (onChange: () => void) => () => void {
   return subscribe;
 }
 
-export function useMediaQuery(query: string): boolean {
+function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(subscribeTo(query), () => window.matchMedia(query).matches, () => false);
 }
 
