@@ -6,6 +6,7 @@ import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
+import { companyBySlug } from "./companies";
 import type { Tx } from "./integrations";
 import { projectCases } from "./projections/case-view";
 import { relabelRows } from "./pseudonymise";
@@ -133,7 +134,7 @@ export async function loadLogAround(
 
 /** Load a company's log by slug, resolving its clock in the same trip. */
 export async function loadLogForSlug(slug: string, now: Date = new Date()): Promise<EventLog | null> {
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   if (!company) return null;
   return loadLog(company.id, now);
 }

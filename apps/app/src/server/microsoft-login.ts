@@ -45,6 +45,7 @@ import {
 } from "@/features/auth/entra";
 import { createMicrosoftUser, linkJitSeat } from "@/lib/db/accounts";
 import { getDb, hasDatabase, orDemo } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { m365SearchOn, saveConnection } from "@/lib/db/connections";
 import { formerCheck } from "@/lib/db/former";
 import { getViewerFor } from "@/features/auth/session";
@@ -70,7 +71,7 @@ export function safeNext(next: string | null | undefined): string {
 async function tenantOf(slug: string): Promise<{ id: string; slug: string; entraTenantId: string } | null> {
   if (!hasDatabase()) return null;
   const c = await orDemo(
-    () => getDb().company.findUnique({ where: { slug }, select: { id: true, slug: true, entraTenantId: true } }),
+    () => companyBySlug(slug, { id: true, slug: true, entraTenantId: true }),
     () => null,
   );
   return c && isTenantId(c.entraTenantId) ? { id: c.id, slug: c.slug, entraTenantId: c.entraTenantId } : null;

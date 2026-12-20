@@ -10,8 +10,8 @@
 import { policyFor } from "@/features/admin/stages";
 import type { EventPayload } from "@/features/cases/events";
 
-export const POSTHOG_API = "https://eu.i.posthog.com";
-export const POSTHOG_ASSETS = "https://eu-assets.i.posthog.com";
+const POSTHOG_API = "https://eu.i.posthog.com";
+const POSTHOG_ASSETS = "https://eu-assets.i.posthog.com";
 export const POSTHOG_UI = "https://eu.posthog.com";
 
 export type TestAnalytics = { key: string; ingest: string };

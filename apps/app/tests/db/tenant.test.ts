@@ -9,7 +9,7 @@ import { replaceKnowledge } from "@/lib/db/knowledge";
 import { saveCompanyRules } from "@/lib/db/rules";
 import { rowsFromSeed } from "@/features/knowledge";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
-import { findCompanyByEmailDomain, findCompanyBySlug, loadSeed } from "@/lib/db/companies";
+import { companyBySlug, companyIdBySlug, findCompanyByEmailDomain, findCompanyBySlug, loadSeed } from "@/lib/db/companies";
 import { seedTemplate } from "@/features/demo";
 import { toSeedJson } from "@/features/demo/parse";
 import { SEED } from "@/features/demo/seed";
@@ -75,6 +75,21 @@ describe("findCompanyBySlug", () => {
 
   it("is null for a slug nobody registered - the 404 path", async () => {
     await expect(findCompanyBySlug("does-not-exist")).resolves.toBeNull();
+  });
+});
+
+describe("companyBySlug", () => {
+  it("reads only the fields asked for, and null for an unknown slug", async () => {
+    const row = await companyBySlug("acme", { id: true, stage: true });
+    expect(Object.keys(row ?? {}).sort()).toEqual(["id", "stage"]);
+    expect(await companyBySlug("nobody", { id: true })).toBeNull();
+    expect(await companyIdBySlug("acme")).toBe(row?.id);
+    expect(await companyIdBySlug("nobody")).toBeNull();
+  });
+
+  it("reads inside a transaction with the transaction's client", async () => {
+    const name = await db.$transaction(async (tx) => (await companyBySlug("acme", { name: true }, tx))?.name);
+    expect(name).toBe("Acme Maschinenbau GmbH");
   });
 });
 

@@ -6,7 +6,7 @@ import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewSta
 import { onDeskOf } from "@/features/cases/selectors";
 import { caseHay, ideaHay, type SearchItem } from ".";
 
-export type NavCase = { status: OverviewStatus; step: number; open: boolean; late: boolean; yourMove: boolean; desk: string; days: number };
+type NavCase = { status: OverviewStatus; step: number; open: boolean; late: boolean; yourMove: boolean; desk: string; days: number };
 export type NavHit = SearchItem & { href: string; case: NavCase | null };
 
 export function navbarIndex(ctx: DemoContext): NavHit[] {

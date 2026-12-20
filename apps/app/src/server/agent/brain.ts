@@ -13,7 +13,7 @@ import {
   AgentReply, HintReply, PlanV2Reply, type AgentRequest, type HintRequest, type PlanV2Request,
 } from "@/features/agent/contract";
 import { AGENT_TIMEOUT_MS, HINT_TIMEOUT_MS, PLAN_TIMEOUT_MS } from "@/features/agent/limits";
-import { getDb } from "@/lib/db/client";
+import { companyIdBySlug } from "@/lib/db/companies";
 import { brainConfigured, companyFor, llmFor, withLlm, type BrainOptions, type BrainPolicy, type Counted } from "@/server/brain";
 import { dbLedger, type Estimate, type Ledger, type Unknown } from "./ledger";
 import { cut } from "@/lib/utils/text";
@@ -97,7 +97,7 @@ function countsOf(raw: unknown): { model: string; tokensIn: number; tokensOut: n
 
 async function companyIdOf(slug: string, opts: AgentBrainOptions): Promise<string | null> {
   if (opts.companyId) return opts.companyId;
-  return (await getDb().company.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+  return companyIdBySlug(slug);
 }
 
 type CallSpec<T extends Counted> = {

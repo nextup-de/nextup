@@ -64,8 +64,8 @@ export const ringOffset = (share: number, c = 213.6) => (c * (1 - Math.max(0, Ma
 
 // ── the six tiles as text ───────────────────────────────────────────────
 
-export type TileTone = "worse" | "better";
-export type SplitRow = { id: string; label: string; depth: number; value: string | null; share: number };
+type TileTone = "worse" | "better";
+type SplitRow = { id: string; label: string; depth: number; value: string | null; share: number };
 export type TileView = {
   id: TileId;
   label: string;

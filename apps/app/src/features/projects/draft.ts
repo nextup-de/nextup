@@ -9,7 +9,7 @@ import { mayAppendProject } from "./permissions";
 import { baselineNeedsConfirm } from "./result";
 import type { Invite, ReducedProject } from "./types";
 
-export type ChecklistState = "done" | "open";
+type ChecklistState = "done" | "open";
 
 export type DraftView = {
   checklist: { lead: ChecklistState; template: ChecklistState; team: ChecklistState; goal: ChecklistState; baseline: ChecklistState };
@@ -56,7 +56,7 @@ export function baselineWaitsFor(p: ReducedProject, state: Pick<State, "rules" |
 }
 
 /** A draft that has not started and is not closed: what the draft page is for. */
-export const isOpenDraftOf = (p: ReducedProject): boolean => p.draft && p.status === "planning";
+const isOpenDraftOf = (p: ReducedProject): boolean => p.draft && p.status === "planning";
 
 export function draftView(p: ReducedProject, viewer: Actor, state: State, locale: Locale = DEFAULT_LOCALE): DraftView {
   const ok = (type: string, payload: Parameters<typeof mayAppendProject>[1]["payload"] = {}) =>

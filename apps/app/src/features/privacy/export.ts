@@ -10,8 +10,8 @@ export type Row = Record<string, unknown>;
 
 /** How long a ready export can be fetched. */
 export const EXPORT_TTL_DAYS = 7;
-export const EXPORT_FORMAT = "nextup-export";
-export const EXPORT_VERSION = 1;
+const EXPORT_FORMAT = "nextup-export";
+const EXPORT_VERSION = 1;
 
 /**
  * Keys that never appear in a file, compared case-insensitively. Generic `hash` and `file` keys are not
@@ -79,7 +79,7 @@ export type ExportFile = {
 };
 
 /** Shown where a person's current label is unknown (the user row is gone). Never the stored actor string. */
-export const UNKNOWN_PERSON = "former member";
+const UNKNOWN_PERSON = "former member";
 
 const rowsOf = (rows: ExportRows, table: string): Row[] => rows.tables[table] ?? [];
 

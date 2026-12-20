@@ -6,7 +6,7 @@ export type TimelineGroupBy = "milestone" | "person" | "status" | "none";
 export type TimelineScale = "weeks" | "months" | "quarters";
 export const TIMELINE_GROUPS: readonly TimelineGroupBy[] = ["milestone", "person", "status", "none"];
 export const TIMELINE_SCALES: readonly TimelineScale[] = ["weeks", "months", "quarters"];
-export type BarTone = "done" | "doing" | "waiting" | "blocked" | "late" | "todo";
+type BarTone = "done" | "doing" | "waiting" | "blocked" | "late" | "todo";
 export type Bar = { start: number; end: number };
 
 /** A bar's start: the planned start, else the day the step first went to Doing, else the day it was added. Its end: the due day, else start + 1. Never shorter than a day. */
@@ -16,7 +16,7 @@ export function barOf(step: Pick<Step, "startDay" | "startedDay" | "addedDay" | 
   return { start, end: Math.max(end, start + 1) };
 }
 
-export type StepDates = { startDay?: number | null; dueDay?: number | null };
+type StepDates = { startDay?: number | null; dueDay?: number | null };
 export type DateEdit = { edit: StepDates; undo: StepDates };
 
 /** One drag: `move` shifts both ends, `start` and `end` change one. Release sends `edit` as one project.step.edited; `undo` holds the old values. */
@@ -44,7 +44,7 @@ export function datesEdit(step: Pick<Step, "startDay" | "startedDay" | "addedDay
 
 export type TimelineRow = { stepId: string; text: string; key: string | null; bar: Bar; column: StepColumn; tone: BarTone; late: boolean; ownerUserId: string | null };
 export type TimelineGroup = { id: string; by: TimelineGroupBy; title: string | null; milestoneId: string | null; userId: string | null; column: StepColumn | null; done: number; total: number; rows: TimelineRow[] };
-export type TimelineColumn = { start: number; end: number };
+type TimelineColumn = { start: number; end: number };
 export type TimelineView = {
   groups: TimelineGroup[];
   /** The grid's days, first included, last excluded, and its columns (a column per week, month or quarter). */

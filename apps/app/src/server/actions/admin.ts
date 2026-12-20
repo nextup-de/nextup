@@ -19,6 +19,7 @@ import { consoleWriteRefusal } from "@/server/console-write";
 import type { CompanyRow } from "@/features/admin/rows";
 import { loadAdminRevokedAt, saveAdminRevokedAt } from "@/lib/db/admin-revocation";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { companyUrl, dashboardUrl, landingUrl, singleCompany } from "@/features/tenant/urls";
 import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
 import { clientKey, forgive, throttle } from "@/server/throttle";
@@ -91,7 +92,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
   // shared ADMIN_ACCESS_CODE, on any other stage only the customer's open window. A stack company
   // that cannot be read counts as not demo - fail closed.
   const own = singleCompany();
-  const home = own && hasDatabase() ? await getDb().company.findUnique({ where: { slug: own }, select: { id: true, stage: true } }) : null;
+  const home = own && hasDatabase() ? await companyBySlug(own, { id: true, stage: true }) : null;
   const demo = own === null || home?.stage === "demo";
 
   if (demo) {
@@ -179,16 +180,13 @@ export async function adminSignOut(form?: FormData) {
 export async function ownCompanyRow(): Promise<CompanyRow | null> {
   const slug = singleCompany();
   if (!slug || !(await isAdmin()) || !hasDatabase()) return null;
-  const r = await getDb().company.findUnique({
-    where: { slug },
-    select: {
-      id: true, slug: true, name: true, stage: true, createdAt: true, entraTenantId: true,
-      users: {
-        orderBy: { name: "asc" },
-        select: { id: true, name: true, email: true, role: true, active: true, isStackAdmin: true, totpEnabledAt: true, loginCodeAt: true, entraOid: true },
-      },
-      _count: { select: { users: true, events: true } },
+  const r = await companyBySlug(slug, {
+    id: true, slug: true, name: true, stage: true, createdAt: true, entraTenantId: true,
+    users: {
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, email: true, role: true, active: true, isStackAdmin: true, totpEnabledAt: true, loginCodeAt: true, entraOid: true },
     },
+    _count: { select: { users: true, events: true } },
   });
   if (!r) return null;
   return {
@@ -238,7 +236,7 @@ export async function issueLoginCodesAction(_prev: LoginCodeState, form: FormDat
   const slug = String(form.get("slug") ?? "");
   if (foreignCompany(slug)) return { error: "No such company." };
   const ids = selectedIds(form);
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   const users = company
     ? await getDb().user.findMany({ where: { id: { in: ids }, companyId: company.id }, orderBy: { name: "asc" }, select: { id: true, name: true } })
     : [];
@@ -277,7 +275,7 @@ export async function setStackAdminAction(_prev: StackAdminState, form: FormData
   if (foreignCompany(slug)) return { error: "No such company." };
   const ids = selectedIds(form);
   const on = form.get("stackAdmin") === "on";
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   if (!company) return { error: "No such person in this company." };
   const people = await getDb().user.findMany({ where: { id: { in: ids }, companyId: company.id }, select: { id: true, isStackAdmin: true } });
   if (ids.length === 0 || people.length !== ids.length) return { error: "No such person in this company." };
@@ -307,7 +305,7 @@ export async function setEntraTenantAction(_prev: TenantState, form: FormData): 
   if (raw && !isTenantId(raw)) {
     return { slug, error: "That isn't an Entra tenant ID. It looks like 72f988bf-86f1-41af-91ab-2d7cd011db47 (Entra admin center → Overview)." };
   }
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true, entraTenantId: true } });
+  const company = await companyBySlug(slug, { id: true, entraTenantId: true });
   if (!company) return { slug, error: "No such company." };
   const actor = await consoleActor();
   await getDb().$transaction(async (tx) => {

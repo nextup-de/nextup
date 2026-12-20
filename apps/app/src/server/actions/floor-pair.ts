@@ -7,7 +7,8 @@ import {
 } from "@/features/floor/codes";
 import type { MessageKey } from "@/i18n";
 import { usableAuthSecret } from "@/features/admin/environment";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { devicePairByCode, hashFloor, pairDevice } from "@/lib/db/floor";
 import { secureCookies } from "@/server/issue-session";
 import { clientKey, throttle } from "@/server/throttle";
@@ -25,7 +26,7 @@ export async function pairDeviceAction(slug: string, rawCode: string): Promise<P
 
   const code = normalizePairCode(typeof rawCode === "string" ? rawCode : "");
   if (!looksLikePairCode(code)) return wrong;
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   if (!company) return wrong;
 
   const now = new Date();

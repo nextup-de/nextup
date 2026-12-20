@@ -1,10 +1,11 @@
 // Feature flags as admin.sellux.ch set them for a company (prisma/schema.prisma FeatureFlag). Read
 // by src/features/flags; replaced as a whole by the one-minute sync from admin.
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "./companies";
 
 /** The company's id and stage, or null - all a flag lookup needs. */
 export async function companyForFlags(slug: string): Promise<{ id: string; stage: string } | null> {
-  return getDb().company.findUnique({ where: { slug }, select: { id: true, stage: true } });
+  return companyBySlug(slug, { id: true, stage: true });
 }
 
 /** What admin set: flag key -> on or off. A key admin never set is absent. */

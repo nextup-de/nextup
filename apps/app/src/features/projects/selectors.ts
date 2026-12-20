@@ -16,10 +16,6 @@ export const projectOfCase = (state: State, c: Pick<ReducedCase, "id" | "decided
 export const projectsOfMe = (state: Pick<State, "projects">, me: Me): ReducedProject[] =>
   me.userId === null ? [] : state.projects.filter((p) => p.leadUserId === me.userId || p.memberUserIds.includes(me.userId as string));
 
-/** Projects that came from this person's ideas, by user id. */
-export const authoredByMe = (state: Pick<State, "projects">, me: Me): ReducedProject[] =>
-  me.userId === null ? [] : state.projects.filter((p) => p.authorUserIds.includes(me.userId as string));
-
 /** Projects whose late next move sits with a role this person holds (the deputy's or the route owner's seat). */
 export const escalatedToMe = (state: Pick<State, "projects">, me: Me): ReducedProject[] =>
   state.projects.filter((p) => holdsRole(me, p.escalated?.toRoleId ?? null));

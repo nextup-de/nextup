@@ -31,7 +31,7 @@ export const AGREEMENT_NAME: Record<AgreementKind, MessageKey> = {
 export const SIGNER_MAX = 80;
 export const REASON_MAX = 200;
 
-export const isAgreementKind = (s: unknown): s is AgreementKind => typeof s === "string" && (AGREEMENT_KINDS as readonly string[]).includes(s);
+const isAgreementKind = (s: unknown): s is AgreementKind => typeof s === "string" && (AGREEMENT_KINDS as readonly string[]).includes(s);
 
 /** What the go-live check needs: the DPA always; the works agreement unless there is no works council; the AI information while the AI is on. */
 export function neededKinds(a: Agreements, aiOn: boolean): AgreementKind[] {

@@ -20,14 +20,14 @@ export type CalendarOptions = {
   /** Day number of an ISO date (null: not a day steps can be due, e.g. a weekend or holiday on a working-day clock). */
   dayOf: (date: string) => number | null;
 };
-export type CalendarChip = { stepId: string; key: string; title: string; column: StepColumn; late: boolean; done: boolean };
+type CalendarChip = { stepId: string; key: string; title: string; column: StepColumn; late: boolean; done: boolean };
 export type CalendarCell = { date: string; day: number | null; inPeriod: boolean; today: boolean; chips: CalendarChip[] };
 
 const MS = 86_400_000;
 const toMs = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
 const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const weekday = (iso: string) => (new Date(toMs(iso)).getUTCDay() + 6) % 7; // Monday = 0
-export const SHORT_TITLE = 28;
+const SHORT_TITLE = 28;
 
 const short = (text: string) => ellipsizeTrimmed(text, SHORT_TITLE);
 const live = (step: Step) => !step.dropped;
