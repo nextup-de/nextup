@@ -6,7 +6,7 @@
 #
 # Why: CI runs only for PRs against main, and main takes squash merges only. Landing a stack one PR at a time means
 # a fresh CI run per PR, one after the other (42 PRs ≈ 5.5 hours on 4 Dec 2026). This script:
-#   1. walks down from the top PR to the bottom one (the PR whose base is main),
+#   1. walks down from the top PR to the bottom one (the PR whose base is main, or sammel: docs/ops/SAMMELZUG.md),
 #   2. squash-merges every PR above the bottom into its own base, top first (no CI on those bases, so this takes
 #      seconds; each PR shows as merged),
 #   3. turns on auto-merge (squash) for the bottom PR, which now holds the whole stack. Its CI runs once, and GitHub
@@ -53,10 +53,10 @@ n="$top"
 while :; do
   chain+=("$n")
   base="$(pr_field "$n" 3)"
-  [ "$base" = "$main" ] && break
+  { [ "$base" = "$main" ] || [ "$base" = sammel ]; } && break
   below="$(pr_by_head "$base")"
   if [ -z "$below" ]; then
-    echo "PR #$n is based on '$base', and no open PR has that branch as its head. Retarget #$n to $main first." >&2
+    echo "PR #$n is based on '$base', and no open PR has that branch as its head. Retarget #$n to sammel (or $main) first." >&2
     exit 1
   fi
   n="$below"
@@ -64,7 +64,7 @@ done
 bottom="${chain[${#chain[@]}-1]}"
 
 echo "Stack of ${#chain[@]} PRs, top first: ${chain[*]/#/#}"
-echo "Bottom (lands on $main): #$bottom $(pr_field "$bottom" 6)"
+echo "Bottom (lands on $(pr_field "$bottom" 3)): #$bottom $(pr_field "$bottom" 6)"
 
 stop=false
 for n in "${chain[@]}"; do
