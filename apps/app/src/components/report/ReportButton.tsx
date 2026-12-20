@@ -104,7 +104,7 @@ export function ReportButton({ submit, reportsHref, team = false, screenshotsAll
           recentPages: recentPages(),
         },
       });
-      if (res.ok) setSent(res.label);
+      if (res.ok) setSent(res.data.label);
       else setError(res.error);
     });
   }

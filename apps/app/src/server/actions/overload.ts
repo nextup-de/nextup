@@ -24,6 +24,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { appendEventRow, loadLog, loadLogAround } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { prepareCaseAppend } from "./append/case";
+import { type ActionResult, fail, ok } from "./result";
 
 type Ctx = { viewer: Viewer; seed: Seed; state: State; log: Awaited<ReturnType<typeof loadLog>>; above: SeatAbove; t: T; locale: Locale };
 type Begun = { ok: true; ctx: Ctx } | { ok: false; error: string };
@@ -48,7 +49,7 @@ const refresh = (slug: string): void => {
 };
 
 const sentence = (t: T, v: Verdict): string => (v.ok ? "" : t(v.key));
-export type AwayOutcome = { ok: true } | { ok: false; error: string };
+export type AwayOutcome = ActionResult<null, string>;
 
 /** A person of this company by id, as the server resolves them: never an id from the client alone (D19). */
 async function memberOf(companyId: string, userId: unknown): Promise<{ userId: string; active: boolean } | null> {
@@ -65,19 +66,19 @@ export async function setAway(input: { slug: string; userId: string; from: numbe
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
   // A payload key beyond these is refused: the event carries a person and two days, nothing else.
-  if (typeof input !== "object" || input === null || !Object.keys(input).every((k) => SET_AWAY_KEYS.includes(k))) return { ok: false, error: t("cases.actionBadEvent") };
+  if (typeof input !== "object" || input === null || !Object.keys(input).every((k) => SET_AWAY_KEYS.includes(k))) return fail(t("cases.actionBadEvent"));
   const target = await memberOf(viewer.companyId, input.userId);
   const rights = maySetAway(viewer, target, state, above);
-  if (!rights.ok) return { ok: false, error: sentence(t, rights) };
+  if (!rights.ok) return fail(sentence(t, rights));
   const span = checkSpan(input.from, input.to, state.day);
-  if (!span.ok) return { ok: false, error: sentence(t, span) };
+  if (!span.ok) return fail(sentence(t, span));
   const id = `e_away_${crypto.randomUUID()}`;
   // `to` is a day number here and a hand-over's label (a string) in the core payload: the cast is the one place the two meet.
   const payload = { userId: target!.userId, from: input.from, to: input.to, awayId: id, setBy: viewer.userId } as unknown as EventPayload;
   const written = await appendEventRow(viewer.companyId, { id, day: 0, type: "person.away", actor: viewer.name, targetId: null, payload }, { actorUserId: viewer.userId });
-  if (!written.ok) return { ok: false, error: written.error };
+  if (!written.ok) return fail(written.error);
   refresh(input.slug);
-  return { ok: true };
+  return ok();
 }
 
 /** Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as setting it (D19, D31). */
@@ -86,17 +87,17 @@ export async function endAway(input: { slug: string; awayId: string }): Promise<
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
   const span = typeof input.awayId === "string" ? overloadOf(state).away.find((s) => s.awayId === input.awayId) : undefined;
-  if (!span || span.endedDay !== null || span.to < state.day) return { ok: false, error: t("overload.err.notAway") };
+  if (!span || span.endedDay !== null || span.to < state.day) return fail(t("overload.err.notAway"));
   const rights = maySetAway(viewer, await memberOf(viewer.companyId, span.userId), state, above);
-  if (!rights.ok) return { ok: false, error: sentence(t, rights) };
+  if (!rights.ok) return fail(sentence(t, rights));
   const written = await appendEventRow(
     viewer.companyId,
     { id: `e_back_${crypto.randomUUID()}`, day: 0, type: "person.back", actor: viewer.name, targetId: null, payload: { userId: span.userId, awayId: span.awayId } },
     { actorUserId: viewer.userId },
   );
-  if (!written.ok) return { ok: false, error: written.error };
+  if (!written.ok) return fail(written.error);
   refresh(input.slug);
-  return { ok: true };
+  return ok();
 }
 
 type Refused = { caseId: string; key: MessageKey; error?: string };

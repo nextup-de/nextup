@@ -36,8 +36,8 @@ export function PseudonymiseDialog({ slug, member, onClose, onDone }: Props) {
     setError(null);
     start(async () => {
       const r = await pseudonymisePerson(slug, member.id, typed);
-      if (!r.ok) { setError(t(REFUSAL[r.code])); return; }
-      onDone(t("privacyPerson.pseudonymised", { name: member.name, label: r.label }));
+      if (!r.ok) { setError(t(REFUSAL[r.error])); return; }
+      onDone(t("privacyPerson.pseudonymised", { name: member.name, label: r.data.label }));
     });
   };
 

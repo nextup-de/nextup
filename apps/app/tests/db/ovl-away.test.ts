@@ -38,7 +38,7 @@ afterAll(async () => {
 
 it("OVL away writes person.away with awayId and no reason", async () => {
   asA(a.b1, "Holder One", "leader");
-  expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 2 })).toEqual({ ok: true });
+  expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 2 })).toEqual({ ok: true, data: null });
   const row = await spanOf(a);
   // The awayId is the event's own id, setBy the viewer's user id, both set by the server; the payload holds a person and two days.
   expect(row).toMatchObject({ type: "person.away", targetId: null, actorUserId: a.b1, source: "app" });
@@ -57,7 +57,7 @@ it("OVL away writes person.away with awayId and no reason", async () => {
 it("OVL away writes person.back for the own user of the span", async () => {
   asA(a.b1, "Holder One", "leader");
   const span = await spanOf(a);
-  expect(await endAway({ slug: a.slug, awayId: span.id })).toEqual({ ok: true });
+  expect(await endAway({ slug: a.slug, awayId: span.id })).toEqual({ ok: true, data: null });
   const back = (await rows(a, "person.back")).at(-1)!;
   // The person is the span's own, never an id from the client; the span ends today.
   expect(back).toMatchObject({ targetId: null, actorUserId: a.b1 });
@@ -69,17 +69,17 @@ it("OVL away writes person.back for the own user of the span", async () => {
   asA(a.b2, "Holder Two", "leader");
   expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 3 })).toEqual({ ok: false, error: translate("en", "overload.away.errRights") });
   asA(a.b1, "Holder One", "leader");
-  expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 3 })).toEqual({ ok: true });
+  expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 3 })).toEqual({ ok: true, data: null });
   const open = await spanOf(a);
   asA(a.b2, "Holder Two", "leader");
   expect(await endAway({ slug: a.slug, awayId: open.id })).toEqual({ ok: false, error: translate("en", "overload.away.errRights") });
   asA(a.b1, "Holder One", "leader");
-  expect(await endAway({ slug: a.slug, awayId: open.id })).toEqual({ ok: true });
+  expect(await endAway({ slug: a.slug, awayId: open.id })).toEqual({ ok: true, data: null });
 });
 
 it("OVL away refuses endAway with an awayId of another company", async () => {
   viewer = viewerOf(b, b.b1, "Holder One", "leader");
-  expect(await setAway({ slug: b.slug, userId: b.b1, from: today, to: today + 2 })).toEqual({ ok: true });
+  expect(await setAway({ slug: b.slug, userId: b.b1, from: today, to: today + 2 })).toEqual({ ok: true, data: null });
   const theirs = await spanOf(b);
   // A's admin knows B's awayId: it is no span of A's company, and nothing is written in either.
   asA(a.admin, "Admin", "manager");
@@ -102,10 +102,10 @@ it("OVL away refuses setAway for a user of another company", async () => {
 
 it("OVL away lets the holder of the seat directly above set and end a span", async () => {
   asA(a.above, "Seat Above", "member"); // app role member: the seat decides, not the role
-  expect(await setAway({ slug: a.slug, userId: a.b2, from: today, to: today + 4 })).toEqual({ ok: true });
+  expect(await setAway({ slug: a.slug, userId: a.b2, from: today, to: today + 4 })).toEqual({ ok: true, data: null });
   const row = await spanOf(a);
   expect(row.payload).toMatchObject({ userId: a.b2, setBy: a.above, awayId: row.id });
-  expect(await endAway({ slug: a.slug, awayId: row.id })).toEqual({ ok: true });
+  expect(await endAway({ slug: a.slug, awayId: row.id })).toEqual({ ok: true, data: null });
   // Not the cover holder next to the desk: a seat of another role below the same boss is not above anyone here.
   asA(a.t, "Cover Holder", "leader");
   expect(await setAway({ slug: a.slug, userId: a.b2, from: today, to: today + 4 })).toEqual({ ok: false, error: translate("en", "overload.away.errRights") });
@@ -114,10 +114,10 @@ it("OVL away lets the holder of the seat directly above set and end a span", asy
 it("OVL away lets a company admin set and end a span", async () => {
   asA(a.admin, "Admin", "manager");
   for (const userId of [a.b1, a.above, a.member]) {
-    expect(await setAway({ slug: a.slug, userId, from: today, to: today + 1 })).toEqual({ ok: true });
+    expect(await setAway({ slug: a.slug, userId, from: today, to: today + 1 })).toEqual({ ok: true, data: null });
     const row = await spanOf(a);
     expect(row.payload).toMatchObject({ userId, setBy: a.admin });
-    expect(await endAway({ slug: a.slug, awayId: row.id })).toEqual({ ok: true });
+    expect(await endAway({ slug: a.slug, awayId: row.id })).toEqual({ ok: true, data: null });
     expect((await rows(a, "person.back")).at(-1)!.payload).toEqual({ userId, awayId: row.id });
   }
 });
@@ -125,7 +125,7 @@ it("OVL away lets a company admin set and end a span", async () => {
 it("OVL away lists the away targets of each actor", async () => {
   // An open span of Holder Two, set by the seat above, shows with the people it concerns and nothing else.
   asA(a.above, "Seat Above", "member");
-  expect(await setAway({ slug: a.slug, userId: a.b2, from: today + 1, to: today + 3 })).toEqual({ ok: true });
+  expect(await setAway({ slug: a.slug, userId: a.b2, from: today + 1, to: today + 3 })).toEqual({ ok: true, data: null });
   const span = await spanOf(a);
   const own = await listAwayTargets({ slug: a.slug });
   expect(own.map((p) => p.name)).toEqual(["Cover Holder", "Holder One", "Holder Two"]);
@@ -141,7 +141,7 @@ it("OVL away lists the away targets of each actor", async () => {
   viewer = null;
   expect(await listAwayTargets({ slug: a.slug })).toEqual([]);
   asA(a.above, "Seat Above", "member");
-  expect(await endAway({ slug: a.slug, awayId: span.id })).toEqual({ ok: true });
+  expect(await endAway({ slug: a.slug, awayId: span.id })).toEqual({ ok: true, data: null });
 });
 
 it("OVL away writes case.handed takeback with system:cover and takenBy", async () => {
@@ -151,10 +151,10 @@ it("OVL away writes case.handed takeback with system:cover and takenBy", async (
   for (const id of ["tb-1", "tb-2"]) { await raise(id); await handOver(id); }
   await appendEventRow(a.id, { id: "tb-2-note", day: 0, type: "case.commented", actor: "Holder Two", targetId: "tb-2", payload: { text: "Looking at it" } } as never, { actorUserId: a.b2 });
   asA(a.b1, "Holder One", "leader");
-  expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 5 })).toEqual({ ok: true });
+  expect(await setAway({ slug: a.slug, userId: a.b1, from: today, to: today + 5 })).toEqual({ ok: true, data: null });
   // While away there is nothing to take back; once back the person takes back the untouched case only.
   expect(await takeBack({ slug: a.slug, caseIds: ["tb-1"] })).toMatchObject({ done: [], refused: [{ caseId: "tb-1", key: "overload.err.nothing" }] });
-  expect(await endAway({ slug: a.slug, awayId: (await spanOf(a)).id })).toEqual({ ok: true });
+  expect(await endAway({ slug: a.slug, awayId: (await spanOf(a)).id })).toEqual({ ok: true, data: null });
   const out = await takeBack({ slug: a.slug, caseIds: ["tb-1", "tb-2", "tb-gone"] });
   expect(out.done).toEqual(["tb-1"]);
   expect(out.refused.map((r) => [r.caseId, r.key])).toEqual([["tb-2", "overload.err.nothing"], ["tb-gone", "overload.err.nothing"]]);

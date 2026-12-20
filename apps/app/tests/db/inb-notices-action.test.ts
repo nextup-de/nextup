@@ -41,7 +41,7 @@ describe("INB notices action", () => {
     await notice("a2", ids.ann);
     await notice("b1", ids.bob);
     viewer = as(ids.ann, "Ann Reader");
-    expect(await markNoticesReadAction(SLUG)).toEqual({ ok: true, changed: 2 });
+    expect(await markNoticesReadAction(SLUG)).toEqual({ ok: true, data: { changed: 2 } });
     expect(await unread(ids.ann)).toBe(0);
     expect(await unread(ids.bob)).toBe(1);
   });
@@ -51,10 +51,10 @@ describe("INB notices action", () => {
     await notice("a2", ids.ann);
     const theirs = await notice("b1", ids.bob);
     viewer = as(ids.ann, "Ann Reader");
-    expect(await markNoticesReadAction(SLUG, [mine.id, theirs.id])).toEqual({ ok: true, changed: 1 });
+    expect(await markNoticesReadAction(SLUG, [mine.id, theirs.id])).toEqual({ ok: true, data: { changed: 1 } });
     expect(await unread(ids.ann)).toBe(1);
     expect(await unread(ids.bob)).toBe(1);
-    expect(await markNoticesReadAction(SLUG, [])).toEqual({ ok: true, changed: 0 });
+    expect(await markNoticesReadAction(SLUG, [])).toEqual({ ok: true, data: { changed: 0 } });
   });
 
   it("changes nothing without a session or for another company's slug", async () => {
