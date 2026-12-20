@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import {
   classify,
-  countByState,
   PENDING_WINDOW_MS,
   type TaskInput,
 } from "@/features/integrations/tasks";
