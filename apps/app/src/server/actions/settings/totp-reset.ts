@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { companyPrefix, singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { consoleActor, recordAudit, settingsActor } from "@/server/audit/record";
 import { type ActionResult, fail, ok } from "../result";

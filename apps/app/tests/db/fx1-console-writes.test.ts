@@ -44,6 +44,7 @@ const tickets = await import("@/server/actions/tickets");
 const { openGrant } = await import("@/lib/db/support-grants");
 const { breakGlassBy } = await import("@/features/admin/break-glass");
 const { supportBy } = await import("@/server/admin-session");
+const { isAdmin } = await import("@/server/admin-auth");
 
 const db = getDb();
 const SLUG = "fx1-co";
@@ -91,7 +92,6 @@ const SILENT = new Set(["actions/assist-admin#deleteDocumentAction"]);
 
 /** Exports of the same modules that are not console writes, and why. */
 const NOT_WRITES: Record<string, string> = {
-  "actions/admin#isAdmin": "a read",
   "actions/admin#ownCompanyRow": "a read; covered below",
   "actions/admin#adminSignIn": "the way in",
   "actions/admin#adminSignOut": "the way out",
@@ -203,15 +203,15 @@ describe("FX1 console writes", () => {
 
   it("End now and a closed window stop access at once, not only writes", async () => {
     await asSupport(false);
-    expect(await admin.isAdmin()).toBe(true);
+    expect(await isAdmin()).toBe(true);
     expect(await admin.ownCompanyRow()).not.toBeNull();
 
     await db.supportGrant.updateMany({ where: { companyId }, data: { revokedAt: new Date() } });
-    expect(await admin.isAdmin()).toBe(false);
+    expect(await isAdmin()).toBe(false);
     expect(await admin.ownCompanyRow()).toBeNull();
 
     asClosedBreakGlass();
-    expect(await admin.isAdmin()).toBe(false);
+    expect(await isAdmin()).toBe(false);
     expect(cookie).toBeUndefined();
   });
 
@@ -234,7 +234,7 @@ describe("FX1 console writes", () => {
     // The shared code on a demo company works as before.
     await db.company.update({ where: { id: companyId }, data: { stage: "demo", entraTenantId: null } });
     cookie = signAdmin(exp(), SECRET, undefined, true, "break-glass");
-    expect(await admin.isAdmin()).toBe(true);
+    expect(await isAdmin()).toBe(true);
     await WRITES["actions/admin#setEntraTenantAction"]();
     expect((await db.company.findUniqueOrThrow({ where: { id: companyId } })).entraTenantId).toBe(TENANT);
   });

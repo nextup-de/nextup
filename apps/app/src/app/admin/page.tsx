@@ -2,7 +2,7 @@
 // Every other detail lives on its own page. With TENANT_MODE multi consoleCompany() answers null and
 // the page is a 404 (D4).
 import { notFound, redirect } from "next/navigation";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { adminContext } from "@/server/admin-context";
 import { adminBase } from "@/features/admin/nav";
 import { CompanyMissing } from "@/components/admin/CompanyMissing";

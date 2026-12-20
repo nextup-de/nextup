@@ -13,7 +13,7 @@ import { companyForFlags } from "@/lib/db/flags";
 import { singleCompany } from "@/features/tenant/urls";
 import { databaseSnapshot, noticeTasks, noticesSnapshot } from "@/server/connections";
 import { mailStatus } from "@/server/mail";
-import { call, opsConfig } from "@/server/tickets-sync";
+import { call, opsConfig } from "@/server/ops";
 
 /** What this stack would report right now. Never throws: a broken part is a verdict, not an error. */
 async function healthReport(slug: string): Promise<HealthReport> {

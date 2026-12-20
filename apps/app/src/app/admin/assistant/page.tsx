@@ -2,7 +2,7 @@
 // company - on/off, what it may read, how long it keeps anything, and what it did in the last 30 days
 // (counts only). The Microsoft 365 block moved to Connectors.
 import { notFound, redirect } from "next/navigation";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { consoleCompany } from "@/server/console-guard";
 import { assistantView } from "@/server/admin-insight";
 import { adminBase } from "@/features/admin/nav";

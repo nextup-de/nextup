@@ -10,6 +10,11 @@ export const emptyOverload = (): OverloadState => ({ away: [], desks: [] });
 /** The overload state of a State: absent means empty, so State literals in tests and fixtures stay valid. */
 export const overloadOf = (state: Pick<State, "overload">): OverloadState => state.overload ?? emptyOverload();
 
+/** Is the person away on `day`: a span with from <= day <= to that no person.back ended on or before that day (D19). */
+export function awayOn(state: Pick<State, "overload">, userId: string, day: number): boolean {
+  return overloadOf(state).away.some((s) => s.userId === userId && s.from <= day && day <= s.to && (s.endedDay === null || s.endedDay > day));
+}
+
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
 
 /** The open episode of a role: not cleared yet. */

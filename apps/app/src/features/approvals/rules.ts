@@ -2,7 +2,7 @@
 // approvals a yes needs. Everything a rule reads is an argument - the seats, the roles with their boss and spend limit, the managers' user ids,
 // the company's configuration - so the server, the clock and the pages call one answer. Roles, not people (D3): a seat is found by its role and
 // by user ids, never by a name.
-import { fallbackSeat } from "@/features/cases/stamp";
+import { fallbackSeat } from "@/features/cases/fallback-seat";
 import type { SeatRow } from "@/features/auth/identity";
 import type { ApprovalConfig, ApprovalRoleInfo, ApprovalRule, ApprovalStepInput } from "./types";
 

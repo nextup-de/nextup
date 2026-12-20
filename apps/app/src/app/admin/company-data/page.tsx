@@ -2,7 +2,7 @@
 // (counts, never names), what the AI may read, the structure, the routing table, the brief a model is
 // given, and the idea studio's publish line. One company: the guard's, never a picker.
 import { notFound, redirect } from "next/navigation";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { adminContext } from "@/server/admin-context";
 import { consoleCompany } from "@/server/console-guard";
 import { dataView, ideasView, knowledgeView } from "@/server/admin-insight";

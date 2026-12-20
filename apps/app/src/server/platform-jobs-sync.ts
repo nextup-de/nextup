@@ -29,7 +29,7 @@ import { bindDemoCompany } from "@/lib/db/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { PLATFORM_ACTOR, recordAudit } from "@/server/audit/record";
 import { sendMail } from "@/server/mail";
-import { call, opsConfig } from "@/server/tickets-sync";
+import { call, opsConfig } from "@/server/ops";
 
 const g = globalThis as unknown as {
   __nextupPlatformJobs?: Promise<void> | null;

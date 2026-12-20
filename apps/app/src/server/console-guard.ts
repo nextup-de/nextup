@@ -10,7 +10,7 @@ import { companyBySlug } from "@/lib/db/companies";
 import { singleCompany } from "@/features/tenant/urls";
 import type { AdminVia } from "@/features/auth/cookie";
 import { grantActive } from "@/features/admin/support-code";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { adminWayIn, supportGrantId } from "@/server/admin-session";
 import { loadAssistSettings } from "@/lib/db/assist";
 import { jiraNavFacts } from "@/server/jira-admin";

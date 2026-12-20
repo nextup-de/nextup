@@ -4,9 +4,8 @@ import { currentStep } from "@/features/approvals/steps";
 import { overloadAtOf } from "@/features/loop/rules";
 import { unconfirmedOf } from "@/features/projects/confirm";
 import type { State } from "@/features/cases/reducer";
-import { awayOn } from "./away";
 import { isPinned } from "./pinned";
-import { overloadOf } from "./reduce";
+import { awayOn, overloadOf } from "./reduce";
 import type { DeskLoad, DeskLevel, WorkItem } from "./types";
 
 type LoadState = Pick<State, "cases" | "projects" | "seats" | "routes" | "rules" | "approvals" | "overload">;

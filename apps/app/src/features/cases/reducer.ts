@@ -17,7 +17,7 @@ import { COST_BASIS_MAX, COST_EUR_MAX, EMPTY_APPROVAL_CONFIG, type ApprovalConfi
 import { returnedRun } from "@/features/approvals/steps";
 import type { CaseEvent, CaseKind, EventLog } from "./events";
 import { cycleEvents, noCategoryOf, type AnyNoCategory } from "./no";
-import { fallbackSeat } from "./stamp";
+import { fallbackSeat } from "./fallback-seat";
 import { STEP_KINDS, STEP_TEXT_MAX, STEP_TITLE_MAX, stepRound, yesBlockedBy, type CaseStep, type StepAnswer, type StepKind } from "./steps";
 import type { Idea, Problem, Route, SeedCase, SeedRole } from "@/features/demo/types";
 import { loopRules, type LoopRules } from "@/features/loop/rules";

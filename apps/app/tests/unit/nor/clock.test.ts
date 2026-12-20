@@ -99,7 +99,7 @@ describe("NOR clock", () => {
 
     it("a route that is gone or has nobody on its owner role sends the case to the fallback desk", () => {
       const gone = (c: ReducedCase) => { c.route = null; c.routeId = "r_gone"; };
-      // Given by the scheduler (features/cases/stamp.ts fallbackSeat) ...
+      // Given by the scheduler (features/cases/fallback-seat.ts) ...
       const given = (extra: CaseClockExtra) => caseDues(world(log, 30, decidedNo(1, decision(), gone)), 30, above, extra)[0];
       expect(given({ fallbackSeatId: "seat_dep" })).toMatchObject({ kind: "revisit", toRoleHolderId: "seat_dep" });
       expect(given({ fallbackSeatId: null })).toMatchObject({ kind: "revisit", toRoleHolderId: null });

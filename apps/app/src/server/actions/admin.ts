@@ -13,11 +13,12 @@ import { generateLoginCode, hashLoginCode, normalizeLoginCode } from "@/features
 import { totpContext } from "@/features/auth/totp";
 import { open, vaultKey } from "@/features/connectors/vault";
 import { getT } from "@/i18n/server";
-import { ADMIN_COOKIE, adminIssuedAt } from "@/features/auth/cookie";
-import { adminSessionOpen, issueAdminSession } from "@/server/admin-session";
+import { ADMIN_COOKIE } from "@/features/auth/cookie";
+import { isAdmin, noteAdminSignOut } from "@/server/admin-auth";
+import { issueAdminSession } from "@/server/admin-session";
 import { consoleWriteRefusal } from "@/server/console-write";
 import type { CompanyRow } from "@/features/admin/rows";
-import { loadAdminRevokedAt, saveAdminRevokedAt } from "@/lib/db/admin-revocation";
+import { saveAdminRevokedAt } from "@/lib/db/admin-revocation";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { companyUrl, dashboardUrl, landingUrl, singleCompany } from "@/features/tenant/urls";
@@ -41,34 +42,6 @@ function foreignCompany(slug: string): boolean {
 function codeMatches(given: string, expected: string): boolean {
   const digest = (v: string) => createHash("sha256").update(v.normalize("NFKC")).digest();
   return timingSafeEqual(digest(given), digest(expected));
-}
-
-// The admin cookie is stateless (signed, 8 h), so deleting it only logs out THIS browser. Logging
-// out also moves this watermark: every admin cookie issued before it stops working, a copied cookie
-// included, also after a restart (lib/db/admin-revocation.ts). The copy in memory is for a stack
-// without a database, and keeps the sign-out good when the database does not take the write.
-const adminRevocation = globalThis as unknown as { __nextupAdminRevokedAt?: number };
-
-/** The latest sign-out, in unix seconds. Throws when the database cannot say. */
-async function revokedAt(): Promise<number | null> {
-  const stored = hasDatabase() ? await loadAdminRevokedAt() : null;
-  const here = adminRevocation.__nextupAdminRevokedAt ?? null;
-  return stored === null ? here : here === null ? stored : Math.max(stored, here);
-}
-
-export async function isAdmin(): Promise<boolean> {
-  // Not the placeholder on a public box: anyone could sign an admin cookie with it.
-  const secret = usableAuthSecret(process.env.AUTH_SECRET);
-  if (!secret) return false;
-  const issued = adminIssuedAt((await cookies()).get(ADMIN_COOKIE)?.value, secret);
-  if (issued === null) return false;
-  // A sign-out nobody can read may be one that ended this cookie: closed, like a stack that cannot read its company.
-  const latest = await revokedAt().catch((err) => {
-    console.warn("[admin] sign-out watermark unreadable -", err instanceof Error ? err.message : err);
-    return Infinity;
-  });
-  if (latest !== null && issued < latest) return false;
-  return adminSessionOpen();
 }
 
 export type AdminLoginState = { error?: string };
@@ -155,7 +128,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
 }
 
 /**
- * Logs out this browser, and every other admin cookie issued up to now (see adminRevocation).
+ * Logs out this browser, and every other admin cookie issued up to now (see server/admin-auth.ts).
  * Leaving the admin area through the header's "Landing page" / "Dashboard" also logs out: `to`
  * names where to go next. A fixed key, never a URL, so this cannot become an open redirect.
  *
@@ -165,7 +138,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
 export async function adminSignOut(form?: FormData) {
   if (await isAdmin()) {
     const now = Math.floor(Date.now() / 1000);
-    adminRevocation.__nextupAdminRevokedAt = now;
+    noteAdminSignOut(now);
     // The cookie below goes either way; a failed write leaves this process's watermark and the 8 h expiry.
     if (hasDatabase()) await saveAdminRevokedAt(now).catch((err) => console.warn("[admin] sign-out watermark not stored -", err instanceof Error ? err.message : err));
   }
