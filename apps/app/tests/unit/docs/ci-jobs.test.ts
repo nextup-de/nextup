@@ -79,3 +79,31 @@ describe("CI workflows pin every action to a commit", () => {
     expect(top).not.toContain("packages");
   });
 });
+
+// stack/ and ops/ change real machines; since 20 Dec 2026 a PR that touches them runs shellcheck and the stack tests
+// that need no Docker-in-Docker host, and the required gate `app` waits for them.
+describe("CI checks the stack scripts", () => {
+  const yaml = readFileSync(path.join(repoRoot(), ".github", "workflows", "ci.yml"), "utf8");
+
+  it("has a stack job: shellcheck on stack/ and ops/, the host-free stack tests, the node tests", () => {
+    const block = jobBlock(yaml, "stack");
+    expect(block).not.toBeNull();
+    expect(block).toContain("if: needs.guard.outputs.stack == 'true'");
+    expect(block).toContain("shellcheck -S error");
+    expect(block).toMatch(/stack\/tests\/\{[a-z,-]*rotate-keys[a-z,-]*\}\.test\.sh/);
+    expect(block).toContain("node --test stack/caddy/webhook.test.mjs stack/automation/gate/server.test.mjs");
+  });
+
+  it("the gate `app` needs the stack job", () => {
+    expect(jobBlock(yaml, "app")).toMatch(/needs: \[guard, lint, unit, build, stack\]/);
+  });
+
+  it("every host-free test the job names exists and starts no Docker-in-Docker host", () => {
+    const names = /stack\/tests\/\{([a-z,-]+)\}\.test\.sh/.exec(jobBlock(yaml, "stack") ?? "")?.[1].split(",") ?? [];
+    expect(names.length).toBeGreaterThan(5);
+    for (const n of names) {
+      const src = readFileSync(path.join(repoRoot(), "stack", "tests", `${n}.test.sh`), "utf8");
+      expect(src, n).not.toMatch(/lib\/host\.sh|host_up/);
+    }
+  });
+});
