@@ -9,7 +9,7 @@
 import { findCompanyBySlug } from "@/lib/db/companies";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { closedTargets } from "@/lib/db/audience";
-import { appendEventRow, hasIdemKey, loadLogForSlug } from "@/lib/db/events";
+import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { relabelRows } from "@/lib/db/pseudonymise";
 import { markTokenUsed, resolveToken } from "@/lib/db/tokens";
 import {
@@ -128,9 +128,12 @@ export async function POST(request: Request, { params }: Ctx) {
     if (!(await isEnabled(company, "projects"))) {
       return json({ error: "Projects are not switched on for this company." }, 403);
     }
-    const log = await loadLogForSlug(company);
-    if (!log) return json({ error: "No such company." }, 404);
-    const verdict = maySystemAppend(parsed.event, reduce(await seedFor(company), log));
+    // Only the part of the log that decides this project: the same state for it as the whole log (lib/db/events.ts
+    // loadLogAround, the rule the app's own appendEventAction checks against).
+    const seed = await seedFor(company);
+    const pid = parsed.event.payload.projectId;
+    const log = await loadLogAround(tenant.id, seed, [parsed.event.target, typeof pid === "string" ? pid : null]);
+    const verdict = maySystemAppend(parsed.event, reduce(seed, log));
     if (!verdict.ok) return json({ error: verdict.error }, 409);
   }
 

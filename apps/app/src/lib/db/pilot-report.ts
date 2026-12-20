@@ -4,18 +4,13 @@
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { pilotMetrics } from "@/features/metrics/pilot";
 import { ziKpis } from "@/features/metrics/zi";
-import { PILOT_METRIC_KEYS, type Baseline, type KpiProject, type PilotReport, type Period } from "@/features/metrics/types";
+import { PILOT_METRIC_KEYS, type Baseline, type PilotReport, type Period } from "@/features/metrics/types";
 import { loadBaseline } from "./baseline";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { companyDay } from "./events";
-import { ledgerInputs } from "./metrics";
+import { ledgerInputs, reducedProjects } from "./metrics";
 import { loadCompanyRules } from "./rules";
-
-/** The company's projects from its log, as the pages reduce them (D7: only `Measure.confirmed` counts later): read with the ledger, mapped by `kpiProjectsOf` (features/metrics/impact.ts). */
-export async function kpiProjects(companyId: string, period: Period): Promise<KpiProject[]> {
-  return (await ledgerInputs(companyId, period)).projects ?? [];
-}
 
 /** Configured top-level headcount when above 0 (customer-supplied), else the active users. */
 export async function peopleInScope(companyId: string): Promise<number> {
@@ -34,12 +29,14 @@ export async function pilotReport(companyId: string, from: number, to: number): 
     getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true } }),
   ]);
   const basePeriod: Period | null = stored ? { from: stored.fromDay, to: stored.toDay } : null;
-  const [ledger, projects, baseLedger, baseProjects] = await Promise.all([
-    ledgerInputs(companyId, period),
-    kpiProjects(companyId, period),
-    basePeriod ? ledgerInputs(companyId, basePeriod) : Promise.resolve(null),
-    basePeriod ? kpiProjects(companyId, basePeriod) : Promise.resolve(null),
+  // One reduce of the log for both periods; a period's KPI projects are its ledger's (kpiProjects reads the same).
+  const reduced = reducedProjects(companyId);
+  const [ledger, baseLedger] = await Promise.all([
+    ledgerInputs(companyId, period, reduced),
+    basePeriod ? ledgerInputs(companyId, basePeriod, reduced) : Promise.resolve(null),
   ]);
+  const projects = ledger.projects ?? [];
+  const baseProjects = baseLedger ? baseLedger.projects ?? [] : null;
 
   const imported: Baseline["imported"] = {};
   for (const [k, v] of Object.entries(stored?.imported ?? {})) {
