@@ -1,7 +1,7 @@
 "use client";
 // Every hook of the raise page (Raise.tsx), in the order the page calls them: its state, what it reads off it,
 // keeping it in step with the URL, and the demo's fills. What the page builds from it after the person is known
-// (raiseChatView.ts, raiseAnalysis.ts, raiseActions.ts, raisePublishing.ts) is plain code, not hooks.
+// (raiseChatView.ts, raiseAnalysis.ts, raiseHandlers.ts, raisePublishing.ts) is plain code, not hooks.
 import { useRaiseState } from "./useRaiseState";
 import { useRaiseDerived } from "./useRaiseDerived";
 import { useRaiseSync } from "./useRaiseSync";

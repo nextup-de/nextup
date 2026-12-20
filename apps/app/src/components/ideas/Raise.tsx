@@ -6,7 +6,7 @@
 //   sidebar   search, the open draft and its actions, the ideas list        RaiseSidebar
 //   main      start | chat (+ progress rail) | idea | analysis             RaiseStart, RaiseChat, RaiseSheets
 //   state     the hooks, in order (useRaisePage.ts)                         useRaiseState, useRaiseNav, useRaiseDerived, useRaiseSync, useRaiseDemo
-//   per render what the views show and the handlers                          raiseChatView, raiseAnalysis, raiseLook, raiseSideData, raiseActions, raisePublishing
+//   per render what the views show and the handlers                          raiseChatView, raiseAnalysis, raiseLook, raiseSideData, raiseHandlers, raisePublishing
 //   sections  the main column and the dock under the chat                    RaiseMain, RaiseDock
 //
 // The conversation, the drafts, the benchmark and publishing are the idea studio's (lib/use-idea-studio.ts).
@@ -37,7 +37,7 @@ import { RaiseMain } from "./RaiseMain";
 import { analysisView } from "./raiseAnalysis";
 import { chatView } from "./raiseChatView";
 import { ideaLookOf, lookOf } from "./raiseLook";
-import { raiseActions } from "./raiseActions";
+import { raiseHandlers } from "./raiseHandlers";
 import { raisePublishing } from "./raisePublishing";
 import { cardOf, chipsOf, rowsOf } from "./raiseSideData";
 import type { Menu } from "./raisePage";
@@ -77,7 +77,7 @@ function RaisePage({ script = false }: { script?: boolean }) {
   const { analysis, cats, finalDoc, exportIdea, exportAnalysis } = analysisView(r, { lead, team, mine, shownLook, ...chat });
   const pub = raisePublishing(r, { mine, shownLook, finalDoc, cats });
   const { go, setLook, openLook, withAnswer, publish, confirmLook } = pub;
-  const a = raiseActions(r, { go, openLook, extraLines, ...chat });
+  const a = raiseHandlers(r, { go, openLook, extraLines, ...chat });
 
   // This render's handlers, for the demo controls (handed over after the render, see Sync).
   const syncScript = () => {
