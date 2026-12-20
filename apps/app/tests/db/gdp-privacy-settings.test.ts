@@ -44,7 +44,7 @@ afterAll(async () => {
 describe("GDP privacy settings", () => {
   it("a manager saves the rules: two rows and one audit row with before and after", async () => {
     viewer = as(acme, acme.manager, "manager");
-    expect(await saveRetentionAction("acme", rules)).toEqual({ ok: true });
+    expect(await saveRetentionAction("acme", rules)).toEqual({ ok: true, data: null });
     const rows = await db.retentionRule.findMany({ where: { companyId: acme.id }, orderBy: { kind: "asc" } });
     expect(rows.map((r) => [r.kind, r.keepDays])).toEqual([["assist_turns", 30], ["closed_cases", 720]]);
     const logged = await audit(acme, "audit.privacy.retention");
@@ -52,7 +52,7 @@ describe("GDP privacy settings", () => {
     expect(logged[0].actorUserId).toBe(acme.manager);
     expect(logged[0].changes).toEqual({ assist_turns: { before: 90, after: 30 }, closed_cases: { before: null, after: 720 } });
     // saving the same values again changes nothing
-    expect(await saveRetentionAction("acme", rules)).toEqual({ ok: true });
+    expect(await saveRetentionAction("acme", rules)).toEqual({ ok: true, data: null });
     expect(await audit(acme, "audit.privacy.retention")).toHaveLength(1);
   });
 
@@ -74,7 +74,7 @@ describe("GDP privacy settings", () => {
   it("turning screenshots off stores false and writes one audit row", async () => {
     viewer = as(acme, acme.manager, "manager");
     expect(await reportScreenshotsAllowed("acme")).toBe(true);
-    expect(await saveScreenshotsAction("acme", false)).toEqual({ ok: true });
+    expect(await saveScreenshotsAction("acme", false)).toEqual({ ok: true, data: null });
     expect((await db.privacyPolicy.findUniqueOrThrow({ where: { companyId: acme.id } })).reportScreenshots).toBe(false);
     const logged = await audit(acme, "audit.privacy.screenshots");
     expect(logged).toHaveLength(1);

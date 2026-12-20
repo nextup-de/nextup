@@ -87,7 +87,7 @@ describe("RES stop and return", () => {
   it("writes project.stopped and a case.reopened per source case in one go, and the cases are open on their desk again", async () => {
     const p = await project("one", ["a", "b"]);
     const out = await request(p.projectId);
-    expect(out).toEqual({ ok: true, reopened: p.cases, skipped: [] });
+    expect(out).toEqual({ ok: true, data: { reopened: p.cases, skipped: [] } });
     const stop = await rows("project.stopped", p.projectId);
     expect(stop).toHaveLength(1);
     expect(stop[0]).toMatchObject({ actorUserId: ids.lead, payload: { why: "The supplier left" } });
@@ -106,7 +106,7 @@ describe("RES stop and return", () => {
 
   it("keep, the default, stops the project and leaves every idea archived", async () => {
     const p = await project("keep", ["a"]);
-    expect(await request(p.projectId, { pick: "keep" })).toEqual({ ok: true, reopened: [], skipped: [] });
+    expect(await request(p.projectId, { pick: "keep" })).toEqual({ ok: true, data: { reopened: [], skipped: [] } });
     expect(await rows("case.reopened", p.cases[0])).toHaveLength(0);
     expect((await stateNow()).cases.find((c) => c.id === p.cases[0])).toMatchObject({ status: "decided" });
   });
@@ -149,7 +149,7 @@ describe("RES stop and return", () => {
     const p = await project("retry", ["a", "b"]);
     const requestId = "req-retry-abcdefgh";
     const first = await request(p.projectId, { requestId });
-    expect(first).toEqual({ ok: true, reopened: p.cases, skipped: [] });
+    expect(first).toEqual({ ok: true, data: { reopened: p.cases, skipped: [] } });
     const before = await db.caseEvent.count({ where: { companyId: ids.company } });
     expect(await request(p.projectId, { requestId })).toEqual(first);
     expect(await db.caseEvent.count({ where: { companyId: ids.company } })).toBe(before);
@@ -167,7 +167,7 @@ describe("RES stop and return", () => {
     // The form was read with three source cases; then the desk decided the third one again.
     await write("again-c-no", "case.decided", p.cases[2], { answer: "no", reason: "Different now", category: "no-fit" }, ids.manager);
     const out = await request(p.projectId);
-    expect(out).toEqual({ ok: true, reopened: [p.cases[0], p.cases[1]], skipped: [p.cases[2]] });
+    expect(out).toEqual({ ok: true, data: { reopened: [p.cases[0], p.cases[1]], skipped: [p.cases[2]] } });
     expect(await rows("case.reopened", p.cases[2])).toHaveLength(0);
     expect((await stateNow()).cases.find((c) => c.id === p.cases[2])?.decided?.answer).toBe("no");
   });
@@ -180,7 +180,7 @@ describe("RES stop and return", () => {
     expect(await rows("project.stopped", p.projectId)).toHaveLength(0);
     for (const id of p.cases) expect(await rows("case.reopened", id)).toHaveLength(0);
     // The form read again gets it right: the case decided meanwhile is skipped, the other one returns.
-    expect(await request(p.projectId)).toEqual({ ok: true, reopened: [p.cases[0]], skipped: [p.cases[1]] });
+    expect(await request(p.projectId)).toEqual({ ok: true, data: { reopened: [p.cases[0]], skipped: [p.cases[1]] } });
   });
 
   it("a withdrawal-style change and a second stop between check and write also refuse", async () => {
@@ -195,6 +195,6 @@ describe("RES stop and return", () => {
   it("an unrelated event on the project between check and write does not stop the stop", async () => {
     const p = await project("calm", ["a"]);
     hooks.beforeWrite = () => write("calm-comment", "project.commented", p.projectId, { text: "Just a comment" }, ids.member);
-    expect(await request(p.projectId)).toEqual({ ok: true, reopened: p.cases, skipped: [] });
+    expect(await request(p.projectId)).toEqual({ ok: true, data: { reopened: p.cases, skipped: [] } });
   });
 });

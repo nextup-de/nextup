@@ -2,7 +2,7 @@
 // The Set up window's people: find someone, the ones the idea suggests, and who is asked with which role (SetupDialog).
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PersonFace } from "@/components/ui/elements";
-import { isHandle } from "@/features/projects/views";
+import { isHandle } from "@/lib/utils/format";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { affectedOn } from "@/features/cases/selectors";
 import type { InviteRole, ReducedProject } from "@/features/projects/types";

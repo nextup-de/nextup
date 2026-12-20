@@ -1,6 +1,7 @@
 // The tint behind a person's initials: one of six, picked by name so a person keeps theirs on every
 // page, however the name is written: "T. Vogel" and "Thomas Vogel" are one person. Anonymous people and
 // "nobody" get none (the grey fallback). Colours: [data-avatar] in globals.css.
+import { isHandle } from "@/lib/utils/format";
 const TONES = ["blue", "green", "amber", "violet", "teal", "pink"] as const;
 export type AvatarTone = (typeof TONES)[number];
 /** FNV-1a: the old "times 31" kept only the sum of the letters modulo six, so most names landed on few tones. */
@@ -14,6 +15,6 @@ const personKey = (name: string) => {
 
 export function avatarTone(name: string): AvatarTone | undefined {
   const n = name.trim();
-  if (!n || n === "—" || n === "?" || n.startsWith("Anonymous")) return undefined;
+  if (!n || n === "—" || n === "?" || isHandle(n)) return undefined;
   return TONES[hashOf(personKey(n)) % TONES.length];
 }

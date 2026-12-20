@@ -63,7 +63,7 @@ describe("GDP export", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const [row] = await listExports(co.a.id);
-    expect(row).toMatchObject({ id: r.id, status: "ready", kind: "company", deliverTo: "admin" });
+    expect(row).toMatchObject({ id: r.data.id, status: "ready", kind: "company", deliverTo: "admin" });
     expect(row.sizeBytes).toBeGreaterThan(0);
     expect("file" in row).toBe(false);
     const days = (row.expiresAt.getTime() - row.createdAt.getTime()) / 86_400_000;
@@ -71,7 +71,7 @@ describe("GDP export", () => {
     expect(days).toBeLessThan(7.01);
     expect(await auditOf(co.a.id, "audit.privacy.exported")).toHaveLength(1);
 
-    const res = await req(co.a, r.id);
+    const res = await req(co.a, r.data.id);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/json");
     expect(res.headers.get("cache-control")).toBe("no-store");
@@ -90,16 +90,16 @@ describe("GDP export", () => {
     if (!r.ok) return;
     const mails = await db.outboxMessage.findMany({ where: { companyId: co.a.id, template: "privacy.export" } });
     expect(mails).toHaveLength(1);
-    expect(mails[0]).toMatchObject({ key: `export:${r.id}`, channel: "mail", status: "pending", recipientUserId: co.a.member, address: `mia@${A}.example` });
-    expect(mails[0].link).toMatch(new RegExp(`/exports/${r.id}$`));
-    expect(mails[0].text).toContain(`/exports/${r.id}`);
+    expect(mails[0]).toMatchObject({ key: `export:${r.data.id}`, channel: "mail", status: "pending", recipientUserId: co.a.member, address: `mia@${A}.example` });
+    expect(mails[0].link).toMatch(new RegExp(`/exports/${r.data.id}$`));
+    expect(mails[0].text).toContain(`/exports/${r.data.id}`);
 
     await db.company.update({ where: { id: co.a.id }, data: { stage: "sandbox" } });
     try {
       const r2 = await requestExport(A, { kind: "person", subjectUserId: co.a.member, deliverTo: "person" });
       expect(r2.ok).toBe(true);
       if (!r2.ok) return;
-      const m2 = await db.outboxMessage.findFirstOrThrow({ where: { companyId: co.a.id, key: `export:${r2.id}` } });
+      const m2 = await db.outboxMessage.findFirstOrThrow({ where: { companyId: co.a.id, key: `export:${r2.data.id}` } });
       expect(m2.status).toBe("skipped");
       expect(m2.lastError).toBe("sandbox");
     } finally {
@@ -120,14 +120,14 @@ describe("GDP export", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(await db.outboxMessage.count({ where: { companyId: co.a.id, template: "privacy.export" } })).toBe(before);
-    const audit = (await auditOf(co.a.id, "audit.privacy.exported")).find((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.id)!;
+    const audit = (await auditOf(co.a.id, "audit.privacy.exported")).find((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.data.id)!;
     expect(audit.targetId).toBe(co.a.leaver);
     expect(audit.changes).toMatchObject({ deliveredToSubject: { after: false }, deliverTo: { after: "admin" }, adminOnlyReason: { after: "Works council request" } });
     // the subject cannot sign in, and no one but the requester may download it
     viewer = as(co.a, co.a.manager2, "manager");
-    expect((await req(co.a, r.id)).status).toBe(404);
+    expect((await req(co.a, r.data.id)).status).toBe(404);
     viewer = as(co.a, co.a.manager, "manager");
-    expect((await req(co.a, r.id)).status).toBe(200);
+    expect((await req(co.a, r.data.id)).status).toBe(200);
   });
 
   it("gives an admin copy to the requester only and a person's copy to the subject only", async () => {
@@ -136,15 +136,15 @@ describe("GDP export", () => {
     const personCopy = await requestExport(A, { kind: "person", subjectUserId: co.a.member, deliverTo: "person" });
     if (!adminCopy.ok || !personCopy.ok) throw new Error("export failed");
 
-    expect((await req(co.a, adminCopy.id)).status).toBe(200);
-    expect((await req(co.a, personCopy.id)).status).toBe(404); // not even the requesting admin
+    expect((await req(co.a, adminCopy.data.id)).status).toBe(200);
+    expect((await req(co.a, personCopy.data.id)).status).toBe(404); // not even the requesting admin
 
     viewer = as(co.a, co.a.manager2, "manager");
-    expect((await req(co.a, adminCopy.id)).status).toBe(404);
+    expect((await req(co.a, adminCopy.data.id)).status).toBe(404);
 
     viewer = as(co.a, co.a.member, "member");
-    expect((await req(co.a, adminCopy.id)).status).toBe(404);
-    const mine = await req(co.a, personCopy.id);
+    expect((await req(co.a, adminCopy.data.id)).status).toBe(404);
+    const mine = await req(co.a, personCopy.data.id);
     expect(mine.status).toBe(200);
     const body = JSON.parse(await mine.text());
     expect(body.kind).toBe("person");
@@ -152,25 +152,25 @@ describe("GDP export", () => {
     expect(body.tables.assistTurns).toBeDefined();
 
     viewer = as(co.a, co.a.plain, "member");
-    expect((await req(co.a, personCopy.id)).status).toBe(404);
+    expect((await req(co.a, personCopy.data.id)).status).toBe(404);
 
     viewer = null;
-    expect((await req(co.a, adminCopy.id)).status).toBe(404);
+    expect((await req(co.a, adminCopy.data.id)).status).toBe(404);
   });
 
   it("answers 410 after expiry and drops the file", async () => {
     viewer = as(co.a, co.a.manager, "manager");
     const r = await requestExport(A, { kind: "company", deliverTo: "admin" });
     if (!r.ok) throw new Error("export failed");
-    await db.dataExport.update({ where: { id: r.id, companyId: co.a.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
-    expect((await req(co.a, r.id)).status).toBe(410);
-    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } });
+    await db.dataExport.update({ where: { id: r.data.id, companyId: co.a.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    expect((await req(co.a, r.data.id)).status).toBe(410);
+    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.data.id, companyId: co.a.id } });
     expect(row.file).toBeNull();
     expect(row.status).toBe("expired");
-    expect(await exportFile(co.a.id, r.id, new Date())).toBeNull();
+    expect(await exportFile(co.a.id, r.data.id, new Date())).toBeNull();
     // a stranger still gets 404, not 410
     viewer = as(co.a, co.a.manager2, "manager");
-    expect((await req(co.a, r.id)).status).toBe(404);
+    expect((await req(co.a, r.data.id)).status).toBe(404);
   });
 
   it("refuses a member and another company's manager, and never reads across companies", async () => {
@@ -193,7 +193,7 @@ describe("GDP export", () => {
     flags.failAudit = true;
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
-      const res = await req(co.a, r.id);
+      const res = await req(co.a, r.data.id);
       expect(res.status).toBe(500);
       expect(await res.text()).not.toContain("nextup-export");
     } finally {
@@ -206,43 +206,43 @@ describe("GDP export", () => {
     viewer = as(co.a, co.a.manager, "manager");
     const r = await requestExport(A, { kind: "person", subjectUserId: co.a.leaver, deliverTo: "admin", adminOnlyReason: "Request by mail" });
     if (!r.ok) throw new Error("export failed");
-    const item = async () => (await listExportsAction(A))!.find((e) => e.id === r.id)!;
+    const item = async () => (await listExportsAction(A))!.find((e) => e.id === r.data.id)!;
 
     // not before the admin has the file
     expect(await item()).toMatchObject({ delivered: null, markable: false });
-    expect((await markExportDelivered(A, r.id, "by HR")).ok).toBe(false);
+    expect((await markExportDelivered(A, r.data.id, "by HR")).ok).toBe(false);
     expect(await auditOf(co.a.id, "audit.privacy.delivered")).toHaveLength(0);
-    expect((await req(co.a, r.id)).status).toBe(200);
+    expect((await req(co.a, r.data.id)).status).toBe(200);
     expect((await item()).markable).toBe(true);
 
     // a member, another company's admin and an id of another company are refused
     viewer = as(co.a, co.a.member, "member");
-    expect((await markExportDelivered(A, r.id, "x")).ok).toBe(false);
+    expect((await markExportDelivered(A, r.data.id, "x")).ok).toBe(false);
     viewer = as(co.b, co.b.manager, "manager");
-    expect((await markExportDelivered(B, r.id, "x")).ok).toBe(false);
-    expect((await markExportDelivered(A, r.id, "x")).ok).toBe(false);
+    expect((await markExportDelivered(B, r.data.id, "x")).ok).toBe(false);
+    expect((await markExportDelivered(A, r.data.id, "x")).ok).toBe(false);
     // the leaver (were they ever signed in) gets nothing from NextUp
     viewer = as(co.a, co.a.leaver, "member");
-    expect((await req(co.a, r.id)).status).toBe(404);
+    expect((await req(co.a, r.data.id)).status).toBe(404);
     expect(await auditOf(co.a.id, "audit.privacy.delivered")).toHaveLength(0);
 
     // any company admin may mark it, not only the requester
     viewer = as(co.a, co.a.manager2, "manager");
-    expect(await markExportDelivered(A, r.id, "  by HR,\n 12 Nov ")).toEqual({ ok: true });
-    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } });
+    expect(await markExportDelivered(A, r.data.id, "  by HR,\n 12 Nov ")).toEqual({ ok: true, data: null });
+    const row = await db.dataExport.findUniqueOrThrow({ where: { id: r.data.id, companyId: co.a.id } });
     expect(row).toMatchObject({ deliveredByUserId: co.a.manager2, deliveryNote: "by HR, 12 Nov" });
     expect(row.deliveredAt).toBeInstanceOf(Date);
     const [audit] = await auditOf(co.a.id, "audit.privacy.delivered");
     expect(audit).toMatchObject({ actorKind: "admin", actorUserId: co.a.manager2, targetKind: "user", targetId: co.a.leaver, source: "settings" });
-    expect(audit.changes).toMatchObject({ exportId: { before: null, after: r.id }, note: { before: null, after: "by HR, 12 Nov" }, deliveredAt: { after: row.deliveredAt!.toISOString() } });
+    expect(audit.changes).toMatchObject({ exportId: { before: null, after: r.data.id }, note: { before: null, after: "by HR, 12 Nov" }, deliveredAt: { after: row.deliveredAt!.toISOString() } });
     expect(await item()).toMatchObject({ markable: false, delivered: { at: row.deliveredAt!.toISOString(), byUserId: co.a.manager2, note: "by HR, 12 Nov" } });
 
     // once only, also in a race
-    expect((await markExportDelivered(A, r.id, "again")).ok).toBe(false);
+    expect((await markExportDelivered(A, r.data.id, "again")).ok).toBe(false);
     viewer = as(co.a, co.a.manager, "manager");
-    expect((await markExportDelivered(A, r.id)).ok).toBe(false);
+    expect((await markExportDelivered(A, r.data.id)).ok).toBe(false);
     expect(await auditOf(co.a.id, "audit.privacy.delivered")).toHaveLength(1);
-    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } })).deliveryNote).toBe("by HR, 12 Nov");
+    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.data.id, companyId: co.a.id } })).deliveryNote).toBe("by HR, 12 Nov");
   });
 
   it("marks two at once only once, needs no note, and refuses a copy NextUp sent or a company export", async () => {
@@ -251,36 +251,36 @@ describe("GDP export", () => {
     const sent = await requestExport(A, { kind: "person", subjectUserId: co.a.member, deliverTo: "person" });
     const whole = await requestExport(A, { kind: "company", deliverTo: "admin" });
     if (!r.ok || !sent.ok || !whole.ok) throw new Error("export failed");
-    expect((await req(co.a, r.id)).status).toBe(200);
-    expect((await req(co.a, whole.id)).status).toBe(200);
+    expect((await req(co.a, r.data.id)).status).toBe(200);
+    expect((await req(co.a, whole.data.id)).status).toBe(200);
     viewer = as(co.a, co.a.member, "member");
-    expect((await req(co.a, sent.id)).status).toBe(200);
+    expect((await req(co.a, sent.data.id)).status).toBe(200);
     viewer = as(co.a, co.a.manager, "manager");
-    expect((await markExportDelivered(A, sent.id)).ok).toBe(false);
-    expect((await markExportDelivered(A, whole.id)).ok).toBe(false);
+    expect((await markExportDelivered(A, sent.data.id)).ok).toBe(false);
+    expect((await markExportDelivered(A, whole.data.id)).ok).toBe(false);
 
-    const both = await Promise.all([markExportDelivered(A, r.id), markExportDelivered(A, r.id)]);
+    const both = await Promise.all([markExportDelivered(A, r.data.id), markExportDelivered(A, r.data.id)]);
     expect(both.filter((x) => x.ok)).toHaveLength(1);
     const marked = await auditOf(co.a.id, "audit.privacy.delivered");
-    expect(marked.filter((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.id)).toHaveLength(1);
-    expect(marked.find((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.id)!.changes).not.toHaveProperty("note");
-    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } })).deliveryNote).toBeNull();
+    expect(marked.filter((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.data.id)).toHaveLength(1);
+    expect(marked.find((a) => (a.changes as Record<string, { after: unknown }>).exportId.after === r.data.id)!.changes).not.toHaveProperty("note");
+    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.data.id, companyId: co.a.id } })).deliveryNote).toBeNull();
   });
 
   it("keeps the export unmarked when the audit row cannot be written", async () => {
     viewer = as(co.a, co.a.manager, "manager");
     const r = await requestExport(A, { kind: "person", subjectUserId: co.a.leaver, deliverTo: "admin", adminOnlyReason: "Request by mail" });
     if (!r.ok) throw new Error("export failed");
-    expect((await req(co.a, r.id)).status).toBe(200);
+    expect((await req(co.a, r.data.id)).status).toBe(200);
     flags.failAudit = true;
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
-      expect((await markExportDelivered(A, r.id, "by HR")).ok).toBe(false);
+      expect((await markExportDelivered(A, r.data.id, "by HR")).ok).toBe(false);
     } finally {
       flags.failAudit = false;
       err.mockRestore();
     }
-    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.id, companyId: co.a.id } })).deliveredAt).toBeNull();
+    expect((await db.dataExport.findUniqueOrThrow({ where: { id: r.data.id, companyId: co.a.id } })).deliveredAt).toBeNull();
   });
 
   it("keeps no ready export when the audit row cannot be written", async () => {

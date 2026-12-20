@@ -15,4 +15,10 @@ describe("action result", () => {
     expect(r).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect(r.ok ? r.data.token : r.error).toBe("settingsCompany.forbidden");
   });
+
+  it("fail can carry more than the code", () => {
+    const refuse = (): ActionResult<null, "invalid", { fields?: Record<string, string> }> => fail("invalid", { fields: { a: "x" } });
+    expect(refuse()).toEqual({ ok: false, error: "invalid", fields: { a: "x" } });
+    expect(fail("invalid", {})).toEqual({ ok: false, error: "invalid" });
+  });
 });

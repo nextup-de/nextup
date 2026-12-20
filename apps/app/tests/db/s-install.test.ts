@@ -212,7 +212,7 @@ describe("Q8.6 the hand-over on /admin/setup", () => {
     readBackupStatus.mockResolvedValue(null);
     as("entra");
     expect((await server())?.status).not.toBe("done");
-    expect(await confirmHandOverAction()).toEqual({ ok: false, code: "not-ready" });
+    expect(await confirmHandOverAction()).toEqual({ ok: false, error: "not-ready" });
     expect(await audit(companyId, "audit.setup.handed_over")).toHaveLength(0);
   });
 
@@ -237,7 +237,7 @@ describe("Q8.6 the hand-over on /admin/setup", () => {
     const { supportBy } = await import("@/server/admin-session");
     const { grant } = await openGrant(companyId, { hours: 4, openedBy: "Kim", actor: { kind: "console", userId: null }, source: "console" });
     jar.set(ADMIN_COOKIE, signAdmin(Math.floor(Date.now() / 1000) + 3600, SECRET, supportBy(grant.id), false, "support"));
-    expect(await confirmHandOverAction()).toEqual({ ok: false, code: "not-allowed" });
+    expect(await confirmHandOverAction()).toEqual({ ok: false, error: "not-allowed" });
     expect(await audit(companyId, "audit.setup.handed_over")).toHaveLength(0);
   });
 });

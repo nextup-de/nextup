@@ -103,7 +103,6 @@ const NOT_WRITES: Record<string, string> = {
   "actions/settings/totp-reset#enrolledManagersAction": "a company admin, by company session",
   "actions/settings/totp-reset#resetTotpAction": "a company admin, by company session",
   "actions/tickets#reportTicket": "a person's report, by company session",
-  "actions/tickets#reportsPath": "a link",
 };
 
 function sourceFiles(dir: string): string[] {

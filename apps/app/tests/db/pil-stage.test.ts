@@ -76,8 +76,8 @@ afterAll(async () => {
 
 describe("PIL stage move", () => {
   it("refuses a non-admin", async () => {
-    expect(await moveStageAction("pil-sb", "pilot")).toEqual({ ok: false, reason: "forbidden" });
-    expect(await checkGoLiveAction("pil-sb")).toEqual({ ok: false, reason: "forbidden" });
+    expect(await moveStageAction("pil-sb", "pilot")).toEqual({ ok: false, error: "forbidden" });
+    expect(await checkGoLiveAction("pil-sb")).toEqual({ ok: false, error: "forbidden" });
   });
 
   it("a failing check refuses the move and changes nothing", async () => {
@@ -86,7 +86,7 @@ describe("PIL stage move", () => {
     const r = await moveStageAction("pil-sb", "pilot");
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.reason).toBe("blocked");
+      expect(r.error).toBe("blocked");
       expect(r.checks?.find((c) => c.key === "backups")?.state).toBe("unknown");
     }
     expect(await stageOf("pil-sb")).toEqual({ stage: "sandbox", sessionEpoch: 0 });
@@ -100,7 +100,7 @@ describe("PIL stage move", () => {
     await db.companyConfig.update({ where, data: { notifications: false } });
     try {
       const r = await moveStageAction("pil-sb", "pilot");
-      expect(r).toMatchObject({ ok: false, reason: "blocked" });
+      expect(r).toMatchObject({ ok: false, error: "blocked" });
       if (!r.ok) expect(r.checks?.find((c) => c.key === "notifications")).toMatchObject({ level: "recommended", pilot: true, state: "needs" });
       expect(await stageOf("pil-sb")).toEqual({ stage: "sandbox", sessionEpoch: 0 });
     } finally {
@@ -111,9 +111,9 @@ describe("PIL stage move", () => {
   it("all green moves to pilot with an audit row, no epoch change and the managers as recipients", async () => {
     viewer = asAdmin("pil-sb");
     const checked = await checkGoLiveAction("pil-sb");
-    expect(checked.ok && checked.checks.filter((c) => c.level === "needed").every((c) => c.state === "done")).toBe(true);
+    expect(checked.ok && checked.data.checks.filter((c) => c.level === "needed").every((c) => c.state === "done")).toBe(true);
 
-    expect(await moveStageAction("pil-sb", "pilot")).toEqual({ ok: true, stage: "pilot" });
+    expect(await moveStageAction("pil-sb", "pilot")).toEqual({ ok: true, data: { stage: "pilot" } });
     expect(await stageOf("pil-sb")).toEqual({ stage: "pilot", sessionEpoch: 0 });
     const audits = await stageAudits("pil-sb");
     expect(audits).toHaveLength(1);
@@ -133,7 +133,7 @@ describe("PIL stage move", () => {
     viewer = asAdmin("pil-sb");
     mocks.backup = null;
     mocks.mail = { configured: false, reachable: null };
-    expect(await moveStageAction("pil-sb", "sandbox")).toEqual({ ok: true, stage: "sandbox" });
+    expect(await moveStageAction("pil-sb", "sandbox")).toEqual({ ok: true, data: { stage: "sandbox" } });
     expect(await stageOf("pil-sb")).toEqual({ stage: "sandbox", sessionEpoch: 1 });
     expect(await db.notifyPreference.count({ where: { companyId: ids["pil-sb"].companyId, template: "pilot.report" } })).toBe(2);
     expect(await stageAudits("pil-sb")).toHaveLength(2);
@@ -142,25 +142,25 @@ describe("PIL stage move", () => {
     mocks.mail = { configured: true, reachable: true };
     mocks.backup = { at: new Date(), offbox: true };
     await db.notifyPreference.updateMany({ where: { companyId: ids["pil-sb"].companyId, template: "pilot.report" }, data: { on: false } });
-    expect(await moveStageAction("pil-sb", "pilot")).toEqual({ ok: true, stage: "pilot" });
+    expect(await moveStageAction("pil-sb", "pilot")).toEqual({ ok: true, data: { stage: "pilot" } });
     expect((await stageOf("pil-sb")).sessionEpoch).toBe(1);
     expect(await db.notifyPreference.count({ where: { companyId: ids["pil-sb"].companyId, template: "pilot.report", on: true } })).toBe(0);
   });
 
   it("demo and live are refused, and so is everything but sandbox <-> pilot", async () => {
     viewer = asAdmin("pil-demo");
-    expect(await moveStageAction("pil-demo", "pilot")).toEqual({ ok: false, reason: "refused" });
-    expect(await moveStageAction("pil-demo", "sandbox")).toEqual({ ok: false, reason: "refused" });
+    expect(await moveStageAction("pil-demo", "pilot")).toEqual({ ok: false, error: "refused" });
+    expect(await moveStageAction("pil-demo", "sandbox")).toEqual({ ok: false, error: "refused" });
     expect(await stageOf("pil-demo")).toEqual({ stage: "demo", sessionEpoch: 0 });
 
     viewer = asAdmin("pil-live");
-    expect(await moveStageAction("pil-live", "pilot")).toEqual({ ok: false, reason: "refused" });
-    expect(await moveStageAction("pil-live", "sandbox")).toEqual({ ok: false, reason: "refused" });
+    expect(await moveStageAction("pil-live", "pilot")).toEqual({ ok: false, error: "refused" });
+    expect(await moveStageAction("pil-live", "sandbox")).toEqual({ ok: false, error: "refused" });
     expect(await stageOf("pil-live")).toEqual({ stage: "live", sessionEpoch: 0 });
 
     viewer = asAdmin("pil-pilot");
-    expect(await moveStageAction("pil-pilot", "live")).toEqual({ ok: false, reason: "refused" });
-    expect(await moveStageAction("pil-pilot", "demo")).toEqual({ ok: false, reason: "refused" });
+    expect(await moveStageAction("pil-pilot", "live")).toEqual({ ok: false, error: "refused" });
+    expect(await moveStageAction("pil-pilot", "demo")).toEqual({ ok: false, error: "refused" });
     expect(await stageOf("pil-pilot")).toEqual({ stage: "pilot", sessionEpoch: 0 });
   });
 
