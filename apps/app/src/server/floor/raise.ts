@@ -17,7 +17,7 @@ import type { Role } from "@/config/roles";
 import { checkRaise, floorRaisePayload, newReference, pickSeat, type RaiseInput } from "@/features/floor/raise";
 import { seatAbove } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
-import { companySeed } from "@/lib/db/companies";
+import { companyBySlug, companySeed } from "@/lib/db/companies";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { appendEventRow } from "@/lib/db/events";
 import { deviceByToken, findArea, hashFloor, saveReference, touchDevice } from "@/lib/db/floor";
@@ -57,7 +57,7 @@ export async function raiseFromFloor(
   if (!checked.ok || !/^[A-Za-z0-9_-]{8,64}$/.test(input.nonce)) return { ok: false, reason: "invalid" };
 
   const db = getDb();
-  const company = await db.company.findUnique({ where: { slug }, select: { id: true, openedAt: true, seedJson: true, stage: true, demoDay: true } });
+  const company = await companyBySlug(slug, { id: true, openedAt: true, seedJson: true, stage: true, demoDay: true });
   if (!company) return { ok: false, reason: "unknown" };
   if (!company.openedAt) return { ok: false, reason: "paused" }; // closed until opened: no cases from the floor yet
   const companyId = company.id;

@@ -5,6 +5,7 @@ import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { checkReply, statusView, type StatusView } from "@/features/floor/status";
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { hashFloor, referenceByHash } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
@@ -24,7 +25,7 @@ type Found = { companyId: string; caseId: string; areaId: string | null; created
 
 async function find(slug: string, reference: string): Promise<Found | null> {
   if (!hasDatabase() || !REFERENCE.test(reference)) return null;
-  const company = await getDb().company.findUnique({ where: { slug }, select: { id: true } });
+  const company = await companyBySlug(slug, { id: true });
   if (!company) return null;
   const ref = await referenceByHash(company.id, hashFloor(company.id, reference));
   return ref ? { companyId: company.id, ...ref } : null;

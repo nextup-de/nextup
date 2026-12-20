@@ -16,6 +16,7 @@ import { planDemoCodes } from "@/features/admin/demo-codes";
 import { policyFor } from "@/features/admin/stages";
 import { singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
+import { companyBySlug } from "@/lib/db/companies";
 import { call, opsConfig } from "@/server/tickets-sync";
 
 const g = globalThis as unknown as { __nextupDemoLogins?: Promise<void> | null };
@@ -23,10 +24,7 @@ const g = globalThis as unknown as { __nextupDemoLogins?: Promise<void> | null }
 /** New codes for everyone, if the company is (still) a demo; null otherwise. Old codes stop at once. */
 async function renewCodes(slug: string): Promise<{ stage: string; logins: DemoLoginMessage[] } | null> {
   return getDb().$transaction(async (tx) => {
-    const company = await tx.company.findUnique({
-      where: { slug },
-      select: { id: true, stage: true, users: { select: { id: true, name: true, role: true, line: true, dept: true } } },
-    });
+    const company = await companyBySlug(slug, { id: true, stage: true, users: { select: { id: true, name: true, role: true, line: true, dept: true } } }, tx);
     if (!company || !policyFor(company.stage).shareDemoCodes) return null;
     const plan = planDemoCodes(slug, company.users);
     for (const p of plan) {
@@ -44,7 +42,7 @@ export function pullDemoLogins(): Promise<void> {
   g.__nextupDemoLogins ??= (async () => {
     try {
       // Real people: never even ask.
-      const company = await getDb().company.findUnique({ where: { slug }, select: { stage: true } });
+      const company = await companyBySlug(slug, { stage: true });
       if (!company || !policyFor(company.stage).shareDemoCodes) return;
       const res = await call(ops, "/api/demo-logins");
       if (res.status === 404) return;
