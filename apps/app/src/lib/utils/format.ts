@@ -14,6 +14,9 @@ export const nameInitials = (name: string) => name.split(/[\s.]+/).filter(Boolea
 /** The initials on a face: "?" for an anonymous handle, else `nameInitials`. */
 export const faceInitials = (name: string) => (isHandle(name) ? "?" : nameInitials(name));
 
+/** A file's badge: its extension, at most 4 letters, upper case ("report.xlsx" -> "XLSX"); "FILE" without one. */
+export const fileBadge = (name: string) => (name.split(".").pop() || "file").slice(0, 4).toUpperCase();
+
 /** `part` of `whole` as a whole percent; null when there is no whole. */
 export const percentOf = (part: number, whole: number): number | null => (whole === 0 ? null : Math.round((part / whole) * 100));
 
