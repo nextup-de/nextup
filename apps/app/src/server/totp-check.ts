@@ -25,7 +25,7 @@ export async function checkTotp(user: { id: string; companyId: string }, secret:
 }
 
 /** The step of a right code, stored only when it is newer than the last one used: false = used before. */
-export async function claimTotpStep(user: { id: string; companyId: string }, step: number): Promise<boolean> {
+async function claimTotpStep(user: { id: string; companyId: string }, step: number): Promise<boolean> {
   const r = await getDb().user.updateMany({
     where: { id: user.id, companyId: user.companyId, OR: [{ totpLastStep: null }, { totpLastStep: { lt: step } }] },
     data: { totpLastStep: step },

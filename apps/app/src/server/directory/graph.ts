@@ -16,7 +16,7 @@ import { tokenUrl, type EntraApp } from "@/features/auth/entra";
 const GRAPH = "https://graph.microsoft.com/";
 const SCOPE = `${GRAPH}.default`;
 const EARLY_MS = 5 * 60_000;
-export const FIRST_PAGE =
+const FIRST_PAGE =
   `${GRAPH}v1.0/users/delta?$select=id,displayName,mail,userPrincipalName,department,jobTitle,employeeId,accountEnabled,manager`;
 
 export type GraphDirectory = DirectorySource & {

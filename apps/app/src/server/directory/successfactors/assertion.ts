@@ -11,7 +11,7 @@
 import { SignedXml } from "xml-crypto";
 
 const NS = "urn:oasis:names:tc:SAML:2.0:assertion";
-export const SAP_ISSUER = "www.successfactors.com";
+const SAP_ISSUER = "www.successfactors.com";
 const BEFORE_MS = 5 * 60_000;
 const AFTER_MS = 10 * 60_000;
 

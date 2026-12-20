@@ -25,7 +25,7 @@ const KICK_DELAY_MS = 2_000;
 const WINDOW_MS = 7 * 24 * 60 * 60_000;
 /** At most this many folders per company and round: a burst waits for the next round instead of hammering Graph. */
 const PER_ROUND = 25;
-export const FOLDER_SOURCE = "files";
+const FOLDER_SOURCE = "files";
 /** Rows no person wrote: the generated demo's life, the clock, the directory, the agent, and this job. */
 const NOT_A_PERSON = ["clock", LIFE_SOURCE, "directory", "agent", FOLDER_SOURCE];
 
@@ -123,7 +123,7 @@ async function candidates(companyId: string, since: Date): Promise<{ raised: str
 const running = new Map<string, Promise<number>>();
 
 /** One company's round. Returns how many events it wrote. Never throws. */
-export async function folderRound(company: Company, now = new Date()): Promise<number> {
+async function folderRound(company: Company, now = new Date()): Promise<number> {
   const inFlight = running.get(company.id);
   if (inFlight) return inFlight;
   const p = (async () => {

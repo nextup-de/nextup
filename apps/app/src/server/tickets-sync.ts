@@ -45,10 +45,6 @@ export function opsConfig(): Ops | null {
   return { url, token, secret };
 }
 
-export function ticketSyncConfigured(): boolean {
-  return opsConfig() !== null;
-}
-
 export async function call(ops: Ops, path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(ops.url + path, {
     ...init,

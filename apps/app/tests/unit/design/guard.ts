@@ -8,7 +8,7 @@ export const ROOT = path.resolve(__dirname, "../../..");
 
 export const read = (file: string): string => readFileSync(path.join(ROOT, file), "utf8");
 
-export const walk = (dir: string): string[] => readdirSync(path.join(ROOT, dir)).flatMap((name) => {
+const walk = (dir: string): string[] => readdirSync(path.join(ROOT, dir)).flatMap((name) => {
   const rel = `${dir}/${name}`;
   return statSync(path.join(ROOT, rel)).isDirectory() ? walk(rel) : [rel];
 });

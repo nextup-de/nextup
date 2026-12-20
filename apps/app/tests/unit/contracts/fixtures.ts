@@ -8,7 +8,7 @@ export type FixtureArea = (typeof FIXTURE_AREAS)[number];
 
 export type Fixture = { area: FixtureArea; schema: string; name: string; file: string; value: unknown };
 
-export function fixturesRoot(): string {
+function fixturesRoot(): string {
   return join(__dirname, "../../../../../packages/contracts/fixtures");
 }
 

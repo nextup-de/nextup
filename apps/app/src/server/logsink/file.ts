@@ -6,7 +6,7 @@ import { PUBLIC_CONTRACT_VERSION, type LogSink } from "@nextup/contracts/public"
 
 export const DEFAULT_LOG_DIR = "/var/log/nextup";
 
-export const fileName = (day: Date): string => `audit-${day.toISOString().slice(0, 10)}.jsonl`;
+const fileName = (day: Date): string => `audit-${day.toISOString().slice(0, 10)}.jsonl`;
 
 export function fileSink(o: { dir: string; now?: () => Date }): LogSink {
   const now = o.now ?? (() => new Date());

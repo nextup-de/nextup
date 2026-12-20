@@ -15,10 +15,10 @@ import { subscriptionsOf } from "@/lib/db/webhooks";
 import { OutboundRefused, outboundRequest } from "@/lib/outbound";
 import { signatureHeader } from "../sign";
 
-export const WEBHOOK_TIMEOUT_MS = 10_000;
+const WEBHOOK_TIMEOUT_MS = 10_000;
 
 /** 2xx is sent; 4xx except 408 and 429 will not get better by asking again; the rest is tried again. */
-export function retryableStatus(status: number): boolean {
+function retryableStatus(status: number): boolean {
   return !(status >= 400 && status < 500 && status !== 408 && status !== 429);
 }
 

@@ -21,7 +21,7 @@ export function tenantOf(activity: BotActivity): string {
   return activity.conversation?.tenantId ?? activity.channelData?.tenant?.id ?? "";
 }
 
-export const isPersonal = (activity: BotActivity): boolean => activity.conversation?.conversationType === "personal";
+const isPersonal = (activity: BotActivity): boolean => activity.conversation?.conversationType === "personal";
 
 /** Keep the person's personal conversation (one row per company and person). Other conversations are not kept. */
 export async function rememberConversation(companyId: string, person: Pick<TeamsPerson, "id">, activity: BotActivity): Promise<boolean> {

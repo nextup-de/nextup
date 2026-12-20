@@ -10,7 +10,7 @@ import { graphAccessToken } from "@/server/graph-token";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 5_000;
-export const PAGE_SIZE = 200;
+const PAGE_SIZE = 200;
 
 type Viewer = { companyId: string; userId: string };
 type Failure = "not-connected" | "no-access" | "offline";

@@ -20,7 +20,7 @@ import { loadDirectoryStatus } from "./directory-run";
 import { loadSetupCounts } from "./setup-counts";
 import { activeGrant } from "./support-grants";
 
-export const PILOT_REPORT_TEMPLATE = "pilot.report";
+const PILOT_REPORT_TEMPLATE = "pilot.report";
 
 export type GoLiveDeps = {
   mailStatus: () => Promise<{ configured: boolean; reachable: boolean | null }>;

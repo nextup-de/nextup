@@ -28,7 +28,7 @@ export const ROUTES: Route[] = [{
 }];
 export const NAME: Record<string, string> = { u_own: "T. Vogel", u_own2: "N. Keller", u_dep: "H. Sander", u_head: "K. Head", u_head2: "P. Boss", u_plant: "P. Plant", u_ra: "J. Schmidt", u_rb: "M. Roth" };
 
-export const seedOf = (over: Partial<ReduceSeed> = {}): ReduceSeed => ({
+const seedOf = (over: Partial<ReduceSeed> = {}): ReduceSeed => ({
   cases: [], ideas: [], problems: [], routes: ROUTES, clock: { mode: "workdays", calendar: DEFAULT_CALENDAR }, promiseDays: 5, seats: SEATS, roles: ROLES, approvals: { ...EMPTY_APPROVAL_CONFIG, councils: [{ id: "k1", name: "Council", memberRoleIds: ["role_plant"], secretaryRoleId: "role_plant", everyDays: 10, firstDay: 3 }] }, ...over,
 });
 

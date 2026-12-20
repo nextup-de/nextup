@@ -22,12 +22,6 @@ const str = (f: FormData, k: string) => {
   return typeof v === "string" ? v : "";
 };
 
-/** The chosen recipients (preference rows with the template on) of the company, sorted. */
-async function chosenIds(companyId: string): Promise<string[]> {
-  const rows = await getDb().notifyPreference.findMany({ where: { companyId, template: PILOT_REPORT_TEMPLATE, on: true }, select: { userId: true } });
-  return rows.map((r) => r.userId).sort();
-}
-
 /** Replaces the recipient list with the `userId` fields of the form. Anybody who is not an active manager is refused. */
 export async function savePilotReportRecipientsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
   const slug = str(form, "slug");

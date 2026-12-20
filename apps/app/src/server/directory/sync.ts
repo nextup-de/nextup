@@ -30,7 +30,7 @@ const MAX_PAGES = 50;
 
 export type DirectoryCompany = { id: string; slug: string };
 /** A source that cannot be built yet: `missing` is the sentence the admin reads as the last error. */
-export type SourceMissing = { missing: string };
+type SourceMissing = { missing: string };
 /** Which source reads this company's directory; what is missing for it; or null when there is no adapter for it. */
 export type SourceFor = (
   company: DirectoryCompany & { entraTenantId: string | null; source: DirectorySourceKind },

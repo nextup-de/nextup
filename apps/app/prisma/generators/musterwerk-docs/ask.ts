@@ -37,7 +37,7 @@ type Args = {
   questions: string;
 };
 
-export function parseArgs(argv: string[]): Args {
+function parseArgs(argv: string[]): Args {
   const get = (k: string) => {
     const i = argv.indexOf(`--${k}`);
     return i >= 0 ? argv[i + 1] : undefined;
@@ -76,7 +76,7 @@ export function parseArgs(argv: string[]): Args {
 }
 
 /** A stream shaped like the route's, built from the question itself: what a perfect answer would look like. */
-export function cannedStream(q: Question): string {
+function cannedStream(q: Question): string {
   const sources = q.shouldFind.map((p, i) => ({
     tag: `S${i + 1}`,
     kind: "doc",
@@ -108,7 +108,7 @@ async function askOne(a: Args, q: Question, cookie: string, f: typeof fetch): Pr
   }
 }
 
-export function table(rows: Row[]): string {
+function table(rows: Row[]): string {
   const head = "| id | persona | pass | found | leaked | contains | seconds |\n|---|---|---|---|---|---|---|";
   const lines = rows.map((r) => {
     if (r.skipped) return `| ${r.id} | ${r.persona} | SKIP | | | | |`;

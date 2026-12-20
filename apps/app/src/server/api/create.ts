@@ -13,8 +13,8 @@ import { V1Failure } from "@/server/api/handle";
 import { getCase } from "@/server/api/read";
 import { proposeOnRaise } from "@/server/routing";
 
-export const API_ACTOR = "system:api";
-export const API_SOURCE = "api";
+const API_ACTOR = "system:api";
+const API_SOURCE = "api";
 
 /** The ids a caller's externalId maps to (D9): the same externalId is always the same case. */
 function idsFor(companyId: string, externalId: string | null): { eventId: string; caseId: string; idemKey: string | null } {

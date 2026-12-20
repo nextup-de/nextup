@@ -14,7 +14,7 @@ export type Question = {
   needsCeiling: "internal" | "confidential" | null;
   note: string;
 };
-export type DoneSource = { tag: string; kind?: string; label: string; level: string; url?: string };
+type DoneSource = { tag: string; kind?: string; label: string; level: string; url?: string };
 export type Done = { text: string; sources: DoneSource[]; unsourced: boolean; blocked: boolean };
 export type Score = { found: string[]; leaked: string[]; contains: boolean; pass: boolean };
 

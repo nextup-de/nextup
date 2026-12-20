@@ -31,7 +31,7 @@ export function loginCodeFor(slug: string, index: number): string {
   return `${slug}-${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8)}`;
 }
 
-export const userIdOf = (slug: string, index: number): string => `${slug}-p${index}`;
+const userIdOf = (slug: string, index: number): string => `${slug}-p${index}`;
 
 const initials = (name: string): string => name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 

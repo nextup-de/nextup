@@ -26,7 +26,7 @@ import {
   createIdeaDraftAction, discardIdeaDraftAction, getIdeaDraftAction, ideaRepliesAction, listIdeaDraftsAction, publishIdeaDraftAction, saveIdeaDraftAction,
 } from "@/server/actions/ideas";
 
-export type Delta = Record<BenchmarkId, number> & { overall: number };
+type Delta = Record<BenchmarkId, number> & { overall: number };
 export type Live = { parts: BenchmarkPart[]; overall: number; delta: Delta | null; sameAs: KnownCase | null; replies: Reply[]; reading: Reading | null };
 export type Sending = { text: string; reply: string; step?: "reading" | "coaching" } | null;
 export type Meta = { title?: string; affected?: string[]; attachments?: number };
