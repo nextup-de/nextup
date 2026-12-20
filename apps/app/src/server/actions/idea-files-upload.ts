@@ -6,7 +6,7 @@
 // refused. Never throws.
 import { canWriteFiles } from "@/features/auth/entra";
 import { meFor, type Actor } from "@/features/auth/identity";
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { ideaShareId } from "@/features/files/idea-folder";
@@ -23,7 +23,7 @@ type Writer = { companyId: string; userId: string; shareId: string };
 async function writerFor(caseId: string): Promise<Writer | Refusal> {
   try {
     if (typeof caseId !== "string" || !caseId || caseId.length > 64 || !hasDatabase()) return "no-access";
-    const viewer = await getViewer();
+    const viewer = await liveViewer();
     if (!viewer) return "no-access";
     const seed = await loadSeed(viewer.companySlug);
     if (!seed) return "no-access";

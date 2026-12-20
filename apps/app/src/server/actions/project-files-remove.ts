@@ -4,7 +4,7 @@
 // grant that can write. Never throws.
 import { canWriteFiles } from "@/features/auth/entra";
 import { meFor, type Actor } from "@/features/auth/identity";
-import { getViewer } from "@/features/auth/session";
+import { liveViewer } from "@/server/live-viewer";
 import { reduce } from "@/features/cases/reducer";
 import { folderOf, projectFolder } from "@/features/files/link";
 import { mayAppendProject } from "@/features/projects/permissions";
@@ -18,7 +18,7 @@ export type DeleteAnswer = { state: "ok" | "gone" | "not-connected" | "no-access
 export async function deleteFileAction(projectId: string, itemId: string): Promise<DeleteAnswer> {
   try {
     if (typeof projectId !== "string" || !projectId || projectId.length > 64 || typeof itemId !== "string" || !hasDatabase()) return { state: "no-access" };
-    const viewer = await getViewer();
+    const viewer = await liveViewer();
     if (!viewer) return { state: "no-access" };
     const seed = await loadSeed(viewer.companySlug);
     if (!seed) return { state: "no-access" };
