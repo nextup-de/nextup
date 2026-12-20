@@ -14,8 +14,8 @@ import { hasDatabase } from "@/lib/db/client";
 import { loadAiSettings } from "@/lib/db/ai";
 import { loadAiBudget } from "@/lib/db/ai-usage";
 import { loadAiRouting, loadAssistSettings } from "@/lib/db/assist";
-import { askBrain, askBrainCheckin, askBrainPlan, brainConfigured } from "@/server/brain";
-import type { CheckinProposal, PlanProposal } from "@/features/projects/brain";
+import { askBrain, askBrainCheckin, brainConfigured } from "@/server/brain";
+import type { CheckinProposal } from "@/features/projects/brain";
 import { mayOpen } from "@/lib/db/viewer-log";
 import { clientKey, throttle } from "@/server/throttle";
 
@@ -61,14 +61,6 @@ async function brainPolicy(slug: string, caseId: string) {
   const { gate, key, settings } = await gateFor(slug, viewer, "brain");
   if (!gate.on) return null;
   return { gate, key, policy: { patterns: settings?.patterns ?? [], ceiling: settings?.ceiling ?? DEFAULT_CEILING } };
-}
-
-/** The first steps and the metric for the project an accepted idea became. */
-export async function brainPlanAction(input: { slug: string; caseId: string }): Promise<PlanProposal | null> {
-  if (!brainConfigured()) return null;
-  const p = CaseInput.safeParse(input);
-  const b = p.success ? await brainPolicy(p.data.slug, p.data.caseId) : null;
-  return p.success && b ? askBrainPlan(b.gate, p.data.slug, p.data.caseId, b.policy, { key: b.key }) : null;
 }
 
 /** A draft of the check-in that ends a discussion's round. `weak`: the dials the analysis still finds weak. */
