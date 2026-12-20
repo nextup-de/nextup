@@ -3,7 +3,7 @@
 // the floor actions call it (server/actions/floor.ts).
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
-import { usableSecret } from "@/features/admin/environment";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { FLOOR_ANON_COOKIE, FLOOR_DEVICE_COOKIE, FLOOR_USER_COOKIE, verifyFloorCookie } from "@/features/floor/cookies";
 import { companyPrefix, servedOverHttps } from "@/features/tenant/urls";
 import { actorLabel } from "@/features/auth/identity";
@@ -169,7 +169,7 @@ export async function raiseFromFloor(
 
 /** The signed AUTH_SECRET, or null when the box has none worth signing with. */
 export function floorSecret(): string | null {
-  return usableSecret(process.env.AUTH_SECRET);
+  return usableAuthSecret(process.env.AUTH_SECRET);
 }
 
 /** The path the floor cookies are scoped to: /<slug>/floor, or /floor when the company is the host. */

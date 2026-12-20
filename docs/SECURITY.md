@@ -106,7 +106,9 @@ The brakes count an IPv6 address by its /64 (`clientAddress`), so one line canno
 fresh addresses. On a box served over https the `change-me` placeholder from `.env.example` opens
 nothing: not `/admin` as `ADMIN_ACCESS_CODE`, and as `AUTH_SECRET` it neither signs a cookie nor
 is a cookie signed with it accepted - by the proxy, `getViewer()` or `isAdmin()` (`usableSecret`,
-`src/features/admin/environment.ts`). Over plain http - a laptop - it still works. The proxy skips
+`src/features/admin/environment.ts`). Over plain http - a laptop - it still works. With a
+`DATABASE_URL`, `AUTH_SECRET` must be at least 32 characters and no known placeholder on any box,
+http or not (`usableAuthSecret`); only the demo without a database runs on the placeholder. The proxy skips
 static files by their extension, not every path with a dot, so a person's page
 (`/acme/people/T.%20Vogel`) meets the login check like any other.
 

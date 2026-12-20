@@ -14,6 +14,7 @@
 //
 // Not a "use server" module: helpers the route handlers call, not actions.
 import { cookies } from "next/headers";
+import { usableAuthSecret } from "@/features/admin/environment";
 import {
   authorizeUrl,
   canSearchFiles,
@@ -119,7 +120,7 @@ export async function startMicrosoftLogin(
   purpose?: FlowPurpose,
 ): Promise<string> {
   const app = entraApp();
-  const secret = process.env.AUTH_SECRET;
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   const company = await tenantOf(slug);
   const asAdmin = purpose === "admin";
   if (asAdmin && !isThisStacksAdmin(slug)) return loginWithError(slug, "off");
@@ -189,7 +190,7 @@ export async function finishMicrosoftLogin(slug: string, origin: string, params:
   jar.set(FLOW_COOKIE, "", flowCookieOptions(0));
 
   const app = entraApp();
-  const secret = process.env.AUTH_SECRET;
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
   const company = await tenantOf(slug);
   // Read first, so a failure goes back to the page the person started from: /admin or the login.
   const flow = secret ? verifyFlow(raw, secret) : null;

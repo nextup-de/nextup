@@ -12,7 +12,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, ADMIN_COOKIE, verifyAdmin, verifySession } from "@/features/auth/cookie";
 import { decide, resolveRequest } from "@/features/auth/request";
-import { usableSecret } from "@/features/admin/environment";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { rootDomain, singleCompany, tenantMode } from "@/features/tenant/urls";
 import { hasDatabase } from "@/lib/db/mode";
 
@@ -41,9 +41,9 @@ export function proxy(request: NextRequest) {
     return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : NextResponse.next();
   }
 
-  // The .env.example placeholder on a public box verifies nothing - anyone can sign with it - so
+  // A placeholder or too short a secret verifies nothing - anyone can sign with it - so
   // every cookie counts as absent, and the login refuses it too (features/admin/environment.ts).
-  const key = usableSecret(secret);
+  const key = usableAuthSecret(secret);
 
   if (resolved.kind === "admin") {
     const open = resolved.appPath === "/login" || resolved.appPath.startsWith("/login/");

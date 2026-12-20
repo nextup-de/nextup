@@ -3,6 +3,7 @@
 // signed flow cookie `nextup_oidc_flow`. Pure parts: src/features/identity/oidc.ts. Not "use server".
 import { cookies } from "next/headers";
 import type { IdentityClaims, IdentityProvider, LoginCallback, LoginStart } from "@nextup/contracts/public";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { holdsRealPeople } from "@/features/admin/stages";
 import {
   FLOW_TTL_SECONDS, pkcePair, randomToken, sameToken, signFlow, verifyFlow, type Flow, type Jwk,
@@ -99,7 +100,7 @@ export async function oidcProvider(companyId: string): Promise<OidcProvider | nu
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { slug: true } });
   if (!company) return null;
   const slug = company.slug;
-  const authSecret = process.env.AUTH_SECRET;
+  const authSecret = usableAuthSecret(process.env.AUTH_SECRET);
 
   const complete = async (input: LoginCallback): Promise<OidcCompleted> => {
     const jar = await cookies();

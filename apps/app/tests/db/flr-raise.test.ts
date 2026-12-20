@@ -28,7 +28,7 @@ import { floorRaiseAction } from "@/server/actions/floor";
 import { raiseFromFloor } from "@/server/floor/raise";
 
 const db = getDb();
-const SECRET = "flr-raise-test-secret";
+const SECRET = "flr-raise-test-secret-".repeat(2);
 const device = { key: "a:flr-device-1", deviceId: null };
 let n = 0;
 const nonce = () => `nonce${String(++n).padStart(8, "0")}`;
