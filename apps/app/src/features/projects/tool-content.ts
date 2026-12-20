@@ -1,3 +1,4 @@
+import { isRecord } from "@/lib/utils/guards";
 import { EVENT_BUDGET, fitsEvent } from "./pages";
 
 export type ToolContent = {
@@ -7,7 +8,6 @@ export type ToolContent = {
   links: { links: { id: string; url: string; title: string }[] };
 };
 export type ContentKind = keyof ToolContent;
-const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 export function linkTitle(url: string): string {
   try {
     if (/\s/.test(url.trim())) return "";
@@ -19,13 +19,13 @@ export function linkTitle(url: string): string {
 export function readContent<K extends ContentKind>(kind: K, raw: string | null): ToolContent[K] {
   let value: unknown;
   try { value = JSON.parse(raw ?? "null"); } catch { value = null; }
-  const v = record(value) ? value : {};
+  const v = isRecord(value) ? value : {};
   let result: ToolContent[ContentKind];
   switch (kind) {
     case "doc": result = { body: typeof v.body === "string" ? v.body : "" }; break;
-    case "checklist": result = { items: Array.isArray(v.items) && v.items.every((x) => record(x) && typeof x.id === "string" && typeof x.text === "string" && typeof x.done === "boolean") ? v.items : [] }; break;
+    case "checklist": result = { items: Array.isArray(v.items) && v.items.every((x) => isRecord(x) && typeof x.id === "string" && typeof x.text === "string" && typeof x.done === "boolean") ? v.items : [] }; break;
     case "table": result = { rows: Array.isArray(v.rows) && v.rows.every((r) => Array.isArray(r) && r.every((c) => typeof c === "string")) ? v.rows : [] }; break;
-    case "links": result = { links: Array.isArray(v.links) ? v.links.flatMap((x, index) => record(x) && typeof x.url === "string" && !!linkTitle(x.url) && typeof x.title === "string" ? [{ id: typeof x.id === "string" ? x.id : `link-${index}`, url: x.url.trim(), title: x.title.trim() || linkTitle(x.url) }] : []) : [] }; break;
+    case "links": result = { links: Array.isArray(v.links) ? v.links.flatMap((x, index) => isRecord(x) && typeof x.url === "string" && !!linkTitle(x.url) && typeof x.title === "string" ? [{ id: typeof x.id === "string" ? x.id : `link-${index}`, url: x.url.trim(), title: x.title.trim() || linkTitle(x.url) }] : []) : [] }; break;
   }
   return result! as ToolContent[K];
 }
