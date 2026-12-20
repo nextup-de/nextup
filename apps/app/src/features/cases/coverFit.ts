@@ -14,8 +14,8 @@ const MIN_EMPTY = 0.97;
 const MIN_SCALE = 0.7;
 
 // The two zones, as fractions of the cover: [x0, y0, x1, y1].
-export const TOP_BAND = [0, 0, 1, 0.36] as const;
-export const STAT_BOX = [0, 0.55, 0.45, 1] as const;
+const TOP_BAND = [0, 0, 1, 0.36] as const;
+const STAT_BOX = [0, 0.55, 0.45, 1] as const;
 
 export type CoverFit = { status: "pass" | "safe-placed" | "fallback"; scale: number };
 
@@ -57,7 +57,7 @@ const clear = (points: readonly [number, number][], s: number, w: number, h: num
   filled(points, s, TOP_BAND, w, h) <= 1 - MIN_EMPTY && filled(points, s, STAT_BOX, w, h) <= 1 - MIN_EMPTY;
 
 // The objects' bounding box, ignoring stray specks: the outer 0.5% of object pixels on each side.
-export function objectBox(points: readonly [number, number][]): [number, number, number, number] | null {
+function objectBox(points: readonly [number, number][]): [number, number, number, number] | null {
   if (!points.length) return null;
   const xs = points.map((p) => p[0]).sort((a, b) => a - b), ys = points.map((p) => p[1]).sort((a, b) => a - b);
   const k = Math.floor(points.length * 0.005), at = (v: number[], i: number) => v[Math.min(v.length - 1, Math.max(0, i))];

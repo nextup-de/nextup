@@ -7,8 +7,8 @@ export const FLOOR_ANON_COOKIE = "nextup_floor_anon";
 
 /** No I, O, 0 or 1: a pairing code is read off a screen and typed on a shared phone. */
 export const PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const PAIR_CODE_LENGTH = 6;
-export const FLOOR_CODE_LENGTH = 6;
+const PAIR_CODE_LENGTH = 6;
+const FLOOR_CODE_LENGTH = 6;
 /** A pairing code works for thirty minutes, once. */
 export const PAIR_CODE_MINUTES = 30;
 /** The device cookie lives 400 days (the longest a browser keeps one). */

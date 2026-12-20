@@ -99,7 +99,7 @@ export const actionLabelKey = (action: AuditAction): string => action.replaceAll
 /** The message key (in `settingsAudit`) of an actor kind: `break-glass` is `actor_breakGlass`, `api-token` is `actor_apiToken`. */
 export const actorLabelKey = (kind: ActorKind): string => "actor_" + kind.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
-export type AuditChange = { before: unknown; after: unknown };
+type AuditChange = { before: unknown; after: unknown };
 export type AuditChanges = Record<string, AuditChange>;
 
 const present = (v: unknown): boolean => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0);

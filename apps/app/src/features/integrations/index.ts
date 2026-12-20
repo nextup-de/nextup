@@ -39,7 +39,7 @@ export const SYNC_ONLY_EVENT_TYPES = ["project.milestone.added", "project.milest
 export type SyncOnlyEventType = (typeof SYNC_ONLY_EVENT_TYPES)[number];
 
 /** The tools a project can link to (docs/plans/2026-10-15_idea-to-project.md, step 6). */
-export const LINK_SYSTEMS = ["jira", "azure", "planner", "teams", "sharepoint", "polarion", "codebeamer", "url"] as const;
+const LINK_SYSTEMS = ["jira", "azure", "planner", "teams", "sharepoint", "polarion", "codebeamer", "url"] as const;
 
 /** The scopes of the old events and knowledge routes. */
 export const OLD_SCOPES = ["events:read", "events:write", "knowledge:write"] as const;

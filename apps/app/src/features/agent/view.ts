@@ -8,13 +8,13 @@ import { mayAnswerSuggestion, maySeeAgentTab, maySwitchAgent, type AgentViewer }
 import type { AgentState, AgentSuggestion, AgentSuggestionKind, SuggestionText } from "./types";
 
 /** The clock fact an Unblock rides on: its kind and the day it was written. */
-export type RideView = { kind: (typeof RIDE_KINDS)[number]; day: number };
+type RideView = { kind: (typeof RIDE_KINDS)[number]; day: number };
 
 /**
  * The words of an open suggestion: `loading` until they are read, `removed` when the retention run deleted them (they cannot be accepted),
  * else the words.
  */
-export type CardText = SuggestionText | "loading" | "removed";
+type CardText = SuggestionText | "loading" | "removed";
 
 export type OpenCard = {
   id: string;

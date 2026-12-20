@@ -4,7 +4,7 @@ import type { InboxItem } from "./types";
 /** Is `dueDay` exactly one working day after `today`? The state's days are working-day numbers in workdays mode (a weekend or holiday has no number of its own), plain days in the demo, so one apart is one working day. */
 export type WorkdayGap = (today: number, dueDay: number) => boolean;
 
-export const oneWorkdayAway: WorkdayGap = (today, dueDay) => dueDay - today === 1;
+const oneWorkdayAway: WorkdayGap = (today, dueDay) => dueDay - today === 1;
 
 /** The item with `late` (due day before today) and `dueSoon` (one working day left) set from its due day. No due day: neither. */
 export function markDue(item: InboxItem, today: number, isWorkdayGap: WorkdayGap = oneWorkdayAway): InboxItem {

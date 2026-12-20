@@ -75,14 +75,6 @@ export function pickApprovers(kase: ReducedCase, state: State, owner: LifePerson
   return nameApprovers({ steps: approvalsFor({ ...base, byHand: roles }), people, seats: state.seats, config, exclude });
 }
 
-/** The desk's "Yes, if approved": the server's stamps written out (decisions A and D). */
-export function provisionalPayload(kase: ReducedCase, today: number, yes: DeskYes, approvals: ApprovalStepInput[]): EventPayload {
-  return {
-    approvals, parallel: true, stepDueDay: today + APPROVER_REMIND_DAYS, costEur: kase.cost?.eur ?? null, decidingRoleId: kase.assigneeRoleId,
-    projectId: yes.projectId, lead: yes.lead.name, leadUserId: yes.lead.id, title: yes.title, draft: true, raiserNote: yes.raiserNote,
-  };
-}
-
 /**
  * One working day of an idea after the desk's yes (status "approval"). A running parallel run: each approver the simulation answers for
  * answers on a day of their own - one or two working days after they were asked, a slow one four to six, so the clock's reminder reaches

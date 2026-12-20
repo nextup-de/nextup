@@ -106,7 +106,7 @@ export function decisionRows(inputs: readonly DecisionInput[], companyId: string
   return inputs.filter((d) => d.companyId === companyId).map(toDecision);
 }
 
-export type VersionStats = { version: string; raised: number; agreed: number; overridden: number; handedElsewhere: number; noRoute: number };
+type VersionStats = { version: string; raised: number; agreed: number; overridden: number; handedElsewhere: number; noRoute: number };
 
 export type DecisionSummary = {
   raised: number;

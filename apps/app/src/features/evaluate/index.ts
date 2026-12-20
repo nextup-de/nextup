@@ -16,7 +16,7 @@ import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n"
 export type EvalInput = { kind: CaseKind; text: string; context?: string; affected: string[]; attachments: number; who: { name: string; line: string; handle: string | null }; visibility?: Visibility; seenBy?: string[] };
 export type KnownCase = { id?: string; title: string; from: string; age: number; open: boolean };
 export type EvalContext = { routes: readonly Route[]; people: readonly OrgPerson[]; personas: readonly RolePersona[]; problems: readonly Problem[]; cases: readonly KnownCase[]; promiseDays: number; goals: readonly SeedGoal[]; spend: SpendRule | null };
-export type EvalStep = { id: string; title: string; detail: string };
+type EvalStep = { id: string; title: string; detail: string };
 export type Evaluation = {
   steps: EvalStep[];
   route: Route | null; confidence: number;
@@ -50,7 +50,7 @@ export function closest<T>(text: string, items: readonly T[], of: (t: T) => stri
 
 // A goal's keys as whole words or word starts ("wait" in "waiting", never "mes" in "comes").
 const says = (lower: string, key: string) => new RegExp("\\b" + key.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(lower);
-export const goalHits = (text: string, g: { keys: readonly string[] }) => { const lower = text.toLowerCase(); return g.keys.filter((k) => says(lower, k)).length; };
+const goalHits = (text: string, g: { keys: readonly string[] }) => { const lower = text.toLowerCase(); return g.keys.filter((k) => says(lower, k)).length; };
 
 // The goal an idea serves: the one with the most of its keys in the text, and at least two - one shared
 // word ("tooling" in a list of problem types) does not make an idea about a goal.

@@ -22,7 +22,7 @@ type LT = T & { locale: Locale };
 /** The translator of a locale that also remembers which locale it speaks. */
 const withLocale = (locale: Locale): LT => Object.assign(createT(locale), { locale });
 
-export type StepTone = "done" | "now" | "late" | "todo";
+type StepTone = "done" | "now" | "late" | "todo";
 export type Step = { label: string; when: string; tone: StepTone };
 export type MineStatus = "Shipped" | "Building" | "Approved" | "Declined" | "Question for you" | "Sent" | "Merged" | LifeStatus | ReducedIdea["status"];
 // The second half of the loop (docs/plans/2026-10-15_idea-to-project.md): a discussion before the
@@ -403,7 +403,7 @@ export function cosignRow(i: ReducedIdea, day: number, f: DayFmt, me: Me, promis
 // One row of the employee's dashboard: every problem and idea in the company, as facts.
 // `chain` is every desk it has been on, in order - the first assignee, each hand-over, and the
 // automatic escalation if the promise was missed. The last name is where it is now.
-export type DashStage = "Sent" | "Read" | "Question" | "Approved" | "Declined" | "Building" | "Shipped";
+type DashStage = "Sent" | "Read" | "Question" | "Approved" | "Declined" | "Building" | "Shipped";
 export type DashRow = {
   id: string; kind: CaseKind; title: string; from: string; fromDept: string; mine: boolean; fresh: boolean;
   openDays: number; open: boolean; overdue: boolean; stage: DashStage; chain: string[]; escalated: boolean; affected: string[]; attachments: number; score: Score; sortDay: number;
@@ -426,9 +426,9 @@ export type OverviewStatus = "move" | "asked" | "replied" | "waiting" | "approve
 /** `back`: sent back to the raiser (amber); `off`: not taken on (grey); `project`: it became a project (green). */
 export type OverviewStep = { label: string; sub: string; tone: "done" | "now" | "todo" | "back" | "off" | "project" };
 
-export const overviewStep = (c: ReducedCase): number => (c.shipped ? 5 : c.building ? 4 : c.decided ? 3 : 2);
+const overviewStep = (c: ReducedCase): number => (c.shipped ? 5 : c.building ? 4 : c.decided ? 3 : 2);
 
-export function overviewStatus(c: ReducedCase, mine: boolean): OverviewStatus {
+function overviewStatus(c: ReducedCase, mine: boolean): OverviewStatus {
   if (c.shipped) return "shipped";
   if (c.building) return "building";
   if (c.decided) return c.decided.answer === "yes" ? "approved" : "declined";

@@ -11,13 +11,13 @@ import type { Source, WrittenBrief } from "./brief";
 import type { CompanyFact } from "./company-read";
 import { type Advice, type AdviceId, type Dial, type DialKey, levelOf, splitUpdate } from "./raise";
 
-export type DocDial = { label: string; score: string; level: string; note: string; facts: CompanyFact[] };
-export type DocSource = { name: string; where: string };
-export type DocSimilar = { title: string; status: string; by: string };
-export type DocLine = { who: "coach" | "author"; text: string };
+type DocDial = { label: string; score: string; level: string; note: string; facts: CompanyFact[] };
+type DocSource = { name: string; where: string };
+type DocSimilar = { title: string; status: string; by: string };
+type DocLine = { who: "coach" | "author"; text: string };
 
 /** The advice as the document carries it; `id` is what the brief's recommendation is read from. */
-export type DocAdvice = Omit<Advice, "id"> & { id?: AdviceId };
+type DocAdvice = Omit<Advice, "id"> & { id?: AdviceId };
 
 export type IdeaDoc = {
   title: string; date: string; author: string; team: string; receiver: string;

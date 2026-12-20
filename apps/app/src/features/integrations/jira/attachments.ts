@@ -6,7 +6,7 @@ import { epicKeyOf, issueKeyOf, jiraIndex } from "./map";
 import { isIssueKey } from "./settings";
 import type { AttachmentRow, JiraIssue, JiraSettings } from "./types";
 
-export const ATTACHMENT_LIMIT = 50;
+const ATTACHMENT_LIMIT = 50;
 
 /** The issue keys this project is linked to in Jira (its epic and every step's issue), and the step each belongs to (null: the epic). */
 export function linkedIssues(p: ReducedProject): Map<string, string | null> {

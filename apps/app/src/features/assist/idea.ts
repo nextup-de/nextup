@@ -19,7 +19,7 @@ function stage(c: ReducedCase): string {
 }
 
 /** What the idea still lacks for a yes, in plain words: the mock reads it, and the model gets it as a hint. */
-export function ideaGaps(c: ReducedCase): string[] {
+function ideaGaps(c: ReducedCase): string[] {
   const gaps: string[] = [];
   if (!c.reason.trim()) gaps.push("why it matters today (what it costs now)");
   if (!c.upside.trim()) gaps.push("what it brings, in numbers if possible");

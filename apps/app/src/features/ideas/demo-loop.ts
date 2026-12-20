@@ -161,7 +161,7 @@ export const LOOP_STEPS: readonly LoopStep[] = [
 ];
 
 /** The id the script opens its project under, unless a yes clicked by hand already opened one. */
-export const LOOP_PROJECT_ID = "p_demo";
+const LOOP_PROJECT_ID = "p_demo";
 
 export type LoopNext = { step: LoopStep; index: number; project: ReducedProject | undefined; projectId: string };
 

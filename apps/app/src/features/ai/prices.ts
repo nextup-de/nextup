@@ -12,8 +12,8 @@ export type ModelPrice = { in: number; out: number };
 export type ModelPrices = Record<string, ModelPrice>;
 
 export const MAX_PRICES = 20;
-export const MAX_PRICE_NAME = 200;
-export const MAX_PRICE_EUR = 10_000;
+const MAX_PRICE_NAME = 200;
+const MAX_PRICE_EUR = 10_000;
 
 // Any name without whitespace: providers report paths ("/models/mistral-nemo"), "@cf/..." ids, ARNs, tags.
 const NAME = /^\S+$/;

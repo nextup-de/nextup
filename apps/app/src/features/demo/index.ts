@@ -5,7 +5,7 @@
 import { orDemo } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { localDemoSeed } from "./identity";
-import { ROLES, SEED, VIEWS } from "./seed";
+import { ROLES, SEED } from "./seed";
 import type { Ledger, Metrics, Movement, Persona, RolePersona, Seed } from "./types";
 
 const NEUTRAL_WHO: Persona = { name: "", ini: "", line: "", handle: null };
@@ -13,14 +13,14 @@ const NEUTRAL_WHO: Persona = { name: "", ini: "", line: "", handle: null };
 /** The three home-screen personas with no person behind them: the labels only. */
 export const NEUTRAL_PERSONAS: RolePersona[] = ROLES.map((r) => ({ id: r.id, label: r.label, dept: "", who: { ...NEUTRAL_WHO } }));
 
-export const EMPTY_LEDGER: Ledger = {
+const EMPTY_LEDGER: Ledger = {
   firstAnswer: "—", firstAnswerWas: "—", withinPromise: "—", withinPromiseWas: "—",
   escalated: 0, handedOver: 0, overrides: "—", overridesNote: "—",
 };
 
 const NO_MOVEMENT: Movement = { now: "—", was: "—", spark: [] };
 
-export const EMPTY_METRICS: Metrics = {
+const EMPTY_METRICS: Metrics = {
   discovery: { round: 0, interviewed: 0, note: "—" },
   signals: 0,
   ideaToDecision: { ...NO_MOVEMENT },

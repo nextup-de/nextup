@@ -11,7 +11,7 @@ export type NoCategory = (typeof NO_CATEGORIES)[number];
 
 /** What an old no (the picked id in `reason`, the text in `note`) is shown as: today's four labels, and the rest. */
 export const LEGACY_NO_CATEGORIES = ["wrong-department", "not-responsible", "no-time", "no-rank", "other"] as const;
-export type LegacyNoCategory = (typeof LEGACY_NO_CATEGORIES)[number];
+type LegacyNoCategory = (typeof LEGACY_NO_CATEGORIES)[number];
 export type AnyNoCategory = NoCategory | LegacyNoCategory;
 
 /** The ids the old No sheet stored in `reason` (components/shell/InputSheet.tsx), and the category each maps to. */
