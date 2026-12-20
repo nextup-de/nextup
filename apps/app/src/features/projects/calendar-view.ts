@@ -4,6 +4,7 @@ import { cellEdit } from "./list-view";
 import { toStepAdded, validStep, type CreateStepInput, type StepAddedPayload } from "./create-step";
 import { stepKey } from "./list-view";
 import type { ReducedProject, Step, StepColumn } from "./types";
+import { ellipsizeTrimmed } from "@/lib/utils/text";
 
 export type CalendarScale = "month" | "week";
 export type CalendarOptions = {
@@ -28,7 +29,7 @@ const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const weekday = (iso: string) => (new Date(toMs(iso)).getUTCDay() + 6) % 7; // Monday = 0
 export const SHORT_TITLE = 28;
 
-const short = (text: string) => text.length > SHORT_TITLE ? text.slice(0, SHORT_TITLE - 1).trimEnd() + "…" : text;
+const short = (text: string) => ellipsizeTrimmed(text, SHORT_TITLE);
 const live = (step: Step) => !step.dropped;
 
 /** The weeks of the shown period, Monday first, each with its cells and the steps due on them. */

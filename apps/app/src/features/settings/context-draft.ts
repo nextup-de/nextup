@@ -3,6 +3,7 @@
 // The run itself is server/scheduler/context-run.ts. AI proposes, never decides: nothing here writes the
 // profile, and a proposal without a source that was really found does not survive the parser.
 import { COMPLIANCE_MAX, LONG_MAX, PRINCIPLES_MAX, PRINCIPLE_MAX } from "./company-forms";
+import { cutAtSentence } from "@/lib/utils/text";
 
 export const CONTEXT_FIELDS = ["vision", "mission", "principles", "businessModel", "complianceRules"] as const;
 export type ContextField = (typeof CONTEXT_FIELDS)[number];
@@ -79,13 +80,6 @@ function jsonIn(answer: string): unknown {
   return null;
 }
 
-function clip(text: string, max: number): string {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
-  return (stop > max / 2 ? cut.slice(0, stop + 1) : cut).trim();
-}
-
 /** Lines within what the company form takes: a line over the limit goes, it would be refused on save. */
 function principleLines(v: unknown): string {
   const raw = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" ? v.split("\n") : [];
@@ -111,7 +105,7 @@ export function parseContextAnswer(answer: string, sources: readonly ContextSour
     if (!p) continue;
     const ids = Array.isArray(p.sources) ? [...new Set(p.sources.filter((s): s is string => typeof s === "string" && known.has(s)))] : [];
     if (ids.length === 0) continue;
-    const text = field === "principles" ? principleLines(p.text) : typeof p.text === "string" ? clip(p.text.trim(), LIMIT[field]) : "";
+    const text = field === "principles" ? principleLines(p.text) : typeof p.text === "string" ? cutAtSentence(p.text.trim(), LIMIT[field]) : "";
     if (!text) continue;
     fields[field] = { text, sources: ids };
     ids.forEach((id) => cited.add(id));

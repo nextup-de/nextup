@@ -6,6 +6,7 @@ import { noCategoryLabel, PASS_REASON_MIN, type NoCategory } from "@/features/ca
 import { mayAppend } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
 import { createT, INTL_LOCALE, type Locale, type MessageKey } from "@/i18n";
+import { ellipsizeChars } from "@/lib/utils/text";
 
 /** When an earlier answer was given, for the caller to hand in: the time on the same day, else date and time. */
 export function decidedAt(ts: number, locale: Locale, now: number = Date.now(), timeZone?: string): string {
@@ -103,11 +104,6 @@ const SHOWN_TITLE_MAX = 200;
 const SHOWN_BODY_MAX = 600;
 const SHOWN_LABEL_MAX = 100;
 
-const clamp = (s: string, max: number): string => {
-  const chars = Array.from(s);
-  return chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : s;
-};
-
 function tb(text: string, extra: Record<string, Json> = {}): CardNode {
   return { type: "TextBlock", text, wrap: true, ...extra };
 }
@@ -196,7 +192,7 @@ function handOverForm(input: CardInput, t: Tr): CardNode {
         style: "filtered",
         isRequired: true,
         placeholder: t("teams.searchPlaceholder"),
-        choices: seats.map((s) => ({ title: clamp(s.label, SHOWN_LABEL_MAX), value: s.id })),
+        choices: seats.map((s) => ({ title: ellipsizeChars(s.label, SHOWN_LABEL_MAX), value: s.id })),
       },
       {
         type: "Input.Text", id: "why", label: t("teams.whyLabel"), isMultiline: true, maxLength: WHY_MAX, isRequired: true,
@@ -217,7 +213,7 @@ function answerActions(input: CardInput, t: Tr): CardNode[] {
 }
 
 const titleBlock = (title: string | undefined): CardNode =>
-  tb(clamp(title ?? "", SHOWN_TITLE_MAX), { size: "large", weight: "bolder" });
+  tb(ellipsizeChars(title ?? "", SHOWN_TITLE_MAX), { size: "large", weight: "bolder" });
 
 const answerByValue = (input: CardInput, t: Tr): string =>
   t("teams.answerByValue", { date: input.answerBy ?? "", count: input.workingDays ?? 0 });
@@ -234,7 +230,7 @@ export function raisedCard(input: CardInput, locale: Locale): Card {
     [
       header(t("teams.kindRaised"), input.markUrl),
       titleBlock(input.title),
-      ...(input.body ? [tb(clamp(input.body, SHOWN_BODY_MAX), { maxLines: 5 })] : []),
+      ...(input.body ? [tb(ellipsizeChars(input.body, SHOWN_BODY_MAX), { maxLines: 5 })] : []),
       ...(facts.length ? [factSet(facts)] : []),
     ],
     answerActions(input, t),
@@ -346,15 +342,15 @@ export function loopCard(n: LoopNotice, rights: LoopRights, locale: Locale): Car
   const reasonLabel = n.loop === "asked" ? "teams.factQuestion" : n.loop === "step" ? "teams.factHelp" : "teams.factReason";
   if (n.loop === "message") {
     const body: CardNode[] = [header(t(LOOP_HEADERS.message, { name: n.from ?? "" }), n.markUrl), titleBlock(n.title)];
-    if (n.reasonText) body.push(tb(clamp(n.reasonText, SHOWN_BODY_MAX), { maxLines: 8 }));
+    if (n.reasonText) body.push(tb(ellipsizeChars(n.reasonText, SHOWN_BODY_MAX), { maxLines: 8 }));
     const actions: CardNode[] = [];
     if (rights.message && n.replyTo) actions.push({ type: "Action.ShowCard", title: t("teams.actionReply"), style: "positive", card: messageForm(n, t) });
     if (n.link) actions.push(openUrl(t("teams.actionOpen"), n.link, actions.length === 0));
     return card(body, actions);
   }
   const body: CardNode[] = [header(t(headerKey), n.markUrl), titleBlock(n.title)];
-  if (n.step) body.push(factSet([[t("teams.factStep"), clamp(n.step, SHOWN_LABEL_MAX)]]));
-  if (n.reasonText) body.push(tb(t(reasonLabel), { size: "small", isSubtle: true }), tb(clamp(n.reasonText, SHOWN_BODY_MAX), { maxLines: 5 }));
+  if (n.step) body.push(factSet([[t("teams.factStep"), ellipsizeChars(n.step, SHOWN_LABEL_MAX)]]));
+  if (n.reasonText) body.push(tb(t(reasonLabel), { size: "small", isSubtle: true }), tb(ellipsizeChars(n.reasonText, SHOWN_BODY_MAX), { maxLines: 5 }));
   const actions: CardNode[] = [];
   if (n.loop === "passed") {
     if (rights.answer) actions.push({ type: "Action.ShowCard", title: t("teams.actionAnswer"), style: "positive", card: answerForm(n, t) });
@@ -371,9 +367,9 @@ export function textCard(input: CardInput, locale: Locale): Card {
   const t = createT(locale);
   return card(
     [
-      header(clamp(input.subject ?? "", SHOWN_TITLE_MAX), input.markUrl),
+      header(ellipsizeChars(input.subject ?? "", SHOWN_TITLE_MAX), input.markUrl),
       ...(input.title ? [titleBlock(input.title)] : []),
-      tb(clamp(input.text ?? "", SHOWN_BODY_MAX * 4)),
+      tb(ellipsizeChars(input.text ?? "", SHOWN_BODY_MAX * 4)),
     ],
     input.link ? [openUrl(t("teams.actionOpen"), input.link, true)] : [],
   );
@@ -404,7 +400,7 @@ export function raiseTask(input: CardInput, locale: Locale): Card {
         isRequired: true,
         errorMessage: t("teams.errorNoTitle"),
         maxLength: RAISE_TITLE_MAX,
-        value: clamp(input.title ?? "", RAISE_TITLE_MAX),
+        value: ellipsizeChars(input.title ?? "", RAISE_TITLE_MAX),
       },
       {
         type: "Input.Text",
@@ -412,7 +408,7 @@ export function raiseTask(input: CardInput, locale: Locale): Card {
         label: t("teams.bodyLabel"),
         isMultiline: true,
         maxLength: RAISE_BODY_MAX,
-        value: clamp(input.body ?? "", RAISE_BODY_MAX),
+        value: ellipsizeChars(input.body ?? "", RAISE_BODY_MAX),
       },
       {
         type: "Input.ChoiceSet",

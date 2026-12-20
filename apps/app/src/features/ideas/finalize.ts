@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n"
 import type { Source, WrittenBrief } from "./brief";
 import type { CompanyFact } from "./company-read";
 import { type Advice, type AdviceId, type Dial, type DialKey, levelOf, splitUpdate } from "./raise";
+import { wordsUpTo } from "@/lib/utils/text";
 
 export type DocDial = { label: string; score: string; level: string; note: string; facts: CompanyFact[] };
 export type DocSource = { name: string; where: string };
@@ -35,7 +36,6 @@ export type DocInput = {
   similar: readonly DocSimilar[]; sources: readonly DocSource[]; turns: readonly Turn[];
 };
 
-const clip = (x: string, n: number) => (x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + "…" : x);
 const oneLine = (x: string) => x.replace(/\s+/g, " ").trim();
 
 /** Everything the finalized document says, in the order it says it. */
@@ -49,10 +49,10 @@ export function ideaDoc(x: DocInput, locale: Locale = DEFAULT_LOCALE): IdeaDoc {
     return text.trim() ? [{ who: t.role === "user" ? "author" : "coach", text: text.trim() }] : [];
   });
   return {
-    title: x.title.trim() || clip(oneLine(description), 80) || t("ideas.docUntitled"),
+    title: x.title.trim() || wordsUpTo(oneLine(description), 80) || t("ideas.docUntitled"),
     date: x.date, author: x.author, team: x.team, receiver: x.receiver,
     advice: x.advice, overall: x.overall,
-    summary: clip(oneLine([description, ...details].map((l) => (/[.!?…]$/.test(l.trim()) ? l : l + ".")).join(" ")), 420) || t("ideas.docNothing"),
+    summary: wordsUpTo(oneLine([description, ...details].map((l) => (/[.!?…]$/.test(l.trim()) ? l : l + ".")).join(" ")), 420) || t("ideas.docNothing"),
     description, details,
     dials: x.dials.map((d) => ({ label: d.label, score: d.scored ? String(d.value) : "–", level: levelOf(d, locale), note: d.note, facts: x.company[d.key] ?? [] })),
     pattern: x.pattern, open: [...x.openTopics],

@@ -9,6 +9,7 @@
 import { canUse, type Level } from "@/features/assist/classify";
 import { markerOf } from "@/features/assist/redact";
 import { expandTerms, stem } from "@/features/assist/terms";
+import { ellipsize } from "@/lib/utils/text";
 
 export const GRAPH_SEARCH_URL = "https://graph.microsoft.com/v1.0/search/query";
 
@@ -67,7 +68,7 @@ export function plainSnippet(summary: string): string {
     })
     .replace(/\s+/g, " ")
     .trim();
-  return text.length > MAX_SNIPPET ? text.slice(0, MAX_SNIPPET - 1) + "…" : text;
+  return ellipsize(text, MAX_SNIPPET);
 }
 
 export type M365Hit = { id: string; title: string; snippet: string; url: string; classification: Level };
