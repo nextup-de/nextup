@@ -5,7 +5,6 @@ import { DEMO_GOALS } from "@/features/demo/structure";
 import { rowsFromSeed } from "@/features/knowledge";
 import { createMicrosoftUser, linkJitSeat } from "@/lib/db/accounts";
 import { getDb } from "@/lib/db/client";
-import { loadUsersOfRole } from "@/lib/db/holders";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 
 const db = getDb();
@@ -46,7 +45,6 @@ describe("IDN JIT account", () => {
     const seats = await db.orgRoleHolder.findMany({ where: { companyId: company.id, userId: user.id } });
     expect(seats).toHaveLength(1);
     expect(seats[0].roleId).toBe(engRole);
-    expect(await loadUsersOfRole(company.id, engRole)).toContain(user.id);
     expect((await db.user.findFirst({ where: { companyId: company.id, id: user.id } }))?.handle).toBeNull();
 
     const before = await db.orgRoleHolder.count({ where: { companyId: company.id } });

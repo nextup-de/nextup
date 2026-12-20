@@ -153,7 +153,7 @@ static files by their extension, not every path with a dot, so a person's page
    **Who may write.** `Files.ReadWrite.All` is delegated: upload and delete in a project's folder
    run as the signed-in person with their own access token, so SharePoint decides what they may
    change and NextUp never holds more than that person. NextUp also reads the stored scopes
-   (`m365CanWrite`): a person whose grant still says `Files.Read.All` can search but sees the write
+   (`canWriteFiles` in the upload and remove actions): a person whose grant still says `Files.Read.All` can search but sees the write
    buttons disabled until they connect again. No `Sites.*` permission is requested; sign-in
    without connecting (`SIGN_IN_SCOPE`) asks for none of this. To move a company over, its admin
    replaces the permission in Entra and consents again (see `docs/customer/ENTRA_SETUP.md`).

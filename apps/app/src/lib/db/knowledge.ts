@@ -1,7 +1,7 @@
 // Company knowledge tables <-> the plain rows in src/features/knowledge. Every query names the
 // company at the top level, so the tenant guard sees all of them (no nested includes from Company).
 import type { VisMember } from "@/features/cases/visibility";
-import type { HolderRow, Knowledge, Profile } from "@/features/knowledge";
+import type { Knowledge, Profile } from "@/features/knowledge";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
 
@@ -55,11 +55,6 @@ async function readMembers(companyId: string): Promise<VisMember[]> {
     unitId: unitOf.get(u.dept.trim().toLowerCase()) ?? null,
     managerId: u.managerId && active.has(u.managerId) ? u.managerId : null,
   }));
-}
-
-/** One role's holders in `sort` order, for that company only. */
-export async function loadHoldersOfRole(companyId: string, roleId: string): Promise<HolderRow[]> {
-  return getDb().orgRoleHolder.findMany({ where: { companyId, roleId }, orderBy: { sort: "asc" }, select: holder });
 }
 
 /** Replace a company's knowledge wholesale, in one transaction. `by` is who saved it. */

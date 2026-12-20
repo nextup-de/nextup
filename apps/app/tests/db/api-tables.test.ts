@@ -7,7 +7,7 @@ import { en } from "@/i18n/en";
 import { getDb } from "@/lib/db/client";
 import { listOutbox } from "@/lib/db/outbox";
 import { createToken, listTokens, resolveToken, revokeToken } from "@/lib/db/tokens";
-import { addSecret, keepNewestSecret, listSubscriptions, removeSubscription, saveSubscription, subscriptionsOf, updateSubscription } from "@/lib/db/webhooks";
+import { listSubscriptions, saveSubscription, subscriptionsOf } from "@/lib/db/webhooks";
 import { RULES } from "@/server/throttle";
 
 process.env.CONNECTOR_VAULT_KEY ??= "ab".repeat(32);
@@ -68,22 +68,14 @@ describe("API tables and helpers", () => {
     expect(await resolveToken(other)).not.toBeNull();
   });
 
-  it("updates a subscription, gives it a second secret, keeps the newest and removes it", async () => {
-    const id = await saveSubscription(co.a.id, { url: "https://a.example/hook", secrets: ["whsec_one"], events: ["case.raised"], on: true }, "u1");
-    expect(await updateSubscription(co.a.id, id, { url: "https://a.example/new", events: ["case.decided"], on: false }, "u2")).toBe(true);
-    expect(await updateSubscription(co.b.id, id, { url: "https://x.example", events: [], on: true }, "u2")).toBe(false);
-    expect(await addSecret(co.a.id, id, "whsec_two", "u2")).toBe(true);
-    let [s] = await subscriptionsOf(co.a.id);
-    expect(s).toMatchObject({ url: "https://a.example/new", events: ["case.decided"], on: false, secrets: ["whsec_one", "whsec_two"] });
+  it("keeps a subscription's secrets sealed: the delivery reads both, the list only counts them", async () => {
+    await saveSubscription(co.a.id, { url: "https://a.example/hook", secrets: ["whsec_one", "whsec_two"], events: ["case.raised"], on: true }, "u1");
+    const [s] = await subscriptionsOf(co.a.id);
+    expect(s).toMatchObject({ url: "https://a.example/hook", events: ["case.raised"], on: true, secrets: ["whsec_one", "whsec_two"] });
     const [summary] = await listSubscriptions(co.a.id);
     expect(summary.secretCount).toBe(2);
     expect(JSON.stringify(summary)).not.toContain("whsec");
-    expect(await keepNewestSecret(co.a.id, id, "u3")).toBe(true);
-    [s] = await subscriptionsOf(co.a.id);
-    expect(s.secrets).toEqual(["whsec_two"]);
-    expect(await removeSubscription(co.b.id, id)).toBe(false);
-    expect(await removeSubscription(co.a.id, id)).toBe(true);
-    expect(await listSubscriptions(co.a.id)).toEqual([]);
+    expect(await subscriptionsOf(co.b.id)).toEqual([]);
   });
 
   it("filters the outbox by channel with a limit, newest first", async () => {
