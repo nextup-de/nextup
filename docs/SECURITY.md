@@ -99,8 +99,10 @@ Signing out of `/admin` ends every admin cookie issued before it, also a copied 
 
 Sessions are HMAC-signed cookies (`src/features/auth/cookie.ts`), `HttpOnly`, `SameSite=Lax`, and
 `Secure` whenever `COOKIE_SECURE=true` **or** `PUBLIC_SCHEME=https`. Post-login redirects only go
-to same-site paths (`safeNextPath`). `next.config.ts` sends a strict CSP, `frame-ancestors 'none'`,
-HSTS, `nosniff` and a referrer policy.
+to same-site paths (`safeNextPath`). Every page gets a CSP with a fresh nonce from the proxy
+(`src/features/security/csp.ts`): scripts run only with that nonce, never inline without it; what
+the proxy skips (api, `_next`, static files) gets the same policy with `script-src 'self'` from
+`next.config.ts`, which also sends `frame-ancestors 'none'`, HSTS, `nosniff` and a referrer policy.
 
 The brakes count an IPv6 address by its /64 (`clientAddress`), so one line cannot rotate through
 fresh addresses. On a box served over https the `change-me` placeholder from `.env.example` opens

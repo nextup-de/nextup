@@ -15,18 +15,35 @@ import { decide, resolveRequest } from "@/features/auth/request";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { rootDomain, singleCompany, tenantMode } from "@/features/tenant/urls";
 import { hasDatabase } from "@/lib/db/mode";
+import { newNonce, pagePolicy } from "@/features/security/csp";
 
+const CSP = "Content-Security-Policy";
+
+// 4. Content-Security-Policy with a fresh nonce on every page this proxy lets through (features/security/csp.ts).
+//    The request carries it too: Next reads the nonce from there for its own scripts.
 export function proxy(request: NextRequest) {
+  const nonce = newNonce();
+  const policy = pagePolicy(nonce, process.env.NODE_ENV === "development");
+  const headers = new Headers(request.headers);
+  headers.set(CSP, policy);
+  headers.set("x-nonce", nonce);
+  const res = route(request, headers);
+  res.headers.set(CSP, policy);
+  return res;
+}
+
+function route(request: NextRequest, headers: Headers): NextResponse {
+  const next = () => NextResponse.next({ request: { headers } });
   const url = request.nextUrl;
   const host = request.headers.get("host") ?? "";
   const mode = tenantMode();
   const resolved = resolveRequest(host, url.pathname, mode, rootDomain(), singleCompany() ?? undefined);
 
-  if (resolved.kind === "pass") return NextResponse.next();
+  if (resolved.kind === "pass") return next();
   // No page has this address, so the app's own 404 answers.
-  if (resolved.kind === "gone") return NextResponse.rewrite(new URL("/_gone", url));
+  if (resolved.kind === "gone") return NextResponse.rewrite(new URL("/_gone", url), { request: { headers } });
 
-  const rewrite = (to: string) => NextResponse.rewrite(new URL(to + url.search, url));
+  const rewrite = (to: string) => NextResponse.rewrite(new URL(to + url.search, url), { request: { headers } });
 
   // A stack that is the static demo (STATIC_DEMO in features/auth/request.ts): no sessions to check.
   if (resolved.kind === "demo") return rewrite(resolved.rewriteTo);
@@ -38,7 +55,7 @@ export function proxy(request: NextRequest) {
   // no Prisma in the proxy.
   const secret = process.env.AUTH_SECRET;
   if (!secret || !hasDatabase()) {
-    return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : NextResponse.next();
+    return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : next();
   }
 
   // A placeholder or too short a secret verifies nothing - anyone can sign with it - so
@@ -48,7 +65,7 @@ export function proxy(request: NextRequest) {
   if (resolved.kind === "admin") {
     const open = resolved.appPath === "/login" || resolved.appPath.startsWith("/login/");
     if (open || (key !== null && verifyAdmin(request.cookies.get(ADMIN_COOKIE)?.value, key))) {
-      return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : NextResponse.next();
+      return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : next();
     }
     // In subdomain mode the admin surface is already at the host root, so the login path differs.
     const loginPath = mode === "subdomain" ? "/login" : "/admin/login";
@@ -73,7 +90,7 @@ export function proxy(request: NextRequest) {
   }
   if (verdict.kind === "home") return NextResponse.redirect(new URL(base + verdict.to, url));
 
-  return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : NextResponse.next();
+  return resolved.rewriteTo ? rewrite(resolved.rewriteTo) : next();
 }
 
 export const config = {
