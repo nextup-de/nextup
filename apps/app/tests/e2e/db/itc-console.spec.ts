@@ -6,7 +6,7 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, test, vis } from "../helpers";
 import { createTestCompany, deleteTestCompany, type TestCompany } from "../../db/test-company";
 import { CONSOLE_SECTIONS } from "../../../src/features/admin/nav";
-import { totpAt } from "../../../src/features/auth/totp";
+import { freshTotp } from "../totp";
 import { getDb } from "../../../src/lib/db/client";
 import { recordDirectoryRun, setDirectoryOn } from "../../../src/lib/db/directory-run";
 
@@ -24,7 +24,7 @@ async function consoleAsAdmin(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto("/admin/login");
   await page.locator("#code:visible").fill(company.people[ADMIN.name].code);
-  await page.locator("#totp:visible").fill(totpAt(company.people[ADMIN.name].totpSecret, Date.now()));
+  await page.locator("#totp:visible").fill(await freshTotp(company.people[ADMIN.name].totpSecret));
   await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   return page;
@@ -37,7 +37,7 @@ async function appAs(browser: Browser, person: { name: string; role: string }): 
   await page.locator("#code:visible").fill(company.people[person.name].code);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   if (person.role === "manager") {
-    await page.locator("#totp:visible").fill(totpAt(company.people[person.name].totpSecret, Date.now()));
+    await page.locator("#totp:visible").fill(await freshTotp(company.people[person.name].totpSecret));
     await page.locator("form button[type=submit]").last().click();
   }
   await expect(page).not.toHaveURL(/\/login/);
@@ -77,7 +77,7 @@ test.describe.serial("ITC acceptance", () => {
     await plain.goto("/login");
     await plain.locator("#code:visible").fill(company.people[MANAGER.name].code);
     await plain.getByRole("button", { name: "Log in", exact: true }).click();
-    await plain.locator("#totp:visible").fill(totpAt(company.people[MANAGER.name].totpSecret, Date.now()));
+    await plain.locator("#totp:visible").fill(await freshTotp(company.people[MANAGER.name].totpSecret));
     await plain.locator("form button[type=submit]").last().click();
     await expect(plain).not.toHaveURL(/\/login/);
     await plain.goto("/admin");
@@ -142,7 +142,7 @@ test.describe.serial("ITC acceptance", () => {
       await page.goto("/login");
       await page.locator("#code:visible").fill(company.people[person.name].code);
       await page.getByRole("button", { name: "Log in", exact: true }).click();
-      await page.locator("#totp:visible").fill(totpAt(company.people[person.name].totpSecret, Date.now()));
+      await page.locator("#totp:visible").fill(await freshTotp(company.people[person.name].totpSecret));
       await page.locator("form button[type=submit]").last().click();
       await expect(page).not.toHaveURL(/\/login/);
       await page.getByRole("button", { name: "Profile" }).click();
