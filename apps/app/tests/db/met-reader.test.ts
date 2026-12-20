@@ -17,7 +17,7 @@ let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { exportDashboardCsvAction, loadDashboardAction, saveBaselineAction } from "@/server/actions/metrics";
+import { exportDashboardCsvAction, saveBaselineAction } from "@/server/actions/metrics";
 
 const db = getDb();
 const SLUGS = ["met-reader-a", "met-reader-b"];
@@ -189,7 +189,6 @@ describe("MET dashboard actions", () => {
     const a = co.a;
     for (const v of [as(a, a.leader, "leader"), as(a, a.inactiveManager, "manager"), as(co.b, co.b.manager, "manager"), null]) {
       viewer = v;
-      expect(await loadDashboardAction(a.slug, input)).toEqual({ ok: false, error: "forbidden" });
       expect(await exportDashboardCsvAction(a.slug, input, "unit")).toEqual({ ok: false, error: "forbidden" });
       expect(await saveBaselineAction(a.slug, new FormData())).toEqual({ ok: false, error: "forbidden" });
     }
@@ -199,12 +198,11 @@ describe("MET dashboard actions", () => {
   it("exports one line per unit row, hides the small unit and names nobody", async () => {
     const a = co.a;
     viewer = as(a, a.manager, "manager");
-    const data = await loadDashboardAction(a.slug, input);
-    if (!data.ok) throw new Error("forbidden");
+    const data = await dashboardData(a.id, input);
     const out = await exportDashboardCsvAction(a.slug, input, "unit");
     if (!out.ok) throw new Error("forbidden");
     const lines = out.data.body.trim().split("\n");
-    const units = data.data.units;
+    const units = data.units;
     expect(lines).toHaveLength(units.length + 1);
     expect(lines[0].split(";")).toHaveLength(6);
     const tooFew = createT("en")("metrics.csvTooFew");

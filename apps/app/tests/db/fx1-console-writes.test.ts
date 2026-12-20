@@ -36,7 +36,6 @@ const assist = await import("@/server/actions/assist-admin");
 const connectors = await import("@/server/actions/console-connectors");
 const directory = await import("@/server/actions/directory-admin");
 const ideas = await import("@/server/actions/ideas-admin");
-const m365 = await import("@/server/actions/m365");
 const totp = await import("@/server/actions/settings/totp-reset");
 const successFactors = await import("@/server/actions/successfactors-admin");
 const support = await import("@/server/actions/support-access");
@@ -78,8 +77,6 @@ const WRITES: Record<string, () => Promise<unknown>> = {
   "actions/directory-admin#setDirectoryAction": () => directory.setDirectoryAction(true, "entra"),
   "actions/directory-admin#runDirectoryNowAction": () => directory.runDirectoryNowAction(),
   "actions/ideas-admin#saveIdeaSettingsAction": () => ideas.saveIdeaSettingsAction({} as never, form({ publishThreshold: "50" })),
-  "actions/m365#setM365SearchAction": () => m365.setM365SearchAction(form({ m365Search: "on" })),
-  "actions/m365#disconnectEveryoneAction": () => m365.disconnectEveryoneAction(),
   "actions/settings/totp-reset#adminResetTotpAction": () => totp.adminResetTotpAction({}, form({ slug: SLUG, userId })),
   "actions/successfactors-admin#saveSuccessFactorsAction": () => successFactors.saveSuccessFactorsAction({}),
   "actions/successfactors-admin#testSuccessFactorsAction": () => successFactors.testSuccessFactorsAction(),
@@ -90,7 +87,7 @@ const WRITES: Record<string, () => Promise<unknown>> = {
 };
 
 /** These answer nothing; only the database shows that they were refused. */
-const SILENT = new Set(["actions/assist-admin#deleteDocumentAction", "actions/m365#setM365SearchAction", "actions/m365#disconnectEveryoneAction"]);
+const SILENT = new Set(["actions/assist-admin#deleteDocumentAction"]);
 
 /** Exports of the same modules that are not console writes, and why. */
 const NOT_WRITES: Record<string, string> = {
@@ -99,7 +96,6 @@ const NOT_WRITES: Record<string, string> = {
   "actions/admin#adminSignIn": "the way in",
   "actions/admin#adminSignOut": "the way out",
   "actions/support-access#supportSignIn": "the way in",
-  "actions/m365#disconnectM365Action": "a person's own connection, by company session",
   "actions/settings/totp-reset#enrolledManagersAction": "a company admin, by company session",
   "actions/settings/totp-reset#resetTotpAction": "a company admin, by company session",
   "actions/tickets#reportTicket": "a person's report, by company session",
@@ -226,8 +222,8 @@ describe("FX1 console writes", () => {
       "actions/admin#setStackAdminAction",
       "actions/admin#setEntraTenantAction",
       "actions/assist-admin#deleteDocumentAction",
-      "actions/m365#setM365SearchAction",
-      "actions/m365#disconnectEveryoneAction",
+      "actions/console-connectors#setConsoleM365",
+      "actions/console-connectors#disconnectEveryoneConsole",
       "actions/settings/totp-reset#adminResetTotpAction",
     ]) {
       const before = await fingerprint();
