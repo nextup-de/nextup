@@ -15,8 +15,8 @@ import { appendEventRow, loadLog } from "@/lib/db/events";
 import { conversationOf } from "@/lib/db/teams";
 import { companyBaseUrl } from "@/server/case-notice";
 import { retryableStatus, sendActivity } from "./connector";
+import { textOrNull } from "@/lib/utils/guards";
 
-const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
 const fail = (error: string, retryable: boolean): NotifyResult => ({ ok: false, error: error.slice(0, 500), retryable });
 
 /** The state after the company's log: the case's kind and the seats a case can be handed to. */
@@ -31,8 +31,8 @@ async function stateOf(companyId: string): Promise<State | null> {
  * use, asked of mayAppend against the state as it is now. Null when the notice's case, project or event cannot be found: the caller sends the text card.
  */
 async function loopCardFor(message: NotifyMessage, kind: LoopCardKind): Promise<Card | null> {
-  const subjectId = str(message.data.subjectId) ?? str(message.data.caseId);
-  const eventId = str(message.data.eventId);
+  const subjectId = textOrNull(message.data.subjectId) ?? textOrNull(message.data.caseId);
+  const eventId = textOrNull(message.data.eventId);
   const userId = message.recipient.userId;
   if (!subjectId || !eventId || !userId) return null;
   const db = getDb();
@@ -85,7 +85,7 @@ async function cardFor(message: NotifyMessage): Promise<Card> {
   const base: CardInput = { title: undefined, link: message.link ?? undefined, subject: message.subject, text: message.text };
   const loop = loopCardKind(message.template);
   if (loop) return (await loopCardFor(message, loop)) ?? textCard(base, message.locale);
-  const caseId = str(message.data.caseId) ?? str(message.data.subjectId);
+  const caseId = textOrNull(message.data.caseId) ?? textOrNull(message.data.subjectId);
   const isRaised = message.template === "raised";
   const isDeadline = message.template === "reminder.deadline";
   if (!(isRaised || isDeadline) || !caseId) return textCard(base, message.locale);
@@ -136,8 +136,8 @@ export const teamsChannel: NotifyChannel = {
     if (sent.status < 200 || sent.status >= 300) return fail(`Teams answered ${sent.status}`, retryableStatus(sent.status));
 
     if (message.template === "raised") {
-      const eventId = str(message.data.eventId);
-      const caseId = str(message.data.caseId);
+      const eventId = textOrNull(message.data.eventId);
+      const caseId = textOrNull(message.data.caseId);
       if (eventId && caseId) {
         const key = noticeKey(eventId);
         const noted = await appendEventRow(

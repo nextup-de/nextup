@@ -1,15 +1,15 @@
 // The baseline row (MET D12): parsing a stored value and reading an imported CSV. Pure.
 import { PILOT_METRIC_KEYS, type Baseline, type PilotMetricKey } from "./types";
+import { isRecord } from "@/lib/utils/guards";
 
 export const BASELINE_RULE_KEY = "metrics_baseline";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isDay = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
 const isKey = (k: string): k is PilotMetricKey => (PILOT_METRIC_KEYS as readonly string[]).includes(k);
 
 /** A stored value as a Baseline, or null when it is not one (reversed or non-integer period, unknown key, bad provenance). */
 export function parseBaseline(value: unknown): Baseline | null {
-  if (!isObj(value)) return null;
+  if (!isRecord(value)) return null;
   const { fromDay, toDay } = value;
   if (!isDay(fromDay) || !isDay(toDay) || fromDay > toDay) return null;
   const dates: (string | null)[] = [];
@@ -19,10 +19,10 @@ export function parseBaseline(value: unknown): Baseline | null {
     dates.push(typeof d === "string" ? d : null);
   }
   const rawImported = value.imported ?? {};
-  if (!isObj(rawImported)) return null;
+  if (!isRecord(rawImported)) return null;
   const imported: Baseline["imported"] = {};
   for (const [k, v] of Object.entries(rawImported)) {
-    if (!isKey(k) || !isObj(v)) return null;
+    if (!isKey(k) || !isRecord(v)) return null;
     const { value: n, source, sha256, importedBy, importedAt } = v;
     if (typeof n !== "number" || !Number.isFinite(n)) return null;
     if (typeof source !== "string" || typeof sha256 !== "string" || typeof importedBy !== "string" || typeof importedAt !== "string") return null;

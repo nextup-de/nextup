@@ -2,6 +2,7 @@
 // A missing key or a value that fails its check gives the default for that key.
 import type { SpendRule } from "@/features/demo/types";
 import { DEFAULT_POST_AS, postAsOf, type PostAs } from "@/features/ideas/posting";
+import { isRecord } from "@/lib/utils/guards";
 
 export const COMPANY_RULE_KEYS = ["promise_days", "outcome_days", "spend", "deadline_handover", "escalation_days", "loop_steps", "posting", "project_start_days", "blocked_days", "no_reason_min", "appeal_days", "question_days", "overload_at", "hour_cost"] as const;
 export type CompanyRuleKey = (typeof COMPANY_RULE_KEYS)[number];
@@ -58,15 +59,14 @@ export const MOV_SINCE_KEY = "mov_since_day";
 
 export type RuleRow = { key: string; value: unknown };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const intIn = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
 
 function days(value: unknown, max: number, min = 1): number | null {
-  return isObj(value) && intIn(value.days, min, max) ? value.days : null;
+  return isRecord(value) && intIn(value.days, min, max) ? value.days : null;
 }
 
 function spendOf(value: unknown): SpendRule | null {
-  if (!isObj(value)) return null;
+  if (!isRecord(value)) return null;
   const { limitEur, text } = value;
   if (typeof limitEur !== "number" || !Number.isInteger(limitEur) || limitEur < 0) return null;
   if (typeof text !== "string" || text.length < 1 || text.length > 200) return null;
@@ -74,12 +74,12 @@ function spendOf(value: unknown): SpendRule | null {
 }
 
 function handoverOf(value: unknown): boolean {
-  return isObj(value) && typeof value.on === "boolean" ? value.on : DEFAULT_RULES.deadlineHandover;
+  return isRecord(value) && typeof value.on === "boolean" ? value.on : DEFAULT_RULES.deadlineHandover;
 }
 
 function stepsOf(value: unknown): LoopSteps {
   const d = DEFAULT_RULES.steps;
-  if (!isObj(value)) return { ...d };
+  if (!isRecord(value)) return { ...d };
   const b = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
   return {
     discussion: b(value.discussion, d.discussion),
@@ -91,7 +91,7 @@ function stepsOf(value: unknown): LoopSteps {
 
 /** A valid overload_at value or null: whole numbers, 1 <= triage < up < overflow <= 200 and 1 <= late <= 50; anything else is ignored (plan OVL, D17). */
 function overloadAtOf(value: unknown): OverloadAt | null {
-  if (!isObj(value) || !intIn(value.triage, 1, 200) || !intIn(value.up, 1, 200) || !intIn(value.overflow, 1, 200) || !intIn(value.late, 1, 50)) return null;
+  if (!isRecord(value) || !intIn(value.triage, 1, 200) || !intIn(value.up, 1, 200) || !intIn(value.overflow, 1, 200) || !intIn(value.late, 1, 50)) return null;
   return value.triage < value.up && value.up < value.overflow ? { triage: value.triage, up: value.up, overflow: value.overflow, late: value.late } : null;
 }
 
@@ -115,24 +115,24 @@ export function rulesFromRows(rows: readonly RuleRow[]): CompanyRules {
       if (n !== null) out.blockedDays = n;
     }
     else if (key === "no_reason_min") {
-      if (isObj(value) && intIn(value.chars, 20, 400)) out.noReasonMin = value.chars;
+      if (isRecord(value) && intIn(value.chars, 20, 400)) out.noReasonMin = value.chars;
     }
     else if (key === "appeal_days") {
       const n = days(value, 60);
       if (n !== null) out.appealDays = n;
     }
     else if (key === "question_days") {
-      if (isObj(value) && intIn(value.days, 2, 30)) out.questionDays = value.days;
+      if (isRecord(value) && intIn(value.days, 2, 30)) out.questionDays = value.days;
     }
     else if (key === "overload_at") {
       const at = overloadAtOf(value);
       if (at !== null) out.overloadAt = at;
     }
     else if (key === "hour_cost") {
-      if (isObj(value) && intIn(value.eur, 1, HOUR_COST_MAX)) out.hourCostEur = value.eur;
+      if (isRecord(value) && intIn(value.eur, 1, HOUR_COST_MAX)) out.hourCostEur = value.eur;
     }
     else if (key === "loop_steps") out.steps = stepsOf(value);
-    else if (key === "posting") out.postAs = postAsOf(isObj(value) ? value.as : undefined);
+    else if (key === "posting") out.postAs = postAsOf(isRecord(value) ? value.as : undefined);
   }
   return out;
 }
@@ -160,5 +160,5 @@ export function rowsFromRules(r: CompanyRules): RuleRow[] {
 /** The day MOV went live, from the rows of one company; null while there is no such row or it is not a whole day number >= 0. */
 export function movSinceOf(rows: readonly RuleRow[]): number | null {
   const v = rows.find((r) => r.key === MOV_SINCE_KEY)?.value;
-  return isObj(v) && typeof v.day === "number" && Number.isInteger(v.day) && v.day >= 0 ? v.day : null;
+  return isRecord(v) && typeof v.day === "number" && Number.isInteger(v.day) && v.day >= 0 ? v.day : null;
 }

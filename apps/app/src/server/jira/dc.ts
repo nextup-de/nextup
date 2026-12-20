@@ -20,6 +20,7 @@ import {
   type JiraUserRef,
   type JiraVersion,
 } from "@/features/integrations/jira/types";
+import { asObjectLike } from "@/lib/utils/guards";
 
 const TIMEOUT_MS = 20_000;
 /** A 429 that asks for a short wait is waited out once; a longer one ends the round (the runner backs off). */
@@ -32,13 +33,12 @@ type Fetch = typeof fetch;
 type Opts = { fetch?: Fetch; sleep?: (ms: number) => Promise<void> };
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const record = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 
 /** Jira's own words for what went wrong, short, for the error line. */
 function reasonOf(body: unknown): string {
-  const b = record(body);
+  const b = asObjectLike(body);
   const msgs = Array.isArray(b.errorMessages) ? b.errorMessages.filter((m): m is string => typeof m === "string") : [];
-  const fields = Object.values(record(b.errors)).filter((m): m is string => typeof m === "string");
+  const fields = Object.values(asObjectLike(b.errors)).filter((m): m is string => typeof m === "string");
   return [...msgs, ...fields].join("; ").slice(0, 200);
 }
 
@@ -50,7 +50,7 @@ function retryAfterOf(res: Response): number | null {
 
 /** A Data Center user ({ key, name, displayName }) as the contract's reference: the key is the id. */
 function userRef(raw: unknown): JiraUserRef | undefined {
-  const u = record(raw);
+  const u = asObjectLike(raw);
   const id = typeof u.key === "string" && u.key ? u.key : typeof u.name === "string" && u.name ? u.name : null;
   if (id === null) return undefined;
   return { accountId: id, ...(typeof u.displayName === "string" ? { displayName: u.displayName } : {}) };
@@ -59,23 +59,23 @@ function userRef(raw: unknown): JiraUserRef | undefined {
 function issueOf(raw: unknown): JiraIssue {
   let i = raw as JiraIssue;
   // Attachments carry their author as a Data Center user: key and display name, like comments.
-  const attachment = record(record(raw).fields).attachment;
-  if (Array.isArray(attachment)) i = { ...i, fields: { ...i.fields, attachment: attachment.map((a) => ({ ...(a as JiraAttachment), author: userRef(record(a).author) })) } };
-  const histories = record(record(raw).changelog).histories;
+  const attachment = asObjectLike(asObjectLike(raw).fields).attachment;
+  if (Array.isArray(attachment)) i = { ...i, fields: { ...i.fields, attachment: attachment.map((a) => ({ ...(a as JiraAttachment), author: userRef(asObjectLike(a).author) })) } };
+  const histories = asObjectLike(asObjectLike(raw).changelog).histories;
   if (!Array.isArray(histories)) return i;
   return {
     ...i,
-    changelog: { histories: histories.map((h): JiraHistory => ({ ...(h as JiraHistory), author: userRef(record(h).author) })) },
+    changelog: { histories: histories.map((h): JiraHistory => ({ ...(h as JiraHistory), author: userRef(asObjectLike(h).author) })) },
   };
 }
 
 function commentOf(raw: unknown): JiraComment {
-  return { ...(raw as JiraComment), author: userRef(record(raw).author) };
+  return { ...(raw as JiraComment), author: userRef(asObjectLike(raw).author) };
 }
 
 /** A Jira version as the contract has it: dates stay `YYYY-MM-DD`, a missing or empty one is undefined. */
 function versionOf(raw: unknown): JiraVersion {
-  const v = record(raw);
+  const v = asObjectLike(raw);
   const date = (x: unknown): string | undefined => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(0, 10) : undefined);
   if (typeof v.id !== "string" && typeof v.id !== "number") throw new JiraError("502 Jira did not return the version's id", 502);
   return {
@@ -138,38 +138,38 @@ export function createDcApi(
 
   return {
     async myself() {
-      const r = record(await call("GET", "/myself"));
+      const r = asObjectLike(await call("GET", "/myself"));
       const id = typeof r.key === "string" && r.key ? r.key : typeof r.name === "string" && r.name ? r.name : null;
       if (id === null) throw new JiraError("502 Jira did not say who the token belongs to", 502);
       return { id, name: typeof r.displayName === "string" ? r.displayName : id };
     },
 
     async project(key): Promise<JiraProjectInfo | null> {
-      const r = record(await call("GET", `/project/${enc(key)}`, undefined, true));
+      const r = asObjectLike(await call("GET", `/project/${enc(key)}`, undefined, true));
       return typeof r.key === "string" ? { id: String(r.id ?? ""), key: r.key, name: typeof r.name === "string" ? r.name : r.key } : null;
     },
 
     async issueTypes(projectKey): Promise<JiraIssueType[]> {
       const pick = (list: unknown): JiraIssueType[] =>
         (Array.isArray(list) ? list : []).flatMap((t) => {
-          const x = record(t);
+          const x = asObjectLike(t);
           return typeof x.id === "string" && typeof x.name === "string" ? [{ id: x.id, name: x.name, subtask: x.subtask === true }] : [];
         });
       try {
-        const r = record(await call("GET", `/issue/createmeta/${enc(projectKey)}/issuetypes`));
+        const r = asObjectLike(await call("GET", `/issue/createmeta/${enc(projectKey)}/issuetypes`));
         const types = pick(r.values ?? r.issueTypes);
         if (types.length) return types;
       } catch (e) {
         if (!(e instanceof JiraError) || e.status === 401 || e.status === 429) throw e;
       }
       // Older sites and restricted accounts: the project itself lists its types.
-      return pick(record(await call("GET", `/project/${enc(projectKey)}`)).issueTypes);
+      return pick(asObjectLike(await call("GET", `/project/${enc(projectKey)}`)).issueTypes);
     },
 
     async permissions(projectKey): Promise<JiraPermissions> {
       const names = ["BROWSE_PROJECTS", "CREATE_ISSUES", "EDIT_ISSUES", "TRANSITION_ISSUES", "ADD_COMMENTS", "ADMINISTER_PROJECTS"];
-      const r = record(record(await call("GET", `/mypermissions?projectKey=${enc(projectKey)}&permissions=${names.join(",")}`)).permissions);
-      const has = (n: string) => record(r[n]).havePermission === true;
+      const r = asObjectLike(asObjectLike(await call("GET", `/mypermissions?projectKey=${enc(projectKey)}&permissions=${names.join(",")}`)).permissions);
+      const has = (n: string) => asObjectLike(r[n]).havePermission === true;
       return { browse: has(names[0]), create: has(names[1]), edit: has(names[2]), transition: has(names[3]), comment: has(names[4]), administer: has(names[5]) };
     },
 
@@ -202,7 +202,7 @@ export function createDcApi(
       let startAt = 0;
       for (let page = 0; page < MAX_PAGES; page++) {
         const q = `jql=${enc(jql)}&fields=${FIELDS.join(",")}&startAt=${startAt}&maxResults=${PAGE}${o?.changelog ? "&expand=changelog" : ""}`;
-        const r = record(await call("GET", `/search?${q}`));
+        const r = asObjectLike(await call("GET", `/search?${q}`));
         const list = Array.isArray(r.issues) ? r.issues : [];
         for (const i of list) out.push(issueOf(i));
         startAt += list.length;
@@ -220,7 +220,7 @@ export function createDcApi(
     async comments(key): Promise<JiraComment[]> {
       const out: JiraComment[] = [];
       for (let page = 0; page < MAX_PAGES; page++) {
-        const r = record(await call("GET", `/issue/${enc(key)}/comment?startAt=${page * PAGE}&maxResults=${PAGE}&orderBy=created`));
+        const r = asObjectLike(await call("GET", `/issue/${enc(key)}/comment?startAt=${page * PAGE}&maxResults=${PAGE}&orderBy=created`));
         const list = Array.isArray(r.comments) ? r.comments : [];
         out.push(...list.map(commentOf));
         if (list.length < PAGE) break;
@@ -229,7 +229,7 @@ export function createDcApi(
     },
 
     async createIssue(p) {
-      const r = record(
+      const r = asObjectLike(
         await call("POST", "/issue", {
           fields: {
             project: { key: s.projectKey }, issuetype: { id: p.typeId }, summary: p.summary, labels: p.labels,
@@ -254,7 +254,7 @@ export function createDcApi(
     },
 
     async transitions(key): Promise<JiraTransition[]> {
-      const r = record(await call("GET", `/issue/${enc(key)}/transitions`));
+      const r = asObjectLike(await call("GET", `/issue/${enc(key)}/transitions`));
       return (Array.isArray(r.transitions) ? r.transitions : []) as JiraTransition[];
     },
 

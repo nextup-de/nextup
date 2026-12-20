@@ -24,6 +24,7 @@ import { consoleWrite } from "@/server/console-write";
 import { sealSecret, storedToken } from "@/server/jira-admin";
 import { kickJira } from "@/server/jira-sync";
 import { testJira } from "@/server/jira/test";
+import { asObjectLike, trimmedUpTo } from "@/lib/utils/guards";
 
 export type ConsoleConnectorCode =
   | "not-allowed" | "support-read-only" | "invalid" | "no-vault" | "no-token" | "not-saved" | "not-configured" | "switch-on-first";
@@ -176,13 +177,11 @@ export async function disconnectEveryoneConsole(): Promise<ConsoleConnectorState
   return { ok: true };
 }
 
-const text = (v: unknown, max: number): string => (typeof v === "string" ? v.trim().slice(0, max) : "");
-
 /** The AI choice. An empty `key` keeps the saved key; a typed one replaces it. */
 export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState> {
   const d = await door();
   if (!d.ok) return d;
-  const r = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const r = asObjectLike(raw);
   if (!(AI_PROVIDER_CHOICES as readonly unknown[]).includes(r.choice)) return { ok: false, code: "invalid", detail: "choice" };
   const picked = r.choice as AiProviderChoice;
   // The model on this stack (Q8.4) takes no endpoint, model, deployment or key: whatever the form still holds from
@@ -190,7 +189,7 @@ export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState
   const local = picked === "local";
   // The Claude API (anthropic) has Anthropic's fixed address: whatever endpoint or deployment the form still holds is dropped.
   const claudeApi = picked === "anthropic";
-  const endpointRaw = local || claudeApi ? "" : text(r.endpoint, 300);
+  const endpointRaw = local || claudeApi ? "" : trimmedUpTo(r.endpoint, 300);
   const endpoint = endpointRaw ? normalizeSiteUrl(endpointRaw) : null;
   if (endpointRaw && !endpoint) return { ok: false, code: "invalid", detail: "endpoint" };
   const needsEndpoint = picked === "azure-openai" || picked === "openai-compatible";
@@ -203,14 +202,14 @@ export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState
   const prices = Object.keys(priced.prices).length ? priced.prices : undefined;
   const settings: AiSettings = {
     choice: picked,
-    region: (local ? "" : text(r.region, 40)) || DEFAULT_REGION,
-    model: local ? "" : text(r.model, 120),
+    region: (local ? "" : trimmedUpTo(r.region, 40)) || DEFAULT_REGION,
+    model: local ? "" : trimmedUpTo(r.model, 120),
     endpoint,
-    deployment: local || claudeApi ? null : text(r.deployment, 120) || null,
+    deployment: local || claudeApi ? null : trimmedUpTo(r.deployment, 120) || null,
     brainModel: local ? null : cleanBrainModel(r.brainModel),
     ...(prices ? { prices } : {}),
   };
-  const key = local ? "" : text(r.key, 500);
+  const key = local ? "" : trimmedUpTo(r.key, 500);
   if (key && !vaultKey()) return { ok: false, code: "no-vault" };
   if (needsKey(picked) && !key && !(await integrationSecrets(d.c.companyId, AI_SYSTEM))?.secretSealed) return { ok: false, code: "no-token" };
   const actor = await consoleActor();

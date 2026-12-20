@@ -9,10 +9,11 @@ import type { SeatRow } from "@/features/auth/identity";
 import { getDb } from "./client";
 import { bindDemoCompany } from "./demo-identity";
 import { loadSeats } from "./holders";
+import { isRecord } from "@/lib/utils/guards";
 
 type Row = { id: string; type: string; actor: string; actorUserId: string | null; payload: unknown };
 
-const isPayload = (p: unknown): p is EventPayload => typeof p === "object" && p !== null && !Array.isArray(p);
+const isPayload = (p: unknown): p is EventPayload => isRecord(p);
 
 /** The id fields the payload lacks and its labels name; empty when there is nothing to add. */
 function payloadIds(type: string, p: EventPayload, users: readonly DemoUser[], seats: readonly SeatRow[]): EventPayload {

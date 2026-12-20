@@ -9,9 +9,7 @@ import { getDb } from "@/lib/db/client";
 import { conversationOf } from "@/lib/db/teams";
 import { companyBaseUrl } from "@/server/case-notice";
 import { sendActivity } from "./connector";
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string => (typeof v === "string" ? v : "");
+import { isRecord, textOr } from "@/lib/utils/guards";
 
 /** The message text Teams hands over is HTML; keep the words. */
 export function plainText(html: string): string {
@@ -32,7 +30,7 @@ export function plainText(html: string): string {
 export function messageText(value: unknown): string {
   if (!isRecord(value) || !isRecord(value.messagePayload) || !isRecord(value.messagePayload.body)) return "";
   const body = value.messagePayload.body;
-  const content = str(body.content);
+  const content = textOr(body.content);
   return body.contentType === "html" ? plainText(content) : content.trim();
 }
 
@@ -46,11 +44,11 @@ export const teamsCaseSource: CaseSource = {
 
   async receive({ companyId, payload }) {
     if (!isRecord(payload) || payload.type !== "invoke" || payload.name !== "composeExtension/submitAction") return null;
-    const id = str(payload.id);
-    const aad = isRecord(payload.from) ? str(payload.from.aadObjectId) : "";
+    const id = textOr(payload.id);
+    const aad = isRecord(payload.from) ? textOr(payload.from.aadObjectId) : "";
     if (!id || !aad) return null;
     const data = formData(payload.value);
-    const title = str(data.title).trim();
+    const title = textOr(data.title).trim();
     if (!title) return null;
     const parsed = CaseInput.safeParse({
       companyId,
@@ -58,7 +56,7 @@ export const teamsCaseSource: CaseSource = {
       externalId: id,
       kind: data.kind === "idea" ? "idea" : "problem",
       title: Array.from(title).slice(0, RAISE_TITLE_MAX).join(""),
-      body: Array.from(str(data.body).trim()).slice(0, RAISE_BODY_MAX).join(""),
+      body: Array.from(textOr(data.body).trim()).slice(0, RAISE_BODY_MAX).join(""),
       raisedByUserId: null,
       raisedByExternalId: `entra:${aad}`,
       routeHint: null,

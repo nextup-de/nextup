@@ -2,6 +2,7 @@
 // docs/plans/2026-10-22_sso-and-data-access.md, step 2.3). Pure: the request we send and what the
 // answer means. The glue that reads the Connection row and calls Microsoft is
 // src/server/graph-token.ts.
+import { asObjectLike } from "@/lib/utils/guards";
 
 /**
  * The refresh asks for exactly what the person (or their IT) already granted, and nothing new: `.default` returns
@@ -35,7 +36,7 @@ export type Redeemed =
 
 /** Reads the token endpoint's answer. Never copies a token into `why`. */
 export function readRedeemed(status: number, body: unknown): Redeemed {
-  const b = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  const b = asObjectLike(body);
   const error = typeof b.error === "string" ? b.error : "";
   if (status >= 200 && status < 300 && !error) {
     if (typeof b.access_token !== "string" || !b.access_token) return { kind: "failed" };

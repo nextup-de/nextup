@@ -10,6 +10,7 @@ import { canUse, type Level } from "@/features/assist/classify";
 import { markerOf } from "@/features/assist/redact";
 import { expandTerms, stem } from "@/features/assist/terms";
 import { ellipsize } from "@/lib/utils/text";
+import { recordOrNull, textOr } from "@/lib/utils/guards";
 
 export const GRAPH_SEARCH_URL = "https://graph.microsoft.com/v1.0/search/query";
 
@@ -73,10 +74,7 @@ export function plainSnippet(summary: string): string {
 
 export type M365Hit = { id: string; title: string; snippet: string; url: string; classification: Level };
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Obj) : null);
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const text = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /**
  * The hits worth handing on, best first; folders left out. `unlabelled`: the level a hit gets when neither its name
@@ -84,23 +82,23 @@ const text = (v: unknown): string => (typeof v === "string" ? v : "");
  * `ceiling` - "vertraulich", "confidential", "streng vertraulich" - is dropped.
  */
 export function readSearchResponse(body: unknown, ceiling: Level, unlabelled: Level = "internal"): M365Hit[] {
-  const hits = list(obj(body)?.value).flatMap((r) => list(obj(r)?.hitsContainers)).flatMap((c) => list(obj(c)?.hits));
+  const hits = list(recordOrNull(body)?.value).flatMap((r) => list(recordOrNull(r)?.hitsContainers)).flatMap((c) => list(recordOrNull(c)?.hits));
   const out: M365Hit[] = [];
   const seen = new Set<string>();
   for (const h of hits) {
-    const hit = obj(h);
-    const resource = obj(hit?.resource);
+    const hit = recordOrNull(h);
+    const resource = recordOrNull(hit?.resource);
     if (!hit || !resource) continue;
-    const url = text(resource.webUrl);
-    const title = text(resource.name).trim();
+    const url = textOr(resource.webUrl);
+    const title = textOr(resource.name).trim();
     if (!/^https:\/\//i.test(url) || !title || seen.has(url)) continue;
     // A folder has a name but nothing to read, and with OR it ranks above the file inside it.
-    if (obj(resource.folder) || (!obj(resource.file) && !/\.[a-z0-9]{2,5}$/i.test(title))) continue;
-    const snippet = plainSnippet(text(hit.summary));
+    if (recordOrNull(resource.folder) || (!recordOrNull(resource.file) && !/\.[a-z0-9]{2,5}$/i.test(title))) continue;
+    const snippet = plainSnippet(textOr(hit.summary));
     const classification = markerOf(title + "\n" + snippet) ?? unlabelled;
     if (!canUse(classification, ceiling)) continue;
     seen.add(url);
-    out.push({ id: text(resource.id) || text(hit.hitId) || url, title, snippet, url, classification });
+    out.push({ id: textOr(resource.id) || textOr(hit.hitId) || url, title, snippet, url, classification });
   }
   return out;
 }

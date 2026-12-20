@@ -3,6 +3,7 @@
 // Split out from client.ts on purpose: this half is pure, imports nothing, and is unit-tested in
 // tests/unit/tenant-guard.test.ts without a database or a generated client - so `npm test` stays
 // DB-free and CI needs no change.
+import { isObjectLike } from "@/lib/utils/guards";
 
 /** Models whose rows belong to exactly one company. Anything else is unscoped by nature. */
 export const TENANT_MODELS = new Set([
@@ -90,8 +91,6 @@ export const NEEDS_WHERE = new Set([
 /** Operations that must carry the company through the rows they write. */
 export const NEEDS_DATA = new Set(["create", "createMany", "createManyAndReturn"]);
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
-
 /**
  * The one legitimate way to touch a tenant table without naming a company: a lookup by a column
  * that is globally unique, where the lookup is what DETERMINES the tenant.
@@ -123,7 +122,7 @@ const IDENTIFYING_OPERATIONS = new Set(["findUnique", "findUniqueOrThrow", "find
 function isIdentifyingLookup(model: string, operation: string, where: unknown): boolean {
   const columns = IDENTIFYING_LOOKUPS[model];
   if (!columns || !IDENTIFYING_OPERATIONS.has(operation)) return false;
-  if (!isObject(where)) return false;
+  if (!isObjectLike(where)) return false;
   const keys = Object.keys(where);
   // Exactly the unique column and nothing else, so this cannot be widened into a general read.
   return keys.length === 1 && columns.includes(keys[0]) && where[keys[0]] !== undefined;
@@ -146,13 +145,13 @@ export class TenantScopeError extends Error {
  * (`{ companyId_email: { companyId, email } }`) and grouped conditions both count.
  */
 export function mentionsCompanyId(where: unknown): boolean {
-  if (!isObject(where)) return false;
+  if (!isObjectLike(where)) return false;
   if (where.companyId !== undefined && where.companyId !== null) return true;
 
   for (const value of Object.values(where)) {
     if (Array.isArray(value)) {
       if (value.some(mentionsCompanyId)) return true;
-    } else if (isObject(value) && mentionsCompanyId(value)) {
+    } else if (isObjectLike(value) && mentionsCompanyId(value)) {
       return true;
     }
   }
@@ -164,7 +163,7 @@ export function dataNamesCompany(data: unknown): boolean {
   const rows = Array.isArray(data) ? data : [data];
   if (rows.length === 0) return false;
   return rows.every(
-    (row) => isObject(row) && (row.companyId !== undefined || row.company !== undefined),
+    (row) => isObjectLike(row) && (row.companyId !== undefined || row.company !== undefined),
   );
 }
 
@@ -179,7 +178,7 @@ export function scopeViolation(
 ): TenantScopeError | null {
   if (!model || !TENANT_MODELS.has(model)) return null;
 
-  const a = isObject(args) ? args : {};
+  const a = isObjectLike(args) ? args : {};
 
   if (NEEDS_WHERE.has(operation) && !mentionsCompanyId(a.where)) {
     if (isIdentifyingLookup(model, operation, a.where)) return null;
