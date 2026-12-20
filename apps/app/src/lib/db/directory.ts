@@ -2,8 +2,8 @@
 // this file only reads and writes rows. Every query names the company at the top level.
 // employeeId is never logged (DIR/D5): nothing here logs at all.
 import type { DirectoryPage } from "@nextup/contracts/public";
-import { seatsOfRole } from "@/features/auth/identity";
-import { reduce } from "@/features/cases/reducer";
+import { seatsOfRole, type SeatRow } from "@/features/auth/identity";
+import { reduce, type State } from "@/features/cases/reducer";
 import { heldOf, planDirectoryDelta, type Held, type PlanRef } from "@/features/directory/apply";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
 import type { DirectoryCounts, DirectorySourceKind } from "@/features/directory";
@@ -36,17 +36,33 @@ async function switchOff(companyId: string, userIds: string[], now: Date, alsoIn
   return { users, seatIds };
 }
 
+/**
+ * The company's seats and reduced log as a leaver's run reads them, loaded on first use and shared by handCases and
+ * vacateProjects: one replay of the log instead of two. The hand-overs handCases writes in between change cases only,
+ * never a project (the reducer opens or changes a project only on a yes or a project.* event), and vacateProjects reads
+ * only projects. Null when the company or its seed is gone.
+ */
+type LeaverState = () => Promise<{ seats: SeatRow[]; state: State } | null>;
+function leaverState(companyId: string, now: Date): LeaverState {
+  let loaded: ReturnType<LeaverState> | null = null;
+  return () => (loaded ??= (async () => {
+    const company = await getDb().company.findUnique({ where: { id: companyId }, select: { slug: true } });
+    if (!company) return null;
+    const seed = await loadSeed(company.slug);
+    if (!seed) return null;
+    const seats = await loadSeats(companyId);
+    return { seats, state: reduce({ ...seed, seats }, await loadLog(companyId, now)) };
+  })());
+}
+
 /** Hand each open case on a vacated seat to the role's first other seat with an active user. */
-async function handCases(companyId: string, vacated: string[], now: Date): Promise<number> {
+async function handCases(companyId: string, vacated: string[], now: Date, load: LeaverState): Promise<number> {
   if (vacated.length === 0) return 0;
   const db = getDb();
-  const company = await db.company.findUnique({ where: { id: companyId }, select: { slug: true } });
-  if (!company) return 0;
-  const seed = await loadSeed(company.slug);
-  if (!seed) return 0;
-  const seats = await loadSeats(companyId);
+  const loaded = await load();
+  if (!loaded) return 0;
+  const { seats, state } = loaded;
   const activeIds = new Set((await db.user.findMany({ where: { companyId, active: true }, select: { id: true } })).map((u) => u.id));
-  const state = reduce({ ...seed, seats }, await loadLog(companyId, now));
   const gone = new Set(vacated);
   let handed = 0;
   for (const c of state.cases) {
@@ -70,17 +86,14 @@ async function handCases(companyId: string, vacated: string[], now: Date): Promi
  * so the same departure retried writes nothing new, while leaving again after a reactivation and a new appointment
  * is a new departure and writes again. Returns how many events were newly written.
  */
-async function vacateProjects(companyId: string, userIds: string[], now: Date): Promise<number> {
+async function vacateProjects(companyId: string, userIds: string[], now: Date, load: LeaverState): Promise<number> {
   if (userIds.length === 0) return 0;
   const db = getDb();
-  const company = await db.company.findUnique({ where: { id: companyId }, select: { slug: true } });
-  if (!company) return 0;
-  const seed = await loadSeed(company.slug);
-  if (!seed) return 0;
-  const seats = await loadSeats(companyId);
+  const loaded = await load();
+  if (!loaded) return 0;
+  const { state } = loaded;
   const left = await db.user.findMany({ where: { companyId, id: { in: userIds } }, select: { id: true, deactivatedAt: true } });
   const occurrence = new Map(left.map((u) => [u.id, (u.deactivatedAt ?? now).getTime()]));
-  const state = reduce({ ...seed, seats }, await loadLog(companyId, now));
   let written = 0;
   const write = async (type: "project.lead.vacated" | "project.member", projectId: string, userId: string, key: string, payload: Record<string, unknown>) => {
     const r = await appendEventRow(
@@ -117,18 +130,30 @@ async function vacateProjects(companyId: string, userIds: string[], now: Date): 
 async function markVacantSeats(companyId: string, off: { users: string[]; seatIds: Map<string, string[]> }, now: Date): Promise<number> {
   if (off.users.length === 0) return 0;
   const db = getDb();
-  const active = new Set((await db.user.findMany({ where: { companyId, active: true }, select: { id: true } })).map((u) => u.id));
+  const seatIds = off.users.flatMap((u) => off.seatIds.get(u) ?? []);
+  if (seatIds.length === 0) return 0;
+  // Read once for every seat, not three queries a seat: nothing below changes users, seats or these events' counts
+  // for another seat (each seat was held by one leaver).
+  const [activeRows, seatRows, earlier] = await Promise.all([
+    db.user.findMany({ where: { companyId, active: true }, select: { id: true } }),
+    db.orgRoleHolder.findMany({ where: { companyId, id: { in: seatIds } }, select: { id: true, roleId: true } }),
+    db.caseEvent.findMany({ where: { companyId, type: "org.seat.vacant", targetId: { in: seatIds } }, select: { targetId: true, payload: true } }),
+  ]);
+  const active = new Set(activeRows.map((u) => u.id));
+  const roleOf = new Map(seatRows.map((s) => [s.id, s.roleId]));
+  const holders = await db.orgRoleHolder.findMany({ where: { companyId, roleId: { in: [...new Set(roleOf.values())] } }, select: { id: true, roleId: true, userId: true } });
+  const earlierFor = (seatId: string, userId: string) =>
+    earlier.filter((e) => e.targetId === seatId && (e.payload as { userId?: unknown } | null)?.userId === userId).length;
   let written = 0;
   for (const userId of off.users) {
     for (const seatId of off.seatIds.get(userId) ?? []) {
-      const seat = await db.orgRoleHolder.findFirst({ where: { companyId, id: seatId }, select: { roleId: true } });
-      if (!seat) continue;
-      const others = await db.orgRoleHolder.findMany({ where: { companyId, roleId: seat.roleId, id: { not: seatId } }, select: { userId: true } });
-      if (others.some((o) => o.userId !== null && active.has(o.userId))) continue;
-      const n = await db.caseEvent.count({ where: { companyId, type: "org.seat.vacant", targetId: seatId, payload: { path: ["userId"], equals: userId } } });
+      const roleId = roleOf.get(seatId);
+      if (roleId === undefined) continue;
+      if (holders.some((o) => o.roleId === roleId && o.id !== seatId && o.userId !== null && active.has(o.userId))) continue;
+      const n = earlierFor(seatId, userId);
       const r = await appendEventRow(
         companyId,
-        { id: crypto.randomUUID(), day: 0, type: "org.seat.vacant", actor: ACTOR, targetId: seatId, payload: { seatId, roleId: seat.roleId, userId } },
+        { id: crypto.randomUUID(), day: 0, type: "org.seat.vacant", actor: ACTOR, targetId: seatId, payload: { seatId, roleId, userId } },
         { source: "directory", idemKey: `dir:seat-vacant:${seatId}:${userId}:${n}`, now },
       );
       if (r.ok && !r.duplicate) written++;
@@ -140,8 +165,9 @@ async function markVacantSeats(companyId: string, off: { users: string[]; seatId
 /** One user leaves: inactive, seats vacated, open cases on them handed. Zero counts when they were inactive already. */
 export async function deactivateUser(companyId: string, userId: string, now: Date = new Date(), alsoInTx?: (tx: Tx) => Promise<void>): Promise<Pick<DirectoryCounts, "deactivated" | "handed">> {
   const off = await switchOff(companyId, [userId], now, alsoInTx);
-  const handed = await handCases(companyId, [...off.seatIds.values()].flat(), now);
-  await vacateProjects(companyId, off.users, now);
+  const load = leaverState(companyId, now);
+  const handed = await handCases(companyId, [...off.seatIds.values()].flat(), now, load);
+  await vacateProjects(companyId, off.users, now, load);
   await markVacantSeats(companyId, off, now);
   return { deactivated: off.users.length, handed };
 }
@@ -212,8 +238,9 @@ export async function applyDirectoryDelta(
   });
 
   const off = await switchOff(companyId, plan.leavers, now);
-  const handed = await handCases(companyId, [...off.seatIds.values()].flat(), now);
-  await vacateProjects(companyId, off.users, now);
+  const load = leaverState(companyId, now);
+  const handed = await handCases(companyId, [...off.seatIds.values()].flat(), now, load);
+  await vacateProjects(companyId, off.users, now, load);
   await markVacantSeats(companyId, off, now);
   // An update that only came back from leaving is an update, a leaver is not.
   return { added: plan.creates.length, updated: plan.updates.length, deactivated: off.users.length, handed, held: heldOf(plan) };
