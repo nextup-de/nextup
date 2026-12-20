@@ -122,7 +122,7 @@ export async function finishSsoLogin(p: {
   // Closed until opened: only setup people get a session (features/pilot/open.ts). A test above signs nobody in.
   const entry = await entryFor(companyId, found.user);
   if (entry === "refused") return fail("closed");
-  if (found.identityId) await touchIdentity(found.identityId);
+  if (found.identityId) await touchIdentity(companyId, found.identityId);
   await issueSession(companyId, slug, found.user);
   return { redirect: companyPrefix(slug) + (safeNext(p.next) || homeOf(entry, found.user.role)) };
 }

@@ -16,6 +16,7 @@ import { writeStructure } from "@/lib/db/structure-writes";
 import { deliverRaisedNotice } from "@/server/case-notice";
 import { deliverOnce } from "@/server/notify/deliver";
 import { dispatchOnce, PLAN_BATCH } from "@/server/notify/dispatch";
+import { wipe } from "./tenant-wide";
 
 const sent: { to: string; subject: string }[] = [];
 vi.mock("@/server/mail", async (orig) => ({
@@ -163,7 +164,7 @@ describe("NTF dispatcher", () => {
 
 describe("NTF old senders off", () => {
   beforeEach(async () => {
-    await db.outboxMessage.deleteMany({});
+    await wipe("OutboxMessage");
     sent.length = 0;
   });
 

@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { claimDue, enqueue, listOutbox, type OutboxDraft } from "@/lib/db/outbox";
 import { prefsOf, setPref } from "@/lib/db/notify-prefs";
 import { saveSubscription, subscriptionsOf } from "@/lib/db/webhooks";
+import { everyCompany } from "./tenant-wide";
 
 const db = getDb();
 const savedKey = process.env.CONNECTOR_VAULT_KEY;
@@ -49,7 +50,7 @@ describe("NTF outbox tables", () => {
   it("claimDue from two concurrent calls returns each row once", async () => {
     const now = new Date(Date.now() + 60_000); // after the rows' nextAt default
     await enqueue(a, Array.from({ length: 6 }, (_, i) => draft(`c${i}`, { template: "claim" })));
-    await db.outboxMessage.deleteMany({ where: { template: { not: "claim" } } });
+    await db.outboxMessage.deleteMany({ where: { ...(await everyCompany()), template: { not: "claim" } } });
     const [x, y] = await Promise.all([claimDue(now, 10), claimDue(now, 10)]);
     const ids = [...x, ...y].map((r) => r.id);
     expect(ids.length).toBe(6);
@@ -59,7 +60,7 @@ describe("NTF outbox tables", () => {
 
   it("a saved subscription's stored secret is not the plain secret and subscriptionsOf gives the plain one back", async () => {
     const id = await saveSubscription(a, { url: "https://hook.example/in", secrets: ["s3cret-one", "s3cret-two"], events: ["case.raised"], on: true }, "u1");
-    const row = await db.webhookSubscription.findUniqueOrThrow({ where: { id } });
+    const row = await db.webhookSubscription.findUniqueOrThrow({ where: { id, companyId: a } });
     expect(row.secrets.length).toBe(2);
     expect(row.secrets.join("")).not.toContain("s3cret");
     const subs = await subscriptionsOf(a);
@@ -67,7 +68,7 @@ describe("NTF outbox tables", () => {
     expect(subs[0]).toMatchObject({ id, url: "https://hook.example/in", secrets: ["s3cret-one", "s3cret-two"], on: true, updatedBy: "u1" });
     expect(await subscriptionsOf(b)).toEqual([]);
     // A secret moved to another company does not open there: it is dropped.
-    await db.webhookSubscription.update({ where: { id }, data: { companyId: b } });
+    await db.webhookSubscription.update({ where: { id, companyId: a }, data: { companyId: b } });
     expect((await subscriptionsOf(b))[0].secrets).toEqual([]);
   });
 

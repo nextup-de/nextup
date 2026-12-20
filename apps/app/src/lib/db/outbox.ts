@@ -61,15 +61,18 @@ const CLAIM_LEASE_MS = 5 * 60_000;
  */
 export async function claimDue(now: Date, limit: number): Promise<OutboxRow[]> {
   const db = getDb();
+  // Every company's queue: the tenant guard sees the companies named (lib/db/scope.ts).
+  const ids = (await db.company.findMany({ select: { id: true } })).map((c) => c.id);
+  if (ids.length === 0) return [];
   const due = await db.outboxMessage.findMany({
-    where: { status: "pending", nextAt: { lte: now } },
+    where: { companyId: { in: ids }, status: "pending", nextAt: { lte: now } },
     orderBy: [{ nextAt: "asc" }, { id: "asc" }],
     take: limit,
   });
   const won: OutboxRow[] = [];
   for (const row of due) {
     const r = await db.outboxMessage.updateMany({
-      where: { id: row.id, status: "pending", attempt: row.attempt },
+      where: { id: row.id, companyId: row.companyId, status: "pending", attempt: row.attempt },
       data: { attempt: row.attempt + 1, nextAt: new Date(now.getTime() + CLAIM_LEASE_MS) },
     });
     if (r.count === 1) won.push({ ...row, attempt: row.attempt + 1 });
@@ -77,22 +80,25 @@ export async function claimDue(now: Date, limit: number): Promise<OutboxRow[]> {
   return won;
 }
 
+/** The row a mark is for: its id and its company. */
+export type OutboxRef = Pick<OutboxRow, "id" | "companyId">;
+
 /** Delivered. */
-export async function markSent(id: string, now: Date): Promise<void> {
-  await getDb().outboxMessage.updateMany({ where: { id }, data: { status: "sent", sentAt: now, lastError: null } });
+export async function markSent({ id, companyId }: OutboxRef, now: Date): Promise<void> {
+  await getDb().outboxMessage.updateMany({ where: { id, companyId }, data: { status: "sent", sentAt: now, lastError: null } });
 }
 
 /** Failed this time; try again at `nextAt`. */
-export async function markRetry(id: string, nextAt: Date, error: string): Promise<void> {
-  await getDb().outboxMessage.updateMany({ where: { id }, data: { status: "pending", nextAt, lastError: error.slice(0, MAX_ERROR) || "failed" } });
+export async function markRetry({ id, companyId }: OutboxRef, nextAt: Date, error: string): Promise<void> {
+  await getDb().outboxMessage.updateMany({ where: { id, companyId }, data: { status: "pending", nextAt, lastError: error.slice(0, MAX_ERROR) || "failed" } });
 }
 
 /** Given up. */
-export async function markFailed(id: string, error: string): Promise<void> {
-  await getDb().outboxMessage.updateMany({ where: { id }, data: { status: "failed", lastError: error.slice(0, MAX_ERROR) || "failed" } });
+export async function markFailed({ id, companyId }: OutboxRef, error: string): Promise<void> {
+  await getDb().outboxMessage.updateMany({ where: { id, companyId }, data: { status: "failed", lastError: error.slice(0, MAX_ERROR) || "failed" } });
 }
 
 /** Not sent, on purpose: the reason is kept on the row. */
-export async function markSkipped(id: string, reason: string): Promise<void> {
-  await getDb().outboxMessage.updateMany({ where: { id }, data: { status: "skipped", lastError: reason.slice(0, MAX_ERROR) || "skipped" } });
+export async function markSkipped({ id, companyId }: OutboxRef, reason: string): Promise<void> {
+  await getDb().outboxMessage.updateMany({ where: { id, companyId }, data: { status: "skipped", lastError: reason.slice(0, MAX_ERROR) || "skipped" } });
 }

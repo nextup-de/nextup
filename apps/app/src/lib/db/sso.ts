@@ -36,13 +36,13 @@ export async function linkIdentity(input: IdentityInput, client: Client = getDb(
 }
 
 /** Records that the link was just used to sign in. */
-export async function touchIdentity(id: string): Promise<void> {
-  await getDb().externalIdentity.update({ where: { id }, data: { lastSeenAt: new Date() } });
+export async function touchIdentity(companyId: string, id: string): Promise<void> {
+  await getDb().externalIdentity.update({ where: { id, companyId }, data: { lastSeenAt: new Date() } });
 }
 
 /** Every link a person has. */
-export async function identitiesOf(userId: string): Promise<IdentityInfo[]> {
-  return getDb().externalIdentity.findMany({ where: { userId }, orderBy: { createdAt: "asc" } });
+export async function identitiesOf(companyId: string, userId: string): Promise<IdentityInfo[]> {
+  return getDb().externalIdentity.findMany({ where: { companyId, userId }, orderBy: { createdAt: "asc" } });
 }
 
 /**
@@ -59,11 +59,11 @@ export async function useOnce(key: string, companyId: string, expiresAt: Date): 
 
 /** Stores a request id to be taken once by `takeOnce`; storing it again replaces its expiry. */
 export async function saveOnce(key: string, companyId: string, expiresAt: Date): Promise<void> {
-  await getDb().ssoReplay.upsert({ where: { key }, create: { key, companyId, expiresAt }, update: { companyId, expiresAt } });
+  await getDb().ssoReplay.upsert({ where: { key, companyId }, create: { key, companyId, expiresAt }, update: { companyId, expiresAt } });
 }
 
 /** True exactly once for a stored key that has not expired; the key is gone afterwards. */
-export async function takeOnce(key: string): Promise<boolean> {
-  const taken = await getDb().ssoReplay.deleteMany({ where: { key, expiresAt: { gt: new Date() } } });
+export async function takeOnce(key: string, companyId: string): Promise<boolean> {
+  const taken = await getDb().ssoReplay.deleteMany({ where: { key, companyId, expiresAt: { gt: new Date() } } });
   return taken.count === 1;
 }

@@ -58,13 +58,13 @@ describe("ADM notifications settings", () => {
     const b1 = await failedRow(ids.managerB.companyId, "k3");
     viewer = asViewer("managerA", "adm-a", "manager");
     expect(await retryOutboxAction({}, form({ slug: "adm-a", id: a1.id }))).toEqual({ ok: true });
-    const r = await db.outboxMessage.findUniqueOrThrow({ where: { id: a1.id } });
+    const r = await db.outboxMessage.findUniqueOrThrow({ where: { id: a1.id, companyId: a1.companyId } });
     expect(r).toMatchObject({ status: "pending", attempt: 0, lastError: "boom", text: "x" });
     expect(r.nextAt.getTime()).toBeGreaterThan(Date.now() - 60_000);
-    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: a2.id } })).status).toBe("failed");
+    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: a2.id, companyId: a2.companyId } })).status).toBe("failed");
     const other = await retryOutboxAction({}, form({ slug: "adm-a", id: b1.id }));
     expect(other.error).toBe("settingsNotifications.retryGone");
-    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: b1.id } })).status).toBe("failed");
+    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: b1.id, companyId: b1.companyId } })).status).toBe("failed");
   });
 
   it("changes nothing for a leader", async () => {
@@ -72,6 +72,6 @@ describe("ADM notifications settings", () => {
     viewer = asViewer("leaderA", "adm-a", "leader");
     expect((await saveNotificationsSwitchAction({}, form({ slug: "adm-a", on: "on" }))).error).toBe("settingsCompany.forbidden");
     expect((await retryOutboxAction({}, form({ slug: "adm-a", id: row.id }))).error).toBe("settingsCompany.forbidden");
-    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: row.id } })).status).toBe("failed");
+    expect((await db.outboxMessage.findUniqueOrThrow({ where: { id: row.id, companyId: row.companyId } })).status).toBe("failed");
   });
 });

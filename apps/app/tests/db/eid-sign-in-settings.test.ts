@@ -28,6 +28,7 @@ import {
   sendTestRecordAction, setLogExportOnAction, setOidcOnAction, setSamlOnAction, setScimOnAction,
 } from "@/server/actions/settings/sign-in";
 import SignInSettingsPage from "@/app/[company]/(app)/settings/sign-in/page";
+import { wipe } from "./tenant-wide";
 
 const db = getDb();
 const ids: Record<string, { companyId: string; userId: string }> = {};
@@ -87,7 +88,7 @@ beforeEach(() => { viewer = asViewer(`admin-${A}`, A, "manager"); });
 afterAll(async () => {
   await new Promise<void>((r) => metaServer.close(() => r()));
   rmSync(exportDir, { recursive: true, force: true });
-  await db.auditExportRun.deleteMany({});
+  await wipe("AuditExportRun");
   await db.company.deleteMany({});
   await db.$disconnect();
 });

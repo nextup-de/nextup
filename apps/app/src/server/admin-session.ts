@@ -103,7 +103,7 @@ export async function adminSessionOpen(): Promise<boolean> {
   const company = own && hasDatabase() ? await getDb().company.findUnique({ where: { slug: own }, select: { id: true, stage: true } }) : null;
   if (via === "support") {
     const id = await supportGrantId();
-    const grant = id && company ? await getDb().supportGrant.findUnique({ where: { id } }) : null;
+    const grant = id && company ? await getDb().supportGrant.findFirst({ where: { id, companyId: company.id } }) : null;
     return Boolean(grant && grant.companyId === company?.id && grantActive(grant, new Date()));
   }
   // The same rule as adminSignIn: a stack company that cannot be read counts as not demo - fail closed.

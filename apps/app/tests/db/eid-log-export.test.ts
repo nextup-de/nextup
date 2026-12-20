@@ -8,6 +8,7 @@ import { getIntegration, saveIntegration, setIntegrationOn } from "@/lib/db/inte
 import { LOGSINK, sendTestRecord } from "@/server/logsink";
 import { runLogExportOnce } from "@/server/scheduler/log-export";
 import { startReceiver, type Receiver } from "../fixtures/syslog/receiver";
+import { wipe } from "./tenant-wide";
 
 const db = getDb();
 const base = Date.now() + 60_000;
@@ -36,7 +37,7 @@ beforeAll(async () => {
   await db.company.deleteMany({});
 });
 afterAll(async () => {
-  await db.auditExportRun.deleteMany({});
+  await wipe("AuditExportRun");
   await db.company.deleteMany({});
   await db.$disconnect();
 });

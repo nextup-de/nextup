@@ -80,7 +80,7 @@ export async function extendGrant(companyId: string, hours: number, now: Date, b
     const g = await tx.supportGrant.findFirst({ where: open(companyId, now), orderBy: { expiresAt: "desc" } });
     if (!g) return null;
     const expiresAt = extendTo(g.expiresAt, hours, now);
-    const next = await tx.supportGrant.update({ where: { id: g.id }, data: { expiresAt, extendedAt: now } });
+    const next = await tx.supportGrant.update({ where: { id: g.id, companyId }, data: { expiresAt, extendedAt: now } });
     await recordAudit(
       companyId,
       {

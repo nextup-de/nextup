@@ -8,7 +8,9 @@ export async function GET() {
   let retention: "ok" | "warn" | "unknown" = "unknown";
   if (hasDatabase()) {
     try {
-      const runs = await getDb().retentionRun.findMany({ select: { lastRunAt: true, lastOkAt: true, lastError: true } });
+      const db = getDb();
+      const ids = (await db.company.findMany({ select: { id: true } })).map((c) => c.id);
+      const runs = ids.length ? await db.retentionRun.findMany({ where: { companyId: { in: ids } }, select: { lastRunAt: true, lastOkAt: true, lastError: true } }) : [];
       retention = retentionHealth(runs).status;
     } catch {
       retention = "unknown";

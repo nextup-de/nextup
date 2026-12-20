@@ -118,7 +118,7 @@ export async function requestExport(slug: string, input: ExportInput): Promise<R
     }
 
     await db.$transaction(async (tx) => {
-      await markReady(row.id, file, file.length, expiresAt, tx);
+      await markReady(companyId, row.id, file, file.length, expiresAt, tx);
       await recordAudit(companyId, {
         actor: settingsActor(admin),
         action: "audit.privacy.exported",
@@ -138,7 +138,7 @@ export async function requestExport(slug: string, input: ExportInput): Promise<R
     return { ok: true, id: row.id };
   } catch (err) {
     console.error(`[privacy-export] ${row.id} failed: ${err instanceof Error ? err.message : String(err)}`);
-    await markFailed(row.id, err instanceof Error ? err.message : "failed").catch(() => undefined);
+    await markFailed(companyId, row.id, err instanceof Error ? err.message : "failed").catch(() => undefined);
     return fail(t("privacyExport.errorFailed", { reason: err instanceof Error ? err.message.slice(0, 120) : "failed" }));
   }
 }

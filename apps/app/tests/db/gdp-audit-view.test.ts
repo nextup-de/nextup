@@ -43,7 +43,7 @@ beforeAll(async () => {
   }
   // Spread the times so newest-first is checkable.
   const rows = await db.auditEvent.findMany({ where: { companyId: ids.acmeManager.companyId }, orderBy: { id: "asc" } });
-  for (const [i, r] of rows.entries()) await db.auditEvent.update({ where: { id: r.id }, data: { at: new Date(base + i * 1000) } });
+  for (const [i, r] of rows.entries()) await db.auditEvent.update({ where: { id: r.id, companyId: r.companyId }, data: { at: new Date(base + i * 1000) } });
   for (let i = 0; i < 3; i++) {
     await appendAudit({
       companyId: ids.globexManager.companyId, actorKind: "system", actorUserId: null, action: "audit.privacy.retention_run",

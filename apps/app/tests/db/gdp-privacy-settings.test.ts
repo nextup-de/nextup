@@ -12,6 +12,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 import {
   loadPrivacyPage, previewRetention, reportScreenshotsAllowed, saveRetentionAction, saveScreenshotsAction,
 } from "@/server/actions/settings/privacy";
+import { everyCompany } from "./tenant-wide";
 
 const db = getDb();
 type Co = { id: string; slug: string; manager: string; member: string };
@@ -102,7 +103,7 @@ describe("GDP privacy settings", () => {
   });
 
   it("a member and another company's manager read and change nothing", async () => {
-    const before = { rules: await db.retentionRule.count(), audit: await db.auditEvent.count() };
+    const before = { rules: await db.retentionRule.count({ where: await everyCompany() }), audit: await db.auditEvent.count({ where: await everyCompany() }) };
     for (const v of [as(acme, acme.member, "member"), as(globex, globex.manager, "manager")]) {
       viewer = v;
       expect(await loadPrivacyPage("acme")).toBeNull();
@@ -110,7 +111,7 @@ describe("GDP privacy settings", () => {
       expect(await saveScreenshotsAction("acme", true)).toMatchObject({ ok: false, error: "forbidden" });
       expect(await previewRetention("acme", "assist_turns", 30)).toBeNull();
     }
-    expect({ rules: await db.retentionRule.count(), audit: await db.auditEvent.count() }).toEqual(before);
+    expect({ rules: await db.retentionRule.count({ where: await everyCompany() }), audit: await db.auditEvent.count({ where: await everyCompany() }) }).toEqual(before);
     expect((await db.privacyPolicy.findUniqueOrThrow({ where: { companyId: acme.id } })).reportScreenshots).toBe(false);
   });
 });

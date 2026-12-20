@@ -8,6 +8,7 @@ import { enqueue, type OutboxDraft } from "@/lib/db/outbox";
 import { saveSubscription } from "@/lib/db/webhooks";
 import { deliverOnce } from "@/server/notify/deliver";
 import { registerChannel } from "@/server/notify/registry";
+import { wipe } from "./tenant-wide";
 
 const db = getDb();
 const savedKey = process.env.CONNECTOR_VAULT_KEY;
@@ -60,7 +61,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.outboxMessage.deleteMany({});
+  await wipe("OutboxMessage");
   seen = [];
   status = 200;
 });

@@ -48,10 +48,10 @@ export async function deliverRaisedNotice(
 
   // A person pressed "send again": make the row due now, whatever the gate or an earlier failure said.
   const now = new Date();
-  await db.outboxMessage.updateMany({ where: { id: row.id, status: { not: "sent" } }, data: { status: "pending", attempt: 0, nextAt: now, lastError: null } });
+  await db.outboxMessage.updateMany({ where: { id: row.id, companyId, status: { not: "sent" } }, data: { status: "pending", attempt: 0, nextAt: now, lastError: null } });
   await deliverOnce(now);
 
-  const after = await db.outboxMessage.findUnique({ where: { id: row.id }, select: { status: true, lastError: true } });
+  const after = await db.outboxMessage.findFirst({ where: { id: row.id, companyId }, select: { status: true, lastError: true } });
   if (after?.status === "sent") return { ok: true };
   return { ok: false, error: after?.lastError ?? MAIL_WAITING };
 }

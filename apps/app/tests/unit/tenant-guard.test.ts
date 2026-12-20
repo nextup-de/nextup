@@ -166,3 +166,22 @@ describe("the admin automation read", () => {
     ).toBeInstanceOf(Error);
   });
 });
+
+// Review of 18 Dec 2026, finding 6: 19 models with a companyId column were missing from the guard, so a query on them
+// without a company went through. Every model whose rows carry a companyId is a tenant table, read straight off the schema.
+describe("TENANT_MODELS covers the schema", () => {
+  it("every model with a companyId column is guarded", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const path = await import("node:path");
+    const { TENANT_MODELS } = await import("@/lib/db/scope");
+    const dir = path.resolve(__dirname, "../../prisma/schema");
+    const missing: string[] = [];
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".prisma"))) {
+      const text = readFileSync(path.join(dir, file), "utf8");
+      for (const m of text.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
+        if (/^\s*companyId\s+String\b/m.test(m[2]) && !TENANT_MODELS.has(m[1])) missing.push(m[1]);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+});

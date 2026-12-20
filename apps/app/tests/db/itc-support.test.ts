@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { ADMIN_COOKIE, signAdmin } from "@/features/auth/cookie";
 import { getDb } from "@/lib/db/client";
+import { wipe } from "./tenant-wide";
 
 const SECRET = "itc-support-test-secret-0123456789";
 let cookie: string | undefined;
@@ -52,7 +53,7 @@ async function signIn(code: string): Promise<{ redirected: boolean; error?: stri
 
 beforeAll(async () => {
   await db.company.deleteMany({});
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   companyId = (await db.company.create({ data: { slug: SLUG, name: "Acme", seedJson: {} } })).id;
 });
 
@@ -61,7 +62,7 @@ beforeEach(async () => {
   process.env.TENANT_MODE = "single";
   process.env.COMPANY_SLUG = SLUG;
   cookie = undefined;
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   // clientKey() has no address behind it in a test: all attempts share one key.
   forgive("adminLogin", "unknown");
 });
@@ -73,7 +74,7 @@ afterEach(() => {
 });
 
 afterAll(async () => {
-  await db.supportGrant.deleteMany({});
+  await wipe("SupportGrant");
   await db.company.deleteMany({});
   await db.$disconnect();
 });
