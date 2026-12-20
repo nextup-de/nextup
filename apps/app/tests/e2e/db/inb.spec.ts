@@ -165,7 +165,7 @@ test.describe.serial("INB acceptance", () => {
       expect(asked!.readAt, "unread").toBeNull();
       await expect(page.getByTestId("inbox-notice").filter({ hasText: asked!.subject }), "the row's echo is not listed").toHaveCount(0);
       await page.getByRole("button", { name: "Mark all as read" }).click();
-      await expect.poll(async () => (await getDb().outboxMessage.findUniqueOrThrow({ where: { id: asked!.id } })).readAt !== null).toBe(true);
+      await expect.poll(async () => (await getDb().outboxMessage.findFirstOrThrow({ where: { companyId, id: asked!.id } })).readAt !== null).toBe(true);
       await page.context().close();
     });
 
@@ -212,7 +212,7 @@ test.describe.serial("INB acceptance", () => {
       const notice = page.getByTestId("inbox-notice").filter({ hasText: projectRaised.subject });
       await notice.getByRole("button", { name: "Mark as read" }).click();
       await expect(notice).toHaveAttribute("data-read", "true");
-      await expect.poll(async () => (await getDb().outboxMessage.findUniqueOrThrow({ where: { id: projectRaised.id } })).readAt !== null).toBe(true);
+      await expect.poll(async () => (await getDb().outboxMessage.findFirstOrThrow({ where: { companyId, id: projectRaised.id } })).readAt !== null).toBe(true);
       await page.context().close();
     });
 
