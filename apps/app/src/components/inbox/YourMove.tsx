@@ -4,8 +4,9 @@
 // recommended move), yes and no as quiet buttons, and every other move under More. A move that does nothing yet is
 // never passed in, so it is not drawn. A move that needs words (a reason, a condition) opens its form under the buttons
 // (`children`). Props in, JSX out: what each move does is the caller's.
-import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
+import { YourMoveMore } from "./YourMoveMore";
+import { YourMovePhoneBar } from "./YourMovePhoneBar";
 import styles from "./YourMove.module.css";
 
 /** `sub`: one line on what the move does, shown in the phone's sheet (Paper "Phone · Inbox idea · More sheet"). */
@@ -32,7 +33,7 @@ export function YourMove({ status, lines = [], quote, moves, name, children, bar
   if (!status && !quote && !any && !children) return null;
   // Only moves under More (taking an idea back while it waits on a desk): it is not the viewer's turn, so no heading says so.
   if (!status && !quote && !moves.primary && moves.quiet.length === 0 && !children) {
-    return <section className={styles.card} aria-label={t("inbox.more")} data-testid="your-move" data-name={name} data-quiet="true"><MoreMenu moves={moves.more} /></section>;
+    return <section className={styles.card} aria-label={t("inbox.more")} data-testid="your-move" data-name={name} data-quiet="true"><YourMoveMore moves={moves.more} /></section>;
   }
   const card = (
     <section className={styles.card} aria-label={t("inbox.yourMove")} data-testid="your-move" data-name={name} data-bar={bar ? "true" : undefined}>
@@ -50,80 +51,9 @@ export function YourMove({ status, lines = [], quote, moves, name, children, bar
           ))}
         </div>
       ) : null}
-      {moves.more.length > 0 ? <MoreMenu moves={moves.more} /> : null}
+      {moves.more.length > 0 ? <YourMoveMore moves={moves.more} /> : null}
       {children}
     </section>
   );
-  return bar ? <>{card}<PhoneBar moves={moves} /></> : card;
-}
-
-/** The phone's bar and its sheet: the filled move (off with the card's reason beside it in the stage line), and More with every other move. */
-function PhoneBar({ moves }: { moves: Moves }) {
-  const t = useT();
-  const [open, setOpen] = useState(false);
-  const rest = [...moves.quiet, ...moves.more].sort((a, b) => Number(a.danger ?? false) - Number(b.danger ?? false)); // a danger move (Reject) last, as Paper has it
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-  return (
-    <>
-      <div className={styles.barSpace} aria-hidden="true" />
-      <div className={styles.phoneBar} data-testid="your-move-bar">
-        {moves.primary && <button type="button" className="nh-btn nh-btn-primary" disabled={moves.primary.disabled} onClick={moves.primary.onSelect}>{moves.primary.label}</button>}
-        {rest.length > 0 && <button type="button" className={`nh-btn nh-btn-ghost ${styles.barMore}`} aria-expanded={open} onClick={() => setOpen(true)} data-testid="your-move-bar-more">{t("inbox.more")}</button>}
-      </div>
-      {open && (
-        <>
-          <div className={styles.sheetBack} onClick={() => setOpen(false)} />
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={t("inbox.more")}>
-            <span className={styles.grip} aria-hidden="true" />
-            {rest.map((m) => (
-              <button key={m.key} type="button" className={styles.sheetItem} data-danger={m.danger ? "true" : undefined} disabled={m.disabled} onClick={() => { setOpen(false); m.onSelect(); }}>
-                <span className={styles.sheetLabel}>{m.label}</span>
-                {m.sub && <span className={styles.sheetSub}>{m.sub}</span>}
-              </button>
-            ))}
-            <button type="button" className={`nh-btn nh-btn-ghost ${styles.sheetCancel}`} onClick={() => setOpen(false)}>{t("common.cancel")}</button>
-          </div>
-        </>
-      )}
-    </>
-  );
-}
-
-/** The other moves, behind one quiet "More". Closes on a pick, a click outside and Escape. A move with a `sub` shows it under its name, and a
- *  line parts those from the plain ones after them (copy link): Paper "Inbox · ⋯ more menu". */
-function MoreMenu({ moves }: { moves: readonly Move[] }) {
-  const t = useT();
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (!(e.target instanceof Node && box.current?.contains(e.target))) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey, true);
-    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey, true); };
-  }, [open]);
-  return (
-    <div className={styles.more} ref={box}>
-      <button type="button" className={styles.moreBtn} aria-expanded={open} aria-haspopup="menu" aria-controls={id} onClick={() => setOpen((v) => !v)}>{t("inbox.more")}</button>
-      {open ? (
-        <div className={styles.menu} role="menu" id={id} data-subs={moves.some((m) => m.sub) ? "true" : undefined}>
-          {moves.map((m, i) => (
-            <Fragment key={m.key}>
-              {i > 0 && !m.sub && moves[i - 1].sub ? <span className={styles.menuLine} role="separator" /> : null}
-              <button type="button" role="menuitem" className={styles.item} data-sub={m.sub ? "true" : undefined} data-danger={m.danger ? "true" : undefined} disabled={m.disabled} data-testid={m.testId} onClick={() => { setOpen(false); m.onSelect(); }}>
-                {m.sub ? <><span className={styles.itemName}>{m.label}</span><span className={styles.itemSub}>{m.sub}</span></> : m.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
+  return bar ? <>{card}<YourMovePhoneBar moves={moves} /></> : card;
 }
