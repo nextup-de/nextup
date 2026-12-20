@@ -16,6 +16,7 @@ import { loadAiBudget } from "@/lib/db/ai-usage";
 import { loadAiRouting, loadAssistSettings } from "@/lib/db/assist";
 import { askBrain, askBrainCheckin, askBrainPlan, brainConfigured } from "@/server/brain";
 import type { CheckinProposal, PlanProposal } from "@/features/projects/brain";
+import { mayOpen } from "@/lib/db/viewer-log";
 import { clientKey, throttle } from "@/server/throttle";
 
 // The gate for one purpose (docs/plans AIP D6, D8) with the company's own key. Without a signed-in
@@ -47,12 +48,15 @@ export async function brainProposalAction(input: { slug: string; title: string; 
 }
 
 // After the decision (docs/plans/2026-10-15_idea-to-project.md): proposals only, null = the page's
-// own offline suggestion stands. Same rules as above: the page's slug, a signed-in viewer, a throttle.
+// own offline suggestion stands. Same rules as above: the page's slug, a signed-in viewer, a throttle,
+// and a case the viewer may open - the same check the agent's case context makes - so a case id from
+// elsewhere gets no text built from a case the viewer cannot see.
 const CaseInput = z.object({ slug: z.string().min(1).max(64), caseId: z.string().min(1).max(64), weak: z.array(z.string().max(80)).max(10).default([]) });
 
-async function brainPolicy(slug: string) {
+async function brainPolicy(slug: string, caseId: string) {
   const viewer = hasDatabase() ? await getViewerFor(slug) : null;
   if (hasDatabase() && process.env.AUTH_SECRET && !viewer) return null;
+  if (viewer && (await mayOpen(viewer.companyId, { userId: viewer.userId, role: viewer.role }, caseId)) === false) return null;
   if (await throttle("brainPlan", slug + ":" + (viewer?.userId ?? (await clientKey())))) return null;
   const { gate, key, settings } = await gateFor(slug, viewer, "brain");
   if (!gate.on) return null;
@@ -63,7 +67,7 @@ async function brainPolicy(slug: string) {
 export async function brainPlanAction(input: { slug: string; caseId: string }): Promise<PlanProposal | null> {
   if (!brainConfigured()) return null;
   const p = CaseInput.safeParse(input);
-  const b = p.success ? await brainPolicy(p.data.slug) : null;
+  const b = p.success ? await brainPolicy(p.data.slug, p.data.caseId) : null;
   return p.success && b ? askBrainPlan(b.gate, p.data.slug, p.data.caseId, b.policy, { key: b.key }) : null;
 }
 
@@ -71,6 +75,6 @@ export async function brainPlanAction(input: { slug: string; caseId: string }): 
 export async function brainCheckinAction(input: { slug: string; caseId: string; weak?: string[] }): Promise<CheckinProposal | null> {
   if (!brainConfigured()) return null;
   const p = CaseInput.safeParse(input);
-  const b = p.success ? await brainPolicy(p.data.slug) : null;
+  const b = p.success ? await brainPolicy(p.data.slug, p.data.caseId) : null;
   return p.success && b ? askBrainCheckin(b.gate, p.data.slug, p.data.caseId, p.data.weak, b.policy, { key: b.key }) : null;
 }
