@@ -21,7 +21,7 @@ import { DEFAULT_CALENDAR } from "../../../src/features/clock";
 import { dateOfWorkday, workdayOf } from "../../../src/features/clock/calendar";
 import { reduce } from "../../../src/features/cases/reducer";
 import { getDb } from "../../../src/lib/db/client";
-import { deactivateUser } from "../../../src/lib/db/directory";
+import { deactivateUser } from "@/server/directory/apply";
 import { appendEventRow, loadLog } from "../../../src/lib/db/events";
 import { loadSeed } from "../../../src/lib/db/companies";
 import { loadSeats } from "../../../src/lib/db/holders";

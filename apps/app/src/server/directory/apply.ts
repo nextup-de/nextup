@@ -7,13 +7,13 @@ import { reduce, type State } from "@/features/cases/reducer";
 import { heldOf, planDirectoryDelta, type Held, type PlanRef } from "@/features/directory/apply";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
 import type { DirectoryCounts, DirectorySourceKind } from "@/features/directory";
-import { getDb } from "./client";
-import { loadSeed } from "./companies";
-import type { Tx } from "./org-edit";
-import { appendEventRow, loadLog } from "./events";
-import { formerCheck } from "./former";
-import { loadSeats } from "./holders";
-import { linkIdentity } from "./sso";
+import { getDb } from "@/lib/db/client";
+import { loadSeed } from "@/lib/db/companies";
+import type { Tx } from "@/lib/db/org-edit";
+import { appendEventRow, loadLog } from "@/lib/db/events";
+import { formerCheck } from "@/lib/db/former";
+import { loadSeats } from "@/lib/db/holders";
+import { linkIdentity } from "@/lib/db/sso";
 
 const ACTOR = "system:directory";
 
