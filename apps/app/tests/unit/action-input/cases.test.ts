@@ -22,13 +22,13 @@ import { markNoticesReadAction } from "@/server/actions/notices";
 import { myNotifyPrefs, setNotifyPrefAction } from "@/server/actions/notify";
 import { appointCover, endAway, listAwayTargets, passForDesk, setAway, takeBack } from "@/server/actions/overload";
 
-// The members actions refuse with a sentence in the request's language; outside a request the test names it.
+// The members and overload actions refuse with a sentence in the request's language; outside a request the test names it.
 vi.mock("@/i18n/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/i18n/server")>()), getLocale: async () => "en" }));
 
 const refused = { ok: false, error: BAD_INPUT };
 const said = { ok: false, error: createT("en")("errors.badInput") };
 const saidProblem = { ok: false, error: "refused", problems: [createT("en")("errors.badInput")] };
-const refusedShare = { done: [], refused: [], error: BAD_INPUT };
+const saidShare = { done: [], refused: [], error: createT("en")("errors.badInput") };
 // What a hand-made call can send that the screens never do.
 const notText = 42 as unknown as string;
 const notForm = { slug: "acme" } as unknown as FormData;
@@ -97,11 +97,11 @@ describe("cases actions refuse input of the wrong shape", () => {
     expect(await myNotifyPrefs(notText)).toEqual([]);
   });
   it("overload", async () => {
-    expect(await setAway({ slug: "acme", userId: "u_1", from: "1" as never, to: 2 })).toEqual(refused);
-    expect(await endAway({ slug: "acme", awayId: notText })).toEqual(refused);
-    expect(await takeBack({ slug: "acme", caseIds: "c_1" as never })).toEqual(refusedShare);
+    expect(await setAway({ slug: "acme", userId: "u_1", from: "1" as never, to: 2 })).toEqual(said);
+    expect(await endAway({ slug: "acme", awayId: notText })).toEqual(said);
+    expect(await takeBack({ slug: "acme", caseIds: "c_1" as never })).toEqual(saidShare);
     expect(await listAwayTargets(undefined as never)).toEqual([]);
-    expect(await passForDesk({ slug: "acme", roleId: "r_1", caseIds: ["c_1"], toSeatId: "s_1", why: notText })).toEqual(refusedShare);
-    expect(await appointCover({ slug: notText, roleId: "r_1", seatId: "s_1" })).toEqual(refusedShare);
+    expect(await passForDesk({ slug: "acme", roleId: "r_1", caseIds: ["c_1"], toSeatId: "s_1", why: notText })).toEqual(saidShare);
+    expect(await appointCover({ slug: notText, roleId: "r_1", seatId: "s_1" })).toEqual(saidShare);
   });
 });
