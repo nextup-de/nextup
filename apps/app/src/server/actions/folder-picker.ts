@@ -5,10 +5,15 @@
 import { liveViewer } from "@/server/live-viewer";
 import { foldersOf, SAFE_ID, type PickerAnswer } from "@/features/files/picker";
 import { graphAccessToken } from "@/server/graph-token";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 5_000;
 const SELECT = "id,name,webUrl,folder,parentReference";
+
+const SearchInput = z.tuple([z.string()]);
+const ChildrenInput = z.tuple([z.string(), z.string()]);
 
 async function ask(url: string, what: string): Promise<PickerAnswer> {
   const viewer = await liveViewer();
@@ -33,6 +38,8 @@ async function ask(url: string, what: string): Promise<PickerAnswer> {
 
 /** Folders whose name matches, in the person's own OneDrive and the SharePoint sites they can open. */
 export async function searchFoldersAction(query: string): Promise<PickerAnswer> {
+  // A query that is not text finds nothing, as it did before the check.
+  if (!parseInput(SearchInput, [query])) return { state: "ok", folders: [] };
   const q = typeof query === "string" ? query.trim() : "";
   if (q.length === 0 || q.length > 120) return { state: "ok", folders: [] };
   const escaped = encodeURIComponent(q.replace(/'/g, "''"));
@@ -41,6 +48,7 @@ export async function searchFoldersAction(query: string): Promise<PickerAnswer> 
 
 /** The folders directly inside a folder. */
 export async function childFoldersAction(driveId: string, itemId: string): Promise<PickerAnswer> {
+  if (!parseInput(ChildrenInput, [driveId, itemId])) return { state: "no-access" };
   if (!SAFE_ID.test(driveId) || !SAFE_ID.test(itemId)) return { state: "no-access" };
   return ask(`${GRAPH}/drives/${driveId}/items/${itemId}/children?$select=${SELECT}&$top=200`, "folder children");
 }

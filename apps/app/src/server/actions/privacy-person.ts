@@ -7,16 +7,21 @@ import { confirmMatches } from "@/features/privacy/pseudonymise";
 import { getDb } from "@/lib/db/client";
 import { pseudonymiseUser, type Pseudonymised } from "@/lib/db/pseudonymise";
 import { settingsActor } from "@/server/audit/record";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
 
 export type PseudonymiseRefusal = "not-allowed" | "not-found" | "active" | "self" | "holds-seat" | "already" | "name-mismatch";
-export type PseudonymiseResult = ActionResult<{ label: string }, PseudonymiseRefusal>;
+export type PseudonymiseResult = ActionResult<{ label: string }, PseudonymiseRefusal> | BadInput;
+
+const PseudonymiseInput = z.tuple([z.string(), z.string(), z.string()]);
 
 const refuse = (code: PseudonymiseRefusal): PseudonymiseResult => fail(code);
 
 export async function pseudonymisePerson(slug: string, userId: string, confirmName: string): Promise<PseudonymiseResult> {
+  if (!parseInput(PseudonymiseInput, [slug, userId, confirmName])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return refuse("not-allowed");
   if (typeof userId !== "string" || typeof confirmName !== "string") return refuse("not-found");

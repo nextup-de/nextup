@@ -11,8 +11,13 @@ import { hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
 import { jiraConnFor, readAttachments } from "@/server/jira/attachments";
+import { z } from "zod";
+import { parseInput } from "./input";
+
+const AttachmentsInput = z.tuple([z.string()]);
 
 export async function projectAttachmentsAction(projectId: string): Promise<AttachmentsAnswer> {
+  if (!parseInput(AttachmentsInput, [projectId])) return { state: "no-access" };
   try {
     if (typeof projectId !== "string" || !projectId || projectId.length > 64 || !hasDatabase()) return { state: "no-access" };
     const viewer = await liveViewer();

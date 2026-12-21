@@ -12,6 +12,8 @@ import { hasDatabase } from "@/lib/db/mode";
 import { floorAddressLimit, floorDeviceOf, floorPath, floorSecret, floorUserFromCookie, raiseFromFloor, type FloorRaiseResult } from "@/server/floor/raise";
 import { loadOpenedAt } from "@/server/setup-open";
 import { refund, throttle } from "@/server/throttle";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 const SENT_TTL_SECONDS = 120;
 const USER_TTL_SECONDS = 120;
@@ -20,6 +22,10 @@ export type FloorRaiseFailure = Extract<FloorRaiseResult, { ok: false }>;
 export type FloorSignInResult =
   | { ok: true; name: string }
   | { ok: false; reason: "wrong" | "limited" | "unavailable"; message?: string };
+
+const RaiseInput = z.tuple([z.string(), z.object({ area: z.string(), kind: z.string(), title: z.string(), body: z.string(), nonce: z.string() })]);
+const SignInInput = z.tuple([z.string(), z.string()]);
+const SignOutInput = z.tuple([z.string()]);
 
 async function companyIdOf(slug: string): Promise<string | null> {
   if (!hasDatabase()) return null;
@@ -39,6 +45,7 @@ export async function floorRaiseAction(
   slug: string,
   input: { area: string; kind: string; title: string; body: string; nonce: string },
 ): Promise<FloorRaiseFailure> {
+  if (!parseInput(RaiseInput, [slug, input])) return { ok: false, reason: "unknown" };
   const secret = floorSecret();
   const companyId = await companyIdOf(slug);
   if (!secret || !companyId) return { ok: false, reason: "unknown" };
@@ -62,6 +69,7 @@ export async function floorRaiseAction(
 
 /** A six-digit floor code opens a two-minute floor sign-in for the person it was issued to. */
 export async function floorSignInAction(slug: string, code: string): Promise<FloorSignInResult> {
+  if (!parseInput(SignInInput, [slug, code])) return { ok: false, reason: "unavailable" };
   const secret = floorSecret();
   const companyId = await companyIdOf(slug);
   if (!secret || !companyId) return { ok: false, reason: "unavailable" };
@@ -88,6 +96,7 @@ export async function floorSignInAction(slug: string, code: string): Promise<Flo
 }
 
 export async function floorSignOutAction(slug: string): Promise<void> {
+  if (!parseInput(SignOutInput, [slug])) return;
   (await cookies()).delete({ name: FLOOR_USER_COOKIE, path: floorPath(slug) });
   revalidatePath("/" + slug, "layout");
 }
