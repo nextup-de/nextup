@@ -11,7 +11,9 @@ import { loadSetupCounts } from "@/lib/db/setup-counts";
 import { SAMPLE_COMPANY } from "@/features/settings/demo";
 import { appHost, companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById, companyProfileOf } from "@/lib/db/companies";
+import { userNames } from "@/lib/db/users";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 
 export async function generateMetadata() {
@@ -37,20 +39,14 @@ export default async function CompanySettingsPage({ params }: { params: Promise<
   }
   const admin = await companyAdminOf(company);
   if (!admin) notFound();
-  const db = getDb();
   const [row, profile, counts, last] = await Promise.all([
-    db.company.findUnique({ where: { id: admin.companyId }, select: { name: true, mark: true, stage: true } }),
-    db.companyProfile.findUnique({
-      where: { companyId: admin.companyId },
-      select: { vision: true, mission: true, principles: true, businessModel: true, complianceRules: true },
-    }),
+    companyById(admin.companyId, { name: true, mark: true, stage: true }),
+    companyProfileOf(admin.companyId, { vision: true, mission: true, principles: true, businessModel: true, complianceRules: true }),
     loadSetupCounts(admin.companyId),
     lastAudit(admin.companyId, "audit.company.saved"),
   ]);
   // "Last saved … by …" comes from the audit log; a person who was deleted since shows as how they came in.
-  const by = last?.actorUserId
-    ? await db.user.findFirst({ where: { id: last.actorUserId, companyId: admin.companyId }, select: { id: true, name: true } })
-    : null;
+  const by = await userNames(admin.companyId, [last?.actorUserId]);
   if (!row) notFound();
   return (
     <>
@@ -58,7 +54,7 @@ export default async function CompanySettingsPage({ params }: { params: Promise<
       <CompanyForm
         slug={company}
         address={address}
-        lastSaved={lastSaved(last, new Map(by ? [[by.id, by.name]] : []))}
+        lastSaved={lastSaved(last, by)}
         values={{
           name: row.name,
           mark: row.mark,

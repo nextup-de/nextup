@@ -11,7 +11,8 @@ import { cardState, lastTestOf, type CardKind } from "@/features/identity/sign-i
 import { companyOrigin, companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 import { exportStatus } from "@/lib/db/audit-export";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById } from "@/lib/db/companies";
 import { getIntegration, type IntegrationInfo } from "@/lib/db/integrations";
 import { scimActivity, scimTokenInfo, secondFactorCount, userNameOf } from "@/lib/db/sign-in-page";
 import { companyAdminOf } from "@/server/actions/settings/guard";
@@ -41,7 +42,7 @@ export default async function SignInSettingsPage({ params, searchParams }: { par
   if (!admin) notFound();
   const id = admin.companyId;
   const now = new Date();
-  const co = await getDb().company.findUnique({ where: { id }, select: { name: true, stage: true, entraTenantId: true } });
+  const co = await companyById(id, { name: true, stage: true, entraTenantId: true });
   if (!co) notFound();
   const demo = !holdsRealPeople(co.stage);
   const origin = companyOrigin(slug);

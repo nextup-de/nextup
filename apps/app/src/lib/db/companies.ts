@@ -86,6 +86,26 @@ export async function companyIdBySlug(slug: string, db: Pick<Db, "company"> = ge
   return (await companyBySlug(slug, { id: true }, db))?.id ?? null;
 }
 
+/** The company with this id, only the fields in `select`, or null. Read fresh, as `companyBySlug`. */
+export function companyById<S extends Prisma.CompanySelect>(companyId: string, select: S) {
+  return getDb().company.findUnique({ where: { id: companyId }, select });
+}
+
+/** As `companyById`, but throws when the company is gone: for a page past the guard, where that cannot happen. */
+export function companyByIdOrThrow<S extends Prisma.CompanySelect>(companyId: string, select: S) {
+  return getDb().company.findUniqueOrThrow({ where: { id: companyId }, select });
+}
+
+/** The company's settings row (`CompanyConfig`), only the fields in `select`, or null when it has none yet. */
+export function companyConfigOf<S extends Prisma.CompanyConfigSelect>(companyId: string, select: S) {
+  return getDb().companyConfig.findUnique({ where: { companyId }, select });
+}
+
+/** The company's "About the company" texts (`CompanyProfile`), only the fields in `select`, or null when unwritten. */
+export function companyProfileOf<S extends Prisma.CompanyProfileSelect>(companyId: string, select: S) {
+  return getDb().companyProfile.findUnique({ where: { companyId }, select });
+}
+
 /** Login step 1: which company owns this work-email domain? */
 export async function findCompanyByEmailDomain(email: string): Promise<CompanyRecord | null> {
   const domain = email.split("@")[1]?.toLowerCase();

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { PilotReport } from "@/components/settings/PilotReport";
 import { PilotReportMail } from "@/components/settings/PilotReportMail";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { pilotMailCard } from "@/lib/db/pilot-report-mail";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { loadPilotReport } from "./load";
 
@@ -23,16 +24,11 @@ export default async function PilotReportPage({ params, searchParams }: {
   if (!viewer) notFound();
   const week = (await searchParams).week;
   const { view } = await loadPilotReport(company, viewer.companyId, typeof week === "string" ? week : undefined);
-  const db = getDb();
-  const [managers, prefs, me] = await Promise.all([
-    db.user.findMany({ where: { companyId: viewer.companyId, role: "manager", active: true }, select: { id: true, name: true }, orderBy: [{ name: "asc" }, { id: "asc" }] }),
-    db.notifyPreference.findMany({ where: { companyId: viewer.companyId, template: "pilot.report", on: true }, select: { userId: true } }),
-    db.user.findFirst({ where: { id: viewer.userId, companyId: viewer.companyId }, select: { email: true } }),
-  ]);
+  const mail = await pilotMailCard(viewer.companyId, viewer.userId);
   return (
     <>
       <PilotReport view={view} />
-      <PilotReportMail slug={company} email={me?.email ?? ""} managers={managers} chosen={prefs.map((p) => p.userId)} />
+      <PilotReportMail slug={company} email={mail.email} managers={mail.managers} chosen={mail.chosen} />
     </>
   );
 }

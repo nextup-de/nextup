@@ -7,7 +7,7 @@ import { SETTINGS_SECTIONS, setupStep } from "@/features/settings/sections";
 import { SAMPLE_COMPANY, sampleOpenInput } from "@/features/settings/demo";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { getDb } from "@/lib/db/client";
+import { companyById } from "@/lib/db/companies";
 import { runGoLiveChecks } from "@/lib/db/go-live";
 import { loadSetupCounts } from "@/lib/db/setup-counts";
 import { companyAdminOf } from "@/server/actions/settings/guard";
@@ -36,7 +36,7 @@ export default async function SetupOpenPage({ params }: { params: Promise<{ comp
   await guardPage(company, "/setup/open");
   const admin = await companyAdminOf(company);
   if (!admin) notFound();
-  const row = await getDb().company.findUnique({ where: { id: admin.companyId }, select: { name: true, openedAt: true } });
+  const row = await companyById(admin.companyId, { name: true, openedAt: true });
   if (!row) notFound();
   const held = await countHeldInvitations(admin.companyId);
   if (row.openedAt) return <OpenStep {...common} company={row.name} openedAt={row.openedAt.toISOString()} checks={null} held={held} />;

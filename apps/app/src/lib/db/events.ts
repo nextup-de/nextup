@@ -140,6 +140,19 @@ export async function loadLogForSlug(slug: string, now: Date = new Date()): Prom
 }
 
 /** Has this company already stored an event under this integration idempotency key? */
+/** Up to `limit` events of the company after the sequence number `since`, oldest first: the public events API. */
+export function eventsAfter(companyId: string, since: number, limit: number) {
+  return getDb().caseEvent.findMany({
+    where: { companyId, seq: { gt: since } },
+    orderBy: { seq: "asc" },
+    take: limit,
+    select: {
+      id: true, seq: true, day: true, ts: true,
+      type: true, actor: true, actorUserId: true, targetId: true, payload: true,
+    },
+  });
+}
+
 export async function hasIdemKey(companyId: string, idemKey: string): Promise<boolean> {
   const row = await getDb().caseEvent.findUnique({
     where: { companyId_idemKey: { companyId, idemKey } },

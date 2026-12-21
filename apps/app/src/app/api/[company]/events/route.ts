@@ -7,9 +7,9 @@
 // lib/db. Note the proxy's matcher excludes /api, so these are never host-rewritten - the API is
 // always path-addressed and authenticates by bearer token, never by cookie.
 import { companyBySlug, findCompanyBySlug } from "@/lib/db/companies";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
 import { closedTargets } from "@/lib/db/audience";
-import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
+import { appendEventRow, eventsAfter, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { relabelRows } from "@/lib/db/pseudonymise";
 import { markTokenUsed, resolveToken } from "@/lib/db/tokens";
 import {
@@ -66,15 +66,7 @@ export async function GET(request: Request, { params }: Ctx) {
   const row = await companyBySlug(company, { id: true, demoDay: true });
   if (!row) return json({ error: "No such company." }, 404);
 
-  const rows = await getDb().caseEvent.findMany({
-    where: { companyId: row.id, seq: { gt: since } },
-    orderBy: { seq: "asc" },
-    take: limit,
-    select: {
-      id: true, seq: true, day: true, ts: true,
-      type: true, actor: true, actorUserId: true, targetId: true, payload: true,
-    },
-  });
+  const rows = await eventsAfter(row.id, since, limit);
 
   await markTokenUsed(auth.token.id, auth.token.companyId);
   // A case whose raiser chose who sees it stays inside the app. The cursor still moves past its events.

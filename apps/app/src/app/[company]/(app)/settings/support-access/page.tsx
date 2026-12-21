@@ -7,7 +7,9 @@ import { supportPageState } from "@/features/admin/support-code";
 import { windowOpen } from "@/features/admin/break-glass";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById } from "@/lib/db/companies";
+import { userNames } from "@/lib/db/users";
 import { activeGrant, grantLog, type GrantCursor } from "@/lib/db/support-grants";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { readBreakGlassWindow } from "@/server/break-glass-window";
@@ -37,9 +39,8 @@ export default async function SupportAccessPage({
   if (!hasDatabase() || !process.env.AUTH_SECRET) return <>{head}<SectionCard><p>{t("settingsSupport.noDatabase")}</p></SectionCard></>;
   const admin = await companyAdminOf(company);
   if (!admin) notFound();
-  const db = getDb();
   const now = new Date();
-  const row = await db.company.findUnique({ where: { id: admin.companyId }, select: { stage: true } });
+  const row = await companyById(admin.companyId, { stage: true });
   if (!row || row.stage === "demo") return <>{head}<SectionCard><p data-testid="settings-support-demo">{t("settingsSupport.demo")}</p></SectionCard></>;
 
   const window = await readBreakGlassWindow();
@@ -47,9 +48,7 @@ export default async function SupportAccessPage({
   const [grant, page] = await Promise.all([activeGrant(admin.companyId, now), grantLog(admin.companyId, parseCursor(rawCursor))]);
   const state = supportPageState({ stage: row.stage, grant, breakGlassUntil: bg }, now);
 
-  const ids = [...new Set([grant?.grantedById, ...page.rows.map((r) => r.actorUserId)].filter((x): x is string => Boolean(x)))];
-  const users = ids.length ? await db.user.findMany({ where: { companyId: admin.companyId, id: { in: ids } }, select: { id: true, name: true } }) : [];
-  const names = new Map(users.map((u) => [u.id, u.name]));
+  const names = await userNames(admin.companyId, [grant?.grantedById, ...page.rows.map((r) => r.actorUserId)]);
 
   let view: SupportGrantView | null = null;
   if (grant && state.kind === "open") {

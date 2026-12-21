@@ -12,6 +12,13 @@ export type RetentionState = {
   lastRun: { lastRunAt: Date | null; lastOkAt: Date | null; lastError: string | null; removed: Partial<RetentionTotals> } | null;
 };
 
+/** The last nightly run of every company on this stack, for the public health report: no company, no ids. */
+export async function allRetentionRuns(): Promise<{ lastRunAt: Date | null; lastOkAt: Date | null; lastError: string | null }[]> {
+  const db = getDb();
+  const ids = (await db.company.findMany({ select: { id: true } })).map((c) => c.id);
+  return ids.length ? db.retentionRun.findMany({ where: { companyId: { in: ids } }, select: { lastRunAt: true, lastOkAt: true, lastError: true } }) : [];
+}
+
 export async function loadRetention(companyId: string): Promise<RetentionState> {
   const db = getDb();
   const [rows, cfg, run] = await Promise.all([

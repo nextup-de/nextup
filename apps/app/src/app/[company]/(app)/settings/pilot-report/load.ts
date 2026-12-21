@@ -4,8 +4,8 @@ import type { PilotReportView, WeekRow } from "@/components/settings/PilotReport
 import { berlinDate } from "@/features/clock/calendar";
 import type { PilotReport } from "@/features/metrics/types";
 import { isMonday, weekPeriod } from "@/features/pilot/weeks";
-import { getDb } from "@/lib/db/client";
 import { loadCalendar } from "@/lib/db/calendar";
+import { companyByIdOrThrow } from "@/lib/db/companies";
 import { pilotReport } from "@/lib/db/pilot-report";
 import { pilotWeekList } from "@/lib/db/pilot-week";
 import { loadCompanyRules } from "@/lib/db/rules";
@@ -37,8 +37,7 @@ function rowOf(base: { monday: string; week: number; pilotWeek: number; from: st
 
 /** `weekParam` is the Monday (yyyy-mm-dd) of the week; anything else means the newest week. */
 export async function loadPilotReport(slug: string, companyId: string, weekParam: string | undefined, now: Date = new Date()): Promise<LoadedReport> {
-  const db = getDb();
-  const company = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { name: true, stage: true, demoDay: true } });
+  const company = await companyByIdOrThrow(companyId, { name: true, stage: true, demoDay: true });
   const rules = await loadCompanyRules(companyId);
   const hrefs = {
     dashboardHref: `/${slug}/dashboard`,
