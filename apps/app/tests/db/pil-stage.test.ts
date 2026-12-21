@@ -1,4 +1,4 @@
-// PIL-A1: moving the stage from Go-live (lib/db/go-live.ts, the settings actions) and by platform job, on a real Postgres.
+// PIL-A1: moving the stage from Go-live (server/read-models/go-live.ts, the settings actions) and by platform job, on a real Postgres.
 // No test reaches a relay or a backup volume: both are mocked.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
@@ -22,7 +22,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { getDb } from "@/lib/db/client";
 import { recordAgreement } from "@/lib/db/agreements";
-import { stageMoves } from "@/lib/db/go-live";
+import { stageMoves } from "@/server/read-models/go-live";
 import { checkGoLiveAction, moveStageAction } from "@/server/actions/settings/go-live";
 import { pullPlatformJobs } from "@/server/platform-jobs-sync";
 

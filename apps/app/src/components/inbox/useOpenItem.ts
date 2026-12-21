@@ -1,7 +1,7 @@
 "use client";
 // The item that is open in the inbox, in the one shape IdeaDetail / IdeaDetailPhone take: its brief, the feed, what is
-// already in motion and where each decision goes. The same facts the leader inbox shows (components/dashboard/leader/
-// InboxView), read from the same context, so a decide item behaves the same wherever it opens.
+// already in motion and where each decision goes. The same facts the inbox page shows (components/inbox/
+// InboxPage), read from the same context, so a decide item behaves the same wherever it opens.
 import { exportHtml } from "@/features/ideas/export";
 import { ideaExport } from "@/features/ideas/idea-export";
 import { backFrom } from "@/features/cases/back";
