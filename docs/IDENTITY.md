@@ -28,7 +28,7 @@ Anonymous handles for members (`features/auth/handle.ts`, `newHandle`, `needsHan
 
 ## Backfill
 
-Companies stored before IDN have events whose `actor` and payload name people, and seats without users. `backfillIdentity()` (`src/lib/db/identity-backfill.ts`) rewrites them once (PILOT/HQ5), for every company:
+Companies stored before IDN have events whose `actor` and payload name people, and seats without users. `backfillIdentity()` (`src/server/identity-backfill.ts`) rewrites them once (PILOT/HQ5), for every company:
 
 1. `bindDemoCompany`: seats with no user get the user whose name or handle equals the seat label; the stored seed is bound to seat and user ids.
 2. Its events, by `seq`: `actorUserId` where it is null and `userByLabel(actor)` finds one user, and the payload ids (`assigneeRoleHolderId`, `toRoleHolderId`, `invitedUserIds`, `leadUserId`, `userId`, `toUserId`, `ownerUserId`) where absent and the label finds a user or seat.

@@ -13,7 +13,7 @@ import { invalidateFlags } from "@/features/flags";
 import type { AgentReply } from "@/features/agent/contract";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { appendEventRow } from "@/lib/db/events";
 import { saveIntegration, setIntegrationOn } from "@/lib/db/integrations";
 import { ensureMovSinceDay } from "@/lib/db/rules";
