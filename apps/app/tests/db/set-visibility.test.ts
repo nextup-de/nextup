@@ -7,7 +7,7 @@ import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { peopleForSeats } from "./test-company";
 import { appendEventRow } from "@/lib/db/events";
 import { caseView } from "@/lib/db/projections/readers";

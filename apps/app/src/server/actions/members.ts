@@ -16,7 +16,7 @@ import { isRole, reactivateProblem, roleChangeProblem, validateNewMember, type M
 import { companySeed } from "@/lib/db/companies";
 import type { Seed } from "@/features/demo/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
-import { deactivateUser } from "@/lib/db/directory";
+import { deactivateUser } from "@/server/directory/apply";
 import { pseudonymOf } from "@/lib/db/pseudonymise";
 import { hasVerifiedEmail } from "@/features/privacy/export";
 import { linkSeat } from "@/lib/db/org-edit";

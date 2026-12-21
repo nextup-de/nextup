@@ -2,9 +2,9 @@
 // `pilotReport`. Every query names the company. The result holds numbers and unit labels, never a person.
 import { pilotWeeks, weekPeriod, type PilotWeek, type PilotWeeks, type StageMove } from "@/features/pilot/weeks";
 import type { PilotReport, Period } from "@/features/metrics/types";
-import { getDb } from "./client";
-import { loadCalendar } from "./calendar";
-import { pilotReport } from "./pilot-report";
+import { getDb } from "@/lib/db/client";
+import { loadCalendar } from "@/lib/db/calendar";
+import { pilotReport } from "@/server/read-models/pilot-report";
 
 const STAGE_ACTION = "audit.company.stage";
 

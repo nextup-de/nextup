@@ -3,7 +3,7 @@
 import type { DirectoryEntry } from "@nextup/contracts/public";
 import { Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db/client";
-import { applyDirectoryDelta, deactivateUser } from "@/lib/db/directory";
+import { applyDirectoryDelta, deactivateUser } from "@/server/directory/apply";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
 import type { DirectoryCounts } from "@/features/directory";
 import {

@@ -108,7 +108,7 @@ The clock decides when; the agent writes what (Q7.17, D12).
 
 - **The agent writes no clock fact** and never moves, skips or edits one. Its events (`agent.*`) are not activity: MOV's `lastActivityDay` counts none,
   so a suggestion, an acceptance or a switch moves **no escalation date**. The quiet reminder, the stalled fact for the sponsor and the rest come on
-  the days they would without the agent; the acceptance (`tests/e2e/db/agt.spec.ts`) checks the stalled fact on its day after an accepted nudge.
+  the days they would without the agent; the acceptance (`tests/e2e/db/agent.spec.ts`) checks the stalled fact on its day after an accepted nudge.
 - **The rides.** An Unblock exists only riding on a `clock.due` fact MOV wrote on the project since the agent's previous run, of kind `quiet`, `stalled`,
   `late` or `blocked`: `agent.suggested` carries `ridesOn` (the fact's event id) and `stepId`.
 - **An accepted nudge is that step's reminder.** MOV reminds each person once per fact, and its next fact for the step or project is an escalation, so

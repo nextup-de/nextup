@@ -98,4 +98,4 @@ make it a yes and the day it comes back) and a track of where the idea stands; t
 see the day a discussion is expected to end. Desks can merge a duplicate into the first idea or link related ones; the raiser of a merged idea
 is not mailed, they see it on My cases. The case page marks a raiser who has left as inactive.
 
-Acceptance: `apps/app/tests/e2e/db/see.spec.ts` (one story on a sandbox company with the AI, Teams, Jira and Microsoft 365 off).
+Acceptance: `apps/app/tests/e2e/db/case-links.spec.ts` (one story on a sandbox company with the AI, Teams, Jira and Microsoft 365 off).

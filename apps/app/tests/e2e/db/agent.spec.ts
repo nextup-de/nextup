@@ -14,7 +14,7 @@
 //     the expiry runs, which dismisses it as expired.
 //
 // Set up in the database where the UI is not the point: the org, the raised idea, the running project and the clock, planner and agent passes. Own
-// company, made straight in the database and deleted at the end, like mov.spec.ts. Run on any weekday: every day below is a working-day number
+// company, made straight in the database and deleted at the end, like project-moves.spec.ts. Run on any weekday: every day below is a working-day number
 // counted from today. The recorded brain tests the path and the schema; it says nothing of the German plan quality or of the cost in production.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, test } from "../helpers";

@@ -5,8 +5,8 @@
 import { contentOnly } from "@/features/demo/content";
 import { bindDemoIds, userByLabel, type DemoUser } from "@/features/demo/identity";
 import { isSeed, parseSeed, toSeedJson } from "@/features/demo/parse";
-import { getDb } from "./client";
-import { loadSeats } from "./holders";
+import { getDb } from "@/lib/db/client";
+import { loadSeats } from "@/lib/db/holders";
 
 /**
  * Sets userId on every seat with none whose label names exactly one user, then stores the seed bound

@@ -14,8 +14,8 @@ import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { saveBaseline } from "@/lib/db/baseline";
 import { appendEventRow } from "@/lib/db/events";
-import { dashboardData } from "@/lib/db/metrics";
-import { pilotReport } from "@/lib/db/pilot-report";
+import { dashboardData } from "@/server/read-models/metrics";
+import { pilotReport } from "@/server/read-models/pilot-report";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
 import { recordAudit } from "@/server/audit/record";
 

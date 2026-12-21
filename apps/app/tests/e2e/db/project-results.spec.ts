@@ -15,7 +15,7 @@
 // Set up in the database where the UI is not the point: the org, the raised idea, the draft project up to its baseline and the planner and
 // clock passes. The UI works out "today" from the real clock, so to reach the first check the project's history is moved back by CHECK_DAYS
 // working days once the project is marked done (see `moveHistoryBack`): the check then opens today. Own company, made straight in the database
-// and deleted at the end, like mov.spec.ts, set.spec.ts and loop.spec.ts. Run on any weekday.
+// and deleted at the end, like project-moves.spec.ts, project-draft.spec.ts and loop.spec.ts. Run on any weekday.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, setupStep, test } from "../helpers";
 import { meFor, type Actor } from "../../../src/features/auth/identity";

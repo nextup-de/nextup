@@ -25,7 +25,7 @@ import { appendEventRow, loadLog, loadLogAround } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { prepareCaseAppend } from "./append/case";
 import { z } from "zod";
-import { BAD_INPUT, badInput, parseInput } from "./input";
+import { badInputSentence, parseInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 
 type Ctx = { viewer: Viewer; seed: Seed; state: State; log: Awaited<ReturnType<typeof loadLog>>; above: SeatAbove; t: T; locale: Locale };
@@ -72,7 +72,7 @@ const CoverInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), sea
 
 /** Sets an absence of a person: themselves, a company admin, or the holder of the seat directly above them. No reason is asked and none is kept. */
 export async function setAway(input: { slug: string; userId: string; from: number; to: number }): Promise<AwayOutcome> {
-  if (!parseInput(SetAwayInput, [input])) return badInput();
+  if (!parseInput(SetAwayInput, [input])) return fail(await badInputSentence());
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
@@ -94,7 +94,7 @@ export async function setAway(input: { slug: string; userId: string; from: numbe
 
 /** Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as setting it. */
 export async function endAway(input: { slug: string; awayId: string }): Promise<AwayOutcome> {
-  if (!parseInput(EndAwayInput, [input])) return badInput();
+  if (!parseInput(EndAwayInput, [input])) return fail(await badInputSentence());
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
@@ -120,7 +120,7 @@ export type ShareOutcome = { done: string[]; refused: Refused[]; error?: string 
  * seat it was handed away from, why 'takeback', written as system:cover with the person in `takenBy`, so it is no pass of anybody (the reasoned no counts people's only).
  */
 export async function takeBack(input: { slug: string; caseIds: string[] }): Promise<ShareOutcome> {
-  if (!parseInput(TakeBackInput, [input])) return { done: [], refused: [], error: BAD_INPUT };
+  if (!parseInput(TakeBackInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
   const ids = Array.isArray(input?.caseIds) ? input.caseIds.filter((id): id is string => typeof id === "string" && id !== "" && id.length <= 64).slice(0, 200) : [];
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", ids);
   if (!begun.ok) return { done: [], refused: [], error: begun.error };
@@ -168,7 +168,7 @@ export async function listAwayTargets(input: { slug: string }): Promise<AwayTarg
  * clock-reason and the reasoned no's pass rules apply unchanged) and through the case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
  */
 export async function passForDesk(input: { slug: string; roleId: string; caseIds: string[]; toSeatId: string; why: string }): Promise<ShareOutcome> {
-  if (!parseInput(PassInput, [input])) return { done: [], refused: [], error: BAD_INPUT };
+  if (!parseInput(PassInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
   const ids = Array.isArray(input?.caseIds) ? input.caseIds.filter((id): id is string => typeof id === "string" && id !== "" && id.length <= 64).slice(0, 200) : [];
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", "company");
   if (!begun.ok) return { done: [], refused: [], error: begun.error };
@@ -204,7 +204,7 @@ export async function passForDesk(input: { slug: string; roleId: string; caseIds
  * result names the seat in `done`; a refusal names it in `refused` (the field is called caseId for both actions). Adding a holder stays in Settings, Org.
  */
 export async function appointCover(input: { slug: string; roleId: string; seatId: string }): Promise<ShareOutcome> {
-  if (!parseInput(CoverInput, [input])) return { done: [], refused: [], error: BAD_INPUT };
+  if (!parseInput(CoverInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", "company");
   if (!begun.ok) return { done: [], refused: [], error: begun.error };
   const { viewer, seed, state, above, t } = begun.ctx;

@@ -5,11 +5,11 @@
 // A demo stack gets its company from prisma/seed.ts. A real stack (stack/install.sh --stage real)
 // is not seeded, so without this its database has no company and every page, /login included,
 // is a 404. This adds only the company itself, closed and without people, and copies in the Entra
-// tenant ID that install.sh --entra-tenant-id wrote, once. The rules: src/lib/db/bootstrap-company.ts.
+// tenant ID that install.sh --entra-tenant-id wrote, once. The rules: src/server/bootstrap-company.ts.
 //
 // Idempotent and hands-off: an existing company is never touched (but for that one tenant copy), so a
 // restart or a new image cannot undo what the company's admin changed.
-import { bootstrapCompany } from "../src/lib/db/bootstrap-company";
+import { bootstrapCompany } from "@/server/bootstrap-company";
 import { getDb } from "../src/lib/db/client";
 
 // Same rule as prisma7.config.ts: .env.local on a laptop, the environment everywhere else.

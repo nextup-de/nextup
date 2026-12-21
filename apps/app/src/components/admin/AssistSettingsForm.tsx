@@ -5,7 +5,8 @@ import { Field } from "@/components/ui/Field";
 import { LEVEL_LABEL, type Level } from "@/features/assist/classify";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
-import { saveAssistSettingsAction, type AssistSettingsState } from "@/server/actions/assist-admin";
+import { saveAssistSettingsAction, type AssistSettingsCode, type AssistSettingsState } from "@/server/actions/assist-admin";
+import { refusalOf } from "@/server/actions/result";
 import c from "@/app/admin/people/console.module.css";
 
 type Props = {
@@ -28,13 +29,14 @@ const ERR = {
   "support-read-only": "adminPrivacy.errSupportReadOnly",
   "no-database": "adminPrivacy.errNoDatabase",
   invalid: "adminPrivacy.errInvalid",
-} as const satisfies Record<Exclude<NonNullable<AssistSettingsState["code"]>, "bad-pattern">, MessageKey>;
+} as const satisfies Record<Exclude<AssistSettingsCode, "bad-pattern">, MessageKey>;
 
 const CEILINGS: Level[] = ["public", "internal", "confidential"];
 
 export function AssistSettingsForm(p: Props) {
   const t = useT();
-  const [state, act, pending] = useActionState<AssistSettingsState, FormData>(saveAssistSettingsAction, {});
+  const [state, act, pending] = useActionState<AssistSettingsState | null, FormData>(saveAssistSettingsAction, null);
+  const bad = refusalOf(state);
   return (
     <form action={act} className={c.form}>
       <Field id="assistant" label={t("adminPrivacy.fieldAssistant")} hint={t("adminPrivacy.fieldAssistantHint")}>
@@ -69,8 +71,8 @@ export function AssistSettingsForm(p: Props) {
       <Field id="patterns" label={t("adminPrivacy.fieldPatterns")} hint={t("adminPrivacy.fieldPatternsHint")}>
         <textarea className="nh-input" id="patterns" name="patterns" rows={2} defaultValue={p.patterns.join("\n")} />
       </Field>
-      {state.code ? <p className={c.note} data-tone="error" role="alert" data-testid="console-assistant-error">{state.code === "bad-pattern" ? t("adminPrivacy.errBadPattern", { pattern: state.detail ?? "" }) : t(ERR[state.code])}</p> : null}
-      {state.ok ? <p className={c.note} data-tone="ok" role="status">{t("adminPrivacy.saved")}</p> : null}
+      {bad ? <p className={c.note} data-tone="error" role="alert" data-testid="console-assistant-error">{bad.error === "bad-pattern" ? t("adminPrivacy.errBadPattern", { pattern: bad.detail ?? "" }) : t(ERR[bad.error])}</p> : null}
+      {state?.ok ? <p className={c.note} data-tone="ok" role="status">{t("adminPrivacy.saved")}</p> : null}
       <div className={c.foot}>
         <button className={c.primary} type="submit" disabled={pending} data-testid="console-assistant-save">{pending ? t("adminPrivacy.saving") : t("adminPrivacy.save")}</button>
       </div>

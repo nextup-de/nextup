@@ -3,7 +3,7 @@
 // reads the first one's answer and its decision before it checks anything. Every query names the company at the top level, so the tenant guard sees it.
 import type { CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { logFromRows, type EventRow } from "@/features/cases/persist";
-import { DEFAULT_CALENDAR } from "@/features/clock";
+import { DEFAULT_CALENDAR } from "@/features/clock/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { companyDay } from "./events";

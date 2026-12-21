@@ -15,7 +15,7 @@ import { entraApp } from "@/features/auth/entra";
 import { sourceKind, type DirectoryCounts, type DirectorySourceKind } from "@/features/directory";
 import { addHeld, heldSentence, NOBODY_HELD } from "@/features/directory/apply";
 import { getDb, hasDatabase } from "@/lib/db/client";
-import { applyDirectoryDelta } from "@/lib/db/directory";
+import { applyDirectoryDelta } from "@/server/directory/apply";
 import {
   claimDirectoryLease, companiesWithDirectoryOn, loadDirectoryRun, recordDirectoryRun, releaseDirectoryLease,
   saveDirectoryCursor,

@@ -3,7 +3,7 @@ import type { EventLog } from "@/features/cases/events";
 import { logFromRows, type EventRow, type NewEventRow } from "@/features/cases/persist";
 import type { Seed } from "@/features/demo/types";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
-import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock";
+import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { companyBySlug } from "./companies";

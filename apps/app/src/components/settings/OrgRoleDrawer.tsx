@@ -57,7 +57,7 @@ export function OrgRoleDrawer({ v, slug, knowledge: k, members, demo, errorLine 
             </span></label>
           {error !== "settingsOrg.errRoleOnRoute" ? errorLine : null}
         </div>
-        <div className={s.drawerFoot}>
+        <div className={s.drawerFoot} data-bottom-bar="">
           {roleEdit ? <button type="button" className={s.ghostDanger} onClick={() => setConfirm({ kind: "role", role: roleEdit })} data-testid="settings-org-role-remove">{t("settingsOrg.deleteRole")}</button> : <span />}
           <span className={s.dialogButtons}>
             <button type="button" className={s.soft} onClick={() => setRoleDrawer(null)}>{t("settingsOrg.cancel")}</button>

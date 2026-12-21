@@ -116,7 +116,7 @@ status is one of done, your turn, waiting, problem or not used. `setupPhases(fac
 
 Tests: `apps/app/tests/unit/adm/setup-phases.test.ts`, `apps/app/tests/unit/adm/setup-declined.test.ts`,
 `apps/app/tests/db/setup-declined.test.ts`, `apps/app/tests/e2e/db/setup-overview.spec.ts`, and the stack admin and support
-session in `apps/app/tests/e2e/db/itc-console.spec.ts`.
+session in `apps/app/tests/e2e/db/console.spec.ts`.
 
 ### Go-live: agreements and the move to pilot
 

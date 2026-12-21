@@ -11,7 +11,7 @@ Every company with the sync switched on (`DirectoryRun.on`, set in `/admin`) and
 1. It takes the company's lease (one runner per company, also across processes; a dead round loses it after 10 minutes).
 2. The Graph adapter (`server/directory/graph.ts`) reads `users/delta` page by page with an app-only token, from the stored
    cursor (the first round is a full read). At most 50 pages a round.
-3. Each page is applied by `applyDirectoryDelta` (`lib/db/directory.ts`, planned by the pure `planDirectoryDelta`):
+3. Each page is applied by `applyDirectoryDelta` (`server/directory/apply.ts`, planned by the pure `planDirectoryDelta`):
    - **New user:** created as `member` with a handle, the work email, department, job title, manager and employeeId. No seat
      is created; seats come from the Microsoft sign-in or an admin.
    - **Mover:** a changed department moves the user to the matching unit. Role and seats are never changed by the sync.

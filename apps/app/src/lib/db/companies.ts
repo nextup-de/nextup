@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import type { Role } from "@/config/roles";
 import type { DemoCompany, DemoUser } from "@/features/tenant/demo-companies";
 import type { Seed } from "@/features/demo/types";
-import { DEMO_CLOCK } from "@/features/clock";
+import { DEMO_CLOCK } from "@/features/clock/types";
 import { parseSeed } from "@/features/demo/parse";
 import { structureSeed, type Knowledge } from "@/features/knowledge";
 import { loadApprovalConfig } from "./approvals-config";

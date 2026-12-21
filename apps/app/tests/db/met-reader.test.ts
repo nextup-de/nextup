@@ -10,7 +10,7 @@ import { SEED } from "@/features/demo/seed";
 import { createT } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { dashboardData, ledgerInputs } from "@/lib/db/metrics";
+import { dashboardData, ledgerInputs } from "@/server/read-models/metrics";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
 
 let viewer: Viewer | null = null;

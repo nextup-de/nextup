@@ -10,7 +10,7 @@ import { saveConversation } from "@/lib/db/teams";
 import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { prefsOf, setPref } from "@/lib/db/notify-prefs";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { DEFAULT_CALENDAR } from "@/features/clock";

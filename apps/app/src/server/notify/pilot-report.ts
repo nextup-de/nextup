@@ -11,7 +11,7 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { prefsOf } from "@/lib/db/notify-prefs";
 import { enqueue, type OutboxDraft } from "@/lib/db/outbox";
-import { pilotWeek } from "@/lib/db/pilot-week";
+import { pilotWeek } from "@/server/read-models/pilot-week";
 import { companyBaseUrl } from "@/server/case-notice";
 import { DIGEST_HOUR } from "./digest";
 
