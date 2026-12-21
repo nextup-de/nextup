@@ -16,12 +16,13 @@ import { importMeasuresAction, type ImportCode } from "@/server/actions/measures
 import { useRights, useSend } from "./parts";
 import { IMPACT_FIELDS, num } from "./measureInput";
 
-const IMPORT_ERR: Record<ImportCode, "projects.importErr_tooLarge" | "projects.importErr_noRows" | "projects.importErr_noMetric" | "projects.importErr_notAllowed" | "projects.importErr_closedCheck"> = {
+const IMPORT_ERR: Record<ImportCode | "errors.badInput", "projects.importErr_tooLarge" | "projects.importErr_noRows" | "projects.importErr_noMetric" | "projects.importErr_notAllowed" | "projects.importErr_closedCheck" | "errors.badInput"> = {
   "too-large": "projects.importErr_tooLarge",
   "no-rows": "projects.importErr_noRows",
   "no-metric": "projects.importErr_noMetric",
   "not-allowed": "projects.importErr_notAllowed",
   "closed-check": "projects.importErr_closedCheck",
+  "errors.badInput": "errors.badInput",
 };
 
 export type MeasureCheckState = ReturnType<typeof useMeasureCheck>;

@@ -39,6 +39,7 @@ import { kickFolders } from "@/server/files/auto-folder";
 import { proposeOnRaise } from "@/server/routing";
 import { getLocale } from "@/i18n/server";
 import { createT } from "@/i18n";
+import { badInput, parseInput } from "./input";
 
 // Same ceiling as the integration endpoint (features/integrations MAX_PAYLOAD_BYTES): one event
 // is a title, a body and a few ids, never a file.
@@ -59,6 +60,10 @@ const Input = z.object({
 
 export type AppendInput = z.input<typeof Input>;
 export type AppendOutcome = { ok: true } | { ok: false; error: string };
+
+const SlugInput = z.tuple([z.string()]);
+const DeleteAddedInput = z.tuple([z.string(), z.array(z.string())]);
+const SwitchUserInput = z.tuple([z.string(), z.string()]);
 
 /** Only a manager may move everyone's clock or wipe the company's history. */
 const isDemoOwner = (role: string) => role === "manager";
@@ -166,6 +171,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
 
 /** Dev panel: put this company back to its seed. Shared - it resets for everyone. */
 export async function resetCompanyAction(slug: string): Promise<AppendOutcome> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const t = createT(await getLocale());
   if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
   const viewer = await getViewerFor(slug);
@@ -181,6 +187,7 @@ export async function resetCompanyAction(slug: string): Promise<AppendOutcome> {
 
 /** Dev panel: drop the cases raised during this demo, keeping the seed ones. */
 export async function deleteAddedAction(slug: string, caseIds: string[]): Promise<AppendOutcome> {
+  if (!parseInput(DeleteAddedInput, [slug, caseIds])) return badInput();
   const t = createT(await getLocale());
   if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
   const viewer = await getViewerFor(slug);
@@ -196,6 +203,7 @@ export async function deleteAddedAction(slug: string, caseIds: string[]): Promis
 
 /** Dev panel, demo stage only: become one of this company's other people. */
 export async function switchUserAction(slug: string, userId: string): Promise<AppendOutcome> {
+  if (!parseInput(SwitchUserInput, [slug, userId])) return badInput();
   const t = createT(await getLocale());
   if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
   const viewer = await getViewerFor(slug);

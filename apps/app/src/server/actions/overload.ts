@@ -24,6 +24,8 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { appendEventRow, loadLog, loadLogAround } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { prepareCaseAppend } from "./append/case";
+import { z } from "zod";
+import { BAD_INPUT, badInput, parseInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 
 type Ctx = { viewer: Viewer; seed: Seed; state: State; log: Awaited<ReturnType<typeof loadLog>>; above: SeatAbove; t: T; locale: Locale };
@@ -60,8 +62,17 @@ async function memberOf(companyId: string, userId: unknown): Promise<{ userId: s
 
 const SET_AWAY_KEYS = ["slug", "userId", "from", "to"];
 
+// Shape only: the person, the days, the span, the desk and the seat are resolved and judged by each action below.
+const SetAwayInput = z.tuple([z.object({ slug: z.string(), userId: z.string(), from: z.number(), to: z.number() })]);
+const EndAwayInput = z.tuple([z.object({ slug: z.string(), awayId: z.string() })]);
+const TakeBackInput = z.tuple([z.object({ slug: z.string(), caseIds: z.array(z.string()) })]);
+const ListInput = z.tuple([z.object({ slug: z.string() })]);
+const PassInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), caseIds: z.array(z.string()), toSeatId: z.string(), why: z.string() })]);
+const CoverInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), seatId: z.string() })]);
+
 /** Sets an absence of a person: themselves, a company admin, or the holder of the seat directly above them (D31). No reason is asked and none is kept (D3). */
 export async function setAway(input: { slug: string; userId: string; from: number; to: number }): Promise<AwayOutcome> {
+  if (!parseInput(SetAwayInput, [input])) return badInput();
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
@@ -83,6 +94,7 @@ export async function setAway(input: { slug: string; userId: string; from: numbe
 
 /** Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as setting it (D19, D31). */
 export async function endAway(input: { slug: string; awayId: string }): Promise<AwayOutcome> {
+  if (!parseInput(EndAwayInput, [input])) return badInput();
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
@@ -108,6 +120,7 @@ export type ShareOutcome = { done: string[]; refused: Refused[]; error?: string 
  * seat it was handed away from, why 'takeback', written as system:cover with the person in `takenBy`, so it is no pass of anybody (NOR counts people's only).
  */
 export async function takeBack(input: { slug: string; caseIds: string[] }): Promise<ShareOutcome> {
+  if (!parseInput(TakeBackInput, [input])) return { done: [], refused: [], error: BAD_INPUT };
   const ids = Array.isArray(input?.caseIds) ? input.caseIds.filter((id): id is string => typeof id === "string" && id !== "" && id.length <= 64).slice(0, 200) : [];
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", ids);
   if (!begun.ok) return { done: [], refused: [], error: begun.error };
@@ -140,6 +153,7 @@ export type AwayTarget = { userId: string; name: string; span: { awayId: string;
 
 /** The people the viewer may set away, each with the current or next span and nothing else about them (D31): a company admin sees every active member, a seat holder the people directly below. */
 export async function listAwayTargets(input: { slug: string }): Promise<AwayTarget[]> {
+  if (!parseInput(ListInput, [input])) return [];
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
   if (!begun.ok) return [];
   const { viewer, state, above } = begun.ctx;
@@ -154,6 +168,7 @@ export async function listAwayTargets(input: { slug: string }): Promise<AwayTarg
  * clock-reason and NOR's pass rules apply unchanged) and through the case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
  */
 export async function passForDesk(input: { slug: string; roleId: string; caseIds: string[]; toSeatId: string; why: string }): Promise<ShareOutcome> {
+  if (!parseInput(PassInput, [input])) return { done: [], refused: [], error: BAD_INPUT };
   const ids = Array.isArray(input?.caseIds) ? input.caseIds.filter((id): id is string => typeof id === "string" && id !== "" && id.length <= 64).slice(0, 200) : [];
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", "company");
   if (!begun.ok) return { done: [], refused: [], error: begun.error };
@@ -189,6 +204,7 @@ export async function passForDesk(input: { slug: string; roleId: string; caseIds
  * result names the seat in `done`; a refusal names it in `refused` (the field is called caseId for both actions). Adding a holder stays in Settings, Org.
  */
 export async function appointCover(input: { slug: string; roleId: string; seatId: string }): Promise<ShareOutcome> {
+  if (!parseInput(CoverInput, [input])) return { done: [], refused: [], error: BAD_INPUT };
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", "company");
   if (!begun.ok) return { done: [], refused: [], error: begun.error };
   const { viewer, seed, state, above, t } = begun.ctx;

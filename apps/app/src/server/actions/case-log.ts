@@ -6,13 +6,17 @@ import type { SeedCase } from "@/features/demo/types";
 import type { SeedProject } from "@/features/projects/types";
 import { getViewerFor } from "@/features/auth/session";
 import { loadCaseFor } from "@/lib/db/viewer-log";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 export type CaseLogResult =
   | { ok: true; events: CaseEvent[]; seedCase: SeedCase | null; seedProjects: SeedProject[] }
   | { ok: false };
 
+const LogInput = z.tuple([z.string(), z.string()]);
+
 export async function loadCaseLog(slug: string, caseId: string): Promise<CaseLogResult> {
-  if (typeof slug !== "string" || typeof caseId !== "string") return { ok: false };
+  if (!parseInput(LogInput, [slug, caseId])) return { ok: false };
   const viewer = await getViewerFor(slug);
   if (!viewer) return { ok: false };
   try {
