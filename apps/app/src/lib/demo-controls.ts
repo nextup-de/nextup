@@ -27,7 +27,7 @@ export const subscribeRaiseHooks = (f: () => void) => { subs.add(f); return () =
 export const getRaiseHooks = () => hooks;
 export const noRaiseHooks = () => NONE;
 
-// The case open in the team leader's inbox (components/dashboard/leader/InboxView.tsx), so the controls pass
+// The case open in the team leader's inbox (components/inbox/InboxPage.tsx), so the controls pass
 // "Open the idea" over when the presenter opened it on the page. Returns the clear function, for an effect.
 let inboxCase: string | null = null;
 const caseSubs = new Set<() => void>();

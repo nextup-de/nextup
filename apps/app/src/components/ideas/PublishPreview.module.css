@@ -66,7 +66,7 @@
 .card[data-locked] .dashed, .card[data-locked] .x, .card[data-locked] .addFile { display: none; }
 .card[data-locked] .title:hover, .card[data-locked] .desc:hover, .card[data-locked] .ctx:hover, .card[data-locked] .promptText:hover,
 .card[data-locked] .title:focus, .card[data-locked] .desc:focus, .card[data-locked] .ctx:focus, .card[data-locked] .promptText:focus { background: transparent; box-shadow: none; }
-/* The Idea view (RaiseSheets.tsx IdeaSheet): the same card on the page, a head (once published) and a hint around it. */
+/* The Idea view (IdeaSheet.tsx): the same card on the page, a head (once published) and a hint around it. */
 .sheetHead { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: 0 var(--nh-sp-4); }
 .sheetHint { padding: 0 var(--nh-sp-4); font-size: var(--nh-fs-sm); color: var(--nh-mute); }
 
