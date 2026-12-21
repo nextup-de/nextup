@@ -13,8 +13,6 @@ import {
   issueMemberCodeAction,
   memberSeatAction,
   setMemberRoleAction,
-  type CodeState,
-  type InviteState,
   type MemberRow,
   type RemoveState,
   type RoleState,
@@ -22,13 +20,14 @@ import {
 } from "@/server/actions/members";
 import { enrolledManagersAction, resetTotpAction } from "@/server/actions/settings/totp-reset";
 
-type Coded = CodeState & Pick<InviteState, "problems" | "warnings" | "mailed" | "mailError" | "held">;
+/** What the one code/add/invite notice shows: the actions' answers flattened into one view state. */
+type Coded = { name?: string; code?: string; error?: string; problems?: string[]; warnings?: string[]; mailed?: boolean; mailError?: string; held?: boolean };
 
 export type MembersState = ReturnType<typeof useMembersView>;
 
 export function useMembersView({ slug, members, demo }: { slug: string; members: MemberRow[]; demo?: boolean }) {
   const t = useT();
-  const [roled, setRole, saving] = useActionState<RoleState, FormData>(setMemberRoleAction, {});
+  const [roled, setRole, saving] = useActionState<RoleState | null, FormData>(setMemberRoleAction, null);
   const [adding, setAdding] = useState<"add" | "invite" | null>(null);
   const [copied, setCopied] = useState(false);
   // Adding a person and "New code" share one state, so the code on screen is always the latest.
@@ -36,24 +35,28 @@ export function useMembersView({ slug, members, demo }: { slug: string; members:
   const [coded, codeAction, coding] = useActionState<Coded, FormData>(async (_prev, form) => {
     setCopied(false);
     if (form.get("intent") === "add") {
-      const r = await addMemberAction({}, form);
-      if (r.added?.code && !r.problems?.length) setAdding(null);
-      return { ...r.added, problems: r.problems, warnings: r.warnings };
+      const r = await addMemberAction(null, form);
+      if (!r.ok) return { problems: r.problems };
+      if (r.data.added.code) setAdding(null);
+      return { ...r.data.added, warnings: r.data.warnings };
     }
     if (form.get("intent") === "invite") {
-      const r = await inviteMemberAction({}, form);
-      if (r.added && !r.problems?.length) setAdding(null);
-      return { ...r.added, problems: r.problems, warnings: r.warnings, mailed: r.mailed, mailError: r.mailError, held: r.held };
+      const r = await inviteMemberAction(null, form);
+      if (!r.ok) return { problems: r.problems };
+      setAdding(null);
+      const { added, warnings, mailed, mailError, held } = r.data;
+      return { ...added, warnings, mailed, mailError, held };
     }
-    return issueMemberCodeAction({}, form);
+    const r = await issueMemberCodeAction(null, form);
+    return r.ok ? r.data : { error: r.error };
   }, {});
 
-  const [removed, removeAction, removing] = useActionState<RemoveState, FormData>(async (_prev, form) => {
+  const [removed, removeAction, removing] = useActionState<RemoveState | null, FormData>(async (_prev, form) => {
     const intent = form.get("intent");
-    if (intent === "reactivate") return reactivateMemberAction({}, form);
-    return intent === "delete" ? deleteMemberAction({}, form) : deactivateMemberAction({}, form);
-  }, {});
-  const [seated, seatAction, seating] = useActionState<SeatState, FormData>(memberSeatAction, {});
+    if (intent === "reactivate") return reactivateMemberAction(null, form);
+    return intent === "delete" ? deleteMemberAction(null, form) : deactivateMemberAction(null, form);
+  }, null);
+  const [seated, seatAction, seating] = useActionState<SeatState | null, FormData>(memberSeatAction, null);
   const [asking, setAsking] = useState<MemberRow | null>(null);
   const [seatsFor, setSeatsFor] = useState<MemberRow | null>(null);
   const [query, setQuery] = useState("");

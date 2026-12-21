@@ -17,6 +17,9 @@ vi.mock("@/server/mail", () => ({
 import { getDb } from "@/lib/db/client";
 import { inviteMemberAction, memberSeatAction } from "@/server/actions/members";
 
+/** The refusal's sentence, or undefined for a success: what the old `.error` read. */
+const errorOf = (r: { ok: boolean; error?: string }) => (r.ok ? undefined : r.error);
+
 const db = getDb();
 const A = "adm-members-a";
 const B = "adm-members-b";
@@ -69,16 +72,16 @@ describe("ADM members", () => {
   it("invites a member: the user gets a login code, one mail goes to them, and the mailed code signs in", async () => {
     viewer = as(co.a, co.a.admin, "manager");
     const before = await snapshot(co.b.id);
-    const r = await inviteMemberAction({}, form({ slug: A, name: "Xenia Test", email: "Xenia@Example.com", role: "member", dept: "OPS" }));
-    expect(r.problems).toBeUndefined();
-    expect(r.mailed).toBe(true);
+    const r = await inviteMemberAction(null, form({ slug: A, name: "Xenia Test", email: "Xenia@Example.com", role: "member", dept: "OPS" }));
+    if (!r.ok) throw new Error(r.problems.join(" "));
+    expect(r.data.mailed).toBe(true);
 
     const user = await db.user.findFirstOrThrow({ where: { companyId: co.a.id, email: "xenia@example.com" } });
     expect(user.loginCodeHash).not.toBeNull();
     expect(sent).toHaveLength(1);
     expect(sent[0].to).toBe("xenia@example.com");
 
-    const code = r.added!.code;
+    const code = r.data.added.code;
     expect(sent[0].text).toContain(code);
     expect(sent[0].subject).not.toContain(code);
     expect(user.loginCodeHash).toBe(hashLoginCode(code));
@@ -90,24 +93,24 @@ describe("ADM members", () => {
   it("links and unlinks a seat; the other company is untouched", async () => {
     viewer = as(co.a, co.a.admin, "manager");
     const before = await snapshot(co.b.id);
-    expect((await memberSeatAction({}, form({ slug: A, userId: co.a.member, seatId: co.a.seat }))).error).toBeUndefined();
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: co.a.member, seatId: co.a.seat })))).toBeUndefined();
     expect((await db.orgRoleHolder.findFirstOrThrow({ where: { id: co.a.seat, companyId: co.a.id } })).userId).toBe(co.a.member);
     // a taken seat cannot be linked to someone else
-    expect((await memberSeatAction({}, form({ slug: A, userId: co.a.leader, seatId: co.a.seat }))).error).toBeTruthy();
-    expect((await memberSeatAction({}, form({ slug: A, userId: co.a.member, seatId: co.a.seat, intent: "unlink" }))).error).toBeUndefined();
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: co.a.leader, seatId: co.a.seat })))).toBeTruthy();
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: co.a.member, seatId: co.a.seat, intent: "unlink" })))).toBeUndefined();
     expect((await db.orgRoleHolder.findFirstOrThrow({ where: { id: co.a.seat, companyId: co.a.id } })).userId).toBeNull();
     // a seat or a member of company B is out of reach
-    expect((await memberSeatAction({}, form({ slug: A, userId: co.a.member, seatId: co.b.seat }))).error).toBeTruthy();
-    expect((await memberSeatAction({}, form({ slug: A, userId: co.b.member, seatId: co.a.seat }))).error).toBeTruthy();
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: co.a.member, seatId: co.b.seat })))).toBeTruthy();
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: co.b.member, seatId: co.a.seat })))).toBeTruthy();
     expect(await snapshot(co.b.id)).toEqual(before);
   });
 
   it("writes and sends nothing for a leader", async () => {
     viewer = as(co.a, co.a.leader, "leader");
     const before = await snapshot(co.a.id);
-    const r = await inviteMemberAction({}, form({ slug: A, name: "Yara Test", email: "yara@example.com", role: "member" }));
-    expect(r.problems?.length).toBeGreaterThan(0);
-    expect((await memberSeatAction({}, form({ slug: A, userId: co.a.member, seatId: co.a.seat }))).error).toBeTruthy();
+    const r = await inviteMemberAction(null, form({ slug: A, name: "Yara Test", email: "yara@example.com", role: "member" }));
+    expect(r.ok ? 0 : r.problems.length).toBeGreaterThan(0);
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: co.a.member, seatId: co.a.seat })))).toBeTruthy();
     expect(sent).toHaveLength(0);
     expect(await snapshot(co.a.id)).toEqual(before);
   });
