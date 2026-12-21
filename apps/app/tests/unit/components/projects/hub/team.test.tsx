@@ -9,7 +9,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { LOCAL_SEED } from "@/features/demo";
 import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
-import { step } from "../helpers/project-fixture";
+import { step } from "../../../helpers/project-fixture";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/demo/projects", useSearchParams: () => new URLSearchParams() }));
 

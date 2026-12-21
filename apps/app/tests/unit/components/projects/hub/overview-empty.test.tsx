@@ -11,7 +11,7 @@ import { LOCAL_SEED } from "@/features/demo";
 import { DEFAULT_PAGES } from "@/features/projects/pages";
 import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
-import { step } from "../helpers/project-fixture";
+import { step } from "../../../helpers/project-fixture";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/demo/projects/p", useSearchParams: () => new URLSearchParams() }));
 
