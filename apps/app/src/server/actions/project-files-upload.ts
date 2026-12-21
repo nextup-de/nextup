@@ -14,6 +14,8 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
 import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, uploadSmall } from "@/server/files/upload";
+import { z } from "zod";
+import { parseInput, textForm } from "./input";
 
 type Refusal = "not-connected" | "no-access" | "read-only" | "offline";
 export type AccessAnswer = { state: "ok" } | { state: Refusal };
@@ -22,6 +24,13 @@ export type SessionResult = { state: "ok"; uploadUrl: string } | { state: Refusa
 export type ChunkResult = { state: "more"; next: number } | { state: "ok"; row: FileRow } | { state: Refusal };
 
 type Writer = { companyId: string; userId: string; shareId: string };
+
+// The file fields (`file`, `chunk`) are the actions' own to check; here only that the text fields are text.
+const AccessInput = z.tuple([z.string()]);
+const SmallInput = z.tuple([z.string(), z.string(), textForm("name")]);
+const StartInput = z.tuple([z.string(), z.string(), z.string()]);
+const ChunkInput = z.tuple([z.string(), textForm("uploadUrl", "start", "total")]);
+const CancelInput = z.tuple([z.string(), z.string()]);
 
 async function writerFor(projectId: string): Promise<Writer | Refusal> {
   try {
@@ -52,12 +61,14 @@ async function writerFor(projectId: string): Promise<Writer | Refusal> {
 
 /** What the Upload buttons ask when they open: may this person upload here at all? */
 export async function uploadAccessAction(projectId: string): Promise<AccessAnswer> {
+  if (!parseInput(AccessInput, [projectId])) return { state: "no-access" };
   const writer = await writerFor(projectId);
   return typeof writer === "string" ? { state: writer } : { state: "ok" };
 }
 
 /** A file of up to 800 KB in one PUT. `path` is the open folder below the project's folder; `form` carries `file` and `name`. */
 export async function uploadSmallAction(projectId: string, path: string, form: FormData): Promise<UploadResult> {
+  if (!parseInput(SmallInput, [projectId, path, form])) return { state: "no-access" };
   const name = safeName(String(form.get("name") ?? ""));
   const file = form.get("file");
   if (!name || !safePath(path) || !(file instanceof Blob) || file.size > SMALL_MAX) return { state: "no-access" };
@@ -68,6 +79,7 @@ export async function uploadSmallAction(projectId: string, path: string, form: F
 
 /** The upload session of a big file. The client then sends the chunks and cancels with the URL it got here. */
 export async function startUploadAction(projectId: string, path: string, name: string): Promise<SessionResult> {
+  if (!parseInput(StartInput, [projectId, path, name])) return { state: "no-access" };
   const clean = safeName(name);
   if (!clean || !safePath(path)) return { state: "no-access" };
   const writer = await writerFor(projectId);
@@ -77,6 +89,7 @@ export async function startUploadAction(projectId: string, path: string, name: s
 
 /** One chunk of at most 640 KiB: `form` carries `uploadUrl`, `start`, `total` and `chunk`. */
 export async function uploadChunkAction(projectId: string, form: FormData): Promise<ChunkResult> {
+  if (!parseInput(ChunkInput, [projectId, form])) return { state: "no-access" };
   const uploadUrl = String(form.get("uploadUrl") ?? "");
   const start = Number(form.get("start"));
   const total = Number(form.get("total"));
@@ -88,6 +101,7 @@ export async function uploadChunkAction(projectId: string, form: FormData): Prom
 }
 
 export async function cancelUploadAction(projectId: string, uploadUrl: string): Promise<void> {
+  if (!parseInput(CancelInput, [projectId, uploadUrl])) return;
   const writer = await writerFor(projectId);
   if (typeof writer !== "string") await cancelSession(uploadUrl);
 }

@@ -10,8 +10,13 @@ import { hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
 import { listFolder, versionsOf } from "@/server/files/graph-files";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 type Reader = { companyId: string; userId: string; shareId: string };
+
+const FolderInput = z.tuple([z.string(), z.string(), z.string().nullable().optional()]);
+const VersionsInput = z.tuple([z.string(), z.string()]);
 
 /** The viewer and the share id of the project's folder, or the answer to give instead. */
 async function readerFor(projectId: string): Promise<Reader | "not-connected" | "no-access"> {
@@ -41,6 +46,7 @@ const insideFolder = (path: string): boolean =>
   typeof path === "string" && path.length <= 400 && !/[\\\u0000-\u001f]/.test(path) && path.split("/").every((s) => s !== ".." && s !== ".");
 
 export async function projectFolderAction(projectId: string, path: string, next?: string | null): Promise<FolderAnswer> {
+  if (!parseInput(FolderInput, [projectId, path, next])) return { state: "no-access" };
   if (!insideFolder(path)) return { state: "no-access" };
   const reader = await readerFor(projectId);
   if (typeof reader === "string") return { state: reader };
@@ -48,6 +54,7 @@ export async function projectFolderAction(projectId: string, path: string, next?
 }
 
 export async function fileVersionsAction(projectId: string, itemId: string): Promise<VersionsAnswer> {
+  if (!parseInput(VersionsInput, [projectId, itemId])) return { state: "no-access" };
   const reader = await readerFor(projectId);
   if (typeof reader === "string") return { state: reader };
   return versionsOf(reader, reader.shareId, itemId);

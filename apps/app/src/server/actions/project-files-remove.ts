@@ -12,10 +12,15 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
 import { removeItem } from "@/server/files/remove";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 export type DeleteAnswer = { state: "ok" | "gone" | "not-connected" | "no-access" | "offline" | "read-only" };
 
+const DeleteInput = z.tuple([z.string(), z.string()]);
+
 export async function deleteFileAction(projectId: string, itemId: string): Promise<DeleteAnswer> {
+  if (!parseInput(DeleteInput, [projectId, itemId])) return { state: "no-access" };
   try {
     if (typeof projectId !== "string" || !projectId || projectId.length > 64 || typeof itemId !== "string" || !hasDatabase()) return { state: "no-access" };
     const viewer = await liveViewer();
