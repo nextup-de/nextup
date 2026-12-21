@@ -17,7 +17,7 @@ import { reportFromAdmin, reportTicket } from "@/server/actions/tickets";
 
 const refused = { ok: false, error: BAD_INPUT };
 const invalid = { ok: false, code: "invalid" };
-// The connector actions return ActionResult: the same refusal under `error`.
+// The connector, assistant and idea-studio actions return ActionResult: the same refusal under `error`.
 const connectorRefused = { ok: false, error: "invalid" };
 // What a hand-made call can send that the screens never do.
 const notText = 42 as unknown as string;
@@ -39,7 +39,7 @@ describe("console actions refuse input of the wrong shape", () => {
     expect(await setEntraTenantAction({}, withFile("tenantId"))).toEqual({ error: "No such company." });
   });
   it("assist-admin", async () => {
-    expect(await saveAssistSettingsAction({}, notForm)).toEqual(invalid);
+    expect(await saveAssistSettingsAction(null, notForm)).toEqual(connectorRefused);
     expect(await deleteDocumentAction(withFile("id"))).toBeUndefined();
   });
   it("auth", async () => {
@@ -62,7 +62,7 @@ describe("console actions refuse input of the wrong shape", () => {
     expect(await setDirectoryAction(true, notText)).toEqual(connectorRefused);
   });
   it("ideas-admin", async () => {
-    expect(await saveIdeaSettingsAction({}, withFile("publishThreshold"))).toEqual(invalid);
+    expect(await saveIdeaSettingsAction(null, withFile("publishThreshold"))).toEqual(connectorRefused);
   });
   it("m365", async () => {
     expect(await disconnectM365Action(notForm)).toBeUndefined();
