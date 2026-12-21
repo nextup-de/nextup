@@ -7,11 +7,19 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { endGrant, extendGrant, openGrant } from "@/lib/db/support-grants";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
 export type GrantSupportResult = ActionResult<{ code: string; until: string }>;
 export type ExtendSupportResult = ActionResult<{ until: string }>;
 export type EndSupportResult = ActionResult;
+
+// The hours and the reason are isGrantChoice's and checkReason's to judge, a NaN from an empty choice included.
+const aNumber = z.custom<number>((v) => typeof v === "number");
+const GrantInput = z.tuple([z.string(), z.object({ hours: aNumber, reason: z.string() })]);
+const ExtendInput = z.tuple([z.string(), z.object({ hours: aNumber })]);
+const EndInput = z.tuple([z.string()]);
 
 const refresh = (slug: string) => revalidatePath(`${companyPrefix(slug)}/settings/support-access`);
 
@@ -22,6 +30,7 @@ async function isDemo(companyId: string): Promise<boolean> {
 }
 
 export async function grantSupportAction(slug: string, input: { hours: number; reason: string }): Promise<GrantSupportResult> {
+  if (!parseInput(GrantInput, [slug, input])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsCompany.forbidden");
   if (await isDemo(viewer.companyId)) return fail("settingsSupport.errDemo");
@@ -39,6 +48,7 @@ export async function grantSupportAction(slug: string, input: { hours: number; r
 }
 
 export async function extendSupportAction(slug: string, input: { hours: number }): Promise<ExtendSupportResult> {
+  if (!parseInput(ExtendInput, [slug, input])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsCompany.forbidden");
   if (await isDemo(viewer.companyId)) return fail("settingsSupport.errDemo");
@@ -55,6 +65,7 @@ export async function extendSupportAction(slug: string, input: { hours: number }
 }
 
 export async function endSupportAction(slug: string): Promise<EndSupportResult> {
+  if (!parseInput(EndInput, [slug])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsCompany.forbidden");
   try {

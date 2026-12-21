@@ -17,6 +17,10 @@ import { type ActionResult, fail, ok } from "../result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import { formText } from "@/lib/utils/form";
+import { badInput, formArgs, parseInput } from "../input";
+
+const SwitchInput = formArgs("slug", "on");
+const TestCardInput = formArgs("slug");
 
 /** `detail` fills the {error} of `testFailed`. */
 /** A saved switch or a sent test card answers the note to show; a refusal may carry what Teams said. */
@@ -26,6 +30,7 @@ export type TeamsFormState = TeamsResult | null;
 
 /** Switch Teams on or off. On needs this stack's bot registration and the company's Microsoft tenant id. */
 export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): Promise<TeamsResult> {
+  if (!parseInput(SwitchInput, [_prev, form])) return badInput();
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return fail("settingsTeams.forbidden");
@@ -59,6 +64,7 @@ export async function setTeamsOnAction(_prev: TeamsFormState, form: FormData): P
 
 /** A text card straight through the connector to the admin's own conversation with the bot. */
 export async function sendTestCardAction(_prev: TeamsFormState, form: FormData): Promise<TeamsResult> {
+  if (!parseInput(TestCardInput, [_prev, form])) return badInput();
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return fail("settingsTeams.forbidden");

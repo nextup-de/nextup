@@ -23,6 +23,8 @@ import { sendTestRecord } from "@/server/logsink";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 import { asRecord } from "@/lib/utils/guards";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 
 export type SignInResult =
   | { ok: true; token?: string; test?: { ok: boolean; detail: string } }
@@ -34,6 +36,11 @@ const DEMO: SignInResult = { ok: false, error: "settingsSignIn.demo" };
 const NO_KEY: SignInResult = { ok: false, error: "settingsSignIn.noVaultKey" };
 const NOT_SAVED: SignInResult = { ok: false, error: "settingsSignIn.notSaved" };
 const invalid = (errors: string[]): SignInResult => ({ ok: false, error: "settingsSignIn.invalid", errors });
+
+const SlugInput = z.tuple([z.string()]);
+// The form's fields are the sign-in form parsers' to judge; here only that they come as one plain object.
+const FormInput = z.tuple([z.string(), z.record(z.string(), z.unknown())]);
+const SwitchInput = z.tuple([z.string(), z.boolean()]);
 
 type Admin = NonNullable<Awaited<ReturnType<typeof companyAdminOf>>>;
 type System = "oidc" | "saml" | "scim" | "logsink";
@@ -86,6 +93,7 @@ const withoutTest = (account: unknown): object | undefined => {
 // ── OIDC ────────────────────────────────────────────────────────────────────────────────────────
 
 export async function saveOidcAction(slug: string, input: Record<string, unknown>): Promise<SignInResult> {
+  if (!parseInput(FormInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   if (await isDemo(admin.companyId)) return DEMO;
@@ -148,6 +156,7 @@ async function switchRow(slug: string, system: System, on: boolean, ready: (row:
 }
 
 export async function setOidcOnAction(slug: string, on: boolean): Promise<SignInResult> {
+  if (!parseInput(SwitchInput, [slug, on])) return badInput();
   return switchRow(slug, "oidc", on, (row) => row.secretSealed !== null && parseOidcSettings(row.settings).ok, true);
 }
 
@@ -208,6 +217,7 @@ async function storeSaml(admin: Admin, form: SamlForm, slug: string): Promise<Si
 }
 
 export async function saveSamlAction(slug: string, input: Record<string, unknown>): Promise<SignInResult> {
+  if (!parseInput(FormInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   if (await isDemo(admin.companyId)) return DEMO;
@@ -218,6 +228,7 @@ export async function saveSamlAction(slug: string, input: Record<string, unknown
 
 /** Download the metadata from the saved address again (a new signing certificate, a moved sign-on URL). */
 export async function refreshSamlMetadataAction(slug: string): Promise<SignInResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   if (await isDemo(admin.companyId)) return DEMO;
@@ -233,12 +244,14 @@ export async function refreshSamlMetadataAction(slug: string): Promise<SignInRes
 }
 
 export async function setSamlOnAction(slug: string, on: boolean): Promise<SignInResult> {
+  if (!parseInput(SwitchInput, [slug, on])) return badInput();
   return switchRow(slug, "saml", on, (row) => parseSamlSettings(row.settings).ok, true);
 }
 
 // ── SCIM ────────────────────────────────────────────────────────────────────────────────────────
 
 export async function setScimOnAction(slug: string, on: boolean): Promise<SignInResult> {
+  if (!parseInput(SwitchInput, [slug, on])) return badInput();
   return switchRow(slug, "scim", on, (row) => parseScimSettings(row.settings).ok, true);
 }
 
@@ -247,6 +260,7 @@ export async function setScimOnAction(slug: string, on: boolean): Promise<SignIn
  * back once and is nowhere else. The row is created off when there is none.
  */
 export async function replaceScimTokenAction(slug: string): Promise<SignInResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   if (await isDemo(admin.companyId)) return DEMO;
@@ -278,6 +292,7 @@ export async function replaceScimTokenAction(slug: string): Promise<SignInResult
 // ── Audit log export ────────────────────────────────────────────────────────────────────────────
 
 export async function saveLogExportAction(slug: string, input: Record<string, unknown>): Promise<SignInResult> {
+  if (!parseInput(FormInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const parsed = parseLogExportForm(input);
@@ -302,10 +317,12 @@ export async function saveLogExportAction(slug: string, input: Record<string, un
 
 /** Switching the export on starts its cursor at now: the history stays in the CSV. */
 export async function setLogExportOnAction(slug: string, on: boolean): Promise<SignInResult> {
+  if (!parseInput(SwitchInput, [slug, on])) return badInput();
   return switchRow(slug, "logsink", on, () => true, false);
 }
 
 export async function sendTestRecordAction(slug: string): Promise<SignInResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const row = await getDb().integration.findUnique({ where: where(admin.companyId, "logsink"), select: { id: true } });
