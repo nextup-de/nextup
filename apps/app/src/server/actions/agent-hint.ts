@@ -7,12 +7,19 @@ import { localeForUser } from "@/i18n/server";
 import { askBrainHint } from "@/server/agent/brain";
 import { caseContext, type CaseContext } from "@/server/agent/case-context";
 import { agentGateFor } from "@/server/agent/gate";
+import { z } from "zod";
+import { parseInput } from "./input";
+
+// Input of the wrong shape gets what nothing to say gets: false, or null.
+const CaseInput = z.tuple([z.string(), z.string()]);
+const HintInput = z.tuple([z.string(), z.string(), z.string(), z.string()]);
 
 /** The desk and managers; the same people who may answer the case. */
 const mayHint = (c: CaseContext): boolean => c.viewer.role === "manager" || onDeskOf(c.kase, c.viewer.me);
 
 /** Is the hint there for this viewer on this case? The sheet shows the link only when it is. */
 export async function reasonHintAvailableAction(slug: string, caseId: string): Promise<boolean> {
+  if (!parseInput(CaseInput, [slug, caseId])) return false;
   try {
     const c = await caseContext(slug, caseId);
     return !!c && mayHint(c) && (await agentGateFor(c.companyId, slug, "brain")).gate.on;
@@ -23,6 +30,7 @@ export async function reasonHintAvailableAction(slug: string, caseId: string): P
 
 /** `{ ok: true }`: the reason looks clear. `{ hint }`: one sentence to add. Null: nothing to say, or any failure. */
 export async function reasonHintAction(slug: string, caseId: string, category: string, reason: string): Promise<{ ok: true } | { hint: string } | null> {
+  if (!parseInput(HintInput, [slug, caseId, category, reason])) return null;
   try {
     if (typeof category !== "string" || typeof reason !== "string" || category.length > 80) return null;
     const text = reason.trim().slice(0, 2000);

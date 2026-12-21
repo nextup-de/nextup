@@ -24,6 +24,8 @@ import { askBrainPlanV2 } from "@/server/agent/brain";
 import { caseContext, type CaseContext } from "@/server/agent/case-context";
 import { agentGateFor } from "@/server/agent/gate";
 import { withCompanyLock } from "@/server/agent/lock";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 /** `planNone`: no draft this time. `planWait`: another run on this case is under way. Else a projectAgent perm key. */
 export type PlanResult = { ok: true } | { ok: false; key: "planNone" | "planWait" | PermKey };
@@ -31,6 +33,9 @@ export type PlanResult = { ok: true } | { ok: false; key: "planNone" | "planWait
 export type PlanData = { panel: PlanPanel; draft: PlanDraft | null; removed: boolean };
 
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
+// Input of the wrong shape gets what a bad request id gets: planNone, or null for the panel.
+const RequestInput = z.tuple([z.string(), z.string(), z.string().optional()]);
+const CaseInput = z.tuple([z.string(), z.string()]);
 const mayPlan = (c: CaseContext) => mayPlanCase(c.viewer, c.kase, { seats: [...c.seats] }, c.agent);
 
 /** One run, start to end, under the case's lock. */
@@ -75,6 +80,7 @@ async function run(slug: string, caseId: string, requestId: string | undefined):
 
 /** Asks the agent for a planning draft on a case. Never throws: every failure is a result the panel shows in words. */
 export async function requestPlanAction(slug: string, caseId: string, requestId?: string): Promise<PlanResult> {
+  if (!parseInput(RequestInput, [slug, caseId, requestId])) return { ok: false, key: "planNone" };
   try {
     if (requestId !== undefined && !REQUEST_ID.test(requestId)) return { ok: false, key: "planNone" };
     const first = await caseContext(slug, caseId);
@@ -92,6 +98,7 @@ export async function requestPlanAction(slug: string, caseId: string, requestId?
 
 /** What the case page shows of the planning run for this viewer, with the latest draft's words only for who may read them right now; null for nothing. */
 export async function loadPlanAction(slug: string, caseId: string): Promise<PlanData | null> {
+  if (!parseInput(CaseInput, [slug, caseId])) return null;
   try {
     const c = await caseContext(slug, caseId);
     if (!c) return null;
