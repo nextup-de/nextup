@@ -32,10 +32,10 @@ export function MemberNotices({ v }: { v: MembersState }) {
       ) : null}
       {coded.warnings?.map((w) => <p key={w} className={s.cardHint}>{w}</p>)}
       {coded.error ? <p className={s.fieldError} role="alert">{coded.error}</p> : null}
-      {removed.error ? <p className={s.fieldError} role="alert">{removed.error}</p> : null}
-      {removed.done ? <p className={s.cardHint} role="status">{removed.done}</p> : null}
-      {seated.error ? <p className={s.fieldError} role="alert">{seated.error}</p> : null}
-      {roled.error ? <p className={s.fieldError} role="alert">{roled.error}</p> : null}
+      {removed && !removed.ok ? <p className={s.fieldError} role="alert">{removed.error}</p> : null}
+      {removed?.ok ? <p className={s.cardHint} role="status">{removed.data}</p> : null}
+      {seated && !seated.ok ? <p className={s.fieldError} role="alert">{seated.error}</p> : null}
+      {roled && !roled.ok ? <p className={s.fieldError} role="alert">{roled.error}</p> : null}
       {totpMsg ? <p className={totpMsg.ok ? s.cardHint : s.fieldError} role={totpMsg.ok ? "status" : "alert"}>{totpMsg.text}</p> : null}
       {privacyMsg ? <p className={s.cardHint} role="status" data-testid="member-privacy-status">{privacyMsg}</p> : null}
       {reply ? (
@@ -46,7 +46,7 @@ export function MemberNotices({ v }: { v: MembersState }) {
           <button type="button" className={s.soft} data-testid="member-erasure-reply-copy" onClick={() => copyReply(t("privacyPerson.replyText", { name: reply.name }))}>{t(replyCopied ? "privacyPerson.replyCopied" : "privacyPerson.replyCopy")}</button>
         </div>
       ) : null}
-      {roled.saved ? <p className={s.cardHint} role="status">{roled.saved}</p> : null}
+      {roled?.ok ? <p className={s.cardHint} role="status">{roled.data}</p> : null}
     </>
   );
 }

@@ -15,8 +15,9 @@ type Props = {
 
 export function MemberEditDialog({ slug, member, onClose, onDone }: Props) {
   const t = useT();
-  const [state, action, pending] = useActionState<EditState, FormData>(saveMemberDetailsAction, {});
-  useEffect(() => { if (state.saved) onDone(); }, [state.saved, onDone]);
+  const [state, action, pending] = useActionState<EditState | null, FormData>(saveMemberDetailsAction, null);
+  const saved = state?.ok === true;
+  useEffect(() => { if (saved) onDone(); }, [saved, onDone]);
 
   return (
     <div className={s.scrim} onClick={onClose}>
@@ -29,7 +30,7 @@ export function MemberEditDialog({ slug, member, onClose, onDone }: Props) {
         <label className={s.field}><span className={s.label}>{t("settings.memberEditEmail")}</span>
           <input className={s.input} name="email" type="email" defaultValue={member.email} autoComplete="off" data-testid="member-edit-email" /></label>
         <p className={s.cardHint}>{t("settings.memberEditNote")}</p>
-        {state.error ? <p className={s.fieldError} role="alert">{state.error}</p> : null}
+        {state && !state.ok ? <p className={s.fieldError} role="alert">{state.error}</p> : null}
         <div className={s.dialogButtons}>
           <button type="button" className={s.soft} onClick={onClose}>{t("settings.cancel")}</button>
           <button type="submit" className={s.save} disabled={pending} data-testid="member-edit-save">{t("settings.memberEditSave")}</button>

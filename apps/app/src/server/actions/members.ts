@@ -28,6 +28,7 @@ import { recordAudit, settingsActor } from "@/server/audit/record";
 import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
 import { sameText } from "@/lib/db/exact-match";
+import { type ActionResult, fail, ok } from "./result";
 
 /** A message of this file's actions, in the language of the request (D5). */
 async function say(key: MessageKey, params?: Record<string, string | number>): Promise<string> {
@@ -123,17 +124,18 @@ export async function loadMembers(slug: string): Promise<MembersPage> {
   return { status: "ok", me: manager.userId, members: await membersOf(manager.companyId), freeSeats: await freeSeatsOf(manager.companyId) };
 }
 
-export type CodeState = { name?: string; code?: string; error?: string };
+/** A refusal of a members action carries the sentence to show, already in the viewer's language. */
+export type CodeState = ActionResult<{ name: string; code: string }, string>;
 
 /** A new personal login code. The previous one stops working at once. Shown once. */
-export async function issueMemberCodeAction(_prev: CodeState, form: FormData): Promise<CodeState> {
+export async function issueMemberCodeAction(_prev: CodeState | null, form: FormData): Promise<CodeState> {
   const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return { error: await say("settings.memberForbidden") };
+  if (!manager) return fail(await say("settings.memberForbidden"));
   const user = await getDb().user.findFirst({
     where: { id: String(form.get("userId") ?? ""), companyId: manager.companyId },
     select: { id: true, name: true },
   });
-  if (!user) return { error: await say("settings.memberNoSuchPerson") };
+  if (!user) return fail(await say("settings.memberNoSuchPerson"));
 
   const code = generateLoginCode(manager.slug);
   const saved = await audited(
@@ -145,24 +147,25 @@ export async function issueMemberCodeAction(_prev: CodeState, form: FormData): P
       data: { loginCodeHash: hashLoginCode(code), loginCodeAt: new Date(), invitationHeldAt: null },
     }),
   );
-  if (!saved.ok) return { error: await say("settings.memberAuditFailed") };
+  if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return { name: user.name, code };
+  return ok({ name: user.name, code });
 }
 
-export type RoleState = { saved?: string; error?: string };
+/** The data is the sentence that says what changed. */
+export type RoleState = ActionResult<string, string>;
 
 /** Takes effect at the person's next login - the session cookie carries the role it was issued with. */
-export async function setMemberRoleAction(_prev: RoleState, form: FormData): Promise<RoleState> {
+export async function setMemberRoleAction(_prev: RoleState | null, form: FormData): Promise<RoleState> {
   const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return { error: await say("settings.memberForbidden") };
+  if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
   const role = String(form.get("role") ?? "");
 
   const members = await membersOf(manager.companyId);
   const problem = roleChangeProblem(members, manager.userId, userId, role);
-  if (problem) return { error: problem };
+  if (problem) return fail(problem);
 
   // A user who becomes a member gets a handle if they have none; an existing handle never changes.
   const before = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { handle: true } });
@@ -173,18 +176,19 @@ export async function setMemberRoleAction(_prev: RoleState, form: FormData): Pro
     () => ({ actor: settingsActor(manager), action: "audit.member.role", target: { kind: "user", id: userId }, changes: { role: { before: wasRole, after: role } }, source: "settings" }),
     (tx) => tx.user.update({ where: { id: userId, companyId: manager.companyId }, data: { role, ...(handle ? { handle } : {}) } }),
   );
-  if (!saved.ok) return { error: await say("settings.memberAuditFailed") };
+  if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return { saved: `${members.find((m) => m.id === userId)?.name} is now a ${role}. It applies from their next login.` };
+  return ok(`${members.find((m) => m.id === userId)?.name} is now a ${role}. It applies from their next login.`);
 }
 
-export type AddState = { added?: { name: string; code: string }; problems?: string[]; warnings?: string[] };
+/** A refusal lists every problem with the form, each a sentence to show. */
+export type AddState = ActionResult<{ added: { name: string; code: string }; warnings: string[] }, "refused", { problems: string[] }>;
 
 type Scope = { companyId: string; slug: string };
 
 /** Validates and creates one member with a fresh login code; the code is returned, never stored. */
-async function createMember(manager: Scope & { userId: string }, form: FormData, action: "audit.member.added" | "audit.member.invited", holdInvitation = false): Promise<AddState & { email?: string }> {
+async function createMember(manager: Scope & { userId: string }, form: FormData, action: "audit.member.added" | "audit.member.invited", holdInvitation = false): Promise<ActionResult<{ added: { name: string; code: string }; warnings: string[]; email: string }, "refused", { problems: string[] }>> {
   const person = {
     name: String(form.get("name") ?? "").trim(),
     email: String(form.get("email") ?? "").trim(),
@@ -192,7 +196,7 @@ async function createMember(manager: Scope & { userId: string }, form: FormData,
     dept: String(form.get("dept") ?? "").trim(),
   };
   const problems = validateNewMember(person, await membersOf(manager.companyId));
-  if (problems.length) return { problems };
+  if (problems.length) return fail("refused", { problems });
 
   const company = await getDb().company.findUnique({ where: { id: manager.companyId }, select: { id: true, seedJson: true } });
   // Only for the "their inbox will look empty" warning - a seed that fails to parse skips it.
@@ -225,76 +229,84 @@ async function createMember(manager: Scope & { userId: string }, form: FormData,
       select: { id: true },
     }),
   );
-  if (!saved.ok) return { problems: [await say("settings.memberAuditFailed")] };
+  if (!saved.ok) return fail("refused", { problems: [await say("settings.memberAuditFailed")] });
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return { added: { name: person.name, code }, warnings: seed ? seedNameWarnings(seed, [person]) : [], email: person.email.toLowerCase() };
+  return ok({ added: { name: person.name, code }, warnings: seed ? seedNameWarnings(seed, [person]) : [], email: person.email.toLowerCase() });
 }
 
 /** Adds a person and issues their first login code in one step - there is no code-less state worth having. */
-export async function addMemberAction(_prev: AddState, form: FormData): Promise<AddState> {
+export async function addMemberAction(_prev: AddState | null, form: FormData): Promise<AddState> {
   const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return { problems: [await say("settings.memberForbidden")] };
+  if (!manager) return fail("refused", { problems: [await say("settings.memberForbidden")] });
   const created = await createMember(manager, form, "audit.member.added");
-  return { added: created.added, problems: created.problems, warnings: created.warnings };
+  if (!created.ok) return created;
+  return ok({ added: created.data.added, warnings: created.data.warnings });
 }
 
 /** `held`: added, and the invitation waits for "Open NextUp". No code leaves: Open mails a new one. */
-export type InviteState = AddState & { mailed?: boolean; mailError?: string; held?: boolean };
+export type InviteState = ActionResult<
+  { added: { name: string; code: string }; warnings: string[]; mailed?: boolean; mailError?: string; held?: boolean },
+  "refused",
+  { problems: string[] }
+>;
 
 /**
  * Add, then mail the person their code and the company's login address (ADM D11). While the company is
  * closed only a setup person gets the mail: anyone else could not sign in with it, so theirs waits for Open.
  */
-export async function inviteMemberAction(_prev: InviteState, form: FormData): Promise<InviteState> {
+export async function inviteMemberAction(_prev: InviteState | null, form: FormData): Promise<InviteState> {
   const admin = await companyAdminOf(String(form.get("slug") ?? ""));
-  if (!admin) return { problems: [await say("settings.memberForbidden")] };
+  if (!admin) return fail("refused", { problems: [await say("settings.memberForbidden")] });
   const hold = (await loadOpenedAt(admin.companyId)) === null && String(form.get("role") ?? "member") !== "manager";
-  const { email, ...result } = await createMember({ companyId: admin.companyId, slug: admin.companySlug, userId: admin.userId }, form, "audit.member.invited", hold);
-  if (!result.added || !email) return result;
-  if (hold) return { ...result, added: { name: result.added.name, code: "" }, held: true };
+  const created = await createMember({ companyId: admin.companyId, slug: admin.companySlug, userId: admin.userId }, form, "audit.member.invited", hold);
+  if (!created.ok) return created;
+  const { email, ...result } = created.data;
+  if (!email) return ok(result);
+  if (hold) return ok({ ...result, added: { name: result.added.name, code: "" }, held: true });
 
   const company = await getDb().company.findUnique({ where: { id: admin.companyId }, select: { name: true } });
   const sent = await mailInvitation({ id: admin.companyId, slug: admin.companySlug, name: company?.name ?? admin.companySlug }, { name: result.added.name, email }, result.added.code);
-  return sent.ok ? { ...result, mailed: true } : { ...result, mailed: false, mailError: sent.error };
+  return ok(sent.ok ? { ...result, mailed: true } : { ...result, mailed: false, mailError: sent.error });
 }
 
-export type SeatState = { done?: boolean; error?: string };
+export type SeatState = ActionResult<null, string>;
 
 /** Link a free seat to a member, or (intent "unlink") clear a seat that member holds. Through linkSeat. */
-export async function memberSeatAction(_prev: SeatState, form: FormData): Promise<SeatState> {
+export async function memberSeatAction(_prev: SeatState | null, form: FormData): Promise<SeatState> {
   const admin = await companyAdminOf(String(form.get("slug") ?? ""));
-  if (!admin) return { error: await say("settings.memberForbidden") };
+  if (!admin) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
   const seatId = String(form.get("seatId") ?? "");
   const unlink = form.get("intent") === "unlink";
   const seat = await getDb().orgRoleHolder.findFirst({ where: { id: seatId, companyId: admin.companyId }, select: { userId: true } });
-  if (!seat) return { error: await say("settings.memberNoSuchSeat") };
-  if (unlink ? seat.userId !== userId : seat.userId !== null) return { error: await say(unlink ? "settings.memberNotHoldSeat" : "settings.memberSeatTaken") };
+  if (!seat) return fail(await say("settings.memberNoSuchSeat"));
+  if (unlink ? seat.userId !== userId : seat.userId !== null) return fail(await say(unlink ? "settings.memberNotHoldSeat" : "settings.memberSeatTaken"));
   const after = unlink ? null : userId;
   const saved = await audited(
     admin.companyId,
     (ok: boolean) => (ok ? { actor: settingsActor(admin), action: "audit.member.seat", target: { kind: "seat", id: seatId }, changes: { userId: { before: seat.userId, after } }, source: "settings" } : null),
     (tx) => linkSeat(admin.companyId, seatId, after, tx),
   );
-  if (!saved.ok) return { error: await say("settings.memberAuditFailed") };
-  if (!saved.value) return { error: await say("settings.seatErrMember") };
+  if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
+  if (!saved.value) return fail(await say("settings.seatErrMember"));
   revalidatePath(`/${admin.companySlug}/settings/members`);
   revalidateSetup();
-  return { done: true };
+  return ok();
 }
 
-export type RemoveState = { done?: string; error?: string };
+/** The data is the sentence that says what happened. */
+export type RemoveState = ActionResult<string, string>;
 
 /** The leaver path of the directory sync for one person: inactive, seats vacated, open cases handed. Never oneself. */
-export async function deactivateMemberAction(_prev: RemoveState, form: FormData): Promise<RemoveState> {
+export async function deactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
   const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return { error: await say("settings.memberForbidden") };
+  if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
-  if (userId === manager.userId) return { error: await say("settings.memberSelfDeactivate") };
+  if (userId === manager.userId) return fail(await say("settings.memberSelfDeactivate"));
   const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
-  if (!user) return { error: await say("settings.memberNoSuchPerson") };
-  if (!user.active) return { error: await say("settings.memberInactiveAlready", { name: user.name }) };
+  if (!user) return fail(await say("settings.memberNoSuchPerson"));
+  if (!user.active) return fail(await say("settings.memberInactiveAlready", { name: user.name }));
   // The user switch-off and the audit row commit together; the hand-over of open cases follows (idempotent events).
   let failed = false;
   await deactivateUser(manager.companyId, userId, new Date(), async (tx) => {
@@ -308,24 +320,24 @@ export async function deactivateMemberAction(_prev: RemoveState, form: FormData)
   }).catch((err: unknown) => {
     if (!failed) throw err;
   });
-  if (failed) return { error: await say("settings.memberAuditFailed") };
+  if (failed) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return { done: `${user.name} is deactivated. Their open cases were handed on where someone else holds the role.` };
+  return ok(`${user.name} is deactivated. Their open cases were handed on where someone else holds the role.`);
 }
 
 /**
  * Switches an inactive person on again. Their old login code is cleared, so a code that was lost is not
  * silently valid again: a manager issues a new one. Their seats stay vacant until someone links them.
  */
-export async function reactivateMemberAction(_prev: RemoveState, form: FormData): Promise<RemoveState> {
+export async function reactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
   const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return { error: await say("settings.memberForbidden") };
+  if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
   const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
   const pseudonymised = (await pseudonymOf(manager.companyId, [userId])).has(userId);
   const problem = reactivateProblem(user && { ...user, pseudonymised }, userId === manager.userId);
-  if (problem || !user) return { error: problem ?? await say("settings.memberNoSuchPerson") };
+  if (problem || !user) return fail(problem ?? await say("settings.memberNoSuchPerson"));
   const saved = await audited(
     manager.companyId,
     () => ({ actor: settingsActor(manager), action: "audit.member.reactivated", target: { kind: "user", id: userId }, changes: {}, source: "settings" }),
@@ -334,21 +346,21 @@ export async function reactivateMemberAction(_prev: RemoveState, form: FormData)
       data: { active: true, deactivatedAt: null, loginCodeHash: null, loginCodeAt: null },
     }),
   );
-  if (!saved.ok) return { error: await say("settings.memberAuditFailed") };
+  if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return { done: `${user.name} is active again. Their old login code no longer works: issue a new one, and link their seats in Org.` };
+  return ok(`${user.name} is active again. Their old login code no longer works: issue a new one, and link their seats in Org.`);
 }
 
 /** Removes an inactive person. Their events stay with the label; the link to the user is cleared (SetNull). */
-export async function deleteMemberAction(_prev: RemoveState, form: FormData): Promise<RemoveState> {
+export async function deleteMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
   const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return { error: await say("settings.memberForbidden") };
+  if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
-  if (userId === manager.userId) return { error: await say("settings.memberSelfDelete") };
+  if (userId === manager.userId) return fail(await say("settings.memberSelfDelete"));
   const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
-  if (!user) return { error: await say("settings.memberNoSuchPerson") };
-  if (user.active) return { error: await say("settings.memberStillActive", { name: user.name }) };
+  if (!user) return fail(await say("settings.memberNoSuchPerson"));
+  if (user.active) return fail(await say("settings.memberStillActive", { name: user.name }));
   const saved = await audited(
     manager.companyId,
     () => ({ actor: settingsActor(manager), action: "audit.member.deleted", target: { kind: "user", id: userId }, changes: {}, source: "settings" }),
@@ -357,22 +369,22 @@ export async function deleteMemberAction(_prev: RemoveState, form: FormData): Pr
       await tx.user.delete({ where: { id: userId, companyId: manager.companyId } });
     },
   );
-  if (!saved.ok) return { error: await say("settings.memberAuditFailed") };
+  if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return { done: `${user.name} is deleted.` };
+  return ok(`${user.name} is deleted.`);
 }
 
-export type EditState = { saved?: boolean; error?: string };
+export type EditState = ActionResult<null, string>;
 
 /**
  * Corrects the name and the email of a person NextUp created itself (Q10.12, D23). A person from the directory is
  * corrected at the source, a pseudonymised one not at all. Only a company admin; the change and its one audit row
  * (the fields that changed, before and after) commit together. Nothing changed: nothing is written.
  */
-export async function saveMemberDetailsAction(_prev: EditState, form: FormData): Promise<EditState> {
+export async function saveMemberDetailsAction(_prev: EditState | null, form: FormData): Promise<EditState> {
   const admin = await companyAdminOf(String(form.get("slug") ?? ""));
-  if (!admin) return { error: await say("settings.memberForbidden") };
+  if (!admin) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
   const input = { name: String(form.get("name") ?? ""), email: String(form.get("email") ?? "") };
 
@@ -380,7 +392,7 @@ export async function saveMemberDetailsAction(_prev: EditState, form: FormData):
     where: { id: userId, companyId: admin.companyId },
     select: { name: true, email: true, entraOid: true, directorySyncedAt: true },
   });
-  if (!user) return { error: await say("settings.memberNoSuchPerson") };
+  if (!user) return fail(await say("settings.memberNoSuchPerson"));
   const pseudonymisedAt = (await pseudonymOf(admin.companyId, [userId])).get(userId)?.at ?? null;
   const email = input.email.trim().toLowerCase();
   const taken = email !== "" && (await getDb().user.findFirst({
@@ -388,13 +400,13 @@ export async function saveMemberDetailsAction(_prev: EditState, form: FormData):
     select: { id: true },
   })) !== null;
   const problem = memberEditProblem(input, { entraOid: user.entraOid, directorySyncedAt: user.directorySyncedAt, pseudonymisedAt }, taken);
-  if (problem) return { error: await say(problem) };
+  if (problem) return fail(await say(problem));
 
   const name = input.name.trim();
   const changes: { name?: { before: string; after: string }; email?: { before: string; after: string } } = {};
   if (name !== user.name) changes.name = { before: user.name, after: name };
   if (email !== user.email) changes.email = { before: user.email, after: email };
-  if (!changes.name && !changes.email) return { saved: true };
+  if (!changes.name && !changes.email) return ok();
 
   const saved = await audited(
     admin.companyId,
@@ -404,8 +416,8 @@ export async function saveMemberDetailsAction(_prev: EditState, form: FormData):
       data: { ...(changes.name ? { name, ini: initialsOf(name) } : {}), ...(changes.email ? { email } : {}) },
     }),
   );
-  if (!saved.ok) return { error: await say("settings.memberAuditFailed") };
+  if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${admin.companySlug}/settings/members`);
   revalidateSetup();
-  return { saved: true };
+  return ok();
 }
