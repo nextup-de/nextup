@@ -25,7 +25,7 @@ const door = consoleWrite;
 const SetInput = z.tuple([z.boolean(), z.string()]);
 
 export async function setDirectoryAction(on: boolean, source: string): Promise<ConsoleConnectorState> {
-  if (!parseInput(SetInput, [on, source])) return { ok: false, code: "invalid" };
+  if (!parseInput(SetInput, [on, source])) return fail("invalid");
   const d = await door();
   if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;
