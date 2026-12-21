@@ -10,12 +10,16 @@ import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
 import { sendHeldInvitations, type HeldResult } from "@/server/setup-open";
 import { revalidateSetup } from "@/server/setup-paths";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
-type OpenFailure = OpenRefusal | "forbidden" | "changed" | "failed";
+type OpenFailure = OpenRefusal | "forbidden" | "changed" | "failed" | "errors.badInput";
 export type OpenActionResult = ActionResult<{ invitations: HeldResult }, OpenFailure, { checks?: GoLiveCheck[] }>;
-export type ResendResult = ActionResult<{ invitations: HeldResult }, "forbidden" | "failed">;
+export type ResendResult = ActionResult<{ invitations: HeldResult }, "forbidden" | "failed" | "errors.badInput">;
+
+const SlugInput = z.tuple([z.string()]);
 
 const deps: GoLiveDeps = { mailStatus, readBackupStatus };
 
@@ -27,6 +31,7 @@ function refresh(): void {
 }
 
 export async function openCompanyAction(slug: string): Promise<OpenActionResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   try {
@@ -42,6 +47,7 @@ export async function openCompanyAction(slug: string): Promise<OpenActionResult>
 }
 
 export async function sendInvitationsAgainAction(slug: string): Promise<ResendResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   try {

@@ -7,12 +7,18 @@ import { parseAgreement, type AgreementError, type AgreementInput } from "@/feat
 import { companyPrefix } from "@/features/tenant/urls";
 import { recordAgreement } from "@/lib/db/agreements";
 import { revalidateSetup } from "@/server/setup-paths";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
-export type AgreementResult = ActionResult<null, AgreementError | "forbidden" | "failed">;
+export type AgreementResult = ActionResult<null, AgreementError | "forbidden" | "failed"> | BadInput;
+
+// The fields' values are parseAgreement's to judge; here only that they come as one plain object.
+const RecordInput = z.tuple([z.string(), z.record(z.string(), z.unknown())]);
 
 export async function recordAgreementAction(slug: string, input: AgreementInput): Promise<AgreementResult> {
+  if (!parseInput(RecordInput, [slug, input])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   const parsed = parseAgreement(input, new Date());

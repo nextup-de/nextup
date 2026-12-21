@@ -16,7 +16,7 @@ import { seedFor } from "@/features/demo";
 import type { Locale } from "@/i18n";
 import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
-import { checkinRequest, planRequest, roundSaid, type CheckinProposal, type PlanProposal } from "@/features/projects/brain";
+import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/projects/brain";
 import { brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
 import { findTenant } from "@/features/tenant";
 import { hasDatabase } from "@/lib/db/client";
@@ -35,11 +35,6 @@ const TOKENS = z.number().int().min(0).default(0);
 const RouteAnswer = z.object({
   route_id: z.string().max(40).nullable(), confidence: z.number().min(0).max(100), reason: z.string().max(1000),
   same_as: z.string().max(40).nullable(), related: z.string().max(40).nullable(),
-  model: z.string().max(200), version: z.string().max(80), tokens_in: TOKENS, tokens_out: TOKENS,
-});
-const PlanReply = z.object({
-  steps: z.array(z.string().max(200)).max(5),
-  metric: z.object({ name: z.string().max(100), unit: z.string().max(30), better: z.enum(["up", "down"]) }).nullable(),
   model: z.string().max(200), version: z.string().max(80), tokens_in: TOKENS, tokens_out: TOKENS,
 });
 const CheckinReply = z.object({
@@ -302,19 +297,6 @@ export async function askBrainCoach(
   const body = withLlm(gate, opts, req);
   if (!body) return null;
   return post(slug, "coach", "/v1/coach", body, CoachReply, signal, opts.fetch);
-}
-
-// After a yes: the first steps and the metric for the project (docs/plans/2026-10-15_idea-to-project.md).
-export async function askBrainPlan(gate: AiGate, slug: string, caseId: string, policy: BrainPolicy, opts: BrainOptions = {}): Promise<PlanProposal | null> {
-  if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy);
-  const c = co?.state.cases.find((x) => x.id === caseId);
-  const text = c ? co?.cleanAll([c.title, c.body]) : null;
-  if (!co || !text) return null;
-  const body = withLlm(gate, opts, planRequest(co.tenant.name, { title: text[0], body: text[1] }, co.goals));
-  if (!body) return null;
-  const answer = await post(slug, "plan", "/v1/plan", body, PlanReply, undefined, opts.fetch);
-  return answer ? { steps: answer.steps, metric: answer.metric, version: answer.version } : null;
 }
 
 // In a discussion: the draft of the check-in that ends the round under way. `weak`: the dials the

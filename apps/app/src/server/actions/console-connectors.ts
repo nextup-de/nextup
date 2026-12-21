@@ -26,6 +26,8 @@ import { sealSecret, storedToken } from "@/server/jira-admin";
 import { kickJira } from "@/server/jira-sync";
 import { testJira } from "@/server/jira/test";
 import { asObjectLike, trimmedUpTo } from "@/lib/utils/guards";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 export type ConsoleConnectorCode =
   | "not-allowed" | "support-read-only" | "invalid" | "no-vault" | "no-token" | "not-saved" | "not-configured" | "switch-on-first";
@@ -49,7 +51,13 @@ const door = consoleWrite;
 const refresh = () => revalidatePath(adminBase() + "/connectors");
 const who = async () => (await adminActor()) ?? "admin code";
 
+// The fields' values are readJiraForm's and the AI choice's own checks to judge; here only one plain object, or a switch.
+const RawInput = z.tuple([z.record(z.string(), z.unknown())]);
+const SwitchInput = z.tuple([z.boolean()]);
+const INVALID: ConsoleConnectorState = fail("invalid");
+
 export async function testConsoleJira(raw: unknown): Promise<ConsoleJiraTestState> {
+  if (!parseInput(RawInput, [raw])) return { ok: false, code: "invalid", checks: [], account: null, issueTypes: [] };
   const refuse = (code: ConsoleConnectorCode, detail?: string): ConsoleJiraTestState => ({ ok: false, code, ...(detail ? { detail } : {}), checks: [], account: null, issueTypes: [] });
   const d = await door();
   if (!d.ok) return refuse(d.code);
@@ -69,6 +77,7 @@ export async function testConsoleJira(raw: unknown): Promise<ConsoleJiraTestStat
 
 /** Save the settings, and the token when one was typed. Saving does not switch the sync on. */
 export async function saveConsoleJira(raw: unknown): Promise<ConsoleConnectorState> {
+  if (!parseInput(RawInput, [raw])) return INVALID;
   const d = await door();
   if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;
@@ -109,6 +118,7 @@ export async function saveConsoleJira(raw: unknown): Promise<ConsoleConnectorSta
 }
 
 export async function setConsoleJiraOn(on: boolean): Promise<ConsoleConnectorState> {
+  if (!parseInput(SwitchInput, [on])) return INVALID;
   const d = await door();
   if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;
@@ -145,6 +155,7 @@ export async function syncConsoleJiraNow(): Promise<ConsoleConnectorState> {
 
 /** Off stops new connections; people already connected stay until "disconnect everyone". */
 export async function setConsoleM365(on: boolean): Promise<ConsoleConnectorState> {
+  if (!parseInput(SwitchInput, [on])) return INVALID;
   const d = await door();
   if (!d.ok) return fail(d.code);
   const actor = await consoleActor();
@@ -180,6 +191,7 @@ export async function disconnectEveryoneConsole(): Promise<ConsoleConnectorState
 
 /** The AI choice. An empty `key` keeps the saved key; a typed one replaces it. */
 export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState> {
+  if (!parseInput(RawInput, [raw])) return INVALID;
   const d = await door();
   if (!d.ok) return fail(d.code);
   const r = asObjectLike(raw);

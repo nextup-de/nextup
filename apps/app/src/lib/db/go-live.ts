@@ -5,7 +5,7 @@ import { signsOutOnMove, type Stage } from "@/features/admin/stages";
 import { blockers, goLiveChecks, type GoLiveCheck, type GoLiveInput } from "@/features/pilot/go-live";
 import { canOpen, type OpenRefusal } from "@/features/pilot/open";
 import { setupStep } from "@/features/settings/sections";
-import type { BrainState } from "@/features/ai/settings";
+import type { BrainState } from "@/features/ai/types";
 import { windowOpen, type BreakGlassWindow } from "@/features/admin/break-glass";
 import { readBreakGlassWindow } from "@/server/break-glass-window";
 import { brainHealth } from "@/server/brain-health";

@@ -78,7 +78,7 @@ export function RouteDrawer({ v, slug, knowledge: k, demo }: { v: RoutingState; 
         <div className={s.drawerFoot}>
           {editing ? <span className={s.mute}>{t("settingsOrg.keyLine", { key: editing.key })}</span> : <span />}
           <span className={s.dialogButtons}>
-            {editing ? <button type="button" className={s.ghostDanger} onClick={() => setDeleting(editing)}>{t("settingsOrg.deleteRoute")}</button> : null}
+            {editing ? <button type="button" className={s.ghostDanger} onClick={() => setDeleting(editing)} data-testid="settings-routing-drawer-delete">{t("settingsOrg.deleteRoute")}</button> : null}
             <button type="button" className={s.soft} onClick={() => setOpen(null)}>{t("settingsOrg.cancel")}</button>
             <button type="submit" className={s.save} disabled={pending || demo} data-testid={editing ? `settings-routing-save-${editing.key}` : "settings-routing-add"}>{t("settingsOrg.save")}</button>
           </span>

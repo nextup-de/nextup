@@ -18,8 +18,13 @@ import { fail, ok } from "./result";
 import { successFactorsClient } from "@/server/directory/successfactors/client";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { asObjectLike, textOr } from "@/lib/utils/guards";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 const SYSTEM = "successfactors";
+
+// The fields' values are parseSuccessFactorsSettings's to judge; here only that they come as one plain object.
+const SaveInput = z.tuple([z.record(z.string(), z.unknown())]);
 
 export type SuccessFactorsTestState = { ok: boolean; detail: string };
 
@@ -33,6 +38,7 @@ async function door(): Promise<{ ok: true; companyId: string; slug: string } | {
  * parse). An empty key keeps the saved one. Saving turns the integration row on: the directory switch is the gate.
  */
 export async function saveSuccessFactorsAction(form: unknown): Promise<ConsoleConnectorState> {
+  if (!parseInput(SaveInput, [form])) return fail("invalid");
   const d = await door();
   if (!d.ok) return fail(d.code);
   const { companyId, slug } = d;

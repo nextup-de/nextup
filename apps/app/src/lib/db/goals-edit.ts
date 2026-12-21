@@ -1,7 +1,7 @@
 // The write functions of the goals editor (ADM D17). The company id comes from the caller (the
 // guard's viewer) and addresses every row; `by` is the admin's display name. The pure rules in
 // features/org-edit/goals run first, in the action. Ideas already scored keep their score.
-import type { GoalInput } from "@/features/org-edit/goals";
+import type { GoalInput } from "@/features/org-edit/types";
 import { getDb } from "./client";
 import type { Tx } from "./org-edit";
 

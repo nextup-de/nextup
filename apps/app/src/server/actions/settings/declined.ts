@@ -6,10 +6,15 @@ import { cleanReason, isDeclinable } from "@/features/settings/declined";
 import { declineSystem, reopenSystem } from "@/lib/db/declined";
 import { setupPersonOf } from "@/server/setup-overview";
 import { revalidateSetup } from "@/server/setup-paths";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 
 type DeclineFailure = "forbidden" | "system" | "reason" | "failed";
-export type DeclineResult = ActionResult<null, DeclineFailure>;
+export type DeclineResult = ActionResult<null, DeclineFailure> | BadInput;
+
+const DeclineInput = z.tuple([z.string(), z.string(), z.string()]);
+const ReopenInput = z.tuple([z.string(), z.string()]);
 
 async function stackAdminOf(slug: string) {
   const person = await setupPersonOf(slug);
@@ -17,6 +22,7 @@ async function stackAdminOf(slug: string) {
 }
 
 export async function declineSystemAction(slug: string, system: string, reason: string): Promise<DeclineResult> {
+  if (!parseInput(DeclineInput, [slug, system, reason])) return badInput();
   const viewer = await stackAdminOf(slug);
   if (!viewer) return fail("forbidden");
   if (!isDeclinable(system)) return fail("system");
@@ -32,6 +38,7 @@ export async function declineSystemAction(slug: string, system: string, reason: 
 }
 
 export async function reopenSystemAction(slug: string, system: string): Promise<DeclineResult> {
+  if (!parseInput(ReopenInput, [slug, system])) return badInput();
   const viewer = await stackAdminOf(slug);
   if (!viewer) return fail("forbidden");
   if (!isDeclinable(system)) return fail("system");

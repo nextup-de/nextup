@@ -17,6 +17,7 @@ import { loadLoopRules, saveLoopRules } from "@/lib/db/loop";
 import { loadCompanyRules, saveCompanyRules } from "@/lib/db/rules";
 import { settingsActor } from "@/server/audit/record";
 import { revalidateSetup } from "@/server/setup-paths";
+import { badInput, formArgs, parseInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
@@ -25,6 +26,17 @@ import { companyAdminOf } from "./guard";
 export type SettingsResult = ActionResult<null, MessageKey, { field?: string }>;
 /** The form's state for `useActionState`: null until the first submit. */
 export type SettingsFormState = SettingsResult | null;
+
+// Every field the parsers read (features/settings/company-forms.ts), plus the slug.
+const CompanyInput = formArgs("slug", "name", "mark", "vision", "mission", "principles", "businessModel", "complianceRules");
+const RulesInput = formArgs(
+  "slug", "promiseDays", "outcomeDays", "escalationDays", "projectStartDays", "noReasonMin", "appealDays", "questionDays",
+  "overloadTriage", "overloadUp", "overloadOverflow", "overloadLate", "blockedDays", "hourCostEur", "spendLimitEur", "spendText",
+  "discussEveryDays", "discussMaxRounds", "fastLaneEur", "measureDays", "tolerancePct",
+  "rewardRule", "rewardAmountEur", "rewardSharePct", "rewardCapEur", "deadlineHandover", "postAs",
+  "stepDiscussion", "stepProjects", "stepMeasure", "stepRecognition",
+);
+const CalendarInput = formArgs("slug", "region", "workdays", "extraHolidays", "extraWorkdays");
 
 function fieldsOf(form: FormData): FormFields {
   const out: FormFields = {};
@@ -57,6 +69,7 @@ function done(slug: string, section: string): SettingsResult {
 const PROFILE_TEXTS = ["vision", "mission", "principles", "businessModel", "complianceRules"] as const;
 
 export async function saveCompanyAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(CompanyInput, [_prev, form])) return badInput();
   const r = await begin(form, parseCompanyForm);
   if (r.state) return r.state;
   const { companyId, name: by } = r.viewer;
@@ -87,6 +100,7 @@ export async function saveCompanyAction(_prev: SettingsFormState, form: FormData
 }
 
 export async function saveRulesAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(RulesInput, [_prev, form])) return badInput();
   const r = await begin(form, parseRulesForm);
   if (r.state) return r.state;
   const { companyId, userId } = r.viewer;
@@ -108,6 +122,7 @@ export async function saveRulesAction(_prev: SettingsFormState, form: FormData):
 }
 
 export async function saveCalendarAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(CalendarInput, [_prev, form])) return badInput();
   const r = await begin(form, parseCalendarForm);
   if (r.state) return r.state;
   const { companyId } = r.viewer;

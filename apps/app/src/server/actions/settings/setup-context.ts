@@ -11,12 +11,19 @@ import { revalidateSetup } from "@/server/setup-paths";
 import { audited } from "./audited";
 import { saveCompanyAction, type SettingsFormState, type SettingsResult } from "./company";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, formArgs, parseInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
 export type ContextActionResult = ActionResult;
 
+const SlugInput = z.tuple([z.string()]);
+// The profile's own fields are saveCompanyAction's to check; these are the two this action reads.
+const ReviewInput = formArgs("slug", "contextAccepted");
+
 /** Start a run: it searches as the viewer, so their own account has to be connected. */
 export async function startContextRunAction(slug: string): Promise<ContextActionResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsSetupContext.errForbidden");
   const { companyId, userId } = viewer;
@@ -41,6 +48,7 @@ export async function startContextRunAction(slug: string): Promise<ContextAction
  * what was accepted and the current value for everything else. What was saved then leaves the draft.
  */
 export async function saveContextReviewAction(prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(ReviewInput, [prev, form])) return badInput();
   const state = await saveCompanyAction(prev, form);
   const accepted = form.get("contextAccepted");
   const slug = form.get("slug");
@@ -55,6 +63,7 @@ export async function saveContextReviewAction(prev: SettingsFormState, form: For
 
 /** Done with the draft: its text leaves the database, the profile stays as it is. */
 export async function discardContextDraftAction(slug: string): Promise<ContextActionResult> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsSetupContext.errForbidden");
   const { companyId } = viewer;

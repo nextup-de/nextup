@@ -9,13 +9,17 @@ import { adminBase } from "@/features/admin/nav";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
+import { formArgs, parseInput } from "./input";
 
 type IdeaSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid";
 export type IdeaSettingsState = { ok?: boolean; code?: IdeaSettingsCode };
 
 const Form = z.object({ publishThreshold: z.coerce.number().int().min(0).max(100) });
 
+const SettingsInput = formArgs("publishThreshold");
+
 export async function saveIdeaSettingsAction(_prev: IdeaSettingsState, form: FormData): Promise<IdeaSettingsState> {
+  if (!parseInput(SettingsInput, [_prev, form])) return { ok: false, code: "invalid" };
   const door = await consoleWrite();
   if (!door.ok) return { ok: false, code: door.code };
   const guard = door.c;

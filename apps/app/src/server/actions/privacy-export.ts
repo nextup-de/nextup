@@ -22,6 +22,8 @@ import { recordAudit, settingsActor } from "@/server/audit/record";
 import { companyBaseUrl } from "@/server/case-notice";
 import { audited } from "@/server/actions/settings/audited";
 import { companyAdminOf } from "@/server/actions/settings/guard";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 
 export type ExportInput = {
@@ -32,7 +34,7 @@ export type ExportInput = {
   adminOnlyReason?: string;
 };
 
-export type RequestExportResult = ActionResult<{ id: string }, string>;
+export type RequestExportResult = ActionResult<{ id: string }, string> | BadInput;
 
 /** One row of the exports list: ids and dates only, never a name, never the file. */
 export type ExportListItem = {
@@ -54,11 +56,20 @@ export type ExportListItem = {
   markable: boolean;
 };
 
-export type MarkDeliveredResult = ActionResult<null, string>;
+export type MarkDeliveredResult = ActionResult<null, string> | BadInput;
 
 const MAX_REASON = 300;
 
+// kind and deliverTo are checked by requestExport itself (its own refusal text); here only that they are text.
+const RequestInput = z.tuple([
+  z.string(),
+  z.object({ kind: z.string(), subjectUserId: z.string().optional(), deliverTo: z.string(), adminOnlyReason: z.string().optional() }),
+]);
+const ListInput = z.tuple([z.string()]);
+const MarkInput = z.tuple([z.string(), z.string(), z.string().optional()]);
+
 export async function requestExport(slug: string, input: ExportInput): Promise<RequestExportResult> {
+  if (!parseInput(RequestInput, [slug, input])) return badInput();
   let t = createT(DEFAULT_LOCALE);
   const admin = await companyAdminOf(slug);
   if (!admin) return fail(t("privacyExport.errorForbidden"));
@@ -144,6 +155,7 @@ export async function requestExport(slug: string, input: ExportInput): Promise<R
 }
 
 export async function listExportsAction(slug: string): Promise<ExportListItem[] | null> {
+  if (!parseInput(ListInput, [slug])) return null;
   const admin = await companyAdminOf(slug);
   if (!admin) return null;
   const now = Date.now();
@@ -172,6 +184,7 @@ export async function listExportsAction(slug: string): Promise<ExportListItem[] 
  * the channel (Q10.13). Company admins only; once per export; the mark and its audit row commit together.
  */
 export async function markExportDelivered(slug: string, exportId: string, note?: string): Promise<MarkDeliveredResult> {
+  if (!parseInput(MarkInput, [slug, exportId, note])) return badInput();
   let t = createT(DEFAULT_LOCALE);
   const admin = await companyAdminOf(slug);
   if (!admin) return fail(t("settingsPrivacy.errorForbidden"));

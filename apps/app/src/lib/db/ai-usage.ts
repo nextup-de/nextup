@@ -1,9 +1,8 @@
 // The assistant's and the brain's tokens and estimated cost per company and period (AID D5, AIB D10).
 // Totals only: no user id, no text, no per-person number leaves this function.
 import { capOf, monthOf, onRaisePath, spendOf, tokenCapOf, usedUpBy, type AiBudget } from "@/features/ai/budget";
-import type { AiPurpose } from "@/features/ai/gate";
+import { AI_SYSTEM, type AiPurpose } from "@/features/ai/types";
 import { pricesOf } from "@/features/ai/prices";
-import { AI_SYSTEM } from "@/features/ai/settings";
 import { aiCost } from "@/features/ai/usage";
 import { getDb } from "./client";
 import { getIntegration } from "./integrations";

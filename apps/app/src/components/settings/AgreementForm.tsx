@@ -12,7 +12,7 @@ import styles from "./Agreements.module.css";
 const ERROR: Record<Exclude<AgreementResult, { ok: true }>["error"], MessageKey> = {
   date: "settingsGoLive.agreementErrDate", future: "settingsGoLive.agreementErrFuture", signer: "settingsGoLive.agreementErrSigner",
   reason: "settingsGoLive.agreementErrReason", kind: "settingsGoLive.agreementErrFailed", status: "settingsGoLive.agreementErrFailed",
-  forbidden: "settingsGoLive.agreementErrFailed", failed: "settingsGoLive.agreementErrFailed",
+  forbidden: "settingsGoLive.agreementErrFailed", failed: "settingsGoLive.agreementErrFailed", "errors.badInput": "errors.badInput",
 };
 
 type Props = { slug: string; kind: AgreementKind; record: AgreementRecord | undefined; onDone: () => void; onCancel: () => void };

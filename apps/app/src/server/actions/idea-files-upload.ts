@@ -15,10 +15,19 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
 import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, uploadSmall } from "@/server/files/upload";
+import { z } from "zod";
+import { parseInput, textForm } from "./input";
 import type { ChunkResult, SessionResult, UploadResult } from "./project-files-upload";
 
 type Refusal = "not-connected" | "no-access" | "read-only" | "offline";
 type Writer = { companyId: string; userId: string; shareId: string };
+
+// The file fields (`file`, `chunk`) are the actions' own to check; here only that the text fields are text.
+const AccessInput = z.tuple([z.string()]);
+const SmallInput = z.tuple([z.string(), z.string(), textForm("name")]);
+const StartInput = z.tuple([z.string(), z.string(), z.string()]);
+const ChunkInput = z.tuple([z.string(), textForm("uploadUrl", "start", "total")]);
+const CancelInput = z.tuple([z.string(), z.string()]);
 
 async function writerFor(caseId: string): Promise<Writer | Refusal> {
   try {
@@ -48,11 +57,13 @@ async function writerFor(caseId: string): Promise<Writer | Refusal> {
 
 /** May this person add files to the idea's folder at all? The page asks it before it shows "Add". */
 export async function ideaUploadAccessAction(caseId: string): Promise<{ state: "ok" } | { state: Refusal }> {
+  if (!parseInput(AccessInput, [caseId])) return { state: "no-access" };
   const writer = await writerFor(caseId);
   return typeof writer === "string" ? { state: writer } : { state: "ok" };
 }
 
 export async function ideaUploadSmallAction(caseId: string, path: string, form: FormData): Promise<UploadResult> {
+  if (!parseInput(SmallInput, [caseId, path, form])) return { state: "no-access" };
   const name = safeName(String(form.get("name") ?? ""));
   const file = form.get("file");
   if (!name || !safePath(path) || !(file instanceof Blob) || file.size > SMALL_MAX) return { state: "no-access" };
@@ -62,6 +73,7 @@ export async function ideaUploadSmallAction(caseId: string, path: string, form: 
 }
 
 export async function ideaStartUploadAction(caseId: string, path: string, name: string): Promise<SessionResult> {
+  if (!parseInput(StartInput, [caseId, path, name])) return { state: "no-access" };
   const clean = safeName(name);
   if (!clean || !safePath(path)) return { state: "no-access" };
   const writer = await writerFor(caseId);
@@ -70,6 +82,7 @@ export async function ideaStartUploadAction(caseId: string, path: string, name: 
 }
 
 export async function ideaUploadChunkAction(caseId: string, form: FormData): Promise<ChunkResult> {
+  if (!parseInput(ChunkInput, [caseId, form])) return { state: "no-access" };
   const uploadUrl = String(form.get("uploadUrl") ?? "");
   const start = Number(form.get("start"));
   const total = Number(form.get("total"));
@@ -81,6 +94,7 @@ export async function ideaUploadChunkAction(caseId: string, form: FormData): Pro
 }
 
 export async function ideaCancelUploadAction(caseId: string, uploadUrl: string): Promise<void> {
+  if (!parseInput(CancelInput, [caseId, uploadUrl])) return;
   const writer = await writerFor(caseId);
   if (typeof writer !== "string") await cancelSession(uploadUrl);
 }

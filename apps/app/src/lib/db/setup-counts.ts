@@ -1,5 +1,5 @@
 // What exists for one company, as the numbers setupStep() (features/settings/sections.ts) reads.
-import type { SetupCounts } from "@/features/settings/sections";
+import type { SetupCounts } from "@/features/settings/types";
 import { getDb } from "./client";
 
 export async function loadSetupCounts(companyId: string): Promise<SetupCounts> {

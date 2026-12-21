@@ -9,7 +9,7 @@ import { pseudonymisePerson, type PseudonymiseRefusal } from "@/server/actions/p
 import { PersonFace } from "@/components/ui/elements";
 import s from "./settings.module.css";
 
-const REFUSAL: Record<PseudonymiseRefusal, MessageKey> = {
+const REFUSAL: Record<PseudonymiseRefusal | "errors.badInput", MessageKey> = {
   "not-allowed": "privacyPerson.refusedNotAllowed",
   "not-found": "privacyPerson.refusedNotFound",
   active: "privacyPerson.refusedActive",
@@ -17,6 +17,7 @@ const REFUSAL: Record<PseudonymiseRefusal, MessageKey> = {
   "holds-seat": "privacyPerson.refusedHoldsSeat",
   already: "privacyPerson.refusedAlready",
   "name-mismatch": "privacyPerson.refusedNameMismatch",
+  "errors.badInput": "errors.badInput",
 };
 
 type Props = {

@@ -10,14 +10,20 @@ import { usableAuthSecret } from "@/features/admin/environment";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { devicePairByCode, hashFloor, pairDevice } from "@/lib/db/floor";
+import { floorPath } from "@/server/floor/raise";
 import { secureCookies } from "@/server/issue-session";
 import { clientKey, throttle } from "@/server/throttle";
+import { z } from "zod";
+import { badInput, parseInput } from "./input";
 
 export type PairState = { ok: true; label: string } | { ok: false; error?: MessageKey; message?: string };
 
 const wrong: PairState = { ok: false, error: "floorDevices.pairWrong" };
 
+const PairInput = z.tuple([z.string(), z.string()]);
+
 export async function pairDeviceAction(slug: string, rawCode: string): Promise<PairState> {
+  if (!parseInput(PairInput, [slug, rawCode])) return badInput();
   const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!hasDatabase() || !secret || typeof slug !== "string") return { ok: false, error: "floorDevices.pairUnavailable" };
 
@@ -38,7 +44,7 @@ export async function pairDeviceAction(slug: string, rawCode: string): Promise<P
   (await cookies()).set(FLOOR_DEVICE_COOKIE, signCookieValue(token, secret), {
     httpOnly: true,
     sameSite: "lax",
-    path: `/${slug}/floor`,
+    path: floorPath(slug), // where the floor pages read it: /floor when the company is the host
     secure: secureCookies(),
     maxAge: DEVICE_COOKIE_SECONDS,
   });

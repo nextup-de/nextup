@@ -20,11 +20,12 @@
 import { policyFor } from "@/features/admin/stages";
 import { GRACE_PCT, onRaisePath, usedUpBy, type GateBudget } from "./budget";
 import { noBrainModel, type AiSettings } from "./settings";
+import type { AiPurpose } from "./types";
 
 /** What a closed gate says when Bedrock is chosen and the brain has no model (the project agent used the same words before the gate asked). */
 export const NO_MODEL_WORDS = "Choose a brain model for Bedrock";
 
-export type AiPurpose = "assist" | "routing" | "coach" | "brain" | "agent";
+export type { AiPurpose } from "./types";
 /** `reason` names why a gate is closed where a caller or a test needs to tell it from the others: `no_model`, Bedrock is chosen and no brain model is set. */
 export type AiGate = { on: true; settings: AiSettings } | { on: false; why: string; reason?: "no_model" };
 

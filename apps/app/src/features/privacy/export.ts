@@ -5,8 +5,9 @@
 import { formatDate } from "@/i18n/format";
 import { translate, type Locale, type MessageKey } from "@/i18n";
 import { textOrNull } from "@/lib/utils/guards";
+import type { ExportRows, Row } from "./types";
 
-export type Row = Record<string, unknown>;
+export type { ExportRows, Row } from "./types";
 
 /** How long a ready export can be fetched. */
 export const EXPORT_TTL_DAYS = 7;
@@ -60,14 +61,6 @@ export function stripDenied(value: unknown): unknown {
   }
   return value;
 }
-
-/** What the database layer hands over. `identities` maps a user id to the label that person has now. */
-export type ExportRows = {
-  company: Row;
-  exportedAt: Date;
-  identities: Record<string, string>;
-  tables: Record<string, Row[]>;
-};
 
 export type ExportFile = {
   format: typeof EXPORT_FORMAT;

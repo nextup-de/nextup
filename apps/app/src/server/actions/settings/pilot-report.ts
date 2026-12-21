@@ -15,12 +15,17 @@ import { companyBaseUrl } from "@/server/case-notice";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
+import { badInput, formArgs, parseInput } from "../input";
 import { fail, ok } from "../result";
 import type { SettingsFormState, SettingsResult } from "./company";
 import { formText } from "@/lib/utils/form";
 
+const RecipientsInput = formArgs("slug", "userId");
+const SendMeInput = formArgs("slug");
+
 /** Replaces the recipient list with the `userId` fields of the form. Anybody who is not an active manager is refused. */
 export async function savePilotReportRecipientsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(RecipientsInput, [_prev, form])) return badInput();
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return fail("settingsCompany.forbidden");
@@ -65,6 +70,7 @@ export async function savePilotReportRecipientsAction(_prev: SettingsFormState, 
  * collides with, or uses up, the Monday mail. A sandbox writes nothing: the person is told so.
  */
 export async function sendMeThisWeekAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(SendMeInput, [_prev, form])) return badInput();
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return fail("settingsCompany.forbidden");

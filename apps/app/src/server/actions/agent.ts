@@ -35,6 +35,8 @@ import { projectCases } from "@/lib/db/projections/case-view";
 import { kickJira } from "@/server/jira-sync";
 import { prepareProjectAppend } from "@/server/actions/append/project";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 export type AgentOutcome = { ok: true; /** The answer was given before: nothing was written now. */ duplicate: boolean } | { ok: false; error: string };
 export type TextsOutcome = { ok: true; texts: Record<string, SuggestionText | null> } | { ok: false; error: string };
@@ -44,6 +46,13 @@ const ID = /^[A-Za-z0-9_-]{1,200}$/;
 const EDIT_MAX = 20_000;
 /** An interactive transaction that waits for a lock and reads the log again needs more than the default five seconds. */
 const TX_OPTIONS = { timeout: 30_000, maxWait: 10_000 } as const;
+
+// The shape of each action's arguments; the ids' form, the text's length and the rights are judged below, as before.
+const SwitchInput = z.tuple([z.string(), z.string(), z.boolean()]);
+const AnswerInput = z.tuple([z.string(), z.string(), z.string().optional()]);
+const TextsInput = z.tuple([z.string(), z.string()]);
+/** Input of the wrong shape: refused in the person's language, before the session or the database is read. */
+const badShape = async (): Promise<{ ok: false; error: string }> => ({ ok: false, error: createT(await getLocale())("errors.badInput") });
 
 /** A refusal inside the transaction: the message to show, and the rollback of everything written so far. */
 class Refusal extends Error {}
@@ -125,6 +134,7 @@ async function afterwards(slug: string, companyId: string, projectId: string, ev
 
 /** The lead or a manager switches the agent on or off for a project (D11, D15). Switching to what it already is writes nothing. */
 export async function switchAgentAction(slug: string, projectId: string, on: boolean): Promise<AgentOutcome> {
+  if (!parseInput(SwitchInput, [slug, projectId, on])) return badShape();
   const entered = await enter(slug);
   if (!entered.ok) return entered;
   const { ctx } = entered;
@@ -160,6 +170,7 @@ const answeredBy = (s: AgentSuggestion, userId: string, status: "accepted" | "di
  * Report writes the week's update, a Plan adds the step: the answer and its follow-up are one write.
  */
 export async function acceptSuggestionAction(slug: string, suggestionId: string, text?: string): Promise<AgentOutcome> {
+  if (!parseInput(AnswerInput, [slug, suggestionId, text])) return badShape();
   const entered = await enter(slug);
   if (!entered.ok) return entered;
   const { ctx } = entered;
@@ -214,6 +225,7 @@ export async function acceptSuggestionAction(slug: string, suggestionId: string,
 
 /** Dismisses an open suggestion, with the reason when the person gave one (at most 400 characters). */
 export async function dismissSuggestionAction(slug: string, suggestionId: string, why?: string): Promise<AgentOutcome> {
+  if (!parseInput(AnswerInput, [slug, suggestionId, why])) return badShape();
   const entered = await enter(slug);
   if (!entered.ok) return entered;
   const { ctx } = entered;
@@ -247,6 +259,7 @@ export async function dismissSuggestionAction(slug: string, suggestionId: string
  * retention run removed, and one that is not readable as words, is null. Nobody else gets any, whatever ids they know.
  */
 export async function loadSuggestionTextsAction(slug: string, projectId: string): Promise<TextsOutcome> {
+  if (!parseInput(TextsInput, [slug, projectId])) return badShape();
   const entered = await enter(slug);
   if (!entered.ok) return entered;
   const { ctx } = entered;

@@ -20,6 +20,9 @@ import { adminActor, issueAdminSession, supportBy } from "@/server/admin-session
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleCompany } from "@/server/console-guard";
 import { clientKey, forgive, throttle } from "@/server/throttle";
+import { createT, DEFAULT_LOCALE } from "@/i18n";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 export type SupportOpenState =
   | { ok: true; supportCode: string; validUntil: string }
@@ -64,7 +67,10 @@ export async function revokeSupportAccess(): Promise<SupportRevokeState> {
 }
 
 /** NextUp support signs in with the code the customer opened. Same throttle as the admin code. */
+const SignInInput = z.tuple([z.string()]);
+
 export async function supportSignIn(code: string): Promise<SupportSignInState> {
+  if (!parseInput(SignInInput, [code])) return { error: createT(DEFAULT_LOCALE)("adminSupport.signInWrong") };
   const slug = process.env.COMPANY_SLUG?.trim();
   const t = await getT();
   const wrong = { error: t("adminSupport.signInWrong") };

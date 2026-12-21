@@ -16,9 +16,16 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
+import { badInput, formArgs, parseInput } from "../input";
 import { fail, ok } from "../result";
 import type { SettingsFormState, SettingsResult } from "./company";
 import { companyAdminOf } from "./guard";
+
+// The council, rule and per-route fields are numbered or keyed by route (council.<n>.name, review.<key>): the parsers read them with
+// formTrimmed, which takes a file for "", so only the fixed fields are named here.
+const ApprovalsInput = formArgs("slug", "reviewOn", "reviewRole", "reviewDeputy", "reviewDays", "approvalDays");
+const RoutingInput = formArgs("slug", "triageRole");
+const FallbackInput = formArgs("slug", "fallbackRole");
 
 const asRecord = (c: ApprovalConfig): Record<string, unknown> => Object.fromEntries(approvalConfigRows(c).map((r) => [r.key, r.value]));
 
@@ -49,6 +56,7 @@ async function save(
 
 /** Settings -> Approvals: the review switch, role, days and deputy, the approval days, the rules and the councils. The route modes, the triage role and the fallback role stay. */
 export async function saveApprovalsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(ApprovalsInput, [_prev, form])) return badInput();
   const slug = form.get("slug");
   const viewer = typeof slug === "string" && slug !== "" ? await companyAdminOf(slug) : null;
   if (!viewer) return fail("settingsCompany.forbidden");
@@ -63,6 +71,7 @@ export async function saveApprovalsAction(_prev: SettingsFormState, form: FormDa
 
 /** Settings -> Routing: the triage role and the review mode of each route. Everything else of the config stays. */
 export async function saveRoutingReviewAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(RoutingInput, [_prev, form])) return badInput();
   return save(form, (current, ctx) => {
     const parsed = parseRoutingReviewForm(form, ctx.routeKeys, ctx.roleIds);
     if (!parsed.ok) return parsed;
@@ -74,6 +83,7 @@ export async function saveRoutingReviewAction(_prev: SettingsFormState, form: Fo
 
 /** Settings -> Rules: the fallback desk role. Everything else of the config stays. */
 export async function saveFallbackRoleAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
+  if (!parseInput(FallbackInput, [_prev, form])) return badInput();
   return save(form, (current, ctx) => {
     const parsed = parseFallbackRoleForm(form, ctx.roleIds);
     if (!parsed.ok) return parsed;

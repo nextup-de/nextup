@@ -9,12 +9,17 @@ import type { MessageKey } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { applyStructureCsv, loadCurrent, type Applied } from "@/lib/db/structure-csv";
 import { recordAudit, settingsActor } from "@/server/audit/record";
+import { z } from "zod";
+import { badInput, parseInput, textForm } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
-type Failure = Extract<MessageKey, `settingsImport.err${string}`>;
+type Failure = Extract<MessageKey, `settingsImport.err${string}`> | "errors.badInput";
 export type CheckOutcome = ActionResult<{ result: CheckResult }, Failure>;
 export type ApplyOutcome = ActionResult<{ applied: Applied }, Failure, { errors?: CsvError[] }>;
+
+// The form carries only the uploaded files, which readFiles checks.
+const ImportInput = z.tuple([z.string(), textForm()]);
 
 /** The files of the form, by kind. A kind that was not chosen is absent; one over 5 MB is refused. */
 async function readFiles(form: FormData): Promise<StructureFiles | Failure> {
@@ -29,6 +34,7 @@ async function readFiles(form: FormData): Promise<StructureFiles | Failure> {
 }
 
 export async function checkImportAction(slug: string, form: FormData): Promise<CheckOutcome> {
+  if (!parseInput(ImportInput, [slug, form])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settingsImport.errForbidden");
   const files = await readFiles(form);
@@ -39,6 +45,7 @@ export async function checkImportAction(slug: string, form: FormData): Promise<C
 class AuditFailed extends Error {}
 
 export async function applyImportAction(slug: string, form: FormData): Promise<ApplyOutcome> {
+  if (!parseInput(ImportInput, [slug, form])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settingsImport.errForbidden");
   const files = await readFiles(form);

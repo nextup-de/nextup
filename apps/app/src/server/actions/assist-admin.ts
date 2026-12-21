@@ -13,6 +13,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { deleteDocument } from "@/lib/db/assist";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
+import { formArgs, parseInput, textForm } from "./input";
 
 /** Where the assistant card is shown. */
 function revalidateAssistant() {
@@ -35,7 +36,11 @@ const Form = z.object({
   monthlyTokenCap: z.string().regex(/^\d{1,10}$/).optional(),
 });
 
+const SettingsInput = formArgs("assistant", "ceiling", "dpaSignedAt", "rules", "patterns", "monthlyCapEur", "monthlyTokenCap");
+const DeleteInput = z.tuple([textForm("id")]);
+
 export async function saveAssistSettingsAction(_prev: AssistSettingsState, form: FormData): Promise<AssistSettingsState> {
+  if (!parseInput(SettingsInput, [_prev, form])) return { ok: false, code: "invalid" };
   const door = await consoleWrite();
   if (!door.ok) return { ok: false, code: door.code };
   const guard = door.c;
@@ -100,6 +105,7 @@ export async function saveAssistSettingsAction(_prev: AssistSettingsState, form:
 
 /** One document out of the assistant's reach, e.g. imported with the wrong class. n8n re-adds it on its next run if the source still has it. */
 export async function deleteDocumentAction(form: FormData): Promise<void> {
+  if (!parseInput(DeleteInput, [form])) return;
   const door = await consoleWrite();
   if (!door.ok || !hasDatabase()) return;
   const guard = door.c;
