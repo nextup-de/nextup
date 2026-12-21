@@ -9,13 +9,19 @@ import { companyBySlug } from "@/lib/db/companies";
 import { isAdmin } from "@/server/admin-auth";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { consoleActor, recordAudit, settingsActor } from "@/server/audit/record";
+import { z } from "zod";
+import { badInput, formArgs, parseInput, type BadInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 
-export type TotpResetResult = ActionResult<null, "settings.totpResetForbidden" | "settings.totpResetSelf" | "settings.totpResetNone" | "settings.totpResetAudit">;
+export type TotpResetResult = ActionResult<null, "settings.totpResetForbidden" | "settings.totpResetSelf" | "settings.totpResetNone" | "settings.totpResetAudit"> | BadInput;
 
 export type AdminTotpResetState = { saved?: boolean; error?: string };
+
+const SlugInput = z.tuple([z.string()]);
+const ResetInput = z.tuple([z.string(), z.string()]);
+const AdminResetInput = formArgs("slug", "userId");
 
 /** One of the selected people has no second factor to reset: the whole selection rolls back. */
 class NotEnrolled extends Error {}
@@ -36,6 +42,7 @@ async function clear(companyId: string, userId: string, onlyManagers: boolean, c
 
 /** Ids of the managers of this company who have enrolled; empty unless the viewer is a company admin. */
 export async function enrolledManagersAction(slug: string): Promise<string[]> {
+  if (!parseInput(SlugInput, [slug])) return [];
   const admin = await companyAdminOf(slug);
   if (!admin) return [];
   const rows = await getDb().user.findMany({
@@ -47,6 +54,7 @@ export async function enrolledManagersAction(slug: string): Promise<string[]> {
 
 /** A company admin resets another manager's second factor. Never their own, never another company's. */
 export async function resetTotpAction(slug: string, userId: string): Promise<TotpResetResult> {
+  if (!parseInput(ResetInput, [slug, userId])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settings.totpResetForbidden");
   if (userId === admin.userId) return fail("settings.totpResetSelf");
@@ -64,6 +72,7 @@ export async function resetTotpAction(slug: string, userId: string): Promise<Tot
 
 /** A stack admin resets the second factor of the selected people of the company, in /admin People. All or nothing. */
 export async function adminResetTotpAction(_prev: AdminTotpResetState, form: FormData): Promise<AdminTotpResetState> {
+  if (!parseInput(AdminResetInput, [_prev, form])) return { error: "No such company." };
   if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
   const refused = await consoleWriteRefusal();
   if (refused) return { error: refused };

@@ -11,6 +11,8 @@ import { webhookContext } from "@/lib/db/webhooks";
 import { settingsActor, type AuditEntry } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
 export type WebhookResult = ActionResult<{ id?: string; secret?: string }>;
@@ -19,6 +21,12 @@ const FORBIDDEN: WebhookResult = fail("settingsCompany.forbidden");
 const AUDIT_FAILED: WebhookResult = fail("settingsCompany.auditFailed");
 const GONE: WebhookResult = fail("settingsWebhooks.gone");
 const NO_KEY: WebhookResult = fail("settingsWebhooks.noVaultKey");
+
+// The address, events and switch are checkWebhook's to judge; here only that they come as one plain object.
+const CreateInput = z.tuple([z.string(), z.record(z.string(), z.unknown())]);
+const UpdateInput = z.tuple([z.string(), z.object({ id: z.string() })]);
+const IdInput = z.tuple([z.string(), z.string()]);
+const SendingInput = z.tuple([z.string(), z.boolean()]);
 
 const fields = (w: WebhookInput) => ({ host: hostOf(w.url), events: w.events, on: w.on });
 
@@ -36,6 +44,7 @@ function done(slug: string): void {
 }
 
 export async function createWebhookAction(slug: string, input: { url: unknown; events: unknown; on?: unknown }): Promise<WebhookResult> {
+  if (!parseInput(CreateInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const checked = checkWebhook(input);
@@ -58,6 +67,7 @@ export async function createWebhookAction(slug: string, input: { url: unknown; e
 }
 
 export async function updateWebhookAction(slug: string, input: { id: string; url: unknown; events: unknown; on?: unknown }): Promise<WebhookResult> {
+  if (!parseInput(UpdateInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const checked = checkWebhook(input);
@@ -81,6 +91,7 @@ export async function updateWebhookAction(slug: string, input: { id: string; url
 
 /** Add a second secret; both sign until the old one is dropped. At most two at a time. */
 export async function rotateSecretAction(slug: string, id: string): Promise<WebhookResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const key = vaultKey();
@@ -108,6 +119,7 @@ export async function rotateSecretAction(slug: string, id: string): Promise<Webh
 
 /** Keep only the newest secret. */
 export async function dropOldSecretAction(slug: string, id: string): Promise<WebhookResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const r = await audited(
@@ -129,6 +141,7 @@ export async function dropOldSecretAction(slug: string, id: string): Promise<Web
 }
 
 export async function deleteWebhookAction(slug: string, id: string): Promise<WebhookResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const r = await audited(
@@ -149,6 +162,7 @@ export async function deleteWebhookAction(slug: string, id: string): Promise<Web
 
 /** CompanyConfig.n8n, the switch NTF's gate reads for the webhook channel. */
 export async function setWebhooksSendingAction(slug: string, on: boolean): Promise<WebhookResult> {
+  if (!parseInput(SendingInput, [slug, on])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const r = await audited(
@@ -167,6 +181,7 @@ export async function setWebhooksSendingAction(slug: string, on: boolean): Promi
 
 /** A failed webhook delivery of this company goes back to pending, first attempt, due now (what retryOutboxRow does, in the audit's transaction). */
 export async function retryDeliveryAction(slug: string, id: string): Promise<WebhookResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return FORBIDDEN;
   const r = await audited(
