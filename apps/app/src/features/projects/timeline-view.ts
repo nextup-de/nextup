@@ -1,4 +1,4 @@
-// What the Timeline tool draws (plan PLN, D6). Pure: the project, the grouping, the scale and today in, plain rows out; a drag or a 'Dates…' edit
+// What the Timeline tool draws. Pure: the project, the grouping, the scale and today in, plain rows out; a drag or a 'Dates…' edit
 // in, one project.step.edited change and its undo out. Days are the project's own days (working days where it uses them).
 import type { ReducedProject, Step, StepColumn } from "./types";
 

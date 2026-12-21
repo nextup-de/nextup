@@ -1,6 +1,6 @@
-// Overview: the console's front page (ITC/D3) - who can get in and what is switched on.
+// Overview: the console's front page - who can get in and what is switched on.
 // Every other detail lives on its own page. With TENANT_MODE multi consoleCompany() answers null and
-// the page is a 404 (D4).
+// the page is a 404.
 import { notFound, redirect } from "next/navigation";
 import { isAdmin } from "@/server/admin-auth";
 import { adminContext } from "@/server/admin-context";

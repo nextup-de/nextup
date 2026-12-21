@@ -221,7 +221,7 @@ company, no login, no database, no model. It opens on `/demo/raise`; the bar's D
   reads "Ready to publish" and the chat offers Publish now. The first answer stays in the chat instead
   of opening the analysis.
 - **The dials once, on top.** A reply shows only what the answer moved; the five dials stand above the
-  chat. All of it is the benchmark's own, computed in the browser. `tests/unit/ideas-demo-script.test.ts` checks that what the replies say (goal, decider, over
+  chat. All of it is the benchmark's own, computed in the browser. `tests/unit/features/ideas/demo-script.test.ts` checks that what the replies say (goal, decider, over
   the line, the two points that stay open without blocking it) and the rail's steps are still true.
 - **The published case carries the main points** (`DEMO_CASE`): one sentence as the idea, the context,
   then `*Label* text` lines (Goal, First step, Cost, Then, Still open) that the case view lists as facts
@@ -231,7 +231,7 @@ company, no login, no database, no model. It opens on `/demo/raise`; the bar's D
 - **The board is never empty**: three more of the employee's ideas - a question waiting for them (Your
   move), a question they answered (Replied), one past the 5-day promise that moved to the deputy - and
   the changeover-sheet problem handed to Quality with a question and an answer. All seed history, so
-  "Reset demo" keeps them; acme's own seed is untouched (`tests/unit/static-demo.test.ts`).
+  "Reset demo" keeps them; acme's own seed is untouched (`tests/unit/features/demo/static-demo.test.ts`).
 - **What happens next** used to play itself (a player in the bottom left, `LoopPlayer` and
   `features/ideas/demo-loop.ts`): it left the demo page in #221 and the code on 20 Dec 2026. The rest of the
   loop is now shown by switching person and using the app's own buttons.

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { meFor } from "@/features/auth/identity";
 import { resultView } from "@/features/projects/result-view";
 import type { IdViewer } from "@/features/projects/views";
-import { ev, project, SEATS, startedLog, stateOf } from "./project-fixture";
+import { ev, project, SEATS, startedLog, stateOf } from "../helpers/project-fixture";
 
 const viewer = (userId: string | null, role: IdViewer["role"] = "member"): IdViewer => ({ userId, role, me: meFor(userId, SEATS) });
 const LEAD = viewer("u_lb", "leader");

@@ -1,4 +1,4 @@
-// API v1 request handling (API-A1, D7): one wrapper every v1 route runs through, so the order of the checks, the
+// API v1 request handling: one wrapper every v1 route runs through, so the order of the checks, the
 // error body and the request id are the same everywhere. Thin: the work is in ./read.ts and features/api.
 import { ApiV1, type ApiV1Endpoint, type ApiV1Error } from "@nextup/contracts/public";
 import { hasDatabase } from "@/lib/db/client";
@@ -27,7 +27,7 @@ export class V1Failure extends Error {
   }
 }
 
-/** The error body (D7). `message` is cut to the contract's 500 characters. */
+/** The error body. `message` is cut to the contract's 500 characters. */
 function v1Error(code: Code, message: string, requestId: string, status: number = STATUS[code], headers: Record<string, string> = {}): Response {
   const body: ApiV1Error = { error: { code, message: message.slice(0, 500), requestId } };
   return Response.json(body, { status, headers: { "x-request-id": requestId, "cache-control": "no-store", ...headers } });
@@ -48,7 +48,7 @@ const firstIssue = (e: { issues: { path: PropertyKey[]; message: string }[] }): 
   return path ? `${path}: ${i.message}` : i.message;
 };
 
-/** The endpoint's query schema applied to the URL's search params. Throws V1Failure bad_request (D7). */
+/** The endpoint's query schema applied to the URL's search params. Throws V1Failure bad_request. */
 export function parseQuery<T = unknown>(endpoint: ApiV1Endpoint, url: string | URL): T {
   if (!endpoint.query) return {} as T;
   const params = new URL(url).searchParams;
@@ -57,7 +57,7 @@ export function parseQuery<T = unknown>(endpoint: ApiV1Endpoint, url: string | U
   return parsed.data as T;
 }
 
-/** The endpoint's request schema applied to the JSON body. Throws V1Failure bad_request (D7). */
+/** The endpoint's request schema applied to the JSON body. Throws V1Failure bad_request. */
 export async function parseBody<T = unknown>(endpoint: ApiV1Endpoint, request: Request): Promise<T> {
   if (!endpoint.request) return undefined as T;
   let raw: unknown;
@@ -72,7 +72,7 @@ export async function parseBody<T = unknown>(endpoint: ApiV1Endpoint, request: R
 }
 
 /**
- * Check the request in D7's order, run `handler`, answer. The handler returns the body (sent as 200) or a Response,
+ * Check the request in the fixed order, run `handler`, answer. The handler returns the body (sent as 200) or a Response,
  * and throws V1Failure for a refusal; anything else it throws is a 500 logged with the request id.
  */
 export async function withV1(

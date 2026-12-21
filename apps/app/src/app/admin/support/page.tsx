@@ -1,4 +1,4 @@
-// Console: Support access (ITC-F1). The company opens a code for NextUp support, revokes it, and sees
+// Console: Support access. The company opens a code for NextUp support, revokes it, and sees
 // when support signed in. The code itself is never read back: it exists in the browser once.
 import { notFound } from "next/navigation";
 import { grantActive } from "@/features/admin/support-code";

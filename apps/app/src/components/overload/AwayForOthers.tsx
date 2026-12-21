@@ -1,7 +1,7 @@
 "use client";
-// "Set someone away" on the viewer's own profile (plan OVL, D19, D31): the people the viewer may set away - a company admin every active member, the holder of a seat
+// "Set someone away" on the viewer's own profile: the people the viewer may set away - a company admin every active member, the holder of a seat
 // the people directly below - each with their current or next span, Set (the dialog for that person) and End. The list comes from the server (listAwayTargets) and
-// carries a name and a span, nothing else. Hidden in the demo (D8) and while nobody is listed.
+// carries a name and a span, nothing else. Hidden in the demo and while nobody is listed.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";

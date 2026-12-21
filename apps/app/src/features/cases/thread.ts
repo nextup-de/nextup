@@ -2,7 +2,7 @@
 // each question and answer, the decision, every hand-over and escalation, and what the two sides
 // wrote under it. Facts from the case history and the log, in order; the panel turns them into
 // bubbles. Comments from anyone else belong to the feed; new information (rescore) to the case.
-// Who is on a side is decided by user id (IDN/D2); the names are only what the panel shows.
+// Who is on a side is decided by user id; the names are only what the panel shows.
 import type { SeatRow } from "@/features/auth/identity";
 import type { EventLog } from "./events";
 import type { ReducedCase } from "./reducer";

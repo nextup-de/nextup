@@ -24,7 +24,7 @@ function noPrompt(t: T, problems: readonly NoProblem[], min: number): string {
 }
 
 /**
- * The No sheet (D17): a category with its sub-line, the reason with a live counter against the company's fewest characters,
+ * The No sheet: a category with its sub-line, the reason with a live counter against the company's fewest characters,
  * what would make it a yes, a date for Not now (needed) and No budget (optional), and the case or project that already covers
  * it. "The wrong desk" is no no: its answer closes the sheet and opens Pass.
  */

@@ -1,4 +1,4 @@
-// The webhook form and the delivery list of /settings/webhooks (API D11). Pure: no database, no React.
+// The webhook form and the delivery list of /settings/webhooks. Pure: no database, no React.
 import { randomBytes } from "node:crypto";
 import { PUBLIC_EVENT_TYPES } from "@nextup/contracts/public";
 import type { MessageKey } from "@/i18n";

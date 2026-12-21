@@ -1,5 +1,5 @@
 "use client";
-// The pilot report card: the selected week by unit, in tree order (nothing here sorts or ranks, D3).
+// The pilot report card: the selected week by unit, in tree order (nothing here sorts or ranks).
 import { DataTable, SectionCard, TooFewToShow, type Column } from "@/components/ui/elements";
 import type { ZiRow } from "@/features/metrics/types";
 import { useFormat, useT } from "@/i18n/client";

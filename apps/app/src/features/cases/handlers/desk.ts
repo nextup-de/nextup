@@ -4,7 +4,7 @@ import { endReview, roleOfSeat, routeOf, type Handler } from "./context";
 
 const handed: Handler = (ctx, { ev, pl, d, target, uid }) => {
   const c = ctx.cases[target];
-  // A pass on an asked case is ignored, unless it says the open question stays open for the new holder (plan NOR, D13).
+  // A pass on an asked case is ignored, unless it says the open question stays open for the new holder.
   const keeps = pl.keepsQuestion === true;
   if (!c || !(c.status === "open" || c.status === "discussion" || (c.status === "asked" && keeps)) || !pl.to) return;
   if (c.read === null) c.read = d;
@@ -16,7 +16,7 @@ const handed: Handler = (ctx, { ev, pl, d, target, uid }) => {
   c.assigneeSeatId = toSeat;
   c.assigneeRoleId = roleOfSeat(ctx, toSeat);
   endReview(c);
-  // The case's route moves with the pass; the new desk gets at least the date the writer asked for (Q4.9, Q4.10).
+  // The case's route moves with the pass; the new desk gets at least the date the writer asked for.
   if (typeof pl.routeId === "string" && routeOf(ctx, pl.routeId) !== null) c.routeId = pl.routeId;
   if (Number.isInteger(pl.dueDay)) c.dueFloor = Math.max(c.dueFloor ?? -Infinity, pl.dueDay as number);
   c.history.push(ev);

@@ -1,6 +1,6 @@
-// The audit core (GDP D11, D12): which actions exist, who may be named as the actor, and how a change is
-// written down. Pure: no database, no React. A change never holds a name or an email (D9) and never a
-// secret's value (D5).
+// The audit core: which actions exist, who may be named as the actor, and how a change is
+// written down. Pure: no database, no React. A change never holds a name or an email and never a
+// secret's value.
 
 export const AUDIT_ACTIONS = [
   "audit.company.created",
@@ -74,7 +74,7 @@ export const AUDIT_AREAS = ["company", "settings", "member", "token", "connector
 export type AuditArea = (typeof AUDIT_AREAS)[number];
 
 /**
- * Who did it. There is no kind for a model (D6). `install` is the stack's first start on the host
+ * Who did it. There is no kind for a model. `install` is the stack's first start on the host
  * (prisma/bootstrap-company.ts, from the values stack/install.sh wrote): nobody is signed in yet.
  */
 export type ActorKind = "admin" | "console" | "break-glass" | "support" | "platform" | "system" | "directory" | "api-token" | "install";

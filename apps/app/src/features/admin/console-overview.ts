@@ -1,4 +1,4 @@
-// What the console's front page tells the admin to do (ITC-H1). Pure: facts in, message keys and link
+// What the console's front page tells the admin to do. Pure: facts in, message keys and link
 // targets out; the page words them and prefixes the base path.
 import type { MessageKey } from "@/i18n";
 

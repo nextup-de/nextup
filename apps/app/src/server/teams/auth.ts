@@ -1,7 +1,7 @@
-// Inbound auth for the Teams bot (TMS D7): is this request really from the Bot Framework, for our bot?
+// Inbound auth for the Teams bot: is this request really from the Bot Framework, for our bot?
 // A Bearer JWT, RS256 only, signed by a key of the OpenID document's jwks_uri, issuer
 // https://api.botframework.com, audience = our app id, exp and nbf with 5 minutes skew, and the
-// token's `serviceurl` equal to the activity's serviceUrl. The tenant check is TMS-D1's.
+// token's `serviceurl` equal to the activity's serviceUrl. The tenant is checked in bot.ts.
 import { decodeIdToken, idTokenKeyId, verifyIdTokenSignature, type Jwk } from "@/features/auth/entra";
 import type { TeamsApp } from "@/features/teams/config";
 

@@ -1,5 +1,5 @@
-// Items from the cases (plan INB, D2): a case on my desk to decide, a view asked of me, a question for me as the raiser,
-// and in a demo company the manager's ideas waiting for a decision (D9). Derived from the reduced state, nothing stored.
+// Items from the cases: a case on my desk to decide, a view asked of me, a question for me as the raiser,
+// and in a demo company the manager's ideas waiting for a decision. Derived from the reduced state, nothing stored.
 import type { Role } from "@/config/roles";
 import { invitedTo } from "@/features/cases/discussion";
 import { appealDeskRoles, appealRouting, mayAnswerAppeal } from "@/features/cases/no";
@@ -13,7 +13,7 @@ import { ideaPath } from "@/features/ideas/page-path";
 export type InboxSourceInput = InboxInput & { role?: Role };
 
 /**
- * Why a case is on my desk again (plan NOR, D26): the last thing that happened on it, ignoring the clock's facts. A reopen
+ * Why a case is on my desk again: the last thing that happened on it, ignoring the clock's facts. A reopen
  * with nothing since; a pass to one of my seats (Not mine back to the seat it came from, Send up, or a plain pass); a case
  * moved by a manager. Null for everything else, so an ordinary case carries no cause.
  */
@@ -38,7 +38,7 @@ const oldestFirst = (a: ReducedCase, b: ReducedCase) => a.raisedDay - b.raisedDa
 const deskRoleOf = (c: ReducedCase, input: InboxInput): string | null =>
   c.assigneeRoleId !== null && input.me.roleIds.includes(c.assigneeRoleId) ? c.assigneeRoleId : c.escalated?.toRoleId ?? null;
 
-/** What the last pass says (plan REM, I1), for a pass by a person: the title of the role of the seat the case was passed from, else the seat's label, and the passer's reason. Each only when there is one. */
+/** What the last pass says (I1), for a pass by a person: the title of the role of the seat the case was passed from, else the seat's label, and the passer's reason. Each only when there is one. */
 function passOf(c: ReducedCase, state: InboxInput["state"]): { fromRole?: string; why?: string } {
   const pass = c.handed.at(-1);
   // The clock's hand-overs (deadline, away, overflow) are no person's pass and their reason is a code, not words: nothing to say about them.
@@ -59,7 +59,7 @@ export function caseItems(input: InboxSourceInput): InboxItem[] {
     out.push({ id: `case:${c.id}`, ask: "decide", kind: "case", caseId: c.id, title: c.title, href: `/inbox?id=${encodeURIComponent(c.id)}`, dueDay: c.dueDay, late: false, dueSoon: false, pinned: false, deskRoleId: deskRoleOf(c, input), ...(cause ? { cause } : {}), ...(cause === "passed" ? passOf(c, state) : {}) });
   }
 
-  // A second look waits for the holders of its desk roles (D18). A manager is asked only when nobody else can answer it; they
+  // A second look waits for the holders of its desk roles. A manager is asked only when nobody else can answer it; they
   // may still answer from the case page. Never the person who said no.
   for (const c of cases) {
     if (!c.appeal || c.appeal.decided !== null) continue;

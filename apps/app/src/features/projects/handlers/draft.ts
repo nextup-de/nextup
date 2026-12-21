@@ -11,7 +11,7 @@ const template: ProjectHandler = (p, { ev, pl, d, live }) => {
   const steps = templateSteps(key, version);
   if (steps.length === 0) return;
   const f = factsOf(p);
-  // Steps of the old template nobody touched go; touched ones stay (Q5.5).
+  // Steps of the old template nobody touched go; touched ones stay.
   const old = p.template;
   if (old) p.steps = p.steps.filter((x) => !x.id.startsWith(`t:${old.key}:${old.version}:`) || touchedSteps.has(x));
   steps.forEach((t, i) => {
@@ -58,14 +58,14 @@ const baseline: ProjectHandler = (p, { ev, pl, d, live }) => {
 };
 
 const baselineConfirmed: ProjectHandler = (p, { ev, pl, d, live }) => {
-  // A second person confirms the number that stands (RES D16): the one named, while the project has not started. A new baseline cleared the confirmation.
+  // A second person confirms the number that stands: the one named, while the project has not started. A new baseline cleared the confirmation.
   const b = p.baseline;
   if (!b || b.none || b.confirmed || p.startedDay !== null || !live || !revisionMatches(pl.baselineEventId, b.eventId)) return;
   b.confirmed = { byUserId: ev.actorUserId ?? null, day: d };
 };
 
 const started: ProjectHandler = (p, { d, live }) => {
-  // A draft that waits for its approval does not start (plan GAT, D21); the server refuses it too.
+  // A draft that waits for its approval does not start; the server refuses it too.
   if (p.baseline && p.startedDay === null && live && !(p.waitsForApproval ?? false)) p.startedDay = d;
 };
 

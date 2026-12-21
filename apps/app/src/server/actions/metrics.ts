@@ -1,5 +1,5 @@
 "use server";
-// The Dashboard's server side (MET D19, D21): every action asks companyAdminOf(slug) first and uses the company
+// The Dashboard's server side: every action asks companyAdminOf(slug) first and uses the company
 // id of that viewer, never one from the caller. A refused call is fail("forbidden").
 import { createHash } from "node:crypto";
 import { baselineFromCsv } from "@/features/metrics/baseline";

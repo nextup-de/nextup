@@ -10,7 +10,7 @@ import { VIEWS, type View } from "./raisePage";
 export function useRaiseNav(keptStage: "start" | "chat", cases: DemoContext["S"]["cases"], userId: string | null) {
   const pathname = usePathname(), params = useSearchParams();
   const urlIdea = params.get("idea");
-  // "Start a better idea from it" (plan SEE, D15): /raise?follows=<case>. Only the raiser of a no may follow it up; any other value is ignored and the page works as without it.
+  // "Start a better idea from it": /raise?follows=<case>. Only the raiser of a no may follow it up; any other value is ignored and the page works as without it.
   const urlFollows = params.get("follows");
   const follows = useMemo(() => {
     const c = urlFollows ? cases.find((x) => x.id === urlFollows) : undefined;

@@ -1,4 +1,4 @@
-// Pseudonymising a person who left (GDP D15). Pure: no database, no React. The write is in
+// Pseudonymising a person who left. Pure: no database, no React. The write is in
 // lib/db/pseudonymise.ts. Names are never searched or replaced anywhere; the only comparison of a
 // name is the typed confirmation.
 import { translate, type Locale } from "@/i18n";

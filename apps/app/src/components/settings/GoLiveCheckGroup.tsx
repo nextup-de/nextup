@@ -1,6 +1,6 @@
 "use client";
 // One group of the go-live checklist (needed or recommended), each check with its result and a link to its
-// section. This page is about the move to pilot: a check the pilot needs sits with the needed ones (Q9.7).
+// section. This page is about the move to pilot: a check the pilot needs sits with the needed ones.
 import Link from "next/link";
 import { checkName, checkValues } from "@/features/pilot/go-live-view";
 import { levelAt, type GoLiveCheck } from "@/features/pilot/go-live";

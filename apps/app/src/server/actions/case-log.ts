@@ -1,5 +1,5 @@
 "use server";
-// One case outside the window (VIS/D9): the page asks for it, the server checks the viewer may open it.
+// One case outside the window: the page asks for it, the server checks the viewer may open it.
 import { logFromRows } from "@/features/cases/persist";
 import type { CaseEvent } from "@/features/cases/events";
 import type { SeedCase } from "@/features/demo/types";

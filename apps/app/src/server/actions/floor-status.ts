@@ -1,5 +1,5 @@
 "use server";
-// The status page's actions (plan FLR, D8, D12). The reference travels in the POST body only, never in a URL.
+// The status page's actions. The reference travels in the POST body only, never in a URL.
 import { revalidatePath } from "next/cache";
 import { companyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/mode";

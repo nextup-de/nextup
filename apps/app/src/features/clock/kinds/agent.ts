@@ -1,4 +1,4 @@
-// The agent area of the clock (REG/D6): empty until phase AGT fills it with its kinds and loops.
+// The agent area of the clock: the agent work adds its kinds and loops here.
 import type { State } from "@/features/cases/reducer";
 import type { Due, SeatAbove } from "../due";
 

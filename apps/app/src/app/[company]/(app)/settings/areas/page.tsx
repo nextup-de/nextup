@@ -1,4 +1,4 @@
-// Settings -> Areas: where people on the shop floor raise a case by scanning a code (FLR D6). Admin only.
+// Settings -> Areas: where people on the shop floor raise a case by scanning a code. Admin only.
 import { AreasSettings, type AreaView } from "@/components/settings/AreasSettings";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { companyPrefix } from "@/features/tenant/urls";

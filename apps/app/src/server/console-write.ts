@@ -1,4 +1,4 @@
-// The door of every console write (FX1): the console guard, then the support rule. Support reads and
+// The door of every console write: the console guard, then the support rule. Support reads and
 // never writes; its attempt is in the server log. tests/db/console-writes.test.ts holds every action
 // to this door, and fails on a new one until someone says how it is guarded.
 //

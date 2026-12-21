@@ -17,7 +17,7 @@ import styles from "@/components/auth/forms.module.css";
 /**
  * ADMIN_DEMO_FILL=true puts a "Demo code" button in the field so the code does not have to be
  * typed in front of a room. It sends ADMIN_ACCESS_CODE to the browser - only when the stack's
- * company is in stage demo, never on a box whose admin area is worth protecting (ITC D7).
+ * company is in stage demo, never on a box whose admin area is worth protecting.
  */
 async function demoCode(slug: string | undefined): Promise<string | null> {
   if (process.env.ADMIN_DEMO_FILL !== "true" || !slug) return null;

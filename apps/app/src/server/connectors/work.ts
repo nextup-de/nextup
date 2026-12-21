@@ -1,4 +1,4 @@
-// The work tracker a company has switched on (D4, D5): Jira when the company's Integration row for "jira" is on, its
+// The work tracker a company has switched on: Jira when the company's Integration row for "jira" is on, its
 // settings parse and its token opens (the vault, exactly as server/jira-sync.ts), otherwise null. Not configured is
 // absent, not an error; never throws. NOT a "use server" module.
 import type { WorkTracker } from "@nextup/contracts/public";

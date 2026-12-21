@@ -7,7 +7,7 @@ import { Results } from "@/components/projects/hub/results/Results";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import type { Measure, ReducedProject } from "@/features/projects/types";
-import { step } from "../res/project-fixture";
+import { step } from "../helpers/project-fixture";
 import { I18nProvider } from "@/i18n/client";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/demo/projects", useSearchParams: () => new URLSearchParams() }));

@@ -1,4 +1,4 @@
-// A template step's role (lead, sponsor, team) as the message key the board shows on the card (SET-U2, F6/D16).
+// A template step's role (lead, sponsor, team) as the message key the board shows on the card.
 import type { MessageKey } from "@/i18n";
 import type { Step } from "./types";
 

@@ -48,7 +48,7 @@ function Project({ p, jira, tab: asked }: { p: ReducedProject; jira: JiraStatusV
   const [now] = useState(() => Date.now());
   const row = jiraRowOf(p, jira ?? (ctx.serverMode ? null : demoJiraView(now)), now, locale);
   // Whoever raised the idea works on its project like the team (an idea and its project are one thing), so the
-  // narrowed view for a raiser who is not on the team (plan RES, D21) is no longer shown.
+  // narrowed view for a raiser who is not on the team is no longer shown.
   return (
     <div className={styles.projectPage} data-wide="true">
       {ctx.flag("projectPages") ? <ProjectPageView p={p} jira={row} /> : <TabView p={p} jira={row} asked={asked} />}

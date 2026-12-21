@@ -165,8 +165,8 @@ export async function recordRun(
 }
 
 /**
- * What a Jira save changed, for the audit row (GDP D12). The token and the integration account's email are
- * secret fields: they show only as set, replaced or removed (D5, D9). `newSealed` is the sealed token of this
+ * What a Jira save changed, for the audit row. The token and the integration account's email are
+ * secret fields: they show only as set, replaced or removed. `newSealed` is the sealed token of this
  * save, or undefined when the token was left alone.
  */
 export function jiraSaveChanges(

@@ -1,4 +1,4 @@
-// The log export's state per company (EID D13): the cursor over AuditEvent rows (at, id), the lease that
+// The log export's state per company: the cursor over AuditEvent rows (at, id), the lease that
 // keeps one exporter per company, and what the settings card shows. The cursor moves only after a write
 // resolved. Every query is scoped by company.
 import { getDb } from "@/lib/db/client";

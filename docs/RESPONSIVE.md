@@ -4,7 +4,7 @@
 
 NextUp works on every screen at 100% browser zoom: phones, tablets, laptops, monitors. This page is
 how it does that and the rules that keep it that way. Four checks enforce them: `npm run lint`
-(Stylelint, runs in CI), `npm test` (`tests/unit/fluid.test.ts`, runs in CI), the screenshot sweep
+(Stylelint, runs in CI), `npm test` (`tests/unit/design/fluid.test.ts`, runs in CI), the screenshot sweep
 (`tests/e2e/fluid.mjs`, run by hand) and the visual comparison (`npm run e2e:visual`, run by hand).
 
 ## Sizes: real sizes, one scale for every page

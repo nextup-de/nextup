@@ -10,7 +10,7 @@ function useSlot(id: string): HTMLElement | null {
 }
 
 /**
- * Where a tool's controls go (FIL D10): into the page header, under the title, when the tool is the page's first, else where they are written.
+ * Where a tool's controls go: into the page header, under the title, when the tool is the page's first, else where they are written.
  * The tool keeps its own state: only the place of the controls changes.
  */
 export function HeadSlot({ page, tool, children, place = "row" }: { page: ProjectPage; tool: ToolInstance; children: ReactNode; place?: "row" | "actions" }): ReactNode {

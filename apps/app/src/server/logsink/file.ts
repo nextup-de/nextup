@@ -1,4 +1,4 @@
-// The file sink (EID D13): one JSON LogRecord per line in <dir>/audit-<YYYY-MM-DD>.jsonl (UTC day of the
+// The file sink: one JSON LogRecord per line in <dir>/audit-<YYYY-MM-DD>.jsonl (UTC day of the
 // write), created 0640, append only. The admin never picks the path: `dir` is LOG_EXPORT_DIR.
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";

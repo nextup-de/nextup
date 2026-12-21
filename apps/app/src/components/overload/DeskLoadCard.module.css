@@ -1,4 +1,4 @@
-/* The load of the desks on the Dashboard (plan OVL-U1, D3, D28): one row per desk, never a person. Tokens from src/styles/tokens.css. */
+/* The load of the desks on the Dashboard: one row per desk, never a person. Tokens from src/styles/tokens.css. */
 .card { display: flex; flex-direction: column; gap: var(--nh-sp-12); padding: var(--nh-sp-16); border: 1px solid var(--nh-line); border-radius: 12px; background: #fff; min-width: 0; }
 .title { margin: 0; font-size: var(--nh-fs-lg); font-weight: 600; color: var(--nh-ink); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--nh-fs-sm); }

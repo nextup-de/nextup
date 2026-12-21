@@ -1,4 +1,4 @@
-/* The Files page (plan FIL, Paper "Files · 3"). The icon colours are local to this module (D3), not new global tokens. */
+/* The Files page (Paper "Files · 3"). The icon colours are local to this module, not new global tokens. */
 .files { --files-sheet: var(--nh-file-sheet); --files-pdf: var(--nh-file-pdf); --files-doc: var(--nh-file-doc); --files-slides: var(--nh-file-slides); --files-image: var(--nh-file-image); --files-image-back: var(--nh-file-image-back); --files-folder-back: var(--nh-file-folder-back); --files-folder-front: var(--nh-file-folder-front); display: flex; gap: var(--nh-sp-16); align-items: stretch; min-width: 0; container: files / inline-size; }
 .list { container: files-list / inline-size; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; overflow: clip; border-radius: var(--radius-md); background: var(--nh-card); box-shadow: var(--nh-card-shadow); }
 /* The toolbar and the table run edge to edge (Paper); the states, uploads, the grid and the Jira group sit 20px in. */

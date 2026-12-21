@@ -1,5 +1,5 @@
 "use client";
-// The manager's Dashboard (MET D19): the wait ledger per unit and role against a baseline. Every number is
+// The manager's Dashboard: the wait ledger per unit and role against a baseline. Every number is
 // DashboardData: from the log on the server, or - without a database - built here from the browser's own log
 // with the same pure functions. Quiet (DESIGN_RULES §9): one row of controls, the tiles with value and change, and
 // below one line each that opens - Trend, Answers, By unit and role, Load per desk. The baseline and where it comes
@@ -122,7 +122,7 @@ export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitI
 
           {!nothing && <BreakdownCard units={data.units} roles={data.roles} view={view} onView={setView} demoClock={data.demoClock} />}
 
-          {/* The load of the desks (plan OVL, D3): the rows the viewer may see - an admin every desk, the seat above its desk - drawn only while a desk is loaded. */}
+          {/* The load of the desks: the rows the viewer may see - an admin every desk, the seat above its desk - drawn only while a desk is loaded. */}
           <DeskLoadCard />
         </div>
       </div>

@@ -1,4 +1,4 @@
-// The yes that opens a project draft (plan SET, D10): who sets it up, a new draft or an open project joined, and one
+// The yes that opens a project draft: who sets it up, a new draft or an open project joined, and one
 // line to the raiser. Title, template, team, goal, baseline and first steps belong to the draft. Pure: what the
 // yes sheet, the demo shortcut and the Teams card all send, so the three write the same event.
 import { newId, type EventPayload } from "@/features/cases/events";
@@ -24,7 +24,7 @@ export type AcceptInput = {
   newProjectId?: string;
 };
 
-/** The case.decided payload of a yes that opens a draft, or adds the idea to an open project (D10). */
+/** The case.decided payload of a yes that opens a draft, or adds the idea to an open project. */
 export function acceptPayload(i: AcceptInput): EventPayload {
   const lead = i.lead ?? i.decider;
   const note = i.raiserNote?.trim().slice(0, RAISER_NOTE_MAX) ?? "";
@@ -39,7 +39,7 @@ export function acceptPayload(i: AcceptInput): EventPayload {
   };
 }
 
-/** The open projects a yes may join: the decider leads them or is on the team (D10). */
+/** The open projects a yes may join: the decider leads them or is on the team. */
 export function joinableProjects(projects: readonly ReducedProject[], userId: string | null, demo = true): ReducedProject[] {
   if (userId === null) return [];
   return projects.filter((p) =>

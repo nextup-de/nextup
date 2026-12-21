@@ -1,5 +1,5 @@
 "use server";
-// The viewer's notices in the app (plan INB, D5): marking them read. Only ever the signed-in viewer's own: the user id
+// The viewer's notices in the app: marking them read. Only ever the signed-in viewer's own: the user id
 // and the company come from the session, never from the arguments.
 import { getViewerFor } from "@/features/auth/session";
 import { hasDatabase } from "@/lib/db/client";

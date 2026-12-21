@@ -1,5 +1,5 @@
 // OVL-G1 (B2): a log written before OVL reduces to the same State as before, apart from the new empty `overload` (plan OVL, decision D6). The log is the
-// fixed pre-REG list of one EventRow of every type the app may append (tests/unit/reg/events-replay.ts), reduced with a fixed seed: no appendEvent, no
+// fixed pre-REG list of one EventRow of every type the app may append (tests/unit/helpers/events-replay.ts), reduced with a fixed seed: no appendEvent, no
 // Date.now. The golden in ./snapshot/replay.json was written from the reducer at the base commit, before any OVL change.
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { emptyOverload, overloadOf } from "@/features/overload/reduce";
 import type { ReducedProject } from "@/features/projects/types";
 import type { Route, SeedRole } from "@/features/demo/types";
-import { REPLAY_ROWS } from "../reg/events-replay";
+import { REPLAY_ROWS } from "../helpers/events-replay";
 
 const SEATS: SeatRow[] = [
   { id: "s_vogel", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },

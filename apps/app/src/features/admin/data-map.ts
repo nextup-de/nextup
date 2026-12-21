@@ -1,6 +1,6 @@
 // The data map on /admin/company-data: where a company's data comes from, which table holds it, and which
 // part of NextUp reads it. A static list, so adding a source means adding a line here - the map
-// cannot drift from a hand-drawn picture. Checked against the code by tests/unit/admin-data.test.ts.
+// cannot drift from a hand-drawn picture. Checked against the code by tests/unit/features/admin/data.test.ts.
 //
 // Readers, as of 21 Oct 2026: the router reads the routing table through the seed overlay
 // (features/knowledge overlayKnowledge); the assistant and the idea coach get companyBrief() and

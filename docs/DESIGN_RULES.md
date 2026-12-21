@@ -31,9 +31,9 @@ still calls black the action colour (Visual Foundations), this file and its own 
 
 | Rule | Enforced by |
 |---|---|
-| A number that is 0 or missing is not shown: no "0", no dash (`shows()` in `lib/utils/quiet.ts`). | `tests/unit/quiet.test.ts` |
+| A number that is 0 or missing is not shown: no "0", no dash (`shows()` in `lib/utils/quiet.ts`). | `tests/unit/lib/utils/quiet.test.ts` |
 | Exception: on the dashboard, a 0 against a baseline that was not 0 stays, because it is the result. | not tested |
-| A list longer than 7 shows its 5 most relevant, then "Show all N". The inbox is never capped. | `tests/unit/quiet.test.ts` |
+| A list longer than 7 shows its 5 most relevant, then "Show all N". The inbox is never capped. | `tests/unit/lib/utils/quiet.test.ts` |
 | A stats strip is not drawn when it would repeat what the page already says. | not tested |
 | Units or roles under 5 active people show "too few", never a count. | MET acceptance; [METRICS.md](METRICS.md) |
 | Problem and idea are told apart by icon and label, never by colour. | partly: `tests/unit/design/kind-colour.test.ts` (no colour by kind without a different icon) |
@@ -42,7 +42,7 @@ still calls black the action colour (Visual Foundations), this file and its own 
 
 | Rule | Enforced by |
 |---|---|
-| No screen counts or ranks people: no per-person numbers, no contributor ranking, no person route by name. | `tests/unit/met/no-person-metrics.test.ts` |
+| No screen counts or ranks people: no per-person numbers, no contributor ranking, no person route by name. | `tests/unit/features/metrics/no-person-metrics.test.ts` |
 | People are matched by id, never by display name. | no-person-metrics test; [VISIBILITY.md](VISIBILITY.md) |
 | The browser gets only the cases its viewer may open. | VIS acceptance (`tests/e2e/db/visibility.spec.ts`) |
 | A person card shows name, role and unit only. A case never shows a handle and a name side by side. | `tests/unit/design/people.test.ts` (the raise card still shows location and email: listed there) |
@@ -107,7 +107,7 @@ between them is the **last yes**: before it the thing is an idea, after it a pro
 | **No idea under Projects.** Projects lists projects only, in every list, tab, filter, pill and sidebar, for every role and behind every flag. A waiting idea never sits next to a project. | `tests/unit/projects-area/no-ideas.test.tsx`; e2e `the Projects page lists projects only…` (`tests/e2e/demo/projects.spec.ts`) |
 | **One page per idea: `/idea?id=<id>`.** It carries the card, the approval line, the moves and the history. Every link in the app goes there; `/cases/<id>` only moves on to it. An idea has the pages Idea, Files and Chats, never "Add page". | `tests/unit/inb/items.test.ts`, `tests/unit/inb/notice-view.test.ts` (the links) |
 | **An idea's page belongs to the Inbox.** On `/cases/<id>` and `/idea?id=` the bar marks the Inbox; the sidebar shows that idea's own pages and the way back to the Inbox, never the projects list or the Projects tabs. Closing an idea goes to the Inbox. | `tests/unit/design/section-tabs.test.ts`; e2e `an idea opened from the ideas table…` (`tests/e2e/demo/projects.spec.ts`) |
-| **Decisions (every yes and no) is a tab of the Inbox,** not of Projects. | `tests/unit/loop/decisions-nav.test.ts` |
+| **Decisions (every yes and no) is a tab of the Inbox,** not of Projects. | `tests/unit/config/nav-decisions.test.ts` |
 | **A project draft appears under Projects only after the last yes,** never at the first. | GAT tests (`tests/unit/gat/parallel.test.ts`) |
 | **A project's Idea page is its origin, read only:** who raised it, why, who said yes, what was discussed. It carries no project actions (Start, Manage, Mark done) and the project's own head (title, status, "Your move") stays above it. The project's moves live in its head and on its Overview. | `tests/unit/projects-area/idea-page.test.tsx` |
 | **Where a design wants ideas and projects on one screen** ("everything I have going on"), that screen is the Inbox (what needs me) or Progress (what I raised), never Projects. | not tested |

@@ -1,4 +1,4 @@
-// The rules of the org and routing editor (ADM D8). Pure: a change and the company's Knowledge in,
+// The rules of the org and routing editor. Pure: a change and the company's Knowledge in,
 // null or the message key of the rule that refuses it out. lib/db/org-edit.ts writes what passes.
 import type { Knowledge } from "@/features/knowledge";
 import type { MessageKey } from "@/i18n";

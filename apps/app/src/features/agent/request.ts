@@ -1,5 +1,5 @@
-// The agent's request to the brain (plan AGT, D3, D16): the reduced project and nothing else. A step's owner is a role label or "no owner";
-// no display name, no user id, no raw event leaves here. The texts (titles, reasons) are redacted by AGT-J1 before they are sent.
+// The agent's request to the brain: the reduced project and nothing else. A step's owner is a role label or "no owner";
+// no display name, no user id, no raw event leaves here. The texts (titles, reasons) are redacted before they are sent.
 import type { Locale } from "@/i18n";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import type { AgentRequest } from "./contract";
@@ -12,7 +12,7 @@ const MAX_STEPS = 60;
 
 /**
  * `roleLabel` says the role of a step's owner (the seat's role title), or null when it cannot; a step with no owner is "no owner". `company` is the
- * redacted company name AGT-J1 puts in; every brain call carries one.
+ * redacted company name the redaction puts in; every brain call carries one.
  */
 export function agentRequestOf(
   p: ReducedProject, rides: readonly Ride[], wanted: readonly AgentSuggestionKind[], today: number, locale: Locale, roleLabel: (step: Step) => string | null,

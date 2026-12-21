@@ -1,4 +1,4 @@
-// Request files (plan FIL-B3, D9): ask project members for files in this folder. It creates the steps, one per person or one
+// Request files: ask project members for files in this folder. It creates the steps, one per person or one
 // shared, and links the folder to each. No external or anonymous upload link. Pure; the dialog sends what this plans.
 import { toStepAdded, type StepAddedPayload } from "@/features/projects/create-step";
 import type { ReducedProject } from "@/features/projects/types";
@@ -9,7 +9,7 @@ export type Person = { userId: string; name: string };
 export type RequestInput = { people: Person[]; what: string; dueDay: number | null; mode: RequestMode; folder: string };
 export type RequestIssue = "people" | "what" | "notMember" | "folder";
 
-/** The people a request may go to: the lead and the members, by user id (D9). Nobody else, and never by name. */
+/** The people a request may go to: the lead and the members, by user id. Nobody else, and never by name. */
 export function requestable(p: Pick<ReducedProject, "leadUserId" | "memberUserIds">, people: readonly Person[]): Person[] {
   const ids = new Set([p.leadUserId, ...p.memberUserIds].filter((id): id is string => !!id));
   return people.filter((person) => ids.has(person.userId));
@@ -36,7 +36,7 @@ export function requestSteps(input: RequestInput, title: (what: string, folder: 
   return input.people.map((person) => toStepAdded({ title: text, owner: person.name, ownerUserId: person.userId, dueDay }, undefined, ids));
 }
 
-/** The link between the folder and a created step: project.linked, system sharepoint, the folder's URL (D7). */
+/** The link between the folder and a created step: project.linked, system sharepoint, the folder's URL. */
 export const folderLink = (url: string, stepId: string) => ({ system: "sharepoint" as const, url, stepId });
 
 const requestText = {

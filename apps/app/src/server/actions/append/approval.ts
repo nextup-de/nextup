@@ -1,4 +1,4 @@
-// The approval area's hook of the append action (plan REG, decision D18; plan GAT, D12, D18, D20 to D22, D32, D33): the server's stamps and checks for the
+// The approval area's hook of the append action: the server's stamps and checks for the
 // four approval events on the generic path. A raise's review and cost need no more than a stamp; 'Yes, if approved' (case.provisional) gets the steps the
 // server computes, never the client's; the answers (case.approval) do not come this way at all: server/actions/approvals.ts settles them. Pure: the state
 // and the seed come in through the context, nothing here reads the database. server/actions/events.ts is closed.
@@ -16,15 +16,15 @@ export async function prepareApprovalAppend(c: AppendCtx): Promise<AppendHook> {
   const refuse = (key: Parameters<typeof translate>[1]): AppendHook => ({ ok: false, error: translate(c.locale, key) });
   const kase = c.target ? c.state.cases.find((x) => x.id === c.target) : undefined;
 
-  // An answer is written only by the settle operation, in the same transaction as its decision (D22, D32).
+  // An answer is written only by the settle operation, in the same transaction as its decision.
   if (c.type === "case.approval") return refuse("approvals.permApprovalVia");
 
-  // The cost is a whole number of euros: rounded down, the range is mayAppend's (D18).
+  // The cost is a whole number of euros: rounded down, the range is mayAppend's.
   if (c.type === "case.costed") {
     return { ok: true, payload: typeof c.payload.eur === "number" && Number.isFinite(c.payload.eur) ? { ...c.payload, eur: Math.floor(c.payload.eur) } : c.payload };
   }
 
-  // A forward goes to the route's owner seat, the server's call; a route nobody owns has no seat to forward to (D12, D14). The label of the desk is the seat's.
+  // A forward goes to the route's owner seat, the server's call; a route nobody owns has no seat to forward to. The label of the desk is the seat's.
   if (c.type === "case.reviewed") {
     if (!kase) return { ok: true, payload: c.payload };
     const routeId = typeof c.payload.routeId === "string" ? c.payload.routeId : kase.routeId;
@@ -56,18 +56,18 @@ export async function prepareApprovalAppend(c: AppendCtx): Promise<AppendHook> {
   let steps: ApprovalStepInput[];
   let decidingRoleId: string | null;
   if (c.payload.supplement === true) {
-    // The approvals a decided case still lacks, exactly (D33); the opening run's deciding role stays the run's.
+    // The approvals a decided case still lacks, exactly; the opening run's deciding role stays the run's.
     steps = unmetApprovals(kase, state).missing;
     if (steps.length === 0) return refuse("approvals.permNotProvisional");
     decidingRoleId = [...kase.approvalRuns, ...(kase.approvals ? [kase.approvals] : [])].find((r) => r.runId === kase.openingRunId)?.decidingRoleId ?? null;
   } else {
-    // The rules for this desk, route and cost, then the roles the desk added by hand: the only part of the client's list that counts (D19, D20).
+    // The rules for this desk, route and cost, then the roles the desk added by hand: the only part of the client's list that counts.
     const byHand = (Array.isArray(c.payload.approvals) ? c.payload.approvals : [])
       .filter((a) => a !== null && typeof a === "object" && a.kind === "role" && a.byHand === true && typeof a.roleId === "string")
       .map((a) => a.roleId as string);
     decidingRoleId = kase.assigneeRoleId;
     const rules = approvalsFor({ config, roles: config.roles, fastLaneEur: state.rules.fastLaneEur, decidingRoleId, routeKey: kase.routeId, costEur: kase.cost?.eur ?? null, byHand });
-    // The people the desk named by hand (decision A): only their user ids count; nameApprovers keeps those who hold a seat.
+    // The people the desk named by hand: only their user ids count; nameApprovers keeps those who hold a seat.
     const people = (Array.isArray(c.payload.approvals) ? c.payload.approvals : [])
       .filter((a) => a !== null && typeof a === "object" && a.kind === "person" && a.byHand === true && typeof a.userId === "string")
       .map((a) => a.userId as string);
@@ -76,8 +76,8 @@ export async function prepareApprovalAppend(c: AppendCtx): Promise<AppendHook> {
     if (steps.length === 0) return refuse(rules.length === 0 && people.length === 0 ? "approvals.permNotProvisional" : "approvals.permNoApprovers");
   }
 
-  // A parallel run asks every approver at once; each gets one reminder APPROVER_REMIND_DAYS working days later (decision C). A supplement stays an old,
-  // sequential run (D33): it asks for what a started decision still lacks.
+  // A parallel run asks every approver at once; each gets one reminder APPROVER_REMIND_DAYS working days later. A supplement stays an old,
+  // sequential run: it asks for what a started decision still lacks.
   const parallel = c.payload.supplement !== true;
   const payload: EventPayload = {
     ...c.payload,

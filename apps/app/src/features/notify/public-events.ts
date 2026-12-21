@@ -1,4 +1,4 @@
-// The internal event as customers see it (NTF/D10, docs/adr/0005-event-versioning.md). Pure. Ids only: never a
+// The internal event as customers see it (docs/adr/0005-event-versioning.md). Pure. Ids only: never a
 // display name, a handle or a personnel number, and never free text someone typed (a reason can name people).
 import type { PublicEvent } from "@nextup/contracts/public";
 import { holderOf } from "@/features/auth/identity";
@@ -9,7 +9,7 @@ type Source = Pick<CaseEvent, "id" | "ts" | "type" | "target" | "payload" | "act
 
 const VERSION = 1;
 
-/** The public events one internal event becomes: none or one. A yes is the public case.decided only; the project's kickoff is project.started (SET/D18). */
+/** The public events one internal event becomes: none or one. A yes is the public case.decided only; the project's kickoff is project.started. */
 export function toPublicEvents(ev: Source, state: State, companyId: string): PublicEvent[] {
   const target = ev.target;
   if (!target) return [];

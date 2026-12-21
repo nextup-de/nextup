@@ -1,4 +1,4 @@
-// Shop-floor areas (FLR D5, D6): the rules for an area and the address its QR code points to. Pure.
+// Shop-floor areas: the rules for an area and the address its QR code points to. Pure.
 import type { MessageKey } from "@/i18n";
 
 const AREA_KEY = /^[a-z0-9][a-z0-9-]{1,31}$/;

@@ -1,4 +1,4 @@
-// Who an idea is posted as (decision Q1.7). A member chooses per raise, on the last look, between their anonymous
+// Who an idea is posted as. A member chooses per raise, on the last look, between their anonymous
 // handle and their name; the company sets which one is preselected (Settings -> Rules). Leaders and managers post
 // by name, as before. Pure: the server (server/actions/events.ts) and the demo (DemoProvider) both decide with it.
 import type { Role } from "@/config/roles";

@@ -1,6 +1,6 @@
-// The MET readers: the wait ledger's inputs from the CaseView projection and the event log (MET D9), and the
+// The MET readers: the wait ledger's inputs from the CaseView projection and the event log, and the
 // Dashboard's numbers on top of them. Every query names the company at the top level. No user name or handle
-// is selected; the raiser is only ever an opaque key that is counted (D2). Nothing here reads a model value (D5).
+// is selected; the raiser is only ever an opaque key that is counted. Nothing here reads a model value.
 import { createHash } from "node:crypto";
 import type { CaseEvent } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
@@ -28,7 +28,7 @@ export type DashboardInput = { unitId: string | null; kind: "30d" | "quarter" | 
 
 const minOf = (a: number | null, b: number): number => (a === null || b < a ? b : a);
 
-/** The company's clock and today, as the rest of the app reads them (CLK/D8, D9). */
+/** The company's clock and today, as the rest of the app reads them. */
 async function clockOf(companyId: string): Promise<{ clock: ClockSpec; today: number; stage: string }> {
   const company = await getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
   if (company.stage === "demo") return { clock: DEMO_CLOCK, today: company.demoDay, stage: company.stage };
@@ -47,7 +47,7 @@ async function orgOf(companyId: string): Promise<{ org: MetricsOrg; unitOfRole: 
     (await db.user.findMany({ where: { companyId, active: true, id: { in: holders.flatMap((h) => (h.userId ? [h.userId] : [])) } }, select: { id: true } })).map((u) => u.id),
   );
   const unitOfRole = new Map(roles.map((r) => [r.id, r.orgUnitId]));
-  // People without a seat count in the unit their department names (FX3).
+  // People without a seat count in the unit their department names.
   const unitOfMember = new Map((await loadMembers(companyId)).flatMap((m) => (m.unitId ? [[m.userId, m.unitId] as const] : [])));
   // The raiser's unit: the unit of the user's first seat by sort, else their department's.
   const seatsOfUser = new Map<string, string>();
@@ -201,7 +201,7 @@ export async function ledgerInputs(companyId: string, period: Period, projects?:
 
 /**
  * From the company's log reduced once, as the pages and the pilot report reduce it: the projects whose stalled escalation
- * stands today (plan RES, D22), each in the unit its first source case counts in, and every project with its results for
+ * stands today, each in the unit its first source case counts in, and every project with its results for
  * the impact figures (features/metrics/impact.ts). Only counts and sums per unit leave the readers that use them.
  */
 function projectFacts(projects: ReducedProject[] | null, cases: LedgerCase[]): Pick<LedgerInput, "stalled" | "projects"> {
@@ -231,7 +231,7 @@ export async function dashboardData(companyId: string, input: DashboardInput): P
   ]);
 
   const scope = scopeCases(now, input.unitId);
-  // The facts are the company's; they are not split by unit, so a unit view carries none (D6).
+  // The facts are the company's; they are not split by unit, so a unit view carries none.
   const inScope = input.unitId === null ? null : unitSubtree(now, input.unitId);
   const scoped: LedgerInput = {
     ...now, cases: scope.cases, facts: input.unitId === null ? now.facts : NO_FACTS,
@@ -257,7 +257,7 @@ export async function dashboardData(companyId: string, input: DashboardInput): P
     scopeHidden: scope.hidden,
     aiOff: ai.settings.choice === "off",
     demoClock: now.demoClock,
-    // What confirmed results save, in the same unit scope; nothing while the scope is too small to show (D6).
+    // What confirmed results save, in the same unit scope; nothing while the scope is too small to show.
     saved: scope.hidden ? null : savedPerYear(now.projects ?? [], period, inScope === null ? null : (u) => u !== null && inScope.has(u), now.hourCostEur ?? null),
   };
 }

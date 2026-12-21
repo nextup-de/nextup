@@ -1,4 +1,4 @@
-// Floor-code sign-in for one area (plan FLR, D9): six digits on a keypad of its own.
+// Floor-code sign-in for one area: six digits on a keypad of its own.
 import { SignInForm } from "@/components/floor/SignInForm";
 import styles from "@/components/floor/Floor.module.css";
 import { companyPrefix } from "@/features/tenant/urls";

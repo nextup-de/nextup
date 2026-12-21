@@ -103,7 +103,7 @@ export function SentView() {
 
       <div className={styles.cards}>
         {mine.map((m) => {
-          // My own case, with the rest of its journey: the track, the cases it follows or is followed by, the one it was merged into (SEE D11, D15, D17).
+          // My own case, with the rest of its journey: the track, the cases it follows or is followed by, the one it was merged into.
           const c = m.kind === "case" ? S.cases.find((x) => x.id === m.id) : undefined;
           // An old seed case that went straight to a build keeps its four steps; every other case draws its journey.
           const track = c && !c.building && !c.shipped

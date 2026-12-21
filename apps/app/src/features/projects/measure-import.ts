@@ -1,4 +1,4 @@
-// A KPI file read into measure rows (LOOP/D19). Pure: text in, rows and line errors out.
+// A KPI file read into measure rows. Pure: text in, rows and line errors out.
 // The hash and the file name identify the file only; they say nothing about the truth of its numbers.
 
 export type KpiRow = { date: string; metric: string; value: number };

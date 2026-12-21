@@ -18,7 +18,7 @@ import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { REMINDER_KINDS } from "@/features/notify/templates";
 import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
-import { FIXTURES, above, TODAY } from "../reg/clock-fixture";
+import { FIXTURES, above, TODAY } from "../helpers/clock-fixture";
 
 it("GAT scaffold lists the four approval events as app types", () => {
   expect([...APPROVAL_EVENT_TYPES]).toEqual(["case.reviewed", "case.costed", "case.provisional", "case.approval"]);

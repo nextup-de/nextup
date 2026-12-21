@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { inboxCounts, inboxItems } from "@/features/inbox";
 import { digestFor } from "@/features/notify/digest";
 import { createT } from "@/i18n";
-import { SEATS, ev, handed, inboxInput, raise, stateOf } from "../ovl/fixture";
+import { SEATS, ev, handed, inboxInput, raise, stateOf } from "../helpers/overload-company";
 
 const BASE = "https://app.test/acme";
 const FLAGS = { projects: true, discussion: true };

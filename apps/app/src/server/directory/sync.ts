@@ -1,4 +1,4 @@
-// The directory sync loop (plan DIR, D11). Every DIRECTORY_INTERVAL_MS, for each company with the sync
+// The directory sync loop. Every DIRECTORY_INTERVAL_MS, for each company with the sync
 // switched on: take the run's lease (one runner per company, also across processes), read pages from the
 // stored cursor until the source says there are no more, apply each, store the new cursor only after the
 // last page, record the counts - or the error, keeping the old cursor. One company's failure never stops
@@ -108,7 +108,7 @@ const graphOnly: SourceFor = (c) => {
   return app ? graphDirectory({ tenantId: c.entraTenantId, app }) : { missing: NO_ENTRA_APP };
 };
 
-/** The default (D9): Graph as graphOnly, SuccessFactors from the company's Integration row; null when there is none. */
+/** The default: Graph as graphOnly, SuccessFactors from the company's Integration row; null when there is none. */
 export const defaultSourceFor: SourceFor = (c, now) =>
   c.source === "successfactors" ? successFactorsFor(c.id, now) : graphOnly(c, now);
 

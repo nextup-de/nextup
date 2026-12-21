@@ -1,4 +1,4 @@
-// Items from a result that closes properly (kinds `help` and `baseline`; plan RES, D16, D19, D20): an open "ask the sponsor" for the
+// Items from a result that closes properly (kinds `help` and `baseline`): an open "ask the sponsor" for the
 // asked person or the holders of the asked role, and a baseline that waits for a second person's confirmation - for whoever may
 // confirm it. The confirm row of a sponsor or a manager-only result comes through projectItems, a sent-back check as the lead's measure
 // move: nothing shows twice. Derived from the reduced state, nothing stored.

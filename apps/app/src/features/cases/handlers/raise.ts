@@ -7,7 +7,7 @@ const raised: Handler = (ctx, { ev, pl, d, target, uid }) => {
   const { cases } = ctx;
   const seatId = pl.assigneeRoleHolderId ?? routeOf(ctx, pl.routeId ?? null)?.ownerSeatId ?? null;
   const c = freshCase(ctx, target, { kind: pl.kind === "problem" || pl.kind === "idea" ? pl.kind : undefined, title: pl.title ?? "Untitled", body: pl.body, from: ev.actor, fromUserId: uid, fromDept: pl.fromDept, routeId: pl.routeId, assignee: pl.assignee ?? "Triage desk", raisedDay: d, reason: pl.reason ?? "triage", upside: pl.upside ?? "", seatId }, false);
-  // The cases this raise follows up and looked like, when they exist and are not this one (plan SEE, D15, D16).
+  // The cases this raise follows up and looked like, when they exist and are not this one.
   const known = (id: unknown): id is string => typeof id === "string" && id !== target && cases[id] !== undefined;
   if (known(pl.follows)) {
     c.follows = pl.follows;
@@ -15,7 +15,7 @@ const raised: Handler = (ctx, { ev, pl, d, target, uid }) => {
   }
   if (known(pl.proposal?.sameAs)) c.sameAs = pl.proposal.sameAs;
   c.related = [...new Set((pl.proposal?.related ?? []).filter(known))];
-  // A raise the server stamped as reviewed starts a pending review on its seat; without the stamp the case has none (plan GAT, D12, D14).
+  // A raise the server stamped as reviewed starts a pending review on its seat; without the stamp the case has none.
   if (pl.review === true) {
     const dueDay = Number.isInteger(pl.reviewDueDay) ? (pl.reviewDueDay as number) : d;
     c.review = { state: "pending", seatId, since: d, dueDay, forwardFrom: dueDay, waitsOn: null, auto: false };
@@ -42,11 +42,11 @@ const revised: Handler = (ctx, { ev, pl, d, target, uid }) => {
 };
 
 const merged: Handler = (ctx, { ev, pl, d, target, uid }) => {
-  // The desk closes an undecided case as a duplicate of another (plan SEE, D17). The reducer does not check who wrote it (the server does).
+  // The desk closes an undecided case as a duplicate of another. The reducer does not check who wrote it (the server does).
   const c = ctx.cases[target];
   const destId = pl.into;
   const dest = typeof destId === "string" ? ctx.cases[destId] : undefined;
-  // The target may be missing from a reader's log (viewer-log cuts a case they may not open, SEE D24): the merged case is still marked merged,
+  // The target may be missing from a reader's log (viewer-log cuts a case they may not open): the merged case is still marked merged,
   // and only the target's side is skipped. A target the log does hold keeps every rule below.
   if (!c || typeof destId !== "string" || destId === c.id || dest === c) return;
   if (!(c.status === "open" || c.status === "asked" || c.status === "discussion") || c.decided !== null || c.withdrawn !== null || c.merged !== null) return;
@@ -70,7 +70,7 @@ const followed: Handler = (ctx, { ev, target, uid }) => {
 };
 
 const linked: Handler = (ctx, { ev, pl, target }) => {
-  // Two cases marked as related: both stay as they are (plan SEE, D17).
+  // Two cases marked as related: both stay as they are.
   const c = ctx.cases[target];
   const peerId = pl.to;
   const other = typeof peerId === "string" ? ctx.cases[peerId] : undefined;

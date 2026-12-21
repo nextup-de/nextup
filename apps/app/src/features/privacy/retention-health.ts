@@ -1,4 +1,4 @@
-// Did the nightly retention run work (plan REM, Q10.15)? Pure: the RetentionRun rows in, a verdict out. The scheduler (server/scheduler/retention.ts) retries every hour
+// Did the nightly retention run work? Pure: the RetentionRun rows in, a verdict out. The scheduler (server/scheduler/retention.ts) retries every hour
 // once it is past 03:00 and records the last error on the row, clears it on a good run. A night is the 03:00 the run is due at (features/privacy/retention.ts): the retention
 // of a company that failed two of them in a row is not being applied, and a person should hear of it before the data it should have removed is a month old.
 

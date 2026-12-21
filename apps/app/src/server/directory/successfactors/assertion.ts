@@ -1,4 +1,4 @@
-// The SAML bearer assertion for SuccessFactors OAuth (plan SFX, D6). NextUp builds and signs it itself with
+// The SAML bearer assertion for SuccessFactors OAuth. NextUp builds and signs it itself with
 // the private key of the X.509 certificate registered on the customer's OAuth client; /oauth/idp is not called.
 //
 // Shape: SAP "Creating a SAML assertion" (SuccessFactors OAuth 2.0 with SAML bearer): SAML 2.0, Issuer
@@ -6,7 +6,7 @@
 // <apiHost>/oauth/token and NotOnOrAfter, Conditions NotBefore/NotOnOrAfter, Audience www.successfactors.com,
 // AuthnStatement, Attribute api_key = client id, enveloped RSA-SHA256 signature with exclusive c14n.
 // Deviation from SAP's sample: the sample's KeyInfo is omitted on purpose, because SAP validates against the
-// certificate registered on the client. The shape follows D6 and was not re-checked against SAP's live
+// certificate registered on the client. The shape follows the plan and was not re-checked against SAP's live
 // documentation in this change; docs/customer/SUCCESSFACTORS_SETUP.md is where a difference gets recorded.
 import { SignedXml } from "xml-crypto";
 

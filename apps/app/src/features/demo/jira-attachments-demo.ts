@@ -1,5 +1,5 @@
 // The Jira attachments the Files tool shows in the local demo (no Jira, no database): two sample rows on the project's first two Jira-linked
-// steps, only while the project syncs. Nothing is stored or fetched (plan JSY D5, D15).
+// steps, only while the project syncs. Nothing is stored or fetched.
 import { issueBrowseUrl } from "@/features/integrations/jira/attachments";
 import type { AttachmentRow } from "@/features/integrations/jira/types";
 import type { ReducedProject } from "@/features/projects/types";

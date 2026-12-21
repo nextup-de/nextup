@@ -1,4 +1,4 @@
-// The break-glass window (SEC/D4, D6). Pure: node:crypto only, no file, no clock of its own.
+// The break-glass window. Pure: node:crypto only, no file, no clock of its own.
 //
 // stack/break-glass.sh writes the window as JSON; the app only reads it. A broken or unknown file is
 // "no window", which is closed: this module never guesses.

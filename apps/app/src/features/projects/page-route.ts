@@ -7,7 +7,7 @@ export function pageIdFor(pages: ProjectPage[], query: { page?: string | null; t
   return pages.find((page) => page.id === requested)?.id ?? pages[0]?.id ?? "";
 }
 
-/** The setup page of a draft that has not started (plan SET): listed first in the sidebar, before its Idea and Files. */
+/** The setup page of a draft that has not started: listed first in the sidebar, before its Idea and Files. */
 export const SETUP_PAGE = "setup";
 
 /** Does this address show the draft's setup? Only while it is an open draft, and only when no other page was asked for. */

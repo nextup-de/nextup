@@ -51,6 +51,6 @@ export function commentThreads(step: Step): CommentThread[] {
 
 export function menuItems(p: ReducedProject, step: Step, _jira: JiraRow, rights: { removeStep: (s: Step) => boolean }): ("copyLink" | "remove")[] {
   if (!p.steps.some((s) => s.id === step.id)) return [];
-  // Steps have removal, but no separate archive event. Older Done is a view filter (D7).
+  // Steps have removal, but no separate archive event. Older Done is a view filter.
   return rights.removeStep(step) ? ["copyLink", "remove"] : ["copyLink"];
 }

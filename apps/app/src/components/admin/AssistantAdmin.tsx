@@ -27,7 +27,7 @@ export function AssistantAdmin({ view, privacyHref, connectorsHref }: { view: No
   // The banner speaks of whichever cap is closer: the euro budget, or the token limit of models without a price.
   const { level, by } = monthLevel(budget);
   const byTokens = by === "tokens";
-  // At the cap only the raise path goes on (decision Q7.4); at 120 % everything waits for the 1st of next month.
+  // At the cap only the raise path goes on; at 120 % everything waits for the 1st of next month.
   const reset = formatDate(locale, monthOf(new Date()).to, "day");
   const paused = LEVEL_RANK[level] >= LEVEL_RANK.reached;
   const count = (n: number) => new Intl.NumberFormat(locale).format(n);

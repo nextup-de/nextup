@@ -23,7 +23,7 @@ export function sampleDecisionLines(cases: readonly ReducedCase[], S: State, rol
     if (q && ![c.title, d.reason, d.note].join(" ").toLowerCase().includes(q)) return [];
     return [{
       caseId: c.id, title: c.title, kind: c.kind, dateLabel: fmt(d.day), answer: d.answer, reason: d.reason, note: d.note,
-      // A no: its category and its text, an old one mapped by its picked id (D25).
+      // A no: its category and its text, an old one mapped by its picked id.
       category: noCategoryOf(d), reasonText: d.answer === "no" ? noReasonOf(d) : "", sortDay: d.day,
       roleTitle: roles.find((r) => r.id === c.assigneeRoleId)?.title ?? null, roleFormer: false, personName: d.by,
       project: project ? { id: project.id, label: project.title } : null,

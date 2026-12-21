@@ -1,4 +1,4 @@
-// GET (list, filter) and POST /api/scim/[company]/v2/Users (EID-S1, D10).
+// GET (list, filter) and POST /api/scim/[company]/v2/Users.
 import { jsonBody, scimJson, withScim } from "@/server/scim/handle";
 import { createUser, listUsers } from "@/server/scim/users";
 

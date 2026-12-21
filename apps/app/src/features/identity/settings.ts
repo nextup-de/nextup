@@ -1,4 +1,4 @@
-// Parse and check the settings of the four identity systems (EID D7): Integration.settings for oidc,
+// Parse and check the settings of the four identity systems: Integration.settings for oidc,
 // saml, scim and logsink. Pure: the stored JSON or an admin's form in, a value or a list of what is
 // wrong out. Unknown fields are dropped. Secrets (the OIDC client secret) are never in settings.
 import { z } from "zod";

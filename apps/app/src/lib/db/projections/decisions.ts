@@ -1,4 +1,4 @@
-// The decision log (LOOP/D21): every yes and no on a case the viewer may open, newest first, paged.
+// The decision log: every yes and no on a case the viewer may open, newest first, paged.
 // Built on CaseView (who may open) and CaseEvent (the decisions); no table of its own. Every query
 // names the companyId, and the key overlap goes through $queryRaw with parameters only.
 import { getDb } from "../client";

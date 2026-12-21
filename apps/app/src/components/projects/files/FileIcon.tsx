@@ -9,7 +9,7 @@ const PAGE = <>
   <path className={s.corner} d="M19 2.5v5a1.5 1.5 0 0 0 1.5 1.5h5z" />
 </>;
 
-/** Each kind's mark on the page, 1:1 with the Paper icons (D3: the colours are local to Files.module.css). */
+/** Each kind's mark on the page, 1:1 with the Paper icons (the colours are local to Files.module.css). */
 const MARK: Record<Exclude<FileKind, "folder">, React.ReactNode> = {
   sheet: <>
     <rect className={s.sheet} x="10" y="13" width="12" height="10" rx="1.5" />

@@ -1,4 +1,4 @@
-// The project area of the loop mails (REG/D10): one builder per project.* event type. MOV and RES add theirs here, never in notice.ts.
+// The project area of the loop mails: one builder per project.* event type. MOV and RES add theirs here, never in notice.ts.
 import { usersOfRole } from "@/features/auth/identity";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { closingEvent } from "@/features/projects/close";
@@ -42,7 +42,7 @@ function measured(t: T, p: ReducedProject, check: number | undefined): string {
   return t("mail.whatMeasured", { days: m.check, verdict: m.verdict, numbers });
 }
 
-/** The people a project's mails name by role (D23): the team is the lead and the members, the raiser is whoever raised the idea. */
+/** The people a project's mails name by role: the team is the lead and the members, the raiser is whoever raised the idea. */
 const teamOf = (p: ReducedProject): (string | null)[] => [p.leadUserId, ...p.memberUserIds];
 
 /** A new lead asks again: whoever was co-lead hears that it ended, and who leads now. */
@@ -59,7 +59,7 @@ const projectHandedNotice: NoticeBuilder = (ctx) => {
   if (!project) return;
   send(project.leadUserId, (t) => t("mail.leadSubject", { label: projectLabel(project), title: project.title }), (t) => [t("mail.handedIntro", { actor: ev.actor }), ...(pl.why ? ["", pl.why] : []), "", projectLink(project)]);
   coLeadsEndedNotice(ctx);
-  // The team (the old lead among them), the sponsor and the raiser hear who leads now, with the why (D23).
+  // The team (the old lead among them), the sponsor and the raiser hear who leads now, with the why.
   const name = find(project.leadUserId)?.name || pl.to || project.lead;
   for (const who of [...project.memberUserIds, project.sponsorUserId, ...project.authorUserIds]) {
     send(who, (t) => t("projectMove.handedOthersSubject", { name, label: projectLabel(project), title: project.title }), (t) => [
@@ -69,7 +69,7 @@ const projectHandedNotice: NoticeBuilder = (ctx) => {
 };
 
 const projectStoppedNotice: NoticeBuilder = ({ ev, project, send, projectLink }) => {
-  // Decisions Q6.21 and D16: the lead, the team, who raised the idea and the sponsor hear that it stopped, and why. Only the stop that
+  // The lead, the team, who raised the idea and the sponsor hear that it stopped, and why. Only the stop that
   // took effect: one after the reward, or a second one, changed nothing (features/projects/reduce.ts).
   const stop = project?.history.find((e) => e.type === "project.stopped");
   if (!project?.stopped || (ev.id !== undefined && stop?.id !== ev.id)) return;
@@ -84,7 +84,7 @@ const projectStoppedNotice: NoticeBuilder = ({ ev, project, send, projectLink })
 const projectLeadAnsweredNotice: NoticeBuilder = (ctx) => {
   const { ev, pl, project, send, projectLink } = ctx;
   coLeadsEndedNotice(ctx);
-  // A decline, or a lapse the clock wrote: the draft is back with the decider, who leads it now (D11).
+  // A decline, or a lapse the clock wrote: the draft is back with the decider, who leads it now.
   if (!project?.draft || pl.take !== false || project.deciderUserId === null || project.leadUserId !== project.deciderUserId) return;
   const who = pl.lapsed === true ? null : ev.actor;
   send(project.deciderUserId, (t) => t("mail.draftBackSubject", { label: projectLabel(project), title: project.title }), (t) => [
@@ -104,7 +104,7 @@ const projectInvitedNotice: NoticeBuilder = ({ ev, state, pl, project, send, pro
   }
   const invite = project.invites.find((i) => i.userId === pl.userId && i.role === role && (ev.id === undefined || i.id === ev.id));
   if (!invite) return;
-  // Inviting on a private or custom idea lets the person read it (Q5.14): the mail says so.
+  // Inviting on a private or custom idea lets the person read it: the mail says so.
   const closed = project.sources.some((id) => { const c = state.cases.find((x) => x.id === id); return c !== undefined && hasClosedAudience(c); });
   send(invite.userId, (t) => t("mail.inviteSubject", { label: projectLabel(project), title: project.title }), (t) => [
     t("mail.inviteIntro", { actor: ev.actor, label: projectLabel(project), title: project.title, role: t(INVITE_ROLES[invite.role]) }),
@@ -113,7 +113,7 @@ const projectInvitedNotice: NoticeBuilder = ({ ev, state, pl, project, send, pro
 };
 
 const projectInviteAnsweredNotice: NoticeBuilder = ({ pl, state, project, send, projectLink, find }) => {
-  // A decline or a lapse: the lead hears it, with the reason (D12). An acceptance: the raiser hears who joined (REM, Q5.14), unless they raised it
+  // A decline or a lapse: the lead hears it, with the reason. An acceptance: the raiser hears who joined (REM), unless they raised it
   // under a handle: an anonymous raiser stays anonymous and is not mailed.
   if (!project?.draft) return;
   const invite = project.invites.find((i) => (pl.inviteId !== undefined ? i.id === pl.inviteId : i.userId === pl.userId && i.state !== "pending"));
@@ -142,7 +142,7 @@ const projectInviteAnsweredNotice: NoticeBuilder = ({ pl, state, project, send, 
 };
 
 const projectStartMovedNotice: NoticeBuilder = ({ ev, state, pl, project, send, projectLink }) => {
-  // The seat above kept the draft with a new start day: the lead is told which (D15).
+  // The seat above kept the draft with a new start day: the lead is told which.
   if (!project?.draft || typeof pl.dueDay !== "number" || project.startDay !== pl.dueDay) return;
   const days = pl.dueDay - state.day;
   // The lead picked it themselves: the one who said yes is told instead.
@@ -153,7 +153,7 @@ const projectStartMovedNotice: NoticeBuilder = ({ ev, state, pl, project, send, 
 };
 
 const projectMemberNotice: NoticeBuilder = ({ ev, pl, project, send, projectLink, find }) => {
-  // Someone left the team with their open steps unassigned: the lead hears it once (D22).
+  // Someone left the team with their open steps unassigned: the lead hears it once.
   if (project && pl.on === false && pl.unassign === true) {
     const name = find(pl.userId)?.name || pl.name || "";
     send(project.leadUserId, (t) => t("projectMove.leftSubject", { name, label: projectLabel(project), title: project.title }), (t) => [t("projectMove.leftIntro", { name }), "", projectLink(project)]);
@@ -171,18 +171,18 @@ const projectMemberNotice: NoticeBuilder = ({ ev, pl, project, send, projectLink
 
 const projectStepNotice: NoticeBuilder = ({ ev, state, pl, project, send, projectLink, people }) => {
   if (!project) return;
-  // The event that closes the project (decision Q6.20): one summary to the lead, the team, who raised the
+  // The event that closes the project: one summary to the lead, the team, who raised the
   // idea, the sponsor and the followers, in place of the author's step mail for the same event.
   const closes = ev.id !== undefined && closingEvent(project, state.rules)?.id === ev.id;
   const summary = () => {
-    // D15: the lead, the team, the raiser, the sponsor and the followers.
+    // The lead, the team, the raiser, the sponsor and the followers.
     for (const who of [project.leadUserId, ...project.memberUserIds, ...project.authorUserIds, project.sponsorUserId, ...project.followerUserIds]) {
       send(who, (t) => t("mail.closedSubject", { label: projectLabel(project), title: project.title }), (t) => [t("mail.closedIntro"), "", ...closedLines(t, project), "", projectLink(project)]);
     }
   };
   if (ev.type === "project.measure.confirmed") {
     if (closes) summary();
-    // The lead and the raiser hear every confirmation (RES D18); one mail each, so the summary above already told them when it closed the project.
+    // The lead and the raiser hear every confirmation; one mail each, so the summary above already told them when it closed the project.
     for (const who of [project.leadUserId, ...project.authorUserIds]) {
       send(who, (t) => t("projectResult.mailConfirmedSubject", { label: projectLabel(project), title: project.title }), (t) => [t("projectResult.mailConfirmedIntro", { label: projectLabel(project), what: measured(t, project, pl.check) }), "", projectLink(project)]);
     }
@@ -197,7 +197,7 @@ const projectStepNotice: NoticeBuilder = ({ ev, state, pl, project, send, projec
     const reward = r?.rule === "thanks" || r?.amount == null ? t("mail.rewardThanks") : t("mail.rewardAmount", { amount: r.amount });
     return r?.note ? t("mail.whatRecognisedNote", { reward, note: r.note }) : t("mail.whatRecognised", { reward });
   };
-  // A typed result needs a second person (decision Q6.15): who may confirm it is asked first, so someone who
+  // A typed result needs a second person: who may confirm it is asked first, so someone who
   // is also an author gets the request, not the news.
   const waiting = ev.type === "project.measured" ? unconfirmedOf(project).find((x) => x.check === pl.check) : undefined;
   if (waiting) {
@@ -209,13 +209,13 @@ const projectStepNotice: NoticeBuilder = ({ ev, state, pl, project, send, projec
   }
   if (closes) summary();
   for (const a of project.authorUserIds) send(a, (t) => t("mail.stepSubject", { label: projectLabel(project), step: t(step), title: project.title }), (t) => [t("mail.stepIntro", { what: what(t) }), "", projectLink(project)]);
-  // Done: the team and the sponsor hear it too (D23); the raiser has the step mail above, so one mail each.
+  // Done: the team and the sponsor hear it too; the raiser has the step mail above, so one mail each.
   if (ev.type === "project.done") {
     for (const who of [...teamOf(project), project.sponsorUserId]) {
       send(who, (t) => t("projectMove.doneSubject", { label: projectLabel(project), title: project.title }), (t) => [t("projectMove.doneIntro", { actor: ev.actor, label: projectLabel(project) }), "", projectLink(project)]);
     }
   }
-  // The kickoff of a draft (SET/D18): the team, the sponsor and the followers hear the goal and the first steps with their owners.
+  // The kickoff of a draft: the team, the sponsor and the followers hear the goal and the first steps with their owners.
   if (ev.type === "project.started" && project.draft && project.startedDay !== null) {
     const g = project.goal;
     const first = project.steps.slice(0, KICKOFF_STEPS);
@@ -232,7 +232,7 @@ const projectStepNotice: NoticeBuilder = ({ ev, state, pl, project, send, projec
   }
 };
 
-/** A new done-by date: the sponsor and the lead hear it, never whoever moved it (D23). */
+/** A new done-by date: the sponsor and the lead hear it, never whoever moved it. */
 const projectDoneByMovedNotice: NoticeBuilder = ({ ev, state, pl, project, send, projectLink }) => {
   if (!project || typeof pl.doneBy !== "number") return;
   const days = pl.doneBy - state.day;
@@ -243,7 +243,7 @@ const projectDoneByMovedNotice: NoticeBuilder = ({ ev, state, pl, project, send,
   }
 };
 
-/** A pause, with why and until when: the sponsor hears it (D20, D23). */
+/** A pause, with why and until when: the sponsor hears it. */
 const projectPausedNotice: NoticeBuilder = ({ ev, state, pl, project, send, projectLink }) => {
   if (!project || typeof pl.untilDay !== "number") return;
   const days = pl.untilDay - state.day;
@@ -261,14 +261,14 @@ const projectResumedNotice: NoticeBuilder = ({ ev, project, send, projectLink })
 };
 
 /**
- * The lead's weekly update (D21): a draft's sponsor, followers and raiser, a legacy project's team and raiser; never its
+ * The lead's weekly update: a draft's sponsor, followers and raiser, a legacy project's team and raiser; never its
  * writer (send leaves the actor out), with the text itself in the mail.
  */
 const projectUpdateNotice: NoticeBuilder = ({ ev, state, pl, project, send, projectLink }) => {
   const text = pl.text?.trim();
   if (!project || !text) return;
   const audience = project.draft ? [project.sponsorUserId, ...project.followerUserIds, ...project.authorUserIds] : [...teamOf(project), ...project.authorUserIds];
-  // The update of an accepted Report was drafted by the agent: the mail says so, and which role sent it (REM, Q7.16). The role is the sender's seat role, by id.
+  // The update of an accepted Report was drafted by the agent: the mail says so, and which role sent it (REM). The role is the sender's seat role, by id.
   const sentBy = state.seats.find((s) => s.userId !== null && s.userId === (ev.actorUserId ?? null));
   const role = sentBy === undefined ? "" : state.approvals.roles.find((r) => r.id === sentBy.roleId)?.title ?? "";
   for (const who of audience) {
@@ -281,7 +281,7 @@ const projectUpdateNotice: NoticeBuilder = ({ ev, state, pl, project, send, proj
 };
 
 /**
- * A leaver left a project without a lead: the sponsor, or without one the users of the desk that said yes (D14), and the
+ * A leaver left a project without a lead: the sponsor, or without one the users of the desk that said yes, and the
  * team hear that a new lead is needed. The desk is the route's owner role when someone holds it, else its deputy role.
  */
 const projectLeadVacatedNotice: NoticeBuilder = ({ state, pl, project, send, projectLink }) => {
@@ -296,7 +296,7 @@ const projectLeadVacatedNotice: NoticeBuilder = ({ state, pl, project, send, pro
   }
 };
 
-/** A claim of the reward (RES D18): every manager hears it, and nobody hears who - an anonymous raiser stays anonymous. */
+/** A claim of the reward: every manager hears it, and nobody hears who - an anonymous raiser stays anonymous. */
 const projectClaimedNotice: NoticeBuilder = ({ project, people, send, projectLink }) => {
   if (!project) return;
   for (const m of people.filter((p) => p.manager)) {
@@ -304,7 +304,7 @@ const projectClaimedNotice: NoticeBuilder = ({ project, people, send, projectLin
   }
 };
 
-/** A result sent back (RES D14, D18): the lead is told what to enter again and why; the second time every manager is, who confirm it now. */
+/** A result sent back: the lead is told what to enter again and why; the second time every manager is, who confirm it now. */
 const projectQuestionedNotice: NoticeBuilder = ({ pl, project, people, send, projectLink }) => {
   if (!project) return;
   const managerOnly = project.measures.find((m) => m.check === pl.check)?.managerOnly === true;
@@ -320,7 +320,7 @@ const projectQuestionedNotice: NoticeBuilder = ({ pl, project, people, send, pro
   }
 };
 
-/** "Ask the sponsor" (RES D19): the asked person, else the users of the asked role's seats, with what is needed. */
+/** "Ask the sponsor": the asked person, else the users of the asked role's seats, with what is needed. */
 const projectHelpAskedNotice: NoticeBuilder = ({ ev, state, pl, project, send, projectLink }) => {
   if (!project) return;
   const ask = project.helpAsks.find((a) => ev.id !== undefined && a.id === ev.id) ?? project.helpAsks.findLast((a) => a.stepId === pl.stepId);
@@ -334,7 +334,7 @@ const projectHelpAskedNotice: NoticeBuilder = ({ ev, state, pl, project, send, p
   }
 };
 
-/** A baseline confirmed by a second person (RES D16): the lead may start. */
+/** A baseline confirmed by a second person: the lead may start. */
 const projectBaselineConfirmedNotice: NoticeBuilder = ({ ev, project, send, projectLink }) => {
   if (!project) return;
   send(project.leadUserId, (t) => t("projectResult.mailBaselineSubject", { label: projectLabel(project), title: project.title }), (t) => [t("projectResult.mailBaselineIntro", { actor: ev.actor, label: projectLabel(project) }), "", projectLink(project)]);
@@ -353,14 +353,14 @@ export const PROJECT_NOTICES: NoticeBuilders = {
   "project.measured": projectStepNotice,
   "project.measure.confirmed": projectStepNotice,
   "project.rewarded": projectStepNotice,
-  // A project that keeps moving (plan MOV, D23). project.howwework tells nobody.
+  // A project that keeps moving. project.howwework tells nobody.
   "project.lead.changed": projectHandedNotice,
   "project.doneby.moved": projectDoneByMovedNotice,
   "project.paused": projectPausedNotice,
   "project.resumed": projectResumedNotice,
   "project.update": projectUpdateNotice,
   "project.lead.vacated": projectLeadVacatedNotice,
-  // A result that closes properly (plan RES, D18). project.measure.confirmed is projectStepNotice's.
+  // A result that closes properly. project.measure.confirmed is projectStepNotice's.
   "project.claimed": projectClaimedNotice,
   "project.measure.questioned": projectQuestionedNotice,
   "project.help.asked": projectHelpAskedNotice,

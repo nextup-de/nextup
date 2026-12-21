@@ -36,17 +36,17 @@ export type LoopRules = {
   escalationDays: number;
   /** Working days a project draft has to start, counted from the lead taking it (company rule project_start_days). */
   projectStartDays: number;
-  /** Working days a blocked step may stand before the project counts as stalled (company rule blocked_days; plan MOV). */
+  /** Working days a blocked step may stand before the project counts as stalled (company rule blocked_days). */
   blockedDays: number;
-  /** The fewest characters a reason for a no needs (company rule no_reason_min; plan NOR). */
+  /** The fewest characters a reason for a no needs (company rule no_reason_min). */
   noReasonMin: number;
-  /** Working days the raiser has to appeal a no (company rule appeal_days; plan NOR). */
+  /** Working days the raiser has to appeal a no (company rule appeal_days). */
   appealDays: number;
-  /** Working days a question to the raiser waits for an answer (company rule question_days; plan NOR). */
+  /** Working days a question to the raiser waits for an answer (company rule question_days). */
   questionDays: number;
-  /** The thresholds of an overloaded desk (company rule overload_at; plan OVL, D17). Optional, so LoopRules literals stay valid: read it through overloadAtOf(rules). */
+  /** The thresholds of an overloaded desk (company rule overload_at). Optional, so LoopRules literals stay valid: read it through overloadAtOf(rules). */
   overloadAt?: { triage: number; up: number; overflow: number; late: number };
-  /** The working day MOV went live for the company; projects older than it are not judged by MOV's rules (not a company rule: lib/db/rules.ts loadMovSinceDay; plan MOV). */
+  /** The working day MOV went live for the company; projects older than it are not judged by MOV's rules (not a company rule: lib/db/rules.ts loadMovSinceDay). */
   movSinceDay: number;
   /** The measure step is on (company rule loop_steps). */
   measure: boolean;
@@ -73,7 +73,7 @@ export const LOOP_DEFAULTS: LoopRules = {
   recognition: true,
 };
 
-/** What a desk counts as overloaded without a rule (plan OVL, D17): triage from 10 open items per present holder, up from 20, overflow from 30, or 3 late ones. */
+/** What a desk counts as overloaded without a rule: triage from 10 open items per present holder, up from 20, overflow from 30, or 3 late ones. */
 export const OVERLOAD_AT_DEFAULT = { triage: 10, up: 20, overflow: 30, late: 3 } as const;
 
 /** The overload thresholds of these rules, the defaults when the company set none. */

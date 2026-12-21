@@ -1,4 +1,4 @@
-// The agreements of Go-live (Q9.4), read from and written as audit rows: there is no table of their own. The
+// The agreements of Go-live, read from and written as audit rows: there is no table of their own. The
 // retention run keeps these rows (features/privacy/retention.ts, AUDIT_KEPT_ACTIONS), since they are state.
 import { AGREEMENT_ACTION, agreementsFrom, type AgreementFields, type Agreements } from "@/features/pilot/agreements";
 import { recordAudit, settingsActor } from "@/server/audit/record";

@@ -237,11 +237,11 @@ What the number is, and is not:
   token limit (some OpenAI-compatible servers when streaming, an old brain image). A row whose model name is empty
   counts as free.
 
-Proof: `apps/app/tests/unit/aip/budget.test.ts` (cap, month, levels, the gate), `apps/app/tests/unit/aip/prices.test.ts`
+Proof: `apps/app/tests/unit/features/ai/budget.test.ts` (cap, month, levels, the gate), `apps/app/tests/unit/features/ai/prices.test.ts`
 (the form's lines, which price a recorded name gets, the spend with company prices, the token limit and its levels),
 `apps/app/tests/db/ai-budget.test.ts` (the sum from stored calls, last month and other companies left out, a stored
 price and token limit, a raise at the cap still asking the brain and one at 120 % routed by keywords),
-`apps/app/tests/unit/aip/budget-grace.test.ts` (each purpose at 99, 100, 119 and 120 % of either cap, the mail's
+`apps/app/tests/unit/features/ai/budget-grace.test.ts` (each purpose at 99, 100, 119 and 120 % of either cap, the mail's
 levels, key, text and gate), `apps/app/tests/db/ai-budget-mail.test.ts` (one row per level and month, none for a
 second crossing, the recipients, sandbox and demo) and `apps/app/tests/db/console-connectors.test.ts` (prices saved,
 refused by line, shown back).
@@ -284,7 +284,7 @@ company's own provider: `llmFor` (`server/brain.ts`) puts one `llm` object in th
 
 `brainModel` is optional, in the settings JSON. Incomplete settings (no key, no endpoint, no model or deployment) send
 nothing. The shapes are pinned by one fixture, `services/brain/tests/fixtures/llm-overrides.json`: the app's test
-(`tests/unit/aib/llm-contract.test.ts`) checks that `llmFor` gives exactly it and the brain's test
+(`tests/unit/server/brain-llm-contract.test.ts`) checks that `llmFor` gives exactly it and the brain's test
 (`services/brain/tests/test_llm_contract.py`) that its request models accept it.
 
 Each answered call is stored as an `AiCall` (purpose - `routing`, `read`, `coach`, `plan`, `checkin`, `context`, or

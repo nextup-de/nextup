@@ -1,4 +1,4 @@
-// What the case page shows of the agent's planning run (plan AGT, D15, D19, D25). Pure: the viewer, the case, the agent's state and the switches in,
+// What the case page shows of the agent's planning run. Pure: the viewer, the case, the agent's state and the switches in,
 // what to show out. The words of a draft are never decided here: `draft: "words"` means this viewer may read them (maySeePlan), and the server
 // action that returns them checks that again when it reads them. The raiser learns only that a draft exists.
 import type { SeatRow } from "@/features/auth/identity";
@@ -17,11 +17,11 @@ export type PlanPanel = {
 };
 
 export type PlanPanelInput = {
-  /** A company with a database in a stage that is not the demo; the agent never runs without one (D8). */
+  /** A company with a database in a stage that is not the demo; the agent never runs without one. */
   available: boolean;
   /** The flag `agent` is on for the company. */
   flag: boolean;
-  /** The AI gate is open for purpose `agent`. A closed gate shows nothing, never an error (D25). */
+  /** The AI gate is open for purpose `agent`. A closed gate shows nothing, never an error. */
   gateOpen: boolean;
   viewer: AgentViewer;
   kase: ReducedCase;
@@ -42,7 +42,7 @@ export function planPanelOf(a: PlanPanelInput): PlanPanel | null {
 /** The titles of the three shipped templates, as the brain's request carries them. */
 const TEMPLATE_TITLES: Record<TemplateKey, string> = { "quick-win": "Quick win", "8d": "8D problem solving", investment: "Investment" };
 
-/** The latest version of each shipped template: key, title and its steps with their roles (the brain's `templates`, D19). */
+/** The latest version of each shipped template: key, title and its steps with their roles (the brain's `templates`). */
 export function planTemplates(): PlanV2Request["templates"] {
   return (Object.keys(TEMPLATES) as TemplateKey[]).map((key) => {
     const latest = TEMPLATES[key].reduce((a, b) => (b.version > a.version ? b : a));

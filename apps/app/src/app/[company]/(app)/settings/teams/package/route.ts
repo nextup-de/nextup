@@ -1,4 +1,4 @@
-// GET: the Teams app package (TMS D15) for this stack's bot and host, as a zip. Company admins only; the
+// GET: the Teams app package for this stack's bot and host, as a zip. Company admins only; the
 // company is the one in the path and the guard decides.
 import { teamsApp } from "@/features/teams/config";
 import { companyAdminOf } from "@/server/actions/settings/guard";

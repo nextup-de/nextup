@@ -19,7 +19,7 @@ import type { CheckinProposal } from "@/features/projects/brain";
 import { mayOpen } from "@/lib/db/viewer-log";
 import { clientKey, throttle } from "@/server/throttle";
 
-// The gate for one purpose (docs/plans AIP D6, D8) with the company's own key. Without a signed-in
+// The gate for one purpose with the company's own key. Without a signed-in
 // viewer (the local demo has no database) the demo rule applies: the settings come from the
 // environment, and the gate only lets a demo stage through.
 async function gateFor(slug: string, viewer: { companyId: string } | null, purpose: AiPurpose) {
