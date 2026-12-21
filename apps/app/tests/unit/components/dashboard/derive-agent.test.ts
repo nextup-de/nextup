@@ -6,7 +6,7 @@ import { agentStateOf } from "@/features/agent/reduce";
 import { inboxCounts, inboxItems } from "@/features/inbox";
 import type { DemoContext } from "@/components/dashboard/DemoProvider";
 import { inboxInputOf, inboxTotal } from "@/components/dashboard/derive";
-import { ev, project, SEATS, startedLog, stateOf } from "./fixture";
+import { ev, project, SEATS, startedLog, stateOf } from "../../agt/fixture";
 
 const log = (extra: ReturnType<typeof ev>[] = []) => {
   const sug = ev("agent.suggested", "system:agent", "p_one", { suggestionKind: "unblock", textId: "t1", stepId: "s1", refs: [] }, 31);
