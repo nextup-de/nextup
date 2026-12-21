@@ -1,5 +1,5 @@
 // The clock scheduler against a real Postgres for review and approvals (plan GAT, D14, D23; GAT-C1): the forward of an unreviewed raise and the hand-over of
-// a late approval step are written once, as the clock, and a review waits while the raiser is asked. Models tests/db/clk-scheduler-case.test.ts.
+// a late approval step are written once, as the clock, and a review waits while the raiser is asked. Models tests/db/clock-scheduler-case.test.ts.
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Prisma } from "@prisma/client";
 import { workdayOf } from "@/features/clock/calendar";
@@ -8,7 +8,7 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow } from "@/lib/db/events";
 import { runClockOnce } from "@/server/scheduler/clock";
-import { company, earlier, now } from "./clk-company";
+import { company, earlier, now } from "./clock-company";
 
 const SLUG = "gat-clock";
 const db = getDb();

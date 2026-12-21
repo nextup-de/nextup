@@ -8,7 +8,7 @@ import { workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { ovlCompany, viewerOf, type OvlCompany } from "./ovl-company";
+import { ovlCompany, viewerOf, type OvlCompany } from "./overload-company";
 
 let viewer: Viewer | null = null;
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));

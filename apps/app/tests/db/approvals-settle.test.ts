@@ -6,7 +6,7 @@ import { translate } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow } from "@/lib/db/events";
-import { company } from "./clk-company";
+import { company } from "./clock-company";
 
 let viewer: Viewer | null = null;
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));

@@ -228,8 +228,8 @@ creates.
   cached in memory for 60 s (500 entries), keyed by company, project, site, the connection's revision and
   the linked keys; connection, sync switch and links are checked before the cache, so stopping the sync or
   removing a link revokes at once. States: ok (maybe partial), empty, not connected, no access, offline.
-- **Proof**: `tests/unit/jsy/*`, and the database acceptance `tests/db/jsy-sync.test.ts` (Cloud and Data
-  Center) and `tests/db/jsy-access.test.ts` against the fake Jira, which now has versions, fix versions,
+- **Proof**: `tests/unit/jsy/*`, and the database acceptance `tests/db/jira-sync.test.ts` (Cloud and Data
+  Center) and `tests/db/jira-access.test.ts` against the fake Jira, which now has versions, fix versions,
   attachment records, `--no-administer` and failure helpers. No migration: milestones are events.
 
 **An expired or revoked token** (PILOT_CHECK G8): Jira answers 401, the round ends at once and moves no cursor, and
@@ -237,7 +237,7 @@ creates.
 one, and the project page's Jira chip says the token expired. Saving a new token clears the error and forgets the
 account; the next round asks `/myself`, pushes what people did in the meantime and pulls what changed in Jira since
 the last good round (moves, renames, comments, new children). Proof: `tests/unit/server/jira/round.test.ts` and
-`tests/db/tst-integrations.test.ts` ("G8"); live checklist: `docs/test-phase/JIRA_G8_CHECKLIST.md`.
+`tests/db/test-phase-integrations.test.ts` ("G8"); live checklist: `docs/test-phase/JIRA_G8_CHECKLIST.md`.
 
 **The seam in code.** `JiraApi` (`features/integrations/jira/types.ts`) is the only way anything talks
 to Jira (since JSY it also lists, creates and updates versions, sets fix versions and reads attachments);

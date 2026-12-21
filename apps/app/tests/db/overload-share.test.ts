@@ -7,7 +7,7 @@ import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog } from "@/lib/db/events";
-import { ovlCompany, viewerOf, type OvlCompany } from "./ovl-company";
+import { ovlCompany, viewerOf, type OvlCompany } from "./overload-company";
 
 let viewer: Viewer | null = null;
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));

@@ -1,5 +1,5 @@
 // The door of every console write: the console guard, then the support rule. Support reads and
-// never writes; its attempt is in the server log. tests/db/fx1-console-writes.test.ts holds every action
+// never writes; its attempt is in the server log. tests/db/console-writes.test.ts holds every action
 // to this door, and fails on a new one until someone says how it is guarded.
 //
 // Not a "use server" module: in one, every export is a public action anyone can call by id.
