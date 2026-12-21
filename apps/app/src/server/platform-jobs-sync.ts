@@ -25,7 +25,7 @@ import { initialsOf, markFor } from "@/features/tenant/create";
 import { companyUrl, tenantMode } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { PLATFORM_ACTOR, recordAudit } from "@/server/audit/record";
 import { sendMail } from "@/server/mail";

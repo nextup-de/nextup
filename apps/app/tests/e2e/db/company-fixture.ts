@@ -7,7 +7,7 @@ import { generateLoginCode, hashLoginCode } from "../../../src/features/auth/log
 import { needsHandle, newHandle } from "../../../src/features/auth/handle";
 import { initialsOf, markFor, type NewCompany, type NewPerson } from "../../../src/features/tenant/create";
 import { getDb } from "../../../src/lib/db/client";
-import { bindDemoCompany } from "../../../src/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { writeStructure } from "../../../src/lib/db/structure-writes";
 
 type Stage = "demo" | "sandbox" | "pilot";

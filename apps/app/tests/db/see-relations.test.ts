@@ -9,7 +9,7 @@ import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
 import { loadCaseFor, loadLogFor, mayOpen } from "@/lib/db/viewer-log";
 import { writeStructure } from "@/lib/db/structure-writes";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 
 const db = getDb();
 const SLUGS = ["see-relations", "see-relations-2"];

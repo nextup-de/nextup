@@ -1,7 +1,8 @@
 // Every server action refuses input of the wrong shape with `badInput()`, before it reads the session or the
 // database (server/actions/input.ts). One case per action file: the files, folder picker, floor and privacy actions.
 // The files and floor actions that answer with their own shape return the refusal they already gave.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createT } from "@/i18n";
 import { floorRaiseAction, floorSignInAction, floorSignOutAction } from "@/server/actions/floor";
 import { pairDeviceAction } from "@/server/actions/floor-pair";
 import { floorReplyAction, floorStatusAction } from "@/server/actions/floor-status";
@@ -20,7 +21,11 @@ import {
   cancelUploadAction, startUploadAction, uploadAccessAction, uploadChunkAction, uploadSmallAction,
 } from "@/server/actions/project-files-upload";
 
+// The privacy exports refuse with a sentence in the request's language; outside a request the test names it.
+vi.mock("@/i18n/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/i18n/server")>()), getLocale: async () => "en" }));
+
 const refused = { ok: false, error: BAD_INPUT };
+const said = { ok: false, error: createT("en")("errors.badInput") };
 const noAccess = { state: "no-access" };
 // What a hand-made call can send that the screens never do.
 const notText = 42 as unknown as string;
@@ -79,9 +84,9 @@ describe("files, floor and privacy actions refuse input of the wrong shape", () 
     expect(await childFoldersAction("b!drive", notText)).toEqual(noAccess);
   });
   it("privacy-export", async () => {
-    expect(await requestExport("acme", { kind: "company", deliverTo: "admin", subjectUserId: notText })).toEqual(refused);
+    expect(await requestExport("acme", { kind: "company", deliverTo: "admin", subjectUserId: notText })).toEqual(said);
     expect(await listExportsAction(notText)).toBeNull();
-    expect(await markExportDelivered("acme", "e1", notText)).toEqual(refused);
+    expect(await markExportDelivered("acme", "e1", notText)).toEqual(said);
   });
   it("privacy-person", async () => {
     expect(await pseudonymisePerson("acme", "u1", notText)).toEqual(refused);

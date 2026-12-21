@@ -8,7 +8,7 @@ import { accessKeys, unitsOf, viewerKeys, type VisCtx } from "@/features/cases/v
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { loadSeats } from "@/lib/db/holders";
 import { loadKnowledge } from "@/lib/db/knowledge";

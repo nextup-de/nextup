@@ -11,14 +11,14 @@ import { readBreakGlassWindow } from "@/server/break-glass-window";
 import { brainHealth } from "@/server/brain-health";
 import { readRestoreStatus } from "@/server/restore-status";
 import { settingsActor, recordAudit } from "@/server/audit/record";
-import { listAudit } from "./audit";
-import { loadAgreements } from "./agreements";
-import { loadAiSettings } from "./ai";
-import { loadBaseline } from "./baseline";
-import { getDb } from "./client";
-import { loadDirectoryStatus } from "./directory-run";
-import { loadSetupCounts } from "./setup-counts";
-import { activeGrant } from "./support-grants";
+import { listAudit } from "@/lib/db/audit";
+import { loadAgreements } from "@/lib/db/agreements";
+import { loadAiSettings } from "@/lib/db/ai";
+import { loadBaseline } from "@/lib/db/baseline";
+import { getDb } from "@/lib/db/client";
+import { loadDirectoryStatus } from "@/lib/db/directory-run";
+import { loadSetupCounts } from "@/lib/db/setup-counts";
+import { activeGrant } from "@/lib/db/support-grants";
 
 const PILOT_REPORT_TEMPLATE = "pilot.report";
 

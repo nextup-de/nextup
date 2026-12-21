@@ -5,7 +5,7 @@ import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLogForSlug } from "@/lib/db/events";
 import { writeStructure } from "@/lib/db/structure-writes";

@@ -14,6 +14,7 @@ import { deleteDocument } from "@/lib/db/assist";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
 import { formArgs, parseInput, textForm } from "./input";
+import { type ActionResult, fail, ok } from "./result";
 
 /** Where the assistant card is shown. */
 function revalidateAssistant() {
@@ -21,8 +22,9 @@ function revalidateAssistant() {
   revalidatePath(adminBase() + "/company-data");
 }
 
-type AssistSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid" | "bad-pattern";
-export type AssistSettingsState = { ok?: boolean; code?: AssistSettingsCode; /** The pattern that does not compile. */ detail?: string };
+export type AssistSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid" | "bad-pattern";
+/** `detail`: the pattern that does not compile. */
+export type AssistSettingsState = ActionResult<null, AssistSettingsCode, { detail?: string }>;
 
 const Form = z.object({
   assistant: z.enum(["on", "off"]),
@@ -39,24 +41,24 @@ const Form = z.object({
 const SettingsInput = formArgs("assistant", "ceiling", "dpaSignedAt", "rules", "patterns", "monthlyCapEur", "monthlyTokenCap");
 const DeleteInput = z.tuple([textForm("id")]);
 
-export async function saveAssistSettingsAction(_prev: AssistSettingsState, form: FormData): Promise<AssistSettingsState> {
-  if (!parseInput(SettingsInput, [_prev, form])) return { ok: false, code: "invalid" };
+export async function saveAssistSettingsAction(_prev: AssistSettingsState | null, form: FormData): Promise<AssistSettingsState> {
+  if (!parseInput(SettingsInput, [_prev, form])) return fail("invalid");
   const door = await consoleWrite();
-  if (!door.ok) return { ok: false, code: door.code };
+  if (!door.ok) return fail(door.code);
   const guard = door.c;
-  if (!hasDatabase()) return { ok: false, code: "no-database" };
+  if (!hasDatabase()) return fail("no-database");
   const p = Form.safeParse(Object.fromEntries(form));
-  if (!p.success) return { ok: false, code: "invalid" };
+  if (!p.success) return fail("invalid");
   const f = p.data;
 
   const posted = f.monthlyCapEur === undefined ? undefined : Number(f.monthlyCapEur);
-  if (posted !== undefined && posted > MAX_MONTHLY_CAP_EUR) return { ok: false, code: "invalid" };
+  if (posted !== undefined && posted > MAX_MONTHLY_CAP_EUR) return fail("invalid");
   const postedTokens = f.monthlyTokenCap === undefined ? undefined : Number(f.monthlyTokenCap);
-  if (postedTokens !== undefined && postedTokens > MAX_MONTHLY_TOKEN_CAP) return { ok: false, code: "invalid" };
+  if (postedTokens !== undefined && postedTokens > MAX_MONTHLY_TOKEN_CAP) return fail("invalid");
 
   const patterns = f.patterns.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 20);
   for (const x of patterns) {
-    try { new RegExp(x); } catch { return { ok: false, code: "bad-pattern", detail: x }; }
+    try { new RegExp(x); } catch { return fail("bad-pattern", { detail: x }); }
   }
 
   const db = getDb();
@@ -100,7 +102,7 @@ export async function saveAssistSettingsAction(_prev: AssistSettingsState, form:
     await recordAudit(companyId, { actor, action: "audit.assistant.saved", target: { kind: "assistant", id: "settings" }, changes, source: "console" }, tx);
   });
   revalidateAssistant();
-  return { ok: true };
+  return ok();
 }
 
 /** One document out of the assistant's reach, e.g. imported with the wrong class. n8n re-adds it on its next run if the source still has it. */

@@ -5,7 +5,7 @@ import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
-import { applyDirectoryDelta } from "@/lib/db/directory";
+import { applyDirectoryDelta } from "@/server/directory/apply";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { writeStructure } from "@/lib/db/structure-writes";
 
