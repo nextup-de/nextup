@@ -78,7 +78,7 @@ export async function settled(page: Page) {
 export async function answerCoach(page: Page, text: string) {
   await settled(page);
   const before = await aiMessages(page).count();
-  // Once the idea is ready the dock is Publish with Keep editing, not the field (Raise.tsx): Keep editing brings the field back.
+  // Once the idea is ready the dock is Publish with Keep editing, not the field (RaiseDock.tsx): Keep editing brings the field back.
   const keep = page.getByRole("button", { name: "Keep editing", exact: true });
   if (await keep.isVisible()) await keep.click();
   const box = page.getByRole("textbox", { name: ANSWER });
@@ -213,7 +213,7 @@ const RAIL_ANSWERS = [
 ];
 
 /**
- * Publishing waits until the rail is done (components/ideas/Raise.tsx, railDone): answer the point the coach
+ * Publishing waits until the rail is done (components/ideas/useRaiseDerived.ts, railDone): answer the point the coach
  * is asking until none is open or being asked. A precise idea needs no extra answer, a vague one several.
  */
 export async function answerRail(page: Page) {
