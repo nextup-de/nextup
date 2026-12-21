@@ -54,7 +54,9 @@ src/lib/            db client, small utils.   src/server/actions/  server action
   design). Fill the PR's "Paper" section: the check's first line and its "Off the scale" block, plus a
   screenshot of the built page next to the frame. Not from Paper: write `No Paper frame:` and why. CI (guard)
   fails a PR that changes CSS or TSX when that section is empty.
-- **Tests:** `tests/unit/*.test.ts` (vitest) for anything in `features/`.
+- **Tests:** vitest, in `tests/unit/` at the path of the code they test: `src/features/cases/rows.ts` →
+  `tests/unit/features/cases/rows.test.ts`, `src/server/actions/` → `tests/unit/server/actions/`. Name a test after
+  the unit, never after a plan task. Fixtures several folders share: `tests/unit/helpers/`. No tests inside `src/`.
   If your change breaks a test, the change is wrong, not the test — unless
   you changed behaviour deliberately; then update the test in the same PR and
   say so.

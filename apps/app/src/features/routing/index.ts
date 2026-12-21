@@ -3,7 +3,7 @@
 export type RouteRow = { id: string; keys: string[] };
 
 // How a keyword is found in a text (keywords-v2). Mirrored in services/brain/eval/run_eval.py, and
-// tests/unit/routing.test.ts holds both to the same recorded answers.
+// tests/unit/features/routing/routing.test.ts holds both to the same recorded answers.
 //
 // 1. Both sides are folded: lower case, and ä ö ü ß written out (ae oe ue ss). "Prüfstand", "PRÜFSTAND"
 //    and "Pruefstand" are one word.

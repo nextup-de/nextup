@@ -1,6 +1,6 @@
 // The pilot request form: what counts as a real request, and what to say when it is not.
 // Pure - no React, no database - so the client form and the server action run the SAME checks
-// and the messages are written once. tests/unit/pilot-request.test.ts covers it.
+// and the messages are written once. tests/unit/features/pilot/request.test.ts covers it.
 
 const COUNCIL = ["no", "yes", "not sure"] as const;
 type Council = (typeof COUNCIL)[number];

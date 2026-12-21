@@ -152,7 +152,7 @@ test("the interview script: employee raises, team leader finds it, manager sees 
     for (const fold of ["trend", "answers"]) await main.locator(`[data-name="${fold}"] > summary`).click();
     for (const name of ["Open cases per stage", "Cases per month", "How cases were answered"]) await expect(main.getByRole("heading", { name, level: 3 })).toBeVisible();
     // No unit or role card here: the demo's cases name no unit, and a breakdown of zeros is left out
-    // (features/metrics/breakdown-view.ts, tests/unit/met/breakdown-view.test.ts).
+    // (features/metrics/breakdown-view.ts, tests/unit/features/metrics/breakdown-view.test.ts).
     await expect(main.getByRole("button", { name: /^Idea to decision/ })).toBeVisible();
   });
 

@@ -209,7 +209,7 @@ export const LEADERS: string[] = ['T. Vogel', 'M. Roth', 'H. Sander'];
 // two of LEADERS; the buddy is the sideways contact and may be anyone.
 // Keywords: English on the first line, German on the second - general words for the row's area. How
 // one is found in a text (whole word when short, inside compounds when long) is in features/routing.
-// services/brain/eval/acme.json `baseline_keys` copies them; tests/unit/routing.test.ts checks that.
+// services/brain/eval/acme.json `baseline_keys` copies them; tests/unit/features/routing/routing.test.ts checks that.
 export const ROUTES: Route[] = [
   { id: 'r1', type: 'Spend under €5k (parts, tools, consumables)', keys: ['spend', 'buy', 'order', 'purchase', 'sensor', 'part', 'budget', '€', 'invoice', 'supplier',
       'bestell', 'einkauf', 'kaufen', 'beschaff', 'anschaff', 'ersatzteil', 'verbrauchsmaterial', 'lieferant', 'angebot', 'euro'],

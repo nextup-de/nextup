@@ -9,7 +9,7 @@ import { isDuty } from "@/features/notify/channels";
 import { gateOf, prefOf } from "@/features/notify/gate";
 import { followsTemplate } from "@/features/notify/digest";
 import { planNotices, type PlanCtx, type PlanPerson } from "@/features/notify/plan";
-import { ev, raise, ROLES, SEATS, stateOf } from "./fixture";
+import { ev, raise, ROLES, SEATS, stateOf } from "../helpers/overload-company";
 
 const NAMES: Record<string, string> = { u_own: "T. Vogel", u_own2: "N. Keller", u_dep: "H. Sander", u_head: "K. Head", u_head2: "P. Boss", u_plant: "P. Plant", u_adm: "Ada Admin", u_adm2: "Ben Admin", u_x: "X. Alone" };
 const ADMINS = ["u_adm", "u_adm2"];

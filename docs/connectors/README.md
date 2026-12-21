@@ -52,7 +52,7 @@ against each dialect.
 A new adapter ships with:
 
 1. a test that the adapter satisfies the interface, its `info.id`, and every method against the fake or the fixtures
-   (see `tests/unit/connectors/jira-work-tracker.test.ts`, `m365-knowledge.test.ts`);
+   (see `tests/unit/server/connectors/jira.test.ts`, `m365-knowledge.test.ts`);
 2. outputs parsed by the contract's own zod schemas;
 3. a registry test: configured and valid gives the adapter; off, missing, bad settings, unreadable token and a
    throwing read each give "off" (`[]` / `null`);

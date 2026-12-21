@@ -12,7 +12,7 @@ import { logFromRows } from "@/features/cases/persist";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import type { Route, SeedRole } from "@/features/demo/types";
-import { REPLAY_ROWS } from "../reg/events-replay";
+import { REPLAY_ROWS } from "../helpers/events-replay";
 import life from "./fixtures/life-log.json";
 
 const SEATS: SeatRow[] = [

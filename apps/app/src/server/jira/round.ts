@@ -2,7 +2,7 @@
 // Jira back, in that order (so when both sides changed the same step in one round, NextUp wins).
 // The pure decisions are in features/integrations/jira (plan, pull, status); this file and its parts (round-push.ts,
 // round-versions.ts, round-pull.ts, round-shared.ts) do the calling, and know nothing about the database or the
-// vault: they get a RoundStore. That is what lets tests/unit/jira-sync.test.ts run whole rounds against the fake
+// vault: they get a RoundStore. That is what lets tests/unit/server/jira/round.test.ts run whole rounds against the fake
 // Jira with an in-memory log.
 // Not a "use server" module.
 import type { EventPayload } from "@/features/cases/events";
