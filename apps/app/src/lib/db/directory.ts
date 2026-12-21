@@ -1,6 +1,6 @@
-// Writing a directory page into users, seats and cases (DIR/D9). The plan is features/directory/apply.ts;
+// Writing a directory page into users, seats and cases. The plan is features/directory/apply.ts;
 // this file only reads and writes rows. Every query names the company at the top level.
-// employeeId is never logged (DIR/D5): nothing here logs at all.
+// employeeId is never logged: nothing here logs at all.
 import type { DirectoryPage } from "@nextup/contracts/public";
 import { seatsOfRole, type SeatRow } from "@/features/auth/identity";
 import { reduce, type State } from "@/features/cases/reducer";
@@ -80,7 +80,7 @@ async function handCases(companyId: string, vacated: string[], now: Date, load: 
 }
 
 /**
- * The projects a leaver leaves behind (MOV, D14/D22). Per live project: where they lead, project.lead.vacated (the
+ * The projects a leaver leaves behind (MOV). Per live project: where they lead, project.lead.vacated (the
  * reducer frees their open steps too); else where they are a member, the sponsor, a follower or own an open step,
  * project.member off with unassign. The key carries the leaver's deactivation (`deactivatedAt`, persisted by switchOff),
  * so the same departure retried writes nothing new, while leaving again after a reactivation and a new appointment
@@ -122,7 +122,7 @@ async function vacateProjects(companyId: string, userIds: string[], now: Date, l
 }
 
 /**
- * The seats a leaver leaves empty (OVL, D23, D30): for each seat a user actually switched off held, when no other seat of its role has an active user,
+ * The seats a leaver leaves empty: for each seat a user actually switched off held, when no other seat of its role has an active user,
  * org.seat.vacant { seatId, roleId, userId } as the directory, so the company admins are told at once (the Org page marks the seat already). The key
  * carries the number of org.seat.vacant already in the log for that seat and user, so leaving again after a reactivation writes again; a retry of the
  * same departure finds nobody switched off and writes nothing. Returns how many were newly written.
@@ -180,7 +180,7 @@ export async function applyDirectoryDelta(
   now: Date = new Date(),
 ): Promise<DirectoryCounts & { held: Held }> {
   const db = getDb();
-  // SCIM keys people by the subject of their SCIM link (EID D6); the other sources do not read the links.
+  // SCIM keys people by the subject of their SCIM link; the other sources do not read the links.
   const [users, units, withHandle, scimLinks, pseudonyms, isFormer] = await Promise.all([
     db.user.findMany({
       where: { companyId },

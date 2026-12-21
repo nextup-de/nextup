@@ -11,7 +11,7 @@ const quote = (s: string) => `"${s.replace(/["\\]/g, "")}"`;
 
 /** Find the issue a repeat would otherwise duplicate: our label on it. */
 async function adopt(r: Round, label: string): Promise<string | null> {
-  // eslint-disable-next-line -- JQL, Jira-side comment and developer error (D9)
+  // eslint-disable-next-line -- JQL, Jira-side comment and developer error
   const found = await r.api.search(`project = ${r.settings.projectKey} AND labels = ${quote(label)} ORDER BY created ASC`);
   return found[0]?.key ?? null;
 }
@@ -46,7 +46,7 @@ async function run(r: Round, job: Job, state0: { projects: ReducedProject[] }, e
     }
     case "issue": {
       const epicKey = job.epicKey ?? epicKeys.get(job.projectId) ?? null;
-      // eslint-disable-next-line -- JQL, Jira-side comment and developer error (D9)
+      // eslint-disable-next-line -- JQL, Jira-side comment and developer error
       if (!epicKey) throw new Refused(`No epic for ${job.projectId} yet, so ${job.stepId} waits.`);
       let key = await adopt(r, job.label);
       if (!key) {
@@ -72,7 +72,7 @@ async function run(r: Round, job: Job, state0: { projects: ReducedProject[] }, e
       const issue = await api.issue(job.issueKey);
       if (!issue || (issue.fields.labels ?? []).includes(REMOVED_LABEL)) return;
       await api.addLabel(job.issueKey, REMOVED_LABEL);
-      // eslint-disable-next-line -- JQL, Jira-side comment and developer error (D9)
+      // eslint-disable-next-line -- JQL, Jira-side comment and developer error
       await api.addComment(job.issueKey, "This step was removed from the board in NextUp. The issue is left here; close it if it is no longer needed.");
       r.wrote += 2;
       return;

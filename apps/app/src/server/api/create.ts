@@ -1,6 +1,6 @@
-// API v1 case creation (API-B1, D9): POST /api/v1/<company>/cases raises a case for the company system. The same
+// API v1 case creation: POST /api/v1/<company>/cases raises a case for the company system. The same
 // steps the app's raise runs (server/actions/events.ts): the seat from the route (stampEvent), the proposal from
-// the brain or the keywords (proposeOnRaise). The actor is system:api, never a person (D3).
+// the brain or the keywords (proposeOnRaise). The actor is system:api, never a person.
 import { createHash, randomUUID } from "node:crypto";
 import type { ApiV1CaseCreate, CaseRef } from "@nextup/contracts/public";
 import type { EventPayload } from "@/features/cases/events";
@@ -16,7 +16,7 @@ import { proposeOnRaise } from "@/server/routing";
 const API_ACTOR = "system:api";
 const API_SOURCE = "api";
 
-/** The ids a caller's externalId maps to (D9): the same externalId is always the same case. */
+/** The ids a caller's externalId maps to: the same externalId is always the same case. */
 function idsFor(companyId: string, externalId: string | null): { eventId: string; caseId: string; idemKey: string | null } {
   if (externalId === null) {
     const rand = randomUUID().replace(/-/g, "").slice(0, 24);

@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/teams: the company's Teams switch and the test card (TMS-F1, D16). Each action starts
+// /<company>/settings/teams: the company's Teams switch and the test card. Each action starts
 // with companyAdminOf and names the company id from the guard, never one from the form.
 import { revalidatePath } from "next/cache";
 import { auditChanges } from "@/features/audit";

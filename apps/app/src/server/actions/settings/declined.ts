@@ -1,5 +1,5 @@
 "use server";
-// /<company>/setup: "We do not use this" and "Use it after all" on the optional lines of phases 2 and 3 (Q9.1).
+// /<company>/setup: "We do not use this" and "Use it after all" on the optional lines of phases 2 and 3.
 // A stack admin only, as the phases they act on; the company id is the guard's, never the form's. A decision
 // is an audit row and nothing else: it never opens or blocks anything.
 import { cleanReason, isDeclinable } from "@/features/settings/declined";

@@ -1,7 +1,7 @@
 "use server";
-// /<company>/settings/areas/devices: shared shop-floor devices and floor codes (FLR-D1). Every action starts
+// /<company>/settings/areas/devices: shared shop-floor devices and floor codes. Every action starts
 // with companyAdminOf and names the company from the guard. The pairing code and the floor code are returned
-// once, for the page to show; the database only holds a hash, and the audit row only "set" or "replaced" (D9, D10).
+// once, for the page to show; the database only holds a hash, and the audit row only "set" or "replaced".
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { auditChanges } from "@/features/audit";

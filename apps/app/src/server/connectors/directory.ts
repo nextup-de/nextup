@@ -1,4 +1,4 @@
-// The SuccessFactors directory source a company has switched on (plan SFX, D7, D9): built from its Integration row
+// The SuccessFactors directory source a company has switched on: built from its Integration row
 // for "successfactors" when the row is on, its settings parse and its private key opens (the vault, as work.ts), with
 // the stored directory cursor. Otherwise null (the run then records "no adapter"); never throws. NOT a "use server" module.
 import type { DirectorySource } from "@nextup/contracts/public";

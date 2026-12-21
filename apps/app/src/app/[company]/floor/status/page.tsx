@@ -1,4 +1,4 @@
-// Status by reference (plan FLR, D8, D12). The reference is typed, or read from the URL fragment in
+// Status by reference. The reference is typed, or read from the URL fragment in
 // the browser; it never reaches this server component.
 import { StatusView } from "@/components/floor/StatusView";
 import { getT } from "@/i18n/server";

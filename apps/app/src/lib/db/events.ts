@@ -26,7 +26,7 @@ const SELECT = {
 
 /**
  * The company's day now: a demo company keeps its simulated counter, any other stage counts
- * working days of its calendar (CLK/D9).
+ * working days of its calendar.
  */
 export function companyDay(company: { stage: string; demoDay: number }, cal: CalendarSpec, now: Date): number {
   return company.stage === "demo" ? company.demoDay : workdayOf(now, cal);
@@ -173,7 +173,7 @@ export type AppendResult = { ok: true; duplicate: boolean } | { ok: false; error
  * The id is minted by the caller, so a retried action collides on the primary key instead of
  * writing a second row. That collision is reported as `duplicate`, not as an error.
  *
- * `along`: a write that must land with the event or not at all (the idea draft a raise publishes, Q1.11).
+ * `along`: a write that must land with the event or not at all (the idea draft a raise publishes).
  * It runs in the same transaction; when it throws, neither is kept and its message is the error.
  */
 export async function appendEventRow(
@@ -213,7 +213,7 @@ export async function appendEventRow(
     if (isUniqueViolation(err)) return { ok: true, duplicate: true };
     return { ok: false, error: err instanceof Error ? err.message : "could not save" };
   }
-  // After the commit: a projection error is logged and never fails the append (VIS/D6).
+  // After the commit: a projection error is logged and never fails the append.
   if (event.targetId !== null) {
     try {
       await projectCases(companyId, [event.targetId], opts.now);

@@ -1,4 +1,4 @@
-// Reads the status file the nightly backup left (PIL/D10). Read-only, never cached beyond a call.
+// Reads the status file the nightly backup left. Read-only, never cached beyond a call.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 

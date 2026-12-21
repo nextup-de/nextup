@@ -1,4 +1,4 @@
-// GET: every report week as CSV, company admins only (PIL D11). A hidden unit's numbers are empty.
+// GET: every report week as CSV, company admins only. A hidden unit's numbers are empty.
 import { reportCsv, reportCsvName } from "@/features/pilot/report-csv";
 import { getT } from "@/i18n/server";
 import { companyAdminOf } from "@/server/actions/settings/guard";

@@ -1,6 +1,6 @@
-// The pilot report and the KPI report's inputs (MET D13, D14): the company's projects reduced from its log, the
+// The pilot report and the KPI report's inputs: the company's projects reduced from its log, the
 // people in scope, and `pilotReport` for PIL. Every query names the company. The result holds no user id, name,
-// handle or importer id (D2): people are only counted, and imported baselines keep their source label and times.
+// handle or importer id: people are only counted, and imported baselines keep their source label and times.
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { pilotMetrics } from "@/features/metrics/pilot";
 import { ziKpis } from "@/features/metrics/zi";
@@ -81,7 +81,7 @@ export type KpisData = {
   zi: PilotReport["zi"];
   baselineSource: "counted" | "imported" | "mixed" | null;
   projectsOn: boolean;
-  /** Configured headcount is customer-supplied (D13); false when the people are the active users. */
+  /** Configured headcount is customer-supplied; false when the people are the active users. */
   headcountConfigured: boolean;
 };
 
@@ -90,7 +90,7 @@ const EMPTY_ZI: PilotReport["zi"] = {
   units: [],
 };
 
-/** The fixed periods of D19/D20: this year, last year, since go-live (the day after the baseline). */
+/** The fixed periods: this year, last year, since go-live (the day after the baseline). */
 export async function kpisData(companyId: string, kind: KpiPeriodKind): Promise<KpisData> {
   const db = getDb();
   const [company, baseline, rules, top] = await Promise.all([

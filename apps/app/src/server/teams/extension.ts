@@ -1,8 +1,8 @@
-// The message extension (TMS D13): "Raise a case" from the Teams compose box or from a message.
+// The message extension: "Raise a case" from the Teams compose box or from a message.
 //   composeExtension/fetchTask    -> a task module with the raise form (prefilled from the message)
 //   composeExtension/submitAction -> the form becomes a CaseInput (teamsCaseSource.receive) and is raised as the
 //     mapped person with the steps appendEventAction runs for case.raised: stampEvent, proposeOnRaise,
-//     appendEventRow. Source 'teams', idemKey `teams:<activity id>`. One step; no separate proposal step (Q2).
+//     appendEventRow. Source 'teams', idemKey `teams:<activity id>`. One step; no separate proposal step.
 import { createHash } from "node:crypto";
 import type { CaseRef } from "@nextup/contracts/public";
 import { DEFAULT_POST_AS, raiseLabel } from "@/features/ideas/posting";
@@ -58,7 +58,7 @@ async function submitAction(company: BotCompany, person: BotPerson, activity: Bo
 
   const visibility = formData(activity.value).visibility === "private" ? "private" : "everyone";
   const seed = await seedFor(company.slug);
-  // A card has no last look: the company's preselection decides (decision Q1.7).
+  // A card has no last look: the company's preselection decides.
   const poster = { role: person.role as "manager" | "leader" | "member", name: person.name, handle: person.handle };
   const actor = raiseLabel(poster, undefined, seed.postAs ?? DEFAULT_POST_AS);
   // The raiser's department, as the web raise names it (and hides it next to a handle in a small unit).

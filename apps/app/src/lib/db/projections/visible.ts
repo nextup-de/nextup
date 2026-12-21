@@ -1,4 +1,4 @@
-// A user's viewer keys from their seats and role (VIS/D7): what they carry when the server filters cases.
+// A user's viewer keys from their seats and role: what they carry when the server filters cases.
 import type { Role } from "@/config/roles";
 import { meFor } from "@/features/auth/identity";
 import { unitsOf, viewerKeys } from "@/features/cases/visibility";

@@ -1,4 +1,4 @@
-// The AI gate for the project agent's calls (plan AGT, D21, Q4): built as server/actions/brain.ts `gateFor` builds one, from the company's
+// The AI gate for the project agent's calls: built as server/actions/brain.ts `gateFor` builds one, from the company's
 // own settings, with the database. On top of the gate's rules Q4's default holds: until Kevin decides which model answers the agent,
 // the agent's purpose and the reason hint (the brain purpose) run only on a model the company chose itself. Bedrock without a brainModel
 // would fall back to the brain's stack model, so there the gate is closed and says what to choose. Not a "use server" module.

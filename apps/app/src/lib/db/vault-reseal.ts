@@ -1,4 +1,4 @@
-// Re-seal every stored secret with the current vault key after a rotation (SEC-V1, D8). A value that
+// Re-seal every stored secret with the current vault key after a rotation. A value that
 // opens with the current key is left alone, one that only opens with the previous key is sealed again
 // with the current one, one that opens with neither is counted as failed and left untouched. Rows are
 // read per company in batches of BATCH, and a row is written only when a value changed.

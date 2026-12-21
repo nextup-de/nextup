@@ -1,4 +1,4 @@
-// One-off backfill (IDN-M1, D9/D12): binds the companies stored before IDN to user and seat ids.
+// One-off backfill: binds the companies stored before user and seat ids to them.
 // Per company: the seats and the stored seed (bindDemoCompany), then the actorUserId column and the
 // payload id fields of its events. Matching is userByLabel / seatByLabel only; no label, type, day,
 // seq or targetId is touched, and a set id is never overwritten. A second run writes nothing.

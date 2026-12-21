@@ -1,4 +1,4 @@
-// Outbound to the Bot Framework (TMS D8): an app token by client credentials, and the activity post.
+// Outbound to the Bot Framework: an app token by client credentials, and the activity post.
 import type { TeamsApp } from "@/features/teams/config";
 
 const BOT_SCOPE = "https://api.botframework.com/.default";

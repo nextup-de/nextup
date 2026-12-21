@@ -1,4 +1,4 @@
-// The idea-management KPI report (MET D20): managers only, fixed periods, small units hidden.
+// The idea-management KPI report: managers only, fixed periods, small units hidden.
 import { notFound } from "next/navigation";
 import { KpisView } from "@/components/metrics/KpisView";
 import { getT } from "@/i18n/server";

@@ -1,4 +1,4 @@
-// The review and approval settings of a company (plan GAT, D27): its CompanyRule rows under APPROVAL_CONFIG_KEYS, parsed and saved. The keys are
+// The review and approval settings of a company: its CompanyRule rows under APPROVAL_CONFIG_KEYS, parsed and saved. The keys are
 // outside COMPANY_RULE_KEYS, so saving Settings -> Rules never touches them. The query names the company at the top level, so the tenant
 // guard sees it.
 import type { Prisma } from "@prisma/client";

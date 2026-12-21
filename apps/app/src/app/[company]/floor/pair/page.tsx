@@ -1,4 +1,4 @@
-// Pairing a shared device with the code an admin made (FLR-D1). No session: the code is the proof.
+// Pairing a shared device with the code an admin made. No session: the code is the proof.
 // The floor layout wraps it in the phone shell.
 import { PairForm } from "@/components/floor/PairForm";
 import styles from "@/components/floor/Floor.module.css";

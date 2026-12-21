@@ -39,17 +39,17 @@ export const TENANT_MODELS = new Set([
   "Connection",
   // A company's integration with another tool (Jira) - docs/plans/2026-10-29_jira-in-app.md
   "Integration",
-  // A person's Teams chat with the bot - TMS D5
+  // A person's Teams chat with the bot
   "TeamsConversation",
-  // What the brain's calls cost, no text and no person - plan AIB D9
+  // What the brain's calls cost, no text and no person
   "AiCall",
-  // The words of an agent suggestion or planning draft, no person - plan AGT D23
+  // The words of an agent suggestion or planning draft, no person
   "AgentText",
   // Company rules and the calendar (structure, clock) - docs/plans CLK
   "CompanyRule",
   "CompanyCalendar",
   "ClockLease",
-  // Who may open which case: the read model of the event log - plan SEE
+  // Who may open which case: the read model of the event log
   "CaseView",
   // Identity: SSO links, replay keys, the directory sync's run - plan EID, DIR
   "ExternalIdentity",
@@ -68,7 +68,7 @@ export const TENANT_MODELS = new Set([
   "RetentionRun",
   "PrivacyPolicy",
   "Pseudonym",
-  // A support grant the company opened for the NextUp team - plan SEC
+  // A support grant the company opened for the NextUp team
   "SupportGrant",
 ]);
 

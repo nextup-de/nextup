@@ -1,5 +1,5 @@
 "use server";
-// Settings -> Rules -> Goals (ADM D17). One action per change: companyAdminOf -> load the
+// Settings -> Rules -> Goals. One action per change: companyAdminOf -> load the
 // company's knowledge -> pure rule -> write + audit row in one transaction -> revalidate. The company
 // id is the guard's, never the form's; the unit and goal ids from the form are checked against that
 // company's knowledge.

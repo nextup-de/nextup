@@ -13,7 +13,7 @@ export function loadCompanyRules(companyId: string): Promise<CompanyRules> {
   });
 }
 
-/** The day MOV went live for the company, or null while nobody wrote it. A plain query, not memoised: the row is outside COMPANY_RULE_KEYS (plan MOV). */
+/** The day MOV went live for the company, or null while nobody wrote it. A plain query, not memoised: the row is outside COMPANY_RULE_KEYS. */
 export async function loadMovSinceDay(companyId: string): Promise<number | null> {
   const row = await getDb().companyRule.findFirst({ where: { companyId, key: MOV_SINCE_KEY }, select: { key: true, value: true } });
   return row ? movSinceOf([row]) : null;
@@ -21,7 +21,7 @@ export async function loadMovSinceDay(companyId: string): Promise<number | null>
 
 /**
  * Write the day MOV went live for the company, once: the row is inserted when absent and never updated, so the same state
- * and day always give the same clock facts (MOV D17). Returns the stored day, which is the first one written.
+ * and day always give the same clock facts. Returns the stored day, which is the first one written.
  */
 export async function ensureMovSinceDay(companyId: string, day: number): Promise<number> {
   await getDb().companyRule.createMany({ data: [{ companyId, key: MOV_SINCE_KEY, value: { day } as Prisma.InputJsonValue }], skipDuplicates: true });

@@ -118,9 +118,9 @@ export type BrainLlm =
   | { base_url: string; model: string; api_key: string };
 
 /**
- * The company's own provider for one request (docs/plans AIP D8, AIB D8). Bedrock with a brainModel,
+ * The company's own provider for one request. Bedrock with a brainModel,
  * azure-openai, openai-compatible and anthropic (Claude through Anthropic's API) carry one; everything else uses the brain's stack model. `local` (the model
- * on this stack, Q8.4) never carries one, whatever else is saved: that is the point of the choice.
+ * on this stack) never carries one, whatever else is saved: that is the point of the choice.
  * Null when the settings or the key are incomplete - then nothing is sent.
  */
 export function llmFor(settings: AiSettings, key: string | null | undefined): BrainLlm | null | "none" {
@@ -154,7 +154,7 @@ export type Counted = { model: string; tokens_in: number; tokens_out: number };
 /** The brain's own model, when the request names none (a `local` choice, a mock or a demo company): what the estimate is priced as. The agent's calls use the same word. */
 const STACK_MODEL = "brain-stack";
 
-/** The most a purpose's answer can run to, in tokens, for the estimate that is reserved before the call (plan REM): generous, since the cap is a ceiling on what is reserved. */
+/** The most a purpose's answer can run to, in tokens, for the estimate that is reserved before the call: generous, since the cap is a ceiling on what is reserved. */
 const MAX_OUT_TOKENS: Record<string, number> = { routing: 600, read: 1500, coach: 2500, plan: 1200, checkin: 1200 };
 const DEFAULT_MAX_OUT_TOKENS = 2000;
 
@@ -179,9 +179,9 @@ function estimateOf(purpose: string, body: unknown): Estimate {
 }
 
 /**
- * `timeoutMs`: how long this call waits; left out, BRAIN_TIMEOUT_MS or the default (AGT's longer calls pass their own).
+ * `timeoutMs`: how long this call waits; left out, BRAIN_TIMEOUT_MS or the default (the agent's longer calls pass their own).
  *
- * No call without a reserved budget (plan REM, AGT D21): on a database the estimate is reserved first under the company's lock, and a call that would use the
+ * No call without a reserved budget: on a database the estimate is reserved first under the company's lock, and a call that would use the
  * month's cap up is refused (null, nothing is sent). Afterwards the reservation is settled with what the brain reported, released when the brain refused
  * before any model ran (a 4xx without counts), or kept as the month's cost when the usage is unknown (a timeout, a 5xx, an unreadable answer). Without a
  * database nothing is counted anywhere, so nothing is reserved. `ledger`: for tests.

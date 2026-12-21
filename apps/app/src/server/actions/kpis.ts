@@ -1,5 +1,5 @@
 "use server";
-// The KPI report's server side (MET D19, D20, D21): every action asks companyAdminOf(slug) first and uses the
+// The KPI report's server side: every action asks companyAdminOf(slug) first and uses the
 // company id of that viewer, never one from the caller. A refused call is fail("forbidden").
 import { kpisCsv } from "@/components/metrics/kpi-view";
 import { csvFileName } from "@/features/metrics/csv";

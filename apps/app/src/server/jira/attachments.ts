@@ -1,4 +1,4 @@
-// Reading a project's Jira attachments for the Files tool (plan JSY D15, D23): the company's own integration account, one search per 50
+// Reading a project's Jira attachments for the Files tool: the company's own integration account, one search per 50
 // linked issues, an answer kept for 60 seconds. Reading never throws. Logs carry counts and timings only: never a file name, an issue key,
 // a site or a token. The bytes of an attachment are never fetched. Not a "use server" module: nothing here checks who is asking, the action
 // does that first, and so does `readAttachments` for everything that decides what may be returned (connection, sync, links).

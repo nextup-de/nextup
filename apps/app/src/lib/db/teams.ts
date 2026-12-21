@@ -1,4 +1,4 @@
-// A person's Teams conversation with the bot (TeamsConversation, TMS D5). Every query is scoped by company.
+// A person's Teams conversation with the bot (TeamsConversation). Every query is scoped by company.
 import { getDb } from "@/lib/db/client";
 
 export type ConversationInput = { userId: string; aadObjectId: string; tenantId: string; conversationId: string; serviceUrl: string };

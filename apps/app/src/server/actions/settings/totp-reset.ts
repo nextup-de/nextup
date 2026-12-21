@@ -1,5 +1,5 @@
 "use server";
-// Reset a lost second factor (ADM D19). A manager of the company resets another manager; a stack
+// Reset a lost second factor. A manager of the company resets another manager; a stack
 // admin resets anyone of the company in /admin People. Both clear the sealed secret and the
 // enrolment time, so the person enrols again at their next code login. Nothing else changes.
 import { revalidatePath } from "next/cache";

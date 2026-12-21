@@ -1,4 +1,4 @@
-// Teams as a CaseSource (TMS D2, D13): a submitted raise form of the message extension becomes a CaseInput.
+// Teams as a CaseSource: a submitted raise form of the message extension becomes a CaseInput.
 // source 'teams', externalId the activity id, raisedByExternalId 'entra:<aadObjectId>'. Pure but for acknowledge.
 import { CaseInput, PUBLIC_CONTRACT_VERSION, type CaseSource } from "@nextup/contracts/public";
 import { attachment, confirmCard, RAISE_BODY_MAX, RAISE_TITLE_MAX } from "@/features/teams/cards";

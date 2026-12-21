@@ -1,8 +1,8 @@
 "use server";
-// The console's connector actions (ITC-A1, replaces ADM-C1): Jira test, save, on/off and sync now; the
+// The console's connector actions (replaces ADM-C1): Jira test, save, on/off and sync now; the
 // Microsoft 365 company switch and "disconnect everyone"; the AI choice. Each calls consoleWrite()
-// first and writes for the company id it returns, never for one from the form (ITC/D4). A support
-// session (D8) only reads. A key or token is write-only: it goes in sealed and nothing returns it.
+// first and writes for the company id it returns, never for one from the form. A support
+// session only reads. A key or token is write-only: it goes in sealed and nothing returns it.
 import { revalidatePath } from "next/cache";
 import { AI_PROVIDER_CHOICES, type AiProviderChoice } from "@nextup/contracts/public";
 import { adminBase } from "@/features/admin/nav";
@@ -197,7 +197,7 @@ export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState
   const r = asObjectLike(raw);
   if (!(AI_PROVIDER_CHOICES as readonly unknown[]).includes(r.choice)) return fail("invalid", { detail: "choice" });
   const picked = r.choice as AiProviderChoice;
-  // The model on this stack (Q8.4) takes no endpoint, model, deployment or key: whatever the form still holds from
+  // The model on this stack takes no endpoint, model, deployment or key: whatever the form still holds from
   // another choice is dropped, so nothing saved could point outside the stack. The prices still apply.
   const local = picked === "local";
   // The Claude API (anthropic) has Anthropic's fixed address: whatever endpoint or deployment the form still holds is dropped.

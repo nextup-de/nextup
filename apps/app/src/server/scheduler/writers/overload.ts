@@ -1,4 +1,4 @@
-// The overload area of the scheduler's writes (REG/D6; plan OVL, D15, D26): what the clock writes for absence and overload. A hand-over for an absence or an
+// The overload area of the scheduler's writes: what the clock writes for absence and overload. A hand-over for an absence or an
 // overflow is a case.handed with the reason, by the clock; a desk that carries too much and one that is eased are the desk's own events, with the role
 // as target. Pure: no database import. A hand-over to a seat that is gone is skipped, as the case area's is.
 import type { Due } from "@/features/clock/due";

@@ -1,4 +1,4 @@
-// The print view of one report week, styled for A4 (PIL D11). The browser saves it as PDF.
+// The print view of one report week, styled for A4. The browser saves it as PDF.
 import { notFound } from "next/navigation";
 import { PilotReport } from "@/components/settings/PilotReport";
 import { hasDatabase } from "@/lib/db/client";

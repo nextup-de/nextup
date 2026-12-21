@@ -1,4 +1,4 @@
-// The clock scheduler (CLK/D13). dueNow() says what fell due; this writes each fact once.
+// The clock scheduler. dueNow() says what fell due; this writes each fact once.
 //
 // Every CLOCK_INTERVAL_MS (default 60000), for every company that is not a demo: take its clock
 // lease (one runner at a time, also across processes), load seed and log, append each Due as a
@@ -46,7 +46,7 @@ async function runCompany(company: { id: string; slug: string; seedJson: unknown
   const knowledge = await loadKnowledge(company.id);
   const seed = await companySeed(company, knowledge);
   const state = reduce(seed, log);
-  // What the reduced state does not carry (plan NOR): the company's answer length and its fallback desk.
+  // What the reduced state does not carry: the company's answer length and its fallback desk.
   const extra = { promiseDays: seed.promiseDays, fallbackSeatId: fallbackSeat(seed)?.id ?? null };
   const ctx = { state, today: log.day, companyId: company.id, promiseDays: extra.promiseDays };
   let written = 0;

@@ -1,13 +1,13 @@
-// The project agent's daily run (plan AGT, D12, D14, D16, D17; the review of 12 Nov). Every AGENT_INTERVAL_MS this looks at each company that is not a
+// The project agent's daily run (the review of 12 Nov). Every AGENT_INTERVAL_MS this looks at each company that is not a
 // demo; from AGENT_HOUR (Europe/Berlin) on a working day of its calendar it does, under a lock per company (./lock.ts):
-//   1. the expiries (D17): an open suggestion five working days old is dismissed as `expired` by system:agent, no model needed;
+//   1. the expiries: an open suggestion five working days old is dismissed as `expired` by system:agent, no model needed;
 //   2. with the flag `agent` on and the gate open for purpose `agent`: for each running project with the agent on and an input mark that differs
 //      from the mark of its last FINISHED turn, one brain call with the reduced project, then at most three kept suggestions;
 //   3. one `agent.ran` with each project's turn (outcome and input mark), written only when a project was asked.
 // A suggestion is its event and its words (AgentText) in one transaction, with the idemKey agt:sug:<project>:<day>:<kind>: written once however often
 // the run is called. A project whose call failed or was refused keeps its old mark, so it is asked again at the next run without anybody
 // editing it; a day gets one attempt (agent.ran), the next working day tries again. The agent never writes a clock fact and never sends a
-// notice (D12, D18). Logs counts and ids only, never a text. Not a "use server" module.
+// notice. Logs counts and ids only, never a text. Not a "use server" module.
 import { agentRequestOf } from "@/features/agent/request";
 import { agentStateOf } from "@/features/agent/reduce";
 import { expiries, projectsToRun, ridesFor, stepIsOpen, wantedKinds, keepSuggestions, type Ride } from "@/features/agent/select";
@@ -74,7 +74,7 @@ function inputMarkOf(p: ReducedProject, log: { events: readonly { id: string; ty
   return `${last}|${fell.join(",")}`;
 }
 
-/** The words of a kept suggestion as AgentText holds them (D23). */
+/** The words of a kept suggestion as AgentText holds them. */
 function textOf(s: { title: string; why: string; draft: string; step: { title: string; role: string; due_in_days: number } | null }): SuggestionText {
   return { title: s.title, why: s.why, draft: s.draft, step: s.step ? { title: s.step.title, role: s.step.role, dueInDays: s.step.due_in_days } : null };
 }
@@ -110,7 +110,7 @@ async function writeSuggestion(
   return r.duplicate ? "duplicate" : "written";
 }
 
-/** D17: the open suggestions past their days are dismissed as expired, once each. Returns how many were written. */
+/** The open suggestions past their days are dismissed as expired, once each. Returns how many were written. */
 async function expireOld(companyId: string, expired: ReturnType<typeof expiries>, now: Date): Promise<number> {
   let n = 0;
   for (const s of expired) {
@@ -200,7 +200,7 @@ async function runLocked(company: AgentCompanyRow, now: Date, opts: AgentRunOpti
 }
 
 /**
- * One company's run (D16). Never throws for a company's own failure; a database that is down throws. Returns what it did.
+ * One company's run. Never throws for a company's own failure; a database that is down throws. Returns what it did.
  */
 export async function runAgentForCompany(company: AgentCompanyRow, now: Date = new Date(), opts: AgentRunOptions = {}): Promise<AgentRunResult> {
   if (company.stage === "demo") return { ...NONE, skipped: "demo" };

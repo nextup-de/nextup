@@ -80,7 +80,7 @@ export async function createToken(
   }
   await getDb().$transaction(async (tx) => {
     const row = await tx.apiToken.create({ data });
-    // The scopes only: never the raw token or its hash (D5).
+    // The scopes only: never the raw token or its hash.
     await recordAudit(companyId, { actor, action: "audit.token.created", target: { kind: "token", id: row.id }, changes: { scopes: { before: null, after: scopes } }, source: sourceOf(actor) }, tx);
   });
   return raw;

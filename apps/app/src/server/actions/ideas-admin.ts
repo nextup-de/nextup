@@ -1,7 +1,7 @@
 "use server";
 // /admin/company-data, idea studio card: the score an idea needs before it can be published
 // (docs/IDEAS.md). Asks consoleWrite() first and writes the guard's company id; a support session
-// changes nothing (ITC/D4).
+// changes nothing.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auditChanges } from "@/features/audit";

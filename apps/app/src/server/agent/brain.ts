@@ -1,4 +1,4 @@
-// The project agent's calls to the brain (plan AGT, D3, D20, D21): the daily run (/v1/agent), the planning run (/v1/plan with templates) and the
+// The project agent's calls to the brain: the daily run (/v1/agent), the planning run (/v1/plan with templates) and the
 // reason hint (/v1/hint). Same rules as every brain call (server/brain.ts): only redacted text and roles go out, text above the company's ceiling
 // means no call, the gate decides, and every failure is null - the callers' fallbacks answer. Three things are the agent's own:
 //   - the app waits as long as the call's limit says (AGENT_TIMEOUT_MS, longer than the brain's own);

@@ -1,4 +1,4 @@
-// The one door of the company's IT and privacy console (ITC/D4). Every console page and every console
+// The one door of the company's IT and privacy console. Every console page and every console
 // action calls consoleCompany() first: a page then answers notFound(), an action { ok: false, code:
 // "not-allowed" }. A write names the company id from here, never from a form. A write goes through
 // consoleWrite() (server/console-write.ts), which adds the support rule.

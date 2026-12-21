@@ -1,4 +1,4 @@
-// Readers over the CaseView rows (VIS/D7). Each answers for the one company it is asked about:
+// Readers over the CaseView rows. Each answers for the one company it is asked about:
 // every query names the companyId, and the key overlap goes through $queryRaw with parameters only.
 import { getDb } from "../client";
 
@@ -8,7 +8,7 @@ export type CaseViewRow = {
   firstAnswerDay: number | null; lastDay: number; lastSeq: number; accessKeys: string[];
 };
 
-/** The shipping window of VIS/D9: open cases always, closed ones back to `sinceDay`, at most `limit` newest by lastDay. */
+/** The shipping window: open cases always, closed ones back to `sinceDay`, at most `limit` newest by lastDay. */
 export type CaseWindow = { sinceDay: number; limit: number };
 
 const COLUMNS = {

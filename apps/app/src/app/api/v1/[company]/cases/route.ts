@@ -1,4 +1,4 @@
-// GET /api/v1/[company]/cases - cases.list; POST - cases.create (API-B1).
+// GET /api/v1/[company]/cases - cases.list; POST - cases.create.
 import type { ApiV1CaseCreate, ApiV1CaseCreated, ApiV1ListQuery } from "@nextup/contracts/public";
 import { createCase } from "@/server/api/create";
 import { endpointOf, parseBody, parseQuery, V1Failure, withV1 } from "@/server/api/handle";

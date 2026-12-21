@@ -1,4 +1,4 @@
-// The log export scheduler (EID D13). Every minute, for each company whose `logsink` row is on: take the
+// The log export scheduler. Every minute, for each company whose `logsink` row is on: take the
 // 120 s lease, read up to 500 audit rows after the cursor, write them, move the cursor only after the write
 // resolved. A failure keeps the cursor, stores lastError and the next tick retries (at least once).
 //

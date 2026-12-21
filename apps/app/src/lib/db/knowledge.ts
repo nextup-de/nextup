@@ -32,7 +32,7 @@ async function readKnowledge(companyId: string): Promise<Knowledge> {
 }
 
 /**
- * The active people without a seat, for the visibility rule and the metric cohorts (FX3). Their unit is the
+ * The active people without a seat, for the visibility rule and the metric cohorts. Their unit is the
  * one their department names, by key or name like the directory matches it; a manager who has left counts as none.
  */
 export function loadMembers(companyId: string): Promise<VisMember[]> {

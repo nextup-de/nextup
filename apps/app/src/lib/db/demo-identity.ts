@@ -1,4 +1,4 @@
-// Binds a demo company's content to its ids (IDN/D9): the seats to the users whose label they carry,
+// Binds a demo company's content to its ids: the seats to the users whose label they carry,
 // and the stored seed's cases, history, projects and personas to seat and user ids. The label
 // matching is features/demo/identity.ts; this file only reads and writes rows.
 // Every query names the company at the top level, so the tenant guard sees it.

@@ -1,6 +1,6 @@
 "use server";
 // Sending an answer: the person and the company come from the session, the project and the revision from the log. The event itself goes through
-// the one append action, so every rule of project.form.answered (REQ D4) is asked there; nothing here takes an id of a user or a company.
+// the one append action, so every rule of project.form.answered is asked there; nothing here takes an id of a user or a company.
 import { getViewer } from "@/features/auth/session";
 import { createT } from "@/i18n";
 import { getLocale } from "@/i18n/server";
@@ -19,7 +19,7 @@ export async function answerFormAction(input: { formId: string; formRev: number;
   if (!parseInput(AnswerInput, [input])) return { ok: false, error: t("errors.badInput") };
   const target = await answerTarget(input.formId);
   if (!target || !(await getViewer())) return { ok: false, error: t("projectRequests.permNoForm") };
-  // The form changed under the person: hand over the new revision, so the page keeps what still fits (D8).
+  // The form changed under the person: hand over the new revision, so the page keeps what still fits.
   if (input.formRev !== target.rev) {
     const fresh = await formForAnswer(input.formId);
     return { ok: false, error: t("projectRequests.permFormChanged"), ...(fresh ? { changed: fresh } : {}) };

@@ -1,4 +1,4 @@
-// The Weekly email card of /settings/pilot-report (PIL D12): the company's active managers, who of them gets the
+// The Weekly email card of /settings/pilot-report: the company's active managers, who of them gets the
 // mail, and the address of the person looking (for "send it to me"). Every read names the company.
 import { getDb } from "./client";
 

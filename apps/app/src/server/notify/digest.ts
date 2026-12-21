@@ -1,4 +1,4 @@
-// The daily digest runner (plan NTF, D12; INB, D6/D7/D18): on each working day of a company's calendar, from 07:00
+// The daily digest runner (INB): on each working day of a company's calendar, from 07:00
 // Europe/Berlin, every active person who switched the digest on and has something in their inbox gets the digest on
 // the channels the company's rule for the digest group chose (Teams else mail, mail, or both; +mail:digest adds mail),
 // and one in-app copy. This runner enqueues directly, so it applies the rule itself. Keys are digest:<user>:<workday>
@@ -46,13 +46,13 @@ export async function runDigests(now: Date = new Date()): Promise<number> {
       if (!isWorkday(berlinDate(now), cal)) continue;
       const config = await db.companyConfig.findUnique({ where: { companyId: company.id }, select: { notifications: true, n8n: true, noticeChannels: true } });
       const gateCompany = { stage: company.stage, notifications: config?.notifications ?? false, n8n: config?.n8n ?? false };
-      const users = await db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, email: true, role: true } }); // no digest for a leaver (Q10.18)
+      const users = await db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, email: true, role: true } }); // no digest for a leaver
       const prefs = await prefsOf(company.id, users.map((u) => u.id));
       // Opt-in and the company's switch decide whether a person gets a digest at all; a sandbox is judged per channel below.
       const wanting = users.filter((u) => gateOf({ ...gateCompany, stage: "pilot" }, "mail", DIGEST_TEMPLATE, prefOf(prefs, u.id, DIGEST_TEMPLATE)).send);
       if (wanting.length === 0) continue;
 
-      // Teams works for the company (TMS D6): the app is set up, the switch is on, the tenant is known.
+      // Teams works for the company: the app is set up, the switch is on, the tenant is known.
       const [integration, tenant] = teamsApp()
         ? await Promise.all([getIntegration(company.id, TEAMS_SYSTEM), db.company.findUnique({ where: { id: company.id }, select: { entraTenantId: true } })])
         : [null, null];
@@ -88,7 +88,7 @@ export async function runDigests(now: Date = new Date()): Promise<number> {
             status: gate.send ? "pending" : "skipped", lastError: gate.send ? null : gate.reason,
           });
         });
-        // The in-app copy never leaves: written as sent, now (INB/D5). One per person and day, whatever the channels.
+        // The in-app copy never leaves: written as sent, now. One per person and day, whatever the channels.
         drafts.push({ ...d, channel: "inapp", key: `${d.key}:app`, address: null, status: "sent", sentAt: now });
       }
       // One whose (company, key) exists is left alone: a second run writes nothing.

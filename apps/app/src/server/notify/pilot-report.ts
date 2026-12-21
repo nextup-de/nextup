@@ -1,4 +1,4 @@
-// The weekly pilot report mail (plan PIL, D12): from DIGEST_HOUR on the first working day of an ISO week, every
+// The weekly pilot report mail: from DIGEST_HOUR on the first working day of an ISO week, every
 // chosen active manager of a company in its pilot gets one `pilot.report` row in the outbox for the week before.
 // Chosen means a stored pilot.report preference that is on - never the default-on rule. The key
 // (pilot:<isoWeek>:<user>) makes a second run write nothing; the gate writes a sandbox company's rows as skipped.

@@ -135,10 +135,10 @@ export async function companySeed(row: { id: string; seedJson: unknown; stage?: 
   // `loaded`: the caller already read the company's knowledge (the clock needs it for the seat above a desk).
   const [knowledge, rules, loop, calendar, movSince, approvals, managers] = await Promise.all([
     loaded ?? loadKnowledge(row.id), loadCompanyRules(row.id), loadLoopRules(row.id), loadCalendar(row.id), loadMovSinceDay(row.id), loadApprovalConfig(row.id),
-    // The people with the app role manager (plan GAT, D16): the fallback seat of a company without a review or triage role is theirs.
+    // The people with the app role manager: the fallback seat of a company without a review or triage role is theirs.
     getDb().user.findMany({ where: { companyId: row.id, role: "manager", active: true }, select: { id: true }, orderBy: { id: "asc" } }),
   ]);
-  // A demo company runs on the simulated day; every other stage on the working-day calendar (CLK/D8).
+  // A demo company runs on the simulated day; every other stage on the working-day calendar.
   // Callers that did not select the stage get it looked up, so no row is ever guessed to be a real company.
   const stage = row.stage ?? (await getDb().company.findUnique({ where: { id: row.id }, select: { stage: true } }))?.stage ?? "demo";
   const clock = stage === "demo" ? DEMO_CLOCK : ({ mode: "workdays", calendar } as const);

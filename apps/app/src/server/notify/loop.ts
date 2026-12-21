@@ -1,4 +1,4 @@
-// The notification loop (plan NTF, D14): plan the new events into the outbox, then deliver what is due, every
+// The notification loop: plan the new events into the outbox, then deliver what is due, every
 // NOTIFY_INTERVAL_MS (default 30000). Started from instrumentation.ts; idempotent (dev reloads this module);
 // a no-op without a database. Follows server/jira-sync.ts. Not a "use server" module.
 import { hasDatabase } from "@/lib/db/client";
