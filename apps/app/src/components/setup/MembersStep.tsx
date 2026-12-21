@@ -28,14 +28,15 @@ export function MembersStep({ slug, formId, demo, me, members, knowledge: k, opt
   const t = useT();
   const [mode, setMode] = useState<"add" | "invite">("invite");
   const [open, setOpen] = useState(false); // the add drawer; closing it drops what was typed
-  const [seen, setSeen] = useState<InviteState | null>(null); // the answer there was when the drawer opened
-  const [state, act, pending] = useActionState<InviteState, FormData>(async (_prev, form) => {
-    const r = form.get("intent") === "invite" ? await inviteMemberAction({}, form) : await addMemberAction({}, form);
-    if (r.added && !r.problems?.length) setOpen(false);
+  const [seen, setSeen] = useState<InviteState | null | undefined>(undefined); // the answer there was when the drawer opened
+  const [state, act, pending] = useActionState<InviteState | null, FormData>(async (_prev, form) => {
+    const r = form.get("intent") === "invite" ? await inviteMemberAction(null, form) : await addMemberAction(null, form);
+    if (r.ok) setOpen(false);
     return r;
-  }, {});
+  }, null);
+  const done = state?.ok ? state.data : null;
   const { error, pending: linking, run } = useRun();
-  const fresh = state.added?.code ? state.added : null;
+  const fresh = done?.added.code ? done.added : null;
   const vacant = k.holders.filter((h) => !h.userId);
   const roleTitle = (id: string) => k.roles.find((r) => r.id === id)?.title ?? "";
 
@@ -50,10 +51,10 @@ export function MembersStep({ slug, formId, demo, me, members, knowledge: k, opt
               side={<>{m.held ? <span className={s.badge} data-testid="setup-member-held">{t("settingsSetupOpen.heldBadge")}</span> : null}<span>{m.role}</span></>} />
           ))}
         </Added>
-        {state.held && state.added ? <p className={s.fieldHelp} role="status">{t("settingsSetupOpen.heldAdded", { name: state.added.name })}</p> : null}
-        {fresh && state.mailed === true ? <p className={s.fieldHelp} role="status">{t("settings.invited", { name: fresh.name })}</p> : null}
-        {fresh && state.mailed === false ? <p className={s.refusal} role="alert">{t("settings.inviteMailFailed", { name: fresh.name, error: state.mailError ?? "" })}</p> : null}
-        {fresh && state.mailed !== true ? (
+        {done?.held ? <p className={s.fieldHelp} role="status">{t("settingsSetupOpen.heldAdded", { name: done.added.name })}</p> : null}
+        {fresh && done?.mailed === true ? <p className={s.fieldHelp} role="status">{t("settings.invited", { name: fresh.name })}</p> : null}
+        {fresh && done?.mailed === false ? <p className={s.refusal} role="alert">{t("settings.inviteMailFailed", { name: fresh.name, error: done?.mailError ?? "" })}</p> : null}
+        {fresh && done?.mailed !== true ? (
           <div className={s.code} role="status" data-testid="setup-member-code">
             <strong>{t("settings.codeFor", { name: fresh.name })}</strong>
             <span className={s.mono}>{fresh.code}</span>
@@ -83,7 +84,7 @@ export function MembersStep({ slug, formId, demo, me, members, knowledge: k, opt
                 {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
             </Field>
-            {state === seen ? null : state.problems?.map((p) => <p key={p} className={s.refusal} role="alert">{p}</p>)}
+            {state === seen || !state || state.ok ? null : state.problems.map((p) => <p key={p} className={s.refusal} role="alert">{p}</p>)}
             <p className={s.fieldHelp}>{demo ? t("settingsCompany.demoData") : mode === "invite" ? t("settings.inviteNote") : t("settings.addNote")}</p>
           </form>
         </StepDrawer>

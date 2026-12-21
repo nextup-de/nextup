@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NOTICE_RULE_DEFAULT } from "@/features/notify/channels";
-import { noticeChannelsFromForm, profileNoticeRows, storedNoticeChannels } from "@/features/settings/notifications";
+import { noticeChannelsFromForm, storedNoticeChannels } from "@/features/settings/notifications";
 import { de } from "@/i18n/de";
 import { en } from "@/i18n/en";
 
@@ -24,17 +24,6 @@ describe("INB channel settings", () => {
   it("stores only what differs from the default", () => {
     expect(storedNoticeChannels(noticeChannelsFromForm(form({ "rule:loop": "both", "rule:digest": "teams-else-mail" })))).toEqual({ loop: "both" });
     expect(storedNoticeChannels(NOTICE_RULE_DEFAULT)).toEqual({});
-  });
-
-  it("marks duty groups as always on and shows add mail only where Teams can be chosen", () => {
-    const rows = profileNoticeRows(GROUPS, [{ template: "loop.case.decided", on: false }, { template: "+mail:loop", on: true }], true);
-    const by = Object.fromEntries(rows.map((r) => [r.group, r]));
-    expect(by.raised).toMatchObject({ duty: true, on: true });
-    expect(by.reminders).toMatchObject({ duty: true, on: true });
-    expect(by.loop).toMatchObject({ duty: false, on: false, addMail: true, canAddMail: true });
-    expect(by.digest).toMatchObject({ duty: false, addMail: false });
-    expect(profileNoticeRows(GROUPS, [], false).every((r) => !r.canAddMail)).toBe(true);
-    expect(profileNoticeRows(GROUPS, [{ template: "+mail:loop", on: false }], true).find((r) => r.group === "loop")?.addMail).toBe(false);
   });
 
   it("has the new texts in German and English", () => {

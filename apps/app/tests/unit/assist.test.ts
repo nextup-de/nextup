@@ -8,7 +8,6 @@ import { companyBrief, rowsFromSeed } from "@/features/knowledge";
 import { assist, type Provider } from "@/features/assist";
 import { canUse, ceilingOf } from "@/features/assist/classify";
 import { checkAnswer, stripTags } from "@/features/assist/check";
-import { draftRaise } from "@/features/assist/draft";
 import { mockProvider } from "@/features/assist/mock";
 import { buildSystem } from "@/features/assist/prompt";
 import { markerOf, redact } from "@/features/assist/redact";
@@ -130,12 +129,6 @@ describe("prompt and draft", () => {
   it("builds the same system prompt for the same input", () => {
     expect(buildSystem({ ...prompt, ceiling: "internal" })).toBe(buildSystem({ ...prompt, ceiling: "internal" }));
     expect(buildSystem({ ...prompt, rules: "No export data.", ceiling: "internal" })).toContain("No export data.");
-  });
-
-  it("turns the conversation into a raise", () => {
-    const d = draftRaise([{ role: "user", text: "Fixture 7 is missing again" }, { role: "assistant", text: "Ask the tooling lead [S1]." }]);
-    expect(d.title).toBe("Fixture 7 is missing again");
-    expect(d.context).toContain("Ask the tooling lead.");
   });
 });
 

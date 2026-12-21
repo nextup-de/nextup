@@ -14,6 +14,7 @@ import { getIntegration, integrationSecrets, saveIntegration, setIntegrationOn }
 import { adminActor } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
+import { fail, ok } from "./result";
 import { successFactorsClient } from "@/server/directory/successfactors/client";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { asObjectLike, textOr } from "@/lib/utils/guards";
@@ -33,11 +34,11 @@ async function door(): Promise<{ ok: true; companyId: string; slug: string } | {
  */
 export async function saveSuccessFactorsAction(form: unknown): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const { companyId, slug } = d;
   const raw = asObjectLike(form);
   const parsed = parseSuccessFactorsSettings(raw);
-  if (!parsed.ok) return { ok: false, code: "invalid", detail: parsed.errors.map((e) => e.field).join(", ") };
+  if (!parsed.ok) return fail("invalid", { detail: parsed.errors.map((e) => e.field).join(", ") });
   const pem = textOr(raw.privateKey).trim();
   const existing = await getIntegration(companyId, SYSTEM);
   let sealed: string | undefined;
@@ -45,13 +46,13 @@ export async function saveSuccessFactorsAction(form: unknown): Promise<ConsoleCo
     try {
       createPrivateKey(pem);
     } catch {
-      return { ok: false, code: "invalid", detail: "privateKey" };
+      return fail("invalid", { detail: "privateKey" });
     }
     const key = vaultKey();
-    if (!key) return { ok: false, code: "no-vault" };
+    if (!key) return fail("no-vault");
     sealed = seal(pem, key, integrationContext(companyId, SYSTEM));
   } else if (!existing?.hasSecret) {
-    return { ok: false, code: "no-token" };
+    return fail("no-token");
   }
   const before = existing && typeof existing.settings === "object" && existing.settings !== null ? (existing.settings as Record<string, unknown>) : {};
   const hadKey = existing?.hasSecret ? "sealed" : null;
@@ -70,11 +71,11 @@ export async function saveSuccessFactorsAction(form: unknown): Promise<ConsoleCo
     });
   } catch (err) {
     console.warn("[console-connectors] successfactors save failed -", err instanceof Error ? err.message : err);
-    return { ok: false, code: "invalid", detail: "audit" };
+    return fail("invalid", { detail: "audit" });
   }
   console.info(`[console] saved SuccessFactors for ${slug}`);
   revalidatePath(adminBase() + "/connectors");
-  return { ok: true };
+  return ok();
 }
 
 /** Token, then one User row asking for userId only. Says ok or why not; the answer's content is dropped. */

@@ -18,6 +18,9 @@ import { addRoleAction, addUnitAction, linkSeatAction, saveRouteAction } from "@
 import { resetTotpAction } from "@/server/actions/settings/totp-reset";
 import { everyCompany } from "./tenant-wide";
 
+/** The refusal's sentence, or undefined for a success: what the old `.error` read. */
+const errorOf = (r: { ok: boolean; error?: string }) => (r.ok ? undefined : r.error);
+
 const db = getDb();
 const A = "gdp-set-a";
 const B = "gdp-set-b";
@@ -129,28 +132,28 @@ describe("GDP settings audit", () => {
     expect((await last(a.id)).targetId).toBe(a.manager2);
 
     const added = await step("audit.member.added", "user", async () => {
-      expect((await addMemberAction({}, form({ slug: A, name: "Added Person", email: "added.person@example.com", role: "member", dept: "OPS" }))).added).toBeTruthy();
+      expect((await addMemberAction(null, form({ slug: A, name: "Added Person", email: "added.person@example.com", role: "member", dept: "OPS" }))).ok).toBe(true);
     });
     const addedUser = await db.user.findFirstOrThrow({ where: { companyId: a.id, name: "Added Person" } });
     expect(added.targetId).toBe(addedUser.id);
     await step("audit.member.invited", "user", async () => {
-      expect((await inviteMemberAction({}, form({ slug: A, name: "Invited Person", email: "invited.person@example.com", role: "member", dept: "OPS" }))).added).toBeTruthy();
+      expect((await inviteMemberAction(null, form({ slug: A, name: "Invited Person", email: "invited.person@example.com", role: "member", dept: "OPS" }))).ok).toBe(true);
     });
 
     const code = await step("audit.member.code", "user", async () => {
-      expect((await issueMemberCodeAction({}, form({ slug: A, userId: a.member }))).code).toBeTruthy();
+      expect(await issueMemberCodeAction(null, form({ slug: A, userId: a.member }))).toMatchObject({ ok: true, data: { code: expect.stringMatching(/./) } });
     });
     expect(code.changes).toEqual({});
     const roleRow = await step("audit.member.role", "user", async () => {
-      expect((await setMemberRoleAction({}, form({ slug: A, userId: a.member, role: "leader" }))).error).toBeUndefined();
+      expect(errorOf(await setMemberRoleAction(null, form({ slug: A, userId: a.member, role: "leader" })))).toBeUndefined();
     });
     expect(roleRow.changes).toEqual({ role: { before: "member", after: "leader" } });
 
     await step("audit.member.deactivated", "user", async () => {
-      expect((await deactivateMemberAction({}, form({ slug: A, userId: a.member }))).error).toBeUndefined();
+      expect(errorOf(await deactivateMemberAction(null, form({ slug: A, userId: a.member })))).toBeUndefined();
     });
     const del = await step("audit.member.deleted", "user", async () => {
-      expect((await deleteMemberAction({}, form({ slug: A, userId: a.leaver }))).error).toBeUndefined();
+      expect(errorOf(await deleteMemberAction(null, form({ slug: A, userId: a.leaver })))).toBeUndefined();
     });
     expect(del.targetId).toBe(a.leaver);
     // The row stays after the user is gone.
@@ -174,10 +177,10 @@ describe("GDP settings audit", () => {
     expect(await addGoalAction(A, { title: "x", kpi: "x", target: "x", period: "x", orgUnitId: null, keywords: ["x"] })).toEqual({ ok: false, error: "settingsGoals.errForbidden" });
     expect(await saveNotificationsSwitchAction(null, form({ slug: A, on: "on" }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect(await resetTotpAction(A, a.manager)).toEqual({ ok: false, error: "settings.totpResetForbidden" });
-    expect((await issueMemberCodeAction({}, form({ slug: A, userId: a.manager }))).error).toBeTruthy();
-    expect((await setMemberRoleAction({}, form({ slug: A, userId: a.manager, role: "member" }))).error).toBeTruthy();
-    expect((await deactivateMemberAction({}, form({ slug: A, userId: a.manager }))).error).toBeTruthy();
-    expect((await memberSeatAction({}, form({ slug: A, userId: a.manager, seatId: a.seat }))).error).toBeTruthy();
+    expect(errorOf(await issueMemberCodeAction(null, form({ slug: A, userId: a.manager })))).toBeTruthy();
+    expect(errorOf(await setMemberRoleAction(null, form({ slug: A, userId: a.manager, role: "member" })))).toBeTruthy();
+    expect(errorOf(await deactivateMemberAction(null, form({ slug: A, userId: a.manager })))).toBeTruthy();
+    expect(errorOf(await memberSeatAction(null, form({ slug: A, userId: a.manager, seatId: a.seat })))).toBeTruthy();
     expect(await db.auditEvent.count({ where: await everyCompany() })).toBe(before);
   });
 

@@ -6,7 +6,8 @@ import { SettingsMenu, type MenuGroup } from "@/components/settings/SettingsMenu
 import s from "@/components/settings/settings.module.css";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById } from "@/lib/db/companies";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 
 export default async function SettingsLayout({ children, params }: { children: React.ReactNode; params: Promise<{ company: string }> }) {
@@ -21,7 +22,7 @@ export default async function SettingsLayout({ children, params }: { children: R
   if (live) {
     const admin = await companyAdminOf(company);
     if (!admin) notFound();
-    const row = await getDb().company.findUnique({ where: { id: admin.companyId }, select: { name: true, openedAt: true } });
+    const row = await companyById(admin.companyId, { name: true, openedAt: true });
     if (row) {
       const open = Boolean(row.openedAt);
       setup = { href: `${prefix}/setup`, open, label: open ? t("settingsSetup.menuOverview") : t("settingsSetup.menuPill", { company: row.name }) };

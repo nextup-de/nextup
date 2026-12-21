@@ -1,7 +1,7 @@
 // Plan REM, REM-K1: with the AI off, the coach's questions and its 'to go' lines come in the viewer's locale; German uses Sie.
 import { expect, it } from "vitest";
 import { benchmark, type BenchmarkContext } from "@/features/ideas/benchmarks";
-import { coachMock, toGo } from "@/features/ideas/coach";
+import { coachMock } from "@/features/ideas/coach";
 import { LOCAL_SEED } from "@/features/demo";
 import { createT } from "@/i18n";
 
@@ -52,18 +52,8 @@ it("REM coach asks in German", () => {
   expect(de("ideas.coachReady", { site: "NextUp" })).toContain("NextUp");
 });
 
-it("REM coach to-go lines in German", () => {
-  expect(toGo(62, 70, "de")).toBe("8 Punkte bis zur Veröffentlichung");
-  expect(toGo(69, 70, "de")).toBe("1 Punkt bis zur Veröffentlichung");
-  expect(toGo(70, 70, "de")).toBe("Bereit zur Veröffentlichung");
-  expect(toGo(80, 70, "de")).toBe("Bereit zur Veröffentlichung");
-});
-
 it("REM coach English unchanged", () => {
   // Without a locale, and with "en": the same words as before the coach read its texts from the catalog.
-  expect(toGo(62, 70)).toBe("8 points to publish");
-  expect(toGo(69, 70, "en")).toBe("1 point to publish");
-  expect(toGo(70, 70)).toBe("Ready to publish");
   const first = coachMock(null, read(FIRST, "en"), 70, FIRST, 0);
   expect(first).toBe(coachMock(null, read(FIRST, "en"), 70, FIRST, 0, "en"));
   expect(first).toBe([

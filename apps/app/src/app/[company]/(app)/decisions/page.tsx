@@ -9,7 +9,8 @@ import { flagsFor } from "@/features/flags";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getLocale, getT } from "@/i18n/server";
 import { loadCalendar } from "@/lib/db/calendar";
-import { getDb } from "@/lib/db/client";
+import { companyByIdOrThrow } from "@/lib/db/companies";
+import { userNames } from "@/lib/db/users";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { hasDatabase } from "@/lib/db/mode";
 import { DECISION_PAGE_SIZE, decisionLog, type DecisionFilter } from "@/lib/db/projections/decisions";
@@ -43,9 +44,8 @@ export default async function DecisionsPage({ params, searchParams }: { params: 
   const viewer = hasDatabase() ? await getViewerFor(company) : null;
   if (!viewer) return withSample(<DecisionLog {...base} lines={[]} total={0} filtered={false} />);
 
-  const db = getDb();
   const now = new Date();
-  const co = await db.company.findUniqueOrThrow({ where: { id: viewer.companyId }, select: { stage: true, demoDay: true } });
+  const co = await companyByIdOrThrow(viewer.companyId, { stage: true, demoDay: true });
   const clock: ClockSpec = co.stage === "demo" ? DEMO_CLOCK : { mode: "workdays", calendar: await loadCalendar(viewer.companyId) };
   const today = clock.mode === "workdays" ? workdayOf(now, clock.calendar) : co.demoDay;
   const daysAgo = (n: number): number => (clock.mode === "workdays" ? workdayOf(new Date(now.getTime() - n * 86_400_000), clock.calendar) : today - n);
@@ -61,13 +61,12 @@ export default async function DecisionsPage({ params, searchParams }: { params: 
   const keys = await visibleTo(viewer.companyId, viewer.userId);
   const { rows, total } = await decisionLog(viewer.companyId, keys, filter, page);
 
-  // Display only: role titles and member names by id.
-  const [knowledge, members] = await Promise.all([
+  // Display only: role titles and the deciders' names by id.
+  const [knowledge, names] = await Promise.all([
     loadKnowledge(viewer.companyId),
-    db.user.findMany({ where: { companyId: viewer.companyId }, select: { id: true, name: true } }),
+    userNames(viewer.companyId, rows.map((r) => r.deciderUserId)),
   ]);
   const roleTitle = new Map(knowledge.roles.map((r) => [r.id, r.title]));
-  const names = new Map(members.map((m) => [m.id, m.name]));
   const fmt = dayFormatter(now, today, locale, clock);
 
   const lines: DecisionLine[] = rows.map((r) => ({

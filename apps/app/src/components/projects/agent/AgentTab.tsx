@@ -7,7 +7,7 @@ import { useDemo } from "@/components/dashboard/DemoProvider";
 import type { AgentTab as AgentTabView, AnsweredRow, Outcome } from "@/features/agent/view";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { switchAgentAction } from "@/server/agent/actions";
+import { switchAgentAction } from "@/server/actions/agent";
 import { AgentCard, KIND } from "./AgentCard";
 import styles from "./Agent.module.css";
 

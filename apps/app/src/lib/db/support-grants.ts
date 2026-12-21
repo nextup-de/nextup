@@ -69,6 +69,11 @@ export async function openGrant(companyId: string, input: OpenGrantInput): Promi
 }
 
 /** The open grant of the company, or null. */
+/** The company's 20 newest grants, newest first: the console's Support access page. */
+export function recentGrants(companyId: string): Promise<SupportGrant[]> {
+  return getDb().supportGrant.findMany({ where: { companyId }, orderBy: { createdAt: "desc" }, take: 20 });
+}
+
 export async function activeGrant(companyId: string, now: Date): Promise<SupportGrant | null> {
   const rows = await getDb().supportGrant.findMany({ where: open(companyId, now), orderBy: { expiresAt: "desc" } });
   return rows.find((g) => grantActive(g, now)) ?? null;

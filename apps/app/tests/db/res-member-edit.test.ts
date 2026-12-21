@@ -12,6 +12,9 @@ vi.mock("@/i18n/server", () => ({ getLocale: vi.fn(async () => "en") }));
 import { getDb } from "@/lib/db/client";
 import { saveMemberDetailsAction } from "@/server/actions/members";
 
+/** The refusal's sentence, or undefined for a success: what the old `.error` read. */
+const errorOf = (r: { ok: boolean; error?: string }) => (r.ok ? undefined : r.error);
+
 const db = getDb();
 const SLUG = "res-member-edit";
 type Co = { id: string; admin: string; leader: string; own: string; directory: string; other: string };
@@ -23,7 +26,7 @@ const form = (o: Record<string, string>) => {
   return f;
 };
 const as = (userId: string, role: Viewer["role"]): Viewer => ({ userId, companyId: co.id, companySlug: SLUG, name: "x", handle: null, role, epoch: 0, issuedAt: 0 });
-const save = (userId: string, name: string, email: string) => saveMemberDetailsAction({}, form({ slug: SLUG, userId, name, email }));
+const save = (userId: string, name: string, email: string) => saveMemberDetailsAction(null, form({ slug: SLUG, userId, name, email }));
 const rowOf = (id: string) => db.user.findFirstOrThrow({ where: { id, companyId: co.id } });
 const audits = () => db.auditEvent.findMany({ where: { companyId: co.id, action: "audit.member.saved" }, orderBy: { at: "asc" } });
 
@@ -51,7 +54,7 @@ describe("RES member edit", () => {
     viewer = as(co.admin, "manager");
     const before = await rowOf(co.own);
     const r = await save(co.own, "  Olivia Own  ", "Olivia.Own@Fixed.example");
-    expect(r).toEqual({ saved: true });
+    expect(r).toEqual({ ok: true, data: null });
     const after = await rowOf(co.own);
     expect(after.name).toBe("Olivia Own");
     expect(after.email).toBe("olivia.own@fixed.example");
@@ -62,7 +65,7 @@ describe("RES member edit", () => {
     expect(rows[0].changes).toEqual({ name: { before: before.name, after: "Olivia Own" }, email: { before: before.email, after: "olivia.own@fixed.example" } });
 
     // Only the changed field is recorded; nothing changed writes nothing.
-    expect((await save(co.own, "Olivia Own", "olivia.own@fixed.example")).error).toBeUndefined();
+    expect(errorOf(await save(co.own, "Olivia Own", "olivia.own@fixed.example"))).toBeUndefined();
     expect(await audits()).toHaveLength(1);
     await save(co.own, "Olivia Own", "olivia@fixed.example");
     const last = (await audits()).at(-1)!;
@@ -74,17 +77,17 @@ describe("RES member edit", () => {
     const before = await snapshot();
 
     viewer = as(co.admin, "manager");
-    expect((await save(co.directory, "Changed", "changed@res.example")).error).toMatch(/directory/i);
+    expect(errorOf(await save(co.directory, "Changed", "changed@res.example"))).toMatch(/directory/i);
     const other = await rowOf(co.other);
-    expect((await save(co.own, "Olivia Own", other.email.toUpperCase())).error).toMatch(/already has/i);
-    expect((await save(co.own, "Olivia Own", "nonsense")).error).toMatch(/not an email/i);
-    expect((await save(co.own, "   ", "x@y.example")).error).toMatch(/name is required/i);
-    expect((await save("no-such-user", "X", "x@y.example")).error).toMatch(/no such person/i);
+    expect(errorOf(await save(co.own, "Olivia Own", other.email.toUpperCase()))).toMatch(/already has/i);
+    expect(errorOf(await save(co.own, "Olivia Own", "nonsense"))).toMatch(/not an email/i);
+    expect(errorOf(await save(co.own, "   ", "x@y.example"))).toMatch(/name is required/i);
+    expect(errorOf(await save("no-such-user", "X", "x@y.example"))).toMatch(/no such person/i);
 
     viewer = as(co.leader, "leader");
-    expect((await save(co.other, "Changed", "changed@res.example")).error).toMatch(/only a manager/i);
+    expect(errorOf(await save(co.other, "Changed", "changed@res.example"))).toMatch(/only a manager/i);
     viewer = null;
-    expect((await save(co.other, "Changed", "changed@res.example")).error).toMatch(/only a manager/i);
+    expect(errorOf(await save(co.other, "Changed", "changed@res.example"))).toMatch(/only a manager/i);
 
     expect(await snapshot()).toEqual(before);
   });
@@ -93,7 +96,7 @@ describe("RES member edit", () => {
     viewer = as(co.admin, "manager");
     await db.pseudonym.create({ data: { companyId: co.id, userId: co.other, number: 1, label: "Former member #1" } });
     const before = await rowOf(co.other);
-    expect((await save(co.other, "Changed", "changed@res.example")).error).toMatch(/pseudonymised/i);
+    expect(errorOf(await save(co.other, "Changed", "changed@res.example"))).toMatch(/pseudonymised/i);
     expect(await rowOf(co.other)).toEqual(before);
     await db.pseudonym.deleteMany({ where: { companyId: co.id } });
   });
@@ -106,7 +109,7 @@ describe("RES member edit", () => {
     const spy = vi.spyOn(audit, "recordAudit").mockRejectedValueOnce(new Error("disk full"));
     const r = await save(co.own, "Never Saved", "never@saved.example");
     spy.mockRestore();
-    expect(r.error).toMatch(/audit trail/i);
+    expect(errorOf(r)).toMatch(/audit trail/i);
     expect(await rowOf(co.own)).toEqual(before);
     expect(await audits()).toHaveLength(count);
   });

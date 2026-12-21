@@ -15,6 +15,9 @@ import { appendEventRow, loadLog } from "@/lib/db/events";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { deactivateMemberAction, deleteMemberAction, reactivateMemberAction } from "@/server/actions/members";
 
+/** The refusal's sentence, or undefined for a success: what the old `.error` read. */
+const errorOf = (r: { ok: boolean; error?: string }) => (r.ok ? undefined : r.error);
+
 const db = getDb();
 const SLUG = "dir-members";
 const OTHER = "dir-members-b";
@@ -68,30 +71,30 @@ afterAll(async () => {
 describe("DIR member actions", () => {
   it("refuses a manager acting on themselves", async () => {
     viewer = asBoss();
-    expect((await deactivateMemberAction({}, form({ slug: SLUG, userId: ids.boss }))).error).toBeTruthy();
-    expect((await deleteMemberAction({}, form({ slug: SLUG, userId: ids.boss }))).error).toBeTruthy();
+    expect(errorOf(await deactivateMemberAction(null, form({ slug: SLUG, userId: ids.boss })))).toBeTruthy();
+    expect(errorOf(await deleteMemberAction(null, form({ slug: SLUG, userId: ids.boss })))).toBeTruthy();
     expect((await db.user.findFirstOrThrow({ where: { companyId, id: ids.boss } })).active).toBe(true);
   });
 
   it("changes nothing for a user of another company", async () => {
     viewer = asBoss();
-    expect((await deactivateMemberAction({}, form({ slug: SLUG, userId: ids.foreign }))).error).toBeTruthy();
+    expect(errorOf(await deactivateMemberAction(null, form({ slug: SLUG, userId: ids.foreign })))).toBeTruthy();
     expect((await db.user.findFirstOrThrow({ where: { companyId: otherId, id: ids.foreign } })).active).toBe(true);
     await db.user.update({ where: { id: ids.foreign, companyId: otherId }, data: { active: false } });
-    expect((await deleteMemberAction({}, form({ slug: SLUG, userId: ids.foreign }))).error).toBeTruthy();
+    expect(errorOf(await deleteMemberAction(null, form({ slug: SLUG, userId: ids.foreign })))).toBeTruthy();
     expect(await db.user.count({ where: { companyId: otherId, id: ids.foreign } })).toBe(1);
   });
 
   it("refuses to delete an active member", async () => {
     viewer = asBoss();
-    expect((await deleteMemberAction({}, form({ slug: SLUG, userId: ids.leaver }))).error).toBeTruthy();
+    expect(errorOf(await deleteMemberAction(null, form({ slug: SLUG, userId: ids.leaver })))).toBeTruthy();
     expect(await db.user.count({ where: { companyId, id: ids.leaver } })).toBe(1);
   });
 
   it("deactivates through the leaver path: seat vacated, open case handed", async () => {
     viewer = asBoss();
-    const r = await deactivateMemberAction({}, form({ slug: SLUG, userId: ids.leaver }));
-    expect(r.error).toBeUndefined();
+    const r = await deactivateMemberAction(null, form({ slug: SLUG, userId: ids.leaver }));
+    expect(errorOf(r)).toBeUndefined();
     const u = await db.user.findFirstOrThrow({ where: { companyId, id: ids.leaver } });
     expect(u.active).toBe(false);
     expect(u.deactivatedAt).not.toBeNull();
@@ -103,24 +106,24 @@ describe("DIR member actions", () => {
   it("reactivates an inactive member without their old code or seats, then the leaver path again", async () => {
     viewer = asBoss();
     await db.user.update({ where: { id: ids.leaver, companyId }, data: { loginCodeHash: "old-code-hash", loginCodeAt: new Date() } });
-    expect((await reactivateMemberAction({}, form({ slug: SLUG, userId: ids.boss }))).error).toBeTruthy();
-    expect((await reactivateMemberAction({}, form({ slug: SLUG, userId: ids.foreign }))).error).toBeTruthy();
-    const r = await reactivateMemberAction({}, form({ slug: SLUG, userId: ids.leaver }));
-    expect(r.error).toBeUndefined();
+    expect(errorOf(await reactivateMemberAction(null, form({ slug: SLUG, userId: ids.boss })))).toBeTruthy();
+    expect(errorOf(await reactivateMemberAction(null, form({ slug: SLUG, userId: ids.foreign })))).toBeTruthy();
+    const r = await reactivateMemberAction(null, form({ slug: SLUG, userId: ids.leaver }));
+    expect(errorOf(r)).toBeUndefined();
     const u = await db.user.findFirstOrThrow({ where: { companyId, id: ids.leaver } });
     expect(u.active).toBe(true);
     expect(u.deactivatedAt).toBeNull();
     expect(u.loginCodeHash).toBeNull();
     expect((await db.orgRoleHolder.findFirstOrThrow({ where: { companyId, id: seats.leaver } })).userId).toBeNull();
-    expect((await reactivateMemberAction({}, form({ slug: SLUG, userId: ids.leaver }))).error).toBeTruthy();
-    expect((await deactivateMemberAction({}, form({ slug: SLUG, userId: ids.leaver }))).error).toBeUndefined();
+    expect(errorOf(await reactivateMemberAction(null, form({ slug: SLUG, userId: ids.leaver })))).toBeTruthy();
+    expect(errorOf(await deactivateMemberAction(null, form({ slug: SLUG, userId: ids.leaver })))).toBeUndefined();
   });
 
   it("deletes an inactive member and keeps their events without the user link", async () => {
     viewer = asBoss();
     const before = await db.caseEvent.count({ where: { companyId } });
-    const r = await deleteMemberAction({}, form({ slug: SLUG, userId: ids.leaver }));
-    expect(r.error).toBeUndefined();
+    const r = await deleteMemberAction(null, form({ slug: SLUG, userId: ids.leaver }));
+    expect(errorOf(r)).toBeUndefined();
     expect(await db.user.count({ where: { companyId, id: ids.leaver } })).toBe(0);
     expect(await db.caseEvent.count({ where: { companyId } })).toBe(before);
     const ev = await db.caseEvent.findFirstOrThrow({ where: { companyId, targetId: "mem-case-1", type: "case.raised" } });

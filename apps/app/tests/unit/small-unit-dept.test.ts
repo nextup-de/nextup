@@ -1,7 +1,7 @@
 // The department next to a handle: kept only when the raiser's own unit has at least MIN_GROUP people.
 // At write time (stampDept) and for events already stored, as they leave the server (hideSmallDepts).
 import { describe, expect, it } from "vitest";
-import { deptIsBigEnough, hideSmallDepts, namesDeptUnderHandle, NO_UNITS, raiserDept, stampDept, underHandle, unitPeople, type DeptOrg } from "@/features/cases/stamp";
+import { deptIsBigEnough, hideSmallDepts, namesDeptUnderHandle, raiserDept, stampDept, underHandle, unitPeople, type DeptOrg } from "@/features/cases/stamp";
 import { MIN_GROUP } from "@/features/metrics/types";
 
 const members = (unitId: string | null, ...ids: string[]) => ids.map((userId) => ({ userId, unitId }));
@@ -34,7 +34,6 @@ describe("unitPeople", () => {
 
   it("no unit: null, for a person whose department names none, a stranger and nobody", () => {
     for (const id of ["u_free", "u_unknown", null, undefined]) expect(people.ofUser(id)).toBeNull();
-    expect(NO_UNITS.ofUser("b1")).toBeNull();
   });
 });
 
@@ -106,7 +105,7 @@ describe("hideSmallDepts (events already stored, on the way out)", () => {
   it("follows today's org: the unit that grew to five shows its department again", () => {
     const grown = unitPeople({ ...org, members: [...org.members, ...members("small", "s4")] });
     expect(depts(hideSmallDepts([small], grown))).toEqual(["Line 3"]);
-    expect(depts(hideSmallDepts([big], NO_UNITS))).toEqual([""]);
+    expect(depts(hideSmallDepts([big], { ofUser: () => null, ofUnit: () => 0 }))).toEqual([""]);
   });
 });
 

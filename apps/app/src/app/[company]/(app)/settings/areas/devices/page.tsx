@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { FloorDevices } from "@/components/settings/FloorDevices";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { activeUsers } from "@/lib/db/users";
 import { listAreas, listDevices } from "@/lib/db/floor";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 
@@ -22,7 +23,7 @@ export default async function FloorDevicesPage({ params }: { params: Promise<{ c
   const [devices, areas, users] = await Promise.all([
     listDevices(admin.companyId),
     listAreas(admin.companyId),
-    getDb().user.findMany({ where: { companyId: admin.companyId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    activeUsers(admin.companyId),
   ]);
   const nameOf = new Map(areas.map((a) => [a.id, a.name]));
   return (

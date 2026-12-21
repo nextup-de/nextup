@@ -3,7 +3,7 @@
 // signed in with a floor code, a grey bar with a sign-out. No link leads into the app (plan FLR, D14).
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { setLocale } from "@/i18n/actions";
+import { setLocale } from "@/server/actions/locale";
 import { useLocale, useT } from "@/i18n/client";
 import { LOCALES } from "@/i18n";
 import { floorSignOutAction } from "@/server/actions/floor";

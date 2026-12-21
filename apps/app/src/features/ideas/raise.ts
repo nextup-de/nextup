@@ -34,9 +34,6 @@ const RAIL_DEFS: readonly RailDef[] = [
   { key: "fit", name: "ideas.dialFit", ask: "ideas.benchMissGoal", need: "ideas.gapNeedFit", found: ["ideas.benchFoundServes"] },
   { key: "risk", name: "ideas.dialRisk", ask: "ideas.benchMissStep", need: "ideas.gapNeedRisk", found: ["ideas.benchFoundStep"] },
 ];
-export const RAIL: readonly { key: DialKey; label: string; ask: string; need: string }[] = RAIL_DEFS.map((r) => ({
-  key: r.key, label: translate(DEFAULT_LOCALE, r.name), ask: translate(DEFAULT_LOCALE, r.ask), need: translate(DEFAULT_LOCALE, r.need),
-}));
 
 // A topic is keyed by its question; the "already raised" question names a case, so it keys on its start.
 const topicKey = (q: string, locale: Locale = DEFAULT_LOCALE) => {
@@ -244,18 +241,6 @@ export function levelOf(d: Dial, locale: Locale = DEFAULT_LOCALE): string {
     ? ["ideas.levelHigh", "ideas.levelMedium", "ideas.levelLow"]
     : ["ideas.levelWeak", "ideas.levelMedium", "ideas.levelStrong"];
   return translate(locale, words[band]);
-}
-
-// One moved dial as the chat's card shows it. Cost and Risk are named as the cost and the risk themselves
-// ("Cost", not "Low cost"), so the word, the arrow and the bar follow that quantity: cost that fell reads
-// "Cost ▼ Low" with a short bar. `better` is whether the idea gained - it, not the arrow, gives the colour.
-export type MoveView = { label: string; arrow: "▲" | "▼"; better: boolean; level: string; bar: number };
-export function moveView(d: Dial, move: Move, locale: Locale = DEFAULT_LOCALE): MoveView {
-  const better = move === "up";
-  const inverse = d.key === "cost" || d.key === "risk";
-  const label = d.key === "cost" ? translate(locale, "ideas.dialCostPlain") : d.key === "risk" ? translate(locale, "ideas.dialRiskPlain") : d.label;
-  const bar = d.scored ? Math.max(4, inverse ? 100 - d.value : d.value) : 0;
-  return { label, arrow: better !== inverse ? "▲" : "▼", better, level: levelOf(d, locale), bar };
 }
 
 // The dials that got better from one reading of the idea to the next (the ▲ in the chat's card).

@@ -9,6 +9,12 @@ const seat = { id: true, roleId: true, name: true, userId: true, sort: true } as
 type HolderRow = { id: string; roleId: string; name: string; userId: string | null; sort: number };
 const toSeat = (h: HolderRow): SeatRow => ({ id: h.id, roleId: h.roleId, label: h.name, userId: h.userId, sort: h.sort });
 
+/** The seats of one role, read fresh, in stored order: which of them a raise from the floor goes to. */
+export async function roleSeats(companyId: string, roleId: string): Promise<SeatRow[]> {
+  const rows = await getDb().orgRoleHolder.findMany({ where: { companyId, roleId }, select: seat });
+  return rows.map(toSeat);
+}
+
 /** Every seat of one company, by sort. */
 export function loadSeats(companyId: string): Promise<SeatRow[]> {
   return memo("seats", companyId, async () => {

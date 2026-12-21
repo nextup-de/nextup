@@ -1,16 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { NAV_SIMPLE, navFor, projectsTabAt, projectsTabsFor, sectionTabAt, simpleNavFor } from "@/config/nav";
-import { ROLES } from "@/config/roles";
+import { NAV_SIMPLE, projectsTabAt, sectionTabAt, sectionTabsFor, simpleNavFor } from "@/config/nav";
 import { de } from "@/i18n/de";
 import { en } from "@/i18n/en";
 
 describe("LOOP decisions in the nav", () => {
-  it("navFor of every role lists /decisions right after /feed", () => {
-    for (const role of ROLES) {
-      const hrefs = navFor(role).map((n) => n.href);
-      expect(hrefs[hrefs.indexOf("/feed") + 1]).toBe("/decisions");
-    }
-  });
   it("the simple shell has it for leader and manager, not for member", () => {
     for (const role of ["leader", "manager"] as const) {
       const hrefs = NAV_SIMPLE[role].map((n) => n.href);
@@ -38,7 +31,7 @@ describe("the Projects area", () => {
   });
   it("Projects shows projects only: no Decisions tab and no idea page among its tabs (Kevin and Sam, 16 Nov 2026)", () => {
     for (const role of ["member", "leader", "manager"] as const) {
-      expect(projectsTabsFor(role).map((tab) => tab.key)).toEqual(["overview", "collaboration", "progress"]);
+      expect(sectionTabsFor("projects", { role, serverMode: true }).map((tab) => tab.key)).toEqual(["overview", "collaboration", "progress"]);
     }
     expect(projectsTabAt("/decisions")).toBeNull();
     expect(projectsTabAt("/idea")).toBeNull();
