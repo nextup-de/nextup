@@ -1,5 +1,5 @@
 // Closed until opened (docs/SETTINGS.md, Setup). A company starts closed: only the people setting it up
-// get a session, and "Open NextUp" lets everyone else in. Pure: lib/db/go-live.ts and server/setup-open.ts
+// get a session, and "Open NextUp" lets everyone else in. Pure: server/read-models/go-live.ts and server/setup-open.ts
 // read the rows, this file decides.
 import type { SetupStep } from "@/features/settings/sections";
 import { blockers, type GoLiveCheck } from "./go-live";

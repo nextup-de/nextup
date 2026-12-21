@@ -5,7 +5,7 @@ import type { NotifyChannel } from "@nextup/contracts/public";
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { getDb } from "@/lib/db/client";
-import { loadGoLiveInput } from "@/lib/db/go-live";
+import { loadGoLiveInput } from "@/server/read-models/go-live";
 import { goLiveChecks } from "@/features/pilot/go-live";
 import { pullPlatformJobs } from "@/server/platform-jobs-sync";
 import { deliverOnce } from "@/server/notify/deliver";

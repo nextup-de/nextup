@@ -75,7 +75,7 @@ export function RouteDrawer({ v, slug, knowledge: k, demo }: { v: RoutingState; 
           </label>
           {otherError && error ? <p className={s.fieldError} role="alert" data-testid="settings-routing-error">{t(error)}</p> : null}
         </div>
-        <div className={s.drawerFoot}>
+        <div className={s.drawerFoot} data-bottom-bar="">
           {editing ? <span className={s.mute}>{t("settingsOrg.keyLine", { key: editing.key })}</span> : <span />}
           <span className={s.dialogButtons}>
             {editing ? <button type="button" className={s.ghostDanger} onClick={() => setDeleting(editing)} data-testid="settings-routing-drawer-delete">{t("settingsOrg.deleteRoute")}</button> : null}

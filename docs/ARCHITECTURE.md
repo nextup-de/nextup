@@ -14,7 +14,9 @@ src/app/           routes. Layouts + pages + route handlers. Thin: read params, 
 src/components/    React. Props in, JSX out. No fetching, no business rules.
 src/features/      the domain, one folder per entity. Pure TypeScript: no React, no DOM, no Next imports.
 src/server/actions server actions: validate (zod) -> session + role -> features/*/actions.
-src/lib/           infrastructure: db client, utils.
+src/server/read-models  reads that combine queries with feature logic (dashboard, pilot report, ...).
+src/lib/           infrastructure: db client, utils. lib/db holds the queries; a read that needs feature logic
+                   goes to server/read-models.
 src/config/        roles, nav, site constants. Data, not code - most product rules live here as tables.
 src/styles/        design tokens (CSS variables).
 ```

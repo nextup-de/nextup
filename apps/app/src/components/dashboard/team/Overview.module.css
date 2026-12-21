@@ -583,7 +583,7 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
 .threadProfile[data-kind="ai"], .initials3[data-kind="ai"] { background: #fff; }
 .aiLogo { display: block; width: 60%; aspect-ratio: 1; background: var(--nh-brand); -webkit-mask: url("/brand/nextup-mark-black.png") center / contain no-repeat; mask: url("/brand/nextup-mark-black.png") center / contain no-repeat; }
 
-/* ── phone list: the inbox's row (InboxView.module.css .row), with the design's colours ── */
+/* ── phone list: the inbox's row (inbox/InboxPage.module.css .row), with the design's colours ── */
 .mRow { display: flex; gap: var(--nh-sp-12); width: 100%; box-sizing: border-box; padding: 0 0 0 var(--nh-sp-16); text-align: left; color: var(--nh-ink); cursor: pointer; transition: background-color 200ms ease; }
 .mRow:active { background: var(--nh-surface); }
 .mRow:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: -2px; }

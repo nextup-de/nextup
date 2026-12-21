@@ -7,7 +7,7 @@ import { seedFor } from "@/features/demo";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { companySeed } from "@/lib/db/companies";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { invalidateFlags } from "@/features/flags";
 import { loadCalendar } from "@/lib/db/calendar";
 import { appendEventRow, loadLog } from "@/lib/db/events";

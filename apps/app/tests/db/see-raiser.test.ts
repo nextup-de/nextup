@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { deactivateUser } from "@/lib/db/directory";
+import { deactivateUser } from "@/server/directory/apply";
 import { appendEventRow } from "@/lib/db/events";
 import { raiserIsInactive } from "@/lib/db/raiser-active";
 import { writeStructure } from "@/lib/db/structure-writes";

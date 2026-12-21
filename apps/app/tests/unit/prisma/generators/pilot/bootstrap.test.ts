@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GoLiveDeps } from "@/lib/db/go-live";
+import type { GoLiveDeps } from "@/server/read-models/go-live";
 import { bootstrapPilot, exitCodeOf } from "../../../../../prisma/generators/pilot/bootstrap";
 import { parsePilotConfig, type PilotConfig } from "../../../../../prisma/generators/pilot/config";
 import { pilotSample } from "../../../../../prisma/generators/pilot/sample";
@@ -35,7 +35,7 @@ vi.mock("@/lib/db/client", () => {
 });
 
 // The checks read many tables and what they say is not under test here, so they are stubbed out.
-vi.mock("@/lib/db/go-live", () => ({ loadGoLiveInput: async () => ({}) }));
+vi.mock("@/server/read-models/go-live", () => ({ loadGoLiveInput: async () => ({}) }));
 vi.mock("@/features/pilot/go-live", () => ({ goLiveChecks: () => [], blockers: () => [] }));
 
 const now = new Date("2026-11-03T09:00:00+01:00");

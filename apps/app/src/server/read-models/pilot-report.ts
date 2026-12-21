@@ -4,13 +4,13 @@
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { pilotMetrics } from "@/features/metrics/pilot";
 import { ziKpis } from "@/features/metrics/zi";
-import { PILOT_METRIC_KEYS, type Baseline, type PilotReport, type Period } from "@/features/metrics/types";
-import { loadBaseline } from "./baseline";
-import { loadCalendar } from "./calendar";
-import { getDb } from "./client";
-import { companyDay } from "./events";
-import { ledgerInputs, reducedProjects } from "./metrics";
-import { loadCompanyRules } from "./rules";
+import { PILOT_METRIC_KEYS, type Baseline, type KpiPeriodKind, type KpisData, type PilotReport, type Period } from "@/features/metrics/types";
+import { loadBaseline } from "@/lib/db/baseline";
+import { loadCalendar } from "@/lib/db/calendar";
+import { getDb } from "@/lib/db/client";
+import { companyDay } from "@/lib/db/events";
+import { ledgerInputs, reducedProjects } from "@/server/read-models/metrics";
+import { loadCompanyRules } from "@/lib/db/rules";
 
 /** Configured top-level headcount when above 0 (customer-supplied), else the active users. */
 async function peopleInScope(companyId: string): Promise<number> {
@@ -68,22 +68,6 @@ export async function pilotReport(companyId: string, from: number, to: number): 
     zi: ziKpis({ cases: ledger.cases, projects, org: ledger.org, period, hourCostEur: ledger.hourCostEur ?? null }),
   };
 }
-
-export type KpiPeriodKind = "year" | "lastYear" | "golive";
-
-export type KpisData = {
-  kind: KpiPeriodKind;
-  /** False when the period does not exist yet (go-live without a finished baseline). */
-  available: boolean;
-  period: Period;
-  fromDate: string | null;
-  toDate: string | null;
-  zi: PilotReport["zi"];
-  baselineSource: "counted" | "imported" | "mixed" | null;
-  projectsOn: boolean;
-  /** Configured headcount is customer-supplied (D13); false when the people are the active users. */
-  headcountConfigured: boolean;
-};
 
 const EMPTY_ZI: PilotReport["zi"] = {
   company: { unitId: null, label: "", depth: 0, headcount: 0, participationPct: null, ideasPer100: null, implementationPct: null, medianDaysToDecision: null, savingsEur: null, energyKwh: null, co2Kg: null, premiumsEur: null, hidden: true },

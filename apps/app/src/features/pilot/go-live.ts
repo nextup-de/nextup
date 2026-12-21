@@ -1,4 +1,4 @@
-// The go-live checks (PIL D9). Pure: lib/db/go-live.ts reads the rows into a GoLiveInput, this file
+// The go-live checks (PIL D9). Pure: server/read-models/go-live.ts reads the rows into a GoLiveInput, this file
 // decides. Lines give counts and the names of units, roles and routes, never of people (D3, D4).
 // Dates in `values` are ISO strings; the page formats them.
 import type { BrainState } from "@/features/ai/settings";

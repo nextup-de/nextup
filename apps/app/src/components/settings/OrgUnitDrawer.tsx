@@ -43,7 +43,7 @@ export function OrgUnitDrawer({ v, demo, errorLine }: { v: OrgEditorState; demo?
             <input className={s.input} data-size="money" name="headcount" type="number" min={0} defaultValue={unitEdit?.headcount ?? 0} /></label>
           {errorLine}
         </div>
-        <div className={s.drawerFoot}>
+        <div className={s.drawerFoot} data-bottom-bar="">
           {unitEdit ? <button type="button" className={s.ghostDanger} onClick={() => setConfirm({ kind: "unit", unit: unitEdit })} data-testid="settings-org-unit-remove">{t("settingsOrg.deleteUnit")}</button> : <span />}
           <span className={s.dialogButtons}>
             <button type="button" className={s.soft} onClick={() => setUnitDrawer(null)}>{t("settingsOrg.cancel")}</button>

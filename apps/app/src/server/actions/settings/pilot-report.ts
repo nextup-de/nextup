@@ -10,7 +10,7 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { localeForUser } from "@/i18n/server";
 import { getDb } from "@/lib/db/client";
 import { enqueue } from "@/lib/db/outbox";
-import { pilotWeek, pilotWeekList } from "@/lib/db/pilot-week";
+import { pilotWeek, pilotWeekList } from "@/server/read-models/pilot-week";
 import { companyBaseUrl } from "@/server/case-notice";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";

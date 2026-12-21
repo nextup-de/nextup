@@ -30,7 +30,7 @@ export function MemberAddDrawer({ v, slug, demo }: { v: MembersState; slug: stri
             </select></label>
           {coded.problems?.map((p) => <p key={p} className={s.fieldError} role="alert">{p}</p>)}
         </div>
-        <div className={s.drawerFoot}>
+        <div className={s.drawerFoot} data-bottom-bar="">
           <span className={s.mute}>{adding === "invite" ? t("settings.inviteNote") : t("settings.addNote")}</span>
           <span className={s.dialogButtons}>
             <button type="button" className={s.soft} onClick={() => setAdding(null)}>{t("settings.cancel")}</button>

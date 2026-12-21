@@ -8,7 +8,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { loadCalendar } from "@/lib/db/calendar";
 import { loadSeed } from "@/lib/db/companies";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { appendEventRow } from "@/lib/db/events";
 import { loadSeats } from "@/lib/db/holders";
 import { rebuildProjections } from "@/lib/db/projections/case-view";

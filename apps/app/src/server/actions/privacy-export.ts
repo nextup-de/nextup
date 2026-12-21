@@ -23,7 +23,7 @@ import { companyBaseUrl } from "@/server/case-notice";
 import { audited } from "@/server/actions/settings/audited";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { z } from "zod";
-import { badInput, parseInput, type BadInput } from "./input";
+import { badInputSentence, parseInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 
 export type ExportInput = {
@@ -34,7 +34,7 @@ export type ExportInput = {
   adminOnlyReason?: string;
 };
 
-export type RequestExportResult = ActionResult<{ id: string }, string> | BadInput;
+export type RequestExportResult = ActionResult<{ id: string }, string>;
 
 /** One row of the exports list: ids and dates only, never a name, never the file. */
 export type ExportListItem = {
@@ -56,7 +56,7 @@ export type ExportListItem = {
   markable: boolean;
 };
 
-export type MarkDeliveredResult = ActionResult<null, string> | BadInput;
+export type MarkDeliveredResult = ActionResult<null, string>;
 
 const MAX_REASON = 300;
 
@@ -69,7 +69,7 @@ const ListInput = z.tuple([z.string()]);
 const MarkInput = z.tuple([z.string(), z.string(), z.string().optional()]);
 
 export async function requestExport(slug: string, input: ExportInput): Promise<RequestExportResult> {
-  if (!parseInput(RequestInput, [slug, input])) return badInput();
+  if (!parseInput(RequestInput, [slug, input])) return fail(await badInputSentence());
   let t = createT(DEFAULT_LOCALE);
   const admin = await companyAdminOf(slug);
   if (!admin) return fail(t("privacyExport.errorForbidden"));
@@ -184,7 +184,7 @@ export async function listExportsAction(slug: string): Promise<ExportListItem[] 
  * the channel (Q10.13). Company admins only; once per export; the mark and its audit row commit together.
  */
 export async function markExportDelivered(slug: string, exportId: string, note?: string): Promise<MarkDeliveredResult> {
-  if (!parseInput(MarkInput, [slug, exportId, note])) return badInput();
+  if (!parseInput(MarkInput, [slug, exportId, note])) return fail(await badInputSentence());
   let t = createT(DEFAULT_LOCALE);
   const admin = await companyAdminOf(slug);
   if (!admin) return fail(t("settingsPrivacy.errorForbidden"));

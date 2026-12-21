@@ -59,8 +59,8 @@ afterAll(async () => {
 describe("ITC own company only", () => {
   it("saves assistant settings and the ideas threshold on acme and leaves globex unchanged", async () => {
     const before = await config(globex);
-    expect(await saveAssistSettingsAction({}, assistForm())).toEqual({ ok: true });
-    expect(await saveIdeaSettingsAction({}, ideaForm(55))).toEqual({ ok: true });
+    expect(await saveAssistSettingsAction(null, assistForm())).toEqual({ ok: true, data: null });
+    expect(await saveIdeaSettingsAction(null, ideaForm(55))).toEqual({ ok: true, data: null });
     const a = await config(acme);
     expect(a).toMatchObject({ assistant: true, publishThreshold: 55 });
     expect(await config(globex)).toEqual(before);
@@ -73,7 +73,7 @@ describe("ITC own company only", () => {
     const f = assistForm({ retentionDays: "21" });
     f.set("slug", "globex");
     f.set("companyId", globex);
-    await saveAssistSettingsAction({}, f);
+    await saveAssistSettingsAction(null, f);
     expect((await config(acme))?.retentionDays).toBe(90); // GDP D16: the form still sends it, the action ignores it
     expect(await config(globex)).toEqual(before);
   });
@@ -88,8 +88,8 @@ describe("ITC own company only", () => {
 
   it("refuses without the guard", async () => {
     guard = null;
-    expect(await saveAssistSettingsAction({}, assistForm())).toEqual({ ok: false, code: "not-allowed" });
-    expect(await saveIdeaSettingsAction({}, ideaForm(5))).toEqual({ ok: false, code: "not-allowed" });
+    expect(await saveAssistSettingsAction(null, assistForm())).toEqual({ ok: false, error: "not-allowed" });
+    expect(await saveIdeaSettingsAction(null, ideaForm(5))).toEqual({ ok: false, error: "not-allowed" });
     expect((await GET()).status).toBe(404);
   });
 
@@ -97,8 +97,8 @@ describe("ITC own company only", () => {
     const acmeBefore = await config(acme);
     const globexBefore = await config(globex);
     guard = { companyId: acme, slug: "acme", via: "support" };
-    expect(await saveAssistSettingsAction({}, assistForm({ retentionDays: "99" }))).toEqual({ ok: false, code: "support-read-only" });
-    expect(await saveIdeaSettingsAction({}, ideaForm(1))).toEqual({ ok: false, code: "support-read-only" });
+    expect(await saveAssistSettingsAction(null, assistForm({ retentionDays: "99" }))).toEqual({ ok: false, error: "support-read-only" });
+    expect(await saveIdeaSettingsAction(null, ideaForm(1))).toEqual({ ok: false, error: "support-read-only" });
     expect(await config(acme)).toEqual(acmeBefore);
     expect(await config(globex)).toEqual(globexBefore);
   });
