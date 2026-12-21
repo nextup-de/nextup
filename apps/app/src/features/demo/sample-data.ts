@@ -181,6 +181,15 @@ export const SAMPLE_KPIS: { company: ZiRow; units: ZiRow[] } = {
   ],
 };
 
+/** Who the sample data is built around, and the helpers every part of it uses. */
+type Sample = {
+  uid: string | null; me: string; raiser: string; holdsDesk: boolean; desk: string;
+  day: (n: number) => number;
+  ev: (type: SeedEvent["type"], n: number, actor: string, payload?: SeedEvent["payload"]) => SeedEvent;
+  onProject: (projectId: string, e: SeedEvent) => SeedEvent;
+  folder: (n: number) => SeedEvent;
+};
+
 /**
  * The seed with the sample data in place of the company's own content. The company's seats and routes stay
  * in front, so a new case raised meanwhile still lands where the server sends it.
@@ -190,6 +199,29 @@ export const SAMPLE_KPIS: { company: ZiRow; units: ZiRow[] } = {
  * the desk with three open cases.
  */
 export function withSampleData(base: Seed, viewer: SampleViewer, today: number): Seed {
+  const s = sampleViewer(viewer, today);
+  const { me, desk, folder } = s;
+  const seats = sampleSeats(s);
+  const routes = sampleRoutes(s);
+  const cases = sampleCases(s);
+  const ideas = sampleIdeas(s);
+  const initiatives = sampleInitiatives(s);
+  const projects = sampleProjects(s);
+
+  const myJob = viewer.role === "member" ? "Line associate" : viewer.role === "leader" ? "Team lead, final assembly" : "Plant manager";
+  const people = PEOPLE.some((p) => p.name === me) ? PEOPLE : [...PEOPLE, { name: me, role: myJob, dept: "PRD", reportsTo: viewer.role === "manager" ? null : BOSS }];
+
+  return {
+    ...base,
+    depts: DEPTS, people, problems: PROBLEMS, ideas, initiatives, outcomes: OUTCOMES, cases, waitingOn: WAITING_ON, buddies: BUDDIES,
+    projects: projects.map((p) => ({ ...p, seedEvents: [...(p.seedEvents ?? []), folder(p.openedDay - today)] })),
+    stall: STALL, ledger: LEDGER, metrics: METRICS, goals: GOALS, spend: base.spend ?? SPEND, briefs: undefined,
+    seats: [...base.seats, ...seats], roles: [...(base.roles ?? []), ...ROLES], routes: [...base.routes, ...routes],
+    leaders: [...new Set([...base.leaders, desk])],
+  };
+}
+
+function sampleViewer(viewer: SampleViewer, today: number): Sample {
   const day = (n: number) => today + n;
   const uid = viewer.userId;
   const me = viewer.name || "You";
@@ -203,7 +235,10 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
   // A project's folder is linked the day it opens, as the folder job does for a real one (sampleFolderLinks covers those opened later).
   // Added last in each row, so the seed ids of the events before it stay what they were; the reducer orders by day.
   const folder = (n: number): SeedEvent => ev("project.linked", n, FOLDER_ACTOR, { ...DEMO_FOLDER });
+  return { uid, me, raiser, holdsDesk, desk, day, ev, onProject, folder };
+}
 
+function sampleSeats({ uid, holdsDesk, desk }: Sample): SeatRow[] {
   const seats: SeatRow[] = [
     { id: "sample-seat-plant", roleId: "sample-role-plant", label: BOSS, userId: null, sort: 900 },
     { id: "sample-seat-desk", roleId: "sample-role-desk", label: desk, userId: holdsDesk ? uid : null, sort: 901 },
@@ -212,7 +247,10 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
     { id: "sample-seat-log", roleId: "sample-role-log", label: "N. Demir", userId: null, sort: 904 },
     { id: "sample-seat-pur", roleId: "sample-role-pur", label: "P. Neumann", userId: null, sort: 905 },
   ];
+  return seats;
+}
 
+function sampleRoutes({ desk }: Sample): Route[] {
   const routes: Route[] = [
     route("1", "Assembly faults, rework, station problems", ["seal", "robot", "rework", "station", "paint", "assembly"], "desk", desk, "Team lead, final assembly", "PRD", "S. Krüger", "K. Yilmaz · Quality"),
     route("2", "Test vehicles, prototypes, software flashing", ["test vehicle", "flash", "prototype", "software"], "eng", "E. Wagner", "Head of Vehicle Test", "ENG", "C. Vogt", "C. Vogt · IT & Digital"),
@@ -220,7 +258,10 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
     route("4", "Inbound parts, sequencing, racks, packaging", ["harness", "sequence", "rack", "tray", "packaging", "logistics"], "log", "N. Demir", "Head of Inbound Logistics", "LOG", "J. Fischer", "P. Neumann · Purchasing"),
     route("5", "Suppliers, contracts, Tier-1 data", ["supplier", "tier-1", "contract", "purchasing"], "pur", "P. Neumann", "Lead Buyer, Interior", "PUR", "N. Demir", "N. Demir · Logistics"),
   ];
+  return routes;
+}
 
+function sampleCases({ uid, me, raiser, desk, day, ev, onProject, folder }: Sample): SeedCase[] {
   const onSeat = (seat: string) => "sample-seat-" + seat;
   const cases: SeedCase[] = [
     // On the viewer's desk (or on M. Hoffmann's, for an employee).
@@ -337,7 +378,10 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
       body: "Station 18 picks from fourteen look-alike clip boxes. A light over the right box would end the wrong picks.",
       seedEvents: [ev("case.read", -38, BOSS), ev("case.decided", -30, BOSS, { answer: "yes", note: "Yes. Start with one station and count the wrong picks before and after." })] },
   ];
+  return cases;
+}
 
+function sampleIdeas({ me }: Sample): Idea[] {
   const ideas: Idea[] = [
     { id: "sample-i1", title: "Line-stop alerts for Tier-1 suppliers", criteria: { fit: true, urgent: true, kpi: "line stops from late parts" }, problem: "sample-p1", status: "Awaiting decision", wait: 7,
       expected: "−30 % stops from late parts", upside: "€410k", effort: "2 people · 8 wks", proposedBy: "P. Neumann, Purchasing", blocker: "Needs Purchasing and the works council to agree what is shared.",
@@ -356,7 +400,10 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
       rationale: "Open faults go on a station tablet instead of a paper sheet, and the incoming shift reads them on the same screen. Running on two stations of line 2, with the second check still to come.",
       team: ["M. Hoffmann", "C. Vogt", me], teamNote: "Decide after the 90-day check whether it goes to the whole line." },
   ];
+  return ideas;
+}
 
+function sampleInitiatives({ me }: Sample): Initiative[] {
   const initiatives: Initiative[] = [
     { id: "sample-t1", name: "Standby for welding robots", depts: ["PRD", "HIT"], people: 3, status: "Building", stage: "day 41", why: "robots hold position at full draw during every break",
       members: [{ name: me, role: "Body & Assembly" }, { name: "C. Vogt", role: "IT & Digital" }, { name: "A. Schulz", role: "Body & Assembly" }] },
@@ -367,7 +414,10 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
     { id: "sample-t4", idea: "sample-i3", name: "Battery leak-test retest rule", depts: ["PRD", "QUA"], people: 2, status: "Shipped", stage: "shipped day 35", why: "the leak test failed good packs when the hall warmed up",
       members: [{ name: "L. Becker", role: "Body & Assembly" }, { name: "K. Yilmaz", role: "Quality" }] },
   ];
+  return initiatives;
+}
 
+function sampleProjects({ uid, me, raiser, day, ev }: Sample): SeedProject[] {
   const projects: SeedProject[] = [
     // Running, with a blocked step: raised by the viewer.
     { id: "sample-pj1", title: "Standby for welding robots during breaks", sources: ["sample-c4"], authors: [raiser], authorUserIds: uid ? [uid] : [], routeId: "sample-r1",
@@ -463,16 +513,5 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
         ev("project.stopped", -10, "N. Demir", { why: "The returnable trays halve the trips it was meant to automate. We stop here and look again once they run." }),
       ] },
   ];
-
-  const myJob = viewer.role === "member" ? "Line associate" : viewer.role === "leader" ? "Team lead, final assembly" : "Plant manager";
-  const people = PEOPLE.some((p) => p.name === me) ? PEOPLE : [...PEOPLE, { name: me, role: myJob, dept: "PRD", reportsTo: viewer.role === "manager" ? null : BOSS }];
-
-  return {
-    ...base,
-    depts: DEPTS, people, problems: PROBLEMS, ideas, initiatives, outcomes: OUTCOMES, cases, waitingOn: WAITING_ON, buddies: BUDDIES,
-    projects: projects.map((p) => ({ ...p, seedEvents: [...(p.seedEvents ?? []), folder(p.openedDay - today)] })),
-    stall: STALL, ledger: LEDGER, metrics: METRICS, goals: GOALS, spend: base.spend ?? SPEND, briefs: undefined,
-    seats: [...base.seats, ...seats], roles: [...(base.roles ?? []), ...ROLES], routes: [...base.routes, ...routes],
-    leaders: [...new Set([...base.leaders, desk])],
-  };
+  return projects;
 }
