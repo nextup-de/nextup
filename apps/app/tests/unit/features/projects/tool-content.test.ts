@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { EVENT_BUDGET, fitsEvent } from "./pages";
-import { linkTitle, readContent, roomLeft, saveState, writeContent, type ContentKind } from "./tool-content";
+import { EVENT_BUDGET, fitsEvent } from "@/features/projects/pages";
+import { linkTitle, readContent, roomLeft, saveState, writeContent, type ContentKind } from "@/features/projects/tool-content";
 
 it("HUB content: round trips all four content tools without losing user text", () => {
   const doc = { body: "# Heading\n\n- A list\nUnicode: ä, \"quoted\"" };

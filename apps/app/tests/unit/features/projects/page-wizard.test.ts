@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { projectActs } from "@/components/dashboard/demo/project-acts";
 import type { ActDeps } from "@/components/dashboard/demo/act-deps";
 import type { AppendOutcome } from "@/server/actions/events";
-import { canCreate, canNext, preselect, toPageAdded, wizard } from "./page-wizard";
+import { canCreate, canNext, preselect, toPageAdded, wizard } from "@/features/projects/page-wizard";
 
 it("PGB wizard: numbers picks in selection order and renumbers after unpick and drop", () => {
   let state = preselect();

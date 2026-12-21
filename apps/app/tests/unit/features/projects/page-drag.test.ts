@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { dropIntent, pageRowMenu } from "./page-drag";
-import { READY_PAGES } from "./pages";
+import { dropIntent, pageRowMenu } from "@/features/projects/page-drag";
+import { READY_PAGES } from "@/features/projects/pages";
 
 it("PGB drop intent: uses the middle half for merging and the outer quarters for ordering", () => {
   expect(dropIntent(100, 40, 100, false, false)).toBe("before");

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { boardLanes, dropOutcome } from "./board-view";
-import type { Step } from "./types";
+import { boardLanes, dropOutcome } from "@/features/projects/board-view";
+import type { Step } from "@/features/projects/types";
 
 const step = (id: string, patch: Partial<Step> = {}): Step => ({
   id, text: id, owner: "Same label", ownerUserId: "a", dueDay: null, column: "todo", why: "", note: "",

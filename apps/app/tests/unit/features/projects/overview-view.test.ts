@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
-import { overviewFacts, parseOverviewRange } from "./overview-view";
-import type { ReducedProject, Step } from "./types";
+import { overviewFacts, parseOverviewRange } from "@/features/projects/overview-view";
+import type { ReducedProject, Step } from "@/features/projects/types";
 
 const step = (id: string, patch: Partial<Step> = {}): Step => ({
   id, text: id, owner: null, dueDay: null, column: "todo", why: "", note: "", addedDay: 0,
