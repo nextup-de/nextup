@@ -12,6 +12,8 @@ import { hashFloor } from "@/lib/db/floor";
 import { settingsActor } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
 export type DeviceResult =
@@ -19,6 +21,9 @@ export type DeviceResult =
 export type DeviceActionResult = ActionResult;
 export type PairCodeResult = ActionResult<{ pairCode: string; until: string }>;
 export type FloorCodeResult = ActionResult<{ code: string }>;
+
+const CreateInput = z.tuple([z.string(), z.object({ label: z.string(), areaIds: z.array(z.string()) })]);
+const IdInput = z.tuple([z.string(), z.string()]);
 
 const FORBIDDEN: MessageKey = "settingsCompany.forbidden";
 const AUDIT_FAILED: MessageKey = "settingsCompany.auditFailed";
@@ -56,6 +61,7 @@ async function withFreshCode<T>(
 }
 
 export async function createDeviceAction(slug: string, input: { label: string; areaIds: string[] }): Promise<DeviceResult> {
+  if (!parseInput(CreateInput, [slug, input])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail(FORBIDDEN);
   const label = typeof input.label === "string" ? input.label.trim() : "";
@@ -89,6 +95,7 @@ export async function createDeviceAction(slug: string, input: { label: string; a
 }
 
 export async function newPairCodeAction(slug: string, deviceId: string): Promise<PairCodeResult> {
+  if (!parseInput(IdInput, [slug, deviceId])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail(FORBIDDEN);
   if (typeof deviceId !== "string" || !deviceId) return fail("floorDevices.errDevice");
@@ -115,6 +122,7 @@ export async function newPairCodeAction(slug: string, deviceId: string): Promise
 }
 
 export async function removeDeviceAction(slug: string, deviceId: string): Promise<DeviceActionResult> {
+  if (!parseInput(IdInput, [slug, deviceId])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail(FORBIDDEN);
   if (typeof deviceId !== "string" || !deviceId) return fail("floorDevices.errDevice");
@@ -143,6 +151,7 @@ export async function removeDeviceAction(slug: string, deviceId: string): Promis
 }
 
 export async function issueFloorCodeAction(slug: string, userId: string): Promise<FloorCodeResult> {
+  if (!parseInput(IdInput, [slug, userId])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail(FORBIDDEN);
   if (typeof userId !== "string" || !userId) return fail("floorDevices.errMember");
