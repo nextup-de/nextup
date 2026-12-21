@@ -8,7 +8,7 @@ import { Banner, DeptChip, Fold, PageHeader, SectionCard } from "@/components/ui
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { SAMPLE_KPIS } from "@/features/demo/sample-data";
 import { useLocale, useT } from "@/i18n/client";
-import type { KpisData, KpiPeriodKind } from "@/lib/db/pilot-report";
+import type { KpisData, KpiPeriodKind } from "@/features/metrics/types";
 import { exportKpisCsvAction, loadKpisAction } from "@/server/actions/kpis";
 import { kpiView } from "./kpi-view";
 import styles from "./KpisView.module.css";
