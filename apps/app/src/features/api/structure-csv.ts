@@ -1,4 +1,4 @@
-// The four structure files of the CSV import and export (API D13). Pure: file texts and the company's current
+// The four structure files of the CSV import and export. Pure: file texts and the company's current
 // structure in, every error (file, line, column, message key) and a plan of adds and changes out. Nothing
 // here writes; lib/db/structure-csv.ts applies a plan. Matching: units and routes by key, roles by unit key
 // + title, members by email. An import never deletes.
