@@ -97,7 +97,7 @@ export function DecisionLog({ rows, summary: s, routeNames, exportHref, t }: Pro
                 <>
                   {r.title || <em>{t("adminPrivacy.untitled")}</em>}
                   <span className={c.sub}>{r.answer ? t("adminPrivacy.answered", { answer: t(r.answer === "yes" ? "adminPrivacy.answerYes" : "adminPrivacy.answerNo") }) : t("adminPrivacy.noAnswer")}</span>
-                  {/* A no: its category and its text, an old one by its picked id (plan NOR, D25). */}
+                  {/* A no: its category and its text, an old one by its picked id. */}
                   {r.category ? <span className={c.sub} data-testid="decision-no">{t(noCategoryLabel(r.category))}{r.reasonText ? ": " + r.reasonText : ""}</span> : null}
                 </>
               ),

@@ -1,7 +1,7 @@
-// The routing proposal at raise, made on the server (docs/plans AIP D9). The browser used to ask
+// The routing proposal at raise, made on the server. The browser used to ask
 // the brain and send the answer inside case.raised; now whatever it sent is replaced here.
 // The brain's proposal when the gate (purpose routing) holds and it answers in time, else the
-// keyword proposal - the core loop works with the AI off (D3). payload.routeId is the person's
+// keyword proposal - the core loop works with the AI off. payload.routeId is the person's
 // choice and is never touched. Not a "use server" module: server/actions/events.ts calls it.
 import { aiGate } from "@/features/ai/gate";
 import type { EventPayload, RouteProposal } from "@/features/cases/events";
@@ -50,7 +50,7 @@ async function brainProposal(slug: string, companyId: string, payload: EventPayl
 }
 
 /**
- * The "raised before?" answer a raise keeps (plan SEE, D16): the case it looked like and the cases related to it. Routing is the server's
+ * The "raised before?" answer a raise keeps: the case it looked like and the cases related to it. Routing is the server's
  * own, but these are not routing: append/case.ts has already kept only those the person may open, so they ride along. A writer that does
  * not go through that hook (Teams, API v1) has none to carry.
  */
@@ -61,7 +61,7 @@ function withLooksLike(proposal: RouteProposal, payload: EventPayload): CaseProp
 }
 
 /**
- * The proposal the raiser saw (plan REM, R1): the raise page sends it as payload.proposal with `textHash`, the fingerprint of the text it was
+ * The proposal the raiser saw (R1): the raise page sends it as payload.proposal with `textHash`, the fingerprint of the text it was
  * made for. It is reused only when that fingerprint is the one of the title and body being raised, so an edit since asks again, and only
  * when it is a proposal this server could have made: a known route or none, a confidence of 0 to 100, one of the two sources. Null otherwise.
  */

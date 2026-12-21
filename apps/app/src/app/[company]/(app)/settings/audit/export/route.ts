@@ -1,4 +1,4 @@
-// GET: the audit log of the filter as CSV, company admins only (GDP D13). The export is itself recorded; if
+// GET: the audit log of the filter as CSV, company admins only. The export is itself recorded; if
 // that row cannot be written the file is not sent.
 import { auditCsv, auditCsvName, parseAuditFilter } from "@/features/audit/view";
 import { loadAuditExport } from "@/server/actions/settings/audit";

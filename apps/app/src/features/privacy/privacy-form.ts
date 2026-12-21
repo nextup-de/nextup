@@ -1,4 +1,4 @@
-// The Data and privacy form (GDP D18): what the person types, what a rule stores. Pure: no database, no React.
+// The Data and privacy form: what the person types, what a rule stores. Pure: no database, no React.
 import { RETENTION_KINDS, checkRule, daysToMonths, monthsToDays, type RetentionCheck, type RetentionKind } from "./retention";
 
 /** What the form holds. Closed cases are typed in months; "keep" has no number. */

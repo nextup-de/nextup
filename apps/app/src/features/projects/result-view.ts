@@ -1,7 +1,7 @@
-// What the project page needs to end a project and to show it to a raiser who is not on the team (plan RES, D13, D21, D24). Pure: the project, the
+// What the project page needs to end a project and to show it to a raiser who is not on the team. Pure: the project, the
 // reduced state, the viewer and today in, plain facts out. Every `can` is asked of mayAppendProject, so no rule is written twice; the Done sheet
 // and the stop choice show only what the server would let through. The panel is a presentation: it narrows the page and leaves what the browser
-// receives as it is (Q1), so it is not an access boundary.
+// receives as it is, so it is not an access boundary.
 import { meFor } from "@/features/auth/identity";
 import type { Actor } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
@@ -12,7 +12,7 @@ import { stopChoice } from "./stop-choice";
 import type { ProjectStatus, ReducedProject, VerdictWord } from "./types";
 import { visibleProjectsFor, type IdViewer } from "./views";
 
-/** What a raiser who is not on the team sees (D21). Dropped steps count in neither number. */
+/** What a raiser who is not on the team sees. Dropped steps count in neither number. */
 type RaiserPanel = {
   title: string;
   status: ProjectStatus;
@@ -32,15 +32,15 @@ export type ResultView = {
   done: { open: { stepId: string; text: string }[]; doneWhen: string | null; can: boolean } | null;
   /** The stop choice: the source cases that can go back to their desk. Null when the project is stopped or recognised already. */
   stop: { cases: { id: string; label: string }[]; can: boolean } | null;
-  /** The viewer raised the idea and is not on the project otherwise: the page is the panel (D21). */
+  /** The viewer raised the idea and is not on the project otherwise: the page is the panel. */
   raiserOnly: boolean;
   panel: RaiserPanel | null;
 };
 
-/** The project as a viewer who is an author and nothing else would see it: the one case D21 narrows. */
+/** The project as a viewer who is an author and nothing else would see it: the one case that is narrowed. */
 function isRaiserOnly(p: ReducedProject, state: State, v: IdViewer): boolean {
   if (v.userId === null || !p.authorUserIds.includes(v.userId)) return false;
-  // After the start only: before it the draft's own rules apply (SET, D13), and a stopped project that never started is told the same way.
+  // After the start only: before it the draft's own rules apply (SET), and a stopped project that never started is told the same way.
   if (p.startedDay === null && p.stopped === null) return false;
   const without = { ...p, authorUserIds: [] };
   return !visibleProjectsFor({ projects: [without], cases: state.cases }, v, true).some((x) => x.id === p.id);

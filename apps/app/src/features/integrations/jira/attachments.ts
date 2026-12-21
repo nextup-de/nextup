@@ -1,4 +1,4 @@
-// The Jira attachments of one NextUp project as rows for the Files tool's read-only group (plan JSY D15, D23). Pure: the issues Jira
+// The Jira attachments of one NextUp project as rows for the Files tool's read-only group. Pure: the issues Jira
 // answered, the reduced project and the settings in, plain rows out. Only issues still linked to this project give rows; an attachment
 // is a row once (its id and its issue key together), newest first, cut at a limit with the count of the rest.
 import type { ReducedProject } from "@/features/projects/types";

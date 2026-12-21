@@ -103,7 +103,7 @@ const edited: ProjectHandler = (p, { pl }) => {
 };
 
 const helpAsked: ProjectHandler = (p, { ev, pl, d, live }) => {
-  // 'Ask the sponsor' (RES D19): a step still to do on a running project. The sponsor is the addressee; without one the role is filled in by finishProjects.
+  // 'Ask the sponsor': a step still to do on a running project. The sponsor is the addressee; without one the role is filled in by finishProjects.
   const s = p.steps.find((x) => x.id === pl.stepId);
   const text = pl.text?.trim();
   if (!s || !text || s.column === "done" || s.dropped || p.startedDay === null || p.doneDay !== null || !live) return;

@@ -1,4 +1,4 @@
-// The retention scheduler (GDP D16). Every RETENTION_INTERVAL_MS (default 1 h), for every company that
+// The retention scheduler. Every RETENTION_INTERVAL_MS (default 1 h), for every company that
 // is not a demo: when its last ok run is before today's 03:00 and it is past 03:00, take the lease on
 // its RetentionRun row, run runRetention(), record the result, release. A failing company records its
 // error and never stops the others. Started from instrumentation.ts, like the clock.

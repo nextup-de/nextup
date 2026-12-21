@@ -1,4 +1,4 @@
-// What the page header (PageHead, FIL D10) shows for a page, from the page's first tool: the source pill, 'Open in … ↗' and the one primary button.
+// What the page header (PageHead) shows for a page, from the page's first tool: the source pill, 'Open in … ↗' and the one primary button.
 // A tool with no entry gives the title only. The page's own title is the h1; an entry's `title` is only the fallback.
 import type { PageHeadProps } from "@/components/ui/elements/PageHead";
 import type { ReducedProject, ToolKind } from "@/features/projects/types";
@@ -30,7 +30,7 @@ export type HeadProps = {
   filesSyncedAgo?: string;
 };
 
-/** The Jira pill and 'Open in Jira ↗' of a step tool: only while the project's JiraRow is synced (D10). */
+/** The Jira pill and 'Open in Jira ↗' of a step tool: only while the project's JiraRow is synced. */
 function jiraHead({ jira, t, title, editor, onAddStep }: HeadProps): PageHeadProps {
   const synced = jira.state === "synced";
   return {

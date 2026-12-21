@@ -1,5 +1,5 @@
-// How loaded a desk is (plan OVL, D18): the open work of a desk counted once, per present holder. Pure; counts per desk (a role) only - no user id and no
-// name is in a result, and nothing compares people (D3). Work is: a case to decide, the current step of an approval run, a result to confirm.
+// How loaded a desk is: the open work of a desk counted once, per present holder. Pure; counts per desk (a role) only - no user id and no
+// name is in a result, and nothing compares people. Work is: a case to decide, the current step of an approval run, a result to confirm.
 import { currentStep } from "@/features/approvals/steps";
 import { overloadAtOf } from "@/features/loop/rules";
 import { unconfirmedOf } from "@/features/projects/confirm";
@@ -11,7 +11,7 @@ import type { DeskLoad, DeskLevel, WorkItem } from "./types";
 type LoadState = Pick<State, "cases" | "projects" | "seats" | "routes" | "rules" | "approvals" | "overload">;
 
 /**
- * Every open work item once, deduplicated by key (D18):
+ * Every open work item once, deduplicated by key:
  * - decide: a case on a desk, open or in a discussion (key `case:<id>`); a case that is asked waits for the raiser and is not counted;
  * - approve: only the current step of a case's active approval run, on its effective desk - the role of the seat it was handed to late, else the step's
  *   role, for a council step its secretary's role; later steps are not counted (key `approval:<runId>:<stepId>`);
@@ -45,9 +45,9 @@ export function deskWork(state: LoadState, today: number): WorkItem[] {
 }
 
 /**
- * One load per role with at least one item or one open episode (D18): open, late, pinned (those whose case is pinned, D20), holders (distinct user ids on
+ * One load per role with at least one item or one open episode: open, late, pinned (those whose case is pinned), holders (distinct user ids on
  * a seat of the role who are not away today), perHolder = ceil(open / max(1, holders)) and the level. Overflow also holds while the open episode is at
- * level 30 and the desk is still at up (Q3.16: it ends under up).
+ * level 30 and the desk is still at up (it ends under up).
  */
 export function deskLoads(state: LoadState, today: number): DeskLoad[] {
   const at = overloadAtOf(state.rules);

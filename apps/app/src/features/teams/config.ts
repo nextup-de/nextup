@@ -1,4 +1,4 @@
-// The Teams bot registration of this stack (TMS D6). Env only; the company's own switch is the
+// The Teams bot registration of this stack. Env only; the company's own switch is the
 // Integration row with system TEAMS_SYSTEM. Pure: no I/O.
 
 /** The Integration system name of the company's Teams switch. */

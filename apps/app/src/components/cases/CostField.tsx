@@ -1,6 +1,6 @@
 "use client";
-// The cost estimate of a case (plan GAT, D18): the desk, the review seat, the draft's lead and managers write whole euros and how they got there; the
-// desk and the review seat are told when it is above the fast lane that approvals are likely after a yes (D12). Everyone else sees nothing of it.
+// The cost estimate of a case: the desk, the review seat, the draft's lead and managers write whole euros and how they got there; the
+// desk and the review seat are told when it is above the fast lane that approvals are likely after a yes. Everyone else sees nothing of it.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { caseApprovalView } from "@/features/approvals/case-view";

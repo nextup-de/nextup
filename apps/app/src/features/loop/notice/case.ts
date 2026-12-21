@@ -1,4 +1,4 @@
-// The case area of the loop mails (REG/D10): one builder per case.* event type. NOR and SEE add theirs here, never in notice.ts.
+// The case area of the loop mails: one builder per case.* event type. A new case notice is added here, never in notice.ts.
 import { EXPLORE_TEMPLATE } from "@/features/notify/rows";
 import { usersOfRole } from "@/features/auth/identity";
 import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/features/cases/no";
@@ -23,7 +23,7 @@ function dateOf(t: T, state: Pick<State, "clock">, day: number): string {
   return t("mail.dayNumber", { day });
 }
 
-/** Everyone invited to the discussion who has not said it is not for them (D14): a declined invitee is never mailed again. */
+/** Everyone invited to the discussion who has not said it is not for them: a declined invitee is never mailed again. */
 const stillInvited = (kase: ReducedCase, ids: readonly string[]): string[] => ids.filter((id) => !(kase.discussion?.declinedUserIds ?? []).includes(id));
 
 /** The category and the reason of a no, in words: "Not now - the budget is spent"; an old no names its old reason; a free-text one is just its text. */
@@ -33,7 +33,7 @@ function noReason(t: T, d: { answer: "yes" | "no"; reason: string; note: string;
   return [label, noReasonOf(d)].filter((x) => x.trim() !== "").join(" - ") || t("mail.declinedNoReason");
 }
 
-/** Where a reopened case sits, and whether that is the fallback desk (no desk owns it): then the managers hear it too (D12, D15). */
+/** Where a reopened case sits, and whether that is the fallback desk (no desk owns it): then the managers hear it too. */
 function onFallbackDesk(state: State, kase: ReducedCase, named: string | null | undefined): boolean {
   if (kase.assigneeSeatId === null) return true;
   if (named && kase.assigneeSeatId === named) return false;
@@ -56,7 +56,7 @@ const viewAskedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink, a
   if (ev.type === "case.discussion") {
     send(authorOf(kase), (t) => t("mail.discussionSubject", { title: kase.title }), (t) => [
       t("mail.discussionIntro", { actor: ev.actor, n: state.rules.discussEveryDays }),
-      // The day the decision is expected, in the date layout the revisit date has (SEE D13).
+      // The day the decision is expected, in the date layout the revisit date has.
       ...(talk.lastDay > 0 ? ["", t("caseSee.decisionExpected", { date: dateOf(t, state, talk.lastDay) })] : []),
       ...(talk.missing ? ["", t("mail.stillMissing", { text: talk.missing })] : []),
       "", t("mail.discussionAddVersion", { url: caseLink(kase) }),
@@ -149,7 +149,7 @@ const caseUnansweredNotice: NoticeBuilder = ({ state, kase, send, caseLink, auth
 };
 
 const caseWithdrawnNotice: NoticeBuilder = ({ ev, kase, send, caseLink, invitedOf, deskOf }) => {
-  // Decision Q1.14: the desk and everyone invited to the discussion hear that the raiser took the idea back. The
+  // The desk and everyone invited to the discussion hear that the raiser took the idea back. The
   // raiser is named as they posted it (a handle stays a handle), never by the actor's name.
   const w = kase?.withdrawn;
   if (!kase || !w || (ev.actorUserId ?? null) !== w.byUserId) return;
@@ -178,7 +178,7 @@ const caseHandedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink, 
     return;
   }
   const why = (t: T) => (pl.why ? ["", t("mail.passedWhy", { why: pl.why })] : []);
-  // Not mine (back to the seat it came from) and Send up (to the seat above) are passes with their own words (D13, D15).
+  // Not mine (back to the seat it came from) and Send up (to the seat above) are passes with their own words.
   const kind = pl.back === true ? "notMine" : pl.up === true ? "sendUp" : null;
   for (const who of deskOf(pl.toRoleHolderId)) {
     send(who, (t) => t(kind === "notMine" ? "caseNo.notMineDeskSubject" : kind === "sendUp" ? "caseNo.sendUpDeskSubject" : "mail.passedDeskSubject", { title: kase.title }), (t) => [
@@ -195,7 +195,7 @@ const caseDecidedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink,
   const d = kase?.decided;
   // One decision per case: a later event is not the one that decided it.
   if (!kase || !d || (ev.actorUserId ?? null) !== d.byUserId) return;
-  // A decision while the case was in discussion ends it: everyone invited who did not decline hears the answer (P4.5, D15).
+  // A decision while the case was in discussion ends it: everyone invited who did not decline hears the answer (P4.5).
   // After the people the decision is about, so a person who is also a lead is told as the lead.
   const endDiscussion = () => {
     if (kase.discussion === null) return;
@@ -207,7 +207,7 @@ const caseDecidedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink,
     }
   };
   if (d.answer === "no") {
-    // The raiser hears the category, the reason, what would make it a yes, when it comes back and until when to ask for a second look (D15, D17).
+    // The raiser hears the category, the reason, what would make it a yes, when it comes back and until when to ask for a second look.
     const changeIf = (d.changeIf ?? "").trim();
     send(authorOf(kase), (t) => t("mail.declinedSubject", { title: kase.title }), (t) => [
       t("mail.declinedIntro", { actor: ev.actor, reason: noReason(t, d) }),
@@ -226,7 +226,7 @@ const caseDecidedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink,
     endDiscussion();
     return;
   }
-  // A yes that opened a draft (SET/D8, D10, D11): the raiser hears who sets it up and the decider's line; a lead who is
+  // A yes that opened a draft: the raiser hears who sets it up and the decider's line; a lead who is
   // not the decider is asked to take it. A yes that joined a project already open, and every legacy yes, are told as before.
   if (p.draft && pl.draft === true && p.sources[0] === kase.id) {
     const note = p.raiserNote;
@@ -256,7 +256,7 @@ const caseDecidedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink,
 };
 
 
-/** A case that is open on a desk again (a revisit, a second look not upheld, a stopped project's idea, a rejected idea its raiser sent again): the new desk and the raiser (not when they sent it); a fallback desk also the managers (D12, D15). */
+/** A case that is open on a desk again (a revisit, a second look not upheld, a stopped project's idea, a rejected idea its raiser sent again): the new desk and the raiser (not when they sent it); a fallback desk also the managers. */
 const cameBack = (why: "revisit" | "appeal" | "stopped" | "resent"): NoticeBuilder => ({ ev, state, pl, kase, send, caseLink, authorOf, deskOf, people }) => {
   const last = kase?.reopens[kase.reopens.length - 1];
   if (!kase || !last || last.why !== why || kase.status === "decided") return;
@@ -282,7 +282,7 @@ const cameBack = (why: "revisit" | "appeal" | "stopped" | "resent"): NoticeBuild
 };
 
 const caseAppealedNotice: NoticeBuilder = ({ pl, state, kase, send, caseLink }) => {
-  // The raiser's second look goes to the desk that may answer it, never to the person who said no (D18).
+  // The raiser's second look goes to the desk that may answer it, never to the person who said no.
   const a = kase?.appeal;
   if (!kase || !a || a.decided !== null || a.text !== (pl.text ?? "")) return;
   const noSayer = kase.decided?.answer === "no" ? kase.decided.byUserId ?? null : null;
@@ -310,7 +310,7 @@ const caseAppealDecidedNotice: NoticeBuilder = (c) => {
   ]);
 };
 
-/** A new version of an idea (REM, Q2.13): the desk that holds it and everyone invited who has not declined hear it; never whoever wrote it (send leaves the actor out). */
+/** A new version of an idea (REM): the desk that holds it and everyone invited who has not declined hear it; never whoever wrote it (send leaves the actor out). */
 const caseRevisedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, invitedOf, deskOf }) => {
   // Only the version this event wrote: the reducer ignores a revision of a decided case or without a text.
   const v = kase?.versions[kase.versions.length - 1];
@@ -325,7 +325,7 @@ const caseRevisedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, invite
 };
 
 const caseOverrideNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink, authorOf, deskOf }) => {
-  // Move to a desk (Q2.7): the new route's owner desk gets the pass-desk mail, the raiser one line.
+  // Move to a desk: the new route's owner desk gets the pass-desk mail, the raiser one line.
   if (!kase || !kase.override || kase.override.chosen !== (pl.chosen ?? "")) return;
   for (const who of deskOf(kase.assigneeSeatId)) {
     send(who, (t) => t("mail.passedDeskSubject", { title: kase.title }), (t) => [
@@ -406,7 +406,7 @@ const caseCommentedNotice: NoticeBuilder = ({ ev, pl, kase, send, caseLink, auth
 /**
  * A merge (Paper "Notifications · from idea to project"): both raisers hear which idea theirs was joined with; each opens the idea it joined.
  * The other idea is named only when its raiser left it open to the company: a private or custom-audience idea stays unnamed, so a raiser
- * never learns a title they may not open (plan SEE, D24).
+ * never learns a title they may not open.
  */
 const caseMergedNotice: NoticeBuilder = ({ ev, state, kase, send, caseLink, authorOf }) => {
   const m = kase?.merged;

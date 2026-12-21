@@ -1,4 +1,4 @@
-// What the draft page reads off a project draft (plan SET, D9 to D17): the setup checklist, whether it may start, the
+// What the draft page reads off a project draft: the setup checklist, whether it may start, the
 // start day, and per viewer which actions they may take. Pure: the project, the viewer and the reduced state in,
 // plain facts out. Every right comes from the rules the server checks (./permissions); none is written down twice.
 import { usersOfRole } from "@/features/auth/identity";
@@ -13,13 +13,13 @@ type ChecklistState = "done" | "open";
 
 export type DraftView = {
   checklist: { lead: ChecklistState; template: ChecklistState; team: ChecklistState; goal: ChecklistState; baseline: ChecklistState };
-  /** The lead has taken it, the goal with its done-when is set and the baseline is set - and, where a reward is possible, confirmed by a second person (D17, RES D16). Says nothing about who may press start. */
+  /** The lead has taken it, the goal with its done-when is set and the baseline is set - and, where a reward is possible, confirmed by a second person. Says nothing about who may press start. */
   canStart: boolean;
-  /** The baseline number waits for a second person before the start, because a reward is possible (RES D16). */
+  /** The baseline number waits for a second person before the start, because a reward is possible. */
   baselineWaits: boolean;
-  /** The day the start is expected; null while the lead has not taken the draft (D14). */
+  /** The day the start is expected; null while the lead has not taken the draft. */
   startDay: number | null;
-  /** Past the start day and still a draft: it went to the seat above (D15). */
+  /** Past the start day and still a draft: it went to the seat above. */
   late: boolean;
   may: {
     answerLead: boolean;
@@ -43,7 +43,7 @@ export function pendingInviteOf(p: ReducedProject, userId: string | null): Invit
 }
 
 /**
- * Who a baseline that waits for a second person waits for, by user id, so the page can name them (D16; display only - whether
+ * Who a baseline that waits for a second person waits for, by user id, so the page can name them (display only - whether
  * someone may confirm is mayAppendProject's call): the accepted sponsor, else the holders of the route's deputy role, never the lead
  * or who typed it. Empty when nobody is there: then a manager confirms it.
  */

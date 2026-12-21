@@ -1,5 +1,5 @@
 "use client";
-// The form builder, full width inside the Requests tool when ?form=<id> (or ?form=new) is set (plan REQ, D8).
+// The form builder, full width inside the Requests tool when ?form=<id> (or ?form=new) is set.
 import { useEffect, useReducer, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { newId } from "@/features/cases/events";

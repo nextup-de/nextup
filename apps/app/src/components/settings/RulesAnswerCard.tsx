@@ -31,7 +31,7 @@ export function RulesAnswerCard({ v, rules }: { v: RulesState; rules: Values["ru
       <Row id="projectStartDays" label={t("settingsCompany.projectStartDays")} wide help={t("settingsCompany.projectStartHelp")} error={err("projectStartDays")}>
         <div className={s.inline}><Num id="projectStartDays" tid="project-start-days" value={rules.projectStartDays ?? LOOP_DEFAULTS.projectStartDays} invalid={Boolean(err("projectStartDays"))} /><span className={s.unit}>{t("settingsCompany.workingDaysUnit")}</span></div>
       </Row>
-      {/* The reasoned no (plan NOR, D23). */}
+      {/* The reasoned no. */}
       <Row id="noReasonMin" label={t("settingsCompany.noReasonMin")} wide help={t("settingsCompany.noReasonMinHelp")} error={err("noReasonMin")}>
         <div className={s.inline}><Num id="noReasonMin" tid="no-reason-min" value={rules.noReasonMin ?? LOOP_DEFAULTS.noReasonMin} invalid={Boolean(err("noReasonMin"))} /><span className={s.unit}>{t("settingsCompany.charactersUnit")}</span></div>
       </Row>
@@ -41,7 +41,7 @@ export function RulesAnswerCard({ v, rules }: { v: RulesState; rules: Values["ru
       <Row id="questionDays" label={t("settingsCompany.questionDays")} wide help={t("settingsCompany.questionDaysHelp")} error={err("questionDays")}>
         <div className={s.inline}><Num id="questionDays" tid="question-days" value={rules.questionDays ?? LOOP_DEFAULTS.questionDays} invalid={Boolean(err("questionDays"))} /><span className={s.unit}>{t("settingsCompany.workingDaysUnit")}</span></div>
       </Row>
-      {/* Plan REM (Q6.2): the thresholds of a busy desk (OVL D17) and the days a blocked step may stand (MOV). */}
+      {/* Plan REM: the thresholds of a busy desk and the days a blocked step may stand (MOV). */}
       <Row id="overloadTriage" label={t("settingsCompany.overloadAt")} wide help={t("settingsCompany.overloadAtHelp")} error={err("overloadAt")}>
         <div className={s.inline}>
           {([["overloadTriage", "triage", "triage"], ["overloadUp", "up", "up"], ["overloadOverflow", "overflow", "overflow"], ["overloadLate", "late", "late"]] as const).map(([id, key, tid]) => (

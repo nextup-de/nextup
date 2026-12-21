@@ -9,7 +9,7 @@ import { newStep } from "./steps";
 const STEP_TOUCH: ReadonlySet<CaseEventType> = new Set<CaseEventType>(["project.step.moved", "project.step.edited", "project.step.commented", "project.step.checklist", "project.linked", "project.help.asked"]);
 
 /**
- * The step a stepped request made, while nobody has touched it since (REQ D4): still in the column it started in, never edited, moved,
+ * The step a stepped request made, while nobody has touched it since: still in the column it started in, never edited, moved,
  * commented or linked, and without a Jira key. Null when the request has no step or the step is no longer untouched.
  */
 export function untouchedStepOf(p: ReducedProject, request: Request): Step | null {

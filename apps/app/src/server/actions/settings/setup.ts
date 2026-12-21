@@ -1,4 +1,4 @@
-// The setup wizard's data (ADM D14). Not a "use server" module: the page and the settings layout
+// The setup wizard's data. Not a "use server" module: the page and the settings layout
 // read the counts on every load, and the step is derived from them, never stored. The wizard has no
 // write path of its own; each step's form calls its settings action directly.
 import type { SetupCounts, SetupStep } from "@/features/settings/sections";

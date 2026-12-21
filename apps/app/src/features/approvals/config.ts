@@ -1,5 +1,5 @@
-// The review and approval settings as CompanyRule rows (plan GAT, D27): one JSON value per key, checked here (pure, no database). The keys
-// are not in COMPANY_RULE_KEYS (D7), so saving Settings -> Rules never deletes them, as with mov_since_day. A missing key or a value that
+// The review and approval settings as CompanyRule rows: one JSON value per key, checked here (pure, no database). The keys
+// are not in COMPANY_RULE_KEYS, so saving Settings -> Rules never deletes them, as with mov_since_day. A missing key or a value that
 // fails its check gives the default of that key; inside one key a bad field gives that field's default and a bad list entry is dropped.
 // Ids are kept as strings: an unknown role id is kept and ignored where it is used.
 import type { RuleRow } from "@/features/knowledge/rules";

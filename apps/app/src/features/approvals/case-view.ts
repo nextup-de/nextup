@@ -1,6 +1,6 @@
-// What the case page shows of review and approvals (plan GAT, GAT-U1, D12, D13, D18, D22, D23), as plain facts: the review while it is pending, the cost,
+// What the case page shows of review and approvals, as plain facts: the review while it is pending, the cost,
 // the flag that approvals are likely, every run with its steps and who may answer the current one. Pure: the reduced case, the state and who is looking
-// in, facts out; the components only render them. A step never carries who answered it, and a council's answer only how many were present (D3).
+// in, facts out; the components only render them. A step never carries who answered it, and a council's answer only how many were present.
 import { holdsRole, type Me } from "@/features/auth/identity";
 import type { Role } from "@/config/roles";
 import type { ReducedCase, State } from "@/features/cases/reducer";
@@ -31,7 +31,7 @@ export type StepView = {
 export type RunView = {
   runId: string;
   active: boolean;
-  /** The run whose final yes decided the case (D33). */
+  /** The run whose final yes decided the case. */
   opening: boolean;
   supplement: boolean;
   /** The approvers vote at once (decisions A to D): the approver line (components/cases/ApproverLine) shows this run, not the step list. */
@@ -44,11 +44,11 @@ export type CaseApprovalView = {
   /** The review of the raise: null on a case that never had one. `seatLabel` is the seat it sits on, `dueDay` the day it should be forwarded by. */
   review: { pending: boolean; seatLabel: string | null; dueDay: number; auto: boolean } | null;
   cost: CaseCost | null;
-  /** The viewer sees 'Approvals are likely after a yes': the cost is above the fast lane and the viewer is on the desk or on the review seat (D12). */
+  /** The viewer sees 'Approvals are likely after a yes': the cost is above the fast lane and the viewer is on the desk or on the review seat. */
   flag: boolean;
   /** The active run first, then every finished run, newest first. */
   runs: RunView[];
-  /** The current step of the active run when the viewer may answer it, with the identity the answer must carry (D22); null otherwise. In a parallel run, the viewer's own step. */
+  /** The current step of the active run when the viewer may answer it, with the identity the answer must carry; null otherwise. In a parallel run, the viewer's own step. */
   myStep: { runId: string; stepId: string; dueRev: number } | null;
 };
 

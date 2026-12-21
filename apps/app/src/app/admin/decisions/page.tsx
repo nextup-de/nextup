@@ -1,4 +1,4 @@
-// Routing review (the console, ITC/D3): every raise of the stack's own company, the route the router
+// Routing review (the console): every raise of the stack's own company, the route the router
 // proposed, and whether people kept it. See features/admin/decisions.ts for the verdicts.
 import { notFound, redirect } from "next/navigation";
 import { isAdmin } from "@/server/admin-auth";

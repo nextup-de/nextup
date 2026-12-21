@@ -1,4 +1,4 @@
-// Groups are not stored (EID Q1): every Groups/{id} request is a SCIM 404 after the usual checks.
+// Groups are not stored: every Groups/{id} request is a SCIM 404 after the usual checks.
 import { ScimFailure } from "@/features/scim";
 import { withScim } from "@/server/scim/handle";
 

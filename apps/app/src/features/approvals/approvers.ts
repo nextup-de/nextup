@@ -12,7 +12,7 @@ type NameInput = {
   people?: readonly string[];
   seats: readonly SeatRow[];
   config: Pick<ApprovalConfig, "councils">;
-  /** The first decider and the raiser: the decider's yes is already given, and nobody approves their own idea (D13). */
+  /** The first decider and the raiser: the decider's yes is already given, and nobody approves their own idea. */
   exclude: readonly (string | null)[];
 };
 
@@ -25,7 +25,7 @@ const holdersOf = (seats: readonly SeatRow[], roleId: string | undefined): strin
   roleId === undefined ? [] : seatsOfRole(seats, roleId).flatMap((s) => (s.userId === null ? [] : [s.userId]));
 
 /**
- * The approvers of a parallel run (decision A): each step with the person who answers it, at most MAX_APPROVERS, each person once. The head of a step is
+ * The approvers of a parallel run: each step with the person who answers it, at most MAX_APPROVERS, each person once. The head of a step is
  * its role's first holder other than the decider and the raiser; a role only they hold gives no step (the decider's yes is given, nobody approves their
  * own idea); a step whose role nobody holds keeps no person and waits for its role's holders, as an old step did. The rules' steps come before the people named by hand, so a required approval is never pushed out by a hand-picked one.
  */

@@ -1,5 +1,5 @@
 "use client";
-// The Agent tab (plan AGT, D11, D12, D15, D18, D22, D25): the switch, the suggestions that wait for the person as cards (accept, edit then
+// The Agent tab: the switch, the suggestions that wait for the person as cards (accept, edit then
 // accept, dismiss with a reason) and what came of the ones answered. Every card says it was drafted with AI; nothing is sent until a person
 // accepts. A closed AI gate shows no error: the tab simply has no suggestions today.
 import { useTransition } from "react";

@@ -63,7 +63,7 @@
   .soft, .primary { height: 44px; }
 }
 
-/* The block of a no (plan SEE, D12): the reason and what comes next, one stack, wrapping on a phone. */
+/* The block of a no: the reason and what comes next, one stack, wrapping on a phone. */
 .noBlock { display: flex; flex-direction: column; gap: var(--nh-sp-8); min-width: 0; padding: var(--nh-sp-12) var(--nh-sp-16); border-radius: 8px; background: var(--nh-surface); overflow-wrap: anywhere; }
 .noBlock .missing { overflow-wrap: anywhere; }
 .noBlock .soft { text-decoration: none; white-space: normal; height: auto; min-height: 36px; padding-block: var(--nh-sp-6); text-align: center; }

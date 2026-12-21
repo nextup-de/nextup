@@ -1,4 +1,4 @@
-// GET /api/scim/[company]/v2/ServiceProviderConfig (EID-S1, D10).
+// GET /api/scim/[company]/v2/ServiceProviderConfig.
 import { SERVICE_PROVIDER_CONFIG } from "@/features/scim";
 import { withScim } from "@/server/scim/handle";
 

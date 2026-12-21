@@ -1,6 +1,6 @@
-// The overload area of the clock (REG/D6; plan OVL, D24, D26, D29): a case on an away holder's seat goes to the seat that answers for it, a desk that carries
+// The overload area of the clock: a case on an away holder's seat goes to the seat that answers for it, a desk that carries
 // too much tells the seat above at 20 and sends its new cases on at 30, and a desk that is under 20 again clears. Pure: the reduced snapshot and today in,
-// a list out; the scheduler writes each Due once (server/scheduler/writers/overload.ts). Roles, not people (D3): every Due names a case or a desk (a role)
+// a list out; the scheduler writes each Due once (server/scheduler/writers/overload.ts). Roles, not people: every Due names a case or a desk (a role)
 // and a seat, never a person, and no Due ranks anything.
 import { byClock } from "@/features/clock/actor";
 import type { ReducedCase, State } from "@/features/cases/reducer";
@@ -18,10 +18,10 @@ import { caseDues } from "./case";
 export const OVERLOAD_DUE_KINDS = ["away", "overflow", "overloaded", "cleared"] as const;
 export type OverloadDueKind = (typeof OVERLOAD_DUE_KINDS)[number];
 
-/** The overload level a desk reaches: 20 is up, 30 is overflow (D15, D16). */
+/** The overload level a desk reaches: 20 is up, 30 is overflow. */
 const LEVEL = { up: 20, overflow: 30 } as const;
 
-/** Away and overflow are events the scheduler writes (case.handed), so they go after every fact, as the case area's hand-overs do (D26). */
+/** Away and overflow are events the scheduler writes (case.handed), so they go after every fact, as the case area's hand-overs do. */
 export const overloadAfterFacts: (d: Due) => boolean = (d) => d.kind === "away" || d.kind === "overflow";
 
 /** A hand-over the clock already wrote for this case with this reason on or after `from`: only the clock's own events count (a person cannot stop it). */
@@ -29,9 +29,9 @@ const handedBefore = (c: ReducedCase, why: "away" | "overflow", from: number): b
   c.history.some((e) => e.type === "case.handed" && e.payload.why === why && byClock(e) && e.day >= from);
 
 /**
- * Everything that falls due for absence and overload, from one snapshot (D29): the loads are counted on it, so a desk that crosses 30 writes its
+ * Everything that falls due for absence and overload, from one snapshot: the loads are counted on it, so a desk that crosses 30 writes its
  * `desk.overloaded` and starts overflowing in the same run, and its counts drop by the cases handed only on the next run. One hand-over per case per run:
- * a case the case area hands in the same run gets none (D29), and away comes before overflow. `[]` outside workdays mode, as every area.
+ * a case the case area hands in the same run gets none, and away comes before overflow. `[]` outside workdays mode, as every area.
  */
 export function overloadDues(state: State, today: number, above: SeatAbove): Due[] {
   if (state.clock.mode !== "workdays") return [];
@@ -53,7 +53,7 @@ export function overloadDues(state: State, today: number, above: SeatAbove): Due
     taken.add(c.id);
   }
 
-  // The desks: one fact when a desk reaches up or overflow and has no open episode at that level, one when an open episode is under up again (D26).
+  // The desks: one fact when a desk reaches up or overflow and has no open episode at that level, one when an open episode is under up again.
   const episodes = overloadOf(state).desks.filter((d) => d.clearedDay === null);
   const seatFor = new Map<string, string | null>();
   for (const load of deskLoads(state, today)) {
@@ -65,12 +65,12 @@ export function overloadDues(state: State, today: number, above: SeatAbove): Due
       continue;
     }
     const level = atOverflow ? LEVEL.overflow : LEVEL.up;
-    // The episode is written in this run when there is none: its day is today, so the cases raised today are in it (D24, D29).
+    // The episode is written in this run when there is none: its day is today, so the cases raised today are in it.
     const since = episode?.since ?? today;
     if (!episode || (level === LEVEL.overflow && episode.level < LEVEL.overflow)) {
       facts.push({ kind: "overloaded", target: load.roleId, dueDay: today, check: level, idemKey: `ovl:up:${load.roleId}:${since}:${level}` });
     }
-    // New cases overflow while the desk is at overflow, or at up with an appointed cover (D24): those raised on or after the episode's first day that no person ever handed.
+    // New cases overflow while the desk is at overflow, or at up with an appointed cover: those raised on or after the episode's first day that no person ever handed.
     if (!atOverflow && !episode?.coverSeatId) continue;
     for (const c of state.cases) {
       if (!open(c) || taken.has(c.id) || c.assigneeRoleId !== load.roleId || c.raisedDay < since) continue;

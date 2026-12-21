@@ -1,5 +1,5 @@
 // What a company created from a template stores in Company.seedJson, and what the same template
-// writes into the company's tables (D5). Pure: no database, no React.
+// writes into the company's tables. Pure: no database, no React.
 import { DEMO_CLOCK } from "@/features/clock";
 import { NO_KNOWLEDGE, rowsFromSeed, type Knowledge } from "@/features/knowledge";
 import type { CompanyRules } from "@/features/knowledge/rules";

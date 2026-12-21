@@ -1,4 +1,4 @@
-// What leaves the server for one browser (VIS/D8, D9): the events of the cases the viewer may open
+// What leaves the server for one browser: the events of the cases the viewer may open
 // inside the window, of the projects those cases opened or joined, every idea.* event and every event
 // with no target. The reducer runs on this smaller log unchanged - an absent case is simply not there.
 import { cache } from "react";
@@ -23,7 +23,7 @@ import { loadKnowledge as readKnowledge, loadMembers as readMembers } from "./kn
 import { caseView, visibleCaseIds } from "./projections/readers";
 import { relabelRows } from "./pseudonymise";
 
-/** The window of VIS/D9: open cases, and closed ones whose last day is within this many working days. */
+/** The window: open cases, and closed ones whose last day is within this many working days. */
 const WINDOW_DAYS = 90;
 /** At most this many cases (the newest by lastDay) are shipped. */
 const WINDOW_CASES = 500;
@@ -39,7 +39,7 @@ const loadMembers = cache(readMembers);
 
 export type LogViewer = { userId: string; role: Role };
 
-/** The log a browser gets, with the ids it was cut to; `caseIds`/`projectIds` are null when it is the full log (no CaseView rows, Q3). */
+/** The log a browser gets, with the ids it was cut to; `caseIds`/`projectIds` are null when it is the full log (no CaseView rows). */
 export type ViewerLog = { log: EventLog; caseIds: string[] | null; projectIds: string[] | null };
 
 async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
@@ -48,7 +48,7 @@ async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
   return viewerKeys(me, viewer.role, unitsOf(me, { roles: knowledge.roles, members }));
 }
 
-/** The people without a seat this viewer's browser needs, so its lists agree with the server (FX3). */
+/** The people without a seat this viewer's browser needs, so its lists agree with the server. */
 export async function membersOfViewer(companyId: string, userId: string): Promise<VisMember[]> {
   const [seats, knowledge, members] = await Promise.all([loadSeats(companyId), loadKnowledge(companyId), loadMembers(companyId)]);
   return membersForViewer(members, meFor(userId, seats), knowledge);
@@ -82,13 +82,13 @@ async function eventsOf(companyId: string, caseIds: string[], seed: Seed, shared
   return { rows: [...await relabelRows(companyId, rows)], projectIds };
 }
 
-/** What a viewer who may open a draft's case but not read the draft keeps of the draft's own events (D13): who leads it and when it should start. No reasons. */
+/** What a viewer who may open a draft's case but not read the draft keeps of the draft's own events: who leads it and when it should start. No reasons. */
 const DRAFT_SUMMARY: Record<string, readonly string[]> = {
   "project.handed": ["to", "toUserId"],
   "project.lead.answered": ["take", "lapsed", "askId"],
   "project.start.moved": ["dueDay"],
 };
-/** ... and the raiser of the case, not on the draft, also keeps what the lead wrote down of the goal (D20). */
+/** ... and the raiser of the case, not on the draft, also keeps what the lead wrote down of the goal. */
 const RAISER_SUMMARY: Record<string, readonly string[]> = { ...DRAFT_SUMMARY, "project.goal": ["goal", "doneWhen", "doneBy", "brief"] };
 
 const pick = (payload: unknown, keys: readonly string[]): EventPayload => {
@@ -98,7 +98,7 @@ const pick = (payload: unknown, keys: readonly string[]): EventPayload => {
 
 /**
  * The person who holds the seat a late draft was given to reads it like the people on it, while that escalation is live
- * (D15, D22): they keep, hand on or stop it, which they cannot do blind. By seat and user id, never by name.
+ *: they keep, hand on or stop it, which they cannot do blind. By seat and user id, never by name.
  */
 function holdsDraftEscalation(p: ReducedProject, viewer: LogViewer, seats: readonly SeatRow[]): boolean {
   const up = p.escalated;
@@ -107,13 +107,13 @@ function holdsDraftEscalation(p: ReducedProject, viewer: LogViewer, seats: reado
 }
 
 /**
- * The boundary of a draft (SET D13, D20): a viewer who may open the idea but is not on the draft does not receive the
+ * The boundary of a draft: a viewer who may open the idea but is not on the draft does not receive the
  * draft's steps, invitations, comments or any other event of it, only the summary events above. The reducer then rebuilds
  * a draft that visibleProjectsFor hides and the case page describes as "being set up". Pure over the rows; the case
  * events themselves are untouched, so a project that has started, and every legacy project, passes unchanged.
  */
 async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[], seed: Seed, day: number): Promise<EventRow[]> {
-  // A draft opens with a yes that carries `draft: true`, or with a provisional yes (GAT D21), whose project is the one it names or p_<its event id>.
+  // A draft opens with a yes that carries `draft: true`, or with a provisional yes, whose project is the one it names or p_<its event id>.
   const drafts = new Set(rows.flatMap((r) => {
     const pl = r.payload as EventPayload | null;
     if (r.type === "case.decided" && pl?.draft === true) return projectIdOf(r.payload);
@@ -131,7 +131,7 @@ async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[],
     if (mayReadDraft(p, viewer, cases.some(isPrivateIdea), approverOfDraft(cases, { role: viewer.role, userId: viewer.userId, me }, state), confirmsDraftBaseline(p, { role: viewer.role, userId: viewer.userId, me }, state)) || holdsDraftEscalation(p, viewer, seats)) continue;
     cut.set(p.id, cases.some((c) => c.fromUserId === viewer.userId) ? Object.keys(RAISER_SUMMARY) : Object.keys(DRAFT_SUMMARY));
   }
-  // The desk's line to the raiser (D23) is for the raiser and the people on the draft, not for everyone who may read the case.
+  // The desk's line to the raiser is for the raiser and the people on the draft, not for everyone who may read the case.
   const noteHeld = (r: EventRow): boolean => {
     const pl = r.payload as EventPayload | null;
     if ((r.type !== "case.decided" && r.type !== "case.provisional") || (r.type === "case.decided" && pl?.draft !== true) || pl?.raiserNote === undefined) return true;
@@ -155,7 +155,7 @@ async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[],
 }
 
 /**
- * The edges between cases (plan SEE, D15 to D17): the case a raise follows or looked like, the case a merge closed into and its note, the
+ * The edges between cases: the case a raise follows or looked like, the case a merge closed into and its note, the
  * case a link names. A viewer's log keeps an edge only when the viewer may open the case at its far end: a person who may open A but not B
  * must not receive B's id, nor the desk's note about it, and opening A never grants B (a follow, a merge or a link widens nobody's access).
  * The reducer builds the other side (followedBy, mergedIn, links) from the events it is given, so an edge from a case the viewer cannot
@@ -217,7 +217,7 @@ async function withRelationsCut(companyId: string, viewer: LogViewer, rows: Even
 }
 
 /**
- * The log for one viewer (VIS/D8). A company without CaseView rows (not projected yet) gets the
+ * The log for one viewer. A company without CaseView rows (not projected yet) gets the
  * full log, so nothing disappears before the first rebuild. A caller that already holds the company seed passes it,
  * so the structure is not read twice in one request.
  */
@@ -251,7 +251,7 @@ export function seedForViewer(seed: Seed, caseIds: readonly string[], projectIds
 
 export type LoadedCase = { events: EventRow[]; seedCase: SeedCase | null; seedProjects: SeedProject[] };
 
-/** One case for a viewer who may open it (D9): its events (and its projects'), and its seed row; null when the viewer may not open it. */
+/** One case for a viewer who may open it: its events (and its projects'), and its seed row; null when the viewer may not open it. */
 export async function loadCaseFor(companyId: string, viewer: LogViewer, caseId: string): Promise<LoadedCase | null> {
   const row = await caseView(companyId, caseId);
   if (!row) return null;
@@ -268,7 +268,7 @@ export async function loadCaseFor(companyId: string, viewer: LogViewer, caseId: 
   };
 }
 
-/** The rule itself for a caller holding the whole state, so it holds before the first projection too (no CaseView rows, Q3). */
+/** The rule itself for a caller holding the whole state, so it holds before the first projection too (no CaseView rows). */
 export async function caseFilterFor(companyId: string, viewer: LogViewer, projects: ReducedProject[]): Promise<(c: ReducedCase) => boolean> {
   const [seats, knowledge, members] = await Promise.all([loadSeats(companyId), loadKnowledge(companyId), loadMembers(companyId)]);
   const me = meFor(viewer.userId, seats);

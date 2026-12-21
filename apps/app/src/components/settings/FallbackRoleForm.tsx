@@ -1,5 +1,5 @@
 "use client";
-// Settings -> Rules: the fallback desk role (plan GAT, Q1.9, D16): who takes a raise whose route has nobody. Its own small form next to RulesForm,
+// Settings -> Rules: the fallback desk role: who takes a raise whose route has nobody. Its own small form next to RulesForm,
 // saved by saveFallbackRoleAction. While the company review is on the review role takes those raises, so the select shows 'Review role' and is off.
 import { useActionState } from "react";
 import { refusalOf } from "@/server/actions/result";

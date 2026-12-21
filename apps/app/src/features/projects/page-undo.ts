@@ -1,4 +1,4 @@
-// The merge dialog's rows and the browser import's events (PGB D9, D10). Pure; the components send what this plans.
+// The merge dialog's rows and the browser import's events. Pure; the components send what this plans.
 import type { CustomPage } from "./sidebar";
 import { LIMITS, fitsEvent } from "./pages";
 import type { PageIconKey, ProjectPage, ToolKind } from "./types";

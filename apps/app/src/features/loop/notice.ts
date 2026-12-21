@@ -23,7 +23,7 @@ const undecided = (c: ReducedCase) =>
 /** A person who can get mail: their user id, their name (shown in the greeting) and the handle they post under. */
 export type Person = { id: string; name: string; email: string; handle?: string | null; manager?: boolean };
 
-/** A person a notice can be addressed to: the address is optional, a member without one still gets the in-app notice (INB/D16). */
+/** A person a notice can be addressed to: the address is optional, a member without one still gets the in-app notice. */
 export type NoticePerson = Omit<Person, "email"> & { email: string | null };
 
 type Args = { ev: EventArg; state: State; people: Person[]; baseUrl: string };
@@ -59,7 +59,7 @@ export function loopMails({ ev, state, people, baseUrl }: Args, locale: MailLoca
 
 /** Who is told what after the routing, by user id: every addressed person, with or without an address. */
 export function loopNotices({ ev, state, people, baseUrl }: { ev: EventArg; state: State; people: readonly NoticePerson[]; baseUrl: string }, localeOf: (p: NoticePerson) => Locale = () => DEFAULT_LOCALE): LoopNotice[] {
-  // Who gets a notice is a user id; names and handles only greet (IDN/D2).
+  // Who gets a notice is a user id; names and handles only greet.
   const find = (userId: string | null | undefined) => (userId ? people.find((p) => p.id === userId) : undefined);
   const out: LoopNotice[] = [];
   const seen = new Set<string>();

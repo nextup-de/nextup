@@ -1,5 +1,5 @@
 "use server";
-// The page's answer of an approval step (plan GAT, D22, D32). The settling itself - one transaction under the case's lock - is server/approvals-settle.ts,
+// The page's answer of an approval step. The settling itself - one transaction under the case's lock - is server/approvals-settle.ts,
 // which is not a server action: it trusts the company and the actor it is given, and this action gives it the ones the session names.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";

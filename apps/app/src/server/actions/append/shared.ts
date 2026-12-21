@@ -1,4 +1,4 @@
-// The per-area hooks of the append action (plan REG, decision D18): types only, nothing that imports the database.
+// The per-area hooks of the append action: types only, nothing that imports the database.
 import type { EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";

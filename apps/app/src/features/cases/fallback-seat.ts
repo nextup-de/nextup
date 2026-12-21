@@ -4,7 +4,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { SeedRole } from "@/features/demo/types";
 
 /**
- * The desk for a raise that no route owns (decisions Q2.1 and Q1.9): the head of the org chart, which passes it
+ * The desk for a raise that no route owns: the head of the org chart, which passes it
  * on or answers it. That is the occupied seat of the top role with the most roles under it, so a stray role
  * without a boss is not taken for the head; ties go to the seat listed first. null when the company has no
  * org chart or nobody sits at its top - the raise then lands on no desk, as before.

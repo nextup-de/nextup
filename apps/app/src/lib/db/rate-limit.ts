@@ -1,4 +1,4 @@
-// Rate-limit windows shared between server instances (VIS/D11). One row per key in RateCounter; the
+// Rate-limit windows shared between server instances. One row per key in RateCounter; the
 // same fixed-window rule as the pure `hit` in features/security/rate-limit.ts, decided in one SQL
 // statement so two instances cannot both read "1 of 2" and both pass.
 //

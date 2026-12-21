@@ -1,4 +1,4 @@
-// The SuccessFactors DirectorySource (plan SFX, D2/D5). One `delta` call reads everything (a full read on the
+// The SuccessFactors DirectorySource. One `delta` call reads everything (a full read on the
 // first run of a UTC day, changes otherwise), joins it in memory and returns one page with nextCursor null.
 // `deltaLink()` is the cursor to store for the next run, set only after a run finished. Read-only.
 import { PUBLIC_CONTRACT_VERSION, type DirectorySource } from "@nextup/contracts/public";
@@ -15,7 +15,7 @@ export type SuccessFactorsDirectory = DirectorySource & {
 
 export function successFactorsDirectory(opts: {
   client: SuccessFactorsClient;
-  /** The stored cursor (D5), or null. */
+  /** The stored cursor, or null. */
   cursorIn: string | null;
   now?: Date | (() => Date);
 }): SuccessFactorsDirectory {

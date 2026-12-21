@@ -36,7 +36,7 @@ const checkin: Handler = (ctx, { ev, pl, d, target, uid }) => {
 };
 
 const inviteDeclined: Handler = (ctx, { ev, target, uid }) => {
-  // An invitee says the discussion is not for them (D14): off the list.
+  // An invitee says the discussion is not for them: off the list.
   const c = ctx.cases[target];
   if (!c || c.status !== "discussion" || !c.discussion || uid === null || !c.discussion.invitedUserIds.includes(uid)) return;
   if (!c.discussion.declinedUserIds.includes(uid)) c.discussion.declinedUserIds.push(uid);
@@ -48,7 +48,7 @@ const asked: Handler = (ctx, { ev, pl, d, target, uid }) => {
   if (!c || c.status !== "open") return;
   if (c.read === null) c.read = d;
   c.question = { text: pl.text ?? "", by: ev.actor, byUserId: uid, day: d, answer: null, unanswered: null };
-  // The clock never forwards a review while the case waits on the raiser (D14).
+  // The clock never forwards a review while the case waits on the raiser.
   if (c.review !== null && c.review.state === "pending") c.review = { ...c.review, waitsOn: "raiser" };
   c.status = "asked";
   c.pausedSince = d;
@@ -67,7 +67,7 @@ const answered: Handler = (ctx, { ev, pl, d, target, uid }) => {
 };
 
 const unanswered: Handler = (ctx, { ev, d, target }) => {
-  // The clock's own event (as its hand-overs, FX8): nobody else may end a question without an answer.
+  // The clock's own event (as its hand-overs): nobody else may end a question without an answer.
   const c = ctx.cases[target];
   if (!c || c.status !== "asked" || !c.question || !byClock(ev)) return;
   c.question.unanswered = d;

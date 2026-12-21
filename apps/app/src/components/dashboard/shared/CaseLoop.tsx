@@ -25,9 +25,9 @@ import { useCaseNames } from "@/components/cases/useCaseNames";
 import { Fold, PersonFace, SectionCard } from "@/components/ui/elements";
 import styles from "./CaseLoop.module.css";
 
-// "Accepted on 14 Oct by T. Vogel → P-12 Shorter changeover · In progress" - or the no with its block (plan SEE, D12) - or, for a merged case,
-// where it went (D17).
-// A draft the viewer may not read is "Accepted · being set up by {role}, start expected {date}" and no link (D13);
+// "Accepted on 14 Oct by T. Vogel → P-12 Shorter changeover · In progress" - or the no with its block - or, for a merged case,
+// where it went.
+// A draft the viewer may not read is "Accepted · being set up by {role}, start expected {date}" and no link;
 // one they may read is "Draft → P-12 title" (SET).
 /** `quiet`: under the raiser's own idea, whose box says the yes already (components/cases/RaiserStatus): no second line for it, and the
  *  comment to the draft folded (DESIGN_RULES §9, Kevin 7 Dec 2026). */
@@ -94,7 +94,7 @@ export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: bo
   );
 }
 
-// The raiser of the case, not on the draft (D20): what the lead wrote down of the goal, and one comment box.
+// The raiser of the case, not on the draft: what the lead wrote down of the goal, and one comment box.
 function RaiserDraftPanel({ projectId, panel, comment }: { projectId: string; panel: RaiserDraftPanelData; comment: (projectId: string, text: string) => void }) {
   const t = useT();
   const [text, setText] = useState("");
@@ -182,7 +182,7 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
   const [title, setTitle] = useState(c.title);
   const [body, setBody] = useState(c.body);
   const versions = versionsOf(ctx, c);
-  // The raiser of an undecided case that is neither withdrawn nor merged (D18); a discussion has the same Revise here.
+  // The raiser of an undecided case that is neither withdrawn nor merged; a discussion has the same Revise here.
   const canRevise = (caseActions(c, ctx.me, ctx.role, ctx.S).revise || (mine && c.status === "discussion" && !c.decided && c.withdrawn === null && c.merged === null));
   if (versions.length < 2 && !canRevise) return null;
   const now = versions[versions.length - 1];
@@ -192,7 +192,7 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
   const changed = body.trim() !== c.body.trim() || title.trim() !== c.title.trim();
   const post = async () => {
     if (!draft || !changed || !body.trim()) return;
-    // A new version while a question is open also answers it, once the revision went through (D20).
+    // A new version while a question is open also answers it, once the revision went through.
     const ok = await reviseThenAnswer(
       { revise: () => act.revise(c.id, body.trim(), title.trim() !== c.title ? title.trim() : undefined, draft.score), answer: (text) => act.answer(c.id, text) },
       draft.version, questionOpen(c),

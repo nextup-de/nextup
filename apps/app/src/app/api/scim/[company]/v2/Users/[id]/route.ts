@@ -1,4 +1,4 @@
-// GET, PUT, PATCH and DELETE /api/scim/[company]/v2/Users/[id] (EID-S1, D10). DELETE deactivates.
+// GET, PUT, PATCH and DELETE /api/scim/[company]/v2/Users/[id]. DELETE deactivates.
 import { jsonBody, withScim } from "@/server/scim/handle";
 import { deleteUser, getUser, patchUser, replaceUser } from "@/server/scim/users";
 

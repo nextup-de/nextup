@@ -1,5 +1,5 @@
 "use client";
-// A project draft as a page (plan SET, D9 to D17): what a yes opened, before it starts. Design: Paper "Project draft ·
+// A project draft as a page: what a yes opened, before it starts. Design: Paper "Project draft ·
 // setup"; set up as a process (Kevin, 13 Nov 2026): the status lines on top (lead, template, team, goal, baseline, start)
 // and under them one step at a time. It opens on the first open step; Next moves on (the main button once the step is
 // done), Back goes back when one needs a second look, and a line shows its step. Every control is one act.project.* event,
@@ -48,7 +48,7 @@ export function DraftView({ p }: { p: ReducedProject }) {
   const send = useSend(p);
   const view = draftView(p, actorOf(ctx), S);
   const { stepHints, baseHint } = useProjectHints(p);
-  // The approvals of the yes that opened this draft (plan GAT, D21, D33): the case with its runs, whether the draft waits for them and what Start still lacks.
+  // The approvals of the yes that opened this draft: the case with its runs, whether the draft waits for them and what Start still lacks.
   const kase = S.cases.find((c) => p.sources.includes(c.id) && (c.approvals !== null || c.approvalRuns.length > 0)) ?? null;
   const waits = p.waitsForApproval ?? false;
   const unmet = kase ? unmetApprovals(kase, S) : { missing: [] as ApprovalStepInput[], broken: [] as ApprovalRule[] };

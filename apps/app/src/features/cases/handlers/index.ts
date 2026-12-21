@@ -20,6 +20,6 @@ export function applyEvent(ctx: ReduceCtx, ev: CaseEvent): void {
   if (applyProjectEvent(ctx.book, ev, ctx.rules)) return;
   const pl = ev.payload ?? {};
   const d = ev.day | 0;
-  if (applyOverload(ctx.overload, ev, d)) return; // OVL's six events reach no other branch (plan OVL, D16)
+  if (applyOverload(ctx.overload, ev, d)) return; // the six overload events reach no other branch
   HANDLERS.get(ev.type)?.(ctx, { ev, pl, d, target: ev.target ?? "", uid: ev.actorUserId ?? null });
 }

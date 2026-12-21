@@ -1,7 +1,7 @@
-// What the yes sheet offers and sends where approvals may apply (plan GAT, D20, D21). Pure: the case, the company's settings and what the desk added by hand in,
+// What the yes sheet offers and sends where approvals may apply. Pure: the case, the company's settings and what the desk added by hand in,
 // a model out - the answers to offer, the approvers in order, the line about a missing cost, the line about a join, and the `case.provisional` payload. The rules
 // are the ones the server checks (features/approvals/rights.ts requiredApprovals, rules.ts approvalsFor); the server recomputes the steps and keeps only
-// the roles the desk added by hand from what the sheet sends, so nothing here is a right. Roles, not people (D3).
+// the roles the desk added by hand from what the sheet sends, so nothing here is a right. Roles, not people.
 import { newId, type EventPayload } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { RAISER_NOTE_MAX, type AcceptPerson } from "@/features/projects/accept";
@@ -11,7 +11,7 @@ import { approverName, nameApprovers } from "./approvers";
 import { requiredApprovals } from "./rights";
 import type { ApprovalStepInput } from "./types";
 
-/** One approver as the sheet names them: the person who will be asked (decision A), else the role's title or the council's name. */
+/** One approver as the sheet names them: the person who will be asked, else the role's title or the council's name. */
 type YesApprover = { label: string; kind: ApprovalStepInput["kind"]; roleId?: string; userId?: string };
 
 /** Who is looking and whose idea it is, to name the approvers as the server will (decisions A and D): the seats, the first decider, the raiser. */
@@ -21,17 +21,17 @@ export type YesSheetPeople = { seats: readonly SeatRow[]; deciderUserId: string 
 type YesSheetInput = { decider: AcceptPerson; lead?: AcceptPerson; raiserNote?: string; note?: string; newProjectId?: string };
 
 export type YesSheetModel = {
-  /** Approvals apply to this case by the company's rules: the plain yes is not offered (D20). */
+  /** Approvals apply to this case by the company's rules: the plain yes is not offered. */
   onlyIfApproved: boolean;
   /** The yes waits for approval, by a rule or because the desk added a role by hand: the sheet sends `case.provisional`. */
   provisional: boolean;
-  /** The approvers in order: the budget approver, the councils, the roles of the rules, then the roles the desk added (D19). */
+  /** The approvers in order: the budget approver, the councils, the roles of the rules, then the roles the desk added. */
   approvers: YesApprover[];
-  /** There is no cost estimate, so no budget step was computed (D18, D19). */
+  /** There is no cost estimate, so no budget step was computed. */
   noBudgetCheck: boolean;
-  /** 'Joins {project} once approved' when the yes joins an existing project (D20). */
+  /** 'Joins {project} once approved' when the yes joins an existing project. */
   joinLine: string | null;
-  /** The `case.provisional` payload: SET's yes fields, the note, the steps (the hand-added marked) and the joined project's id (D20). */
+  /** The `case.provisional` payload: SET's yes fields, the note, the steps (the hand-added marked) and the joined project's id. */
   payload(input: YesSheetInput): EventPayload;
 };
 

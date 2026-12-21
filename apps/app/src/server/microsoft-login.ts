@@ -268,7 +268,7 @@ export async function finishMicrosoftLogin(slug: string, origin: string, params:
       console.warn(`[admin] ${email || oid} tried Microsoft sign-in without the NextUp.Admin role`);
       return fail("noadmin");
     }
-    // The trail names nobody (D9): the console cookie has no user id, and the address stays in the server log.
+    // The trail names nobody: the console cookie has no user id, and the address stays in the server log.
     // Written first, like break-glass: a failed write stops the sign-in.
     await recordAudit(company.id, { actor: { kind: "console", userId: null }, action: "audit.access.console_signin", changes: {}, source: "console" });
     await issueAdminSession(email || name || oid, false, "entra");

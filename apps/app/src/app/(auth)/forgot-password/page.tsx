@@ -1,4 +1,4 @@
-// No password reset: a login code is personal and a manager issues a new one (ADM D11, G-018).
+// No password reset: a login code is personal and a manager issues a new one (G-018).
 import { getT } from "@/i18n/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthTitle } from "@/components/auth/AuthTitle";

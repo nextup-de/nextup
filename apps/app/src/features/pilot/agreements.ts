@@ -1,7 +1,7 @@
-// The agreements signed outside the software (Q9.4): the DPA with NextUp, the works agreement, the IT
+// The agreements signed outside the software: the DPA with NextUp, the works agreement, the IT
 // security approval, the DPIA and the information to employees about the AI. Pure: the audit rows in, the
 // records and what is still missing out. Nothing is stored besides `audit.company.agreement` rows; the newest
-// row of a kind wins. A record names the signer's role, never a person (GDP D9).
+// row of a kind wins. A record names the signer's role, never a person.
 import type { MessageKey } from "@/i18n";
 
 export const AGREEMENT_KINDS = ["dpa", "works", "security", "dpia", "aiInfo"] as const;

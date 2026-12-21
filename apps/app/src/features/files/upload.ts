@@ -1,4 +1,4 @@
-// What uploading needs on the client and the server (plan FIL-B1): the rules for names and paths, the queue the page shows,
+// What uploading needs on the client and the server: the rules for names and paths, the queue the page shows,
 // and one runner that moves a file through the step functions it is given. Pure but for the queue's own state.
 import { SMALL } from "./upload-limits";
 

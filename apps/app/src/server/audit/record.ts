@@ -1,4 +1,4 @@
-// Writing the audit trail (GDP D11). Server only; deliberately not a "use server" module, so none of
+// Writing the audit trail. Server only; deliberately not a "use server" module, so none of
 // this is callable from a browser.
 //
 // A failed write propagates. A caller that changes data puts the change and its audit row in one
@@ -10,7 +10,7 @@ import { ACTOR_KINDS, AUDIT_SOURCES, isAuditAction, type ActorKind, type AuditAc
 import { appendAudit, type AuditClient, type AuditRow } from "@/lib/db/audit";
 import { consoleCompany } from "@/server/console-guard";
 
-/** A person (by user id only, D9), a shared code, a rule, the directory, a token, support or the platform. */
+/** A person (by user id only), a shared code, a rule, the directory, a token, support or the platform. */
 export type AuditActor = { kind: ActorKind; userId: string | null; tokenId?: string };
 
 export type AuditEntry = {
@@ -34,7 +34,7 @@ export const tokenActor = (tokenId: string): AuditActor => ({ kind: "api-token",
 /**
  * The actor of the signed-in /admin session. Entra and stack-admin sessions are the console; the shared
  * code and support are their own kinds. The /admin cookie names a person by sign-in name, not by user id,
- * so there is no user id to record (D9). Without a console session this refuses: a write that nobody is
+ * so there is no user id to record. Without a console session this refuses: a write that nobody is
  * entitled to make must not pass as the platform's.
  */
 export async function consoleActor(): Promise<AuditActor> {

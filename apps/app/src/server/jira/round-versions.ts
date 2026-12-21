@@ -1,4 +1,4 @@
-// The push half of a sync round for versions (plan JSY): milestones <-> Jira versions, and a step's fix versions
+// The push half of a sync round for versions: milestones <-> Jira versions, and a step's fix versions
 // (server/jira/round.ts). Not a "use server" module.
 import { isSystemActor, syncIdemKey } from "@/features/integrations";
 import { syncMode } from "@/features/integrations/jira/map";
@@ -26,7 +26,7 @@ export type VersionPush = {
 };
 
 /**
- * What a milestone's write to Jira came to this round, as the mark the Milestones tool shows (plan JSY D24). `why` is a code the
+ * What a milestone's write to Jira came to this round, as the mark the Milestones tool shows. `why` is a code the
  * screen words, never display text: `permission` (no Administer Projects), `cap` (over the round's budget), `refused` (Jira said
  * no for good), `owner` (the version is not marked for it any more), `retry` (anything else; the next round tries again).
  */
@@ -85,7 +85,7 @@ async function writeVersionJobs(r: Round, plan: Plan, current: JiraVersion[], ou
   const owns = (job: Extract<VersionJob, { kind: "update" | "archive" }>): JiraVersion | null => {
     const v = current.find((x) => x.id === job.versionId);
     const mk = v ? markerOf(v.description) : null;
-    // eslint-disable-next-line -- Jira-side warning for the admin, developer error (D9)
+    // eslint-disable-next-line -- Jira-side warning for the admin, developer error
     if (!v || !mk || mk.projectId !== job.projectId || mk.milestoneId !== job.milestoneId) throw new Refused(`Jira version ${job.versionId} is not marked for ${job.milestoneId} any more; nothing is written.`);
     return v;
   };
@@ -166,7 +166,7 @@ export async function pushVersions(r: Round, state0: State, windowEvents: readon
   const personTouch = (e: SeqEvent) =>
     syncing.some((p) => p.id === e.target) && !isSystemActor(e.actor) && (e.type.startsWith("project.milestone.") || (e.type === "project.step.edited" && e.payload.milestoneId !== undefined));
   // Every round reads the versions of a syncing project that has milestones, even when no issue changed: Jira renames and releases
-  // do not touch the issues (D22). Nothing at all for a company or a project that does not sync.
+  // do not touch the issues. Nothing at all for a company or a project that does not sync.
   const wantVersions = syncing.some((p) => p.milestones.length > 0 || (p.milestoneTombstones?.length ?? 0) > 0) || windowEvents.some(personTouch);
   const out: VersionPush = { wantVersions, versionList: null, versionPending: { milestones: [], steps: [] }, versionsUnread: false, versionsWrote: false, marksWrote: false };
   if (!wantVersions) return out;
@@ -201,7 +201,7 @@ export async function pushVersions(r: Round, state0: State, windowEvents: readon
   if (out.versionsWrote) {
     stateV = await store.state();
     current = await api.versions(settings.projectKey);
-    // One write budget per round (D11): the creates above already spent part of it.
+    // One write budget per round: the creates above already spent part of it.
     plan = planVersionPush(stateV, current, windowEvents, settings, { ...opts, maxWrites: Math.max(0, MAX_VERSION_WRITES - made.created) });
   }
   out.versionList = current;

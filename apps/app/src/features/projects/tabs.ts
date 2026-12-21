@@ -1,6 +1,6 @@
 // The project page in tabs (docs/plans/2026-11-03_project-area.md): one question per tab, picked by
 // ?tab= on /projects/[projectId]. The Overview says which tab needs the viewer; it lists the few open
-// steps that matter now, blocked first. The Agent tab (plan AGT, D15) is there only for who may see it: the page asks features/agent/view.ts and
+// steps that matter now, blocked first. The Agent tab is there only for who may see it: the page asks features/agent/view.ts and
 // opens the Overview for a ?tab=agent that is not theirs.
 import type { Step } from "./types";
 

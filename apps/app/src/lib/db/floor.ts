@@ -1,4 +1,4 @@
-// Shop-floor access (docs/adr/0007-areas.md, plan FLR): areas with a QR code, shared devices, floor codes
+// Shop-floor access (docs/adr/0007-areas.md): areas with a QR code, shared devices, floor codes
 // and the references reporters keep. Every query goes through the tenant-scoped client and names its company.
 // Secrets (device token, pairing code, floor code, reference) are stored as hashes only; hashFloor builds them.
 import { createHash } from "node:crypto";

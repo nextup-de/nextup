@@ -1,4 +1,4 @@
-// The decision log (LOOP/D21): a read-only table of every yes and no the viewer may open. Plain props
+// The decision log: a read-only table of every yes and no the viewer may open. Plain props
 // in, JSX out; the page fetches and the filters are a GET form, so nothing here edits anything. Quiet (DESIGN_RULES §9):
 // the tab names the page, so its heading is for screen readers; the search is in view, the other filters fold behind
 // "Filter"; with nothing to filter there is no filter row, only one sentence.

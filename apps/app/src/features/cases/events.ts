@@ -21,7 +21,7 @@ type CoreEventType =
   | "idea.approved" // { team?: [names], note? }
   | "idea.funded" // { team?: [names], note? }
   | "day.advanced" // { by }
-  | "clock.due"; // { kind, dueDay, check?, toRoleHolderId?, userId?, inviteId?, askId?, lapse? }  kind lead / invite / draft: userId = the person waited for, inviteId = the project.invited event, askId = the event that asked the lead (cycle-specific idempotency), lapse = the second fact that writes the lapse; kind escalation: the second level, toRoleHolderId = the seat above (null: nobody).  internal: the scheduler appends it as actor system:clock, never a browser or integration (CLK/D10)
+  | "clock.due"; // { kind, dueDay, check?, toRoleHolderId?, userId?, inviteId?, askId?, lapse? }  kind lead / invite / draft: userId = the person waited for, inviteId = the project.invited event, askId = the event that asked the lead (cycle-specific idempotency), lapse = the second fact that writes the lapse; kind escalation: the second level, toRoleHolderId = the seat above (null: nobody).  internal: the scheduler appends it as actor system:clock, never a browser or integration
 
 // What an employee raises: something that hurts, or something that could be. Missing = problem.
 export type CaseKind = "problem" | "idea";
@@ -58,7 +58,7 @@ type CorePayload = {
   stepId?: string; dueDay?: number | null; // project.step.*, project.linked (stepId), project.start.moved, clock.due
   system?: string; url?: string; key?: string; // project.linked, project.sync (system; on is above), project.template (key)
   check?: number; // project.measured: days after done (30, 90); clock.due
-  // Ids next to the labels above (IDN/D5); the label fields stay for display.
+  // Ids next to the labels above; the label fields stay for display.
   toRoleHolderId?: string | null; // case.handed, clock.due
   leadUserId?: string | null; // case.decided yes with projectId
   userId?: string | null; // project.member, project.invited, clock.due

@@ -1,5 +1,5 @@
 "use client";
-// The Files page of an idea that has no project yet: the same page as a project's Files (plan FIL, Paper "Files · 3"),
+// The Files page of an idea that has no project yet: the same page as a project's Files (Paper "Files · 3"),
 // with the files raised with the idea. An idea and its project are one thing: the folder job makes the idea its own
 // SharePoint folder when it is raised (server/files/auto-folder.ts), and once the idea gets its yes its project's Files page
 // opens that same folder. Until the folder is there, there is nothing to upload into. With no files the page says so once:

@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/sign-in (EID-P1, D7, D12, D14). Company admins only: each action starts with companyAdminOf
+// /<company>/settings/sign-in. Company admins only: each action starts with companyAdminOf
 // and names the company from the guard, never one from the caller. A save and its audit row share one
 // transaction. A secret (the OIDC client secret) is written to the audit row only as set, replaced or removed.
 // OIDC, SAML and SCIM are refused for a demo company; the log export is allowed on every stage.

@@ -1,4 +1,4 @@
-// Putting a file into a project's shared folder as the person who uploads (plan FIL-B1, D5, D6): up to 800 KB in one PUT, bigger
+// Putting a file into a project's shared folder as the person who uploads: up to 800 KB in one PUT, bigger
 // ones through an upload session in chunks of 640 KiB (a server action body stays under 1 MB). A name that is taken becomes "name (2)" (conflictBehavior rename). Never
 // throws; counts and timings only in logs, never a name, a path, a session URL or a token.
 //

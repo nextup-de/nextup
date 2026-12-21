@@ -2,7 +2,7 @@
 // /admin/assistant: the assistant's switches for the console's own company - on/off (the kill switch),
 // the classification ceiling, the data-processing agreement date, compliance rules and
 // extra redaction patterns, and the month's budget for model calls. Every action asks consoleWrite() first and writes the guard's company id,
-// never one from the form; a support session reads and changes nothing (ITC/D4).
+// never one from the form; a support session reads and changes nothing.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auditChanges } from "@/features/audit";

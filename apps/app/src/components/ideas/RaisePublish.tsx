@@ -1,7 +1,7 @@
 "use client";
 // What "Publish" does on the raise page: NextUp works out where the idea should go, then this window offers up
-// to 3 desks (a role that owns a route, its holders second, D13) with the reasons, or any other desk by search.
-// After sending one line, "Sent to {desk} · answer by {date}" (who answers when the holder cannot, plan OVL D25),
+// to 3 desks (a role that owns a route, its holders second) with the reasons, or any other desk by search.
+// After sending one line, "Sent to {desk} · answer by {date}" (who answers when the holder cannot),
 // and one link, to Ideas › Mine, where the raiser follows it (DESIGN_RULES §8, §9). Props in.
 import { useEffect, useRef, useState } from "react";
 import type { OrbState } from "thinking-orbs/engine";
@@ -31,13 +31,13 @@ function Working({ work }: { work: Work }) {
 
 const PAGE = 5;
 
-/** `why`: who really answers (plan OVL, D25), known only where the page has the reduced state; without it the line is the one of the demo. */
+/** `why`: who really answers, known only where the page has the reduced state; without it the line is the one of the demo. */
 export type Sent = { role: string; names: string[]; deputies: string[]; date: string; why?: AnswerWhy; nobody?: boolean };
 // `nobody`: the page knows the desks and nobody can answer (answeringDesk gave null); the line says it waits instead of naming a desk.
 
 /**
- * Who a desk's row says holds it: its holders; on a vacant desk who gets it instead - the deputy role's holders, else the seat above (plan REM, R1,
- * plan OVL D25: a raise to a vacant desk is accepted and the person above answers) - else that it waits until someone sits there.
+ * Who a desk's row says holds it: its holders; on a vacant desk who gets it instead - the deputy role's holders, else the seat above (R1,
+ * A raise to a vacant desk is accepted and the person above answers) - else that it waits until someone sits there.
  */
 export function deskWho(d: Desk, t: (key: MessageKey, params?: Record<string, string | number>) => string): string {
   if (!d.vacant) return d.holders.join(", ");

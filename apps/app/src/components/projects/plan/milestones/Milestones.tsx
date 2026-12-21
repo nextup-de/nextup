@@ -32,7 +32,7 @@ export function Milestones({ p, jira }: ToolProps) {
   const shown = cards.filter((card) => (!needle || card.milestone.title.toLowerCase().includes(needle)) && (only === null || (only === "shipped") === (card.state === "shipped")));
   const openCount = cards.filter((card) => card.state !== "shipped").length;
   const editor = rights.addStep;
-  // A Jira chip only while the company's Jira and the project's sync are both on (D5, D24).
+  // A Jira chip only while the company's Jira and the project's sync are both on.
   const syncing = jira.state === "synced" && p.sync?.system === "jira" && p.sync.on;
 
   const ship = (card: MilestoneCard) => {
@@ -101,7 +101,7 @@ export function Milestones({ p, jira }: ToolProps) {
   </section>;
 }
 
-/** The milestone's Jira version (D9): a link while it exists, 'waiting' only for one NextUp will create, and the write's own state. An imported one is read-only and never waits. */
+/** The milestone's Jira version: a link while it exists, 'waiting' only for one NextUp will create, and the write's own state. An imported one is read-only and never waits. */
 function VersionChips({ m }: { m: Milestone }) {
   const t = useT();
   const ext = m.external ?? null;

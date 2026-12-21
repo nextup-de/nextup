@@ -1,4 +1,4 @@
-// What a result needs that more than one RES task asks (plan RES, D26). Pure: a project and the loop rules in, an answer out. The one
+// What a result needs that more than one RES task asks. Pure: a project and the loop rules in, an answer out. The one
 // place that knows when a reward is possible, which baseline waits for a second person, and which steps are still open.
 import { usersOfRole, type Me } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
@@ -6,23 +6,23 @@ import { REWARD_REMIND_DAYS } from "@/features/clock/kinds/project";
 import type { LoopRules } from "@/features/loop/rules";
 import type { ReducedProject, Step } from "./types";
 
-/** The Done sheet's reason for a dropped step: 1 to this many characters (D13). */
+/** The Done sheet's reason for a dropped step: 1 to this many characters. */
 export const DROP_WHY_MAX = 400;
-/** The reason for sending a result back: 1 to this many characters (D14). */
+/** The reason for sending a result back: 1 to this many characters. */
 export const QUESTION_WHY_MAX = 400;
-/** The text of an 'ask the sponsor': 1 to this many characters (D19). */
+/** The text of an 'ask the sponsor': 1 to this many characters. */
 export const HELP_TEXT_MAX = 1000;
 
-/** Can this company pay out a reward at all: it measures, recognises and has a reward rule (D16). */
+/** Can this company pay out a reward at all: it measures, recognises and has a reward rule. */
 export const rewardPossible = (rules: Pick<LoopRules, "measure" | "recognition" | "reward">): boolean =>
   rules.measure && rules.recognition && rules.reward.kind !== "none";
 
-/** A baseline number that waits for a second person before the start: planning, a number baseline, a reward possible, not confirmed yet (D16). */
+/** A baseline number that waits for a second person before the start: planning, a number baseline, a reward possible, not confirmed yet. */
 export const baselineNeedsConfirm = (p: Pick<ReducedProject, "status" | "baseline">, rules: Pick<LoopRules, "measure" | "recognition" | "reward">): boolean =>
   p.status === "planning" && p.baseline !== null && !p.baseline.none && rewardPossible(rules) && !p.baseline.confirmed;
 
 /**
- * May this person confirm the baseline that waits (D16): the accepted sponsor, or a holder of the route's deputy role; a manager only when
+ * May this person confirm the baseline that waits: the accepted sponsor, or a holder of the route's deputy role; a manager only when
  * the project has no accepted sponsor and the deputy role has no holder. Never the lead, never who typed the baseline.
  */
 export function mayConfirmBaseline(p: ReducedProject, state: Pick<State, "rules" | "routes" | "seats">, me: Me, isManager: boolean): boolean {
@@ -35,11 +35,11 @@ export function mayConfirmBaseline(p: ReducedProject, state: Pick<State, "rules"
   return isManager && sponsor === null && (deputyRole === null || usersOfRole(state.seats, deputyRole).length === 0);
 }
 
-/** The day recognition is due: REWARD_REMIND_DAYS after the reward became due, while it is; else null (D17). */
+/** The day recognition is due: REWARD_REMIND_DAYS after the reward became due, while it is; else null. */
 export const recognitionDueDay = (p: Pick<ReducedProject, "rewardDue" | "rewardDueDay">): number | null =>
   p.rewardDue && p.rewardDueDay !== null ? p.rewardDueDay + REWARD_REMIND_DAYS : null;
 
-/** The steps still to do: not in Done and not dropped (D13). */
+/** The steps still to do: not in Done and not dropped. */
 export const openStepsOf = (p: Pick<ReducedProject, "steps">): Step[] => p.steps.filter((s) => s.column !== "done" && !s.dropped);
 
 /**

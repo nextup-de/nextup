@@ -30,7 +30,7 @@ export async function loadAssistSettings(companyId: string): Promise<AssistSetti
   return {
     enabled: cfg?.assistant ?? false,
     ceiling: ceilingOf(cfg?.classificationCeiling),
-    // The assist_turns rule first, else CompanyConfig.retentionDays, else 90 (GDP D16).
+    // The assist_turns rule first, else CompanyConfig.retentionDays, else 90.
     retentionDays: effectiveRules(rule ? [rule] : [], cfg).assist_turns ?? 90,
     dpaSignedAt: cfg?.dpaSignedAt ?? null,
     patterns: cfg?.redactPatterns ?? [],
@@ -38,7 +38,7 @@ export async function loadAssistSettings(companyId: string): Promise<AssistSetti
   };
 }
 
-/** CompanyConfig.aiRouting: may the brain propose the routing of a raised idea (docs/plans AIP D6). */
+/** CompanyConfig.aiRouting: may the brain propose the routing of a raised idea. */
 export async function loadAiRouting(companyId: string): Promise<boolean> {
   const cfg = await getDb().companyConfig.findUnique({ where: { companyId }, select: { aiRouting: true } });
   return cfg?.aiRouting ?? false;

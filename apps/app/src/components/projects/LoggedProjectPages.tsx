@@ -32,7 +32,7 @@ export function LoggedProjectPages({ p, onBack, agent, editor }: { p: ReducedPro
   const base = href("/projects/" + p.id);
   const pageUrl = (id: string) => base + "?page=" + encodeURIComponent(id);
   const requested = params.get("page") ?? tabToPage(params.get("tab") ?? "");
-  // A draft that has not started lists its setup first and opens on it (plan SET).
+  // A draft that has not started lists its setup first and opens on it.
   const setup = isOpenDraft(p);
   const current = showsSetup(setup, params.get("page")) ? SETUP_PAGE : pages.find((page) => page.id === requested)?.id ?? pages[0]?.id;
   const title = (page: ProjectPage) => hasDefaultTitle(page) ? t(page.title as MessageKey) : page.title;

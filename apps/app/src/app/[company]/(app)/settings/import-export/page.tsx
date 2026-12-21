@@ -1,4 +1,4 @@
-// Settings -> Import and export (API D13): structure in from CSV files, checked first, and out again. Admin only.
+// Settings -> Import and export: structure in from CSV files, checked first, and out again. Admin only.
 import { ImportExport } from "@/components/settings/ImportExport";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { SectionCard } from "@/components/ui/elements";

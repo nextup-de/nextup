@@ -1,5 +1,5 @@
 // The names on old events as they leave the server, once the person behind them has been pseudonymised
-// (GDP D15, FX5). Pure. The stored event never changes: this rewrites a copy, by id only. A name is never
+//. Pure. The stored event never changes: this rewrites a copy, by id only. A name is never
 // compared, so free text and the fields that hold names without an id (`affected`, `seenBy`) stay as written.
 import type { SeatRow } from "@/features/auth/identity";
 import { HANDLE_PREFIX } from "@/features/auth/handle";

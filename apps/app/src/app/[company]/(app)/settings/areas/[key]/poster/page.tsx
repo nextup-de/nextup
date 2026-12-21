@@ -1,4 +1,4 @@
-// The printable QR poster of one area (FLR D13): ?size=a4|a5, ?lang=en|de|both. Admin only.
+// The printable QR poster of one area: ?size=a4|a5, ?lang=en|de|both. Admin only.
 import { notFound } from "next/navigation";
 import { AreaPoster, type PosterLang, type PosterSize, type PosterText } from "@/components/settings/AreaPoster";
 import { SettingsHead } from "@/components/settings/SettingsParts";

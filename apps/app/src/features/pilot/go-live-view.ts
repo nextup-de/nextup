@@ -1,4 +1,4 @@
-// What the Go-live page shows per stage (PIL-B1). Pure: the stage, the checks and the reminders switch in,
+// What the Go-live page shows per stage. Pure: the stage, the checks and the reminders switch in,
 // the track, the meaning rows, the switch and the dialog lines out. No rule lives here: the server decides
 // (moveStageAction), so a switch shown here is a courtesy and a refusal there is the answer.
 import type { MessageKey } from "@/i18n";
@@ -64,7 +64,7 @@ export type GoLiveViewInput = {
   now: Date;
 };
 
-// Go-live is about the move to pilot: a check the pilot needs counts as needed here (Q9.7).
+// Go-live is about the move to pilot: a check the pilot needs counts as needed here.
 const count = (cs: readonly GoLiveCheck[], level: GoLiveCheck["level"]) => {
   const of = cs.filter((c) => levelAt(c, "pilot") === level);
   return { done: of.filter((c) => c.state === "done").length, total: of.length };

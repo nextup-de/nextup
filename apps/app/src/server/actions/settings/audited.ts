@@ -1,4 +1,4 @@
-// A settings or member change and its audit row in one database transaction (GDP-C1, D11). Not a
+// A settings or member change and its audit row in one database transaction. Not a
 // "use server" module. If the audit row cannot be written the transaction rolls back and the caller gets
 // `{ ok: false }` to turn into its own error: a success is never shown without the row.
 import { getDb } from "@/lib/db/client";

@@ -1,5 +1,5 @@
 "use server";
-// /<company>/floor/pair: a shared device enters its pairing code once (FLR-D1, D10, D11). No session is needed;
+// /<company>/floor/pair: a shared device enters its pairing code once. No session is needed;
 // the code is the proof. Every attempt counts against `floorPair` before anything is looked up.
 import { cookies } from "next/headers";
 import {

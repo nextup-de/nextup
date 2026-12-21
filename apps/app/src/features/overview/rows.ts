@@ -1,4 +1,4 @@
-// The Overview's cells, from the case and the company's seats (MET D17). Pure: no React, no clock.
+// The Overview's cells, from the case and the company's seats. Pure: no React, no clock.
 // Roles come first, holders second; a name is a label, never a key.
 import type { SeatRow } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";

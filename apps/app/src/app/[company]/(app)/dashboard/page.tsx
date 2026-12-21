@@ -1,4 +1,4 @@
-// MANAGER home, the Dashboard: the wait ledger per unit and role against a baseline (MET D19, D21).
+// MANAGER home, the Dashboard: the wait ledger per unit and role against a baseline.
 // The query names only `unit` and one of the fixed periods. With a database and a signed-in manager the numbers
 // come from the log (companyAdminOf first); without either, the board counts the browser's own log.
 import { DashboardBoard } from "@/components/dashboard/shared/DashboardBoard";

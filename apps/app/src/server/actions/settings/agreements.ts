@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/go-live: the Agreements card (Q9.4). A company admin records each agreement signed
+// /<company>/settings/go-live: the Agreements card. A company admin records each agreement signed
 // outside the software, or that it is not needed. The company id is the guard's, never the form's. A refusal
 // is a reason, not a text: the card picks the message.
 import { revalidatePath } from "next/cache";

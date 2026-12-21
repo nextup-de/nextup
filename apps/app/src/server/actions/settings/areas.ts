@@ -1,5 +1,5 @@
 "use server";
-// Settings -> Areas (FLR-A1). One action per change: companyAdminOf -> load the company's knowledge ->
+// Settings -> Areas. One action per change: companyAdminOf -> load the company's knowledge ->
 // pure rule (checkArea) -> lib/db/floor.ts -> audit row -> revalidate. The company id is the guard's,
 // never the form's; unit, role and area ids from the form are checked against that company.
 import { revalidatePath } from "next/cache";

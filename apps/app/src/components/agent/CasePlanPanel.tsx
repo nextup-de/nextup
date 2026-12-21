@@ -1,5 +1,5 @@
 "use client";
-// The planning run on the case page (plan AGT, D15, D19, D25): under the case, a desk holder or manager asks the agent for a planning draft; the latest
+// The planning run on the case page: under the case, a desk holder or manager asks the agent for a planning draft; the latest
 // draft is shown labelled AI to the people who may read it, and the raiser sees only that one exists. What to show is the server's answer (loadPlanAction
 // reads the viewer's rights each time); this component holds no rule. A closed gate, the flag off or the demo show nothing, never an error. Everything the
 // brain wrote is shown as text, never as markup.

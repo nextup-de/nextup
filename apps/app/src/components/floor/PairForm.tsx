@@ -1,5 +1,5 @@
 "use client";
-// The pairing page's one field (FLR-D1). Plain: the floor shell (FLR-B1) wraps it later.
+// The pairing page's one field. Plain: the floor shell wraps it later.
 import { useState, useTransition } from "react";
 import { useT } from "@/i18n/client";
 import { pairDeviceAction, type PairState } from "@/server/actions/floor-pair";

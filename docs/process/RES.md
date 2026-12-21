@@ -62,7 +62,7 @@ is wired into `inboxItems` and returns nothing until RES-E1.
 ## Loop
 
 A result closes in one short loop. Everything below is an event on the project; nothing is edited. The acceptance is
-`apps/app/tests/e2e/db/res.spec.ts`.
+`apps/app/tests/e2e/db/project-results.spec.ts`.
 
 1. **The baseline's second person (D16, D29, D30).** Where a reward is possible (measure and recognition on, a reward other than
    none) and the baseline is a number, the project cannot start until a second person confirms it (`project.baseline.confirmed`): the

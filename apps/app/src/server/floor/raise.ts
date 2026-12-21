@@ -1,4 +1,4 @@
-// A raise from a shop-floor area (plan FLR, D7): the case lands on a seat of the area's role, signed in
+// A raise from a shop-floor area: the case lands on a seat of the area's role, signed in
 // as the floor user or as system:floor, and the reporter gets a reference. Not a "use server" module:
 // the floor actions call it (server/actions/floor.ts).
 import { randomBytes, randomUUID } from "node:crypto";
@@ -33,13 +33,13 @@ export type FloorRaiseResult =
 
 const REFERENCE_TRIES = 8;
 
-/** The route a floor area's raises belong to (plan GAT, D34): the first route, in the seed's order, whose owner seat is a seat of the area's role; none when no route is owned by it. */
+/** The route a floor area's raises belong to: the first route, in the seed's order, whose owner seat is a seat of the area's role; none when no route is owned by it. */
 function areaRouteId(seed: Pick<Seed, "routes" | "seats">, areaRoleId: string): string | null {
   const seats = seed.seats ?? [];
   return seed.routes.find((r) => r.ownerSeatId != null && seats.some((s) => s.id === r.ownerSeatId && s.roleId === areaRoleId))?.id ?? null;
 }
 
-/** The deputy role of the route the area's role owns (plan OVL, D23): the first route, in the seed's order, that names it as owner by role or by seat; null when none does or it has no deputy role. */
+/** The deputy role of the route the area's role owns: the first route, in the seed's order, that names it as owner by role or by seat; null when none does or it has no deputy role. */
 function deputyRoleOf(seed: Pick<Seed, "routes" | "seats">, areaRoleId: string): string | null {
   const seats = seed.seats ?? [];
   const owns = seed.routes.find((r) => r.ownerRoleId === areaRoleId || (r.ownerSeatId != null && seats.some((s) => s.id === r.ownerSeatId && s.roleId === areaRoleId)));
@@ -80,7 +80,7 @@ export async function raiseFromFloor(
     actorUserId = user.id;
   }
 
-  // Review comes first (plan GAT, D34: the same review as the web, whatever the channel). When review applies to the area's route and a review seat is
+  // Review comes first (the same review as the web, whatever the channel). When review applies to the area's route and a review seat is
   // free of the raiser, the raise is placed on that seat: the area's own role is not asked, so a vacant area is no obstacle.
   const seed = await companySeed({ id: companyId, seedJson: company.seedJson, stage: company.stage });
   const config = seed.approvals ?? EMPTY_APPROVAL_CONFIG;
@@ -108,7 +108,7 @@ export async function raiseFromFloor(
       holders.map((h) => ({ id: h.id, label: h.name, userId: h.userId, sort: h.sort })),
       active.map((u) => u.id),
     );
-    // A role nobody sits in (decisions Q1.10, OVL D23): the first seat with a user of the deputy role of the route it owns takes the raise, else the seat above
+    // A role nobody sits in: the first seat with a user of the deputy role of the route it owns takes the raise, else the seat above
     // it. Only with neither is it refused.
     const deputyRole = seat ? null : deputyRoleOf(seed, area.roleId);
     const deputyHolders = deputyRole === null ? [] : await db.orgRoleHolder.findMany({
@@ -188,7 +188,7 @@ export async function floorUserFromCookie(companyId: string): Promise<{ id: stri
 }
 
 /**
- * The second limit for an anonymous browser (FX6): it can drop its cookie and be new again, so it also counts
+ * The second limit for an anonymous browser: it can drop its cookie and be new again, so it also counts
  * by address. A paired device does not: its token cannot be made up, and a shared tablet is many people.
  */
 export async function floorAddressLimit(bucket: "floorCodeAddress" | "floorStatusAddress" | "floorRaiseAddress", deviceKey: string, scope?: string): Promise<string | null> {
@@ -199,7 +199,7 @@ export async function floorAddressLimit(bucket: "floorCodeAddress" | "floorStatu
 
 /**
  * The rate-limit key of this browser: `d:<device id>` when it is a paired shared device, else
- * `a:<anon id>`; the anon cookie is set when missing (D10). Only a server action may set cookies.
+ * `a:<anon id>`; the anon cookie is set when missing. Only a server action may set cookies.
  */
 export async function floorDeviceOf(slug: string, companyId: string, mayWrite: boolean): Promise<FloorDevice> {
   const jar = await cookies();

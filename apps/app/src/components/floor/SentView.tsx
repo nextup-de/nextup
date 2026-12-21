@@ -1,6 +1,6 @@
 "use client";
 // The reference, once: two groups of four digits and a printable slip with the QR of the status page.
-// With no reference to show it says so and offers the way back (plan FLR, D8).
+// With no reference to show it says so and offers the way back.
 import Link from "next/link";
 import { useEffect } from "react";
 import { useT } from "@/i18n/client";

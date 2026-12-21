@@ -33,7 +33,7 @@ export type Step = {
   /** The milestone this step belongs to; null when none. */
   milestoneId?: string | null;
   column: StepColumn;
-  /** Dropped on the Done sheet (D13): it stays on the board, struck through, and counts in no total. Null/absent while it is not. */
+  /** Dropped on the Done sheet: it stays on the board, struck through, and counts in no total. Null/absent while it is not. */
   dropped?: { why: string; day: number; byUserId: string | null } | null;
   /** Why it moved last (a blocked step says what blocks it). */
   why: string;
@@ -47,29 +47,29 @@ export type Step = {
   startedDay: number | null;
   doneDay: number | null;
   external: { system: string; key: string; url?: string } | null;
-  /** Who the step is for: the lead, the sponsor or the team (a template's step, F6). Absent on a step added by hand and on legacy steps. */
+  /** Who the step is for: the lead, the sponsor or the team (a template's step). Absent on a step added by hand and on legacy steps. */
   role?: StepRole;
 };
 
-/** A named point in the plan that steps belong to (plan PLN, D3). */
+/** A named point in the plan that steps belong to. */
 /**
- * The Jira version a milestone is twinned with (plan JSY, D9, D20). Set only by the sync actor. `owned`: the sync created it
+ * The Jira version a milestone is twinned with. Set only by the sync actor. `owned`: the sync created it
  * for this very milestone, or adopted it by its exact marker, so the sync may write it. `imported`: made from a Jira version
  * nobody here owns: its title, dates, description and released are read-only in NextUp (its steps may still be attached).
  * `key` is the version's id as a string.
  */
 export type MilestoneExternal = { system: "jira"; key: string; url: string; mode: "owned" | "imported" };
-/** A write to Jira the sync has not finished (D22): shown as a pending or failed state and retried; set and cleared only by the sync actor. */
+/** A write to Jira the sync has not finished: shown as a pending or failed state and retried; set and cleared only by the sync actor. */
 export type MilestoneSync = { state: "pending" | "failed"; op: "create" | "update" | "archive" | "fixVersion"; why?: string };
 export type Milestone = {
   id: string; title: string; startDay: number | null; dueDay: number; note: string; shipped: boolean; shippedDay: number | null;
   external?: MilestoneExternal | null;
   sync?: MilestoneSync | null;
 };
-/** What stays of a removed milestone (D22): the sync archives its owned version from this and never imports it again. Replay-derived, not stored. */
+/** What stays of a removed milestone: the sync archives its owned version from this and never imports it again. Replay-derived, not stored. */
 type MilestoneTombstone = { id: string; title: string; external: MilestoneExternal | null; day: number };
 
-/** A question of a form as saved (plan REQ, D4). `options` only for a choice. */
+/** A question of a form as saved. `options` only for a choice. */
 export type FormFieldKind = "short" | "long" | "choice" | "date";
 export type FormField = { id: string; kind: FormFieldKind; label: string; required: boolean; options?: string[] };
 export type FormFieldInput = FormField;
@@ -100,7 +100,7 @@ export type Baseline =
   | ({ none: false; metric: string; unit: string; value: number; better: "up" | "down"; source: string; day: number; by: string } & BaselineRevision)
   | ({ none: true; why: string; day: number; by: string } & BaselineRevision);
 
-/** What RES adds to either baseline (D16): who typed it, the revision's identity, and the second person's confirmation. */
+/** What RES adds to either baseline: who typed it, the revision's identity, and the second person's confirmation. */
 type BaselineRevision = {
   /** The user who typed it (the actorUserId of project.baseline): never the one who confirms it. */
   byUserId?: string | null;
@@ -124,7 +124,7 @@ export type Measure = {
   sourceKind: "typed" | "import" | "system";
   sourceInfo: MeasureSource;
   impact: MeasureImpact | null;
-  /** Counts for a KPI or a reward only when confirmed (LOOP/D18). */
+  /** Counts for a KPI or a reward only when confirmed. */
   confirmed: boolean;
   confirmedByUserId: string | null;
   confirmedDay: number | null;
@@ -133,7 +133,7 @@ export type Measure = {
   changePct: number | null;
   /** The project.measured event that wrote this revision: its identity. A questioning or confirmation names it (RES review, 12 Nov). Absent on a seed. */
   eventId?: string | null;
-  // A result that closes properly (plan RES, D14).
+  // A result that closes properly.
   /** Questioned once: the check counts as not measured until the lead enters it again. */
   sentBack: boolean;
   /** The lead entered the check again after a send-back; the confirm clock started over. */
@@ -172,14 +172,14 @@ export type ProjectStatus = "planning" | "running" | "measuring" | "measured" | 
 /** Late start or late measure: on the deputy's desk too, like a late decision. */
 export type ProjectEscalation = {
   to: string; toSeatId: string | null; toRoleId: string | null; from: string; day: number; live: boolean; what: "start" | "measure" | "draft" | "stalled";
-  /** stalled: the sponsor the escalation went to (D12); null when it went to a seat. */
+  /** stalled: the sponsor the escalation went to; null when it went to a seat. */
   toUserId?: string | null };
 
 export type ReducedProject = {
   /** null: no page event yet; use the default pages. */
   pages: ProjectPage[] | null;
   milestones: Milestone[];
-  /** Milestones removed from this project, newest last (plan JSY); absent on a project that never removed one. */
+  /** Milestones removed from this project, newest last; absent on a project that never removed one. */
   milestoneTombstones?: MilestoneTombstone[];
   forms: Form[];
   requests: Request[];
@@ -234,31 +234,31 @@ export type ReducedProject = {
   overdue: boolean;
   escalated: ProjectEscalation | null;
   history: CaseEvent[];
-  // The project draft (plan SET). A project opened without `draft: true` has the empty values.
-  /** A yes with draft: true opened it and it has not started (D8, D9: still status "planning"). */
+  // The project draft. A project opened without `draft: true` has the empty values.
+  /** A yes with draft: true opened it and it has not started (still status "planning"). */
   draft: boolean;
-  /** "pending" while the person named to set it up has not answered; "taken" otherwise, also for every legacy project (D11). */
+  /** "pending" while the person named to set it up has not answered; "taken" otherwise, also for every legacy project. */
   leadState: "taken" | "pending";
   /** The working day the lead was asked (the yes, or a project.handed on the draft); null when nobody was. */
   leadAskedDay: number | null;
-  /** The template the board steps came from, by key and exact version (D16). */
+  /** The template the board steps came from, by key and exact version. */
   template: { key: string; version: number } | null;
   invites: Invite[];
   /** The one accepted sponsor (a new accepted sponsor replaces the old). */
   sponsorUserId: string | null;
   /** People invited as followers (added at once). */
   followerUserIds: string[];
-  /** project.goal: what for and what counts as done (D17); doneBy is a working-day number. */
+  /** project.goal: what for and what counts as done; doneBy is a working-day number. */
   goal: { goal: string; doneWhen: string; doneBy: number | null; brief: string } | null;
-  /** The draft's start day while it has one (D14); null before the lead takes it. The project's `dueDay` follows it. */
+  /** The draft's start day while it has one; null before the lead takes it. The project's `dueDay` follows it. */
   startDay: number | null;
-  /** The day the last approval was asked for; always null until GAT (D14). */
+  /** The day the last approval was asked for; null while no approval was asked for. */
   approvalsPendingSince: number | null;
-  /** The decider's line to the raiser (D10). */
+  /** The decider's line to the raiser. */
   raiserNote: string;
   /** Who said yes (the decider's user id); null on a legacy log without one. */
   deciderUserId: string | null;
-  // A project that keeps moving (plan MOV). A project nobody touched with those events has the empty values.
+  // A project that keeps moving. A project nobody touched with those events has the empty values.
   /** The done-by working day: the goal's, else startedDay + DONE_BY_DEFAULT_DAYS, replaced by the latest project.doneby.moved; null before the start. */
   doneBy: number | null;
   /** Every project.doneby.moved, in order. */
@@ -266,7 +266,7 @@ export type ReducedProject = {
   /** The last day of a pause; null when not paused. */
   pausedUntil: number | null;
   pauseWhy: string;
-  /** The latest day the project saw activity (D12). */
+  /** The latest day the project saw activity. */
   lastActivityDay: number | null;
   /** project.howwework: 1-5 (Monday to Friday); null = the weekday of startedDay. */
   checkInWeekday: number | null;
@@ -275,13 +275,13 @@ export type ReducedProject = {
   leadVacatedDay: number | null;
   /** The latest project.update. */
   latestUpdate: { text: string; week: number; day: number; byUserId: string | null } | null;
-  // A result that closes properly (plan RES). A project nobody touched with those events has the empty values.
-  /** The day the latest result's confirmation made the reward due (D17), while rewardDue holds; else null. */
+  // A result that closes properly. A project nobody touched with those events has the empty values.
+  /** The day the latest result's confirmation made the reward due, while rewardDue holds; else null. */
   rewardDueDay: number | null;
-  /** Every project.help.asked (D19). */
+  /** Every project.help.asked. */
   helpAsks: HelpAsk[];
-  // Review and approvals (plan GAT). Optional so no project constructor changes: read it as `p.waitsForApproval ?? false`.
-  /** The draft waits for an approval run (D21): the draft shows 'Waits for approval' and Start is refused. */
+  // Review and approvals. Optional so no project constructor changes: read it as `p.waitsForApproval ?? false`.
+  /** The draft waits for an approval run: the draft shows 'Waits for approval' and Start is refused. */
   waitsForApproval?: boolean;
 };
 

@@ -1,4 +1,4 @@
-// Accounts created by Microsoft sign-in (IDN/D11, D12): the user row, its handle and, for a leader or
+// Accounts created by Microsoft sign-in: the user row, its handle and, for a leader or
 // manager whose department matches a unit, a seat in that unit's top role.
 // Every query names the company at the top level, so the tenant guard sees it.
 import type { User } from "@prisma/client";

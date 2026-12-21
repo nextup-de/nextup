@@ -13,7 +13,7 @@ import type { ReducedProject } from "@/features/projects/types";
 import { currentStep, runsOf } from "@/features/approvals/steps";
 import type { CaseApprovals } from "@/features/approvals/types";
 
-// By id (IDN/D8): a case sits on one seat; everyone who holds that seat's role (or the escalated-to role) has it.
+// By id: a case sits on one seat; everyone who holds that seat's role (or the escalated-to role) has it.
 export const onDeskOf = (c: ReducedCase, me: Me): boolean => holdsRole(me, c.assigneeRoleId) || holdsRole(me, c.escalated?.toRoleId ?? null);
 export const inboxOf = (state: State, me: Me) => state.cases.filter((c) => onDeskOf(c, me) && c.open);
 export const mineOf = (state: State, me: Me) => state.cases.filter((c) => me.userId !== null && c.fromUserId === me.userId);
@@ -56,7 +56,7 @@ export type Affected = { name: string; userId: string | null; day: number; why?:
 export type Comment = { id: string; by: string; byUserId?: string | null; text: string; day: number; rescore: boolean; notice?: NoticeChannel | null };
 
 /**
- * Everyone who stands behind a case: who said it affects them too, and the raisers of the cases merged into it (SEE D17), once per user id,
+ * Everyone who stands behind a case: who said it affects them too, and the raisers of the cases merged into it, once per user id,
  * with the day they said it or the case was merged. `mergedIn` is the reducer's own list when the caller has it; without it the merges are read
  * from the log: a merge counts when its case was still undecided, not withdrawn and not merged before, and points at this case.
  */
@@ -121,7 +121,7 @@ export const commentsOn = (log: EventLog, caseId: string): Comment[] =>
 export const rescoresOn = (log: EventLog, caseId: string): Comment[] => commentsOn(log, caseId).filter((m) => m.rescore);
 
 
-// ── The journey of one case (plan SEE, D11, D13): where it has been and where it is, as plain ids and day numbers ──────────────────────────
+// ── The journey of one case: where it has been and where it is, as plain ids and day numbers ──────────────────────────
 
 export type JourneyStageId = "raised" | "review" | "desk" | "discussion" | "decision" | "approval" | "project";
 export type JourneyState = "done" | "now" | "late" | "todo" | "skipped";
@@ -132,7 +132,7 @@ export type JourneyOutcome =
   | { kind: "withdrawn" }
   | { kind: "merged"; into: string }
   | { kind: "cameBack"; day: number }
-  // Review and approvals (plan GAT, D12, D21, D32): the review forwarded the idea (the clock when `auto`), sent it back to its author or ended with the case;
+  // Review and approvals: the review forwarded the idea (the clock when `auto`), sent it back to its author or ended with the case;
   // the yes waits for approval; an approval run ended with its final yes or with a no.
   | { kind: "forwarded"; auto: boolean }
   | { kind: "sentBack" }
@@ -144,7 +144,7 @@ export type JourneyOutcome =
 /** `roleId`: the role that holds the stage (null for raised and project); `day`: when it was done; `dueDay`: by when it is due. */
 export type JourneyStage = {
   id: JourneyStageId; state: JourneyState; roleId: string | null; day: number | null; dueDay: number | null; outcome: JourneyOutcome | null;
-  /** An approval stage: the run it shows (several runs of one case are several stages, oldest first) and whether it asked only what a decided case lacked (D33). */
+  /** An approval stage: the run it shows (several runs of one case are several stages, oldest first) and whether it asked only what a decided case lacked. */
   runId?: string; supplement?: boolean;
 };
 /** `seats` and `councils` name the role of the review seat and of a council step's secretary; without them those stages have no role. */
@@ -157,7 +157,7 @@ const PROJECT_OUTCOME: Record<ReducedProject["status"], Extract<JourneyOutcome, 
   planning: "settingUp", running: "started", measuring: "done", measured: "measured", recognised: "recognised", stopped: "stopped",
 };
 
-/** The review stage (plan GAT, D12, D14): only for a case that had a review. Pending it is now, or late past the days it was given; forwarded it is done, with the day the forward was written. */
+/** The review stage: only for a case that had a review. Pending it is now, or late past the days it was given; forwarded it is done, with the day the forward was written. */
 function reviewStage(c: ReducedCase, opts: JourneyOpts): JourneyStage | null {
   const r = c.review;
   if (r === null) return null;
@@ -173,7 +173,7 @@ function reviewStage(c: ReducedCase, opts: JourneyOpts): JourneyStage | null {
 const stepRole = (step: NonNullable<ReturnType<typeof currentStep>>, opts: JourneyOpts): string | null =>
   step.kind === "council" ? opts.councils?.find((k) => k.id === step.councilId)?.secretaryRoleId ?? null : step.roleId ?? null;
 
-/** One approval run as a stage (plan GAT, D21, D32, D33): waiting on its current step, or done with the final yes or the no, with the day of its last answer. */
+/** One approval run as a stage: waiting on its current step, or done with the final yes or the no, with the day of its last answer. */
 function approvalStage(run: CaseApprovals, opts: JourneyOpts): JourneyStage {
   const base = { id: "approval" as const, runId: run.runId, supplement: run.supplement };
   const step = currentStep(run);
@@ -187,7 +187,7 @@ function approvalStage(run: CaseApprovals, opts: JourneyOpts): JourneyStage {
 }
 
 /**
- * The stages of one case, in order: raised, desk, discussion, decision, project (D11). A stage the company switched off is not in the list; a
+ * The stages of one case, in order: raised, desk, discussion, decision, project. A stage the company switched off is not in the list; a
  * discussion that never happened is skipped once the case ended without one, and so is the project after a no, a withdrawal or a merge. A case that
  * came back (a revisit, a second look that was not upheld) has its desk stage now again, with the day it came back, and its decision open.
  */
@@ -201,10 +201,10 @@ export function journeyOf(c: ReducedCase, project: ReducedProject | null | undef
   const talkLate = inTalk && !talk.ready && expected !== null && opts.today > expected;
   const stages: JourneyStage[] = [{ id: "raised", state: "done", roleId: null, day: c.raisedDay, dueDay: null, outcome: null }];
 
-  // The review (plan GAT, D12): between the raise and the desk, only for a case that had one.
+  // The review: between the raise and the desk, only for a case that had one.
   const review = reviewStage(c, opts);
   if (review) stages.push(review);
-  // While the review holds the raise the desk has not got it yet; while the yes waits for approval the case is off the desk (D21).
+  // While the review holds the raise the desk has not got it yet; while the yes waits for approval the case is off the desk.
   const inReview = c.review !== null && c.review.state === "pending";
   const approving = c.approvals !== null && !c.approvals.done && !c.approvals.supplement && c.decided === null;
 
@@ -234,7 +234,7 @@ export function journeyOf(c: ReducedCase, project: ReducedProject | null | undef
   } else if (m !== null) {
     decision = { id: "decision", state: "done", roleId: null, day: m.day, dueDay: null, outcome: { kind: "merged", into: m.into } };
   } else if (approving && c.approvals) {
-    // The desk said 'Yes, if approved': that is its answer; the decision is final when the approval run ends (D21).
+    // The desk said 'Yes, if approved': that is its answer; the decision is final when the approval run ends.
     decision = { id: "decision", state: "done", roleId: null, day: c.approvals.since, dueDay: null, outcome: { kind: "provisional" } };
   } else {
     // Only a discussion that is ready, or no discussion once the desk is on it, leaves the decision itself as the open step.
@@ -242,7 +242,7 @@ export function journeyOf(c: ReducedCase, project: ReducedProject | null | undef
   }
   stages.push(decision);
 
-  // The approvals (plan GAT, D21, D32, D33): one stage per run, oldest first - every finished run and the active one. A run the case's reopen ended stays
+  // The approvals: one stage per run, oldest first - every finished run and the active one. A run the case's reopen ended stays
   // before the run that follows it, and a supplement run is a later approval in the same place.
   if (c.approvals !== null || c.approvalRuns.length > 0) {
     for (const { run } of [...runsOf(c)].reverse()) stages.push(approvalStage(run, opts));
@@ -251,7 +251,7 @@ export function journeyOf(c: ReducedCase, project: ReducedProject | null | undef
   if (opts.projects) {
     const gone = w !== null || m !== null || dec?.answer === "no";
     if (gone) stages.push({ id: "project", state: "skipped", roleId: null, day: null, dueDay: null, outcome: null });
-    // A draft that opened with 'Yes, if approved' does not begin until the approvals are in (plan GAT, D21).
+    // A draft that opened with 'Yes, if approved' does not begin until the approvals are in.
     else if (!project || (project.waitsForApproval && c.decided === null)) stages.push({ id: "project", state: "todo", roleId: null, day: null, dueDay: null, outcome: null });
     else {
       const stopped = project.stopped !== null, recognised = project.status === "recognised";

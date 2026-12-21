@@ -1,4 +1,4 @@
-// The agent's state, reduced from the log (plan AGT, D6, D11, D14): which projects have the agent on, what it suggested and what became of
+// The agent's state, reduced from the log: which projects have the agent on, what it suggested and what became of
 // each suggestion, the planning drafts per case, and where the daily run stands. Pure: a log and the reduced state in, a state out; the case
 // and project reducers know nothing of agent events and ignore them. Never imports a server module.
 import type { EventLog } from "@/features/cases/events";
@@ -13,7 +13,7 @@ const isKind = (k: unknown): k is AgentSuggestionKind => KINDS.includes(k as Age
 /** The template versions by key, as library.ts has them; a test passes its own map to preset the agent without changing the library. */
 export type TemplateMap = Record<string, readonly { version: number; agent?: boolean }[]>;
 
-/** Does the template the project was set up from switch the agent on? (D11) */
+/** Does the template the project was set up from switch the agent on? */
 const presetOf = (template: { key: string; version: number } | null, templates: TemplateMap): boolean =>
   template !== null && templates[template.key]?.find((t) => t.version === template.version)?.agent === true;
 

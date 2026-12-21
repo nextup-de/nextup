@@ -1,5 +1,5 @@
 "use client";
-// "By unit and role" (MET D11, D19): one line that opens (DESIGN_RULES §9); inside, the units as a tree that opens
+// "By unit and role": one line that opens (DESIGN_RULES §9); inside, the units as a tree that opens
 // level by level, or the roles, 20 a page. A row under 5 people is left out and only counted on the line itself,
 // "+2 too few" (shownRows); a unit with nothing in the period is left out too. No row names a person and none links anywhere.
 import { useState } from "react";

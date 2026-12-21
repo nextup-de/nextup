@@ -1,4 +1,4 @@
-// The pilot report as CSV (PIL D11), through features/api/csv.ts. Pure. One row per week for the company and one
+// The pilot report as CSV, through features/api/csv.ts. Pure. One row per week for the company and one
 // per unit and week; a hidden unit's numbers are empty and its `hidden` column says why.
 import { writeCsv } from "@/features/api/csv";
 import { PILOT_METRIC_KEYS, type PilotReport, type ZiRow } from "@/features/metrics/types";

@@ -1,5 +1,5 @@
 "use client";
-// How we work (D21): the weekday of the weekly check-in and a short note. The lead and managers set it, on the draft and on a
+// How we work: the weekday of the weekly check-in and a short note. The lead and managers set it, on the draft and on a
 // running project; everyone else reads it. One project.howwework event.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";

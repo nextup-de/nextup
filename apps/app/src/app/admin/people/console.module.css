@@ -1,4 +1,4 @@
-/* Shared by the console's People, Company data, Decisions, Support and Assistant pages (plan UIP, UIP-C1).
+/* Shared by the console's People, Company data, Decisions, Support and Assistant pages.
    It lives in a folder UIP-C1 owns; the components in components/admin import it from here.
    Values are those of Connectors.module.css and the elements, so the pages sit with the Connectors page. */
 .page { display: flex; flex-direction: column; gap: var(--nh-sp-16); max-width: 860px; font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--nh-ink); }

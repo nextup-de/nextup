@@ -29,7 +29,7 @@ export type GoalRow = {
   title: string; kpi: string; target: string; period: string; keywords: string[]; sort: number;
 };
 export type Knowledge = { units: UnitRow[]; roles: RoleRow[]; holders: HolderRow[]; rules: RuleRow[]; goals: GoalRow[];
-  /** Active users with a manager (D12), for the deputy rule. */
+  /** Active users with a manager, for the deputy rule. */
   managers?: { userId: string; managerId: string }[];
 };
 
@@ -133,7 +133,7 @@ export function seedParts(k: Knowledge): Pick<Seed, "depts" | "people" | "routes
     return [{ name: h.name, role: r.title, dept: unitById.get(r.orgUnitId)?.key ?? "", reportsTo: firstHolder(r.reportsToId) || null }];
   });
 
-  // D12: a route without a deputy role is covered by the first seat of the owner seat user's manager.
+  // A route without a deputy role is covered by the first seat of the owner seat user's manager.
   const managerOf = new Map((k.managers ?? []).map((m) => [m.userId, m.managerId]));
   const sortedHolders = bySort(k.holders);
   const managerSeat = (ownerRoleId: string): HolderRow | undefined => {
@@ -163,10 +163,10 @@ export function seedParts(k: Knowledge): Pick<Seed, "depts" | "people" | "routes
 
 /**
  * The Seed the pages read: `seed` with its structure, goals and rules replaced by the tables'
- * (D5). Whatever the stored seed holds for depts, people, routes, goals, promiseDays, outcomeDays
+ *. Whatever the stored seed holds for depts, people, routes, goals, promiseDays, outcomeDays
  * and spend is ignored; a company without rows gets none and the default rules.
  *
- * This is the compatibility selector that gives the reducer its old `Seed` shape until IDN.
+ * This is the compatibility selector that gives the reducer its old `Seed` shape.
  */
 export function structureSeed(seed: Seed, k: Knowledge, rules: CompanyRules): Seed {
   const parts = hasKnowledge(k) ? seedParts(k) : { depts: [], people: [], routes: [] };
@@ -184,7 +184,7 @@ export function holdersOfRole(k: Knowledge, roleId: string): HolderRow[] {
 /**
  * The seat above a desk, for the second escalation level: the first seat with someone on it up the
  * org chart (the role this one reports to, then that one's boss), else up the directory (the manager
- * of the person on the desk, then theirs; D12). Never a seat of the role itself or of a role in
+ * of the person on the desk, then theirs). Never a seat of the role itself or of a role in
  * `skip` (whoever holds the case already). null when nobody is above.
  */
 export function seatAbove(k: Pick<Knowledge, "roles" | "holders" | "managers">, roleId: string, skip: readonly string[] = []): HolderRow | null {
@@ -254,7 +254,7 @@ export function companyBrief(k: Knowledge, profile: Profile | null): string {
     lines.push("## Profile");
     if (profile.vision) lines.push("Vision: " + profile.vision);
     if (profile.mission) lines.push("Mission: " + profile.mission);
-    // eslint-disable-next-line -- AI prompt text (D9)
+    // eslint-disable-next-line -- AI prompt text
     if (profile.businessModel) lines.push("Business model: " + profile.businessModel);
     for (const p of profile.principles) lines.push("Principle: " + p);
     lines.push("");
@@ -274,7 +274,7 @@ export function companyBrief(k: Knowledge, profile: Profile | null): string {
     lines.push(`${"  ".repeat(n.depth)}- ${n.role.title} (${n.unit})${extra.length ? " - " + extra.join("; ") : ""}`);
   }
 
-  // eslint-disable-next-line -- AI prompt text (D9)
+  // eslint-disable-next-line -- AI prompt text
   lines.push("", "## Routing table (request type -> owner · deputy · buddy)");
   for (const r of [...k.rules].sort((a, b) => a.sort - b.sort)) {
     lines.push(`- [${r.key}] ${r.type} -> ${roleLabel(r.ownerRoleId)} · ${roleLabel(r.deputyRoleId)} · ${roleLabel(r.buddyRoleId)}; keywords: ${r.keywords.join(", ")}`);
