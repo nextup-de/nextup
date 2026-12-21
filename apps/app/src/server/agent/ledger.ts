@@ -8,7 +8,7 @@
 //   - kept: usage is unknown (timeout, disconnect, a failure without counts). The estimate stays as the month's cost and the call is logged as
 //     "usage unknown", never silently counted as free.
 // The cap is therefore a ceiling on what is reserved, not a hard monetary guarantee: a model that bills more than the estimate's maximum is not
-// capped by it. The proof is tests/db/agt-daily.test.ts, "reserves ..." (concurrent reservations against a nearly used up cap).
+// capped by it. The proof is tests/db/agent-daily.test.ts, "reserves ..." (concurrent reservations against a nearly used up cap).
 // Not a "use server" module.
 import { releaseAiCall, reserveAiCall, settleAiCall, type AiEstimate } from "@/lib/db/ai-usage";
 

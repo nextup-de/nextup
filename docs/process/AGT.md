@@ -160,7 +160,7 @@ The clock decides when; the agent writes what (Q7.17, D12).
   is settled with the reported usage. If the transport fails (a timeout or a disconnect), the usage is unknown: the estimate **stays** as the month's
   cost and is logged as such, so the app never counts that call as free, but a call the model bills above the estimate's maximum is not capped by it.
   The cap is a ceiling on what is reserved, not a guarantee of the bill. Describe it as that until the budget and concurrency proof
-  (`tests/db/agt-daily.test.ts`, "reserves ...") has run on the pilot stack.
+  (`tests/db/agent-daily.test.ts`, "reserves ...") has run on the pilot stack.
 - **The recorded brain in CI.** `services/brain/eval/recorded/` (`agent.json`, `plan_v2.json`, `hint.json`) holds recorded cases; the brain's pytest and
   the app's tests, including the acceptance, answer from them without a model. They prove the path and the schema. They say nothing of the quality of
   German plans or of the cost in production.

@@ -239,11 +239,11 @@ What the number is, and is not:
 
 Proof: `apps/app/tests/unit/aip/budget.test.ts` (cap, month, levels, the gate), `apps/app/tests/unit/aip/prices.test.ts`
 (the form's lines, which price a recorded name gets, the spend with company prices, the token limit and its levels),
-`apps/app/tests/db/aib-budget.test.ts` (the sum from stored calls, last month and other companies left out, a stored
+`apps/app/tests/db/ai-budget.test.ts` (the sum from stored calls, last month and other companies left out, a stored
 price and token limit, a raise at the cap still asking the brain and one at 120 % routed by keywords),
 `apps/app/tests/unit/aip/budget-grace.test.ts` (each purpose at 99, 100, 119 and 120 % of either cap, the mail's
-levels, key, text and gate), `apps/app/tests/db/aib-budget-mail.test.ts` (one row per level and month, none for a
-second crossing, the recipients, sandbox and demo) and `apps/app/tests/db/itc-connectors.test.ts` (prices saved,
+levels, key, text and gate), `apps/app/tests/db/ai-budget-mail.test.ts` (one row per level and month, none for a
+second crossing, the recipients, sandbox and demo) and `apps/app/tests/db/console-connectors.test.ts` (prices saved,
 refused by line, shown back).
 
 ### The proposal at raise
@@ -298,7 +298,7 @@ OpenAI-compatible model and a fake brain that forwards to it: choice off gives t
 requests; openai-compatible with a DPA and `aiRouting` stores `source: "llm"`, route r2; the same company
 without a DPA sends nothing and the gate says why.
 
-`apps/app/tests/db/aib-provider.test.ts` runs a raise through `proposeOnRaise` against a fake brain that records the
+`apps/app/tests/db/ai-provider-proposal.test.ts` runs a raise through `proposeOnRaise` against a fake brain that records the
 bodies it gets and answers with tokens: bedrock and azure-openai companies with a signed agreement send their override
 and store the brain's proposal and an `AiCall`; choice off and a missing agreement send nothing and route by keywords; a
 brain slower than the timeout gives the keyword proposal in time. No real model is called.

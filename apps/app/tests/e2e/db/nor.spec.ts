@@ -14,7 +14,7 @@
 //  5. a sandbox sends no mail: every outside row is skipped, to the right person with the right text, and the in-app copy is sent.
 //
 // Set up in the database where the UI is not the point: the org, the raised ideas, the discussion that is already late and the planner and clock
-// passes. The clock is moved by running it with a later `now`, as tests/db/nor-clock.test.ts does. Own company, made straight in the database and
+// passes. The clock is moved by running it with a later `now`, as tests/db/case-no-clock.test.ts does. Own company, made straight in the database and
 // deleted at the end, like set.spec.ts and loop.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, test, yourMove } from "../helpers";

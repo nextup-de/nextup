@@ -12,7 +12,7 @@
 // Notices are outbox rows: a sandbox skips every outside row and sends every in-app row; nothing here reads delivered mail.
 //
 // Set up in the database where the UI is not the point: the org, and the raises that only need to exist. The clock is moved by running it with a later
-// `now`, as tests/db/gat-clock.test.ts does. Own company, made straight in the database and deleted at the end, like nor.spec.ts and res.spec.ts.
+// `now`, as tests/db/approvals-clock.test.ts does. Own company, made straight in the database and deleted at the end, like nor.spec.ts and res.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, publishIdea, test, vis, openIdeaDetails } from "../helpers";
 import { DEFAULT_CALENDAR } from "../../../src/features/clock";

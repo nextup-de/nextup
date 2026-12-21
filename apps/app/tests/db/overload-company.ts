@@ -1,5 +1,5 @@
 // A small company for the OVL database tests: three roles (the seat above S, a desk B with two holders, a desk T), their people, and one admin without a seat.
-// Shared by tests/db/ovl-away.test.ts and tests/db/ovl-share.test.ts. Everything is made straight in the database; the sandbox stage counts working days.
+// Shared by tests/db/overload-away.test.ts and tests/db/overload-share.test.ts. Everything is made straight in the database; the sandbox stage counts working days.
 import type { Viewer } from "@/features/auth/session";
 import { toSeedJson } from "@/features/demo/parse";
 import { SEED } from "@/features/demo/seed";

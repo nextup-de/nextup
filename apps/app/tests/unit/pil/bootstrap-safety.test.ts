@@ -1,6 +1,6 @@
 // PIL D18, without a database: the bootstrap looks before it writes. The database is a fake that records every write,
 // so "nothing written" is something the test can count. The same rules against a real Postgres are in
-// tests/db/pil-bootstrap-safety.test.ts.
+// tests/db/pilot-bootstrap-safety.test.ts.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

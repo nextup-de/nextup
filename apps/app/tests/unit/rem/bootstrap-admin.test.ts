@@ -1,5 +1,5 @@
 // REM-O2: the pilot bootstrap marks its first admin as the stack admin, exactly one (plan REM, P8.8:bootstrap-admin). The config side and the runbook; the
-// rows the bootstrap writes are in tests/db/rem-bootstrap-admin.test.ts. Flat tests (D2).
+// rows the bootstrap writes are in tests/db/bootstrap-admin.test.ts. Flat tests (D2).
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";

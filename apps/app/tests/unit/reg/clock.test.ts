@@ -17,7 +17,7 @@ import { beforeProjectRun, writeProjectDue } from "@/server/scheduler/writers/pr
 import { clockDuePayload, type WriterCtx } from "@/server/scheduler/writers/shared";
 import { above, FIXTURES, SEATS, TODAY } from "./clock-fixture";
 
-// beforeProjectRun writes MOV's release day (MOV D17): its call is checked here, the row in tests/db/mov-clock.test.ts.
+// beforeProjectRun writes MOV's release day (MOV D17): its call is checked here, the row in tests/db/project-moves-clock.test.ts.
 const movSince = vi.hoisted(() => vi.fn(async () => 0));
 vi.mock("@/lib/db/rules", () => ({ ensureMovSinceDay: movSince }));
 

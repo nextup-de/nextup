@@ -101,7 +101,7 @@ project's Jira attachments as read-only links (docs/INTEGRATIONS.md).
 ## Demo and tests
 
 The dev panel's "Add sample project" (`features/demo/sample-project.ts`) adds a project whose events stay in the
-browser. Unit tests: `tests/unit/{pge,pgb,hub,stp,fil,req,pln}`; database: `tests/db/pge-pages`, `hub-content`,
+browser. Unit tests: `tests/unit/{pge,pgb,hub,stp,fil,req,pln}`; database: `tests/db/project-pages`, `hub-content`,
 `req-answer`, `req-requests`; end to end (demo): `tests/e2e/demo/{pages,hub,steps,files,plan,requests,projects}.spec.ts`.
 Copy lives in `i18n/messages/` (`projectPages`, `projectHub`, `projectSteps`, `projectPlan`, `projectRequests`,
 `projectFiles`).
