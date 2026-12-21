@@ -10,9 +10,18 @@ import { listAreas, removeArea, saveArea, type AreaRow } from "@/lib/db/floor";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
 export type AreaResult = ActionResult;
+
+const AreaInput = z.object({
+  id: z.string().optional(), key: z.string(), name: z.string(), unitId: z.string(), roleId: z.string(), anonymous: z.boolean(), on: z.boolean(),
+});
+const SaveInput = z.tuple([z.string(), AreaInput]);
+const SetOnInput = z.tuple([z.string(), z.string(), z.boolean()]);
+const RemoveInput = z.tuple([z.string(), z.string()]);
 
 const fieldsOf = (a: Pick<AreaRow, "key" | "name" | "unitId" | "roleId" | "anonymous" | "on">) => ({
   key: a.key, name: a.name, unitId: a.unitId, roleId: a.roleId, anonymous: a.anonymous, on: a.on,
@@ -39,6 +48,7 @@ const done = (slug: string): AreaResult => {
 };
 
 export async function saveAreaAction(slug: string, input: AreaFormInput): Promise<AreaResult> {
+  if (!parseInput(SaveInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settingsAreas.errForbidden");
   const [knowledge, areas] = await Promise.all([loadKnowledge(admin.companyId), listAreas(admin.companyId)]);
@@ -56,6 +66,7 @@ export async function saveAreaAction(slug: string, input: AreaFormInput): Promis
 }
 
 export async function setAreaOnAction(slug: string, id: string, on: boolean): Promise<AreaResult> {
+  if (!parseInput(SetOnInput, [slug, id, on])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settingsAreas.errForbidden");
   const before = (await listAreas(admin.companyId)).find((a) => a.id === id);
@@ -66,6 +77,7 @@ export async function setAreaOnAction(slug: string, id: string, on: boolean): Pr
 }
 
 export async function removeAreaAction(slug: string, id: string): Promise<AreaResult> {
+  if (!parseInput(RemoveInput, [slug, id])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settingsAreas.errForbidden");
   const before = (await listAreas(admin.companyId)).find((a) => a.id === id);

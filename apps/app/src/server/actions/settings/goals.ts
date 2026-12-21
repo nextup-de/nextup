@@ -13,9 +13,18 @@ import * as write from "@/lib/db/goals-edit";
 import { settingsActor } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
-export type GoalResult = ActionResult<null, GoalError>;
+export type GoalResult = ActionResult<null, GoalError> | BadInput;
+
+const Goal = z.object({
+  title: z.string(), kpi: z.string(), target: z.string(), period: z.string(), orgUnitId: z.string().nullable(), keywords: z.array(z.string()),
+});
+const AddInput = z.tuple([z.string(), Goal]);
+const UpdateInput = z.tuple([z.string(), z.string(), Goal]);
+const RemoveInput = z.tuple([z.string(), z.string()]);
 
 const fieldsOf = (g: Pick<GoalInput, "title" | "kpi" | "target" | "period" | "orgUnitId" | "keywords">) => ({
   title: g.title.trim(), kpi: g.kpi.trim(), target: g.target.trim(), period: g.period.trim(),
@@ -47,6 +56,7 @@ async function apply(
 }
 
 export async function addGoalAction(slug: string, goal: GoalInput): Promise<GoalResult> {
+  if (!parseInput(AddInput, [slug, goal])) return badInput();
   return apply(
     slug, { kind: "addGoal", goal },
     (c, by, tx) => write.addGoal(c, by, goal, tx),
@@ -54,6 +64,7 @@ export async function addGoalAction(slug: string, goal: GoalInput): Promise<Goal
   );
 }
 export async function updateGoalAction(slug: string, id: string, goal: GoalInput): Promise<GoalResult> {
+  if (!parseInput(UpdateInput, [slug, id, goal])) return badInput();
   return apply(
     slug, { kind: "updateGoal", id, goal },
     (c, by, tx) => write.updateGoal(c, by, id, goal, tx),
@@ -64,6 +75,7 @@ export async function updateGoalAction(slug: string, id: string, goal: GoalInput
   );
 }
 export async function removeGoalAction(slug: string, id: string): Promise<GoalResult> {
+  if (!parseInput(RemoveInput, [slug, id])) return badInput();
   return apply(
     slug, { kind: "removeGoal", id },
     (c, _by, tx) => write.removeGoal(c, id, tx),

@@ -7,15 +7,21 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { createToken, listTokens, revokeToken } from "@/lib/db/tokens";
 import { settingsActor } from "@/server/audit/record";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
 export type CreateTokenResult = ActionResult<{ token: string }>;
 export type RevokeTokenResult = ActionResult;
 
+const CreateInput = z.tuple([z.string(), z.object({ name: z.string(), scopes: z.array(z.string()), expiry: z.string() })]);
+const RevokeInput = z.tuple([z.string(), z.string()]);
+
 export async function createTokenAction(
   slug: string,
   input: { name: string; scopes: string[]; expiry: string },
 ): Promise<CreateTokenResult> {
+  if (!parseInput(CreateInput, [slug, input])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsCompany.forbidden");
   const expiry = String(input.expiry);
@@ -40,6 +46,7 @@ export async function createTokenAction(
 }
 
 export async function revokeTokenAction(slug: string, id: string): Promise<RevokeTokenResult> {
+  if (!parseInput(RevokeInput, [slug, id])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("settingsCompany.forbidden");
   try {
