@@ -184,7 +184,7 @@ row per outside channel the company's rule chose, plus the in-app copy, and neve
 The new loop templates follow `loop.project.member` and the new reminders follow `reminder.start` in a person's switches, so an
 opt-out of the old ones covers them until the person chooses again (`PROJECT_FOLLOWS`). `reminder.lead`, `reminder.invite` and
 `reminder.draft` are duty notices (below). The public event `project.started` is emitted at the kickoff only, never at the
-yes, for drafts and legacy projects alike. A sandbox writes the outside rows `skipped` ("sandbox"); `set.spec.ts` asserts their
+yes, for drafts and legacy projects alike. A sandbox writes the outside rows `skipped` ("sandbox"); `project-draft.spec.ts` asserts their
 recipients and text and the sent in-app copies, not delivered mail.
 
 ## Duty notices

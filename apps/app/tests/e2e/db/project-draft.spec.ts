@@ -15,7 +15,7 @@
 // Set up in the database where the UI is not the point: the org, the raised ideas, the drafts that are already past their
 // start day (their events carry a day 21 calendar days back, so the start day is behind us and the clock's fact is
 // due now: a draft is "late" against the company's real day, which a sandbox clock cannot move) and the planner and
-// clock passes. Own company, made straight in the database and deleted at the end, like loop.spec.ts and inb.spec.ts.
+// clock passes. Own company, made straight in the database and deleted at the end, like loop.spec.ts and inbox.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, setupStep, test } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";

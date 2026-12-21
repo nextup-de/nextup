@@ -16,7 +16,7 @@
 //
 // Set up in the database where the UI is not the point: the org, the ideas that only need to exist and the discussion. The raises that matter for what
 // they carry (the second of two near-identical ideas keeps what it looked like; the better idea keeps what it follows) go through the raise page.
-// Own company, made straight in the database and deleted at the end, like nor.spec.ts and set.spec.ts.
+// Own company, made straight in the database and deleted at the end, like case-no.spec.ts and project-draft.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, publishIdea, raiseLine, answerCoach, answerRail, publishTo, DEVELOP, test, openIdeaDetails } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";
