@@ -1,5 +1,5 @@
-// The audit view's rules (GDP D13): the filter in the address bar, the arguments of `listAudit`, the labels and
-// the CSV. Pure: no database, no React. The view lists actions; it never ranks, sorts or counts by person (D2).
+// The audit view's rules: the filter in the address bar, the arguments of `listAudit`, the labels and
+// the CSV. Pure: no database, no React. The view lists actions; it never ranks, sorts or counts by person.
 import {
   ACTOR_KINDS, AUDIT_ACTIONS, AUDIT_AREAS, actionLabelKey as actionKey, actorLabelKey as actorKey, areaOf, isAuditAction,
   type ActorKind,
@@ -99,7 +99,7 @@ export function auditQuery(filter: AuditFilter, now: Date): AuditQuery {
   };
 }
 
-/** One person in view hides the total (D2): the page then has only newer and older. */
+/** One person in view hides the total: the page then has only newer and older. */
 export const showTotal = (filter: AuditFilter): boolean => !filter.actorUserId;
 
 /** The key (in `settingsAudit`) of the actor's kind. */
@@ -110,7 +110,7 @@ export const actionLabelKey = (action: string): string | null => (isAuditAction(
 
 const PERSON_KINDS = ["user", "member"];
 
-/** A person by user id: the name resolved at read time (D9), or null when the person no longer exists. */
+/** A person by user id: the name resolved at read time, or null when the person no longer exists. */
 export const personName = (userId: string | null, names: Record<string, string>): string | null => (userId ? (names[userId] ?? null) : null);
 
 export type TargetLabel = { kind: "none" } | { kind: "deletedPerson" } | { kind: "person"; name: string } | { kind: "ref"; targetKind: string; id: string };
@@ -155,7 +155,7 @@ const AUDIT_CSV_HEADER = "at,actorKind,actor,action,targetKind,target,changes";
 
 /**
  * The rows as CSV (RFC 4180: CRLF, a field with a comma, quote or line break in quotes, quotes doubled). The
- * actor and the target are user ids, never names (D9); the changes are JSON.
+ * actor and the target are user ids, never names; the changes are JSON.
  */
 export function auditCsv(rows: readonly AuditViewRow[]): string {
   const lines = rows.map((r) =>

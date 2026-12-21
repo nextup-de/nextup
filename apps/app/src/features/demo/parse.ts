@@ -57,7 +57,7 @@ export function parseSeed(value: unknown): Seed {
   }
 
   // Shape verified; the nested rows came from a Seed that already typechecked when it was written.
-  // A stored `seats` is ignored too (IDN/D7). Old blobs have neither goals nor spend (both come from the tables, D5).
+  // A stored `seats` is ignored too. Old blobs have neither goals nor spend (both come from the tables).
   return { ...(value as Seed), seats: [], goals: Array.isArray(v.goals) ? (v.goals as Seed["goals"]) : [], spend: (v.spend as Seed["spend"] | undefined) ?? null, clock: DEMO_CLOCK };
 }
 

@@ -1,4 +1,4 @@
-// OpenAPI 3.1 document for API v1, generated from the `ApiV1` table alone (ADR 0003, D10).
+// OpenAPI 3.1 document for API v1, generated from the `ApiV1` table alone (ADR 0003).
 // No endpoint logic lives here: `buildOpenApi()` describes, `validateOpenApi()` checks the shape of what it made.
 import { z } from "zod";
 import * as contracts from "@nextup/contracts/public";

@@ -1,4 +1,4 @@
-// The project area of the clock (REG/D9): what falls due on a project, a project draft included (plan SET). MOV and RES add their
+// The project area of the clock: what falls due on a project, a project draft included. MOV and RES add their
 // kinds and loops here, never in due.ts.
 import type { State } from "@/features/cases/reducer";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
@@ -13,34 +13,34 @@ export type ProjectDueKind = (typeof PROJECT_DUE_KINDS)[number];
 
 /** A draft's lead has not answered: a reminder after this many working days ... */
 export const LEAD_REMIND_DAYS = 2;
-/** ... and after this many the draft goes back to the decider, who becomes the lead (decision D11). */
+/** ... and after this many the draft goes back to the decider, who becomes the lead. */
 export const LEAD_RETURN_DAYS = 4;
 /** A person invited to a draft has not answered: a reminder after this many working days ... */
 export const INVITE_REMIND_DAYS = 2;
-/** ... and after this many the invitation lapses and the lead may invite someone else (decision D12). */
+/** ... and after this many the invitation lapses and the lead may invite someone else. */
 export const INVITE_LAPSE_DAYS = 5;
-/** A draft past its start day went to the seat above: one more reminder to that seat this many working days later (decision D15). */
+/** A draft past its start day went to the seat above: one more reminder to that seat this many working days later. */
 export const DRAFT_UP_DAYS = 3;
 
-// A project that keeps moving (plan MOV, D27): working days, the logic is MOV-D1's.
+// A project that keeps moving: working days.
 /** A step is late for its lead this many working days after its due day. */
 export const LATE_LEAD_DAYS = 2;
-/** A running project with no activity for this many working days: a reminder to the lead (D12). */
+/** A running project with no activity for this many working days: a reminder to the lead. */
 export const QUIET_DAYS = 5;
-/** Still nothing this many working days after the quiet fact: the sponsor's desk (D12). */
+/** Still nothing this many working days after the quiet fact: the sponsor's desk. */
 export const STALLED_DAYS = 3;
-/** No weekly update this many working days after the check-in day: one reminder to the lead (D21). */
+/** No weekly update this many working days after the check-in day: one reminder to the lead. */
 export const UPDATE_REMIND_DAYS = 2;
-/** Still no lead this many working days after project.lead.vacated (D14). */
+/** Still no lead this many working days after project.lead.vacated. */
 export const VACANT_DAYS = 5;
-/** A pause lasts at most this many working days (D20). */
+/** A pause lasts at most this many working days. */
 export const PAUSE_MAX_DAYS = 20;
-/** A started project without a goal date is done by this many working days after its start (D19). */
+/** A started project without a goal date is done by this many working days after its start. */
 export const DONE_BY_DEFAULT_DAYS = 30;
-// A result that closes properly (plan RES, D17): the logic is RES-E1's.
+// A result that closes properly: the logic is RES-E1's.
 /** A reward still due this many working days after the confirmation that made it due: one reminder to every manager. */
 export const REWARD_REMIND_DAYS = 10;
-/** A step on Blocked tells the lead after this many working days when the company set no blocked_days (D18). */
+/** A step on Blocked tells the lead after this many working days when the company set no blocked_days. */
 export const BLOCKED_DAYS_DEFAULT = 3;
 
 /** Has this cycle's fact been written: a clock.due of that kind and day, with the payload fields in `match` (the ask, the invitation), appended at or after history index `since`. */
@@ -88,7 +88,7 @@ function draftCycle(p: ReducedProject): { askId: string | undefined; since: numb
 }
 
 /**
- * The project draft's clock (plan SET, D11, D12, D15): the lead's answer, each invitation's answer, the start day.
+ * The project draft's clock: the lead's answer, each invitation's answer, the start day.
  * Every fact belongs to one cycle (the ask, the invitation, the start day), so a new ask, a new invitation or a moved
  * start gets its own deadlines; an old fact of another cycle neither stops nor brings forward the new one. A lapse is the
  * answer the scheduler writes as an event (projectAfterFacts puts it behind the facts), a reminder is a fact. Legacy projects (no `draft`) get nothing here.
@@ -140,7 +140,7 @@ function draftDue(state: State, today: number, above: SeatAbove, out: Due[]): vo
 /** True for the Dues that go behind every fact: the lapses of a lead and of an invitation (they are events, not facts). */
 export const projectAfterFacts = (d: Due): boolean => d.lapse === true;
 
-// ── A project that keeps moving (plan MOV, D11 D12 D14 D18 D20 D21 D26 D27 D29) ──
+// ── A project that keeps moving ──
 
 /** The idempotency key of a MOV fact: `clk:<kind>:<target>:<dueDay>[:<check>][:<stepId>][:<originEventId>]`. Pre-MOV keys stay as idemKeyOf makes them. */
 export const projectIdemKey = (kind: DueKind, target: string, dueDay: number, check?: number, stepId?: string, originEventId?: string): string =>
@@ -156,12 +156,12 @@ const lastEventId = (p: Pick<ReducedProject, "history">, type: CaseEvent["type"]
   p.history.findLast((e) => e.type === type && by(e))?.id;
 
 /**
- * A running project: started, not done, not stopped (D12). The facts below look at no other. A start before working day 1 is a
+ * A running project: started, not done, not stopped. The facts below look at no other. A start before working day 1 is a
  * demo seed's history (a company made from the template carries it): it has no check-in and nobody to remind.
  */
 const running = (p: ReducedProject): boolean => p.status === "running" && typeof p.startedDay === "number" && p.startedDay >= 1;
 
-/** Paused on this working day (D20): the pause's last day is still part of it. */
+/** Paused on this working day: the pause's last day is still part of it. */
 const pausedOn = (p: ReducedProject, today: number): boolean => p.pausedUntil !== null && today <= p.pausedUntil;
 
 /** The seat a project's second-level facts go to: the route owner role's first occupied seat, else the deputy's (the seat rule of the start clock). */
@@ -177,14 +177,14 @@ const leadHoldsOwner = (state: State, p: ReducedProject): boolean => {
   return p.leadUserId !== null && ownerUser === p.leadUserId;
 };
 
-/** The day the quiet count starts from: the latest activity (D12), MOV's release day, the day after a pause that ran out. An early resume is an activity of its own. */
+/** The day the quiet count starts from: the latest activity, MOV's release day, the day after a pause that ran out. An early resume is an activity of its own. */
 const quietBase = (p: ReducedProject, since: number): number =>
   Math.max(p.lastActivityDay ?? p.startedDay ?? 0, since, p.pausedUntil !== null ? p.pausedUntil + 1 : 0);
 
-/** The done-by date the quiet clock watches: the project's own, else the default after its start (D19). */
+/** The done-by date the quiet clock watches: the project's own, else the default after its start. */
 const doneByOf = (p: ReducedProject): number | null => p.doneBy ?? (p.startedDay !== null ? p.startedDay + DONE_BY_DEFAULT_DAYS : null);
 
-/** Late steps (D11): the owner (else the lead) the day after the due day, the lead 2 working days later; with no lead only the owner. */
+/** Late steps: the owner (else the lead) the day after the due day, the lead 2 working days later; with no lead only the owner. */
 function lateDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
     if (!running(p) || pausedOn(p, today)) continue;
@@ -205,7 +205,7 @@ function lateDues(state: State, today: number, since: number, out: Due[]): void 
   }
 }
 
-/** A step on Blocked for blocked_days working days (D18): the lead once per block; the block is the move that put the step there. */
+/** A step on Blocked for blocked_days working days: the lead once per block; the block is the move that put the step there. */
 function blockedDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
     if (!running(p) || pausedOn(p, today) || p.leadVacatedDay !== null || p.leadUserId === null) continue;
@@ -219,7 +219,7 @@ function blockedDues(state: State, today: number, since: number, out: Due[]): vo
   }
 }
 
-/** Quiet (D12): nothing for QUIET_DAYS working days since the base, and once past the done-by date; a reminder to the lead per such day. */
+/** Quiet: nothing for QUIET_DAYS working days since the base, and once past the done-by date; a reminder to the lead per such day. */
 function quietDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
     if (!running(p) || pausedOn(p, today) || p.leadVacatedDay !== null || p.leadUserId === null) continue;
@@ -234,7 +234,7 @@ function quietDues(state: State, today: number, since: number, out: Due[]): void
 }
 
 /**
- * Stalled (D12, D26): STALLED_DAYS after the latest quiet fact, when nothing happened since it - no activity, no moved done-by date, no
+ * Stalled: STALLED_DAYS after the latest quiet fact, when nothing happened since it - no activity, no moved done-by date, no
  * pause that ended after it. To the sponsor, else to the route owner's seat (the deputy's when the lead holds the owner role).
  */
 function stalledDues(state: State, today: number, since: number, out: Due[]): void {
@@ -257,7 +257,7 @@ function stalledDues(state: State, today: number, since: number, out: Due[]): vo
   }
 }
 
-/** The weekly update (D21): UPDATE_REMIND_DAYS after a check-in day that has no update, once; also while paused (D20). The week that just ended counts while its reminder day is still ahead of it (a Friday check-in). */
+/** The weekly update: UPDATE_REMIND_DAYS after a check-in day that has no update, once; also while paused. The week that just ended counts while its reminder day is still ahead of it (a Friday check-in). */
 function updateDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
     if (!running(p) || p.leadVacatedDay !== null || p.leadUserId === null) continue;
@@ -273,9 +273,9 @@ function updateDues(state: State, today: number, since: number, out: Due[]): voi
 }
 
 /**
- * No lead for VACANT_DAYS (D14): one fact per vacancy, the event that emptied the seat being its identity. With a sponsor it goes to the desk's seat,
+ * No lead for VACANT_DAYS: one fact per vacancy, the event that emptied the seat being its identity. With a sponsor it goes to the desk's seat,
  * without one to the seat above the desk; a project with no such seat (no route, nobody on the desk or above it) still gets the fact, with no seat,
- * so its inbox item stays and a manager sees it (D26): the diagnostic is the missing `toRoleHolderId`, and a desk assigned later gets the routed fact too.
+ * so its inbox item stays and a manager sees it: the diagnostic is the missing `toRoleHolderId`, and a desk assigned later gets the routed fact too.
  */
 function vacantDues(state: State, today: number, since: number, above: SeatAbove, out: Due[]): void {
   for (const p of state.projects) {
@@ -301,7 +301,7 @@ export const rewardEpisodeOf = (p: Pick<ReducedProject, "history">): string | un
   p.history.findLast((e) => e.type === "project.measure.confirmed" || e.type === "project.measured")?.id;
 
 /**
- * A reward still due REWARD_REMIND_DAYS working days after it fell due (D17): one fact for the episode, no seat and no user - the
+ * A reward still due REWARD_REMIND_DAYS working days after it fell due: one fact for the episode, no seat and no user - the
  * recipients are the managers. Nothing for a stopped or recognised project, for a reward that fell due before MOV's release day, or while
  * the reward is not due (paid, sent back, replaced by a measure that is not confirmed yet): a fact written for an episode that has since
  * ended is not mailed (the audience checks the episode), and the next episode gets its own fact.
@@ -317,7 +317,7 @@ function rewardDues(state: State, today: number, since: number, out: Due[]): voi
 }
 
 /**
- * Order of the project facts (OVL takes this over): start, measure, SET's draft facts (lead, invite, draft), confirm,
+ * Order of the project facts (the overload area takes this over): start, measure, the draft's facts (lead, invite, draft), confirm,
  * then MOV's late, blocked, quiet, stalled, update, vacant, then RES's reward. A new kind goes at the end of the list it belongs to, never between.
  */
 export function projectDues(state: State, today: number, above: SeatAbove): Due[] {
@@ -328,7 +328,7 @@ export function projectDues(state: State, today: number, above: SeatAbove): Due[
     const ownerUser = route?.ownerSeatId ? state.seats.find((s) => s.id === route.ownerSeatId)?.userId ?? null : null;
     const leadIsOwner = p.leadUserId !== null && ownerUser === p.leadUserId;
     if (route === null) continue;
-    // A draft's start is the draft kind below (SET/D15), not this one.
+    // A draft's start is the draft kind below, not this one.
     if (!p.draft && p.status === "planning" && p.dueDay !== null && p.dueDay < today && !hasFact(p.history, "start", p.dueDay)) {
       out.push({ kind: "start", target: p.id, dueDay: p.dueDay, toRoleHolderId: targetSeat(state, route, leadIsOwner), idemKey: idemKeyOf("start", p.id, p.dueDay) });
     }
@@ -340,7 +340,7 @@ export function projectDues(state: State, today: number, above: SeatAbove): Due[
     }
   }
   draftDue(state, today, above, out);
-  // A typed result waits for a second person (decision Q6.15): when its date has passed, one reminder to who may
+  // A typed result waits for a second person: when its date has passed, one reminder to who may
   // confirm; CONFIRM_ESCALATE_DAYS later the seat above the deputy's desk is asked, once, and may confirm from then.
   for (const p of state.projects) {
     const route = state.routes.find((r) => r.id === p.routeId) ?? null;
@@ -357,7 +357,7 @@ export function projectDues(state: State, today: number, above: SeatAbove): Due[
       if (to !== null) out.push({ kind: "confirm", target: p.id, dueDay: upDay, check: u.check, toRoleHolderId: to, idemKey: idemKeyOf("confirm", p.id, upDay, u.check) });
     }
   }
-  // MOV: workdays mode only, from MOV's release day on (D17); the demo clock fires nothing.
+  // MOV: workdays mode only, from MOV's release day on; the demo clock fires nothing.
   if (state.clock.mode === "workdays") {
     const since = state.rules.movSinceDay;
     lateDues(state, today, since, out);

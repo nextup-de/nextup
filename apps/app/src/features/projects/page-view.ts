@@ -1,5 +1,5 @@
-// What a tool section's ⋯ menu and the add-tool menu offer (plan PGB, D4, D6, D8). Pure: pages, tool and rights in, plain items out.
-// `changing` items write an event; a viewer who may not add a step is offered none of them (D6).
+// What a tool section's ⋯ menu and the add-tool menu offer. Pure: pages, tool and rights in, plain items out.
+// `changing` items write an event; a viewer who may not add a step is offered none of them.
 import { isJiraTool, SINGLE_KINDS, TOOL_KINDS } from "./pages";
 import type { ProjectPage, ReducedProject, ToolInstance, ToolKind } from "./types";
 
@@ -25,7 +25,7 @@ export type AddToolOption = { kind: ToolKind; tag: "jira" | "nextup" | null; tak
 
 /**
  * Every kind the viewer may add, in the registry's order. A kind may be added again (a second doc); a single kind the project
- * already has (overview, agent) is `taken` and shown greyed. Agent is left out for who may not see it (D6).
+ * already has (overview, agent) is `taken` and shown greyed. Agent is left out for who may not see it.
  * `label` turns a kind into the words the search matches; without it the kind's own name is matched.
  */
 export function addToolOptions(

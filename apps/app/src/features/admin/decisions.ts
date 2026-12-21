@@ -52,7 +52,7 @@ export type DecisionRow = {
   verdict: Verdict;
   handoffs: number;
   answer: "yes" | "no" | null;
-  /** A no: its category (a new one's own, an old one's mapped, D25) and its text; null and "" for a yes or no answer yet. */
+  /** A no: its category (a new one's own, an old one's mapped) and its text; null and "" for a yes or no answer yet. */
   category: AnyNoCategory | null;
   reasonText: string;
   noticeAt: string | null;
@@ -66,7 +66,7 @@ export function toDecision(d: DecisionInput): DecisionRow {
   const chosen = overrides.length ? overrides[overrides.length - 1].payload.chosen ?? null : proposed;
   const decided = d.later.filter((e) => e.type === "case.decided").pop();
   const answer = decided?.payload.answer ?? null;
-  // The latest decision's category label and text: an old no maps by its picked id (D25).
+  // The latest decision's category label and text: an old no maps by its picked id.
   const no = decided && answer === "no" ? { reason: decided.payload.reason ?? "", note: decided.payload.note ?? "", category: decided.payload.category ?? null } : null;
 
   const handed = d.later.filter((e) => e.type === "case.handed");

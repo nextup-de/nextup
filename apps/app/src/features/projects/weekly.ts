@@ -1,6 +1,6 @@
-// The offline draft of a project's weekly update (plan MOV, D21, Q6.9). Pure: no model call, no network. It reads
+// The offline draft of a project's weekly update. Pure: no model call, no network. It reads
 // what the board did between two check-in days from the project's own events and writes it as a few lines the lead
-// edits and sends (MOV-U1). Which days are check-in days is rhythm.ts's business, never counted by hand here.
+// edits and sends. Which days are check-in days is rhythm.ts's business, never counted by hand here.
 import type { ClockSpec } from "@/features/clock";
 import { translate, type Locale } from "@/i18n";
 import { checkInDayOf, previousCheckInDayOf } from "./rhythm";

@@ -1,4 +1,4 @@
-// How the Files page orders, searches and filters rows, and which steps a file is linked to (plan FIL, D7). Pure.
+// How the Files page orders, searches and filters rows, and which steps a file is linked to. Pure.
 import { stepKey } from "@/features/projects/list-view";
 import type { ReducedProject } from "@/features/projects/types";
 import type { FileKind, FileRow } from "./items";

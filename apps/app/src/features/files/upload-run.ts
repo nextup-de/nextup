@@ -1,5 +1,5 @@
-// Starting uploads from the page (plan FIL-B1): puts the picked or dropped files in the queue and moves them one after the other
-// through the server actions, or into the demo tree in memory (D11). Calls `landed` once when a batch has finished.
+// Starting uploads from the page: puts the picked or dropped files in the queue and moves them one after the other
+// through the server actions, or into the demo tree in memory. Calls `landed` once when a batch has finished.
 import { addDemoFile } from "@/features/demo/files-demo";
 import { cancelUploadAction, startUploadAction, uploadChunkAction, uploadSmallAction } from "@/server/actions/project-files-upload";
 import { CHUNK_SIZE } from "./upload-limits";

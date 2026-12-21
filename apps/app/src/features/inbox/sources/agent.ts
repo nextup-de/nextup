@@ -1,7 +1,7 @@
-// The lead's one inbox row per project with open suggestions (plan AGT, D18): kind `suggestion`, ask `part`, linking to the project's Agent tab.
+// The lead's one inbox row per project with open suggestions: kind `suggestion`, ask `part`, linking to the project's Agent tab.
 // Never a mail, a Teams card or a notice per suggestion, and nothing for anyone but the lead: a sponsor and a manager find the suggestions in the
 // tab. The agent's state is reduced from the log, which the inbox input does not carry: the caller that has it passes `agent` (only when the flag
-// agent is on and there is a database); without it there is no row, which is what the demo and a company without the agent get (D4, D8).
+// agent is on and there is a database); without it there is no row, which is what the demo and a company without the agent get.
 import { SUGGESTION_EXPIRE_DAYS } from "@/features/agent/limits";
 import { agentStateOf } from "@/features/agent/reduce";
 import type { AgentState } from "@/features/agent/types";

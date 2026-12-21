@@ -1,4 +1,4 @@
-// The answer promise of a case (HD19, LOOP/D16): by which working day the submitter hears back, whether
+// The answer promise of a case (HD19): by which working day the submitter hears back, whether
 // that held, and who holds the case now. Pure: today is passed in, never read from the system clock.
 import { dateOfWorkday } from "@/features/clock/calendar";
 import type { ClockSpec } from "@/features/clock";
@@ -17,9 +17,9 @@ export type AnswerPromise = {
   handedDay: number | null; // the deadline hand-over
   escalatedRoleId: string | null; // the deputy role told while the owner keeps the case
   answeredDay: number | null;
-  /** While the case is in a discussion: the day the decision is expected (D13), shown in place of the answer date; null otherwise. */
+  /** While the case is in a discussion: the day the decision is expected, shown in place of the answer date; null otherwise. */
   expectedBy: number | null;
-  /** The case is in review (the answer date still runs, D15) or waits for approval (its clock is stopped, D21); absent on every other case. */
+  /** The case is in review (the answer date still runs) or waits for approval (its clock is stopped); absent on every other case. */
   stage?: "review" | "approval";
 };
 

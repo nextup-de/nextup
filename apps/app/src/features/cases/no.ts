@@ -1,11 +1,11 @@
-// The reasoned no (plan NOR, decisions D12, D13, D17, D18): its categories, what an old no maps to, the limits of a pass
+// The reasoned no: its categories, what an old no maps to, the limits of a pass
 // and of the second look, and who may answer a second look. Pure: the reduced case and plain values in, plain facts out.
-// The helpers read only fields of ReducedCase; the reducer fills them (NOR-A1) and the server checks with them (NOR-B1).
+// The helpers read only fields of ReducedCase; the reducer fills them and the server checks with them.
 import type { Me, SeatRow } from "@/features/auth/identity";
 import type { MessageKey } from "@/i18n";
 import type { ReducedCase } from "./reducer";
 
-/** Why a person says no, as new noes pick it (D17). */
+/** Why a person says no, as new noes pick it. */
 export const NO_CATEGORIES = ["not-now", "no-budget", "no-fit", "duplicate", "risk", "not-feasible"] as const;
 export type NoCategory = (typeof NO_CATEGORIES)[number];
 
@@ -24,27 +24,27 @@ const isNew = (c: unknown): c is NoCategory => (NO_CATEGORIES as readonly unknow
 const isLegacy = (c: unknown): c is LegacyNoCategory => (LEGACY_NO_CATEGORIES as readonly unknown[]).includes(c);
 const oldId = (reason: string): AnyNoCategory | null => OLD_IDS[reason.trim().toLowerCase()] ?? null;
 
-/** At most two not-now in a row on one case (D17). */
+/** At most two not-now in a row on one case. */
 export const NOT_NOW_MAX_IN_ROW = 2;
-/** After this many passes by people a non-manager may only send up (D13). */
+/** After this many passes by people a non-manager may only send up. */
 export const PASS_LIMIT = 2;
-/** A pass needs a why of at least this many characters, trimmed (D13). */
+/** A pass needs a why of at least this many characters, trimmed. */
 export const PASS_REASON_MIN = 8;
-/** The new desk gets at least this many working days (Q4.10). */
+/** The new desk gets at least this many working days. */
 export const PASS_MIN_DAYS = 2;
-/** What would make it a yes: up to this many characters (D17). */
+/** What would make it a yes: up to this many characters. */
 export const CHANGE_IF_MAX = 400;
-/** The reason's text: up to this many characters (D17). */
+/** The reason's text: up to this many characters. */
 export const REASON_MAX = 2000;
-/** A revisit day is at most this many working days ahead (D17). */
+/** A revisit day is at most this many working days ahead. */
 export const REVISIT_MAX_AHEAD = 250;
-/** The raiser's text for a second look (D18). */
+/** The raiser's text for a second look. */
 export const APPEAL_TEXT_MIN = 20;
 export const APPEAL_TEXT_MAX = 1000;
 
 /**
  * The category of a decision: the new no's own; an old no's by its picked id (an old id, or the free text the Teams card
- * wrote, is `other`); a yes has none (D17). A reduced decision already carrying a category returns it.
+ * wrote, is `other`); a yes has none. A reduced decision already carrying a category returns it.
  */
 export function noCategoryOf(d: { answer: "yes" | "no"; reason: string; category?: string | null }): AnyNoCategory | null {
   if (d.answer !== "no") return null;
@@ -79,20 +79,20 @@ export const noCategoryLabel = (c: AnyNoCategory): MessageKey => LABELS[c];
 /** The message key of a new category's one-line sub. */
 export const noCategorySub = (c: NoCategory): MessageKey => SUBS[c];
 
-/** A revisit day may be given: not-now and no-budget (D17). */
+/** A revisit day may be given: not-now and no-budget. */
 export const revisitAllowed = (c: AnyNoCategory | null): boolean => c === "not-now" || c === "no-budget";
 /** A revisit day must be given: not-now. */
 export const revisitRequired = (c: AnyNoCategory | null): boolean => c === "not-now";
 
 /**
- * The answer date a pass carries (Q4.10): null when the case's answer date is at least PASS_MIN_DAYS working days away,
+ * The answer date a pass carries: null when the case's answer date is at least PASS_MIN_DAYS working days away,
  * else today + PASS_MIN_DAYS, so the new desk gets at least that long.
  */
 export function passDueDay(kase: Pick<ReducedCase, "dueDay">, today: number): number | null {
   return kase.dueDay - today >= PASS_MIN_DAYS ? null : today + PASS_MIN_DAYS;
 }
 
-/** The second look may still be asked for: the latest decision is a no, nobody asked yet (once per case), and the window is open (D18). */
+/** The second look may still be asked for: the latest decision is a no, nobody asked yet (once per case), and the window is open. */
 export function appealOpen(kase: Pick<ReducedCase, "decided" | "appeal">, today: number, appealDays: number): boolean {
   const d = kase.decided;
   return d !== null && d.answer === "no" && kase.appeal === null && today <= d.day + appealDays;
@@ -118,7 +118,7 @@ export const cycleEvents = (kase: Pick<ReducedCase, "history" | "reopenSeq">) =>
 export type AppealRouting = { state: "none" | "decided" | "routed" | "unroutable"; roleIds: string[] };
 
 /**
- * The roles whose holders may answer the pending second look (D18): the role of the appeal's seat and of the seat the latest
+ * The roles whose holders may answer the pending second look: the role of the appeal's seat and of the seat the latest
  * `appeal` fact with check 2 names, minus every role the person who said no holds. A role nobody but the no-sayer holds
  * does not count: if no eligible occupied seat is left the second look is `unroutable`, and a manager assigns it. Empty
  * when there is no pending second look.
@@ -143,7 +143,7 @@ export const appealDeskRoles = (kase: Pick<ReducedCase, "appeal" | "decided" | "
 
 /**
  * May this person answer the pending second look: a holder of one of its desk roles, or a manager - never the person who
- * said no, by user id, whatever role they hold now (D18).
+ * said no, by user id, whatever role they hold now.
  */
 export function mayAnswerAppeal(kase: Pick<ReducedCase, "appeal" | "decided" | "history">, me: Me, isManager: boolean, seats: readonly SeatRow[]): boolean {
   const a = kase.appeal;

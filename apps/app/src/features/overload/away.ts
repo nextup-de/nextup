@@ -1,6 +1,6 @@
-// Who is away and who answers for them (plan OVL, D19, D24): pure functions of the reduced state. A seat is present when it has a user who is not away
+// Who is away and who answers for them: pure functions of the reduced state. A seat is present when it has a user who is not away
 // today; a case's seat is covered by another present holder of its role, then the route's deputy role, then the seat above, one hop each, never a
-// person's name (D3). A hand-over written by the clock for an away holder can be taken back by the holder once the absence is over.
+// person's name. A hand-over written by the clock for an away holder can be taken back by the holder once the absence is over.
 import { seatsOfRole } from "@/features/auth/identity";
 import { byClock } from "@/features/clock/actor";
 import type { SeatAbove } from "@/features/clock/due";
@@ -19,7 +19,7 @@ export function seatPresent(state: Seats, seatId: string, today: number): boolea
 const routeDeputyRole = (state: Pick<State, "routes">, routeId: string | null): string | null => state.routes.find((r) => r.id === routeId)?.deputyRoleId ?? null;
 
 /**
- * The seat that answers for an away holder's seat (D19): the first seat (by sort) of the same role whose user is present and not the away user, else the first
+ * The seat that answers for an away holder's seat: the first seat (by sort) of the same role whose user is present and not the away user, else the first
  * present seat of the route's deputy role, else the seat above (one hop, and only when someone present sits there), else null.
  */
 export function awayCoverSeat(state: Pick<State, "seats" | "overload" | "routes">, seatId: string, routeId: string | null, today: number, above: SeatAbove): string | null {
@@ -36,7 +36,7 @@ export function awayCoverSeat(state: Pick<State, "seats" | "overload" | "routes"
 }
 
 /**
- * The seat a new case on an overloaded desk goes to (D24): the open episode's cover seat when someone present sits there; else the first present seat
+ * The seat a new case on an overloaded desk goes to: the open episode's cover seat when someone present sits there; else the first present seat
  * of the route's deputy role, provided the deputy role is not the source role and its own desk is not at overflow; else null (the case stays and is
  * counted; one hop, no seat above). Never a seat of the source role.
  */
@@ -51,7 +51,7 @@ export function overflowSeat(state: Pick<State, "seats" | "overload" | "routes" 
   return seatsOfRole(state.seats, deputy).find((s) => present(s.id))?.id ?? null;
 }
 
-/** A case the clock handed away from `userId`'s seat during an absence that is over and nobody has touched since: what "Take back" lists (D19). */
+/** A case the clock handed away from `userId`'s seat during an absence that is over and nobody has touched since: what "Take back" lists. */
 export function takeBackable(state: Pick<State, "cases" | "seats" | "overload">, userId: string, today: number): ReducedCase[] {
   if (awayOn(state, userId, today)) return [];
   const mine = new Set(state.seats.filter((s) => s.userId === userId).map((s) => s.id));

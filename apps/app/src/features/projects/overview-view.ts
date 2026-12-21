@@ -1,4 +1,4 @@
-// What the Overview tool shows for a chosen range (plan HUB, D3, D6). Pure: the project, the range, today and whether the viewer is on the team in,
+// What the Overview tool shows for a chosen range. Pure: the project, the range, today and whether the viewer is on the team in,
 // plain facts out. The numbers that are a state of the board (columns, who has what, late, stuck, next due) do not move with the range; the ones that are
 // something that happened (done, the per-week chart, where the waiting goes, the latest list) do.
 import type { CaseEvent } from "@/features/cases/events";
@@ -49,7 +49,7 @@ export type OverviewFacts = {
   perWeek: { endDay: number; done: number }[];
   /** Team only: days blocked inside the range per person or supplier, most first. Empty for everyone else. */
   waiting: { key: WaitingKey; days: number }[];
-  /** While the project is planning the Overview keeps the baseline panel under the tiles (D3). */
+  /** While the project is planning the Overview keeps the baseline panel under the tiles. */
   showBaseline: boolean;
 };
 

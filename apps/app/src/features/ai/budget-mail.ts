@@ -1,4 +1,4 @@
-// The AI budget warning mail (decision Q7.6). Pure: the month's budget in, the level to mail and the draft out. The
+// The AI budget warning mail. Pure: the month's budget in, the level to mail and the draft out. The
 // server side (server/notify/ai-budget.ts) decides who gets it and writes the rows. One mail per level and month: the
 // outbox key carries both, so a second crossing of a level in the same month writes nothing.
 import { formatDate, formatEuro, formatNumber } from "@/i18n/format";

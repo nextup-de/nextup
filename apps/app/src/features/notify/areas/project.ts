@@ -1,4 +1,4 @@
-// The project area of the notify registries (REG D10): the project events that mail, the project reminders (SET's lead,
+// The project area of the notify registries: the project events that mail, the project reminders (SET's lead,
 // invite and draft included) with their text and audience, and which of them are a duty. MOV and RES add to this file,
 // never to the composers (plan.ts, digest.ts, templates.ts, channels.ts, server/loop-notice.ts).
 import type { CaseEventType } from "@/features/cases/events";
@@ -11,9 +11,9 @@ import type { PlanEvent, ReminderAudienceFn, ReminderCtx, ReminderTextFn } from 
 export const PROJECT_LOOP_TYPES = [
   "project.handed", "project.member", "project.started", "project.done", "project.measured", "project.measure.confirmed", "project.rewarded", "project.stopped",
   "project.lead.answered", "project.invited", "project.invite.answered", "project.start.moved",
-  // A project that keeps moving (plan MOV, D23).
+  // A project that keeps moving.
   "project.doneby.moved", "project.paused", "project.resumed", "project.howwework", "project.update", "project.lead.vacated", "project.lead.changed",
-  // A result that closes properly (plan RES, D18): a claim told nobody before (Q2.14). RES-E1 adds the recipients and the render entries.
+  // A result that closes properly: a claim told nobody before. RES-E1 adds the recipients and the render entries.
   "project.measure.questioned", "project.baseline.confirmed", "project.help.asked", "project.claimed",
 ] as const satisfies readonly CaseEventType[];
 
@@ -24,17 +24,17 @@ export const PROJECT_LOOP_TEMPLATES: readonly string[] = PROJECT_LOOP_TYPES.map(
 export const PROJECT_FOLLOWS: Record<string, string> = {
   "reminder.confirm": "reminder.measure", "loop.project.measure.confirmed": "loop.project.measured",
   "loop.project.stopped": "loop.project.done",
-  // The project draft (plan SET): an opt-out of the project mails covers the new ones until the person chooses again.
+  // The project draft: an opt-out of the project mails covers the new ones until the person chooses again.
   "loop.project.lead.answered": "loop.project.member", "loop.project.invited": "loop.project.member",
   "loop.project.invite.answered": "loop.project.member", "loop.project.start.moved": "loop.project.member",
   "reminder.lead": "reminder.start", "reminder.invite": "reminder.start", "reminder.draft": "reminder.start",
-  // A project that keeps moving (plan MOV): the same opt-out covers the new loop notices and reminders (MOV-E1 adds the reminder kinds).
+  // A project that keeps moving: the same opt-out covers the new loop notices and reminders (MOV-E1 adds the reminder kinds).
   "loop.project.doneby.moved": "loop.project.member", "loop.project.paused": "loop.project.member", "loop.project.resumed": "loop.project.member",
   "loop.project.howwework": "loop.project.member", "loop.project.update": "loop.project.member", "loop.project.lead.vacated": "loop.project.member",
   "loop.project.lead.changed": "loop.project.member",
   "reminder.late": "reminder.start", "reminder.blocked": "reminder.start", "reminder.quiet": "reminder.start",
   "reminder.stalled": "reminder.start", "reminder.update": "reminder.start", "reminder.vacant": "reminder.start",
-  // A result that closes properly (plan RES): an opt-out of the result notices covers the new ones; the reward reminder follows the confirm reminder.
+  // A result that closes properly: an opt-out of the result notices covers the new ones; the reward reminder follows the confirm reminder.
   "loop.project.measure.questioned": "loop.project.measured", "loop.project.baseline.confirmed": "loop.project.measured",
   "loop.project.help.asked": "loop.project.measured", "loop.project.claimed": "loop.project.measured",
   "reminder.reward": "reminder.confirm",
@@ -55,12 +55,12 @@ export const PROJECT_REMINDER_TEXTS: Record<`reminder.${ProjectReminderKind}`, R
     compose(t("mail.reminderLeadSubject", { title }), t("mail.reminderLeadIntro"), t("mail.reminderOpenProject", { url })),
   "reminder.invite": (_i, t, compose, { title, url }) =>
     compose(t("mail.reminderInviteSubject", { title }), t("mail.reminderInviteIntro"), t("mail.reminderOpenProject", { url })),
-  // The lead is told the start day has passed; the seat above is asked what to do with the draft (D15).
+  // The lead is told the start day has passed; the seat above is asked what to do with the draft.
   "reminder.draft": (input, t, compose, { title, when, url }) =>
     input.reader === "above"
       ? compose(t("mail.reminderDraftAboveSubject", { title }), t("mail.reminderDraftAbove", { when }), t("mail.reminderOpenProject", { url }))
       : compose(t("mail.reminderDraftSubject", { title }), t("mail.reminderDraftLead", { when }), t("mail.reminderOpenProject", { url })),
-  // A project that keeps moving (plan MOV, D23). The step and its reason come from the audience below, never from a label.
+  // A project that keeps moving. The step and its reason come from the audience below, never from a label.
   "reminder.late": (input, t, compose, { title, when, url }) =>
     compose(t("projectMove.reminderLateSubject", { step: input.step ?? "" }), t("projectMove.reminderLateIntro", { step: input.step ?? "", project: title, when }), t("mail.reminderOpenProject", { url }), false),
   "reminder.blocked": (input, t, compose, { title, when, url }) =>
@@ -73,16 +73,16 @@ export const PROJECT_REMINDER_TEXTS: Record<`reminder.${ProjectReminderKind}`, R
     compose(t("projectMove.reminderUpdateSubject", { title }), t("projectMove.reminderUpdateIntro", { project: title }), t("mail.reminderOpenProject", { url }), false),
   "reminder.vacant": (_i, t, compose, { title, url }) =>
     compose(t("projectMove.reminderVacantSubject", { title }), t("projectMove.reminderVacantIntro", { project: title }), t("mail.reminderOpenProject", { url }), false),
-  // A result that closes properly (plan RES, D17): a reward that fell due is still waiting; every manager is reminded once.
+  // A result that closes properly: a reward that fell due is still waiting; every manager is reminded once.
   "reminder.reward": (_i, t, compose, { title, when, url }) =>
     compose(t("projectResult.reminderRewardSubject", { title }), t("projectResult.reminderRewardIntro", { project: title, when }), t("mail.reminderOpenProject", { url }), false),
 };
 
-/** The people a MOV fact names: its user and the users of its seat (D23), once each. */
+/** The people a MOV fact names: its user and the users of its seat, once each. */
 const factPeople = (ev: PlanEvent, { usersOfSeat, uniq }: ReminderCtx): string[] =>
   uniq([...(ev.payload.userId ? [ev.payload.userId] : []), ...usersOfSeat(ev.payload.toRoleHolderId)]);
 
-/** The reminders of a project that keeps moving (D23): late, blocked, quiet, stalled, update and vacant. */
+/** The reminders of a project that keeps moving: late, blocked, quiet, stalled, update and vacant. */
 export const PROJECT_MOVE_REMINDER_AUDIENCE: Record<"late" | "blocked" | "quiet" | "stalled" | "update" | "vacant", ReminderAudienceFn> = {
   late: (ev, ctx) => {
     const { project, projectLink } = ctx;
@@ -110,7 +110,7 @@ export const PROJECT_MOVE_REMINDER_AUDIENCE: Record<"late" | "blocked" | "quiet"
 };
 
 /**
- * The reward reminder (RES D17, D18): every manager, while the episode it was written for still stands - the reward is due, the project
+ * The reward reminder: every manager, while the episode it was written for still stands - the reward is due, the project
  * runs on, and the result that made it due is still the latest. A fact of an episode that ended (paid, sent back, replaced) mails nobody.
  */
 const rewardAudience: ReminderAudienceFn = (ev, { project, people, projectLink }) => {
@@ -122,7 +122,7 @@ const rewardAudience: ReminderAudienceFn = (ev, { project, people, projectLink }
 
 /** Who gets each project reminder, with which title, link and text input. */
 export const PROJECT_REMINDER_AUDIENCE: Record<ProjectReminderKind, ReminderAudienceFn> = {
-  // The lead, and when the clock escalated a late one the users of the seat it named (F3, D23).
+  // The lead, and when the clock escalated a late one the users of the seat it named.
   start: (ev, { project, projectLink, usersOfSeat, uniq }) =>
     project ? { users: uniq([...(project.leadUserId ? [project.leadUserId] : []), ...usersOfSeat(ev.payload.toRoleHolderId)]), title: project.title, link: projectLink(project.id) } : null,
   measure: (ev, { project, projectLink, usersOfSeat, uniq }) =>
@@ -166,7 +166,7 @@ export const PROJECT_REMINDER_AUDIENCE: Record<ProjectReminderKind, ReminderAudi
   reward: rewardAudience,
 };
 
-/** The project notices a person cannot switch off, only move between Teams and mail (INB D8; SET: a person waited for, or a start that is late; MOV D23: a project that stalled or has no lead). */
+/** The project notices a person cannot switch off, only move between Teams and mail (a person waited for, or a start that is late; a project that stalled or has no lead). */
 export const PROJECT_DUTY_TEMPLATES = ["reminder.confirm", "reminder.start", "reminder.measure", "reminder.lead", "reminder.invite", "reminder.draft", "reminder.stalled", "reminder.vacant"] as const;
 
 /** The project events server/loop-notice.ts mails. */

@@ -65,7 +65,7 @@ type Say = (key: MessageKey, params?: Record<string, string | number>) => string
 const sayIn = (locale: Locale): Say => (key, params) => translate(locale, key, params);
 
 // What the benchmark says is a message of the catalog (benchmarks.ts), in the page's language; the coach finds it again by its key, so every
-// table below is keyed by the benchmark's message key and the sentence is the coach's own key (plan REM, K1).
+// table below is keyed by the benchmark's message key and the sentence is the coach's own key.
 
 /** The gaps as nouns ("a number on the upside"), per bar. */
 const GAPS: [MessageKey, MessageKey][] = [

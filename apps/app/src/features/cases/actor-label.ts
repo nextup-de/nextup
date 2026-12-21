@@ -1,4 +1,4 @@
-// Who an event's actor is, for display (GDP D15). Pure. The event row keeps the label it was written
+// Who an event's actor is, for display. Pure. The event row keeps the label it was written
 // with; when the person behind it has since been pseudonymised, the current label (by user id) wins.
 // An anonymous handle is never replaced, and an event without a user id keeps its own label.
 import { HANDLE_PREFIX } from "@/features/auth/handle";

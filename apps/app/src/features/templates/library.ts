@@ -1,10 +1,10 @@
-// The project templates (plan SET, decision D16): steps by role, the roles a template suggests and the metric it
+// The project templates: steps by role, the roles a template suggests and the metric it
 // suggests. Each template has numbered versions; project.template names the exact one, so a later version never
 // changes an old log. The names and signatures below are fixed.
 //
 // A new content version is appended as version 2; version 1 is never edited once it is on main. The step texts are
 // data, shown as written (English, like the seed's step texts). The content comes from the click-through preview of
-// the project workflows plan; its approvals and rhythm are not here (approvals are GAT's).
+// the project workflows plan; its approvals and rhythm are not here (approvals are the review and approvals area's).
 import type { StepRole } from "@/features/projects/types";
 
 export type TemplateKey = "quick-win" | "8d" | "investment";
@@ -16,11 +16,11 @@ export type Template = {
   key: TemplateKey;
   version: number;
   steps: TemplateStep[];
-  /** The roles it suggests as open slots on the Team tab; none is required (Q5.6). */
+  /** The roles it suggests as open slots on the Team tab; none is required. */
   roles: string[];
   /** The metric it suggests for the baseline; null when it suggests none. */
   metric: string | null;
-  /** false for all three; the assistant work (AGT) uses it. */
+  /** false for all three; the agent work uses it. */
   agent?: boolean;
 };
 

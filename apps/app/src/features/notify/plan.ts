@@ -1,4 +1,4 @@
-// What an event becomes (NTF/D7): the outbox rows for one event, already gated. Pure - the state after the
+// What an event becomes: the outbox rows for one event, already gated. Pure - the state after the
 // event, the people, their choices and the company's switches in; drafts out. Nothing here reads a database or
 // sends; the loop that calls it writes the drafts with enqueue(), and a failure there never fails the append.
 import type { Prisma } from "@prisma/client";
@@ -27,7 +27,7 @@ import { REMINDER_KINDS, renderTemplate, type ReminderKind, type ReminderTemplat
 /** Who can get a mail. Name and handle only greet; who gets what is decided by id. */
 export type PlanPerson = {
   id: string; email: string | null; locale: Locale; name?: string; handle?: string | null;
-  /** Has a Teams conversation with the bot (TMS D9). Only counts when `PlanCtx.teamsOn`. */
+  /** Has a Teams conversation with the bot. Only counts when `PlanCtx.teamsOn`. */
   teams?: boolean;
   /** A manager: may confirm any typed result as the second person (features/projects/confirm.ts). */
   manager?: boolean;
@@ -43,15 +43,15 @@ export type PlanCtx = {
   company: GateCompany;
   subscriptions: PlanSubscription[];
   baseUrl: string;
-  /** Teams works for the company (TMS D6): the app is set up, the switch is on, the tenant is known. */
+  /** Teams works for the company: the app is set up, the switch is on, the tenant is known. */
   teamsOn?: boolean;
   /** The date of a working day, ISO; missing or null where the company has no calendar. */
   dateOfDay?: (day: number) => string | null;
-  /** CompanyConfig.noticeChannels: the company's rule per notice group (INB/D6). Missing = Teams else mail. */
+  /** CompanyConfig.noticeChannels: the company's rule per notice group. Missing = Teams else mail. */
   noticeChannels?: unknown;
 };
 
-/** A drafted row: the outbox draft, which also may be the in-app copy, written as `sent` (INB/D5). */
+/** A drafted row: the outbox draft, which also may be the in-app copy, written as `sent`. */
 export type PlannedDraft = Omit<OutboxDraft, "status"> & { status: OutboxDraft["status"] | "sent" };
 
 /** The notice group a template belongs to (`raised`, `loop`, `reminders`, `digest`); null for one outside them (a webhook). */
@@ -97,7 +97,7 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
   };
   type Rest = Omit<OutboxDraft, "channel" | "recipientUserId" | "address" | "status" | "lastError">;
   const hasPref = (userId: string, template: string) => ctx.prefs.some((r) => r.userId === userId && r.template === template && r.on);
-  /** Which outside channels a person gets this notice on, the first one with the row's own key (INB/D6, D7). */
+  /** Which outside channels a person gets this notice on, the first one with the row's own key. */
   const channelsFor = (p: PlanPerson, template: string): ("mail" | "teams")[] => {
     const group = groupOf(template);
     const rule: NoticeChannelRule = group ? noticeChannelFor({ noticeChannels: ctx.noticeChannels }, group) : "teams-else-mail";
@@ -113,7 +113,7 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
   /**
    * One notice to one person: the rows for the channels the company's rule (and the person's +mail) chose, then
    * one in-app copy under `appKey`, which depends on the event and the person only, so a retry after the rule
-   * changed writes no second copy (INB/D5). `mail` is the address to use; none means mail cannot deliver, which is
+   * changed writes no second copy. `mail` is the address to use; none means mail cannot deliver, which is
    * written as a failed row when `diagnose` is set and no other channel reaches the person (so /admin sees it).
    */
   const notify = (p: PlanPerson, rest: Rest, appKey: string, mail: string | null, diagnose: boolean, also?: "teams" | "mail") => {
@@ -185,7 +185,7 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
   }
 
   // The clock handed a case to the deputy on a breached date: the desk is told by its reminder, the raiser here.
-  // Not when the raiser is the new holder. The answer date stays (INB/D17).
+  // Not when the raiser is the new holder. The answer date stays.
   if (ev.type === "case.handed" && byClock(ev) && ev.payload.why === "deadline" && kase && ev.payload.to && kase.assigneeSeatId === (ev.payload.toRoleHolderId ?? null)) {
     const raiser = kase.fromUserId ?? kase.history.find((h) => h.type === "case.raised")?.actorUserId ?? null;
     const p = raiser && !usersOfSeat(ev.payload.toRoleHolderId).includes(raiser) ? person(raiser) : undefined;
@@ -216,7 +216,7 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
     }
   }
 
-  // A case whose raiser chose who sees it, and a project that came from one, stay inside the app (FX4).
+  // A case whose raiser chose who sees it, and a project that came from one, stay inside the app.
   const sources = state.projects.find((p) => p.id === ev.target)?.sources ?? [];
   const closed = [kase, ...sources.map((id) => state.cases.find((c) => c.id === id))].some((c) => c && hasClosedAudience(c));
   for (const pe of closed ? [] : toPublicEvents(ev, state, ctx.companyId)) {

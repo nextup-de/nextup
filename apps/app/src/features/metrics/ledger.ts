@@ -1,6 +1,6 @@
-// The wait ledger (MET D10): the arithmetic of the Dashboard tiles, trend, stages and answers. Pure, so the
+// The wait ledger: the arithmetic of the Dashboard tiles, trend, stages and answers. Pure, so the
 // server and the browser fallback compute the same numbers. Counted from events people or rules wrote, never
-// from a model value (D5); a hand-over is never an answer.
+// from a model value; a hand-over is never an answer.
 import type { ClockSpec } from "@/features/clock";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { median } from "./index";
@@ -183,7 +183,7 @@ export function waitLedger(
   };
 }
 
-/** Every tile without a number: a scope under MIN_GROUP people (D11). */
+/** Every tile without a number: a scope under MIN_GROUP people. */
 export const hiddenTiles = (tiles: Tile[]): Tile[] => tiles.map((t) => ({ ...t, value: null, of: null, baseline: null, months: [], hidden: true }));
 
 /** The unit and its sub-units, as ids. Empty when the unit is unknown. */
@@ -199,7 +199,7 @@ export function unitSubtree(input: LedgerInput, unitId: string): Set<string> {
   return ids;
 }
 
-/** The cases of a unit and its sub-units (all of them for null), and whether the scope is too small to show (D11). */
+/** The cases of a unit and its sub-units (all of them for null), and whether the scope is too small to show. */
 export function scopeCases(input: LedgerInput, unitId: string | null): { cases: LedgerCase[]; hidden: boolean } {
   if (unitId === null) return { cases: input.cases, hidden: false };
   const unit = input.org.units.find((u) => u.id === unitId);

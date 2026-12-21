@@ -1,4 +1,4 @@
-// acme's demo content for the company structure (D2): its goals and rules. A company gets these only
+// acme's demo content for the company structure: its goals and rules. A company gets these only
 // by having them written into its own tables when it is created from the demo template.
 import type { CompanyRules } from "@/features/knowledge/rules";
 import type { SeedGoal } from "./types";

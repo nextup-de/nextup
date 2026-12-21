@@ -1,4 +1,4 @@
-// What an accepted or dismissed suggestion writes (plan AGT, D12, D13, D14, D15). Pure: the person, the reduced project, the suggestion and its
+// What an accepted or dismissed suggestion writes. Pure: the person, the reduced project, the suggestion and its
 // words in; the events to write, in order, or the reason none is written. The server action (server/actions/agent.ts) writes them in ONE
 // transaction under a lock and asks again inside it, so what is decided here is decided on the state it commits against.
 //
@@ -72,7 +72,7 @@ export const followUpIdOf = (suggestionId: string): string => derived(suggestion
 /** The step a Plan adds is read by the brain on every later run: its id is short (the contract allows 40 characters), whatever the suggestion's id. */
 export const stepIdOf = (suggestionId: string): string => `s${shortHash(suggestionId)}`;
 
-/** The idempotency keys of D14: the answer's own, and its follow-up's per kind. */
+/** The idempotency keys: the answer's own, and its follow-up's per kind. */
 const acceptKeyOf = (suggestionId: string): string => `agt:acc:${suggestionId}`;
 const followUpKeyOf = (suggestionId: string, kind: "project.update" | "project.step.added"): string => `agt:acc:${suggestionId}:${kind}`;
 const dismissKeyOf = (suggestionId: string): string => `agt:dis:${suggestionId}`;

@@ -1,5 +1,5 @@
-// The pinned case (plan OVL, D12, D20): what the seat above left alone for as long as the deputy had. One predicate, used by the load of a desk and by the
-// inbox, so a pinned case is counted on the desk it sits on and listed first for every holder of that desk. No mail: nothing here sends anything (Q3.7).
+// The pinned case: what the seat above left alone for as long as the deputy had. One predicate, used by the load of a desk and by the
+// inbox, so a pinned case is counted on the desk it sits on and listed first for every holder of that desk. No mail: nothing here sends anything.
 import { byClock } from "@/features/clock/actor";
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import type { ReducedCase, State } from "@/features/cases/reducer";

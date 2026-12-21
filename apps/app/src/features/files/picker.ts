@@ -1,4 +1,4 @@
-// What the folder picker knows about a Graph driveItem (plan FIL, D4, frame 6.4). Pure.
+// What the folder picker knows about a Graph driveItem (frame 6.4). Pure.
 import { isRecord, textOr } from "@/lib/utils/guards";
 export type PickerFolder = { id: string; driveId: string; name: string; webUrl: string; path: string; count: number };
 export type PickerAnswer = { state: "ok"; folders: PickerFolder[] } | { state: "not-connected" | "no-access" | "offline" };

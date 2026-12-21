@@ -1,4 +1,4 @@
-// The routing trail of a case, for the person who raised it (LOOP/D15, spec 04 'Case page').
+// The routing trail of a case, for the person who raised it (spec 04 'Case page').
 // Pure. Moved rows carry destination and day only, never the person who moved the route.
 import type { Role } from "@/config/roles";
 import { holdsRole, type Me } from "@/features/auth/identity";

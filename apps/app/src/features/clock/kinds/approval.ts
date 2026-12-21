@@ -1,7 +1,7 @@
-// The approval area of the clock (REG/D6; plan GAT, D14, D23): what falls due on a review and on an approval step. The kinds:
+// The approval area of the clock: what falls due on a review and on an approval step. The kinds:
 //   review    check 1: the review seat is reminded one working day after the raise; check 2: the raise is forwarded to its desk (a case.reviewed,
-//             written by the scheduler, never a fact) on the first day the clock may forward it, never while the raiser is asked (D14).
-//   approval  check 1: the step's holders are reminded on its due day; check 2: escalation_days later the step is handed to the seat above (D23).
+//             written by the scheduler, never a fact) on the first day the clock may forward it, never while the raiser is asked.
+//   approval  check 1: the step's holders are reminded on its due day; check 2: escalation_days later the step is handed to the seat above.
 //   council   a council step nobody answered on its meeting day moves to the next meeting, the working day after.
 //   A parallel run (decision C, 16 Nov 2026): each pending approver gets one reminder on their step's due day, APPROVER_REMIND_DAYS working days after
 //   they were asked (check 1), and nothing else: no hand-over, no escalation to their manager, no council move.
@@ -23,7 +23,7 @@ import { hasFact, idemKeyOf, targetSeat } from "./shared";
 export const APPROVAL_DUE_KINDS = ["review", "approval", "council", "rule", "step"] as const;
 export type ApprovalDueKind = (typeof APPROVAL_DUE_KINDS)[number];
 
-/** Working days after the raise the review seat is reminded (D14). */
+/** Working days after the raise the review seat is reminded. */
 export const REVIEW_REMIND_DAYS = 1;
 
 export const approvalAfterFacts: (d: Due) => boolean = () => false;
@@ -46,7 +46,7 @@ export const approvalDues: (state: State, today: number, above: SeatAbove) => Du
     if (today >= remindDay && !hasFact(c.history, "review", remindDay, 1, remindId)) {
       out.push({ kind: "review", target: c.id, dueDay: remindDay, check: 1, toRoleHolderId: r.seatId, originEventId: origin, stepId: remindId, idemKey: idemKeyOf("review", c.id, remindDay, 1, remindId) });
     }
-    // The forward: an open question to the raiser waits (D14), and a raise without a route or whose route has no owner seat is not forwarded.
+    // The forward: an open question to the raiser waits, and a raise without a route or whose route has no owner seat is not forwarded.
     if (r.waitsOn === null && today >= r.forwardFrom && c.route !== null) {
       const to = targetSeat(state, c.route, false) ?? c.route.ownerSeatId ?? null;
       const forwardId = reviewForwardId(r.since, r.forwardFrom);
@@ -101,7 +101,7 @@ export const approvalDues: (state: State, today: number, above: SeatAbove) => Du
       }
       continue;
     }
-    // A budget or role step: its holders are reminded on its due day, the seat above gets it escalation_days later; nothing after that (Q3.7).
+    // A budget or role step: its holders are reminded on its due day, the seat above gets it escalation_days later; nothing after that.
     const due = step.dueDay;
     if (today >= due && !hasFact(c.history, "approval", due, 1, stepId)) {
       const seat = step.seatId ?? (step.roleId === undefined ? null : seatsOfRole(state.seats, step.roleId).find((s) => s.userId !== null)?.id ?? null);
