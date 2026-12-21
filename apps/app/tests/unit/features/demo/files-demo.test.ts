@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from "vitest";
 import { folderOf } from "@/features/files/link";
-import { addDemoFile, DEMO_FOLDER, demoVersions, listDemoFolder, removeDemoItem, resetDemoFiles } from "./files-demo";
+import { addDemoFile, DEMO_FOLDER, demoVersions, listDemoFolder, removeDemoItem, resetDemoFiles } from "@/features/demo/files-demo";
 
 beforeEach(resetDemoFiles);
 

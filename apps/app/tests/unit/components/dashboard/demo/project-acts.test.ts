@@ -1,7 +1,7 @@
 /* eslint-disable nextup/no-inline-strings -- Test fixtures represent team-authored page and tool titles. */
 import { expect, it, vi } from "vitest";
-import type { ActDeps } from "./act-deps";
-import { projectActs } from "./project-acts";
+import type { ActDeps } from "@/components/dashboard/demo/act-deps";
+import { projectActs } from "@/components/dashboard/demo/project-acts";
 
 it("page acts append each D9 event once and return the minted ids", () => {
   const emit = vi.fn<ActDeps["emit"]>().mockResolvedValue({ ok: true });

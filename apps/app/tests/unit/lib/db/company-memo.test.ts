@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { forgetMemo, memo, memoMs } from "./company-memo";
+import { forgetMemo, memo, memoMs } from "@/lib/db/company-memo";
 
 afterEach(() => {
   vi.unstubAllEnvs();

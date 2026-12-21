@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { pageIdFor, SETUP_PAGE, showsSetup } from "./page-route";
-import { pagesOf, READY_PAGES } from "./pages";
+import { pageIdFor, SETUP_PAGE, showsSetup } from "@/features/projects/page-route";
+import { pagesOf, READY_PAGES } from "@/features/projects/pages";
 
 // A project whose team added the ready-made pages (a new one starts with Idea and Files only).
 const pages = pagesOf({ pages: READY_PAGES }, { agent: true });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { askDraft, blockedDays, estimate, milestoneCards, validMilestone } from "./milestones-view";
+import { askDraft, blockedDays, estimate, milestoneCards, validMilestone } from "@/features/projects/milestones-view";
 import type { CaseEvent } from "@/features/cases/events";
-import type { Milestone, Step } from "./types";
+import type { Milestone, Step } from "@/features/projects/types";
 
 const m = (patch: Partial<Milestone> = {}): Milestone => ({ id: "m1", title: "Pilot", startDay: 0, dueDay: 20, note: "", shipped: false, shippedDay: null, ...patch });
 const step = (id: string, patch: Partial<Step> = {}): Step => ({ id, text: id, owner: null, ownerUserId: null, dueDay: null, column: "todo", why: "", note: "", addedDay: 0, movedDay: 0, by: "Lead", startedDay: null, doneDay: null, external: null, checklist: [], comments: [], waitingOn: null, milestoneId: "m1", ...patch });

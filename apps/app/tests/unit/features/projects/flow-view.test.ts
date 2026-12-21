@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
-import { timePerColumn } from "./flow-view";
-import type { Step } from "./types";
+import { timePerColumn } from "@/features/projects/flow-view";
+import type { Step } from "@/features/projects/types";
 
 const step = (id: string, patch: Partial<Step> = {}): Step => ({
   id, text: id, owner: null, dueDay: null, column: "done", why: "", note: "", addedDay: 0,

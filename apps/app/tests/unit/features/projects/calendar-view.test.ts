@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calendarWeeks, dropOnDay, quickAdd, shiftPeriod, unscheduled, type CalendarOptions } from "./calendar-view";
-import type { Step } from "./types";
+import { calendarWeeks, dropOnDay, quickAdd, shiftPeriod, unscheduled, type CalendarOptions } from "@/features/projects/calendar-view";
+import type { Step } from "@/features/projects/types";
 
 // Day 10 is Monday 2026-11-09; every calendar day counts, so a day number is a plain offset.
 const BASE = Date.parse("2026-11-09T12:00:00Z") - 10 * 86_400_000;

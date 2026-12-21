@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
-import { DEFAULT_SORT, cellEdit, listRows, type ListColumn } from "./list-view";
-import { NO_FILTER } from "./step-filter";
-import type { Step } from "./types";
+import { DEFAULT_SORT, cellEdit, listRows, type ListColumn } from "@/features/projects/list-view";
+import { NO_FILTER } from "@/features/projects/step-filter";
+import type { Step } from "@/features/projects/types";
 
 const seed: ReduceSeed = { cases: [], ideas: [], problems: [], routes: [], promiseDays: 5, projects: [{ id: "p", title: "Project", lead: "Lead", sources: [], authors: [], openedDay: 0, openedBy: "Lead" }] };
 const step = (id: string, patch: Partial<Step> = {}): Step => ({ id, text: id, owner: null, ownerUserId: null, dueDay: null, column: "todo", why: "", note: "", addedDay: 0, movedDay: 0, by: "Lead", startedDay: null, doneDay: null, external: null, checklist: [], comments: [], waitingOn: null, ...patch });

@@ -14,7 +14,7 @@ vi.mock("@/lib/db/viewer-log", () => ({ loadLogFor: async () => ({ log: { day: 0
 vi.mock("@/features/cases/reducer", () => ({ reduce: () => ({ projects: [{ id: "p1", links: mocks.links }] }) }));
 vi.mock("@/server/files/graph-files", () => ({ listFolder: mocks.list, versionsOf: mocks.versions }));
 
-import { fileVersionsAction, projectFolderAction } from "./project-files";
+import { fileVersionsAction, projectFolderAction } from "@/server/actions/project-files";
 
 beforeEach(() => {
   mocks.viewer = { companyId: "c1", userId: "u1", companySlug: "acme" };

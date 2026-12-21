@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { toStepAdded, validStep, type CreateStepInput } from "./create-step";
+import { toStepAdded, validStep, type CreateStepInput } from "@/features/projects/create-step";
 
 it("STP create: maps a preset step and keeps optional values out when absent", () => {
   const ids = (prefix: "s") => `${prefix}_fixed`;

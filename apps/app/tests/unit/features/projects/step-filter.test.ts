@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import type { CaseEvent } from "@/features/cases/events";
-import type { ReducedProject, Step } from "./types";
-import { NO_FILTER, olderDoneCount, stepFilter, type StepFilter } from "./step-filter";
+import type { ReducedProject, Step } from "@/features/projects/types";
+import { NO_FILTER, olderDoneCount, stepFilter, type StepFilter } from "@/features/projects/step-filter";
 
 const seed: ReduceSeed = {
   cases: [], ideas: [], problems: [], routes: [], promiseDays: 5,

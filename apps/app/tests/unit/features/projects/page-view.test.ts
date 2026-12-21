@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { addToolOptions, toolMenuItems } from "./page-view";
-import { TOOL_KINDS } from "./pages";
-import type { ProjectPage, ToolInstance, ToolKind } from "./types";
+import { addToolOptions, toolMenuItems } from "@/features/projects/page-view";
+import { TOOL_KINDS } from "@/features/projects/pages";
+import type { ProjectPage, ToolInstance, ToolKind } from "@/features/projects/types";
 
 const tool = (id: string, kind: ToolKind, collapsed = false): ToolInstance => ({ id, kind, title: null, collapsed, content: null, rev: 0 });
 const page = (tools: ToolInstance[]): ProjectPage => ({ id: "pg", title: "Page", icon: "board", tools });
@@ -55,7 +55,7 @@ it("PGB add tool: greys overview and agent when the project has them and hides a
 });
 
 it("PGB tool menu: drop and step targets name the tool to go before", async () => {
-  const { dropBefore, stepBefore } = await import("./page-view");
+  const { dropBefore, stepBefore } = await import("@/features/projects/page-view");
   expect(dropBefore(three, "a", "c", false)).toBeNull();
   expect(dropBefore(three, "c", "a", true)).toBe("a");
   expect(dropBefore(three, "a", "b", false)).toBe("c");

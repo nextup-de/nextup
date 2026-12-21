@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { EVENT_BUDGET } from "./pages";
-import { importPlan, importedPageId, mergeRows } from "./page-undo";
-import type { CustomPage } from "./sidebar";
-import type { ProjectPage, ToolInstance, ToolKind } from "./types";
+import { EVENT_BUDGET } from "@/features/projects/pages";
+import { importPlan, importedPageId, mergeRows } from "@/features/projects/page-undo";
+import type { CustomPage } from "@/features/projects/sidebar";
+import type { ProjectPage, ToolInstance, ToolKind } from "@/features/projects/types";
 
 const tool = (id: string, kind: ToolKind, title: string | null = null): ToolInstance => ({ id, kind, title, collapsed: false, content: null, rev: 0 });
 const page = (id: string, tools: ToolInstance[]): ProjectPage => ({ id, title: id, icon: "doc", tools });

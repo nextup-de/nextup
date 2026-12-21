@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { kindOf, rowOf } from "./items";
-import { folderOf, projectFolder } from "./link";
-import { filterRows, linkedSteps, searchRows, sortRows } from "./view";
-import type { FileRow } from "./items";
+import { kindOf, rowOf } from "@/features/files/items";
+import { folderOf, projectFolder } from "@/features/files/link";
+import { filterRows, linkedSteps, searchRows, sortRows } from "@/features/files/view";
+import type { FileRow } from "@/features/files/items";
 import type { Link, Step } from "@/features/projects/types";
 
 const link = (patch: Partial<Link>): Link => ({ system: "sharepoint", url: "https://t.sharepoint.com/sites/a/Shared%20Documents/Supplier", key: "", stepId: null, day: 0, ...patch });

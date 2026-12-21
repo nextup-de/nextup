@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { barOf, datesEdit, dragEdit, timelineRows } from "./timeline-view";
-import type { Step } from "./types";
+import { barOf, datesEdit, dragEdit, timelineRows } from "@/features/projects/timeline-view";
+import type { Step } from "@/features/projects/types";
 
 const step = (id: string, patch: Partial<Step> = {}): Step => ({
   id, text: id, owner: null, dueDay: null, column: "todo", why: "", note: "", addedDay: 0,

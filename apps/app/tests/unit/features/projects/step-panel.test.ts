@@ -9,9 +9,9 @@ import { StepPanel } from "@/components/projects/steps/StepPanel";
 import { DemoProvider } from "@/components/dashboard/DemoProvider";
 import { LOCAL_SEED } from "@/features/demo";
 import { I18nProvider } from "@/i18n/client";
-import { blockedValid, checkEvent, commentThreads, menuItems, statusOptions } from "./step-panel";
-import { jiraRowOf } from "./views";
-import type { Step } from "./types";
+import { blockedValid, checkEvent, commentThreads, menuItems, statusOptions } from "@/features/projects/step-panel";
+import { jiraRowOf } from "@/features/projects/views";
+import type { Step } from "@/features/projects/types";
 
 const calls = vi.hoisted(() => ({ comment: vi.fn() }));
 vi.mock("next/navigation", () => ({

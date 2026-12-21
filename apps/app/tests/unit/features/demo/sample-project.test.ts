@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { appendEvent, emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { STATIC_DEMO_SEED } from "@/features/demo/static-demo";
-import { isSampleId } from "./sample-data";
-import { isAddedSample, sampleProjectEvents } from "./sample-project";
+import { isSampleId } from "@/features/demo/sample-data";
+import { isAddedSample, sampleProjectEvents } from "@/features/demo/sample-project";
 
 const ME = { userId: "u-me", name: "Jonas Schmidt" };
 

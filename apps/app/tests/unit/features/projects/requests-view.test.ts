@@ -3,7 +3,7 @@ import { reduce } from "@/features/cases/reducer";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { formSummaries, requestCounts, requestList, stepDraft, undoOf } from "@/features/projects/requests-view";
 import type { FormFieldInput } from "@/features/projects/types";
-import { ev, logOf, project, SEED, startedLog } from "./project-fixture";
+import { ev, logOf, project, SEED, startedLog } from "@/features/projects/project-fixture";
 
 const FIELDS: FormFieldInput[] = [
   { id: "f_what", kind: "short", label: "What do you need?", required: true },
