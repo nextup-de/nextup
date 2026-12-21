@@ -6,8 +6,8 @@ import type { PilotReport } from "@/features/metrics/types";
 import { isMonday, weekPeriod } from "@/features/pilot/weeks";
 import { loadCalendar } from "@/lib/db/calendar";
 import { companyByIdOrThrow } from "@/lib/db/companies";
-import { pilotReport } from "@/lib/db/pilot-report";
-import { pilotWeekList } from "@/lib/db/pilot-week";
+import { pilotReport } from "@/server/read-models/pilot-report";
+import { pilotWeekList } from "@/server/read-models/pilot-week";
 import { loadCompanyRules } from "@/lib/db/rules";
 
 type LoadedWeek = { row: WeekRow; report: PilotReport };

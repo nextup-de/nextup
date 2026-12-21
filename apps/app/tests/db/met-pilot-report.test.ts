@@ -11,7 +11,7 @@ import { PILOT_METRIC_KEYS } from "@/features/metrics/types";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
-import { kpisData, pilotReport } from "@/lib/db/pilot-report";
+import { kpisData, pilotReport } from "@/server/read-models/pilot-report";
 
 const db = getDb();
 const SLUG = "met-pilot-report";
