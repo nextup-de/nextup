@@ -18,7 +18,7 @@ vi.mock("@/features/auth/session", () => ({
 }));
 
 const { appendEventAction } = await import("@/server/actions/events");
-const { answerFormAction } = await import("@/app/[company]/(app)/forms/[formId]/actions");
+const { answerFormAction } = await import("@/server/actions/forms");
 const { formForAnswer, myRequests } = await import("@/server/forms");
 
 const db = getDb();

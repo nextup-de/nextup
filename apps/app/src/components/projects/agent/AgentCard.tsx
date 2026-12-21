@@ -7,7 +7,7 @@ import { DISMISS_WHY_MAX, NUDGE_MAX, REPORT_MAX, STEP_TITLE_MAX } from "@/featur
 import type { OpenCard } from "@/features/agent/view";
 import type { AgentSuggestionKind } from "@/features/agent/types";
 import { useT } from "@/i18n/client";
-import { acceptSuggestionAction, dismissSuggestionAction } from "@/server/agent/actions";
+import { acceptSuggestionAction, dismissSuggestionAction } from "@/server/actions/agent";
 import styles from "./Agent.module.css";
 
 export const KIND = { unblock: "projectAgent.kindUnblock", report: "projectAgent.kindReport", plan: "projectAgent.kindPlan" } as const;

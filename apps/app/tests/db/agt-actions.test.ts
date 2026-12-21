@@ -34,7 +34,7 @@ vi.mock("@/features/flags", async (importOriginal) => {
   return { ...real, isEnabled: async (slug: string, key: Parameters<typeof real.isEnabled>[1]) => (key === "agent" ? hooks.agentOn : real.isEnabled(slug, key)) };
 });
 
-const actions = await import("@/server/agent/actions");
+const actions = await import("@/server/actions/agent");
 
 const db = getDb();
 const SLUG = "agt-act";

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Banner, Fold } from "@/components/ui/elements";
-import { setLocale } from "@/i18n/actions";
+import { setLocale } from "@/server/actions/locale";
 import { useLocale, useT } from "@/i18n/client";
 import { LOCALES, type Locale, type MessageKey } from "@/i18n";
 import styles from "./ProfileView.module.css";

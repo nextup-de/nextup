@@ -20,10 +20,10 @@ import type { PlanDraft } from "@/features/agent/types";
 import type { CaseEventType } from "@/features/cases/events";
 import { loadAgentTexts, newAgentTextId, saveAgentText } from "@/lib/db/agent-text";
 import { appendEventRow, hasIdemKey } from "@/lib/db/events";
-import { askBrainPlanV2 } from "./brain";
-import { caseContext, type CaseContext } from "./case-context";
-import { agentGateFor } from "./gate";
-import { withCompanyLock } from "./lock";
+import { askBrainPlanV2 } from "@/server/agent/brain";
+import { caseContext, type CaseContext } from "@/server/agent/case-context";
+import { agentGateFor } from "@/server/agent/gate";
+import { withCompanyLock } from "@/server/agent/lock";
 
 /** `planNone`: no draft this time. `planWait`: another run on this case is under way. Else a projectAgent perm key. */
 export type PlanResult = { ok: true } | { ok: false; key: "planNone" | "planWait" | PermKey };

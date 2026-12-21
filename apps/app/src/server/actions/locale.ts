@@ -5,8 +5,8 @@ import { cookies } from "next/headers";
 import { getViewer } from "@/features/auth/session";
 import { getDb } from "@/lib/db/client";
 import { hasDatabase } from "@/lib/db/mode";
-import { isLocale, LOCALE_COOKIE } from "./index";
-import { getT } from "./server";
+import { isLocale, LOCALE_COOKIE } from "@/i18n";
+import { getT } from "@/i18n/server";
 
 /** Remember the language: in a cookie, and on the person when signed in with a database. */
 export async function setLocale(locale: string): Promise<{ ok: true } | { ok: false; error: string }> {

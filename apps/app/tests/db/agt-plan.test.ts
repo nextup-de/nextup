@@ -22,8 +22,8 @@ import { peopleForSeats } from "./test-company";
 let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async () => viewer) }));
 
-import { reasonHintAction, reasonHintAvailableAction } from "@/server/agent/hint";
-import { loadPlanAction, requestPlanAction } from "@/server/agent/plan";
+import { reasonHintAction, reasonHintAvailableAction } from "@/server/actions/agent-hint";
+import { loadPlanAction, requestPlanAction } from "@/server/actions/agent-plan";
 
 const db = getDb();
 const TAG = "agtp";
