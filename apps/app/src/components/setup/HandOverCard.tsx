@@ -1,5 +1,5 @@
 "use client";
-// The hand-over on /admin/setup (Q8.6): the customer's IT confirms that it takes the stack over, once the
+// The hand-over on /admin/setup: the customer's IT confirms that it takes the stack over, once the
 // server phase is checked. Afterwards it says when and by whom. The state is decided by
 // features/settings/hand-over.ts; this only shows it and presses the one button.
 import { useState, useTransition } from "react";

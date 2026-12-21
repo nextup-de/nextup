@@ -1,5 +1,5 @@
 "use client";
-// The cases around a case (plan SEE, D15 to D17): what it follows up, what follows it, what it is related to, how many were merged into it;
+// The cases around a case: what it follows up, what follows it, what it is related to, how many were merged into it;
 // and, for the desk and managers, 'Maybe the same as' with Merge and Link, and a small picker of the cases they may open. A case the viewer
 // may not open is named "a case" and not linked: nothing here says what a hidden case is called.
 import Link from "next/link";

@@ -16,7 +16,7 @@ type Props = {
   reportsHref: string | null;
   /** Demo stacks: ask who of us opened it and who should take it. Never on a real company's stack. */
   team?: boolean;
-  /** The company's screenshot switch (GDP D17). Omitted (the console): screenshots stay on. */
+  /** The company's screenshot switch. Omitted (the console): screenshots stay on. */
   screenshotsAllowed?: () => Promise<boolean>;
 };
 

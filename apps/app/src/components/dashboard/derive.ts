@@ -25,9 +25,9 @@ export const inboxIdeas = (ctx: DemoContext) => (ctx.role === "manager" ? decisi
 export const inboxInputOf = (ctx: DemoContext): CommentsInboxInput => ({
   state: ctx.S, me: ctx.me, seats: ctx.seed.seats ?? [], today: ctx.S.day, demo: ctx.demo, role: ctx.role,
   flags: { projects: ctx.flag("projects"), discussion: ctx.flag("discussion") },
-  // The lead's open agent suggestions (plan AGT, D18): only where the agent exists, so the list and this badge count the same rows.
+  // The lead's open agent suggestions: only where the agent exists, so the list and this badge count the same rows.
   agent: agentForInbox(ctx.log, ctx.S, { flagOn: ctx.flag("agent"), serverMode: ctx.serverMode, demo: ctx.demo }),
-  // The log, which unread comments are read from (plan REM, I1): the badge and the list count the same rows.
+  // The log, which unread comments are read from (I1): the badge and the list count the same rows.
   events: ctx.log.events,
 });
 // What the Inbox badge counts: every item in the one inbox (features/inbox inboxCounts total, never a sum of the overlapping counts).

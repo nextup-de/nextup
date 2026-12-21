@@ -41,7 +41,7 @@ export function caseIdeaProps({ ctx, t, c, row, desk, inPage, mode, setMode, clo
     passTo: "", history: "", side: onDeskOf(c, me) && !row.mine ? "desk" : "raiser",
   }), ideaEdits);
   const late = row.open && row.overdue;
-  // A new text while the desk's question is open also answers it, so it goes back to the desk (SEE D20, as in VersionsPanel).
+  // A new text while the desk's question is open also answers it, so it goes back to the desk (as in VersionsPanel).
   // A title alone answers nothing: the question stays open and the raiser can still answer it.
   const revise = async (body: string | undefined, title?: string) => {
     const version = c.versions.length + 1;

@@ -1,7 +1,7 @@
 "use client";
-// The review of a raise on the case page (plan GAT, D12 to D15): who has it and by when; for the reviewer Forward with the route to pick, Back to the
+// The review of a raise on the case page: who has it and by when; for the reviewer Forward with the route to pick, Back to the
 // author, No, and Merge and Link from the relations above; for the desk a line when the clock forwarded it unreviewed. The reviewer never sees a Yes:
-// the review forwards, the desk says yes (D13). Nothing here is the viewer's own idea: caseActions hides it all from the raiser.
+// the review forwards, the desk says yes. Nothing here is the viewer's own idea: caseActions hides it all from the raiser.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { caseApprovalView } from "@/features/approvals/case-view";
@@ -22,7 +22,7 @@ export function ReviewBlock({ c }: { c: ReducedCase }) {
   const routes = can.forward ?? [];
   const chosen = routes.some((r) => r.id === to) ? to : routes[0]?.id ?? "";
   if (!review.pending) {
-    // The clock forwarded it because nobody reviewed it in time: the desk is told, once and plainly (D14).
+    // The clock forwarded it because nobody reviewed it in time: the desk is told, once and plainly.
     if (!review.auto || c.review === null) return null;
     return (
       <section className={styles.block} aria-label={t("approvals.title")} data-testid="review-auto">

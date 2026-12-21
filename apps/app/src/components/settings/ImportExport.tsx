@@ -1,5 +1,5 @@
 "use client";
-// Settings -> Import and export (API D13): choose up to four CSV files, check them, read every error, apply all
+// Settings -> Import and export: choose up to four CSV files, check them, read every error, apply all
 // or nothing; and the four files out again. The server checks and writes (server/actions/settings/import-export.ts).
 import { useRef, useState, useTransition } from "react";
 import { Banner, SectionCard } from "@/components/ui/elements";

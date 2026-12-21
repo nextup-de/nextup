@@ -1,9 +1,9 @@
 "use client";
-// The approver's answer to the current step (plan GAT, D21 to D23; decisions A to D), as "Your move" (DESIGN_RULES §9): Approve is the filled
+// The approver's answer to the current step (decisions A to D), as "Your move" (DESIGN_RULES §9): Approve is the filled
 // button, "Do not approve" the quiet one, approve with conditions and send back sit under More; the words a choice needs open under the buttons.
-// Present is asked for a council. The answer names the run, the step and the revision the page showed (D22): a form opened before a send-back is
+// Present is asked for a council. The answer names the run, the step and the revision the page showed: a form opened before a send-back is
 // refused by the server. Keyed by the step and its revision, so it starts empty again when either changes, and it sends once: the moves are off
-// while the answer is on its way. Answering needs the server (answerApprovalAction, D8), so the demo without one never draws it.
+// while the answer is on its way. Answering needs the server (answerApprovalAction), so the demo without one never draws it.
 import { useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { YourMove, type Move } from "@/components/inbox/YourMove";
@@ -20,7 +20,7 @@ type Mode = "conditions" | "back" | "refuse" | null;
 export function ApproverMove({ c, mine, council }: { c: ReducedCase; mine: { runId: string; stepId: string; dueRev: number; parallel: boolean }; council: boolean }) {
   const { S, showToast, f, tenant } = useDemo();
   const t = useT();
-  // One id for this form's submit: a double click and a retry after a lost answer are one answer, the second one read back by the server (D32).
+  // One id for this form's submit: a double click and a retry after a lost answer are one answer, the second one read back by the server.
   const requestId = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>(null);
@@ -36,7 +36,7 @@ export function ApproverMove({ c, mine, council }: { c: ReducedCase; mine: { run
   const presentOk = !council || seen === null || (Number.isInteger(seen) && seen >= 0 && seen <= PRESENT_MAX);
   const day = date === "" ? null : dayOfDate(date, S.clock, today, S.day) ?? Number.NaN;
   const no = noSheet(c, S.rules, S.day, { category, reason: text, changeIf, revisitDay: day }, []);
-  // A parallel run's no returns the idea to its raiser (decision B): a reason is all it needs, and there is no send-back.
+  // A parallel run's no returns the idea to its raiser: a reason is all it needs, and there is no send-back.
   const returns = mine.parallel;
   const send = async (answer: ApprovalAnswerInput["approvalAnswer"], fields: Partial<ApprovalAnswerInput> = {}) => {
     if (sent || !presentOk) return;

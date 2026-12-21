@@ -1,6 +1,6 @@
 "use client";
 // The frame of every phone page: a 56 px bar with the company and a DE|EN switch, and, for a person
-// signed in with a floor code, a grey bar with a sign-out. No link leads into the app (plan FLR, D14).
+// signed in with a floor code, a grey bar with a sign-out. No link leads into the app.
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { setLocale } from "@/server/actions/locale";

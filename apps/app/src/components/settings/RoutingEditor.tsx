@@ -21,7 +21,7 @@ import r from "./RoutingEditor.module.css";
 // The setup's routes step imports the keyword chips from here.
 export { KeywordInput } from "./KeywordInput";
 
-/** `approvals`: the company's review settings (plan GAT); without it the triage role and the review column are not shown. */
+/** `approvals`: the company's review settings; without it the triage role and the review column are not shown. */
 type Props = { slug: string; knowledge: Knowledge; demo?: boolean; showHead?: boolean; approvals?: ApprovalConfig };
 
 export function RoutingEditor({ slug, knowledge: k, demo, showHead = true, approvals }: Props) {

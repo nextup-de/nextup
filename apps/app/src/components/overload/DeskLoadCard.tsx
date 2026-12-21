@@ -1,9 +1,9 @@
 "use client";
-// The load of the desks on the Dashboard (plan OVL, D3, D28): one row per desk the viewer may see - its holders, the holder of the seat above it and an admin - with
+// The load of the desks on the Dashboard: one row per desk the viewer may see - its holders, the holder of the seat above it and an admin - with
 // its open work, the work per present colleague, the late and pinned ones and its level. Sorted by the desk's title, never by a count; a desk, never a person. For a
 // desk at up or overflow the seat above (or an admin) may add a holder (Settings, Org), appoint a cover (a present seat of another role, by its label) or pass cases on
-// in bulk; none of these opens the away dialog (D28), and all three sit in the row's "···" menu. The actions are for a company with a database; the demo shows the
-// rows only (D8). Quiet (DESIGN_RULES §2, §9): no 0 in a cell, a level only when the desk is loaded, and on the Dashboard one line that opens, drawn only while a desk is loaded.
+// in bulk; none of these opens the away dialog, and all three sit in the row's "···" menu. The actions are for a company with a database; the demo shows the
+// rows only. Quiet (DESIGN_RULES §2, §9): no 0 in a cell, a level only when the desk is loaded, and on the Dashboard one line that opens, drawn only while a desk is loaded.
 import { Fold } from "@/components/ui/elements";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { seatAboveRole } from "@/features/cases/sheets";
@@ -20,7 +20,7 @@ const LEVEL: Record<Exclude<DeskLevel, "normal">, MessageKey> = { triage: "overl
 const count = (n: number) => (shows(n) ? n : null);
 
 /**
- * `shareOnly`: the card in the Inbox of someone who cannot open the Dashboard (OVL D36): only the desks the viewer may share the load of (`mayShareLoad`, the same
+ * `shareOnly`: the card in the Inbox of someone who cannot open the Dashboard: only the desks the viewer may share the load of (`mayShareLoad`, the same
  * rule that enables the actions), and only on a company with a database, where the actions exist. Nobody without that right sees it there.
  */
 export function DeskLoadCard({ shareOnly = false }: { shareOnly?: boolean }) {

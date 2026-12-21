@@ -1,4 +1,4 @@
-// What the demo's acts close over (plan REG, decision D14): DemoProvider builds one ActDeps and hands it to every area's
+// What the demo's acts close over: DemoProvider builds one ActDeps and hands it to every area's
 // acts, so a phase that adds an act in demo/<area>-acts.ts needs nothing new from the provider.
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";

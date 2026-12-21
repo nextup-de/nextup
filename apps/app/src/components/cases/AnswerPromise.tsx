@@ -1,5 +1,5 @@
 "use client";
-// The two-row panel at the top of a case: by when the answer is due, who has it now (LOOP/D16, HD19).
+// The two-row panel at the top of a case: by when the answer is due, who has it now (HD19).
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
 import { answerPromise } from "@/features/cases/promise";
@@ -13,7 +13,7 @@ export function AnswerPromise({ c }: { c: ReducedCase }) {
   const { S, seed } = useDemo();
   const n = useCaseNames();
   const p = answerPromise(c, { today: S.day, clock: seed.clock });
-  // A role that owns no route (the review role, an approver) is named from the company's roles (GAT).
+  // A role that owns no route (the review role, an approver) is named from the company's roles.
   const roleTitle = (roleId: string | null) => n.roleTitle(roleId) || (roleId === null ? "" : S.approvals.roles.find((r) => r.id === roleId)?.title ?? "");
   const text = promiseText(p, {
     holderRole: roleTitle(p.holderRoleId), holderPeople: n.peopleOf(p.holderRoleId, p.holderSeatId),

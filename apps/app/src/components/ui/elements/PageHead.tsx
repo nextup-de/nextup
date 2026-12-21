@@ -1,4 +1,4 @@
-// The page header of a project page (plan FIL, D10): the title as the page's h1, the system the page lives in as a pill
+// The page header of a project page: the title as the page's h1, the system the page lives in as a pill
 // (name, key, a dot, "Synced … ago"), an "Open in … ↗" text link, one primary button, and a slot for the tool's filter
 // row. Props in, JSX out: every word comes in from the caller's catalog.
 import type { ReactNode } from "react";

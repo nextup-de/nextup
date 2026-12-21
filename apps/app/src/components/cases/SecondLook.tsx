@@ -1,5 +1,5 @@
 "use client";
-// The second look of a no on the case page (plan NOR, D18, D27): the raiser asks for it once, inside the days the company gives,
+// The second look of a no on the case page: the raiser asks for it once, inside the days the company gives,
 // and the desk that may answer it keeps the no or reopens the case, with a reason. Once asked, the page says when, and what was
 // answered. The smallest UI that reaches the events; SEE replaces the presentation later.
 import { useState } from "react";

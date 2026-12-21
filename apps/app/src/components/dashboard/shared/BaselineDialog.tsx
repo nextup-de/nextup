@@ -1,5 +1,5 @@
 "use client";
-// Set the baseline (MET D12, D19): the period every number is compared with, plus optional imported values from a
+// Set the baseline: the period every number is compared with, plus optional imported values from a
 // CSV with the source named. Saved through saveBaselineAction, which rechecks that the viewer is a manager.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
