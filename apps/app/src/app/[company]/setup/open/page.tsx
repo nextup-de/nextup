@@ -8,7 +8,7 @@ import { SAMPLE_COMPANY, sampleOpenInput } from "@/features/settings/demo";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 import { companyById } from "@/lib/db/companies";
-import { runGoLiveChecks } from "@/lib/db/go-live";
+import { runGoLiveChecks } from "@/server/read-models/go-live";
 import { loadSetupCounts } from "@/lib/db/setup-counts";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { readBackupStatus } from "@/server/backup-status";

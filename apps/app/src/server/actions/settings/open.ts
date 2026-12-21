@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import type { GoLiveCheck } from "@/features/pilot/go-live";
 import type { OpenRefusal } from "@/features/pilot/open";
-import { openCompany, type GoLiveDeps } from "@/lib/db/go-live";
+import { openCompany, type GoLiveDeps } from "@/server/read-models/go-live";
 import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
 import { sendHeldInvitations, type HeldResult } from "@/server/setup-open";
