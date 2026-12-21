@@ -1,4 +1,4 @@
-// GET /api/scim/[company]/v2/ResourceTypes (EID-S1, D10): User only.
+// GET /api/scim/[company]/v2/ResourceTypes: User only.
 import { RESOURCE_TYPES } from "@/features/scim";
 import { withScim } from "@/server/scim/handle";
 

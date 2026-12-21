@@ -1,5 +1,5 @@
 "use client";
-// Console connectors: the directory sync (SFX-C1, D10). Source (Entra | SuccessFactors), switch, Run now, last
+// Console connectors: the directory sync. Source (Entra | SuccessFactors), switch, Run now, last
 // run, counts and last error; for SuccessFactors also the credentials form with Test connection. The private key
 // is typed here, goes to the server and never comes back: the block only knows "set" or "not set".
 import { useState, useTransition } from "react";

@@ -1,4 +1,4 @@
-// Deleting one item of a project's shared folder as the person who deletes (plan FIL-B2, D8): Graph's DELETE moves it to the
+// Deleting one item of a project's shared folder as the person who deletes: Graph's DELETE moves it to the
 // site's recycle bin. Never throws; counts and timings only in logs, never a name, a path or a token.
 //
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.

@@ -1,5 +1,5 @@
-// The Teams bot (TMS D14): one activity in, one answer out. The order is the contract:
-//   1. is it the Bot Framework, for our bot? (D7: token, then serviceUrl)  -> 401, nothing touched
+// The Teams bot: one activity in, one answer out. The order is the contract:
+//   1. is it the Bot Framework, for our bot? (token, then serviceUrl)  -> 401, nothing touched
 //   2. is it this company's Microsoft tenant?                               -> 403, nothing stored
 //   3. is Teams on for the company?                                         -> 200 and a "not set up" card, nothing stored
 //   4. who is it? remember their personal conversation, then dispatch by type.
@@ -38,7 +38,7 @@ export type BotActivity = {
   text?: string;
 };
 
-/** Tenant ids compare without case (D7). */
+/** Tenant ids compare without case. */
 const sameTenant = (a: string, b: string) => a !== "" && a.toLowerCase() === b.toLowerCase();
 
 /** Answer into the conversation the activity came from. A failed send is logged, never thrown: the work is done. */
@@ -74,7 +74,7 @@ export async function handleActivity(slug: string, raw: unknown, authorization: 
   const company = await companyBySlug(slug, { id: true, slug: true, name: true, stage: true, entraTenantId: true, openedAt: true });
   if (!company) return { status: 404, body: { error: "No such company." } };
 
-  // No tenant bound: Teams cannot be on for this company (D6), whatever the switch says.
+  // No tenant bound: Teams cannot be on for this company, whatever the switch says.
   if (company.entraTenantId && !sameTenant(tenantOf(activity), company.entraTenantId)) {
     return { status: 403, body: { error: "Wrong tenant." } };
   }

@@ -44,7 +44,7 @@ async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Prom
     screenshot = shot;
   }
 
-  // The company's screenshot switch (GDP D17): off, the ticket is stored and forwarded without it.
+  // The company's screenshot switch: off, the ticket is stored and forwarded without it.
   if (applyPolicy && screenshot && !(await loadPrivacyPolicy(reporter.companyId)).reportScreenshots) screenshot = null;
 
   const wait = await throttle("ticketReport", `${reporter.companyId}|${reporter.userId ?? "admin"}`);

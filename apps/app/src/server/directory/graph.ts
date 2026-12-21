@@ -1,4 +1,4 @@
-// The Graph DirectorySource (plan DIR, D10): Entra users as directory pages, read with an app-only token
+// The Graph DirectorySource: Entra users as directory pages, read with an app-only token
 // (client credentials, application permission User.Read.All). One page per call; the last page of a round
 // has nextCursor null and its deltaLink is what `deltaLink()` returns, the cursor to store for the next round.
 // Read-only: NextUp never writes to the directory.

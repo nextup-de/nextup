@@ -54,7 +54,7 @@ const Input = z.object({
   type: z.enum(APP_EVENT_TYPES),
   target: z.string().min(1).max(64).nullable(),
   payload: Payload,
-  /** A case.raised from the idea studio: the draft it publishes, with the case or not at all (Q1.11). */
+  /** A case.raised from the idea studio: the draft it publishes, with the case or not at all. */
   draftId: z.string().min(1).max(64).optional(),
 });
 
@@ -122,7 +122,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   }
 
   // The actor is derived here, never taken from the client: a member posts under their handle, or by name when they
-  // chose so for this raise (decision Q1.7); everyone else by name. On their own case a raiser keeps the label they
+  // chose so for this raise; everyone else by name. On their own case a raiser keeps the label they
   // raised it with, so a handle and a name never meet on one case (features/ideas/posting.ts).
   const own = target ? state.cases.find((c) => c.id === target) : undefined;
   const actor = eventLabel(viewer, { type, payload }, own, seed.postAs ?? DEFAULT_POST_AS);
@@ -143,7 +143,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   if (type === "case.raised") stored = { ...stored, proposal: await proposeOnRaise(slug, viewer.companyId, stored) };
 
   // A raise from a draft publishes it in the same transaction, so a refused raise leaves the draft open and a
-  // published draft always has its case (Q1.11). Another tab that published it first makes this raise fail too.
+  // published draft always has its case. Another tab that published it first makes this raise fail too.
   const pub = draftId ? await draftToPublish(slug, viewer, draftId) : null;
   if (draftId && !pub) return { ok: false, error: t("cases.actionDraftClosed") };
   const along = draftId && pub && target

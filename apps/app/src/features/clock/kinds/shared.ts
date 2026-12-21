@@ -1,4 +1,4 @@
-// What every area's due loops share (REG/D7): the key of a fact, the check whether it is stored, the seat a fact goes to.
+// What every area's due loops share: the key of a fact, the check whether it is stored, the seat a fact goes to.
 // features/clock/due.ts re-exports these. An area file imports its values from here and only types from due.ts: due.ts
 // builds its lists from the area files at load, so a value import back would be a cycle.
 import { seatsOfRole } from "@/features/auth/identity";
@@ -16,7 +16,7 @@ export const hasFact = (history: readonly CaseEvent[], kind: DueKind, dueDay: nu
   history.some((e) => e.type === "clock.due" && e.payload.kind === kind && e.payload.dueDay === dueDay && (check === undefined || e.payload.check === check)
     && (stepId === undefined || e.payload.stepId === stepId));
 
-/** IDN/D8: the deputy role when the holder sits with the owner's role, else the owner role; its first seat with someone on it. */
+/** The deputy role when the holder sits with the owner's role, else the owner role; its first seat with someone on it. */
 export function targetSeat(state: State, route: Route | null, atOwner: boolean): string | null {
   const roleId = route ? (atOwner ? route.deputyRoleId : route.ownerRoleId) ?? null : null;
   return roleId === null ? null : seatsOfRole(state.seats, roleId).find((s) => s.userId !== null)?.id ?? null;

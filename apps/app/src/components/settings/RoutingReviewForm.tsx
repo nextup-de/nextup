@@ -1,5 +1,5 @@
 "use client";
-// The routing page's review card (plan GAT): the triage role for raises no route fits, saved with the
+// The routing page's review card: the triage role for raises no route fits, saved with the
 // per-route review choices in the table, which post with this form.
 import { useActionState } from "react";
 import type { ApprovalConfig } from "@/features/approvals/types";

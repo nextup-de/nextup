@@ -30,7 +30,7 @@ export function ProjectHeader({ p, jira, start = false }: { p: ReducedProject; j
         title={p.title}
         action={<div className={head.tools}>{start && <StartButton p={p} />}<ProjectMenu p={p} onPick={setSheet} /><ProjectInfo p={p} jira={jira} /></div>}
       />
-      {/* A project that keeps moving (plan MOV): the done-by date, a pause, and No lead when the lead left. */}
+      {/* A project that keeps moving: the done-by date, a pause, and No lead when the lead left. */}
       <DoneByLine p={p} />
       <PausePanel p={p} />
       <NoLeadBanner p={p} />
@@ -39,7 +39,7 @@ export function ProjectHeader({ p, jira, start = false }: { p: ReducedProject; j
   );
 }
 
-// Start, while planned: the lead's one move, next to the title. Done and stop (plan RES) are in the Manage menu.
+// Start, while planned: the lead's one move, next to the title. Done and stop are in the Manage menu.
 function StartButton({ p }: { p: ReducedProject }) {
   const { act } = useDemo();
   const r = useRights(p);

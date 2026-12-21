@@ -1,5 +1,5 @@
 "use client";
-// Pseudonymise a person who left (GDP D19, spec 05). The red button works once the typed name equals
+// Pseudonymise a person who left (spec 05). The red button works once the typed name equals
 // the display name (case and spaces ignored); the checks that matter are repeated in the action.
 import { useState, useTransition } from "react";
 import { confirmMatches } from "@/features/privacy/pseudonymise";

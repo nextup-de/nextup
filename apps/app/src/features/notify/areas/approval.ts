@@ -1,8 +1,8 @@
-// The approval area of the notify registries (REG D6, D10; plan GAT, D14, D23, D26): the review and approval events that mail, the three duty reminders
-// with their audiences and texts, and which template a person's existing switch covers. GAT adds to this file, never to the composers (plan.ts, digest.ts,
+// The approval area of the notify registries: the review and approval events that mail, the three duty reminders
+// with their audiences and texts, and which template a person's existing switch covers. Review and approvals add to this file, never to the composers (plan.ts, digest.ts,
 // templates.ts, channels.ts, server/loop-notice.ts). The loop notices themselves are built in features/loop/notice/approval.ts. The final yes and an
 // approval's no are told by the existing case.decided notices. Roles, not people: a reminder goes to the holders of a seat's role, the lead and the
-// decider by user id; no notice names who voted how (D3).
+// decider by user id; no notice names who voted how.
 import { usersOfRole } from "@/features/auth/identity";
 import type { CaseApprovals, ApprovalStep } from "@/features/approvals/types";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -32,7 +32,7 @@ export const APPROVAL_REMINDER_TEXTS: Record<`reminder.${ApprovalReminderKind}`,
     compose(t("mail.stepReminderSubject", { title }), t("mail.stepReminderBody", { by: input.holder ?? "" }), t("mail.reminderOpenCase", { url })),
 };
 
-/** The run and the step a clock fact is about: the fact carries the run's id and `<step id>@<due revision>` (D23). Finished runs are looked in too, so a late fact finds its step. */
+/** The run and the step a clock fact is about: the fact carries the run's id and `<step id>@<due revision>`. Finished runs are looked in too, so a late fact finds its step. */
 function stepOf(kase: ReducedCase | undefined, ev: PlanEvent): { run: CaseApprovals; step: ApprovalStep } | null {
   const runId = ev.payload.originEventId;
   const stepKey = typeof ev.payload.stepId === "string" ? ev.payload.stepId.split("@")[0] : null;
@@ -42,7 +42,7 @@ function stepOf(kase: ReducedCase | undefined, ev: PlanEvent): { run: CaseApprov
   return run && step ? { run, step } : null;
 }
 
-/** The role whose holders answer a step: the step's role, or a council's secretary (D23). */
+/** The role whose holders answer a step: the step's role, or a council's secretary. */
 const answeringRole = (step: ApprovalStep, ctx: ReminderCtx): string | null =>
   step.kind === "council" ? ctx.state.approvals.councils.find((c) => c.id === step.councilId)?.secretaryRoleId ?? null : step.roleId ?? null;
 
@@ -51,7 +51,7 @@ export const APPROVAL_REMINDER_AUDIENCE: Record<ApprovalReminderKind, ReminderAu
   review: (_ev, { kase, caseLink, usersOfSeat }) => {
     if (!kase) return null;
     const r = kase.review;
-    // The forward is due on its own day; the reminder names the day the review should end (D14).
+    // The forward is due on its own day; the reminder names the day the review should end.
     return { users: r !== null && r.state === "pending" ? usersOfSeat(r.seatId) : [], title: kase.title, link: caseLink(kase.id), day: r?.dueDay };
   },
   approval: (ev, ctx) => {
@@ -60,7 +60,7 @@ export const APPROVAL_REMINDER_AUDIENCE: Record<ApprovalReminderKind, ReminderAu
     const { step } = found;
     const handed = ev.payload.check === 2;
     const role = answeringRole(step, ctx);
-    // A named approver (decision A) is reminded by user id, once (decision C).
+    // A named approver is reminded by user id, once.
     const holders = step.userId !== undefined ? [step.userId] : handed ? ctx.usersOfSeat(ev.payload.toRoleHolderId) : step.seatId !== null ? ctx.usersOfSeat(step.seatId) : role === null ? [] : usersOfRole(ctx.state.seats, role);
     return { users: step.state === "pending" ? ctx.uniq(holders) : [], title: ctx.kase.title, link: ctx.caseLink(ctx.kase.id), day: step.dueDay };
   },
@@ -81,6 +81,6 @@ export const APPROVAL_REMINDER_AUDIENCE: Record<ApprovalReminderKind, ReminderAu
   },
 };
 
-/** The reminders nobody can switch off (Q2.10). */
+/** The reminders nobody can switch off. */
 export const APPROVAL_DUTY_TEMPLATES = ["reminder.review", "reminder.approval", "reminder.council", "reminder.step"] as const;
 export const APPROVAL_LOOP_MAIL_TYPES = ["case.reviewed", "case.provisional", "case.approval"] as const;

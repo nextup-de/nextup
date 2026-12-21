@@ -8,7 +8,7 @@ import type { LineDecline } from "@/features/settings/setup-phases";
 import { declineSystemAction, reopenSystemAction, type DeclineResult } from "@/server/actions/settings/declined";
 import s from "./SetupOverview.module.css";
 
-/** "We do not use this" with its one-line reason, or "Use it after all" (Q9.1). Only shown to whoever can act. */
+/** "We do not use this" with its one-line reason, or "Use it after all". Only shown to whoever can act. */
 export function SetupDecline({ slug, decline }: { slug: string; decline: LineDecline }) {
   const t = useT();
   const router = useRouter();

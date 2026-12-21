@@ -1,6 +1,6 @@
 // The setup overview on a multi-tenant stack: no console, so no IT phases. Who may open it, how coming
 // back still leads to the right step, and that the page does not poll while nothing waits. The stack
-// admin and the support session need a one-company stack, so they are in itc-console.spec.ts.
+// admin and the support session need a one-company stack, so they are in console.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, test, vis } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";

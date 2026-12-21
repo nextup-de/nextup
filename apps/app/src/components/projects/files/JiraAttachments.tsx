@@ -14,7 +14,7 @@ import { formatSize } from "./FileList";
 import { useFilesSource } from "./source";
 import styles from "./Jira.module.css";
 
-/** Does this project have Jira to read: a linked issue, and its sync not stopped. Without it nothing is asked and nothing shows (D5). */
+/** Does this project have Jira to read: a linked issue, and its sync not stopped. Without it nothing is asked and nothing shows. */
 export const syncsWithJira = (p: ReducedProject): boolean => (p.sync ? p.sync.on : true) && linkedIssues(p).size > 0;
 
 /**

@@ -1,4 +1,4 @@
-// Console: Connectors (ITC-A1). Jira, Microsoft 365, the AI provider and the directory status of the
+// Console: Connectors. Jira, Microsoft 365, the AI provider and the directory status of the
 // stack's own company. The company comes from consoleCompany(), nowhere else.
 import { notFound } from "next/navigation";
 import { getT } from "@/i18n/server";

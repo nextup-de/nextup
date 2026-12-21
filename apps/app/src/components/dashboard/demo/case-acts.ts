@@ -1,4 +1,4 @@
-// The demo's case acts (plan REG, decision D14): each one event as the current persona. A phase that adds a case act
+// The demo's case acts: each one event as the current persona. A phase that adds a case act
 // adds it here, never to DemoProvider.tsx.
 import { appendEvent, newId, type EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
@@ -11,14 +11,14 @@ import type { ActDeps } from "./act-deps";
 
 export type CaseActs = {
   raise: (p: EventPayload, id?: string) => string; // id: minted by the caller when it has to be known first (the idea studio publishes with it)
-  /** The idea studio's raise: publishes draft `draftId` with case `id`, or neither (Q1.11). Resolves with the server's answer. */
+  /** The idea studio's raise: publishes draft `draftId` with case `id`, or neither. Resolves with the server's answer. */
   raiseDraft: (p: EventPayload, id: string, draftId: string) => Promise<AppendOutcome>;
   read: (id: string) => void;
   decide: (id: string, answer: "yes" | "no", reason?: string, note?: string) => void;
-  hand: (id: string, seatId: string, why?: string) => void; // the seat id; its label rides along as `to` (IDN/D5, D13)
+  hand: (id: string, seatId: string, why?: string) => void; // the seat id; its label rides along as `to`
   ask: (id: string, text: string) => void;
   answer: (id: string, text: string, sendVia?: "teams" | "mail") => void;
-  /** The raiser takes back an idea nobody decided yet (decision Q1.14); `note` is the optional line why. */
+  /** The raiser takes back an idea nobody decided yet; `note` is the optional line why. */
   withdraw: (id: string, note: string) => void;
   override: (id: string, proposed: string | null, chosen: string) => void;
   follow: (caseId: string) => boolean; // follow an idea or stop (Kevin, 1 Dec 2026) - true when now following
@@ -28,15 +28,15 @@ export type CaseActs = {
   chatSeen: (caseId: string, chat: string, upTo: string) => void; // read one of the idea's conversations up to that line (Kevin, 4 Dec 2026)
   rescore: (caseId: string, text: string) => void; // new information: the score is re-evaluated with it
   // The discussion stage (docs/plans/2026-10-15_idea-to-project.md)
-  // `invited` are the labels shown, `invitedUserIds` who is asked (the ids decide, IDN/D2).
+  // `invited` are the labels shown, `invitedUserIds` who is asked (the ids decide).
   discuss: (caseId: string, invited: string[], missing: string, invitedUserIds: string[]) => void;
   invite: (caseId: string, invited: string[], invitedUserIds: string[]) => void;
   revise: (caseId: string, body: string, title?: string, overall?: number) => void;
   checkin: (caseId: string, next: "round" | "decide", open: string[], note: string) => void;
-  // "Yes, do it" that opens a draft (features/projects/accept, D10) - or adds the idea to the open project `join`.
+  // "Yes, do it" that opens a draft (features/projects/accept) - or adds the idea to the open project `join`.
   // The deciding person, the case title and a new project id are filled in here. Returns the project id.
   accept: (caseId: string, p: { lead?: AcceptPerson; join?: string; raiserNote?: string }) => string;
-  // The reasoned no (plan NOR): thin wrappers, the sheets build the payloads (features/cases/no.ts, hand.ts).
+  // The reasoned no: thin wrappers, the sheets build the payloads (features/cases/no.ts, hand.ts).
   /** A no: `case.decided` with answer "no" and the payload's category, reason, changeIf, revisitDay, duplicateOf. */
   no: (caseId: string, p: EventPayload) => void;
   /** A pass: `case.handed` with the payload of features/cases/hand.ts passPayload. */
@@ -47,20 +47,20 @@ export type CaseActs = {
   answerAppeal: (caseId: string, uphold: boolean, reason: string) => void;
   /** An invited person says the discussion is not for them. */
   declineInvite: (caseId: string, why?: string) => void;
-  // The raiser sees the whole way (plan SEE): thin wrappers over emit. The raise needs no new act: raiseDraft passes `follows` and `proposal` as they are.
+  // The raiser sees the whole way: thin wrappers over emit. The raise needs no new act: raiseDraft passes `follows` and `proposal` as they are.
   /** The desk closes this undecided case as a duplicate of `into`. */
   merge: (caseId: string, into: string, note?: string) => void;
   /** The desk marks this case and `to` as related. */
   link: (caseId: string, to: string) => void;
-  // Review and approvals (plan GAT, D8): thin wrappers over emit, so a demo can be driven by hand. Never named `approve`: CoreActs.approve(ideaId, team, note) exists
+  // Review and approvals: thin wrappers over emit, so a demo can be driven by hand. Never named `approve`: CoreActs.approve(ideaId, team, note) exists
   // and the composed Act spreads the case acts after the core acts.
-  /** The review seat forwards a new idea to its desk (D12); `routeId` null keeps the proposed route. */
+  /** The review seat forwards a new idea to its desk; `routeId` null keeps the proposed route. */
   review: (caseId: string, routeId: string | null) => void;
-  /** The cost estimate of a case, whole euros and how it was estimated (D18). */
+  /** The cost estimate of a case, whole euros and how it was estimated. */
   cost: (caseId: string, eur: number, basis: string) => void;
-  /** A yes that waits for approval: the payload of a yes with the steps the server computed (D21). */
+  /** A yes that waits for approval: the payload of a yes with the steps the server computed. */
   provisional: (caseId: string, p: EventPayload) => void;
-  /** One answer of the current step of an approval run (D22). `fields`: dueRev, step, reason, conditions, present, and a no's category, changeIf and revisitDay. */
+  /** One answer of the current step of an approval run. `fields`: dueRev, step, reason, conditions, present, and a no's category, changeIf and revisitDay. */
   answerApproval: (caseId: string, runId: string, stepId: string, answer: "yes" | "conditions" | "back" | "no", fields?: ApprovalAnswerFields) => void;
   // The steps before the desk's yes (30 Nov 2026, features/cases/steps.ts): thin wrappers over emit.
   /** The desk adds a step: `stepKind` with its title, person (toUserId, to), amount or end day. */

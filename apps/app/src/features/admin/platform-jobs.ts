@@ -1,4 +1,4 @@
-// The rules for platform jobs from admin.sellux.ch (ITC D6, @nextup/contracts platform-jobs.ts).
+// The rules for platform jobs from admin.sellux.ch (@nextup/contracts platform-jobs.ts).
 // Pure: the stack's database work is in server/platform-jobs-sync.ts.
 import { isValidSlug } from "@/features/auth/request";
 import { canMoveStage } from "@/features/admin/stages";

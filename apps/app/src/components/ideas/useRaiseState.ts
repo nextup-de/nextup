@@ -32,7 +32,7 @@ export function useRaiseState(script: boolean) {
   const preview = useRaisePreview(scope);
   const { draft, live, threshold, sending } = studio;
   const who = persona.who;
-  // Who the idea goes out as (decision Q1.7): the company preselects, the member can change it on the last look.
+  // Who the idea goes out as: the company preselects, the member can change it on the last look.
   const [asName, setAsName] = useState<boolean | null>(null);
   const postsByName = asName ?? seed.postAs === "name";
 

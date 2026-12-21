@@ -48,7 +48,7 @@ export default async function AppLayout({
     redirect(prefixFor(tenant.slug) + "/login");
   }
 
-  // Server mode ships only what this viewer may open inside the window (VIS/D8); the rest of a case
+  // Server mode ships only what this viewer may open inside the window; the rest of a case
   // loads on its own page. No CaseView rows yet = the full log and the full seed.
   const who = viewer;
   const [shipped, members] = who
@@ -79,7 +79,7 @@ export default async function AppLayout({
   const people = demoTools ? tenant.users : tenant.users.filter((u) => u.id === viewer?.userId);
 
   // Who has a person page: user id -> display label. Empty without a database or a viewer.
-  // Former members: user id -> pseudonym, so old events show the label they have now (GDP D15).
+  // Former members: user id -> pseudonym, so old events show the label they have now.
   const viewerCompanyId = viewer?.companyId;
   const [personLinks, actorLabels] = viewerCompanyId
     ? await Promise.all([orDemo(() => personLinksFor(viewerCompanyId), () => ({})), orDemo(() => pseudonymLabelsFor(viewerCompanyId), () => ({}))])

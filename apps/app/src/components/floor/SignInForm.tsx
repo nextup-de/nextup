@@ -1,5 +1,5 @@
 "use client";
-// Six digits on the floor keypad open a two-minute floor sign-in (plan FLR, D9). The sixth digit does
+// Six digits on the floor keypad open a two-minute floor sign-in. The sixth digit does
 // not sign in by itself; the black key does.
 import Link from "next/link";
 import { useRouter } from "next/navigation";

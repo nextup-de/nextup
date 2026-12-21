@@ -1,4 +1,4 @@
-// German public holidays, computed (docs/plans CLK, D7). Pure: ISO dates in, ISO dates out.
+// German public holidays, computed (docs/plans CLK). Pure: ISO dates in, ISO dates out.
 import type { Region } from "./index";
 
 /** Federal holidays that are not tied to Easter, as [month, day]. */

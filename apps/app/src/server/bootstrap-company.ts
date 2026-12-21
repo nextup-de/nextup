@@ -7,7 +7,7 @@
 // (stack/README.md). An existing company is never changed, with one exception below, so a restart or a
 // new image cannot undo what the company's admin changed.
 //
-// The Entra tenant ID that `stack/install.sh --entra-tenant-id` wrote (Q8.5) is copied in once: when the
+// The Entra tenant ID that `stack/install.sh --entra-tenant-id` wrote is copied in once: when the
 // company is created, or later while its tenant is empty and nobody ever set or cleared it in the console
 // (no audit.access.entra_tenant row). A value set in the console, or a tenant removed there, stays as it is.
 // Each write has an audit row whose actor is `install`.

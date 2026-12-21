@@ -1,6 +1,6 @@
 "use client";
 // Raise from an area in two screens: what (two tiles), then say it (title, detail, Send).
-// The text lives in the page's memory only; nothing is stored on a shared device (plan FLR, D7).
+// The text lives in the page's memory only; nothing is stored on a shared device.
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/ideas/raiseIcons";

@@ -19,21 +19,21 @@ import { factsOf } from "./handlers/shared";
 
 export { untouchedStepOf } from "./handlers/requests";
 
-/** The paragraphs approvers added to the brief as conditions (plan GAT, D22), in the order given; joined to the goal's brief when the project is finished. */
+/** The paragraphs approvers added to the brief as conditions, in the order given; joined to the goal's brief when the project is finished. */
 const conditionsOf = new WeakMap<ReducedProject, string[]>();
 
-/** A new draft waits for the last approval (plan GAT, D21): no start day, no draft escalation and no start until it is answered. A project the run did not open is left alone. */
+/** A new draft waits for the last approval: no start day, no draft escalation and no start until it is answered. A project the run did not open is left alone. */
 export function setWaitingForApproval(p: ReducedProject, waiting: boolean): void {
   p.waitsForApproval = waiting;
 }
 
-/** The run's last yes decided the case on day `d`: the draft no longer waits, and its start day counts from the later of the lead taking it and this day (SET D14). */
+/** The run's last yes decided the case on day `d`: the draft no longer waits, and its start day counts from the later of the lead taking it and this day. */
 export function approvalGiven(p: ReducedProject, d: number): void {
   p.waitsForApproval = false;
   p.approvalsPendingSince = Math.max(p.approvalsPendingSince ?? d, d);
 }
 
-/** An approver said yes with conditions: one more paragraph of the project's brief (D22). */
+/** An approver said yes with conditions: one more paragraph of the project's brief. */
 export function addCondition(p: ReducedProject, text: string): void {
   const list = conditionsOf.get(p) ?? [];
   list.push(text);
@@ -100,7 +100,7 @@ export function openOrJoin(book: ProjectBook, ev: CaseEvent, source: Source): Re
     authorUserIds: source.fromUserId ? [source.fromUserId] : [], openedDay: ev.day | 0, openedBy: ev.actor, seed: Boolean(ev.seed),
   });
   if (pl.draft === true) {
-    // A draft (D8, D10, D11): the decider asks the lead to take it, unless they lead it themselves.
+    // A draft: the decider asks the lead to take it, unless they lead it themselves.
     const f = factsOf(p);
     p.draft = true;
     p.raiserNote = pl.raiserNote?.trim() ?? "";
@@ -117,17 +117,17 @@ export function openOrJoin(book: ProjectBook, ev: CaseEvent, source: Source): Re
   return p;
 }
 
-/** The events that count as the project moving (MOV D12): the quiet and stalled clocks start over after each of them. */
+/** The events that count as the project moving: the quiet and stalled clocks start over after each of them. */
 const ACTIVITY_TYPES: ReadonlySet<CaseEventType> = new Set<CaseEventType>([
   "project.step.added", "project.step.moved", "project.step.edited", "project.update", "project.resumed", "project.handed", "project.lead.changed",
 ]);
-/** What ends a standing stalled escalation: activity, a new done-by date, a pause (MOV D12; a new lead is an activity above). Done and stop end the running status itself. */
+/** What ends a standing stalled escalation: activity, a new done-by date, a pause (a new lead is an activity above). Done and stop end the running status itself. */
 const STALLED_ENDERS: ReadonlySet<CaseEventType> = new Set<CaseEventType>([...ACTIVITY_TYPES, "project.doneby.moved", "project.paused"]);
 
 /**
  * The working day the latest pause ends or ended, read off the history alone (never off today): its untilDay, or the day a
  * project.resumed ended it early. For a pause still running that is its untilDay, and the caller compares it with today. Null when
- * the project was never paused. Quiet counts from the day after this one (MOV D20). A later pause does not hide an earlier one's end:
+ * the project was never paused. Quiet counts from the day after this one. A later pause does not hide an earlier one's end:
  * each pause is closed by the next resume, the next pause or its own untilDay.
  */
 export function pauseEndedDay(history: readonly CaseEvent[]): number | null {
@@ -148,7 +148,7 @@ export function pauseEndedDay(history: readonly CaseEvent[]): number | null {
 
 /** One project.* event. Returns false when the event is not a project event at all. */
 export function applyProjectEvent(book: ProjectBook, ev: CaseEvent, rules: LoopRules): boolean {
-  const isFact = ev.type === "clock.due"; // a stored due fact (CLK/D10) on a project; on a case the case reducer takes it
+  const isFact = ev.type === "clock.due"; // a stored due fact on a project; on a case the case reducer takes it
   if (!isFact && !ev.type.startsWith("project.")) return false;
   const p = ev.target ? book.byId[ev.target] : undefined;
   if (!p) return !isFact;
@@ -157,7 +157,7 @@ export function applyProjectEvent(book: ProjectBook, ev: CaseEvent, rules: LoopR
     p.history.push(ev);
     return true;
   }
-  // bySync: a system actor wrote it; only the Jira sync may link a milestone to a version or mark a write pending (plan JSY D9).
+  // bySync: a system actor wrote it; only the Jira sync may link a milestone to a version or mark a write pending.
   PROJECT_HANDLERS.get(ev.type)?.(p, { ev, pl: ev.payload ?? {}, d: ev.day | 0, live: p.stopped === null, bySync: ev.actor.startsWith("system:"), rules });
   p.history.push(ev);
   return true;
@@ -166,7 +166,7 @@ export function applyProjectEvent(book: ProjectBook, ev: CaseEvent, rules: LoopR
 type Finish = { day: number; promise: number; rules: LoopRules; projectStartDays?: number; routeOf: (id: string | null) => Route | null; seats?: readonly SeatRow[]; workdays?: boolean };
 
 /**
- * The help asks of a project once its log is replayed (RES D19). An ask with no sponsor goes to a role: the route's owner role, or the deputy's when
+ * The help asks of a project once its log is replayed. An ask with no sponsor goes to a role: the route's owner role, or the deputy's when
  * the lead holds the owner seat (`toRoleId`, the same rule the stalled escalation uses; no route, no role). It is answered by the asked person's next
  * project.commented (the sponsor, or a holder of a seat of that role) in the log's order, and it stops waiting when its step is done, dropped or
  * removed, or the project is no longer running.
@@ -198,7 +198,7 @@ export function finishProjects(book: ProjectBook, { day, promise, rules, project
     p.checks = p.doneDay !== null && counted
       ? rules.measureDays.map((check): CheckDue => {
           const opensDay = (p.doneDay as number) + check;
-          // A number that was sent back counts as not measured; it is due again `promise` working days after the latest questioning (RES D14).
+          // A number that was sent back counts as not measured; it is due again `promise` working days after the latest questioning.
           const measured = p.measures.some((m) => m.check === check && !m.sentBack);
           const back = p.measures.find((m) => m.check === check && m.sentBack)?.questions.at(-1);
           const dueDay = Math.max(opensDay + promise, back ? back.day + promise : 0);
@@ -213,34 +213,34 @@ export function finishProjects(book: ProjectBook, { day, promise, rules, project
       : p.startedDay !== null ? "running"
       : "planning";
 
-    // The latest result that stands: a number sent back is not one (RES D14).
+    // The latest result that stands: a number sent back is not one.
     const standing = p.measures.filter((m) => !m.sentBack);
     const last = standing[standing.length - 1];
     p.verdict = !rules.measure ? null : last ? last.verdict : p.doneDay !== null && !counted ? "not measured" : null;
-    // A reward falls due only on a confirmed latest measure with verdict better (LOOP/D18).
+    // A reward falls due only on a confirmed latest measure with verdict better.
     const counts = rules.measure && last !== undefined && last.confirmed;
     p.rewardDue = p.status === "measured" && rules.recognition && rules.reward.kind !== "none" && counts && last.verdict === "better";
-    // The day the confirmation made the reward due (RES D17): the later of the result's day and its confirmation's.
+    // The day the confirmation made the reward due: the later of the result's day and its confirmation's.
     p.rewardDueDay = p.rewardDue && last ? Math.max(last.day, last.confirmedDay ?? last.day) : null;
     const noRewardPossible = rules.reward.kind === "none" || !rules.recognition || !rules.measure || (counts && last.verdict !== "better");
-    // A project done without a baseline number is "not measured" and closes at done, also under a reward rule (MOV D24).
+    // A project done without a baseline number is "not measured" and closes at done, also under a reward rule.
     p.closed = p.status === "stopped" || p.status === "recognised" || (p.status === "measured" && (noRewardPossible || p.baseline?.none === true));
 
-    // The done-by date: the latest move, else the goal's, else the default after the start (MOV D19).
+    // The done-by date: the latest move, else the goal's, else the default after the start.
     const moved = p.doneByMoves[p.doneByMoves.length - 1];
     p.doneBy = p.startedDay === null ? null : moved?.doneBy ?? p.goal?.doneBy ?? p.startedDay + DONE_BY_DEFAULT_DAYS;
-    // The latest day of the project moving (MOV D12). A pause ends by itself once `day` is past pausedUntil; the field is kept
+    // The latest day of the project moving. A pause ends by itself once `day` is past pausedUntil; the field is kept
     // as it is (paused means day <= pausedUntil), so the clock reads the end from it and from the history (pauseEndedDay).
     p.lastActivityDay = p.startedDay === null ? null : p.history.reduce((m, e) => (ACTIVITY_TYPES.has(e.type) ? Math.max(m, e.day | 0) : m), p.startedDay);
 
     const nextCheck = p.checks.find((c) => !c.measured);
-    // A draft in planning has the start day of D14, none while the lead has not taken it; every other project keeps today's rule.
+    // A draft in planning has its planned start day, none while the lead has not taken it; every other project keeps today's rule.
     const draftPlanning = p.draft && p.status === "planning";
     const facts = draftPlanning ? factsOf(p) : null;
-    // The conditions approvers named join the brief the lead wrote (GAT D22); the goal's own text stays what it was written as.
+    // The conditions approvers named join the brief the lead wrote; the goal's own text stays what it was written as.
     const conditions = conditionsOf.get(p) ?? [];
     if (p.goal !== null && conditions.length > 0) p.goal = { ...p.goal, brief: [p.goal.brief, ...conditions].filter(Boolean).join("\n\n") };
-    // A draft that waits for approval has no start day, like one whose lead has not taken it (GAT D21).
+    // A draft that waits for approval has no start day, like one whose lead has not taken it.
     const waiting = p.waitsForApproval ?? false;
     if (facts) {
       const taken = p.leadState === "taken" && !waiting ? facts.takenDay : null;
@@ -263,7 +263,7 @@ export function finishProjects(book: ProjectBook, { day, promise, rules, project
       return;
     }
     if (facts) {
-      // A draft (D15): the latest draft fact since the lead last changed, for the lead now; it ends when the start day is moved.
+      // A draft: the latest draft fact since the lead last changed, for the lead now; it ends when the start day is moved.
       const from = facts.reassignedAt + 1;
       const at = p.history.findLastIndex((e, i) => i >= from && e.type === "clock.due" && e.payload.kind === "draft" && (e.payload.userId === undefined || e.payload.userId === null || e.payload.userId === p.leadUserId));
       const fact = at >= 0 ? p.history[at] : undefined;
@@ -274,7 +274,7 @@ export function finishProjects(book: ProjectBook, { day, promise, rules, project
       return;
     }
     if (p.status === "running") {
-      // A stalled fact (MOV D12) stands until something after it, in the order of the log (not by day alone), moved the project:
+      // A stalled fact stands until something after it, in the order of the log (not by day alone), moved the project:
       // activity, a new done-by date, a pause or a new lead. Done and stop leave the running status.
       const at = p.history.findLastIndex((e) => e.type === "clock.due" && e.payload.kind === "stalled");
       const fact = at >= 0 ? p.history[at] : undefined;
@@ -286,7 +286,7 @@ export function finishProjects(book: ProjectBook, { day, promise, rules, project
         : null;
       return;
     }
-    // Workdays (D11): a start fact while planning, a measure fact for a check still owed; nothing else escalates.
+    // Workdays: a start fact while planning, a measure fact for a check still owed; nothing else escalates.
     const what = p.status === "planning" ? "start" : p.status === "measuring" ? "measure" : null;
     const fact = what === null ? undefined : [...p.history].reverse().find((e) => {
       if (e.type !== "clock.due" || e.payload.kind !== what) return false;

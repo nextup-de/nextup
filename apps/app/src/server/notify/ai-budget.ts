@@ -1,4 +1,4 @@
-// The AI budget warning (decision Q7.6): after a model call is recorded, the month's budget is read again and, when it
+// The AI budget warning: after a model call is recorded, the month's budget is read again and, when it
 // stands at 70, 90, 100 or 120 % for the first time this month, the company's console admins get one `ai.budget` mail.
 // Runs after the AiCall write, which nobody awaits (lib/db/ai-usage.ts recordAiCall), so it never slows a request.
 //

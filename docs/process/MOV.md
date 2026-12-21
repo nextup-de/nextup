@@ -56,7 +56,7 @@ check-in is always asked of `previousCheckInDayOf`, never computed as `checkInDa
 ## Loop
 
 A started project (running: started, not done, not stopped) keeps moving in one short loop. Everything below is an event on the
-project; nothing is edited. The acceptance is `apps/app/tests/e2e/db/mov.spec.ts`.
+project; nothing is edited. The acceptance is `apps/app/tests/e2e/db/project-moves.spec.ts`.
 
 1. **The lead keeps it moving.** Steps added, moved or edited, an update, a resume, a hand-over or a new lead count as activity.
    The board shows the done-by date: SET's goal date when it has one, else the start plus 30 working days (`DONE_BY_DEFAULT_DAYS`,

@@ -1,5 +1,5 @@
-// The KPI report as display text (MET D20). Pure: a ZI result and a translator in, strings out. A hidden row
-// carries the "too few" text in every cell and no value (D6); with projects off, savings, energy, CO2 and premiums
+// The KPI report as display text. Pure: a ZI result and a translator in, strings out. A hidden row
+// carries the "too few" text in every cell and no value; with projects off, savings, energy, CO2 and premiums
 // are replaced by the projects-off line.
 import type { ZiRow } from "@/features/metrics/types";
 import type { Locale, MessageKey, T } from "@/i18n";
@@ -83,7 +83,7 @@ function field(raw: string): string {
   return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
 }
 
-/** `;` separated, the same suppression as the screen: a hidden row reads "too few" in every figure column (D6, D19). */
+/** `;` separated, the same suppression as the screen: a hidden row reads "too few" in every figure column. */
 export function kpisCsv(zi: Zi, locale: Locale, t: T, projectsOn: boolean): string {
   const num = (v: number | null, hidden: boolean) => {
     if (hidden) return t("kpis.csvTooFew");

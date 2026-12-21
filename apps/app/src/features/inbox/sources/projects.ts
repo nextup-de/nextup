@@ -1,4 +1,4 @@
-// Items from the projects (plan INB, D2): a typed result to confirm, a reward due, a move of mine as the lead or after
+// Items from the projects: a typed result to confirm, a reward due, a move of mine as the lead or after
 // it was escalated to my desk. From projectDeskFor, only with the projects flag.
 import { projectDeskFor, type DeskItem } from "@/features/projects/views";
 import type { InboxItem } from "../types";

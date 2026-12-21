@@ -1,4 +1,4 @@
-// Deletes the one-time sent cookie once the sent page is on screen (plan FLR, D8).
+// Deletes the one-time sent cookie once the sent page is on screen.
 import { cookies } from "next/headers";
 import { FLOOR_SENT_COOKIE } from "@/features/floor/cookies";
 import { floorPath } from "@/server/floor/raise";

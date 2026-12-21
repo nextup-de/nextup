@@ -1,5 +1,5 @@
 "use server";
-// Reading a project's SharePoint folder for the page (plan FIL, D4, D6): as the signed-in person, through their own
+// Reading a project's SharePoint folder for the page: as the signed-in person, through their own
 // Microsoft token. The viewer must belong to the company and be allowed to read the project; anything else, and a
 // path that tries to leave the folder, is no-access. Never throws.
 import { liveViewer } from "@/server/live-viewer";

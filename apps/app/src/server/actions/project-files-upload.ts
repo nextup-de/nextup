@@ -1,5 +1,5 @@
 "use server";
-// Uploading into a project's SharePoint folder (plan FIL-B1, D5): as the signed-in person, through their own Microsoft token.
+// Uploading into a project's SharePoint folder: as the signed-in person, through their own Microsoft token.
 // Every call re-checks the viewer: the company, the project, project.linked rights (who may change the folder's files) and a grant
 // that can write. A path or name that would leave the folder is refused. Never throws.
 import { canWriteFiles } from "@/features/auth/entra";

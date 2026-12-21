@@ -1,4 +1,4 @@
-// The CaseView read model (VIS/D5, D6): one row per case, with the access keys that open it.
+// The CaseView read model: one row per case, with the access keys that open it.
 // Built from the same reducer the pages use, so a row can never disagree with it; rebuildProjections
 // recomputes every row (org changes, a new rule, a bug fix), projectCases keeps single rows current.
 // Every query names the company at the top level.
@@ -120,7 +120,7 @@ export async function projectCases(companyId: string, caseIds: string[], now: Da
   await writeRows(companyId, mine.map((c) => ({ caseId: c.id, data: rowOf(c, ctx, seqs.get(c.id) ?? 0) })));
 }
 
-/** Old custom raises carry the audience as labels only; give them user ids once (VIS/D10, the IDN rule). */
+/** Old custom raises carry the audience as labels only; give them user ids once. */
 async function backfillAudience(companyId: string, rows: Row[]): Promise<void> {
   const db = getDb();
   const users: DemoUser[] = await db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true } });

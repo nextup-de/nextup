@@ -1,4 +1,4 @@
-// The Dashboard's arithmetic (MET D19): the chart geometry (line, bar heights, shares, ring), the six tiles as
+// The Dashboard's arithmetic: the chart geometry (line, bar heights, shares, ring), the six tiles as
 // text (tileViews) and the browser fallback that builds DashboardData from the reduced state. Pure; every number
 // comes from the log through the wait ledger (ledger.ts, breakdown.ts), never from a stand-in.
 import { DEMO_CLOCK } from "@/features/clock";

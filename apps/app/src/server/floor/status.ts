@@ -1,4 +1,4 @@
-// Status by reference (plan FLR, D12): the reference finds the case, the view shows what a reporter
+// Status by reference: the reference finds the case, the view shows what a reporter
 // without a name may read. Not a "use server" module: the floor-status actions call it.
 import { randomUUID } from "node:crypto";
 import { reduce } from "@/features/cases/reducer";

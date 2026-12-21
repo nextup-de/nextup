@@ -1,4 +1,4 @@
-// Settings -> Data and privacy: retention, screenshots and exports, company admins only (GDP D18).
+// Settings -> Data and privacy: retention, screenshots and exports, company admins only.
 import { notFound } from "next/navigation";
 import { PrivacySettings } from "@/components/settings/PrivacySettings";
 import { companyById } from "@/lib/db/companies";

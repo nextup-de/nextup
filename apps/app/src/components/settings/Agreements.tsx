@@ -1,5 +1,5 @@
 "use client";
-// Settings -> Go-live, the Agreements card (Q9.4): what was signed outside NextUp, one row per kind with its
+// Settings -> Go-live, the Agreements card: what was signed outside NextUp, one row per kind with its
 // record, and a small form to record it. The rule of what is needed lives in features/pilot/agreements.ts; the
 // server checks the fields again and writes the audit row. The form is AgreementForm.tsx.
 import { useRouter } from "next/navigation";

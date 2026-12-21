@@ -1,4 +1,4 @@
-// Settings of the SuccessFactors connector (plan SFX, D7): the non-secret half of the one Integration row with
+// Settings of the SuccessFactors connector: the non-secret half of the one Integration row with
 // system `successfactors`. The private key is the sealed secret and is not part of this shape.
 export type SuccessFactorsSettings = {
   /** https origin of the customer's API server, no path (e.g. https://api4.successfactors.eu). */

@@ -1,5 +1,5 @@
-// The go-live checks (PIL D9). Pure: server/read-models/go-live.ts reads the rows into a GoLiveInput, this file
-// decides. Lines give counts and the names of units, roles and routes, never of people (D3, D4).
+// The go-live checks. Pure: server/read-models/go-live.ts reads the rows into a GoLiveInput, this file
+// decides. Lines give counts and the names of units, roles and routes, never of people.
 // Dates in `values` are ISO strings; the page formats them.
 import type { BrainState } from "@/features/ai/settings";
 import type { MessageKey } from "@/i18n";
@@ -8,7 +8,7 @@ import { AGREEMENT_NAME, missingAgreements, type Agreements } from "./agreements
 
 const BACKUP_MAX_AGE_HOURS = 26;
 const DIRECTORY_MAX_AGE_HOURS = 24;
-/** A restore test counts for this many days (REM-O3): the backups are only as good as the last time somebody restored one. */
+/** A restore test counts for this many days: the backups are only as good as the last time somebody restored one. */
 export const RESTORE_MAX_AGE_DAYS = 30;
 /** Where the AI is switched on and the provider's agreement is dated: the console's assistant section, not a company setting. */
 export const AI_CONSOLE_PATH = "/admin/assistant";
@@ -32,7 +32,7 @@ export type GoLiveCheck = {
   section: SettingsSectionKey | null;
   /** The console page that fixes it, when it is not a settings section (the console is the operator's, not the company's). */
   console?: string;
-  /** Recommended for Open, but needed for the move to pilot (Q9.7). */
+  /** Recommended for Open, but needed for the move to pilot. */
   pilot?: true;
 };
 
@@ -59,7 +59,7 @@ export type GoLiveInput = {
   directory: { on: boolean; lastRunAt: Date | null; lastOkAt: Date | null; lastError: string | null } | null;
   recipients: number;
   baseline: boolean;
-  /** The agreements recorded on Go-live (Q9.4). */
+  /** The agreements recorded on Go-live. */
   agreements: Agreements;
   /** The last restore test that passed, with how long it took; null when this stack records none. */
   restore: { at: Date; seconds: number } | null;
@@ -115,7 +115,7 @@ export function goLiveChecks(i: GoLiveInput): GoLiveCheck[] {
   else if (i.ai.choice === "mock") out.push(check("ai", "needed", "needs", "lineAiNeedsMock", {}, null, AI_CONSOLE_PATH));
   // The Claude API is for demo companies only (features/ai/gate.ts): a company going live must pick another.
   else if (i.ai.choice === "anthropic") out.push(check("ai", "needed", "needs", "lineAiNeedsEu", {}, null, AI_CONSOLE_PATH));
-  // The model on this stack: nothing leaves, so no agreement; it needs the stack's brain, answering (Q8.4).
+  // The model on this stack: nothing leaves, so no agreement; it needs the stack's brain, answering.
   else if (i.ai.choice === "local") {
     if (i.ai.brain === "ok") out.push(check("ai", "needed", "done", "lineAiLocal", {}, null));
     else if (i.ai.brain === "down") out.push(check("ai", "needed", "unknown", "lineAiLocalDown", {}, null));
@@ -135,20 +135,20 @@ export function goLiveChecks(i: GoLiveInput): GoLiveCheck[] {
   // support
   out.push(i.supportOpenUntil ? check("support", "needed", "needs", "lineSupportNeeds", { time: iso(i.supportOpenUntil) }, "supportAccess") : check("support", "needed", "done", "lineSupportDone", {}, "supportAccess"));
 
-  // restore: a restore test within the last 30 days (REM-O3; it was a line on the hand list). The seconds are shown with its time.
+  // restore: a restore test within the last 30 days (it was a line on the hand list). The seconds are shown with its time.
   const r = i.restore;
   const restoreAge = r ? i.now.getTime() - r.at.getTime() : 0;
   if (!r || -restoreAge > 5 * 60_000) out.push(check("restore", "needed", "unknown", "lineRestoreUnknown", {}, null));
   else if (restoreAge > RESTORE_MAX_AGE_DAYS * 24 * HOUR) out.push(check("restore", "needed", "needs", "lineRestoreNeeds", { time: iso(r.at), days: RESTORE_MAX_AGE_DAYS }, null));
   else out.push(check("restore", "needed", "done", "lineRestoreDone", { time: iso(r.at), seconds: r.seconds }, null));
 
-  // findings: no open finding of the test phase (REM-O3, REM D13). Where this stack records none the line says so and never blocks: it is recommended, and
+  // findings: no open finding of the test phase. Where this stack records none the line says so and never blocks: it is recommended, and
   // only a recorded count makes it a check for live.
   if (!i.findings) out.push(check("findings", "recommended", "unset", "lineFindingsUnknown", {}, null));
   else if (i.findings.open > 0) out.push(check("findings", "needed", "needs", "lineFindingsNeeds", { count: i.findings.open }, null));
   else out.push(check("findings", "needed", "done", "lineFindingsDone", {}, null));
 
-  // breakGlass: the operator's emergency window is closed (REM-O3; it was "leftover access" on the hand list)
+  // breakGlass: the operator's emergency window is closed (it was "leftover access" on the hand list)
   out.push(i.breakGlassUntil && i.breakGlassUntil.getTime() > i.now.getTime()
     ? check("breakGlass", "needed", "needs", "lineBreakGlassNeeds", { time: iso(i.breakGlassUntil) }, null)
     : check("breakGlass", "needed", "done", "lineBreakGlassDone", {}, null));
@@ -159,7 +159,7 @@ export function goLiveChecks(i: GoLiveInput): GoLiveCheck[] {
     ? check("agreements", "needed", "done", "lineAgreementsDone", {}, "goLive")
     : check("agreements", "needed", "needs", "lineAgreementsNeeds", { count: missing.length, agreementKeys: missing.map((k) => AGREEMENT_NAME[k]).join(",") }, "goLive"));
 
-  // recommended. Reminders and the digest carry the promise and the deputy hand-over, so the pilot needs them (Q9.7).
+  // recommended. Reminders and the digest carry the promise and the deputy hand-over, so the pilot needs them.
   out.push({ ...(i.notifications ? check("notifications", "recommended", "done", "lineNotificationsDone", {}, "notifications") : check("notifications", "recommended", "needs", "lineNotificationsNeeds", {}, "notifications")), pilot: true });
 
   const d = i.directory;

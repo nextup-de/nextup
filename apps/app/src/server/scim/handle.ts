@@ -1,4 +1,4 @@
-// SCIM request handling (EID-S1, D10): one wrapper every SCIM route runs through, as withV1 does for the API.
+// SCIM request handling: one wrapper every SCIM route runs through, as withV1 does for the API.
 // Order: database, bearer, token, company, scope `scim`, rate limit, the `scim` Integration row on. Answers are
 // application/scim+json; errors are SCIM error bodies. The body of a request is never logged.
 import { hasDatabase } from "@/lib/db/client";

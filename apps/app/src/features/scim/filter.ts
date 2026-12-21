@@ -1,4 +1,4 @@
-// The only filters we answer (D10): `userName eq "…"` and `externalId eq "…"`. Pure.
+// The only filters we answer: `userName eq "…"` and `externalId eq "…"`. Pure.
 import { ScimFailure } from "./errors";
 
 export type ScimFilter = { attr: "userName" | "externalId"; value: string };

@@ -1,6 +1,6 @@
-// A case as the agent's server actions see it (plan AGT-U2, D15): the signed-in viewer, the company, the reduced case, the agent's state and the flag,
+// A case as the agent's server actions see it: the signed-in viewer, the company, the reduced case, the agent's state and the flag,
 // read fresh from the database, for a case the viewer may open. Whatever is not there - no database, a demo stage, no viewer, a case that is not this
-// company's or that the viewer may not open, a flag that is off - is null, and the caller shows nothing (D4, D8). Every action reads this again when it
+// company's or that the viewer may not open, a flag that is off - is null, and the caller shows nothing. Every action reads this again when it
 // returns generated text, so a right the viewer lost is lost for what they get back. Not a "use server" module.
 import { meFor, type Me, type SeatRow } from "@/features/auth/identity";
 import { agentStateOf } from "@/features/agent/reduce";
@@ -41,7 +41,7 @@ export async function caseContext(slug: string, caseId: string): Promise<CaseCon
   const me = meFor(v.userId, state.seats);
   return {
     companyId: company.id, slug, userName: v.name, kase, seats: state.seats, agent: agentStateOf(log, state),
-    // The holders of the case's open approval step may read its planning draft (REM Q7.10): worked out here, from the state just reduced.
+    // The holders of the case's open approval step may read its planning draft: worked out here, from the state just reduced.
     viewer: { userId: v.userId, role: v.role, me, approver: holdsOpenStep(me, kase, state) },
   };
 }

@@ -1,4 +1,4 @@
-// What the raiser reads of their own case (plan SEE, decisions D12, D13, D14): the block of a no with its second look, the day a
+// What the raiser reads of their own case: the block of a no with its second look, the day a
 // discussion is expected to end, and whether the desk decided before the raiser answered. Pure: a reduced case in, plain facts out.
 import type { MessageKey } from "@/i18n";
 import { appealOpen, noCategoryLabel, noCategoryOf, noReasonOf, type AnyNoCategory } from "./no";
@@ -25,7 +25,7 @@ export type NoBlock = {
 };
 
 /**
- * The block a case shows when its latest decision is a no (D12): the category, the reason, what would make it a yes, the day it
+ * The block a case shows when its latest decision is a no: the category, the reason, what would make it a yes, the day it
  * comes back, the case or project it duplicates, and the second look. Null for anything else: no decision, a yes, or a case that
  * came back on its revisit day (a case reopened by a second look still shows its no, with that answer).
  */
@@ -50,12 +50,12 @@ export function noBlockOf(c: ReducedCase, today: number, appealDays: number): No
   };
 }
 
-/** While a case is in a discussion the raiser sees the day it is expected to end instead of the answer date (D13); null otherwise. */
+/** While a case is in a discussion the raiser sees the day it is expected to end instead of the answer date; null otherwise. */
 export const expectedByDay = (c: Pick<ReducedCase, "status" | "discussion">): number | null =>
   c.status === "discussion" && c.discussion !== null && c.discussion.lastDay > 0 ? c.discussion.lastDay : null;
 
 /**
- * The desk decided while its question was open (D14): the latest case.decided in the history came after a case.asked with no
+ * The desk decided while its question was open: the latest case.decided in the history came after a case.asked with no
  * case.answered and no case.unanswered between the two. Events of one day are ordered by their place in the history.
  */
 export function decidedWhileAsked(c: Pick<ReducedCase, "history">): boolean {

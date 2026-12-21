@@ -1,7 +1,7 @@
 "use server";
-// The console's directory block (plan DIR, SFX-C1, D10): the switch, the source and "Run now". Through the
+// The console's directory block: the switch, the source and "Run now". Through the
 // console guard: the guard's company only, and a read-only support session is refused. The cursor and any
-// employeeId stay on the server (D5).
+// employeeId stay on the server.
 import { revalidatePath } from "next/cache";
 import { adminBase } from "@/features/admin/nav";
 import { sourceKind } from "@/features/directory";

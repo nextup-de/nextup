@@ -1,4 +1,4 @@
-// GET: one structure file as CSV for the company admin (API D13). The company is the guard's, never a
+// GET: one structure file as CSV for the company admin. The company is the guard's, never a
 // parameter. A members export is written to the audit log before the file leaves.
 import { KINDS, structureToCsv, type FileKind } from "@/features/api/structure-csv";
 import { loadCurrent } from "@/lib/db/structure-csv";

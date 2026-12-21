@@ -1,4 +1,4 @@
-// Settings -> Pilot report: one week of the pilot's numbers, company admins only (PIL D11).
+// Settings -> Pilot report: one week of the pilot's numbers, company admins only.
 import { notFound } from "next/navigation";
 import { PilotReport } from "@/components/settings/PilotReport";
 import { PilotReportMail } from "@/components/settings/PilotReportMail";

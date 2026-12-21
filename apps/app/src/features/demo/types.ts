@@ -55,7 +55,7 @@ export type RolePersona = { id: Role; label: string; dept: string; who: Persona 
 type RouteOwner = { name: string; role: string; dept: string };
 export type Route = {
   id: string; type: string; keys: string[]; owner: RouteOwner; deputy: string; buddy: string; wait: string;
-  // Ids from the tables (IDN/D7): the rule's roles and the first holder of each; null when absent.
+  // Ids from the tables: the rule's roles and the first holder of each; null when absent.
   ownerRoleId?: string | null; ownerSeatId?: string | null; deputyRoleId?: string | null; deputySeatId?: string | null;
 };
 
@@ -99,7 +99,7 @@ export type SpendRule = { limitEur: number; text: string };
 // One company goal, matched to cases by keyword.
 export type SeedGoal = { goal: string; keys: string[] };
 
-/** `spendLimitEur`: the cost up to which the role's holders approve alone (plan GAT, D16, D33); null or missing = no limit stored. */
+/** `spendLimitEur`: the cost up to which the role's holders approve alone; null or missing = no limit stored. */
 export type SeedRole = { id: string; orgUnitId: string; reportsToId: string | null; title?: string; spendLimitEur?: number | null };
 
 export type Seed = {
@@ -108,17 +108,17 @@ export type Seed = {
   hourCostEur?: number;
   depts: Dept[]; people: OrgPerson[]; problems: Problem[]; ideas: Idea[]; initiatives: Initiative[]; outcomes: Outcome[];
   personas: RolePersona[]; leaders: string[]; routes: Route[]; cases: SeedCase[]; waitingOn: WaitingOn[]; buddies: Buddy[];
-  seats: SeatRow[]; // filled from the OrgRoleHolder rows by structureSeed(), never from seedJson (IDN/D7)
-  roles?: SeedRole[]; // the roles' unit and boss by id, filled by structureSeed() for the visibility rule (VIS/D4); missing = none
-  members?: VisMember[]; // the people without a seat this viewer's lists need, added per viewer by the app layout (FX3)
-  goals: SeedGoal[]; // filled from the Goal table by companySeed(), never from seedJson (D5)
-  spend: SpendRule | null; // filled from the CompanyRule table by companySeed(), never from seedJson (D5)
-  postAs?: PostAs; // who a member's raise is preselected as (CompanyRule "posting", decision Q1.7); missing = the handle
+  seats: SeatRow[]; // filled from the OrgRoleHolder rows by structureSeed(), never from seedJson
+  roles?: SeedRole[]; // the roles' unit and boss by id, filled by structureSeed() for the visibility rule; missing = none
+  members?: VisMember[]; // the people without a seat this viewer's lists need, added per viewer by the app layout
+  goals: SeedGoal[]; // filled from the Goal table by companySeed(), never from seedJson
+  spend: SpendRule | null; // filled from the CompanyRule table by companySeed(), never from seedJson
+  postAs?: PostAs; // who a member's raise is preselected as (CompanyRule "posting"); missing = the handle
   stall: Stall[]; ledger: Ledger; metrics: Metrics; views: Record<string, ViewCopy>;
   briefs?: Record<string, WrittenBrief>; // written AI briefs per idea id, instead of features/ideas/brief-demo (the static demo's renamed copy)
   projects?: SeedProject[]; // accepted ideas being worked on, in every state (features/projects)
-  clock: ClockSpec; // demo = the simulated day; set by companySeed() from the stage and the calendar, never from seedJson (CLK/D8)
-  approvals?: ApprovalConfig; // the company's review and approval settings from the CompanyRule rows, set by companySeed() (plan GAT, D27); missing = the empty config (the demo)
-  managerUserIds?: string[]; // the user ids with the app role manager, set by companySeed() (plan GAT, D16)
+  clock: ClockSpec; // demo = the simulated day; set by companySeed() from the stage and the calendar, never from seedJson
+  approvals?: ApprovalConfig; // the company's review and approval settings from the CompanyRule rows, set by companySeed(); missing = the empty config (the demo)
+  managerUserIds?: string[]; // the user ids with the app role manager, set by companySeed()
   loop?: Partial<LoopRules>; // the company's discussion, measure and reward rules; missing = LOOP_DEFAULTS (features/loop/rules.ts)
 };

@@ -1,6 +1,6 @@
 "use server";
-// Pseudonymise a person who left (GDP D15). Company admins only, never oneself. The company and the
-// admin come from the guard, never from the form. `pseudonymOf` (GDP-M1) lives in lib/db/pseudonymise:
+// Pseudonymise a person who left. Company admins only, never oneself. The company and the
+// admin come from the guard, never from the form. `pseudonymOf` lives in lib/db/pseudonymise:
 // it takes a company id, so it must not be exported from a "use server" module.
 import { revalidatePath } from "next/cache";
 import { confirmMatches } from "@/features/privacy/pseudonymise";

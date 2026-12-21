@@ -36,9 +36,9 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   const [resent, setResent] = useState(false); // one resend per click: the run that follows replaces this view
   const view = caseApprovalView(c, S, me);
 
-  // On the viewer's desk: the desk's decision, the moves the inbox shows. A pending review forwards and never says yes (plan GAT): its block is the move then.
+  // On the viewer's desk: the desk's decision, the moves the inbox shows. A pending review forwards and never says yes: its block is the move then.
   if (desk && !view.review?.pending) return <YourMove status={desk.wait ?? desk.status?.label} quote={desk.status?.quote} lines={desk.status?.changed ? [desk.status.changed] : []} moves={desk.moves ?? deskMoves(desk.brief, desk.onDecide)} name="desk" bar={desk.moves !== undefined} />;
-  // An approver with a step open: the vote. It is answered on the server (D8), so a demo without one draws none.
+  // An approver with a step open: the vote. It is answered on the server, so a demo without one draws none.
   if (serverMode && view.myStep) {
     const latest = view.runs[0];
     const step = view.myStep;
@@ -57,7 +57,7 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
   let status: React.ReactNode = null;
   const open = (f: Form) => { setForm(f); setText(""); setTo(""); };
 
-  // The raiser: answer the desk's question, send a returned idea again, take it back while nobody has decided it (decision Q1.14).
+  // The raiser: answer the desk's question, send a returned idea again, take it back while nobody has decided it.
   // The desk's question and its no stand in the box under the stage line, with Reply and Send it again (components/cases/RaiserStatus).
   if (approval.returned !== null && !resent && mayResendApproval({ userId: me.userId }, c)) {
     status = <span data-testid="approver-returned">{t("approvals.returnedLine", { name: approval.returned.by, reason: approval.returned.reason })}</span>;
@@ -80,7 +80,7 @@ export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }
     ? { key: "better", label: t("caseSee.startBetter"), testId: "start-better-top", onSelect: () => router.push(href(followHref(c.id))) }
     : { key: "follow", label: t("dashboard.detailFollowUp"), onSelect: () => router.push(href("/raise")) });
 
-  // After the yes: the status line is the way to its project, for whoever may read it (a draft is for the people on it, SET D13).
+  // After the yes: the status line is the way to its project, for whoever may read it (a draft is for the people on it).
   const projectId = c.decided?.answer === "yes" ? c.decided.projectId ?? null : null;
   const project = projectId ? S.projects.find((p) => p.id === projectId) : undefined;
   if (project && !(isOpenDraft(project) && !mayReadDraft(project, { role, userId: actorUserId }, S.cases.some((x) => project.sources.includes(x.id) && isPrivateIdea(x))))) {

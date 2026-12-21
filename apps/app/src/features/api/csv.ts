@@ -1,4 +1,4 @@
-// CSV in and out for the structure import (API D13). Pure: text in, rows out. RFC 4180 quotes (doubled quote,
+// CSV in and out for the structure import. Pure: text in, rows out. RFC 4180 quotes (doubled quote,
 // line breaks inside quotes), an optional BOM, and a separator of `,` or `;` read from the header line.
 
 export type Sep = "," | ";";

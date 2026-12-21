@@ -1,5 +1,5 @@
 "use client";
-// Pause a running project, for at most 20 working days, with why (D20); while paused the banner says until when and why, and
+// Pause a running project, for at most 20 working days, with why; while paused the banner says until when and why, and
 // whoever may ends it early with Resume. A pause ends by itself on its last day.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { Banner } from "@/components/ui/elements";

@@ -1,4 +1,4 @@
-// One case, one writer at a time (plan GAT, D32): a transaction that takes a per-case advisory lock, reads the case's log inside it, and lets the caller
+// One case, one writer at a time: a transaction that takes a per-case advisory lock, reads the case's log inside it, and lets the caller
 // write rows that commit together or not at all. Two approvers answering the last step at the same moment are serialized by the lock, so the second one
 // reads the first one's answer and its decision before it checks anything. Every query names the company at the top level, so the tenant guard sees it.
 import type { CaseEventType, EventLog, EventPayload } from "@/features/cases/events";

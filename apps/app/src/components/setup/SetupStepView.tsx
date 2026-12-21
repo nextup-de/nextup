@@ -1,7 +1,7 @@
 "use client";
 // One step of the setup process: title, progress, the step's card (Paper: "Pilot 02 · Routing and
 // setup") and Back / Next. Props in; every save goes through the card's form and its action, the same
-// action the matching Settings page uses, so there is no write path here (ADM D14).
+// action the matching Settings page uses, so there is no write path here.
 import { useState } from "react";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";

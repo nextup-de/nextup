@@ -19,7 +19,7 @@ const STAT_BOX = [0, 0.55, 0.45, 1] as const;
 
 export type CoverFit = { status: "pass" | "safe-placed" | "fallback"; scale: number };
 
-// sRGB -> CIE Lab (D65), for the ΔE comparison.
+// sRGB -> CIE Lab, for the ΔE comparison.
 function lab([r, g, b]: readonly [number, number, number]): [number, number, number] {
   const lin = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   const [R, G, B] = [lin(r), lin(g), lin(b)];

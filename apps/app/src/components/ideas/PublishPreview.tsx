@@ -16,12 +16,12 @@ export function PublishPreview(p: {
   look: Look; onLook: (l: Look) => void;
   affected: string[]; depts: readonly string[]; onAffected: (names: string[]) => void;
   files: readonly { id: string; name: string }[]; onAddFiles: (list: FileList | null) => void; onRemoveFile: (id: string) => void;
-  /** What the rail still had open when the draft reached its turn limit (plan REM, R1); empty otherwise. */
+  /** What the rail still had open when the draft reached its turn limit (R1); empty otherwise. */
   stillOpen?: readonly string[];
   onClose: () => void; onConfirm: () => void;
   onBack: () => void; // "Back": to the chat, the field open to keep editing
   onExport: () => void; // the export view (RaiseExport.tsx): the A4 page, copied, saved as .doc or PDF
-  /** A member with a handle chooses who it is posted as (decision Q1.7); missing for everyone else, who posts by name. */
+  /** A member with a handle chooses who it is posted as; missing for everyone else, who posts by name. */
   posting?: { handle: string; name: string; asName: boolean; onChange: (asName: boolean) => void };
 }) {
   const t = useT();

@@ -15,7 +15,7 @@ const KIND: Record<Exclude<InboxKind, "case">, MessageKey> = {
   stalled: "inbox.kindStalled", vacant: "inbox.kindVacant", update: "inbox.kindUpdate", appeal: "inbox.kindAppeal",
   help: "inbox.kindHelp", baseline: "inbox.kindBaseline", suggestion: "inbox.kindSuggestion", comment: "inbox.kindComment", step: "inbox.answerStep",
 };
-/** Why a case is back on the list (plan NOR, D26). */
+/** Why a case is back on the list. */
 const CAUSE: Record<NonNullable<InboxItem["cause"]>, MessageKey> = {
   reopened: "caseNo.cameBack", passed: "caseNo.passedToYou", back: "inbox.causeBack", up: "inbox.causeUp", moved: "caseNo.movedToYou",
 };
@@ -30,11 +30,11 @@ type Facts = {
 };
 
 export function rowFact({ t, locale, desk, ideaBy, cases }: Facts) {
-  // Why a case is back on the list: its plain cause, a pass who passed it (plan REM, I1). The pass's reason is in the open item.
+  // Why a case is back on the list: its plain cause, a pass who passed it (I1). The pass's reason is in the open item.
   const causeText = (cause: NonNullable<InboxItem["cause"]>, i: InboxItem): string =>
     cause === "passed" && i.fromRole ? t("inbox.passedByNoWhy", { role: i.fromRole }) : t(CAUSE[cause]);
   // What is asked, for a row that is not decided here: a comment row how many are new, a project move which move it is ("Take
-  // the baseline"), a result to confirm what is asked and why it is on this desk, as the project desk words it (decision Q6.15),
+  // the baseline"), a result to confirm what is asked and why it is on this desk, as the project desk words it,
   // every other row its kind.
   const moveOf = (i: InboxItem) => desk.find((x) => x.project.id === i.projectId && (i.kind === "confirm" ? x.move === "confirm" : i.kind === "move" && (x.why === "lead" || x.why === "escalated")));
   const askedText = (i: InboxItem): string => {

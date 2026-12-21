@@ -1,4 +1,4 @@
-// An audit row as the LogRecord of the public contract (EID D13). Only AuditEvent rows go out.
+// An audit row as the LogRecord of the public contract. Only AuditEvent rows go out.
 import type { LogRecord } from "@nextup/contracts/public";
 import type { AuditRow } from "@/lib/db/audit";
 

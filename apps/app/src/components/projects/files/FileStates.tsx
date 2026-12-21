@@ -20,7 +20,7 @@ export type FilesSynced = { projectId: string; at: Date };
 const lastRead = new Map<string, Date>();
 export const lastReadOf = (projectId: string, path: readonly string[]): Date | null => lastRead.get(projectId + "/" + path.join("/")) ?? null;
 
-/** The answers that are not a list (D6): loading, empty, offline over the last list, not connected, no access. */
+/** The answers that are not a list: loading, empty, offline over the last list, not connected, no access. */
 export function FileStates({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();

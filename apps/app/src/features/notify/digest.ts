@@ -1,4 +1,4 @@
-// The daily digest (NTF/D12, INB/D18): one mail per person with what the inbox lists for them, in the inbox's order.
+// The daily digest: one mail per person with what the inbox lists for them, in the inbox's order.
 // Pure - the reduced state, the seats and the person in, a draft (or null) out. The server side
 // (server/notify/digest.ts) decides who, when and on which channel; the gate (gate.ts) decides whether it may leave.
 // The text comes from the message catalog.
@@ -23,7 +23,7 @@ export const DIGEST_TEMPLATE = "digest";
 /** The key of one person's digest on one working day: a second run that day writes nothing new. */
 export const digestKey = (userId: string, workday: number): string => `digest:${userId}:${workday}`;
 
-/** The company's loop steps as the inbox reads them, the person's role (only read for what a manager alone is asked), and the log's events, which the unread comments are read from (plan REM, I1). */
+/** The company's loop steps as the inbox reads them, the person's role (only read for what a manager alone is asked), and the log's events, which the unread comments are read from (I1). */
 export type DigestOpts = { flags: { projects: boolean; discussion: boolean }; role?: Role; events?: readonly CaseEvent[] };
 
 /**
@@ -76,7 +76,7 @@ export const NOTIFY_GROUPS: Record<NotifyGroup, readonly string[]> = {
   digest: [DIGEST_TEMPLATE],
 };
 const SWITCHABLE = new Set(Object.values(NOTIFY_GROUPS).flat());
-/** `+mail:<group>` for each of the four groups: the person's choice to get mail where Teams was chosen (INB/D7). */
+/** `+mail:<group>` for each of the four groups: the person's choice to get mail where Teams was chosen. */
 const ADD_MAIL = new Set(Object.keys(NOTIFY_GROUPS).map((g) => `${ADD_MAIL_PREFIX}${g}`));
 
 /**
@@ -92,7 +92,7 @@ export type PrefChange = { ok: true; userId: string; template: string; on: boole
 /** What setNotifyPrefAction stores: always for the signed-in viewer of this company, never for anybody else. */
 export function prefChange(viewer: { userId: string; companySlug: string } | null, slug: string, template: string, on: boolean): PrefChange {
   if (!viewer || viewer.companySlug !== slug) return { ok: false, error: "not signed in" };
-  // A duty is refused before the list of switches is asked: reminder.lead and its kin are duties from plan SET on,
+  // A duty is refused before the list of switches is asked: reminder.lead and its kin are duties since the project draft,
   // before SET-E1 adds their kinds to the groups.
   if (!on && isDuty(template)) return { ok: false, error: "duty" };
   if (!SWITCHABLE.has(template) && !ADD_MAIL.has(template) && !VIA_KEYS.includes(template)) return { ok: false, error: "unknown template" };

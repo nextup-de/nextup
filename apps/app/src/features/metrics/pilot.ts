@@ -1,5 +1,5 @@
-// The pilot's own metrics (MET D14), one entry per PILOT_METRIC_KEYS in order. Pure. People are only ever counted
-// (distinct raiser keys), never returned (D2); a number with fewer than MIN_GROUP people behind it is hidden (D6).
+// The pilot's own metrics, one entry per PILOT_METRIC_KEYS in order. Pure. People are only ever counted
+// (distinct raiser keys), never returned; a number with fewer than MIN_GROUP people behind it is hidden.
 import { countedIn, countsAsVerified, euroOf, REPORT_RULE, verifiedSum } from "./impact";
 import { median } from "./index";
 import { MIN_GROUP, PILOT_METRIC_KEYS, type Baseline, type KpiProject, type LedgerInput, type PilotMetric, type PilotMetricKey, type Period } from "./types";
@@ -33,7 +33,7 @@ function count(ledger: LedgerInput, projects: KpiProject[], period: Period, peop
   const scoped = peopleInScope >= MIN_GROUP;
 
   const decided = projects.filter((p) => inPeriod(p.decidedDay, period));
-  // Verified outcomes and impact figures (D7): counted in features/metrics/impact.ts, the same sum the Dashboard shows.
+  // Verified outcomes and impact figures: counted in features/metrics/impact.ts, the same sum the Dashboard shows.
   const finished = countedIn(projects, period, REPORT_RULE);
   const good = finished.map((p) => p.measures.filter(countsAsVerified));
   const sum = (pick: (m: KpiProject["measures"][number]) => number | null) => verifiedSum(finished, pick);

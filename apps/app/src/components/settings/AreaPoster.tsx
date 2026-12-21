@@ -1,4 +1,4 @@
-// The printable QR poster of one area (FLR D13). Props in, JSX out: the page builds the SVG and the texts.
+// The printable QR poster of one area. Props in, JSX out: the page builds the SVG and the texts.
 import Link from "next/link";
 import s from "./settings.module.css";
 import styles from "./AreaPoster.module.css";

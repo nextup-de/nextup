@@ -1,4 +1,4 @@
-// The form being built (plan REQ, D4, D8). Pure: a reducer for the draft, its checks and the one event Save sends. The draft itself
+// The form being built. Pure: a reducer for the draft, its checks and the one event Save sends. The draft itself
 // lives in sessionStorage until Save; `parseDraft` and `draftJson` are its two ends.
 import { fitsEvent } from "./pages";
 import type { Form, FormField, FormFieldKind } from "./types";

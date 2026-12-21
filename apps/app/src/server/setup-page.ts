@@ -1,4 +1,4 @@
-// What a setup page shows (ADM D14). The step comes from the address; what exists decides how far the
+// What a setup page shows. The step comes from the address; what exists decides how far the
 // visitor may go, on every load. Not a "use server" module: a loader the setup pages call.
 import { notFound, redirect } from "next/navigation";
 import type { SetupData } from "@/components/setup/SetupStepView";

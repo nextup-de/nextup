@@ -1,5 +1,5 @@
 // One idea or problem, open: /idea?id=<id>, the idea's one page (Kevin, 16 Nov 2026). The idea card, and under it the
-// approval line, the moves and the history. An id the viewer may not open is a 404, as /cases/<id> was (VIS/D9); an idea
+// approval line, the moves and the history. An id the viewer may not open is a 404, as /cases/<id> was; an idea
 // not in the shipped log is loaded first. Without an id the view moves the address on (to the Inbox with projects on).
 // It sits in the Inbox's side view, with the walk through the inbox and the idea's pages (IdeaInboxSide, Kevin 17 Nov 2026).
 import { notFound } from "next/navigation";
@@ -18,7 +18,7 @@ export async function generateMetadata() {
 type Props = { params: Promise<{ company?: string }>; searchParams: Promise<{ id?: string }> };
 export default async function IdeaPage({ params, searchParams }: Props) {
   const [{ company }, { id }] = await Promise.all([params, searchParams]);
-  // Whether the person who raised it by name has left (D20): the server knows, the browser's state does not.
+  // Whether the person who raised it by name has left: the server knows, the browser's state does not.
   let raiserInactive = false;
   if (id && company && hasDatabase()) {
     const viewer = await getViewerFor(company);

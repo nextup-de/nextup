@@ -1,4 +1,4 @@
-// The Milestones tool's rules (plan PLN D7): a milestone's state, progress and estimate, the create form's checks and
+// The Milestones tool's rules: a milestone's state, progress and estimate, the create form's checks and
 // the unsent comment 'Ask <person> in a comment' prepares. Pure.
 import type { MilestoneInput } from "@/components/dashboard/demo/project-acts";
 import type { Milestone, ReducedProject, Step, StepColumn } from "./types";
@@ -36,7 +36,7 @@ export function blockedDays(p: Pick<ReducedProject, "history">, steps: readonly 
   return days.size;
 }
 
-/** D7: the latest due day of the open steps plus the days any of them was blocked. No due days: no estimate. */
+/** The latest due day of the open steps plus the days any of them was blocked. No due days: no estimate. */
 export function estimate(m: Pick<Milestone, "dueDay">, steps: readonly Step[], day: number, p: Pick<ReducedProject, "history">): Estimate {
   const dues = steps.filter(open).flatMap((s) => (s.dueDay === null ? [] : [s.dueDay]));
   if (dues.length === 0) return { kind: "none" };

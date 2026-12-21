@@ -1,6 +1,6 @@
 // The company's chosen model, behind the contract's AiProvider and the assistant's streaming
-// Provider (docs/plans AIP D7). `anthropic` is Claude through Anthropic's own API (server/ai/anthropic.ts). `off` has no adapter; `mock` has only the streaming one. `local` is the
-// model on this stack: the same chat calls, sent to the stack's brain service instead of a provider (Q8.4).
+// Provider. `anthropic` is Claude through Anthropic's own API (server/ai/anthropic.ts). `off` has no adapter; `mock` has only the streaming one. `local` is the
+// model on this stack: the same chat calls, sent to the stack's brain service instead of a provider.
 import { PUBLIC_CONTRACT_VERSION, type AiProvider, type AiRequest } from "@nextup/contracts/public";
 import type { Provider } from "@/features/assist";
 import { mockProvider } from "@/features/assist/mock";

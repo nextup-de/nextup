@@ -1,5 +1,5 @@
-// The `teams` channel (TMS D10): a notice as a card in the recipient's chat with the bot. It finds the person's
-// conversation, builds the card for the template (D11) in the message's locale and sends it (D8). For template
+// The `teams` channel: a notice as a card in the recipient's chat with the bot. It finds the person's
+// conversation, builds the card for the template in the message's locale and sends it. For template
 // `raised` it then notes the notice on the case, as the mail channel does, with source 'teams'.
 import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage, type NotifyResult } from "@nextup/contracts/public";
 import { meFor } from "@/features/auth/identity";
@@ -27,7 +27,7 @@ async function stateOf(companyId: string): Promise<State | null> {
 }
 
 /**
- * A loop notice as a card (REM-T1): the case's or project's title, the reason from the event the notice is about, a link to it, and the buttons this receiver may
+ * A loop notice as a card: the case's or project's title, the reason from the event the notice is about, a link to it, and the buttons this receiver may
  * use, asked of mayAppend against the state as it is now. Null when the notice's case, project or event cannot be found: the caller sends the text card.
  */
 async function loopCardFor(message: NotifyMessage, kind: LoopCardKind): Promise<Card | null> {
