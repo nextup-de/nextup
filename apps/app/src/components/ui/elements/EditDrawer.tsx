@@ -15,7 +15,7 @@ export function EditDrawer({ title, closeLabel, onClose, foot, testId, children 
           <button type="button" className={s.close} aria-label={closeLabel} onClick={onClose}>×</button>
         </div>
         <div className={s.drawerBody}>{children}</div>
-        {foot ? <div className={s.drawerFoot}>{foot}</div> : null}
+        {foot ? <div className={s.drawerFoot} data-bottom-bar="">{foot}</div> : null}
       </div>
     </div>
   );
