@@ -72,8 +72,9 @@ export function RoutingEditor({ slug, knowledge: k, demo, showHead = true, appro
       )}
       {rules.length ? <p className={r.foot}>{t("settingsOrg.routeFoot")}</p> : null}
 
-      {deleting ? <RouteDeleteDialog v={v} deleting={deleting} slug={slug} demo={demo} /> : null}
       {open ? <RouteDrawer v={v} slug={slug} knowledge={k} demo={demo} /> : null}
+      {/* After the drawer: both sit on the same scrim (z 60), so the later one is on top and "Delete route" in the drawer can be answered. */}
+      {deleting ? <RouteDeleteDialog v={v} deleting={deleting} slug={slug} demo={demo} /> : null}
     </div>
   );
 }
