@@ -93,12 +93,12 @@ with no AI, n8n, Jira or Microsoft 365; "db" tests run against a company in the 
 
 | Claim | Proof |
 |---|---|
-| The answer date: the author sees by when they get an answer and who holds it | e2e (sent line names the role and a date; the case page shows "Answer by" and "With · Quality lead · {name}"). Rules of the date: `tests/unit/loop/promise.test.ts`. |
-| The deputy hand-over: a breached date hands the case to the deputy once | db `tests/db/loop-handover.test.ts` (one `case.handed`, also when run twice; none with the rule off); unit `tests/unit/loop/handover.test.ts`, `handover-reducer.test.ts`. Not exercised in the e2e: a sandbox clock cannot be moved to breach a date. |
+| The answer date: the author sees by when they get an answer and who holds it | e2e (sent line names the role and a date; the case page shows "Answer by" and "With · Quality lead · {name}"). Rules of the date: `tests/unit/features/cases/promise.test.ts`. |
+| The deputy hand-over: a breached date hands the case to the deputy once | db `tests/db/loop-handover.test.ts` (one `case.handed`, also when run twice; none with the rule off); unit `tests/unit/features/clock/due-handover.test.ts`, `handover-reducer.test.ts`. Not exercised in the e2e: a sandbox clock cannot be moved to breach a date. |
 | Desks, not people: ideas go to a role, with no score or track record of a person | e2e (the desk "Quality lead" with its holder, tagged "Proposed", reasons from the keywords); unit `tests/unit/features/ideas/desks.test.ts` ("no score, no person, no answered-case count"). |
 | The score does not count model output | unit `tests/unit/features/scoring/truth.test.ts`. Not exercised in the e2e: with the AI off no model proposes a route. |
-| Verified outcomes: a measured result counts only with a second person's confirmation | e2e (the lead's result is "Waiting for a second person until …" and the lead finds no confirm button; the second manager finds it on the desk and confirms); unit `tests/unit/projects-confirm.test.ts`; unit `tests/unit/loop/measure.test.ts`; db `tests/db/loop-measure-import.test.ts`. |
-| Reward only after a better result | e2e (verdict better, then the reward is due and recorded); unit `tests/unit/loop/measure.test.ts` ("a confirmed same or worse latest verdict gives no reward"; "recognition off"). |
+| Verified outcomes: a measured result counts only with a second person's confirmation | e2e (the lead's result is "Waiting for a second person until …" and the lead finds no confirm button; the second manager finds it on the desk and confirms); unit `tests/unit/features/projects/confirm.test.ts`; unit `tests/unit/features/projects/measure-source.test.ts`; db `tests/db/loop-measure-import.test.ts`. |
+| Reward only after a better result | e2e (verdict better, then the reward is due and recorded); unit `tests/unit/features/projects/measure-source.test.ts` ("a confirmed same or worse latest verdict gives no reward"; "recognition off"). |
 
 Also proved in the e2e: the decision log lists the yes for a manager and for the raiser, and a manager who switches
 Projects off removes Projects from the member's nav.

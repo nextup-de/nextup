@@ -6,7 +6,7 @@
 
 SEE adds two `case.*` events, one payload field on `case.raised`, one type and a status. All are declared in
 `apps/app/src/features/cases/events/case.ts` and reduced in `features/cases/reducer.ts`; an old log has none of them and
-replays as before (`tests/unit/see/replay.test.ts` and its golden). None of them sends a notice (D21).
+replays as before (`tests/unit/features/cases/replay-links.test.ts` and its golden). None of them sends a notice (D21).
 
 | Event | Payload | What the reducer does |
 |---|---|---|

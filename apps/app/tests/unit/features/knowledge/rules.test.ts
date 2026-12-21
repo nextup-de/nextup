@@ -3,7 +3,7 @@ import { EMPTY_SEED } from "@/features/demo";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { COMPANY_RULE_KEYS, DEFAULT_RULES, MOV_SINCE_KEY, movSinceOf, rowsFromRules, rulesFromRows } from "@/features/knowledge/rules";
 import { LOOP_DEFAULTS, loopRules } from "@/features/loop/rules";
-import snapshot from "../../reg/snapshot/rules.json";
+import snapshot from "../../helpers/registry-snapshots/rules.json";
 
 describe("STR rule values", () => {
   it("round-trips through rows", () => {

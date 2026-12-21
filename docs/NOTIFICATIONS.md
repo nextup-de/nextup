@@ -99,7 +99,7 @@ leases the row, so two instances never send one row twice), sends each through i
   The card is then `failed`, with "a mail was written instead" after its error, and is not tried again. A person
   without an address, or who is deactivated, gets no mail row: the card keeps the whole ladder. A retried card that
   fails again finds the key taken, so there is never a second mail. Pure part: `src/features/notify/fallback.ts`;
-  proof: `tests/unit/ntf/fallback.test.ts` and `tests/db/tms-channel.test.ts`.
+  proof: `tests/unit/features/notify/fallback.test.ts` and `tests/db/tms-channel.test.ts`.
 
 Time is always passed in (`now`), so tests walk a schedule without waiting.
 

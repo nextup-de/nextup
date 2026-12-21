@@ -70,7 +70,7 @@ afterAll(async () => {
 
 /**
  * A case on the owner's desk with a run waiting: the raise, and the 'yes, if approved' the decider wrote, with the steps and the due day the server stamps
- * (the append path is checked in tests/unit/gat/append.test.ts). `steps`: the approver roles in order; `projectId`: an existing project makes it a join.
+ * (the append path is checked in tests/unit/server/actions/append/approval.test.ts). `steps`: the approver roles in order; `projectId`: an existing project makes it a join.
  */
 async function provisional(name: string, steps: string[] = [roles.fin], opts: { projectId?: string; supplement?: boolean; caseId?: string } = {}) {
   const caseId = opts.caseId ?? `${name}-case`;
