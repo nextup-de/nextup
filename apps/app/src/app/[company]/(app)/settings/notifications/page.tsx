@@ -7,7 +7,8 @@ import { NOTICE_GROUP_ORDER, failedView, optOutCounts, stageLine } from "@/featu
 import { noticeChannelFor, type NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyConfigOf } from "@/lib/db/companies";
 import { listOutbox } from "@/lib/db/outbox";
 import { loadNotifyState, loadOptOuts } from "@/lib/db/outbox-retry";
 import { companyAdminOf } from "@/server/actions/settings/guard";
@@ -27,7 +28,7 @@ export default async function NotificationsSettingsPage({ params }: { params: Pr
     loadNotifyState(admin.companyId),
     loadOptOuts(admin.companyId),
     listOutbox(admin.companyId, { status: "failed" }),
-    getDb().companyConfig.findUnique({ where: { companyId: admin.companyId }, select: { noticeChannels: true } }),
+    companyConfigOf(admin.companyId, { noticeChannels: true }),
   ]);
   const noticeRules = Object.fromEntries(NOTICE_GROUP_ORDER.map((g) => [g, noticeChannelFor(config, g)])) as Record<NotifyGroup, NoticeChannelRule>;
   return (

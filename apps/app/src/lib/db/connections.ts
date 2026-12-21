@@ -4,7 +4,7 @@
 import { getDb, type Db } from "@/lib/db/client";
 import type { Tx } from "@/lib/db/integrations";
 
-export const M365 = "m365";
+const M365 = "m365";
 
 /** Is live Microsoft 365 search switched on for this company? Off when there is no config row. */
 export async function m365SearchOn(companyId: string): Promise<boolean> {
@@ -77,6 +77,12 @@ export async function connectionUsed(companyId: string, userId: string, refreshT
 /** Microsoft refused the token for good: the profile shows "connect again". */
 export async function connectionRefused(companyId: string, userId: string, why: string): Promise<void> {
   await getDb().connection.updateMany({ where: { companyId, userId, provider: M365 }, data: { lastError: why.slice(0, 200) } });
+}
+
+/** When anyone of the company last searched Microsoft 365 through their connection; null when nobody has. */
+export async function lastM365SearchAt(companyId: string): Promise<Date | null> {
+  const last = await getDb().connection.aggregate({ where: { companyId, provider: M365 }, _max: { lastUsedAt: true } });
+  return last._max.lastUsedAt;
 }
 
 export async function countConnections(companyId: string): Promise<number> {

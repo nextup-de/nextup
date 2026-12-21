@@ -5,7 +5,8 @@ import { Webhooks, type WebhookView } from "@/components/settings/Webhooks";
 import { SectionCard } from "@/components/ui/elements";
 import { deliveryViews, hostOf } from "@/features/api/webhook-form";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyConfigOf } from "@/lib/db/companies";
 import { listOutbox } from "@/lib/db/outbox";
 import { listSubscriptions } from "@/lib/db/webhooks";
 import { companyAdminOf } from "@/server/actions/settings/guard";
@@ -24,7 +25,7 @@ export default async function WebhooksSettingsPage({ params }: { params: Promise
   const [subs, rows, cfg] = await Promise.all([
     listSubscriptions(admin.companyId),
     listOutbox(admin.companyId, { channel: "webhook", limit: 100 }),
-    getDb().companyConfig.findUnique({ where: { companyId: admin.companyId }, select: { n8n: true } }),
+    companyConfigOf(admin.companyId, { n8n: true }),
   ]);
   const deliveries = deliveryViews(rows, new Map(subs.map((s) => [s.id, s.url])));
   const views: WebhookView[] = subs.map((s) => ({

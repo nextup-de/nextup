@@ -7,7 +7,8 @@ import { RulesForm } from "@/components/settings/RulesForm";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { SAMPLE_APPROVAL_CONFIG, roleOptionsOf } from "@/features/approvals/settings-form";
 import { SAMPLE_COMPANY, SAMPLE_KNOWLEDGE, SAMPLE_RULES } from "@/features/settings/demo";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById } from "@/lib/db/companies";
 import { getT } from "@/i18n/server";
 import { loadApprovalConfig } from "@/lib/db/approvals-config";
 import { loadKnowledge } from "@/lib/db/knowledge";
@@ -39,7 +40,7 @@ export default async function RulesSettingsPage({ params }: { params: Promise<{ 
     loadLoopRules(admin.companyId),
     loadKnowledge(admin.companyId),
     loadApprovalConfig(admin.companyId),
-    getDb().company.findUnique({ where: { id: admin.companyId }, select: { name: true } }),
+    companyById(admin.companyId, { name: true }),
   ]);
   return (
     <>

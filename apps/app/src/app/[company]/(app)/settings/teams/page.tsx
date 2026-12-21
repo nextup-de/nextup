@@ -6,7 +6,8 @@ import { TeamsSettings } from "@/components/settings/TeamsSettings";
 import { SectionCard } from "@/components/ui/elements";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById } from "@/lib/db/companies";
 import { getIntegration } from "@/lib/db/integrations";
 import { listOutbox } from "@/lib/db/outbox";
 import { conversationOf } from "@/lib/db/teams";
@@ -31,7 +32,7 @@ export default async function TeamsSettingsPage({ params }: { params: Promise<{ 
   if (!admin) notFound();
   const [integration, tenant, conversation, sent, failed] = await Promise.all([
     getIntegration(admin.companyId, TEAMS_SYSTEM),
-    getDb().company.findUnique({ where: { id: admin.companyId }, select: { entraTenantId: true } }),
+    companyById(admin.companyId, { entraTenantId: true }),
     conversationOf(admin.companyId, admin.userId),
     listOutbox(admin.companyId, { channel: "teams", status: "sent", limit: 1 }),
     listOutbox(admin.companyId, { channel: "teams", status: "failed", limit: 1 }),

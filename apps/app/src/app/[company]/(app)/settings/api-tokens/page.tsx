@@ -5,7 +5,8 @@ import { SettingsHead } from "@/components/settings/SettingsParts";
 import { SectionCard } from "@/components/ui/elements";
 import { isOldApiToken } from "@/features/api/token-form";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { userNames } from "@/lib/db/users";
 import { listTokens } from "@/lib/db/tokens";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 
@@ -22,11 +23,7 @@ export default async function ApiTokensPage({ params }: { params: Promise<{ comp
   const admin = await companyAdminOf(company);
   if (!admin) notFound();
   const rows = await listTokens(admin.companyId);
-  const ids = [...new Set(rows.map((r) => r.createdBy).filter((x): x is string => !!x))];
-  const users = ids.length
-    ? await getDb().user.findMany({ where: { id: { in: ids }, companyId: admin.companyId }, select: { id: true, name: true } })
-    : [];
-  const nameOf = new Map(users.map((u) => [u.id, u.name]));
+  const nameOf = await userNames(admin.companyId, rows.map((r) => r.createdBy));
   const tokens: TokenView[] = rows.map((r) => ({
     id: r.id,
     name: r.name,

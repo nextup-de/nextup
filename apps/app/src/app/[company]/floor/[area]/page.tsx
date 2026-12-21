@@ -6,7 +6,7 @@ import { pickSeat } from "@/features/floor/raise";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 import { seatAbove } from "@/features/knowledge";
-import { getDb } from "@/lib/db/client";
+import { roleSeats } from "@/lib/db/holders";
 import { companyBySlug } from "@/lib/db/companies";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { findArea } from "@/lib/db/floor";
@@ -23,7 +23,6 @@ export default async function FloorAreaPage({ params }: { params: Promise<{ comp
   const message = (key: "floor.unknownTitle" | "floor.pausedTitle") => <p className={styles.heading} data-testid="floor-raise-state">{t(key)}</p>;
   if (!hasDatabase()) return message("floor.unknownTitle");
 
-  const db = getDb();
   const co = await companyBySlug(company, { id: true, openedAt: true });
   if (!co) notFound();
   if (!co.openedAt) return message("floor.pausedTitle"); // closed until opened
@@ -35,11 +34,7 @@ export default async function FloorAreaPage({ params }: { params: Promise<{ comp
   const base = `${companyPrefix(company)}/floor/${area.key}`;
   if (!area.anonymous && !signedIn) redirect(`${base}/sign-in`);
 
-  const holders = await db.orgRoleHolder.findMany({
-    where: { companyId: co.id, roleId: area.roleId },
-    select: { id: true, name: true, userId: true, sort: true },
-  });
-  const seat = pickSeat(holders.map((h) => ({ id: h.id, label: h.name, userId: h.userId, sort: h.sort })), []);
+  const seat = pickSeat(await roleSeats(co.id, area.roleId), []);
   // Nobody sits in the role: the raise goes to the seat above it, and the form says which role that is.
   const knowledge = seat === null ? await loadKnowledge(co.id) : null;
   const above = knowledge ? seatAbove(knowledge, area.roleId) : null;

@@ -6,7 +6,9 @@ import type { Agreements } from "@/features/pilot/agreements";
 import { goLiveChecks, type GoLiveCheck } from "@/features/pilot/go-live";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { hasDatabase } from "@/lib/db/client";
+import { companyById, companyConfigOf } from "@/lib/db/companies";
+import { userNames } from "@/lib/db/users";
 import { loadAgreements } from "@/lib/db/agreements";
 import { loadGoLiveInput, stageMoves } from "@/lib/db/go-live";
 import { companyAdminOf } from "@/server/actions/settings/guard";
@@ -23,9 +25,8 @@ export default async function GoLivePage({ params }: { params: Promise<{ company
   if (!hasDatabase() || !process.env.AUTH_SECRET) return <h1>{t("settingsGoLive.title")}</h1>;
   const admin = await companyAdminOf(company);
   if (!admin) notFound();
-  const db = getDb();
   const now = new Date();
-  const row = await db.company.findUnique({ where: { id: admin.companyId }, select: { name: true, stage: true, createdAt: true } });
+  const row = await companyById(admin.companyId, { name: true, stage: true, createdAt: true });
   if (!row) notFound();
 
   let checks: GoLiveCheck[] | null = null;
@@ -44,11 +45,9 @@ export default async function GoLivePage({ params }: { params: Promise<{ company
   }
   const [moves, config] = await Promise.all([
     stageMoves(admin.companyId),
-    db.companyConfig.findUnique({ where: { companyId: admin.companyId }, select: { notifications: true } }),
+    companyConfigOf(admin.companyId, { notifications: true }),
   ]);
-  const ids = [...new Set(moves.map((m) => m.actorUserId).filter((x): x is string => Boolean(x)))];
-  const users = ids.length ? await db.user.findMany({ where: { companyId: admin.companyId, id: { in: ids } }, select: { id: true, name: true } }) : [];
-  const names = new Map(users.map((u) => [u.id, u.name]));
+  const names = await userNames(admin.companyId, moves.map((m) => m.actorUserId));
   const history: GoLiveHistoryRow[] = moves.map((m, n) => ({
     id: `${m.at.toISOString()}-${n}`, at: m.at.toISOString(), from: m.from, to: m.to,
     byName: m.actorUserId ? names.get(m.actorUserId) ?? null : null,

@@ -2,8 +2,8 @@
 import { vaultKey } from "@/features/connectors/vault";
 import { AI_SYSTEM, aiSettings, type BrainState } from "@/features/ai/settings";
 import { loadAiBudget } from "@/lib/db/ai-usage";
-import { getDb } from "@/lib/db/client";
-import { M365, countConnections, m365SearchOn } from "@/lib/db/connections";
+import { companyById } from "@/lib/db/companies";
+import { countConnections, lastM365SearchAt, m365SearchOn } from "@/lib/db/connections";
 import { loadDirectoryStatus } from "@/lib/db/directory-run";
 import { getIntegration, JIRA } from "@/lib/db/integrations";
 import { brainHealth, brainTarget } from "@/server/brain-health";
@@ -17,15 +17,14 @@ export type ConnectorsData = { jira: JiraBlockView; m365: M365BlockView; ai: AiB
 
 export async function loadConnectors(company: { companyId: string; slug: string }): Promise<ConnectorsData> {
   const { companyId, slug } = company;
-  const db = getDb();
   const vault = vaultKey() !== null;
   const [jiraRow, aiRow, stage, on, connected, last, microsoft, dir, sfRow, budget] = await Promise.all([
     getIntegration(companyId, JIRA),
     getIntegration(companyId, AI_SYSTEM),
-    db.company.findUnique({ where: { id: companyId }, select: { stage: true } }),
+    companyById(companyId, { stage: true }),
     m365SearchOn(companyId),
     countConnections(companyId),
-    db.connection.aggregate({ where: { companyId, provider: M365 }, _max: { lastUsedAt: true } }),
+    lastM365SearchAt(companyId),
     microsoftEnabledFor(slug),
     loadDirectoryStatus(companyId),
     getIntegration(companyId, "successfactors"),
@@ -38,7 +37,7 @@ export async function loadConnectors(company: { companyId: string; slug: string 
   const brain: BrainState = ai.choice === "local" ? await brainHealth() : brainTarget() ? "ok" : "none";
   return {
     jira: jiraBlockView(jiraRow, vault),
-    m365: m365BlockView({ on, connected, lastSearchAt: last._max.lastUsedAt, microsoft, vault }),
+    m365: m365BlockView({ on, connected, lastSearchAt: last, microsoft, vault }),
     ai: aiBlockView(ai, aiRow?.hasSecret === true, vault, budget?.unpriced ?? [], brain),
     directory: directoryBlockView(dir, { settings: sfRow?.settings ?? null, hasSecret: sfRow?.hasSecret === true, vault }),
   };
