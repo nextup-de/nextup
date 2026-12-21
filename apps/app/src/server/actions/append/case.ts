@@ -1,9 +1,9 @@
-// The case area's hook of the append action (plan REG, decision D18): NOR and SEE write here; server/actions/events.ts is closed.
-// NOR-B1: what the server decides about a person's pass and second look, whatever the client sent (the destination of Not mine and
+// The case area's hook of the append action: case checks are written here; server/actions/events.ts is closed.
+// What the server decides about a person's pass and second look, whatever the client sent (the destination of Not mine and
 // Send up, the route and the date floor of a pass, the desk of a second look), and the link of a no that says Already solved or in work.
-// SEE-B1 (D23): a raise keeps the case it looked like, the cases related to it and the case it follows up only when they are the
+// SEE-B1: a raise keeps the case it looked like, the cases related to it and the case it follows up only when they are the
 // person's to see; a merge and a link name a second case the person must be able to open, and the note of a merge is cut; a case that
-// another case was merged into is not merged on itself (D25).
+// another case was merged into is not merged on itself.
 // It runs before mayAppend, which then checks the stamped payload against the same state.
 import { approverName } from "@/features/approvals/approvers";
 import { mayFollow, MERGE_NOTE_MAX } from "@/features/cases/links";
@@ -23,7 +23,7 @@ const STAMPED: readonly string[] = ["case.handed", "case.appealed", "case.appeal
 
 /**
  * May this viewer link to `id` as the case or project that already covers an idea? Only a target of this company that they may open:
- * a missing id, another company's and a private case all answer the same, so the answer never shows that one exists (VIS, FX4).
+ * a missing id, another company's and a private case all answer the same, so the answer never shows that one exists (VIS).
  * A project is reached through the case whose yes opened it.
  */
 async function mayLinkTo(companyId: string, viewer: LogViewer, id: string): Promise<boolean> {
@@ -42,7 +42,7 @@ export type CaseAppendDeps = {
   openable: (companyId: string, viewer: LogViewer, id: string) => Promise<boolean>;
   /** The cases as the log says they stand now, reduced together (a merge or a link of one is known to the other). */
   reducedCases: (c: AppendCtx, ids: readonly string[]) => Promise<ReducedCase[]>;
-  /** Was another case of this company merged into this one? True when a case.merged event with `into` = this case exists (SEE D25). */
+  /** Was another case of this company merged into this one? True when a case.merged event with `into` = this case exists. */
   mergedInto: (companyId: string, caseId: string) => Promise<boolean>;
 };
 
@@ -69,7 +69,7 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
     return inState ?? (await deps.reducedCases(c, [id])).find((x) => x.id === id) ?? null;
   };
 
-  // A raise keeps what it looked like and what it follows only for cases the person may open, and only a follow-up of their own no (D15, D16, D23).
+  // A raise keeps what it looked like and what it follows only for cases the person may open, and only a follow-up of their own no.
   // Whatever else the client sent about them is dropped: the raise itself always goes through.
   if (c.type === "case.raised") {
     const payload = { ...c.payload };
@@ -94,7 +94,7 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
   // company's and an unknown id are the same missing case to them (mayAppend refuses it as one); the other case comes from the log as it stands.
   if (c.type === "case.merged" || c.type === "case.linked") {
     if (!kase?.seed && c.target && !(await deps.openable(c.companyId, viewer, c.target))) return refuse("cases.permNoCase");
-    // A case another case was merged into stays the destination (no chain, SEE D25). That merge is on the other case's log, which the two
+    // A case another case was merged into stays the destination (no chain). That merge is on the other case's log, which the two
     // cases read below do not hold, so it is looked up here, in this company.
     if (c.type === "case.merged" && c.target && (await deps.mergedInto(c.companyId, c.target))) return refuse("cases.permMerge");
     const named = c.payload[c.type === "case.merged" ? "into" : "to"];
@@ -123,7 +123,7 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
     return { ok: true, payload };
   }
 
-  // Already solved or in work: the link is the viewer's to see (D17), checked against the database, not the slice of the log in `state`.
+  // Already solved or in work: the link is the viewer's to see, checked against the database, not the slice of the log in `state`.
   if (c.type === "case.decided" && c.payload.answer === "no" && c.payload.category === "duplicate") {
     const link = c.payload.duplicateOf;
     if (typeof link !== "string" || link.length < 1 || link.length > 64 || link === c.target) return refuse("cases.permDuplicateTarget");
@@ -152,7 +152,7 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
     return seat ? { id: seat.id, label: seat.name } : null;
   };
   const payload = stampNor(c.type, c.payload, kase, c.state, above);
-  // A send-up needs a seat above the desk (D13): nobody there, and the person is told to ask a manager.
+  // A send-up needs a seat above the desk: nobody there, and the person is told to ask a manager.
   if (c.type === "case.handed" && payload.up === true && typeof payload.toRoleHolderId !== "string") return refuse("cases.permNoAbove");
   return { ok: true, payload };
 }

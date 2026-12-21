@@ -1,4 +1,4 @@
-// The lease a scheduler holds on one company's clock (CLK/D13), so two runners never tick it at once.
+// The lease a scheduler holds on one company's clock, so two runners never tick it at once.
 // Same pattern as claimLease/releaseLease/recordRun in integrations.ts; the row is created on first use.
 import { getDb } from "./client";
 

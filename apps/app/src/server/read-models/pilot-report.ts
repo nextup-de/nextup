@@ -1,6 +1,6 @@
-// The pilot report and the KPI report's inputs (MET D13, D14): the company's projects reduced from its log, the
+// The pilot report and the KPI report's inputs: the company's projects reduced from its log, the
 // people in scope, and `pilotReport` for PIL. Every query names the company. The result holds no user id, name,
-// handle or importer id (D2): people are only counted, and imported baselines keep their source label and times.
+// handle or importer id: people are only counted, and imported baselines keep their source label and times.
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { pilotMetrics } from "@/features/metrics/pilot";
 import { ziKpis } from "@/features/metrics/zi";

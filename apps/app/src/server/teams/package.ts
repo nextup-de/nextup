@@ -1,4 +1,4 @@
-// The Teams app package (TMS D15): the four files of ops/teams/ with this stack's app id and host filled in,
+// The Teams app package: the four files of ops/teams/ with this stack's app id and host filled in,
 // as a zip (stored, no compression). node:zlib's crc32 and Buffer only; no dependency.
 import { readFileSync } from "node:fs";
 import path from "node:path";

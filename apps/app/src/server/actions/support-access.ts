@@ -1,5 +1,5 @@
 "use server";
-// NextUp support access (ITC-F1, D8). A console admin opens a code; NextUp support signs in with it
+// NextUp support access. A console admin opens a code; NextUp support signs in with it
 // into a read-only session (every console write answers "support-read-only"). The company always
 // comes from consoleCompany() or COMPANY_SLUG, never from a form.
 import { revalidatePath } from "next/cache";

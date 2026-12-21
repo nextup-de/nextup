@@ -1,4 +1,4 @@
-// The phone shell of the shop-floor pages (plan FLR, D6, D14): outside the (app) group, so no app shell
+// The phone shell of the shop-floor pages: outside the (app) group, so no app shell
 // and no session. The web app manifest is linked from here only.
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";

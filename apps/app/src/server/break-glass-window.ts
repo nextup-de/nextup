@@ -1,4 +1,4 @@
-// Reads the break-glass window the host script wrote (SEC/D4, D6). Read-only, never cached beyond a call.
+// Reads the break-glass window the host script wrote. Read-only, never cached beyond a call.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseWindow, type BreakGlassWindow } from "@/features/admin/break-glass";

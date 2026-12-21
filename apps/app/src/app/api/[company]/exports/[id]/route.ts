@@ -1,4 +1,4 @@
-// GET /api/[company]/exports/[id] - the file of a data export (GDP D14).
+// GET /api/[company]/exports/[id] - the file of a data export.
 //
 // Admin copies go to the admin who asked for them (and only while they are still a company admin); copies
 // for a person go to that person. Anyone else gets the same 404 as a missing id. Past its expiry the file

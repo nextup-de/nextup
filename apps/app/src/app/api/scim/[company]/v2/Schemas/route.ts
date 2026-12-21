@@ -1,4 +1,4 @@
-// GET /api/scim/[company]/v2/Schemas (EID-S1, D10).
+// GET /api/scim/[company]/v2/Schemas.
 import { SCHEMAS } from "@/features/scim";
 import { withScim } from "@/server/scim/handle";
 

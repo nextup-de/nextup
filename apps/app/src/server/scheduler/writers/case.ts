@@ -1,4 +1,4 @@
-// The case area of the scheduler's writes (REG/D9): the events a case Due becomes. NOR adds its writes here, never in clock.ts.
+// The case area of the scheduler's writes: the events a case Due becomes. Case writes are added here, never in clock.ts.
 import type { Due } from "@/features/clock/due";
 import type { WriterCtx, WriterResult } from "./shared";
 
@@ -9,7 +9,7 @@ const DEFAULT_PROMISE_DAYS = 5;
 
 /**
  * A hand-over becomes case.handed to the fact's seat (nothing when the seat is gone), the unanswered return case.unanswered, a revisit
- * case.reopened on the fact's seat with a new answer date of today + the company's answer length (plan NOR, D12); every other case Due,
+ * case.reopened on the fact's seat with a new answer date of today + the company's answer length; every other case Due,
  * the second look's reminders (appeal) and the invitees' view (view) included, stays a clock.due fact (null).
  */
 export function writeCaseDue(d: Due, ctx: CaseWriterCtx): WriterResult {

@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings: company profile, rules and calendar (ADM-A1). Every action starts with
+// /<company>/settings: company profile, rules and calendar. Every action starts with
 // companyAdminOf and writes the company id from the guard, never one from the form. The parsing
 // is pure and lives in features/settings/company-forms.ts.
 import { revalidatePath } from "next/cache";
@@ -65,7 +65,7 @@ function done(slug: string, section: string): SettingsResult {
   return ok();
 }
 
-// The profile's free texts are written as set/replaced/removed only: they are prose that may name people (D9).
+// The profile's free texts are written as set/replaced/removed only: they are prose that may name people.
 const PROFILE_TEXTS = ["vision", "mission", "principles", "businessModel", "complianceRules"] as const;
 
 export async function saveCompanyAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {

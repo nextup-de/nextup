@@ -41,7 +41,7 @@ const SeatInput = formArgs("slug", "userId", "seatId", "intent");
 const UserInput = formArgs("slug", "userId");
 const DetailsInput = formArgs("slug", "userId", "name", "email");
 
-/** A message of this file's actions, in the language of the request (D5). */
+/** A message of this file's actions, in the language of the request. */
 async function say(key: MessageKey, params?: Record<string, string | number>): Promise<string> {
   return createT(await getLocale())(key, params);
 }
@@ -49,7 +49,7 @@ async function say(key: MessageKey, params?: Record<string, string | number>): P
 export type SeatLabel = { id: string; label: string };
 export type MemberRow = Member & {
   dept: string; codeIssuedAt: string | null; microsoft: boolean; active: boolean;
-  /** An address a data export can be mailed to (GDP D19); the address itself is already in `email`. */
+  /** An address a data export can be mailed to; the address itself is already in `email`. */
   hasEmail: boolean;
   /** ISO time the person was pseudonymised, or null. The name is then the pseudonym label. */
   pseudonymisedAt: string | null;
@@ -75,7 +75,7 @@ async function managerOf(slug: string): Promise<Manager | null> {
   return me?.role === "manager" ? { userId: viewer.userId, companyId: viewer.companyId, slug } : null;
 }
 
-/** A handle no one in the company has yet (IDN/D11). */
+/** A handle no one in the company has yet. */
 async function freshHandle(companyId: string): Promise<string> {
   const taken = await getDb().user.findMany({ where: { companyId, handle: { not: null } }, select: { handle: true } });
   return newHandle(taken.flatMap((t) => (t.handle ? [t.handle] : [])));
@@ -223,7 +223,7 @@ async function createMember(manager: Scope & { userId: string }, form: FormData,
 
   const code = generateLoginCode(manager.slug);
   const handle = needsHandle(person.role) ? await freshHandle(manager.companyId) : null;
-  // The row names the new person by user id only; their name and email stay in the user table (D9).
+  // The row names the new person by user id only; their name and email stay in the user table.
   const saved = await audited(
     manager.companyId,
     (created: { id: string }) => ({ actor: settingsActor(manager), action, target: { kind: "user", id: created.id }, changes: {}, source: "settings" }),
@@ -267,7 +267,7 @@ export type InviteState = ActionResult<
 >;
 
 /**
- * Add, then mail the person their code and the company's login address (ADM D11). While the company is
+ * Add, then mail the person their code and the company's login address. While the company is
  * closed only a setup person gets the mail: anyone else could not sign in with it, so theirs waits for Open.
  */
 export async function inviteMemberAction(_prev: InviteState | null, form: FormData): Promise<InviteState> {
@@ -398,7 +398,7 @@ export async function deleteMemberAction(_prev: RemoveState | null, form: FormDa
 export type EditState = ActionResult<null, string>;
 
 /**
- * Corrects the name and the email of a person NextUp created itself (Q10.12, D23). A person from the directory is
+ * Corrects the name and the email of a person NextUp created itself. A person from the directory is
  * corrected at the source, a pseudonymised one not at all. Only a company admin; the change and its one audit row
  * (the fields that changed, before and after) commit together. Nothing changed: nothing is written.
  */

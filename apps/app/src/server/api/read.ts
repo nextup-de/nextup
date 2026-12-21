@@ -1,5 +1,5 @@
-// API v1 reading (API-A1, D8): the company's state from its log, mapped to the canonical model. A v1 token acts for
-// the company system, so private cases never leave (D3). Each function returns null for "no such company or id".
+// API v1 reading: the company's state from its log, mapped to the canonical model. A v1 token acts for
+// the company system, so private cases never leave. Each function returns null for "no such company or id".
 import type { ApiV1Case, ApiV1CaseList, ApiV1DecisionList, ApiV1ListQuery, ApiV1Org, ApiV1Project, ApiV1ProjectList } from "@nextup/contracts/public";
 import { reduce, type State } from "@/features/cases/reducer";
 import { caseRefOf, decidedAtMs, decisionOf, isPrivate, orgOf, pageOf, projectRefOf, raisedAtMs, type MapCtx } from "@/features/api/map";

@@ -1,4 +1,4 @@
-// Reads the four SuccessFactors entities (plan SFX, D3/D5): a full read, or the changes since a watermark.
+// Reads the four SuccessFactors entities: a full read, or the changes since a watermark.
 // Read-only; every request goes through the client, which refuses anything but the allow-listed entities.
 import { SF_SELECT, utcDay, type SapRows } from "@/features/directory/successfactors";
 import type { SuccessFactorsClient } from "./client";

@@ -1,4 +1,4 @@
-// The sign-in buttons of the company login page (EID-P1): one per OIDC or SAML row that is on, with its
+// The sign-in buttons of the company login page: one per OIDC or SAML row that is on, with its
 // button text and nothing else (no issuer, no client id, no secret).
 import { parseOidcSettings, parseSamlSettings } from "@/features/identity/settings";
 import { getDb } from "@/lib/db/client";

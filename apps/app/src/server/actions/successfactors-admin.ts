@@ -1,8 +1,8 @@
 "use server";
-// The console's SuccessFactors credentials (plan SFX-C1, D7, D10): save the settings and, when one is typed, the
+// The console's SuccessFactors credentials: save the settings and, when one is typed, the
 // private key; test the connection. Both go through the console door (the guard's company, never read-only
 // support). The key is write-only: sealed on the way in, never returned. Test results say ok or an error line,
-// never data. Only GET /User?$top=1&$select=userId and the token POST (D3).
+// never data. Only GET /User?$top=1&$select=userId and the token POST.
 import { createPrivateKey } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { adminBase } from "@/features/admin/nav";

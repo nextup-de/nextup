@@ -1,5 +1,5 @@
 "use server";
-// Finding the project's SharePoint folder (plan FIL, D4, frame 6.4): search folders by name, or look into one. As the signed-in person, through their own
+// Finding the project's SharePoint folder (frame 6.4): search folders by name, or look into one. As the signed-in person, through their own
 // Microsoft token, at most 5 seconds, never throwing. Nothing here is stored: the choice is saved by the page as a project.linked event.
 // Logs counts and timings only: never a name, a path or a token.
 import { liveViewer } from "@/server/live-viewer";

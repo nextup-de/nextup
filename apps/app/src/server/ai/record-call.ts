@@ -10,7 +10,7 @@ type AiCallInput = {
 };
 
 /**
- * After a call is stored: the budget warning mail, if the month just reached a level (decision Q7.6). Never throws.
+ * After a call is stored: the budget warning mail, if the month just reached a level. Never throws.
  */
 async function warnAfterRecord(companyId: string): Promise<void> {
   try {

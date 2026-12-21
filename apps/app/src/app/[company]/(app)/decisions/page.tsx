@@ -1,4 +1,4 @@
-// The decision log: every yes and no on a case the viewer may open (LOOP/D21). Read-only.
+// The decision log: every yes and no on a case the viewer may open. Read-only.
 import { DecisionLog, type DecisionFilters, type DecisionLine } from "@/components/decisions/DecisionLog";
 import { SampleDecisions } from "@/components/decisions/SampleDecisions";
 import { getViewerFor } from "@/features/auth/session";

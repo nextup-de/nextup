@@ -1,4 +1,4 @@
-// The SCIM user operations (EID-S1, D10). Every write goes through applyDirectoryDelta(companyId, "scim", page, now)
+// The SCIM user operations. Every write goes through applyDirectoryDelta(companyId, "scim", page, now)
 // with a page of one entry, or removedExternalIds for a delete. No name, email or personnel number is logged.
 import type { DirectoryEntry } from "@nextup/contracts/public";
 import { Prisma } from "@prisma/client";

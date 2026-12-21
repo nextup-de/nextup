@@ -1,4 +1,4 @@
-// The notifications page's database touches (ADM D18). Scoped by the company the guard named.
+// The notifications page's database touches. Scoped by the company the guard named.
 import { getDb } from "@/lib/db/client";
 
 /** One failed message of this company goes back to pending, first attempt, due now. Nothing else changes. */

@@ -1,8 +1,8 @@
 "use server";
 
-// Requesting and listing data exports (GDP D14). Company admins only. The ready file, its audit row and, for
+// Requesting and listing data exports. Company admins only. The ready file, its audit row and, for
 // a copy to the person, the mail commit in one transaction: nothing is reported ready without its audit row.
-// An admin-only copy the company handed over itself is marked as delivered here (Q10.13).
+// An admin-only copy the company handed over itself is marked as delivered here.
 import { revalidatePath } from "next/cache";
 import { gateOf, prefOf } from "@/features/notify/gate";
 import {
@@ -50,7 +50,7 @@ export type ExportListItem = {
   createdAt: string;
   /** The signed-in admin can download it here: an admin copy they asked for, ready and not expired. */
   downloadable: boolean;
-  /** Handed over by the company through its own channel (Q10.13): when, which admin marked it, the channel note. */
+  /** Handed over by the company through its own channel: when, which admin marked it, the channel note. */
   delivered: { at: string; byUserId: string | null; note: string | null } | null;
   /** A company admin can mark it as handed over now: an admin-only person copy, downloaded, not marked yet. */
   markable: boolean;
@@ -181,7 +181,7 @@ export async function listExportsAction(slug: string): Promise<ExportListItem[] 
 
 /**
  * Marks an admin-only copy of one person's data as handed over by the company (DPO, HR), with an optional note of
- * the channel (Q10.13). Company admins only; once per export; the mark and its audit row commit together.
+ * the channel. Company admins only; once per export; the mark and its audit row commit together.
  */
 export async function markExportDelivered(slug: string, exportId: string, note?: string): Promise<MarkDeliveredResult> {
   if (!parseInput(MarkInput, [slug, exportId, note])) return fail(await badInputSentence());

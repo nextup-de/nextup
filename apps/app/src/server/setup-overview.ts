@@ -81,7 +81,7 @@ export type SetupOverviewData = {
   phases: SetupPhase[] | null;
   /** The page looks again by itself. Off when nothing is waiting. */
   poll: boolean;
-  /** The customer's IT confirmed the hand-over (audit.setup.handed_over, Q8.6); null while it has not. */
+  /** The customer's IT confirmed the hand-over (audit.setup.handed_over); null while it has not. */
   handedOver: HandOver | null;
 };
 

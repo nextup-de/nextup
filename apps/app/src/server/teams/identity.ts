@@ -1,4 +1,4 @@
-// Who is talking to the bot (TMS D12): the Entra object id of the Teams user, mapped to the company's person,
+// Who is talking to the bot: the Entra object id of the Teams user, mapped to the company's person,
 // and the personal conversation the bot keeps for them. Every query is scoped by company.
 import { getDb } from "@/lib/db/client";
 import { saveConversation } from "@/lib/db/teams";

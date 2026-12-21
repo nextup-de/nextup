@@ -1,4 +1,4 @@
-// The pilot report by week (PIL D11): stage moves read from the audit rows, the week list, and one week's
+// The pilot report by week: stage moves read from the audit rows, the week list, and one week's
 // `pilotReport`. Every query names the company. The result holds numbers and unit labels, never a person.
 import { pilotWeeks, weekPeriod, type PilotWeek, type PilotWeeks, type StageMove } from "@/features/pilot/weeks";
 import type { PilotReport, Period } from "@/features/metrics/types";

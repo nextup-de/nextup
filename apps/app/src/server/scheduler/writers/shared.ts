@@ -1,4 +1,4 @@
-// What every area's writer shares (REG/D9). Pure: no database import, so a unit test can import it and the write*Due functions.
+// What every area's writer shares. Pure: no database import, so a unit test can import it and the write*Due functions.
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { Due } from "@/features/clock/due";

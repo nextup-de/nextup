@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/support-access (SEC-S1, D7). Each action starts with companyAdminOf; the company id is the
+// /<company>/settings/support-access. Each action starts with companyAdminOf; the company id is the
 // guard's, never the form's. The support code is returned once by grantSupportAction and stored nowhere.
 import { revalidatePath } from "next/cache";
 import { checkReason, isGrantChoice } from "@/features/admin/support-code";
