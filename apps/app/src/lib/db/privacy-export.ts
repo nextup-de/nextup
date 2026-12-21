@@ -1,7 +1,7 @@
 // Data exports (GDP D14): the rows an export is built from and the DataExport bookkeeping. Every query is
 // scoped by companyId. A list never carries the file; the file leaves only through exportFile.
 import type { Prisma } from "@prisma/client";
-import type { Row, ExportRows } from "@/features/privacy/export";
+import type { Row, ExportRows } from "@/features/privacy/types";
 import { getDb } from "@/lib/db/client";
 import type { OutboxDraft } from "@/lib/db/outbox";
 import type { Tx } from "@/lib/db/org-edit";

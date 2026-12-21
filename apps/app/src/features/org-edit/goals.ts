@@ -2,13 +2,12 @@
 // the message key of the rule that refuses it out. lib/db/goals-edit.ts writes what passes.
 import type { Knowledge } from "@/features/knowledge";
 import type { MessageKey } from "@/i18n";
+import type { GoalInput } from "./types";
+
+export type { GoalInput } from "./types";
 
 export type GoalError = Extract<MessageKey, `settingsGoals.err${string}`>;
 
-export type GoalInput = {
-  title: string; kpi: string; target: string; period: string;
-  orgUnitId: string | null; keywords: string[];
-};
 export type GoalChange =
   | { kind: "addGoal"; goal: GoalInput }
   | { kind: "updateGoal"; id: string; goal: GoalInput }
