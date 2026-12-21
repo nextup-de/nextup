@@ -387,7 +387,7 @@
 .quickBtn[data-primary="ink"] { background: var(--nh-brand); color: var(--nh-on-brand); box-shadow: 0 4px 12px rgba(0,0,0,0.18); } /* "Open the case": the blue, like Publish idea */
 .quickBtn[data-primary="ink"]:hover { background: var(--nh-brand-hover); color: var(--nh-on-brand); }
 /* The five dials, pinned on top of the chat once NextUp has read the idea: the rings only, a ring with something
-   on it opens to its one point, what it is based on and the full analysis (ScoreStrip in RaiseSheets.tsx). */
+   on it opens to its one point, what it is based on and the full analysis (ScoreStrip.tsx). */
 .scoresPin { position: sticky; top: 0; z-index: 2; }
 .scores { display: flex; flex-direction: column; gap: var(--nh-sp-10); padding: var(--nh-sp-10); background: var(--nh-card); border: 1px solid var(--nh-progress-open); border-radius: var(--radius-sm, 13.5px); box-shadow: 0 1px 2px rgba(40,60,100,0.05); animation: affFade 360ms cubic-bezier(.2,.8,.2,1) backwards; }
 @media (min-width: 761px) { .scores .dial { height: min(112px, calc((100cqw - 32px) / 5)); } }
