@@ -18,7 +18,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { markFor } from "@/features/tenant/create";
 import { appendAudit } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";
-import { companyBySlug } from "./companies";
+import { companyBySlug } from "@/lib/db/companies";
 
 /** What happened to the tenant: copied in, left as the console has it, not given, or not a tenant ID. */
 type BootstrapTenant = "set" | "kept" | "none" | "invalid";

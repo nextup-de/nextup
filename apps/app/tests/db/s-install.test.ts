@@ -38,7 +38,7 @@ const readBackupStatus = vi.fn<() => Promise<{ at: Date; offbox: boolean } | nul
 vi.mock("@/server/mail", () => ({ sendMail: vi.fn(async () => ({ ok: true })), mailStatus, mailConfigured: () => true }));
 vi.mock("@/server/backup-status", () => ({ readBackupStatus }));
 
-const { bootstrapCompany } = await import("@/lib/db/bootstrap-company");
+const { bootstrapCompany } = await import("@/server/bootstrap-company");
 const { finishMicrosoftLogin } = await import("@/server/microsoft-login");
 const { confirmHandOverAction } = await import("@/server/actions/setup-handover");
 const { loadConsoleSetupOverview } = await import("@/server/setup-overview");
