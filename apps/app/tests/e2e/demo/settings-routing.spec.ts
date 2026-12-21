@@ -28,3 +28,21 @@ test("Delete route in the drawer opens its question above the drawer, and its bu
   await expect(ask).toBeHidden();
   await expect(drawer).toBeVisible();
 });
+
+test("the demo's Dev button stands above the route drawer's footer, never on its buttons", async ({ page }) => {
+  await page.goto("/acme/settings/routing");
+  const row = page.locator('[data-testid^="settings-routing-row-"]').filter({ visible: true }).first();
+  await row.getByRole("cell").first().getByRole("button").first().click();
+  const drawer = page.locator('form[data-testid^="settings-routing-drawer-"]').filter({ visible: true });
+  await expect(drawer).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dev" })).toBeVisible();
+
+  // Every button in the footer (Delete, Cancel, Save) is the element under its own centre, not the Dev button.
+  const covered = await drawer.evaluate((form) => [...form.querySelectorAll("[data-bottom-bar] button")].filter((b) => {
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !(hit && b.contains(hit));
+  }).map((b) => b.textContent));
+  expect(await drawer.locator("[data-bottom-bar] button").count()).toBe(3);
+  expect(covered, "footer buttons covered by something").toEqual([]);
+});
