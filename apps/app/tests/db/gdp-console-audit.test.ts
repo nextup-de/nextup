@@ -149,7 +149,7 @@ describe("GDP console audit", () => {
     form.set("dpaSignedAt", "2026-10-01");
     form.set("rules", "No health data");
     form.set("patterns", "");
-    const r = await saveAssistSettingsAction({}, form);
+    const r = await saveAssistSettingsAction(null, form);
     expect(r.ok).toBe(true);
     const saved = await rowsOf(acme, "audit.assistant.saved");
     expect(saved).toHaveLength(1);
@@ -161,50 +161,50 @@ describe("GDP console audit", () => {
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyCapEur).toBeNull();
     // The page always sends the cap it shows; the default sent back unchanged stays "follow the default".
     form.set("monthlyCapEur", "50");
-    expect((await saveAssistSettingsAction({}, form)).ok).toBe(true);
+    expect((await saveAssistSettingsAction(null, form)).ok).toBe(true);
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyCapEur).toBeNull();
     const same = await rowsOf(acme, "audit.assistant.saved");
     expect(same).toHaveLength(2);
     expect(Object.keys(same[1].changes as object)).not.toContain("aiMonthlyCapEur");
     form.set("monthlyCapEur", "80");
-    expect((await saveAssistSettingsAction({}, form)).ok).toBe(true);
+    expect((await saveAssistSettingsAction(null, form)).ok).toBe(true);
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyCapEur).toBe(80);
     const again = await rowsOf(acme, "audit.assistant.saved");
     expect(again).toHaveLength(3);
     expect(again[2].changes).toEqual({ aiMonthlyCapEur: { before: null, after: 80 } });
     form.delete("monthlyCapEur");
-    expect((await saveAssistSettingsAction({}, form)).ok).toBe(true);
+    expect((await saveAssistSettingsAction(null, form)).ok).toBe(true);
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyCapEur).toBe(80);
     // Once a cap is stored, 50 is a choice like any other, and 0 stops every call.
     for (const [sent, kept] of [["50", 50], ["0", 0]] as const) {
       form.set("monthlyCapEur", sent);
-      expect((await saveAssistSettingsAction({}, form)).ok).toBe(true);
+      expect((await saveAssistSettingsAction(null, form)).ok).toBe(true);
       expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyCapEur).toBe(kept);
     }
     for (const bad of ["-1", "12.5", "100001", "abc"]) {
       form.set("monthlyCapEur", bad);
-      expect(await saveAssistSettingsAction({}, form)).toEqual({ ok: false, code: "invalid" });
+      expect(await saveAssistSettingsAction(null, form)).toEqual({ ok: false, error: "invalid" });
     }
     form.delete("monthlyCapEur");
     // The token limit for models without a price (decision Q7.5): the same rules.
     form.set("monthlyTokenCap", "20000000");
-    expect((await saveAssistSettingsAction({}, form)).ok).toBe(true);
+    expect((await saveAssistSettingsAction(null, form)).ok).toBe(true);
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyTokenCap).toBeNull();
     form.set("monthlyTokenCap", "5000000");
-    expect((await saveAssistSettingsAction({}, form)).ok).toBe(true);
+    expect((await saveAssistSettingsAction(null, form)).ok).toBe(true);
     expect((await db.companyConfig.findUniqueOrThrow({ where: { companyId: acme } })).aiMonthlyTokenCap).toBe(5_000_000);
     const tokenRows = await rowsOf(acme, "audit.assistant.saved");
     expect(tokenRows[tokenRows.length - 1].changes).toEqual({ aiMonthlyTokenCap: { before: null, after: 5_000_000 } });
     for (const bad of ["-1", "1.5", "2000000001", "abc"]) {
       form.set("monthlyTokenCap", bad);
-      expect(await saveAssistSettingsAction({}, form)).toEqual({ ok: false, code: "invalid" });
+      expect(await saveAssistSettingsAction(null, form)).toEqual({ ok: false, error: "invalid" });
     }
     form.delete("monthlyTokenCap");
     await db.auditEvent.deleteMany({ where: { companyId: acme, action: "audit.assistant.saved", NOT: { id: saved[0].id } } });
 
     const ideas = new FormData();
     ideas.set("publishThreshold", "55");
-    expect((await saveIdeaSettingsAction({}, ideas)).ok).toBe(true);
+    expect((await saveIdeaSettingsAction(null, ideas)).ok).toBe(true);
     const idea = await rowsOf(acme, "audit.assistant.ideas");
     expect(idea).toHaveLength(1);
     expect(idea[0].changes).toMatchObject({ publishThreshold: { after: 55 } });
