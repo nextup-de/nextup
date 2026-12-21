@@ -13,27 +13,12 @@ import type { ReducedProject } from "@/features/projects/types";
 import { currentStep, runsOf } from "@/features/approvals/steps";
 import type { CaseApprovals } from "@/features/approvals/types";
 
-export type Acted = "decided" | "handed" | "asked";
-
 // By id (IDN/D8): a case sits on one seat; everyone who holds that seat's role (or the escalated-to role) has it.
 export const onDeskOf = (c: ReducedCase, me: Me): boolean => holdsRole(me, c.assigneeRoleId) || holdsRole(me, c.escalated?.toRoleId ?? null);
 export const inboxOf = (state: State, me: Me) => state.cases.filter((c) => onDeskOf(c, me) && c.open);
 export const mineOf = (state: State, me: Me) => state.cases.filter((c) => me.userId !== null && c.fromUserId === me.userId);
 export const cosignedOf = (state: State, me: Me): ReducedIdea[] =>
   state.ideas.filter((i) => me.userId !== null && i.cosigners.some((x) => x.userId === me.userId));
-
-// What did this person last do to the case that took it off their desk? Same rule as actedBy, by user id.
-export function actedByMe(c: ReducedCase, me: Me): Acted | null {
-  if (me.userId === null) return null;
-  for (let k = c.history.length - 1; k >= 0; k--) {
-    const ev = c.history[k];
-    if (ev.actorUserId !== me.userId) continue;
-    if (ev.type === "case.decided") return "decided";
-    if (ev.type === "case.handed") return "handed";
-    if (ev.type === "case.asked") return c.status === "asked" ? "asked" : null;
-  }
-  return null;
-}
 
 export const deskOf = (state: State, me: Me) => state.cases.filter((c) => onDeskOf(c, me) && (c.open || c.status === "asked"));
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aiGate } from "@/features/ai/gate";
 import { aiSettings, type AiSettings } from "@/features/ai/settings";
-import { askBrain, askBrainPlan } from "@/server/brain";
+import { askBrain, askBrainCheckin } from "@/server/brain";
 
 const compatible: AiSettings = { choice: "openai-compatible", region: "eu-central-1", model: "llama-x", endpoint: "https://llm.example/v1", deployment: null };
 const azure: AiSettings = { choice: "azure-openai", region: "eu-central-1", model: "gpt", endpoint: "https://res.openai.azure.com/", deployment: "dep1" };
@@ -32,7 +32,7 @@ describe("AIP brain gate", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("with a DPA and aiRouting off routing makes no request, plan does", async () => {
+  it("with a DPA and aiRouting off routing makes no request, the brain does", async () => {
     const { f, calls } = fakeFetch(PLAN);
     const routing = aiGate({ ...base, settings: compatible, purpose: "routing", aiRouting: false });
     const brain = aiGate({ ...base, settings: compatible, purpose: "brain", aiRouting: false });
@@ -41,7 +41,7 @@ describe("AIP brain gate", () => {
     expect(await askBrain(routing, "acme", { title: "Gauge reads off", body: "x" }, policy, { key: "sk", fetch: f })).toBeNull();
     expect(calls).toHaveLength(0);
     // a case id that does not exist ends before the request; the gate itself let it through
-    await askBrainPlan(brain, "acme", "nope", policy, { key: "sk", fetch: f });
+    await askBrainCheckin(brain, "acme", "nope", [], policy, { key: "sk", fetch: f });
     expect(calls).toHaveLength(0);
   });
 

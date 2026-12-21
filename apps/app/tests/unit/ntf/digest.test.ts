@@ -3,7 +3,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
-import { digestFor, digestKey, groupOn, prefChange } from "@/features/notify/digest";
+import { digestFor, digestKey, prefChange } from "@/features/notify/digest";
 
 // r2's owner seat is local-16 (role local-15). A second person holds the same role.
 const seats: SeatRow[] = [...LOCAL_SEED.seats, { id: "s_second", roleId: "local-15", label: "Second Owner", userId: "u_second", sort: 99 }];
@@ -45,11 +45,7 @@ describe("NTF digest content", () => {
     expect(d.text).not.toContain("waiting");
   });
 
-  it("the digest is off until chosen; a profile change is only ever the viewer's own", () => {
-    expect(groupOn("digest", [])).toBe(false);
-    expect(groupOn("raised", [])).toBe(true);
-    expect(groupOn("digest", [{ template: "digest", on: true }])).toBe(true);
-    expect(groupOn("reminders", [{ template: "*", on: false }])).toBe(false);
+  it("a profile change is only ever the viewer's own", () => {
     const viewer = { userId: "u1", companySlug: "acme" };
     expect(prefChange(viewer, "acme", "digest", true)).toEqual({ ok: true, userId: "u1", template: "digest", on: true });
     expect(prefChange(viewer, "other", "digest", true).ok).toBe(false);
