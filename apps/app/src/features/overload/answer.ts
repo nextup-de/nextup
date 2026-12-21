@@ -1,6 +1,6 @@
-// Which desk a new raise on a route really reaches (plan OVL, D25): the owner desk when someone present sits there, else the cover of an away single holder, the
+// Which desk a new raise on a route really reaches: the owner desk when someone present sits there, else the cover of an away single holder, the
 // overflow desk, the deputy of a vacant desk or the seat above. Pure functions of the reduced state, so the raise page can say it before the clock acts; the
-// answer carries seat labels and a role, never a person's name (D3).
+// answer carries seat labels and a role, never a person's name.
 import { seatsOfRole } from "@/features/auth/identity";
 import type { SeatAbove } from "@/features/clock/due";
 import type { State } from "@/features/cases/reducer";
@@ -25,7 +25,7 @@ const safely = <T>(run: () => T, otherwise: T): T => {
   }
 };
 
-/** The sent line of each reason (D25): the same line as today for a holder, one for each of the others. */
+/** The sent line of each reason: the same line as today for a holder, one for each of the others. */
 export const SENT_LINE: Record<AnswerWhy, MessageKey> = {
   holder: "ideas.deskSent",
   away: "ideas.deskSentAway",
@@ -35,7 +35,7 @@ export const SENT_LINE: Record<AnswerWhy, MessageKey> = {
 };
 
 /**
- * The desk a new raise on `routeId` reaches today (D25), or null when the route has no owner role or nobody at all can answer:
+ * The desk a new raise on `routeId` reaches today, or null when the route has no owner role or nobody at all can answer:
  * - the owner role when a present holder sits there, unless the desk is at overflow, or at up with an appointed cover (why holder);
  * - at overflow, or at up with a cover: the role of overflowSeat (why overflow); when it gives nobody the owner keeps it;
  * - every holder is away: the role of awayCoverSeat (why away); with nobody to cover, the holders keep it;

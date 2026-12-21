@@ -1,4 +1,4 @@
-// Shop-floor secrets and cookie names (FLR D9, D10). Pure: node:crypto only. A pairing code and a floor code
+// Shop-floor secrets and cookie names. Pure: node:crypto only. A pairing code and a floor code
 // are drawn here; what is stored is only a hash (hashFloor in lib/db/floor.ts, hashDeviceToken below).
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 

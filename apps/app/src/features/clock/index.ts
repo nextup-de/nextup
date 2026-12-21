@@ -1,5 +1,5 @@
-// The company clock's types and the working calendar spec (docs/plans CLK, D6/D8). Pure: no date
-// arithmetic yet (CLK-A1), no database. A company without a CompanyCalendar row has DEFAULT_CALENDAR.
+// The company clock's types and the working calendar spec (docs/plans CLK). Pure: no date
+// arithmetic yet, no database. A company without a CompanyCalendar row has DEFAULT_CALENDAR.
 import { asObjectLike } from "@/lib/utils/guards";
 
 export const REGIONS = [

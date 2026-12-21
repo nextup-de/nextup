@@ -1,6 +1,6 @@
 // Shared types and constants of the MET plan (wait ledger, dashboards, pilot report). Types only; no logic.
 
-/** Every unit or role result is hidden below this many active people (MET D6). */
+/** Every unit or role result is hidden below this many active people. */
 export const MIN_GROUP = 5;
 
 /** Day numbers, inclusive on both ends. */
@@ -23,7 +23,7 @@ export type LedgerCase = {
   dueDay: number;
   lastDay: number;
   escalatedDay: number | null;
-  /** Opaque; only ever counted (D2), never shown or joined to a person. */
+  /** Opaque; only ever counted, never shown or joined to a person. */
   raiserKey: string | null;
   raiserUnitId: string | null;
 };
@@ -44,7 +44,7 @@ export type LedgerInput = {
   promiseDays: number;
   today: number;
   demoClock: boolean;
-  /** The projects whose stalled escalation stands today, with the unit they count in (plan RES, D22): the unit of their first source case. */
+  /** The projects whose stalled escalation stands today, with the unit they count in: the unit of their first source case. */
   stalled: { projectId: string; unitId: string | null }[];
   /** The company's projects with their results, for "Saved per year" (features/metrics/impact.ts); left out where nothing reads them. */
   projects?: KpiProject[];
@@ -73,7 +73,7 @@ export type BreakdownRow = {
   onTimePct: number | null;
   pastPromise: number | null;
   escalated: number | null;
-  /** The projects whose stalled escalation stands today, rolled up like the other columns; null for role rows, past periods and hidden rows (plan RES, D22). */
+  /** The projects whose stalled escalation stands today, rolled up like the other columns; null for role rows, past periods and hidden rows. */
   stalled: number | null;
   /** Also marks complementary suppression needed to stop a viewer rebuilding a hidden row from roll-ups. */
   hidden: boolean;
@@ -83,7 +83,7 @@ export type BreakdownRow = {
 export type TrendMonth = { month: string; endDay: number; endDate: string | null; raised: number; answered: number; onTime: number; baseline: boolean };
 export type StageRow = { status: string; open: number; avgDays: number | null };
 
-/** D14: the keys, in this order. */
+/** The keys, in this order. */
 export const PILOT_METRIC_KEYS = [
   "firstReasonedAnswer",
   "withinPromisePct",

@@ -1,4 +1,4 @@
-// Working-day arithmetic (docs/plans CLK, D5). Pure: no database, no system clock.
+// Working-day arithmetic (docs/plans CLK). Pure: no database, no system clock.
 import type { CalendarSpec, Region } from "./index";
 import { holidaysOf } from "./holidays";
 

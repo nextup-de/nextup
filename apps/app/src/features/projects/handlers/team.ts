@@ -24,7 +24,7 @@ function dropAdded(p: ReducedProject, userId: string): void {
   if (p.addedByCoLeadUserIds) p.addedByCoLeadUserIds = p.addedByCoLeadUserIds.filter((u) => u !== userId);
 }
 
-/** Frees the open steps of a user who left the team or the company: they have no owner now (MOV D22). Done steps keep theirs. */
+/** Frees the open steps of a user who left the team or the company: they have no owner now. Done steps keep theirs. */
 function freeSteps(p: ReducedProject, userId: string): void {
   p.steps.forEach((x) => { if (x.column !== "done" && x.ownerUserId === userId) { x.owner = null; x.ownerUserId = null; } });
 }
@@ -60,7 +60,7 @@ const member: ProjectHandler = (p, { ev, pl }) => {
     p.memberUserIds = p.memberUserIds.filter((u) => u !== userId);
     if (name) p.members = p.members.filter((m) => m !== name); // the shown list only
     if (pl.unassign === true) {
-      // A leaver (MOV D22): no owner on their open steps, and no longer sponsor or follower. Without it, nothing of this happens.
+      // A leaver: no owner on their open steps, and no longer sponsor or follower. Without it, nothing of this happens.
       freeSteps(p, userId);
       if (p.sponsorUserId === userId) p.sponsorUserId = null;
       p.followerUserIds = p.followerUserIds.filter((u) => u !== userId);
@@ -89,7 +89,7 @@ const handed: ProjectHandler = (p, { ev, pl, d, live }) => {
   newLead(p, toUserId, ev.id);
   if (to) p.lead = to;
   if (draftAsk) {
-    // The new lead is asked again, unless the one handing it over is the new lead (D11); a new window starts.
+    // The new lead is asked again, unless the one handing it over is the new lead; a new window starts.
     const f = factsOf(p);
     f.askId = ev.id;
     f.movedStart = null;
@@ -105,7 +105,7 @@ const leadAnswered: ProjectHandler = (p, { ev, pl, d, live }) => {
   if (pl.askId !== undefined && pl.askId !== f.askId) return; // an answer to an earlier ask
   if (pl.take === true) takeLead(p, f, d);
   else {
-    // Declined, or nobody answered: it goes back to the decider, who leads it from this day (D11).
+    // Declined, or nobody answered: it goes back to the decider, who leads it from this day.
     p.leadUserId = p.deciderUserId;
     p.lead = p.openedBy;
     p.memberUserIds = p.memberUserIds.filter((u) => u !== p.leadUserId);

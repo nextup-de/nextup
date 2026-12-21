@@ -1,4 +1,4 @@
-// The notifications page's pure part (ADM D18): what is shown of the outbox and the opt-outs.
+// The notifications page's pure part: what is shown of the outbox and the opt-outs.
 // Counts only, never who; failed rows without body, subject, recipient or address.
 import type { MessageKey } from "@/i18n";
 import { NOTICE_RULE_DEFAULT, type NoticeChannelRule } from "@/features/notify/channels";
@@ -51,7 +51,7 @@ export const NOTICE_RULE_ORDER: readonly NoticeChannelRule[] = ["teams-else-mail
 /** The name of a group's select in the "How notices travel" form. */
 export const noticeRuleField = (group: NotifyGroup): string => `rule:${group}`;
 
-/** The company's rule per group from the form: only the four groups and the three rules; anything else is the default (D6). */
+/** The company's rule per group from the form: only the four groups and the three rules; anything else is the default. */
 export function noticeChannelsFromForm(form: FormData): Record<NotifyGroup, NoticeChannelRule> {
   const out = { ...NOTICE_RULE_DEFAULT };
   for (const group of NOTICE_GROUP_ORDER) {
@@ -62,7 +62,7 @@ export function noticeChannelsFromForm(form: FormData): Record<NotifyGroup, Noti
   return out;
 }
 
-/** What is stored: the groups that differ from the default; a missing group means the default (D6). */
+/** What is stored: the groups that differ from the default; a missing group means the default. */
 export function storedNoticeChannels(rules: Record<NotifyGroup, NoticeChannelRule>): Partial<Record<NotifyGroup, NoticeChannelRule>> {
   const out: Partial<Record<NotifyGroup, NoticeChannelRule>> = {};
   for (const group of NOTICE_GROUP_ORDER) if (rules[group] !== NOTICE_RULE_DEFAULT[group]) out[group] = rules[group];

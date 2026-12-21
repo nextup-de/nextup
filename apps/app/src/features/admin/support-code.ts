@@ -1,4 +1,4 @@
-// NextUp support access codes (ITC/D8). Pure: node:crypto only, no database, no React.
+// NextUp support access codes. Pure: node:crypto only, no database, no React.
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 
 /** No I, O, 0 or 1: a code read over the phone is not mistaken. */
@@ -6,7 +6,7 @@ export const SUPPORT_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const SUPPORT_CODE_LENGTH = 12;
 /** How long a grant lasts. */
 export const SUPPORT_GRANT_HOURS = 24;
-/** What a company admin can choose in Settings (SEC/D7), the default first shown, and the longest a grant may run from now. */
+/** What a company admin can choose in Settings, the default first shown, and the longest a grant may run from now. */
 export const SUPPORT_GRANT_CHOICES = [1, 4, 24, 72] as const;
 export type SupportGrantChoice = (typeof SUPPORT_GRANT_CHOICES)[number];
 export const SUPPORT_GRANT_DEFAULT_HOURS: SupportGrantChoice = 4;

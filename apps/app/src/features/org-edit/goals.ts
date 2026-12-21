@@ -1,4 +1,4 @@
-// The rules of the goals editor (ADM D17). Pure: a change and the company's Knowledge in, null or
+// The rules of the goals editor. Pure: a change and the company's Knowledge in, null or
 // the message key of the rule that refuses it out. lib/db/goals-edit.ts writes what passes.
 import type { Knowledge } from "@/features/knowledge";
 import type { MessageKey } from "@/i18n";

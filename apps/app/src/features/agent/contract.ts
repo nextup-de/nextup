@@ -1,6 +1,6 @@
-// The JSON the app and the brain exchange for the project agent (plan AGT, D20): POST /v1/agent, POST /v1/plan with templates (v2) and
-// POST /v1/hint. The shapes are fixed here and mirrored in services/brain/brain/schemas.py by AGT-B1 and AGT-P1; a change goes
-// to both. Snake_case, like every brain call. Nothing here names a person: a step's owner is a role or "no owner" (D3).
+// The JSON the app and the brain exchange for the project agent: POST /v1/agent, POST /v1/plan with templates (v2) and
+// POST /v1/hint. The shapes are fixed here and mirrored in services/brain/brain/schemas.py; a change goes
+// to both. Snake_case, like every brain call. Nothing here names a person: a step's owner is a role or "no owner".
 import { z } from "zod";
 import type { PlanDraft } from "./types";
 import { RIDE_KINDS, STEP_TITLE_MAX } from "./limits";
@@ -50,7 +50,7 @@ export const AgentRequest = z.object({
     steps: z.array(RequestStep).max(60),
     facts: z.array(RidingFact).max(40),
   }),
-  /** The kinds the app can take today: a kind that repeats a recent dismissal or an open suggestion is left out (D17). */
+  /** The kinds the app can take today: a kind that repeats a recent dismissal or an open suggestion is left out. */
   kinds: z.array(Kind).max(3),
   llm: Llm.optional(),
 });

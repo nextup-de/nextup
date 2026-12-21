@@ -1,4 +1,4 @@
-// The static discovery documents (D10, Q1: User only) and the list envelope. Pure.
+// The static discovery documents (User only) and the list envelope. Pure.
 import { SCIM_CORE_USER, SCIM_ENTERPRISE } from "./map";
 
 const LIST = "urn:ietf:params:scim:api:messages:2.0:ListResponse";

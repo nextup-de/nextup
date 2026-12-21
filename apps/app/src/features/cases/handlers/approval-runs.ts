@@ -1,4 +1,4 @@
-// Approval runs (plan GAT, D21 to D23, D32, D33): the helpers the decision and approval handlers share.
+// Approval runs: the helpers the decision and approval handlers share.
 import type { ApprovalStep, ApprovalStepInput, CaseApprovals } from "@/features/approvals/types";
 import { openOrJoin } from "@/features/projects/reduce";
 import type { ReducedProject } from "@/features/projects/types";
@@ -14,14 +14,14 @@ export const approverOf = (ctx: ReduceCtx, st: ApprovalStep, by: string): string
   const name = st.kind === "council" ? ctx.seed.approvals?.councils.find((k) => k.id === st.councilId)?.name : ctx.seed.roles?.find((r) => r.id === st.roleId)?.title;
   return name || by;
 };
-/** A run that is over leaves the case's place for the next one and is kept in the history of runs (D32). */
+/** A run that is over leaves the case's place for the next one and is kept in the history of runs. */
 export const finishRun = (c: ReducedCase, run: CaseApprovals, outcome: "yes" | "no") => {
   run.done = true;
   run.outcome = outcome;
   c.approvalRuns.push(run);
   c.approvals = null;
 };
-/** The steps of a new run: each pending, at revision 0; the server's due day on the first step, on every step of a parallel run (decision D). */
+/** The steps of a new run: each pending, at revision 0; the server's due day on the first step, on every step of a parallel run. */
 export const runSteps = (runId: string, steps: ApprovalStepInput[], dueDay: unknown, parallel: boolean): ApprovalStep[] =>
   steps.map((a, i): ApprovalStep => ({ ...a, id: `${runId}:${i}`, state: "pending", dueDay: (parallel || i === 0) && typeof dueDay === "number" ? dueDay : null, dueRev: 0, seatId: null, answers: [] }));
 /**

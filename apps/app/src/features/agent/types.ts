@@ -1,11 +1,11 @@
-// The shapes of the project agent (plan AGT, decisions D11, D14, D17, D20, D23): what it suggests, and the state reduced from its
-// events (features/agent/reduce.ts, AGT-A1). The words of a suggestion are never in an event: they live in AgentText (D23) and are
+// The shapes of the project agent: what it suggests, and the state reduced from its
+// events (features/agent/reduce.ts). The words of a suggestion are never in an event: they live in AgentText and are
 // read through the rights of the project, so no event, suggestion or text id grants access by itself.
 
 /** What a suggestion is for: a step that stands still (unblock), the weekly update (report), the planning draft (plan). */
 export type AgentSuggestionKind = "unblock" | "report" | "plan";
 
-/** open: waits for a person. accepted / dismissed: a person answered. expired: nobody did within SUGGESTION_EXPIRE_DAYS (D17). */
+/** open: waits for a person. accepted / dismissed: a person answered. expired: nobody did within SUGGESTION_EXPIRE_DAYS. */
 type AgentSuggestionStatus = "open" | "accepted" | "dismissed" | "expired";
 
 /**
@@ -32,7 +32,7 @@ export type AgentSuggestion = {
   projectId: string;
   kind: AgentSuggestionKind;
   day: number;
-  /** The id of the AgentText row with the words (D23). A reference, not a right to read them. */
+  /** The id of the AgentText row with the words. A reference, not a right to read them. */
   textId: string;
   /** The riding fact it was made on (quiet, stalled, late or blocked), when there was one. */
   ridesOn: string | null;
@@ -49,7 +49,7 @@ export type AgentSuggestion = {
   edited: boolean;
   /** dismissed: why, at most DISMISS_WHY_MAX characters; `expired` for the system's own expiry. */
   why: string | null;
-  /** What it is about, as the repeat rule keys it (D17): the step (unblock), the week (report), the project (plan). */
+  /** What it is about, as the repeat rule keys it: the step (unblock), the week (report), the project (plan). */
   subjectKey: string | null;
   /** The project's input mark the run made it on (AgentProjectRun.inputMark). */
   inputMark: string | null;
@@ -59,7 +59,7 @@ export type AgentSuggestion = {
 
 export type AgentProject = {
   projectId: string;
-  /** On when the last agent.switched says so; with none, when the template the project was set up from presets it (D11). */
+  /** On when the last agent.switched says so; with none, when the template the project was set up from presets it. */
   on: boolean;
   /** `on` comes from the template's preset, not from a switch. */
   preset: boolean;
@@ -78,7 +78,7 @@ export type AgentState = {
   lastRunDay: number | null;
 };
 
-/** The words of an Unblock or a Report suggestion, as AgentText holds them (D23). */
+/** The words of an Unblock or a Report suggestion, as AgentText holds them. */
 export type SuggestionText = {
   title: string;
   why: string;
@@ -88,7 +88,7 @@ export type SuggestionText = {
   step: { title: string; role: string; dueInDays: number } | null;
 };
 
-/** The planning draft of D20, as the app reads it (the brain's reply is snake_case, see contract.ts `planDraftOf`). */
+/** The planning draft, as the app reads it (the brain's reply is snake_case, see contract.ts `planDraftOf`). */
 export type PlanDraft = {
   /** The key of the template it fits, or null. */
   template: string | null;

@@ -1,5 +1,5 @@
-// The console sidebar (ITC/D3). Pure, so the badge rules are unit-tested. The app keeps no platform
-// admin (ITC/D5): companies, requests, tickets and connections live on admin.sellux.ch.
+// The console sidebar. Pure, so the badge rules are unit-tested. The app keeps no platform
+// admin: companies, requests, tickets and connections live on admin.sellux.ch.
 import type { MessageKey } from "@/i18n";
 import type { CompanyRow } from "./rows";
 
@@ -17,7 +17,7 @@ export type AdminPage =
   | "data";
 
 /**
- * The company's IT and privacy console (ITC/D3): the sections of /admin in a one-company stack, in this
+ * The company's IT and privacy console: the sections of /admin in a one-company stack, in this
  * order. `path` is the full path, `labelKey` a key of the `adminConsole` namespace. A section whose page
  * has not landed yet still shows and answers 404 until it does.
  */

@@ -6,7 +6,7 @@ import { isRecord } from "@/lib/utils/guards";
 
 export const COMPANY_RULE_KEYS = ["promise_days", "outcome_days", "spend", "deadline_handover", "escalation_days", "loop_steps", "posting", "project_start_days", "blocked_days", "no_reason_min", "appeal_days", "question_days", "overload_at", "hour_cost"] as const;
 
-/** The thresholds of an overloaded desk (plan OVL, D17): open work items per present holder from which it is triage, up and overflow, and how many late ones make it triage. */
+/** The thresholds of an overloaded desk: open work items per present holder from which it is triage, up and overflow, and how many late ones make it triage. */
 type OverloadAt = { triage: number; up: number; overflow: number; late: number };
 
 type LoopSteps = { discussion: boolean; projects: boolean; measure: boolean; recognition: boolean };
@@ -19,18 +19,18 @@ export type CompanyRules = {
   escalationDays?: number;
   /** Working days a project draft has to start, counted from the lead taking it (1 to 60); missing (no row) = the default of features/loop/rules.ts. */
   projectStartDays?: number;
-  /** Working days a blocked step may stand before the project counts as stalled, 1 to 10 (plan MOV); missing (no row) = the default of features/loop/rules.ts. */
+  /** Working days a blocked step may stand before the project counts as stalled, 1 to 10; missing (no row) = the default of features/loop/rules.ts. */
   blockedDays?: number;
-  /** The fewest characters a reason for a no needs, 20 to 400 (plan NOR). */
+  /** The fewest characters a reason for a no needs, 20 to 400. */
   noReasonMin?: number;
-  /** Working days the raiser has to appeal a no, 1 to 60 (plan NOR). */
+  /** Working days the raiser has to appeal a no, 1 to 60. */
   appealDays?: number;
-  /** Working days a question to the raiser waits for an answer, 2 to 30 (plan NOR). */
+  /** Working days a question to the raiser waits for an answer, 2 to 30. */
   questionDays?: number;
-  /** The thresholds of an overloaded desk, 1 <= triage < up < overflow <= 200 and 1 <= late <= 50 (plan OVL, D17). */
+  /** The thresholds of an overloaded desk, 1 <= triage < up < overflow <= 200 and 1 <= late <= 50. */
   overloadAt?: OverloadAt;
   steps: LoopSteps;
-  /** Who a member's raise is preselected as on the last look (decision Q1.7); the member can change it per raise. */
+  /** Who a member's raise is preselected as on the last look; the member can change it per raise. */
   postAs: PostAs;
   /** What an hour of work costs, whole euros 1 to 1000: one value for the whole company (Kevin, 16 Nov). It prices the hours a result saves on the Dashboard; missing (no row) = hours stay hours. */
   hourCostEur?: number;
@@ -51,7 +51,7 @@ export const HOUR_COST_MAX = 1000;
 export const PROJECT_START_DAYS_MAX = 60;
 
 /**
- * The key of the day MOV went live for a company (plan MOV, D17). It is not in COMPANY_RULE_KEYS on purpose: saving
+ * The key of the day MOV went live for a company. It is not in COMPANY_RULE_KEYS on purpose: saving
  * the rules (lib/db/rules.ts saveCompanyRules) deletes only those keys, so it can never delete this one.
  */
 export const MOV_SINCE_KEY = "mov_since_day";
@@ -88,7 +88,7 @@ function stepsOf(value: unknown): LoopSteps {
   };
 }
 
-/** A valid overload_at value or null: whole numbers, 1 <= triage < up < overflow <= 200 and 1 <= late <= 50; anything else is ignored (plan OVL, D17). */
+/** A valid overload_at value or null: whole numbers, 1 <= triage < up < overflow <= 200 and 1 <= late <= 50; anything else is ignored. */
 function overloadAtOf(value: unknown): OverloadAt | null {
   if (!isRecord(value) || !intIn(value.triage, 1, 200) || !intIn(value.up, 1, 200) || !intIn(value.overflow, 1, 200) || !intIn(value.late, 1, 50)) return null;
   return value.triage < value.up && value.up < value.overflow ? { triage: value.triage, up: value.up, overflow: value.overflow, late: value.late } : null;

@@ -14,7 +14,7 @@ import { recordOrNull, textOr } from "@/lib/utils/guards";
 
 export const GRAPH_SEARCH_URL = "https://graph.microsoft.com/v1.0/search/query";
 
-/** Hits per search. 4 lost the right file behind folders and look-alikes (TST-M365-LIVE F1, F9). */
+/** Hits per search. 4 lost the right file behind folders and look-alikes (TST-M365-LIVE F1). */
 export const SEARCH_SIZE = 8;
 /** Most hits asked of Graph in one search: room for the folders and too-sensitive hits we drop. */
 export const MAX_REQUEST_SIZE = 25;

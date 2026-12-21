@@ -1,4 +1,4 @@
-// A company's AI choice (ADR 0006, docs/plans AIP D5). Lives in the company's Integration row with
+// A company's AI choice (ADR 0006). Lives in the company's Integration row with
 // system "ai": `on` = a model may be called, `settings` = the shape below, `secretSealed` = the API
 // key (azure-openai, openai-compatible, anthropic), sealed by features/connectors/vault.ts. Pure.
 import { AI_PROVIDER_CHOICES, type AiProviderChoice } from "@nextup/contracts/public";
@@ -21,9 +21,9 @@ export type AiSettings = {
   model: string;
   endpoint: string | null;
   deployment: string | null;
-  /** The model the brain (routing, coaching, plans) uses; settings JSON, no column (plan AIB D8). */
+  /** The model the brain (routing, coaching, plans) uses; settings JSON, no column. */
   brainModel?: string | null;
-  /** The company's own prices per model, EUR per million tokens (prices.ts, decision Q7.5); settings JSON, no column. */
+  /** The company's own prices per model, EUR per million tokens (prices.ts); settings JSON, no column. */
   prices?: ModelPrices;
 };
 
@@ -33,7 +33,7 @@ export type AiRow = { on: boolean; settings: unknown };
 
 export const AI_OFF: AiSettings = { choice: "off", region: DEFAULT_REGION, model: "", endpoint: null, deployment: null };
 
-/** Bedrock is the choice and no model is set for the brain (plan REM): the brain's purposes have nothing to call. Every other choice names its own or runs on this stack. */
+/** Bedrock is the choice and no model is set for the brain: the brain's purposes have nothing to call. Every other choice names its own or runs on this stack. */
 export const noBrainModel = (s: Pick<AiSettings, "choice" | "brainModel">): boolean => s.choice === "bedrock" && !s.brainModel;
 
 /**

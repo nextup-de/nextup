@@ -109,7 +109,7 @@ export function evaluate(input: EvalInput, ctx: EvalContext, brain: BrainProposa
   return {
     steps, route, confidence, lead, leadIs, passesTo, similar, sameAs, score,
     payload: { kind: input.kind, title: text, body: context, upside, routeId: route?.id ?? null, assignee: lead, fromDept: input.who.line, reason: route ? "triage" : "not responsible", affected: input.affected, attachments: input.attachments,
-      // The "raised before?" answer is kept (plan SEE, D16): the case it looked like, and the brain's related case when it is a known one.
+      // The "raised before?" answer is kept: the case it looked like, and the brain's related case when it is a known one.
       proposal: {
         ...(brain ? { ...brain.proposal, routeId: route?.id ?? null, confidence } : { routeId: route?.id ?? null, confidence, source: "keywords" as const, version: ROUTER_VERSION }),
         sameAs: sameAs?.id ?? null,

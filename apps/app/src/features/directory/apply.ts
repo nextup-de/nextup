@@ -1,4 +1,4 @@
-// Planning a directory page against the company's users (DIR/D4, D8, D9). Pure: no database, no fetch.
+// Planning a directory page against the company's users. Pure: no database, no fetch.
 // People are matched by source key only (Graph: entraOid, else the same email; SuccessFactors:
 // employeeId) - a display name is a label and is never compared.
 import { needsHandle, newHandle } from "@/features/auth/handle";
@@ -12,12 +12,12 @@ export type PlanUser = {
   entraOid: string | null;
   employeeId: string | null;
   email: string;
-  /** SCIM only: the subject of the user's SCIM link (EID D6), null when the user has none. */
+  /** SCIM only: the subject of the user's SCIM link, null when the user has none. */
   scimSubject?: string | null;
   active: boolean;
   managerId: string | null;
   dept: string;
-  /** Pseudonymised (FX5): a page never changes them, whatever it says. */
+  /** Pseudonymised: a page never changes them, whatever it says. */
   pseudonymised?: boolean;
   /** Optional: when missing, the field is not compared. */
   name?: string;
@@ -26,7 +26,7 @@ export type PlanUser = {
 
 /**
  * The unit whose name or key equals `department` (case-insensitive, trimmed, first by sort) - the same
- * comparison as `jitSeatRole` in features/auth/entra.ts (IDN/D12). Null for an empty or unknown one.
+ * comparison as `jitSeatRole` in features/auth/entra.ts. Null for an empty or unknown one.
  */
 function unitForDepartment<U extends { key: string; name: string; sort: number }>(
   units: readonly U[],
@@ -124,7 +124,7 @@ export function planDirectoryDelta(input: {
   const byEmail = new Map<string, PlanUser>();
   if (source === "graph") for (const u of users) if (!u.entraOid) byEmail.set(lower(u.email), u);
   if (source === "scim") for (const u of users) if (!u.scimSubject) byEmail.set(lower(u.email), u);
-  // SuccessFactors (D8): an active member without a personnel number, once, by the same email.
+  // SuccessFactors: an active member without a personnel number, once, by the same email.
   const sfxByEmail = new Map<string, PlanUser[]>();
   if (source === "successfactors") {
     for (const u of users) {

@@ -1,8 +1,8 @@
-// A company's monthly budget for model calls (decision Q7.3). Pure: the cap and what the month's calls cost in,
+// A company's monthly budget for model calls. Pure: the cap and what the month's calls cost in,
 // the share and the level out. The gate (gate.ts) closes at the cap for every purpose but the raise path, which may go
-// on to GRACE_PCT (decision Q7.4); /admin/assistant shows the level and the console admins get a mail per level (Q7.6).
+// on to GRACE_PCT; /admin/assistant shows the level and the console admins get a mail per level.
 //
-// A model is priced by the company's own price (prices.ts, decision Q7.5), else by the built-in list (usage.ts). A
+// A model is priced by the company's own price (prices.ts), else by the built-in list (usage.ts). A
 // model with neither has no cost to count: its tokens are held to a monthly token cap of their own instead.
 import type { AiPurpose } from "./gate";
 import { costAt, priceFor, type ModelPrices } from "./prices";
@@ -26,7 +26,7 @@ export const MAX_MONTHLY_TOKEN_CAP = 2_000_000_000;
 /** The shares of the cap, in percent, at which /admin/assistant warns. */
 const WARN_AT = [70, 90] as const;
 
-/** Past the cap, the raise path may still call a model up to this share of it, in percent (decision Q7.4). */
+/** Past the cap, the raise path may still call a model up to this share of it, in percent. */
 export const GRACE_PCT = 120;
 
 /**

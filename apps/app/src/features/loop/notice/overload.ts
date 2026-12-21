@@ -1,7 +1,7 @@
-// The overload area of the loop mails (REG/D6; plan OVL, D3, D22, D30): who is told when someone is away, when a desk carries too much, when a cover is
+// The overload area of the loop mails: who is told when someone is away, when a desk carries too much, when a cover is
 // appointed and when it is over, and when a seat has no holder. Pure: the state after the event in, notices out; the dispatcher plans them in the existing
-// opt-out group `loop` (so no new switch), and `loop.org.seat.vacant` is a duty notice. Roles, not people (D3): a mail names a desk or a role, a count per
-// desk and a date, never a reason, never a comparison of people. The clock's own away and overflow hand-overs send no case notice (D22): the people who
+// opt-out group `loop` (so no new switch), and `loop.org.seat.vacant` is a duty notice. Roles, not people: a mail names a desk or a role, a count per
+// desk and a date, never a reason, never a comparison of people. The clock's own away and overflow hand-overs send no case notice: the people who
 // matter hear of them through the events below.
 import { seatsOfRole, usersOfRole, type SeatRow } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
@@ -47,14 +47,14 @@ function seatAboveIn(state: State): SeatAbove {
   };
 }
 
-/** The users of the role above a desk: the people the seat above means (Q3.14). */
+/** The users of the role above a desk: the people the seat above means. */
 const aboveUsers = (state: State, roleId: string): string[] => {
   const seat = seatAboveIn(state)(roleId, []);
   const role = seat === null ? undefined : state.seats.find((s) => s.id === seat)?.roleId;
   return role === undefined ? [] : usersOfRole(state.seats, role);
 };
 
-/** The routes a desk owns, once each by deputy role: where its new cases overflow to (D24). */
+/** The routes a desk owns, once each by deputy role: where its new cases overflow to. */
 const overflowSeatsOf = (state: State, roleId: string, today: number): string[] => {
   const seats = state.routes.filter((r) => r.ownerRoleId === roleId).map((r) => overflowSeat(state, roleId, r.id, today));
   return [...new Set(seats.filter((s): s is string => s !== null))];
@@ -62,7 +62,7 @@ const overflowSeatsOf = (state: State, roleId: string, today: number): string[] 
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
 
-/** An absence set by somebody else tells the person; every absence tells the holders of the seat that answers for each seat the person holds alone (D22). */
+/** An absence set by somebody else tells the person; every absence tells the holders of the seat that answers for each seat the person holds alone. */
 const personAwayNotice: NoticeBuilder = ({ ev, state, pl, send, deskOf, find }) => {
   const userId = pl.userId;
   const from = num(pl.from);
@@ -87,7 +87,7 @@ const personAwayNotice: NoticeBuilder = ({ ev, state, pl, send, deskOf, find }) 
   }
 };
 
-/** A desk at 20 tells the seat above; at 30 also the desk that new cases now come to (D22). */
+/** A desk at 20 tells the seat above; at 30 also the desk that new cases now come to. */
 const deskOverloadedNotice: NoticeBuilder = ({ state, pl, ev, send, deskOf }) => {
   const roleId = ev.target ?? pl.roleId;
   if (typeof roleId !== "string") return;
@@ -105,7 +105,7 @@ const deskOverloadedNotice: NoticeBuilder = ({ state, pl, ev, send, deskOf }) =>
   }
 };
 
-/** The seat above appointed a cover for the desk: the cover's holders hear that its new cases come to them until it is cleared (D22). */
+/** The seat above appointed a cover for the desk: the cover's holders hear that its new cases come to them until it is cleared. */
 const deskCoveredNotice: NoticeBuilder = ({ state, pl, ev, send, deskOf }) => {
   const roleId = ev.target ?? pl.roleId;
   if (typeof roleId !== "string" || typeof pl.seatId !== "string") return;
@@ -114,7 +114,7 @@ const deskCoveredNotice: NoticeBuilder = ({ state, pl, ev, send, deskOf }) => {
   for (const who of deskOf(pl.seatId)) send(who, (t) => t("overload.mail.coveredSubject", { desk }), (t) => [t("overload.mail.coveredBody", { desk, seat })]);
 };
 
-/** The desk is eased: the people the episode told - the seat above, the desk that took the overflow, the cover - hear once that it is over (D22). */
+/** The desk is eased: the people the episode told - the seat above, the desk that took the overflow, the cover - hear once that it is over. */
 const deskClearedNotice: NoticeBuilder = ({ state, pl, ev, send, deskOf }) => {
   const roleId = ev.target ?? pl.roleId;
   if (typeof roleId !== "string") return;
@@ -127,7 +127,7 @@ const deskClearedNotice: NoticeBuilder = ({ state, pl, ev, send, deskOf }) => {
   for (const who of people) send(who, (t) => t("overload.mail.clearedSubject", { desk }), (t) => [t("overload.mail.clearedBody", { desk })]);
 };
 
-/** A seat has no holder: the company admins are told at once, with a link to the org settings (D30). A duty notice. */
+/** A seat has no holder: the company admins are told at once, with a link to the org settings. A duty notice. */
 const seatVacantNotice: NoticeBuilder = ({ state, pl, ev, send, people, baseUrl }: NoticeCtx) => {
   const roleId = pl.roleId;
   const seatId = typeof pl.seatId === "string" ? pl.seatId : ev.target;

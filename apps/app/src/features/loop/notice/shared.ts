@@ -1,4 +1,4 @@
-// What every area's loop mail builders share (REG/D10): the context the dispatcher builds and the formatters two areas use.
+// What every area's loop mail builders share: the context the dispatcher builds and the formatters two areas use.
 // An area file imports its values from here and from modules outside features/loop/notice*, never from loop/notice.ts: that
 // file composes the areas at load, so a value import back would be a cycle.
 import type { CaseEvent, CaseEventType } from "@/features/cases/events";

@@ -1,4 +1,4 @@
-// How long each kind of data is kept (GDP D16). Pure: no database, no React. The run itself is in
+// How long each kind of data is kept. Pure: no database, no React. The run itself is in
 // lib/db/retention.ts; this says what a rule may be, what applies without one, and when a run is due.
 
 export const RETENTION_KINDS = ["assist_turns", "idea_drafts", "closed_cases"] as const;
@@ -17,8 +17,8 @@ const RETENTION_LIMITS: Record<RetentionKind, Limit> = {
 export const AUDIT_KEEP_DAYS = 730;
 
 /**
- * Audit rows that are state, not history: the agreements of Go-live (Q9.4) and the "we do not use this" of setup
- * (Q9.1) exist only as these rows, so they are kept past AUDIT_KEEP_DAYS. They hold no name and no address.
+ * Audit rows that are state, not history: the agreements of Go-live and the "we do not use this" of setup
+ * exist only as these rows, so they are kept past AUDIT_KEEP_DAYS. They hold no name and no address.
  */
 export const AUDIT_KEPT_ACTIONS: readonly string[] = ["audit.company.agreement", "audit.connector.declined", "audit.connector.reopened"];
 

@@ -1,4 +1,4 @@
-// SAML metadata (EID D9): read an identity provider's metadata, fetch it over https, write ours, and
+// SAML metadata: read an identity provider's metadata, fetch it over https, write ours, and
 // say how long a signing certificate has left. No React, no database. The XML is untrusted: a DOCTYPE
 // or anything over 1 MB is refused before it is parsed.
 import { X509Certificate } from "node:crypto";

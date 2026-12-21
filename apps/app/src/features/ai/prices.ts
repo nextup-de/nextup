@@ -1,4 +1,4 @@
-// A company's own prices for the models it calls (decision Q7.5), in euros per million tokens. Pure. They live in the
+// A company's own prices for the models it calls, in euros per million tokens. Pure. They live in the
 // AI settings (Integration "ai", settings.prices) and are typed on /admin/connectors as one line per model:
 //
 //   gpt-4.1-mini 0.42 1.68        name, then the price of a million input tokens, then of a million output tokens

@@ -1,4 +1,4 @@
-// The sentences of the answer promise and the routing trail (LOOP-C1, spec 11 'Answer date and deputy
+// The sentences of the answer promise and the routing trail (spec 11 'Answer date and deputy
 // status', spec 04 'Case page'). Pure: facts in, text out through the catalog. Role first, person second.
 import type { T } from "@/i18n";
 import type { AnswerPromise } from "./promise";
@@ -23,11 +23,11 @@ function decisionExpectedText(day: number, names: PromiseNames, t: T): string {
 // Every day goes through names.date, on the demo clock too: a demo day is an offset from today and
 // can be zero or negative, so the raw number ("day -1 of the demo") is never shown.
 function answerByText(p: AnswerPromise, names: PromiseNames, t: T): string {
-  // A case waiting for approval has no answer date: its clock is stopped (GAT D21). While the review is pending the raiser reads who has it and by when
-  // it is answered (GAT D15).
+  // A case waiting for approval has no answer date: its clock is stopped. While the review is pending the raiser reads who has it and by when
+  // it is answered.
   if (p.stage === "approval") return t("approvals.waitsForApproval");
   if (p.stage === "review") return t("approvals.reviewPromise", { role: roleOrNone(names.holderRole, t), date: names.date(p.dueDay) });
-  // In a discussion the raiser reads the day the decision is expected, not the answer date (D13); past it, it reads as late.
+  // In a discussion the raiser reads the day the decision is expected, not the answer date; past it, it reads as late.
   if (p.expectedBy !== null) return decisionExpectedText(p.expectedBy, names, t);
   const date = names.date(p.dueDay);
   switch (p.state) {

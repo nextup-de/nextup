@@ -1,7 +1,7 @@
 // What the notify areas (case, project, agent, approval, overload) share: the shapes of a reminder's audience and text, and the
 // one helper two of them need. An area file imports values only from here and from modules outside notify, never from
 // plan.ts, templates.ts, digest.ts or channels.ts: those compose the areas when they load, so a value import back would be a
-// cycle (REG D7). The composers re-export what they used to define.
+// cycle. The composers re-export what they used to define.
 import type { CaseEvent } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
@@ -32,7 +32,7 @@ export type TemplateInput = {
   holder?: string;
   /** Escalation only: the case moved to `holder`; false = nobody is above, it stays where it is. */
   moved?: boolean;
-  /** A project step's text (the late and blocked reminders, MOV D23); read from the project by the fact's stepId. */
+  /** A project step's text (the late and blocked reminders); read from the project by the fact's stepId. */
   step?: string;
   /** Why a step is blocked (the blocked reminder): the step's own reason. */
   why?: string;

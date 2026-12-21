@@ -1,4 +1,4 @@
-// "We do not use this" (Q9.1): a stack admin records that the company decided against an optional system of
+// "We do not use this": a stack admin records that the company decided against an optional system of
 // setup phases 2 and 3, with a one-line reason. Pure: the audit rows in, the decisions out. Nothing is stored
 // besides the rows `audit.connector.declined` and `audit.connector.reopened`; the newest row of a system wins.
 // A decision never blocks Open and never passes a go-live check: it only says the line is nobody's turn.

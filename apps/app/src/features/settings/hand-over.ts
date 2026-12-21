@@ -1,4 +1,4 @@
-// The hand-over of a new stack to the customer's IT (Q8.6, block S #660). Pure: the facts come from the
+// The hand-over of a new stack to the customer's IT (block S #660). Pure: the facts come from the
 // audit trail (audit.setup.handed_over) and the setup overview, this file decides. Nothing is stored but
 // the audit row, which says when and how the confirming person came into the console.
 import type { PhaseStatus } from "./setup-phases";
