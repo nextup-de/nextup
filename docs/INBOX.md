@@ -3,7 +3,7 @@
 > **Updated 2026-11-12.** Plan INB, "One inbox for every role". Decisions Q3.1 and Q3.2 (the inbox) and Q2.9 and Q2.10 (the
 > channels) are in nextup-context: [decisions/2026-11-10_prozesskarte-entscheide.md](https://github.com/nextup-de/nextup-context/blob/main/decisions/2026-11-10_prozesskarte-entscheide.md),
 > with the reasoning in [analysis/2026-11-10_process-map/analysis.md](https://github.com/nextup-de/nextup-context/blob/main/analysis/2026-11-10_process-map/analysis.md).
-> Acceptance: `apps/app/tests/e2e/db/inb.spec.ts` (INB-Z1).
+> Acceptance: `apps/app/tests/e2e/db/inbox.spec.ts` (INB-Z1).
 
 One page, `/<company>/inbox`, answers "what is waiting for me?" for every role. It is derived from the event log by one
 selector; there is no inbox table.

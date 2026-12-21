@@ -2,7 +2,7 @@
 import { notFound } from "next/navigation";
 import { KpisView } from "@/components/metrics/KpisView";
 import { getT } from "@/i18n/server";
-import { kpisData } from "@/lib/db/pilot-report";
+import { kpisData } from "@/server/read-models/pilot-report";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 
 export async function generateMetadata() {

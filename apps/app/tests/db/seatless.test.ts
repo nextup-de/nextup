@@ -5,7 +5,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { ledgerInputs } from "@/lib/db/metrics";
+import { ledgerInputs } from "@/server/read-models/metrics";
 import { visibleTo } from "@/lib/db/projections/visible";
 
 const db = getDb();

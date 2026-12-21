@@ -15,7 +15,7 @@
 //
 // Set up in the database where the UI is not the point: the org, the raised ideas, the discussion that is already late and the planner and clock
 // passes. The clock is moved by running it with a later `now`, as tests/db/case-no-clock.test.ts does. Own company, made straight in the database and
-// deleted at the end, like set.spec.ts and loop.spec.ts.
+// deleted at the end, like project-draft.spec.ts and loop.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, test, yourMove } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";

@@ -6,7 +6,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { PILOT_METRIC_KEYS } from "@/features/metrics/types";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { pilotWeek, pilotWeekList, stageMoves } from "@/lib/db/pilot-week";
+import { pilotWeek, pilotWeekList, stageMoves } from "@/server/read-models/pilot-week";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
 
 const db = getDb();

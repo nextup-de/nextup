@@ -5,7 +5,7 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { appendEventRow } from "@/lib/db/events";
 import { loadSeed } from "@/lib/db/companies";
 import { rebuildProjections } from "@/lib/db/projections/case-view";

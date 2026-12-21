@@ -11,7 +11,7 @@ import { localeForUser } from "@/i18n/server";
 import { saveBaseline } from "@/lib/db/baseline";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
-import { dashboardData, type DashboardInput } from "@/lib/db/metrics";
+import { dashboardData, type DashboardInput } from "@/server/read-models/metrics";
 import { recordAudit } from "@/server/audit/record";
 import { z } from "zod";
 import { badInput, parseInput, textForm, type BadInput } from "./input";

@@ -23,7 +23,7 @@
 //
 // Set up in the database where the UI is not the point: the org, the open cases of each desk and the facts of an escalation. What matters for what it shows
 // goes through the UI: the away spans, the take back, the raise to the overflowing desk, the bulk passes, the cover and the profile. Own company, made straight
-// in the database and deleted at the end, like see.spec.ts and res.spec.ts. Run on any weekday.
+// in the database and deleted at the end, like case-links.spec.ts and project-results.spec.ts. Run on any weekday.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, raiseLine, answerCoach, answerRail, vis, DEVELOP, test } from "../helpers";
 import { reduce } from "../../../src/features/cases/reducer";
@@ -31,7 +31,7 @@ import { DEFAULT_CALENDAR } from "../../../src/features/clock";
 import { dateOfWorkday, workdayOf } from "../../../src/features/clock/calendar";
 import { getDb } from "../../../src/lib/db/client";
 import { loadSeed } from "../../../src/lib/db/companies";
-import { deactivateUser } from "../../../src/lib/db/directory";
+import { deactivateUser } from "@/server/directory/apply";
 import { appendEventRow, loadLog } from "../../../src/lib/db/events";
 import { loadSeats } from "../../../src/lib/db/holders";
 import { addRole, addSeat, addUnit, saveRoute } from "../../../src/lib/db/org-edit";

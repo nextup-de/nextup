@@ -12,7 +12,7 @@
 // Notices are outbox rows: a sandbox skips every outside row and sends every in-app row; nothing here reads delivered mail.
 //
 // Set up in the database where the UI is not the point: the org, and the raises that only need to exist. The clock is moved by running it with a later
-// `now`, as tests/db/approvals-clock.test.ts does. Own company, made straight in the database and deleted at the end, like nor.spec.ts and res.spec.ts.
+// `now`, as tests/db/approvals-clock.test.ts does. Own company, made straight in the database and deleted at the end, like case-no.spec.ts and project-results.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, publishIdea, test, vis, openIdeaDetails } from "../helpers";
 import { DEFAULT_CALENDAR } from "../../../src/features/clock";
@@ -387,7 +387,7 @@ test.describe("GAT acceptance: a review and an approval each hold a desk with a 
       await expect(vis(desk, "decide-setup")).toBeDisabled();
       await expect(desk.getByTestId("your-move")).toContainText("An approval said no");
       await desk.context().close();
-      // The reject itself is the No sheet of nor.spec.ts; here it is written as the desk would.
+      // The reject itself is the No sheet of case-no.spec.ts; here it is written as the desk would.
       await append("case.decided", DESK, id.desk, third, { answer: "no", reason: REFUSAL, changeIf: "A quote under the plant manager's limit" });
 
       const raiser = await signIn(browser, RAISER);

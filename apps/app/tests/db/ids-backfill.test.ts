@@ -7,7 +7,7 @@ import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
-import { backfillIdentity } from "@/lib/db/identity-backfill";
+import { backfillIdentity } from "@/server/identity-backfill";
 import { writeStructure } from "@/lib/db/structure-writes";
 
 const db = getDb();

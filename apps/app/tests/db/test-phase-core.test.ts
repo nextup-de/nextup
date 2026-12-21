@@ -14,7 +14,7 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { companySeed } from "@/lib/db/companies";
 import { loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
-import { dashboardData, ledgerInputs } from "@/lib/db/metrics";
+import { dashboardData, ledgerInputs } from "@/server/read-models/metrics";
 import { decisionLog } from "@/lib/db/projections/decisions";
 import { visibleTo } from "@/lib/db/projections/visible";
 import { loadCaseFor, loadLogFor, mayOpen } from "@/lib/db/viewer-log";
