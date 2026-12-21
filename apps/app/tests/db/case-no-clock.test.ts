@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow } from "@/lib/db/events";
 import { runClockOnce } from "@/server/scheduler/clock";
-import { company, now } from "./clk-company";
+import { company, now } from "./clock-company";
 
 const db = getDb();
 const TODAY = workdayOf(now, DEFAULT_CALENDAR);

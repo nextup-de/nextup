@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { runClockOnce } from "@/server/scheduler/clock";
-import { company, facts, now } from "./clk-company";
+import { company, facts, now } from "./clock-company";
 
 const db = getDb();
 let box: { id: string };
@@ -33,7 +33,7 @@ describe("CLK scheduler", () => {
   it("writes nothing on a second call", async () => {
     await runClockOnce(now); // LOOP-H1: the hand-over follows the fact by one run
     await runClockOnce(now); // ten working days late is past escalation_days too: the second level's fact
-    await runClockOnce(now); // and its hand-over (tests/db/clk-escalation.test.ts)
+    await runClockOnce(now); // and its hand-over (tests/db/clock-escalation.test.ts)
     const before = await db.caseEvent.count({ where: { companyId: box.id, type: "clock.due" } });
     const again = await runClockOnce(now);
     expect(again.find((r) => r.slug === "clks-box")!.written).toBe(0);

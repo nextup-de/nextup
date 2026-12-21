@@ -4,7 +4,7 @@ import { workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { getDb } from "@/lib/db/client";
 import { runClockOnce } from "@/server/scheduler/clock";
-import { company, facts, now } from "./clk-company";
+import { company, facts, now } from "./clock-company";
 
 const db = getDb();
 let box: { id: string };

@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow } from "@/lib/db/events";
 import { runClockOnce } from "@/server/scheduler/clock";
-import { company, earlier, facts, now } from "./clk-company";
+import { company, earlier, facts, now } from "./clock-company";
 
 const db = getDb();
 let box: Awaited<ReturnType<typeof company>>;
