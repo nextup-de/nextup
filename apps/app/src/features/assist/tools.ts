@@ -25,7 +25,7 @@ export type DocHit = { id: string; title: string; snippet: string; classificatio
 /**
  * A company document this short goes to the model whole instead of as an excerpt: a 60-word excerpt of an
  * ERP table is two or three rows, and the model answered from the rows it happened to see
- * (docs/test-phase/findings/AIT-live-2026-11-09.md). The `api/` extracts of the test pack are 1-2.4 KB.
+ * (docs/test-phase/findings/AIT-live-2026-11-09.md, F1). The `api/` extracts of the test pack are 1-2.4 KB.
  */
 export const WHOLE_DOC_CHARS = 4000;
 /** Most whole-document text one search hands the model (about 2,500 tokens); later hits stay excerpts. */
