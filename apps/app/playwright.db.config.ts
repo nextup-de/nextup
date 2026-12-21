@@ -28,7 +28,8 @@ const BASE = `http://localhost:${PORT}`;
 export const CONSOLE_SLUG = "itc-console";
 const CONSOLE_PORT = PORT + 1;
 const CONSOLE_BASE = `http://localhost:${CONSOLE_PORT}`;
-const CONSOLE_SPEC = /itc-console[.]spec[.]ts$/;
+// Anchored at the folder: look-console.spec.ts must stay in the path project.
+const CONSOLE_SPEC = /(^|[\\/])console[.]spec[.]ts$/;
 // TST_BASE_URL: the spec runs against a server that already runs (ops/tst/vm-run.sh), so nothing starts here,
 // and no report server waits for someone to close it.
 const REMOTE = !!process.env.TST_BASE_URL;

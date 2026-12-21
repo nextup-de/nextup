@@ -2,7 +2,7 @@
 
 > **Updated 2026-11-04.** Plan LOOP «Case loop v1» (LOOP-Z1). Describes what runs on `main` for a non-demo company.
 > The proof of the whole loop is `apps/app/tests/e2e/db/loop.spec.ts`. Since plan SET (SET-Z1) a yes opens a draft; its
-> proof is `apps/app/tests/e2e/db/set.spec.ts`, described in "The yes opens a project draft" below.
+> proof is `apps/app/tests/e2e/db/project-draft.spec.ts`, described in "The yes opens a project draft" below.
 
 Phase additions after REG: see [docs/process/](process/README.md).
 
@@ -140,7 +140,7 @@ sheet and the Teams yes send it. The draft page is `/<company>/projects/<id>` wh
   measured only when every check has a result, and the 90-day check cannot be reached on a clock that does not move.
 - A sandbox clock cannot be moved, so `project.started` and `project.done` are written as `CaseEvent` rows dated 31 working
   days back; the baseline, the result, the confirmation and the reward go through the UI.
-- SET-Z1 (`set.spec.ts`) is the same kind of company, with the AI, Teams, Jira and Microsoft 365 off. The desk's yes, the
+- SET-Z1 (`project-draft.spec.ts`) is the same kind of company, with the AI, Teams, Jira and Microsoft 365 off. The desk's yes, the
   lead's take, the template, the invitation and its answer in the inbox, the goal, the baseline and the start, the
   sponsor named on the Team tab after the start, and the seat above's keep, hand-over and stop go through the UI. The org,
   the raised ideas, the steps and comments only the people on the draft may read, and three drafts left past their start

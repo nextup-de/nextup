@@ -1,7 +1,7 @@
 // UIP-C1: the console's People, Company data, Decisions, Support and Assistant pages share one look
 // (page header, section cards, tables) and pass the page sweep at 1440 and 375 px.
 // The console exists only in a one-company stack, so the spec talks to the second server of
-// playwright.db.config.ts (the one itc-console.spec.ts uses) and sets up the company that server serves.
+// playwright.db.config.ts (the one console.spec.ts uses) and sets up the company that server serves.
 import { expect, test } from "../helpers";
 import { createTestCompany, deleteTestCompany, type TestCompany } from "../../db/test-company";
 import { freshTotp } from "../totp";

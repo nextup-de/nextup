@@ -14,7 +14,7 @@
 //
 // Set up in the database where the UI is not the point: the org, the raised ideas, the running projects (their events carry the
 // day they are written on) and the planner and clock passes. Own company, made straight in the database and deleted at the end,
-// like set.spec.ts and loop.spec.ts. Run on any weekday: every day below is a working-day number counted from today.
+// like project-draft.spec.ts and loop.spec.ts. Run on any weekday: every day below is a working-day number counted from today.
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, test } from "../helpers";
 import { DEFAULT_CALENDAR } from "../../../src/features/clock";
