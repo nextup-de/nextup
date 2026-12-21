@@ -8,7 +8,7 @@ import { reduce } from "@/features/cases/reducer";
 import { EVENT_BUDGET } from "@/features/projects/pages";
 import { fieldsOf, type FormFieldInput } from "@/features/projects/types";
 import { projectRequests } from "@/i18n/messages/projectRequests";
-import { ev, logOf, project, SEATS, SEED, startedLog } from "../helpers/project-fixture";
+import { ev, logOf, project, SEATS, SEED, startedLog } from "../../helpers/project-fixture";
 
 const FIELDS: FormFieldInput[] = [
   { id: "f_what", kind: "long", label: "What do you need?", required: true },

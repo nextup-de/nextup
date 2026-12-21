@@ -15,7 +15,7 @@ import { LOOP_TYPES } from "@/features/notify/plan";
 import { de } from "@/i18n/de";
 import { en } from "@/i18n/en";
 import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
-import { FIXTURES, above, TODAY } from "../helpers/clock-fixture";
+import { FIXTURES, above, TODAY } from "../../helpers/clock-fixture";
 
 const SIX: OverloadAreaEventType[] = ["person.away", "person.back", "desk.covered", "desk.overloaded", "desk.cleared", "org.seat.vacant"];
 
