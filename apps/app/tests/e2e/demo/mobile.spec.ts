@@ -59,3 +59,27 @@ test("on a phone a card is dragged by its grip: up its column, then across into 
   await page.mouse.up();
   await expect(page.getByRole("group", { name: "Doing" }).getByRole("article").filter({ hasText: card })).toHaveCount(1);
 });
+
+test("on a phone the Dev button never sits on the inbox's move bar, and steps aside for its More sheet", async ({ page }) => {
+  await page.goto("/acme/inbox");
+  await page.getByRole("button", { name: "Dev" }).click();
+  await page.getByRole("dialog", { name: "Demo controls" }).getByRole("button", { name: "Team leader", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.goto("/acme/inbox?id=c1");
+  const bar = page.getByTestId("your-move-bar").filter({ visible: true });
+  await expect(bar).toBeVisible();
+
+  // Every button in the bar is the element under its own centre, not the Dev button.
+  const covered = await bar.evaluate((el) => [...el.querySelectorAll("button")].filter((b) => {
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !(hit && b.contains(hit));
+  }).map((b) => b.textContent));
+  expect(covered, "bar buttons covered by something").toEqual([]);
+
+  await page.getByTestId("your-move-bar-more").click();
+  await expect(page.getByRole("dialog", { name: "More" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dev" })).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Dev" })).toBeVisible();
+});

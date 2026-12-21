@@ -18,7 +18,7 @@ export function YourMovePhoneBar({ moves }: { moves: Moves }) {
   return (
     <>
       <div className={styles.barSpace} aria-hidden="true" />
-      <div className={styles.phoneBar} data-testid="your-move-bar">
+      <div className={styles.phoneBar} data-testid="your-move-bar" data-bottom-bar="">
         {moves.primary && <button type="button" className="nh-btn nh-btn-primary" disabled={moves.primary.disabled} onClick={moves.primary.onSelect}>{moves.primary.label}</button>}
         {rest.length > 0 && <button type="button" className={`nh-btn nh-btn-ghost ${styles.barMore}`} aria-expanded={open} onClick={() => setOpen(true)} data-testid="your-move-bar-more">{t("inbox.more")}</button>}
       </div>
