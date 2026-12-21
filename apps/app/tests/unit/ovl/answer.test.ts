@@ -3,7 +3,7 @@
 import { expect, it } from "vitest";
 import { answeringDesk, SENT_LINE } from "@/features/overload/answer";
 import { translate } from "@/i18n";
-import { away, ev, raise, ROUTES, SEATS, stateOf } from "./fixture";
+import { away, ev, raise, ROUTES, SEATS, stateOf } from "../helpers/overload-company";
 
 const up = (roleId: string): string | null => (roleId === "role_owner" || roleId === "role_deputy" ? "s_head" : roleId === "role_head" ? null : "s_head");
 const SINGLE = SEATS.filter((s) => s.id !== "s_own2"); // the owner desk with one holder

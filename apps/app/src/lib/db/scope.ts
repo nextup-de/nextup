@@ -1,7 +1,7 @@
 // Does a Prisma argument object constrain the query to one company?
 //
 // Split out from client.ts on purpose: this half is pure, imports nothing, and is unit-tested in
-// tests/unit/tenant-guard.test.ts without a database or a generated client - so `npm test` stays
+// tests/unit/lib/db/tenant-guard.test.ts without a database or a generated client - so `npm test` stays
 // DB-free and CI needs no change.
 import { isObjectLike } from "@/lib/utils/guards";
 

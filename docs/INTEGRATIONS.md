@@ -236,7 +236,7 @@ creates.
 `lastError` starts with the status. /admin → Connectors → Jira then says the token was refused and to enter a new
 one, and the project page's Jira chip says the token expired. Saving a new token clears the error and forgets the
 account; the next round asks `/myself`, pushes what people did in the meantime and pulls what changed in Jira since
-the last good round (moves, renames, comments, new children). Proof: `tests/unit/jira-sync.test.ts` and
+the last good round (moves, renames, comments, new children). Proof: `tests/unit/server/jira/round.test.ts` and
 `tests/db/tst-integrations.test.ts` ("G8"); live checklist: `docs/test-phase/JIRA_G8_CHECKLIST.md`.
 
 **The seam in code.** `JiraApi` (`features/integrations/jira/types.ts`) is the only way anything talks

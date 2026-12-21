@@ -114,7 +114,7 @@ status is one of done, your turn, waiting, problem or not used. `setupPhases(fac
 - **NextUp's view.** `/admin/setup`, behind `consoleCompany()`, shows the same overview read-only, also to a support
   session. It only links to console pages, which keep their own rule for support.
 
-Tests: `apps/app/tests/unit/adm/setup-phases.test.ts`, `apps/app/tests/unit/adm/setup-declined.test.ts`,
+Tests: `apps/app/tests/unit/features/settings/setup-phases.test.ts`, `apps/app/tests/unit/features/settings/setup-declined.test.ts`,
 `apps/app/tests/db/setup-declined.test.ts`, `apps/app/tests/e2e/db/setup-overview.spec.ts`, and the stack admin and support
 session in `apps/app/tests/e2e/db/itc-console.spec.ts`.
 
@@ -141,7 +141,7 @@ The retention run keeps the rows of the agreements and of "We do not use this" p
 Settings → Data and privacy names the date stored with the AI settings "AI provider's agreement": it is the AI provider's
 agreement, not the DPA with NextUp, which is on the Agreements card.
 
-Tests: `apps/app/tests/unit/pil/agreements.test.ts`, `apps/app/tests/unit/pil/open.test.ts`, `apps/app/tests/db/setup-open.test.ts`,
+Tests: `apps/app/tests/unit/features/pilot/agreements.test.ts`, `apps/app/tests/unit/features/pilot/open.test.ts`, `apps/app/tests/db/setup-open.test.ts`,
 `apps/app/tests/db/pil-stage.test.ts`, and the card in `apps/app/tests/e2e/db/admin-setup.spec.ts`.
 
 ## Second factor and break-glass

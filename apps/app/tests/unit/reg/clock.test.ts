@@ -15,7 +15,7 @@ import { beforeCaseRun, writeCaseDue } from "@/server/scheduler/writers/case";
 import { beforeOverloadRun, writeOverloadDue } from "@/server/scheduler/writers/overload";
 import { beforeProjectRun, writeProjectDue } from "@/server/scheduler/writers/project";
 import { clockDuePayload, type WriterCtx } from "@/server/scheduler/writers/shared";
-import { above, FIXTURES, SEATS, TODAY } from "./clock-fixture";
+import { above, FIXTURES, SEATS, TODAY } from "../helpers/clock-fixture";
 
 // beforeProjectRun writes MOV's release day (MOV D17): its call is checked here, the row in tests/db/mov-clock.test.ts.
 const movSince = vi.hoisted(() => vi.fn(async () => 0));

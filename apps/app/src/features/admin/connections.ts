@@ -1,6 +1,6 @@
 // The Connections verdicts - database, notices, tasks, mail, environment - one line each. Pure, so
 // the platform /admin page and the health report a stack sends to admin.sellux.ch
-// (server/health-report.ts) say exactly the same thing. tests/unit/admin-connections.test.ts.
+// (server/health-report.ts) say exactly the same thing. tests/unit/features/admin/connections.test.ts.
 import type { DatabaseState } from "./health";
 import type { EnvRow } from "./environment";
 import type { Tone } from "./nav";

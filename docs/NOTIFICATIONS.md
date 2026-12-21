@@ -90,7 +90,7 @@ leases the row, so two instances never send one row twice), sends each through i
 - a hard bounce at the relay (a permanent 5xx, not 503, to RCPT TO or DATA: "550 5.1.1 User unknown") is not
   retryable: the row is `failed` after one try, `lastError` "Hard bounce: …". A soft bounce (4xx: mailbox full,
   greylisting) and a 5xx to MAIL FROM or AUTH (the relay's setup) are retried on the ladder above. A bounce the relay
-  sends later by mail (Brevo does this) never reaches the app: the row stays `sent`. Proof: `tests/unit/ntf/mail-bounce.test.ts`
+  sends later by mail (Brevo does this) never reaches the app: the row stays `sent`. Proof: `tests/unit/server/notify/mail-bounce.test.ts`
   and `tests/db/outbox.test.ts`, against a local fake relay (`tests/fixtures/smtp/fake-smtp.ts`).
 - mail without `SMTP_URL`: the row waits (stays `pending`, no attempt counted) instead of failing.
 - a Teams card that cannot be delivered becomes a mail (decision Q2.11): when a `teams` row fails for good, or still

@@ -5,7 +5,7 @@ import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { isStuck, overviewFacts, STUCK_DAYS } from "@/features/projects/overview-view";
 import type { ReducedProject } from "@/features/projects/types";
-import { step } from "../res/project-fixture";
+import { step } from "../helpers/project-fixture";
 
 const DAY = 60;
 const project = (steps: ReducedProject["steps"]): ReducedProject => ({ ...reduce(LOCAL_SEED, { events: [], day: DAY }).projects[0], steps, status: "running" });

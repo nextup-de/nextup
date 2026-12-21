@@ -13,7 +13,7 @@ not a tool for monitoring performance or behaviour. The agreement covers all emp
 ## 2. What the product does not do
 
 - It shows **no person rankings and no person metrics.** Metrics are counts per unit or role. The code has no contributor
-  ranking and no person page keyed by name (`apps/app/tests/unit/met/no-person-metrics.test.ts`).
+  ranking and no person page keyed by name (`apps/app/tests/unit/features/metrics/no-person-metrics.test.ts`).
 - **Minimum of 5 people.** A unit or role with fewer than `MIN_GROUP` (5) active people shows "too few", and the next
   smaller sibling is hidden when needed so a hidden group cannot be found by subtraction.
 - The assistant and the routing proposal **propose and never decide**. No decision about a person is taken by a model.

@@ -15,7 +15,7 @@ import { prepareCaseAppend } from "@/server/actions/append/case";
 import { prepareOverloadAppend } from "@/server/actions/append/overload";
 import { prepareProjectAppend } from "@/server/actions/append/project";
 import type { AppendCtx } from "@/server/actions/append/shared";
-import { REPLAY_ROWS } from "./events-replay";
+import { REPLAY_ROWS } from "../helpers/events-replay";
 import snapshot from "./snapshot/events.json";
 
 // PGE adds these types after the REG split. Keep the historical snapshot unchanged.

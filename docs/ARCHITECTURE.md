@@ -60,8 +60,11 @@ api/                   route handlers (health; auth in Phase 2)
 - **Server first:** pages and layouts are server components. Add `"use client"` only to the
   leaf that needs state or events, never to a page.
 - **Params are async:** `const { company } = await params;` (Next 15+).
-- **Tests:** `tests/unit/` mirrors `src/features/`. `tests/e2e/` (Playwright, Phase 3) drives
-  the login flow and the inbox loop.
+- **Tests:** `tests/unit/` mirrors `src/` (and `prisma/` for the generators): a test sits at the path of the unit it
+  tests and is named after it, never after a plan task. Checks over the whole repo have their own folders: `design/`
+  (DESIGN_RULES), `docs/` (the docs registers), `contracts/` (packages/contracts), `i18n/`. Shared fixtures:
+  `tests/unit/helpers/`. No tests inside `src/`. `tests/db/` (vitest against Postgres) and `tests/e2e/` (Playwright)
+  name their files after the area they drive.
 - **No dead code:** `npm run lint` runs `knip` (`apps/app/knip.ts`) and fails on a file nothing imports and on an
   export nobody imports. Used only in its own file: drop the `export`. Used nowhere: delete it. A file that must stay
   without an importer (a script run by hand, a feature not wired yet) goes into `knip.ts` with a comment saying why.

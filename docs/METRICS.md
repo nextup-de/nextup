@@ -3,7 +3,7 @@
 What the Dashboard (`/[company]/dashboard`), the KPI report (`/[company]/dashboard/kpis`) and `pilotReport` show, and
 what each number means. Plan MET. Code: `src/features/metrics/` (pure), `src/lib/db/{metrics,pilot-report,baseline}.ts`
 (readers), `src/server/actions/metrics.ts` (manager-only actions). The proofs are `tests/db/wait-ledger.test.ts`
-(numbers equal a hand-computed fixture) and `tests/unit/met/no-person-metrics.test.ts` (no screen counts people).
+(numbers equal a hand-computed fixture) and `tests/unit/features/metrics/no-person-metrics.test.ts` (no screen counts people).
 
 ## Rules that hold for every number
 
@@ -95,7 +95,7 @@ Rows of `docs/audit/gaps/product.md` that MET answers. That register is AUD's; t
 
 | Gap | What it said | Answered by |
 |---|---|---|
-| G-045 | Person rankings: "Most relied-on contributors" and per-person counts on the person page | MET-E1 (the ranking and `contributors()` are gone from Progress and `features/metrics`) and MET-D1 (the person page by user id, name, role and unit only). Checked by `tests/unit/met/no-person-metrics.test.ts`. |
+| G-045 | Person rankings: "Most relied-on contributors" and per-person counts on the person page | MET-E1 (the ranking and `contributors()` are gone from Progress and `features/metrics`) and MET-D1 (the person page by user id, name, role and unit only). Checked by `tests/unit/features/metrics/no-person-metrics.test.ts`. |
 | G-048 | The manager dashboard showed `dashboardPreview` data | MET-H1 (the Dashboard reads the company's log through `dashboardData`; `dashboardPreview` deleted). Numbers proven by `tests/db/wait-ledger.test.ts`. |
 | G-049 | The feed ran on `feedPreview` placeholder data | MET-F1 (the Feed runs on real events; `feedPreview` deleted). |
 | G-050 | The overview ran on `overviewPreview` placeholder data | MET-O1 (the Overview runs on real events; `overviewPreview` deleted). |

@@ -1,6 +1,6 @@
 // What the server is configured with, as /admin/connections shows it. Pure: takes the env, returns
 // rows, never a secret's value - only whether it is set and whether it is still the placeholder
-// from .env.example. tests/unit/admin-environment.test.ts.
+// from .env.example. tests/unit/features/admin/environment.test.ts.
 import { appOrigin, servedOverHttps, tenantMode } from "@/features/tenant/urls";
 import type { Tone } from "./nav";
 import { vaultKey } from "@/features/connectors/vault";
