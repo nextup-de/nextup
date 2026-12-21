@@ -13,13 +13,19 @@ import { consoleWrite } from "@/server/console-write";
 import { fail, ok } from "./result";
 import { runDirectoryCompany } from "@/server/directory/sync";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 const refresh = () => revalidatePath(adminBase() + "/connectors");
 
 const door = consoleWrite;
 
 /** Switch the sync on or off and choose its source. Saving releases any lease. */
+// sourceKind() judges the source's value; here only a switch and a text.
+const SetInput = z.tuple([z.boolean(), z.string()]);
+
 export async function setDirectoryAction(on: boolean, source: string): Promise<ConsoleConnectorState> {
+  if (!parseInput(SetInput, [on, source])) return fail("invalid");
   const d = await door();
   if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;

@@ -25,6 +25,8 @@ import { clearSession, issueSession } from "@/server/issue-session";
 import { entryFor, homeOf } from "@/server/setup-open";
 import { clientKey, forgive, refund, throttle } from "@/server/throttle";
 import { checkTotp } from "@/server/totp-check";
+import { z } from "zod";
+import { formArgs, parseInput, textForm } from "./input";
 
 /**
  * `step` is set when the code was right but a manager still owes the second factor: "totp" asks for
@@ -40,8 +42,14 @@ const wrongCode: LoginState = {
   error: "That code doesn't open this company. Check for a typo, or ask your team leader for a new one.",
 };
 
+const CodeLoginInput = formArgs("slug", "code", "next", "totp", "secret");
+const DemoInput = z.tuple([textForm("slug", "next")]);
+const FindInput = formArgs("email", "company");
+const SignOutInput = z.tuple([z.string()]);
+
 /** The personal-code login: one field, one step. */
 export async function codeLogin(_prev: LoginState, form: FormData): Promise<LoginState> {
+  if (!parseInput(CodeLoginInput, [_prev, form])) return wrongCode;
   const slug = String(form.get("slug") ?? "");
   const raw = String(form.get("code") ?? "");
   const code = normalizeLoginCode(raw);
@@ -141,6 +149,7 @@ async function managerSecondFactor(user: Manager, slug: string, form: FormData):
 
 /** Demo boxes only: become one of a demo company's made-up people in one click. */
 export async function demoSignIn(form: FormData): Promise<void> {
+  if (!parseInput(DemoInput, [form])) redirect("/login");
   const slug = String(form.get("slug") ?? "");
   const next = safeNext(String(form.get("next") ?? ""));
 
@@ -160,6 +169,7 @@ export type FindState = { error?: string; email?: string; company?: string };
 
 /** Login step 1: a work email or a company name -> that company's login page. */
 export async function findCompany(_prev: FindState, form: FormData): Promise<FindState> {
+  if (!parseInput(FindInput, [_prev, form])) return { error: "Enter your work email or your company's NextUp name." };
   const email = String(form.get("email") ?? "").trim();
   const company = String(form.get("company") ?? "").trim();
   const back = { email, company };
@@ -182,6 +192,7 @@ export async function findCompany(_prev: FindState, form: FormData): Promise<Fin
 }
 
 export async function signOut(slug: string) {
+  if (!parseInput(SignOutInput, [slug])) redirect("/login");
   await clearSession();
   redirect(companyPrefix(slug) + "/login");
 }
