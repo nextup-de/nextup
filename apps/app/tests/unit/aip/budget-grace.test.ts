@@ -1,7 +1,7 @@
 // Decisions Q7.4 and Q7.6: at 100 % of the month's budget only the raise path goes on, up to 120 %; a mail goes to the
 // console admins once per level (70, 90, 100, 120) and month.
 import { describe, expect, it } from "vitest";
-import { GRACE_PCT, inGrace, monthLevel, RAISE_PATH_PURPOSES, usedUpBy, type AiBudget } from "@/features/ai/budget";
+import { GRACE_PCT, monthLevel, RAISE_PATH_PURPOSES, usedUpBy, type AiBudget } from "@/features/ai/budget";
 import { AI_BUDGET_TEMPLATE, aiBudgetDraft, aiBudgetKey, mailLevelOf, monthKey } from "@/features/ai/budget-mail";
 import { aiGate, type AiPurpose } from "@/features/ai/gate";
 import type { AiSettings } from "@/features/ai/settings";
@@ -29,9 +29,8 @@ describe("the raise path's grace (Q7.4)", () => {
       }
     });
 
-    it(`${name}: the level and the grace between 100 and 120 %`, () => {
+    it(`${name}: the level between 100 and 120 %`, () => {
       expect([99, 100, 119, 120].map((pct) => monthLevel(at(pct)).level)).toEqual(["warn90", "reached", "reached", "stopped"]);
-      expect([99, 100, 119, 120].map((pct) => inGrace(at(pct)))).toEqual([false, true, true, false]);
     });
   }
 

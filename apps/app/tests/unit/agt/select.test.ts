@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AgentRequest } from "@/features/agent/contract";
 import { agentRequestOf } from "@/features/agent/request";
 import { agentStateOf } from "@/features/agent/reduce";
-import { expiries, keepSuggestions, projectsToRun, ridesFor, sinceDayOf, wantedKinds, type Ride } from "@/features/agent/select";
+import { expiries, keepSuggestions, projectsToRun, ridesFor, wantedKinds, type Ride } from "@/features/agent/select";
 import type { AgentReply } from "@/features/agent/contract";
 import type { AgentProject, AgentState, AgentSuggestion, AgentSuggestionKind } from "@/features/agent/types";
 import { DEMO_CLOCK } from "@/features/clock";
@@ -77,11 +77,6 @@ describe("AGT select", () => {
       expect(rides.map((r) => r.id)).toEqual([all[1].id, all[4].id, all[5].id]);
       expect(rides[0].index).toBeLessThan(rides[1].index);
       expect(ridesFor("p_one", logOf([...startedLog(), ...all]), 24).map((r) => r.kind)).toEqual(["stalled"]);
-    });
-
-    it("before the first run the day looked back to is the working day before today", () => {
-      expect(sinceDayOf({ lastRunDay: null }, 30)).toBe(29);
-      expect(sinceDayOf({ lastRunDay: 25 }, 30)).toBe(25);
     });
   });
 

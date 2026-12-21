@@ -178,9 +178,6 @@ export function dismissPlan(i: { actor: Actor; project: ReducedProject; suggesti
   };
 }
 
-/** The words of a suggestion as AgentText holds them: one JSON text of a SuggestionText. */
-export const suggestionTextToJson = (w: SuggestionText): string => JSON.stringify(w);
-
 /** Reads a stored suggestion text; null for anything that is not one (a damaged or foreign row is no text, never a half-filled one). */
 export function parseSuggestionText(raw: string | undefined): SuggestionText | null {
   if (raw === undefined) return null;

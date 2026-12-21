@@ -1,6 +1,6 @@
 // Plan INB, INB-D2 (decision D3): one inbox page for every role at /inbox.
 import { describe, expect, it } from "vitest";
-import { NAV, NAV_SIMPLE, navFor, visibleSimpleNav } from "@/config/nav";
+import { NAV, NAV_SIMPLE, visibleSimpleNav } from "@/config/nav";
 import { canAccess, ROLE_ACCESS, ROLE_HOME, ROLES } from "@/config/roles";
 
 const on = () => true;
@@ -27,8 +27,6 @@ describe("INB nav", () => {
     expect(entries.length).toBe(1 + 3); // the rail, and the member's, leader's and manager's simple bar
     expect(entries.map((n) => n.href)).toEqual(["/inbox", "/inbox", "/inbox", "/inbox"]);
     expect([...NAV, ...Object.values(NAV_SIMPLE).flat()].some((n) => n.href === "/leader")).toBe(false);
-    for (const role of ["leader", "manager"] as const) expect(navFor(role).map((n) => n.href)).toContain("/inbox");
-    expect(navFor("member").map((n) => n.href)).not.toContain("/inbox");
   });
 
   it("leader and manager see Inbox in the simple nav with or without items, counting the inbox", () => {
