@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
 
 const { codeLogin } = await import("@/server/actions/auth");
 const { forgive } = await import("@/server/throttle");
-const { moveStage, openCompany } = await import("@/lib/db/go-live");
+const { moveStage, openCompany } = await import("@/server/read-models/go-live");
 const { mailStatus } = await import("@/server/mail");
 const { readBackupStatus } = await import("@/server/backup-status");
 const { countHeldInvitations, entryFor, loadOpenedAt, sendHeldInvitations } = await import("@/server/setup-open");
