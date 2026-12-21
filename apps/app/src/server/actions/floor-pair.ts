@@ -10,6 +10,7 @@ import { usableAuthSecret } from "@/features/admin/environment";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { devicePairByCode, hashFloor, pairDevice } from "@/lib/db/floor";
+import { floorPath } from "@/server/floor/raise";
 import { secureCookies } from "@/server/issue-session";
 import { clientKey, throttle } from "@/server/throttle";
 
@@ -38,7 +39,7 @@ export async function pairDeviceAction(slug: string, rawCode: string): Promise<P
   (await cookies()).set(FLOOR_DEVICE_COOKIE, signCookieValue(token, secret), {
     httpOnly: true,
     sameSite: "lax",
-    path: `/${slug}/floor`,
+    path: floorPath(slug), // where the floor pages read it: /floor when the company is the host
     secure: secureCookies(),
     maxAge: DEVICE_COOKIE_SECONDS,
   });
