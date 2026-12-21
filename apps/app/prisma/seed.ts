@@ -21,7 +21,7 @@ import { DEMO_GOALS, DEMO_RULES } from "../src/features/demo/structure";
 import { contentOnly } from "../src/features/demo/content";
 import { rowsFromSeed } from "../src/features/knowledge";
 import { getDb } from "../src/lib/db/client";
-import { bindDemoCompany } from "../src/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { writeStructure } from "../src/lib/db/structure-writes";
 
 // Same rule as prisma7.config.ts: .env.local on a laptop, the environment everywhere else.

@@ -5,7 +5,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { reduce } from "@/features/cases/reducer";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { peopleForSeats } from "./test-company";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { runClockOnce } from "@/server/scheduler/clock";
