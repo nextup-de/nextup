@@ -43,9 +43,9 @@ afterAll(async () => {
 describe("ITC console connectors", () => {
   it("stores Jira (dc) and the AI choice in acme's rows and reads them back without the secret", async () => {
     const jira = await saveConsoleJira({ flavor: "dc", siteUrl: "https://jira.acme.example", email: "", token: SECRET, projectKey: "NUP", epicTypeId: "10", stepTypeId: "11" });
-    expect(jira).toEqual({ ok: true });
+    expect(jira).toEqual({ ok: true, data: null });
     const ai = await saveConsoleAi({ choice: "azure-openai", region: "eu", model: "gpt", endpoint: "https://aoai.acme.example", deployment: "d1", key: KEY });
-    expect(ai).toEqual({ ok: true });
+    expect(ai).toEqual({ ok: true, data: null });
 
     const row = await getIntegration(acme.id, JIRA);
     expect(row?.hasSecret).toBe(true);
@@ -63,31 +63,31 @@ describe("ITC console connectors", () => {
     expect(json).not.toContain(SECRET);
     expect(json).not.toContain(KEY);
 
-    expect(await setConsoleJiraOn(true)).toEqual({ ok: true });
+    expect(await setConsoleJiraOn(true)).toEqual({ ok: true, data: null });
     expect((await getIntegration(acme.id, JIRA))?.on).toBe(true);
   });
 
   it("stores the prices per model with the AI choice, refuses a line that does not read, and shows them back", async () => {
     const base = { choice: "azure-openai", region: "eu", model: "gpt", endpoint: "https://aoai.acme.example", deployment: "d1", key: "" };
-    expect(await saveConsoleAi({ ...base, prices: "GPT-4.1-mini 0,42 1.68\nmistral-nemo 0 0" })).toEqual({ ok: true });
+    expect(await saveConsoleAi({ ...base, prices: "GPT-4.1-mini 0,42 1.68\nmistral-nemo 0 0" })).toEqual({ ok: true, data: null });
     expect((await getIntegration(acme.id, AI_SYSTEM))?.settings).toMatchObject({ prices: { "gpt-4.1-mini": { in: 0.42, out: 1.68 }, "mistral-nemo": { in: 0, out: 0 } } });
     expect((await loadConnectors({ companyId: acme.id, slug: acme.slug })).ai.prices).toBe("gpt-4.1-mini 0.42 1.68\nmistral-nemo 0 0");
-    expect(await saveConsoleAi({ ...base, prices: "gpt-4.1-mini 0.42 1.68\ngpt-4.1 two 8" })).toEqual({ ok: false, code: "invalid", detail: "prices, line 2" });
+    expect(await saveConsoleAi({ ...base, prices: "gpt-4.1-mini 0.42 1.68\ngpt-4.1 two 8" })).toEqual({ ok: false, error: "invalid", detail: "prices, line 2" });
     expect((await getIntegration(acme.id, AI_SYSTEM))?.settings).toMatchObject({ prices: { "mistral-nemo": { in: 0, out: 0 } } });
     expect(await getIntegration(other.id, AI_SYSTEM)).toBeNull();
     // Too long is refused, never cut: a cut inside a number would store a wrong price.
-    expect(await saveConsoleAi({ ...base, prices: "gpt-4o 2.5 10" + " ".repeat(5000) })).toEqual({ ok: false, code: "invalid", detail: "prices" });
+    expect(await saveConsoleAi({ ...base, prices: "gpt-4o 2.5 10" + " ".repeat(5000) })).toEqual({ ok: false, error: "invalid", detail: "prices" });
     // An empty field removes them.
-    expect(await saveConsoleAi({ ...base, prices: "" })).toEqual({ ok: true });
+    expect(await saveConsoleAi({ ...base, prices: "" })).toEqual({ ok: true, data: null });
     expect((await getIntegration(acme.id, AI_SYSTEM))?.settings).toMatchObject({ prices: null });
     expect((await loadConnectors({ companyId: acme.id, slug: acme.slug })).ai.prices).toBe("");
   });
 
   it("flips the Microsoft 365 switch for acme only", async () => {
-    expect(await setConsoleM365(true)).toEqual({ ok: true });
+    expect(await setConsoleM365(true)).toEqual({ ok: true, data: null });
     expect(await m365SearchOn(acme.id)).toBe(true);
     expect(await m365SearchOn(other.id)).toBe(false);
-    expect(await setConsoleM365(false)).toEqual({ ok: true });
+    expect(await setConsoleM365(false)).toEqual({ ok: true, data: null });
     expect(await m365SearchOn(acme.id)).toBe(false);
   });
 
@@ -101,11 +101,11 @@ describe("ITC console connectors", () => {
 
   it("refuses a support session and a missing guard", async () => {
     via = "support";
-    expect(await setConsoleM365(true)).toEqual({ ok: false, code: "support-read-only" });
+    expect(await setConsoleM365(true)).toEqual({ ok: false, error: "support-read-only" });
     expect(await m365SearchOn(acme.id)).toBe(false);
     via = "entra";
     guard = null;
-    expect(await saveConsoleAi({ choice: "off" })).toEqual({ ok: false, code: "not-allowed" });
+    expect(await saveConsoleAi({ choice: "off" })).toEqual({ ok: false, error: "not-allowed" });
     guard = { companyId: acme.id, slug: acme.slug };
   });
 

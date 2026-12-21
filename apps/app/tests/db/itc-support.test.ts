@@ -116,7 +116,7 @@ describe("ITC support access", () => {
     const c = await consoleCompany();
     expect(c?.via).toBe("support");
     expect(c?.supportUntil).toBeInstanceOf(Date);
-    expect(await setConsoleM365(true)).toEqual({ ok: false, code: "support-read-only" });
+    expect(await setConsoleM365(true)).toEqual({ ok: false, error: "support-read-only" });
     const row = await db.supportGrant.findFirstOrThrow({ where: { companyId } });
     expect(row.signins).toHaveLength(1);
     // A support session cannot open or revoke access itself.

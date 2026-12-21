@@ -21,6 +21,7 @@ import { getIntegration, integrationSecrets, jiraSaveChanges, JIRA, saveIntegrat
 import { adminActor } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
+import { type ActionResult, fail, ok } from "./result";
 import { sealSecret, storedToken } from "@/server/jira-admin";
 import { kickJira } from "@/server/jira-sync";
 import { testJira } from "@/server/jira/test";
@@ -28,7 +29,7 @@ import { asObjectLike, trimmedUpTo } from "@/lib/utils/guards";
 
 export type ConsoleConnectorCode =
   | "not-allowed" | "support-read-only" | "invalid" | "no-vault" | "no-token" | "not-saved" | "not-configured" | "switch-on-first";
-export type ConsoleConnectorState = { ok: true } | { ok: false; code: ConsoleConnectorCode; detail?: string };
+export type ConsoleConnectorState = ActionResult<null, ConsoleConnectorCode, { detail?: string }>;
 export type ConsoleJiraTestState = {
   ok: boolean;
   code?: ConsoleConnectorCode;
@@ -41,7 +42,7 @@ export type ConsoleJiraTestState = {
 
 const connector = (id: string) => ({ kind: "connector", id });
 /** The write could not be recorded in the audit trail, so it was rolled back. */
-const NOT_RECORDED: ConsoleConnectorState = { ok: false, code: "invalid", detail: "audit" };
+const NOT_RECORDED: ConsoleConnectorState = fail("invalid", { detail: "audit" });
 
 const door = consoleWrite;
 
@@ -49,39 +50,39 @@ const refresh = () => revalidatePath(adminBase() + "/connectors");
 const who = async () => (await adminActor()) ?? "admin code";
 
 export async function testConsoleJira(raw: unknown): Promise<ConsoleJiraTestState> {
-  const fail = (code: ConsoleConnectorCode, detail?: string): ConsoleJiraTestState => ({ ok: false, code, ...(detail ? { detail } : {}), checks: [], account: null, issueTypes: [] });
+  const refuse = (code: ConsoleConnectorCode, detail?: string): ConsoleJiraTestState => ({ ok: false, code, ...(detail ? { detail } : {}), checks: [], account: null, issueTypes: [] });
   const d = await door();
-  if (!d.ok) return fail(d.code);
+  if (!d.ok) return refuse(d.code);
   const form = readJiraForm(raw);
   const parsed = settingsFromForm(form, { forTest: true });
-  if (!parsed.ok) return fail("invalid", parsed.errors.join(" "));
+  if (!parsed.ok) return refuse("invalid", parsed.errors.join(" "));
   const token = form.token || (await storedToken(d.c.companyId));
-  if (!token) return fail("no-token");
+  if (!token) return refuse("no-token");
   try {
     const r = await testJira(parsed.settings, token);
     return { ok: r.ok, checks: r.checks, account: r.account, issueTypes: r.issueTypes };
   } catch (err) {
     console.warn("[console-connectors] jira test threw -", err instanceof Error ? err.message : err);
-    return fail("invalid", "The test could not run.");
+    return refuse("invalid", "The test could not run.");
   }
 }
 
 /** Save the settings, and the token when one was typed. Saving does not switch the sync on. */
 export async function saveConsoleJira(raw: unknown): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;
   const form = readJiraForm(raw);
   const parsed = settingsFromForm(form);
-  if (!parsed.ok) return { ok: false, code: "invalid", detail: parsed.errors.join(" ") };
+  if (!parsed.ok) return fail("invalid", { detail: parsed.errors.join(" ") });
   const existing = await getIntegration(companyId, JIRA);
   let secretSealed: string | undefined;
   if (form.token) {
     const key = vaultKey();
-    if (!key) return { ok: false, code: "no-vault" };
+    if (!key) return fail("no-vault");
     secretSealed = sealSecret(form.token, key, companyId);
   } else if (!existing?.hasSecret) {
-    return { ok: false, code: "no-token" };
+    return fail("no-token");
   }
   const moved = existing && (() => {
     const old = parseJiraSettings(existing.settings);
@@ -104,15 +105,15 @@ export async function saveConsoleJira(raw: unknown): Promise<ConsoleConnectorSta
   }
   console.info(`[console] saved Jira for ${slug}`);
   refresh();
-  return { ok: true };
+  return ok();
 }
 
 export async function setConsoleJiraOn(on: boolean): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;
   const row = await getIntegration(companyId, JIRA);
-  if (on && !(row && row.hasSecret && parseJiraSettings(row.settings).ok)) return { ok: false, code: "not-configured" };
+  if (on && !(row && row.hasSecret && parseJiraSettings(row.settings).ok)) return fail("not-configured");
   const actor = await consoleActor();
   const by = await who();
   let found = false;
@@ -125,27 +126,27 @@ export async function setConsoleJiraOn(on: boolean): Promise<ConsoleConnectorSta
     console.warn("[console-connectors] jira on/off failed -", err instanceof Error ? err.message : err);
     return NOT_RECORDED;
   }
-  if (!found) return { ok: false, code: "not-saved" };
+  if (!found) return fail("not-saved");
   console.info(`[console] switched Jira ${on ? "on" : "off"} for ${slug}`);
   if (on) kickJira(slug);
   refresh();
-  return { ok: true };
+  return ok();
 }
 
 export async function syncConsoleJiraNow(): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const row = await getIntegration(d.c.companyId, JIRA);
-  if (!row?.on) return { ok: false, code: "switch-on-first" };
+  if (!row?.on) return fail("switch-on-first");
   kickJira(d.c.slug);
   refresh();
-  return { ok: true };
+  return ok();
 }
 
 /** Off stops new connections; people already connected stay until "disconnect everyone". */
 export async function setConsoleM365(on: boolean): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const actor = await consoleActor();
   try {
     await getDb().$transaction(async (tx) => {
@@ -157,12 +158,12 @@ export async function setConsoleM365(on: boolean): Promise<ConsoleConnectorState
     return NOT_RECORDED;
   }
   refresh();
-  return { ok: true };
+  return ok();
 }
 
 export async function disconnectEveryoneConsole(): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const actor = await consoleActor();
   try {
     await getDb().$transaction(async (tx) => {
@@ -174,15 +175,15 @@ export async function disconnectEveryoneConsole(): Promise<ConsoleConnectorState
     return NOT_RECORDED;
   }
   refresh();
-  return { ok: true };
+  return ok();
 }
 
 /** The AI choice. An empty `key` keeps the saved key; a typed one replaces it. */
 export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const r = asObjectLike(raw);
-  if (!(AI_PROVIDER_CHOICES as readonly unknown[]).includes(r.choice)) return { ok: false, code: "invalid", detail: "choice" };
+  if (!(AI_PROVIDER_CHOICES as readonly unknown[]).includes(r.choice)) return fail("invalid", { detail: "choice" });
   const picked = r.choice as AiProviderChoice;
   // The model on this stack (Q8.4) takes no endpoint, model, deployment or key: whatever the form still holds from
   // another choice is dropped, so nothing saved could point outside the stack. The prices still apply.
@@ -191,14 +192,14 @@ export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState
   const claudeApi = picked === "anthropic";
   const endpointRaw = local || claudeApi ? "" : trimmedUpTo(r.endpoint, 300);
   const endpoint = endpointRaw ? normalizeSiteUrl(endpointRaw) : null;
-  if (endpointRaw && !endpoint) return { ok: false, code: "invalid", detail: "endpoint" };
+  if (endpointRaw && !endpoint) return fail("invalid", { detail: "endpoint" });
   const needsEndpoint = picked === "azure-openai" || picked === "openai-compatible";
-  if (needsEndpoint && !endpoint) return { ok: false, code: "invalid", detail: "endpoint" };
+  if (needsEndpoint && !endpoint) return fail("invalid", { detail: "endpoint" });
   // The company's own prices, one model per line (features/ai/prices.ts); a line that does not read is refused by number.
   const pricesText = typeof r.prices === "string" ? r.prices : "";
-  if (pricesText.length > 5000) return { ok: false, code: "invalid", detail: "prices" };
+  if (pricesText.length > 5000) return fail("invalid", { detail: "prices" });
   const priced = parsePriceLines(pricesText);
-  if (!priced.ok) return { ok: false, code: "invalid", detail: `prices, line ${priced.line}` };
+  if (!priced.ok) return fail("invalid", { detail: `prices, line ${priced.line}` });
   const prices = Object.keys(priced.prices).length ? priced.prices : undefined;
   const settings: AiSettings = {
     choice: picked,
@@ -210,8 +211,8 @@ export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState
     ...(prices ? { prices } : {}),
   };
   const key = local ? "" : trimmedUpTo(r.key, 500);
-  if (key && !vaultKey()) return { ok: false, code: "no-vault" };
-  if (needsKey(picked) && !key && !(await integrationSecrets(d.c.companyId, AI_SYSTEM))?.secretSealed) return { ok: false, code: "no-token" };
+  if (key && !vaultKey()) return fail("no-vault");
+  if (needsKey(picked) && !key && !(await integrationSecrets(d.c.companyId, AI_SYSTEM))?.secretSealed) return fail("no-token");
   const actor = await consoleActor();
   const by = await who();
   const beforeRow = await getIntegration(d.c.companyId, AI_SYSTEM);
@@ -234,5 +235,5 @@ export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState
   }
   console.info(`[console] saved the AI choice for ${d.c.slug}`);
   refresh();
-  return { ok: true };
+  return ok();
 }

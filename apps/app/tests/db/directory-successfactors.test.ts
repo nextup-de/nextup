@@ -186,8 +186,8 @@ describe("SFX acceptance: SuccessFactors pages add, move and deactivate users", 
     // The admin saves the credentials and switches the directory on through the console actions.
     expect(
       await saveSuccessFactorsAction({ apiHost: HOST, companyId: "Musterwerk", clientId: "client-abc", apiUserId: "NEXTUP_API", privateKey: keys.privateKeyPem }),
-    ).toEqual({ ok: true });
-    expect(await setDirectoryAction(true, "successfactors")).toEqual({ ok: true });
+    ).toEqual({ ok: true, data: null });
+    expect(await setDirectoryAction(true, "successfactors")).toEqual({ ok: true, data: null });
     const usersBefore = await db.user.count({ where: { companyId } });
 
     // ---- day 1, full read ----
@@ -283,11 +283,11 @@ describe("SFX acceptance: SuccessFactors pages add, move and deactivate users", 
     expect(JSON.stringify(await db.auditEvent.findMany({ where: { companyId } }))).not.toMatch(/"100[1-5]"/);
 
     // ---- the source off (D11): SAP is not asked, nothing changes, sign-in and a raise work ----
-    expect(await setDirectoryAction(false, "successfactors")).toEqual({ ok: true });
+    expect(await setDirectoryAction(false, "successfactors")).toEqual({ ok: true, data: null });
     const asked = sapRequests.length;
     const snapOff = await usersOf();
     await runDirectoryOnce(new Date("2026-11-12T12:00:00Z"));
-    expect(await runDirectoryNowAction()).toEqual({ ok: false, code: "switch-on-first" });
+    expect(await runDirectoryNowAction()).toEqual({ ok: false, error: "switch-on-first" });
     expect(sapRequests.length).toBe(asked);
     expect(await usersOf()).toEqual(snapOff);
 

@@ -10,6 +10,7 @@ import { getDb } from "@/lib/db/client";
 import { adminActor } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
+import { fail, ok } from "./result";
 import { runDirectoryCompany } from "@/server/directory/sync";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
 
@@ -20,7 +21,7 @@ const door = consoleWrite;
 /** Switch the sync on or off and choose its source. Saving releases any lease. */
 export async function setDirectoryAction(on: boolean, source: string): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
+  if (!d.ok) return fail(d.code);
   const { companyId, slug } = d.c;
   const actor = await consoleActor();
   const by = (await adminActor()) ?? "admin code";
@@ -31,15 +32,15 @@ export async function setDirectoryAction(on: boolean, source: string): Promise<C
   });
   console.info(`[directory-admin] switched ${on === true ? "on" : "off"} ${slug}`);
   refresh();
-  return { ok: true };
+  return ok();
 }
 
 /** Run a round for this company now (the default source for its setting) instead of waiting for the interval. */
 export async function runDirectoryNowAction(): Promise<ConsoleConnectorState> {
   const d = await door();
-  if (!d.ok) return d;
-  if (!(await loadDirectoryRun(d.c.companyId))?.on) return { ok: false, code: "switch-on-first" };
+  if (!d.ok) return fail(d.code);
+  if (!(await loadDirectoryRun(d.c.companyId))?.on) return fail("switch-on-first");
   await runDirectoryCompany({ id: d.c.companyId, slug: d.c.slug });
   refresh();
-  return { ok: true };
+  return ok();
 }

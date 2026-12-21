@@ -4,6 +4,7 @@
 import { useActionState } from "react";
 import { Banner, SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
+import { refusalOf } from "@/server/actions/result";
 import { sendTestCardAction, setTeamsOnAction, type TeamsFormState } from "@/server/actions/settings/teams";
 import { Foot } from "./SettingsParts";
 import s from "./settings.module.css";
@@ -27,9 +28,11 @@ const time = (iso: string) => iso.slice(0, 16).replace("T", " ");
 
 export function TeamsSettings({ slug, on, appConfigured, hasTenant, hasChat, lastSent, lastFailed }: TeamsSettingsProps) {
   const t = useT();
-  const [sw, swAct, swPending] = useActionState<TeamsFormState, FormData>(setTeamsOnAction, {});
-  const [test, testAct, testPending] = useActionState<TeamsFormState, FormData>(sendTestCardAction, {});
-  const swStatus = sw.error ? t(sw.error) : sw.ok && sw.note ? t(sw.note) : undefined;
+  const [sw, swAct, swPending] = useActionState<TeamsFormState, FormData>(setTeamsOnAction, null);
+  const swBad = refusalOf(sw);
+  const [test, testAct, testPending] = useActionState<TeamsFormState, FormData>(sendTestCardAction, null);
+  const testBad = refusalOf(test);
+  const swStatus = swBad ? t(swBad.error) : sw?.ok ? t(sw.data.note) : undefined;
   return (
     <>
       <div data-testid="settings-teams-switch-card">
@@ -45,7 +48,7 @@ export function TeamsSettings({ slug, on, appConfigured, hasTenant, hasChat, las
             </div>
             {!appConfigured ? <div data-testid="settings-teams-hint"><Banner tone="warn">{t("settingsTeams.notConfigured")}</Banner></div> : null}
             {appConfigured && !hasTenant ? <div data-testid="settings-teams-hint"><Banner tone="warn">{t("settingsTeams.noTenant")}</Banner></div> : null}
-            <Foot status={swStatus} tone={sw.error ? "error" : undefined} statusTestId={sw.error ? "settings-teams-error" : swStatus ? "settings-teams-saved" : undefined}>
+            <Foot status={swStatus} tone={swBad ? "error" : undefined} statusTestId={swBad ? "settings-teams-error" : swStatus ? "settings-teams-saved" : undefined}>
               <button className={s.save} type="submit" disabled={swPending} data-testid="settings-teams-save">
                 {t("settingsTeams.save")}
               </button>
@@ -74,10 +77,10 @@ export function TeamsSettings({ slug, on, appConfigured, hasTenant, hasChat, las
               {t("settingsTeams.testSend")}
             </button>
           </form>
-          {test.error ? (
-            <p className={s.fieldError} role="alert" data-testid="settings-teams-test-error">{t(test.error, { error: test.detail ?? "" })}</p>
+          {testBad ? (
+            <p className={s.fieldError} role="alert" data-testid="settings-teams-test-error">{t(testBad.error, { error: testBad.detail ?? "" })}</p>
           ) : null}
-          {test.ok && test.note ? <p className={s.status} role="status" data-testid="settings-teams-test-result">{t(test.note)}</p> : null}
+          {test?.ok ? <p className={s.status} role="status" data-testid="settings-teams-test-result">{t(test.data.note)}</p> : null}
         </SectionCard>
       </div>
 

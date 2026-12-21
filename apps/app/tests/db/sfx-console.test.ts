@@ -67,7 +67,7 @@ afterAll(async () => {
 
 describe("SFX console", () => {
   it("saves the credentials with one audit row and the key as a secret field", async () => {
-    expect(await saveSuccessFactorsAction(form)).toEqual({ ok: true });
+    expect(await saveSuccessFactorsAction(form)).toEqual({ ok: true, data: null });
     const row = await getIntegration(acme.id, "successfactors");
     expect(row).toMatchObject({ on: true, hasSecret: true, settings: { apiHost: HOST, companyId: "Musterwerk", clientId: "client-abc", apiUserId: "NEXTUP_API" } });
     const audit = await rows("audit.connector.saved");
@@ -75,14 +75,14 @@ describe("SFX console", () => {
     expect(audit[0]).toMatchObject({ targetKind: "connector", targetId: "successfactors", changes: { key: { before: null, after: "set" } } });
     expect(JSON.stringify(audit[0])).not.toContain("PRIVATE KEY");
     // an empty key keeps the saved one
-    expect(await saveSuccessFactorsAction({ ...form, privateKey: "", clientId: "client-xyz" })).toEqual({ ok: true });
+    expect(await saveSuccessFactorsAction({ ...form, privateKey: "", clientId: "client-xyz" })).toEqual({ ok: true, data: null });
     expect((await getIntegration(acme.id, "successfactors"))?.hasSecret).toBe(true);
   });
 
   it("refuses a key that does not parse, a missing key and bad settings", async () => {
-    expect(await saveSuccessFactorsAction({ ...form, privateKey: "not a pem" })).toMatchObject({ ok: false, code: "invalid" });
-    expect(await saveSuccessFactorsAction({ ...form, privateKey: "" })).toMatchObject({ ok: false, code: "no-token" });
-    expect(await saveSuccessFactorsAction({ ...form, apiHost: "http://nope" })).toMatchObject({ ok: false, code: "invalid" });
+    expect(await saveSuccessFactorsAction({ ...form, privateKey: "not a pem" })).toMatchObject({ ok: false, error: "invalid" });
+    expect(await saveSuccessFactorsAction({ ...form, privateKey: "" })).toMatchObject({ ok: false, error: "no-token" });
+    expect(await saveSuccessFactorsAction({ ...form, apiHost: "http://nope" })).toMatchObject({ ok: false, error: "invalid" });
     expect(await getIntegration(acme.id, "successfactors")).toBeNull();
   });
 
@@ -106,25 +106,25 @@ describe("SFX console", () => {
 
   it("writes the directory audit when the source and on are switched, and Run now runs SuccessFactors", async () => {
     await saveSuccessFactorsAction(form);
-    expect(await runDirectoryNowAction()).toEqual({ ok: false, code: "switch-on-first" });
-    expect(await setDirectoryAction(true, "successfactors")).toEqual({ ok: true });
+    expect(await runDirectoryNowAction()).toEqual({ ok: false, error: "switch-on-first" });
+    expect(await setDirectoryAction(true, "successfactors")).toEqual({ ok: true, data: null });
     expect(await loadDirectoryStatus(acme.id)).toMatchObject({ on: true, source: "successfactors" });
     vi.stubGlobal("fetch", fakeSuccessFactors({ pages: PAGES, cert: keys.certPem }).fetch);
-    expect(await runDirectoryNowAction()).toEqual({ ok: true });
+    expect(await runDirectoryNowAction()).toEqual({ ok: true, data: null });
     const status = await loadDirectoryStatus(acme.id);
     expect(status.lastError).toBeNull();
     expect(status.counts.added).toBeGreaterThan(0);
-    expect(await setDirectoryAction(false, "successfactors")).toEqual({ ok: true });
+    expect(await setDirectoryAction(false, "successfactors")).toEqual({ ok: true, data: null });
     expect(await rows("audit.directory.on")).toHaveLength(1);
     expect(await rows("audit.directory.off")).toHaveLength(1);
   });
 
   it("refuses a read-only support session on every action", async () => {
     via = "support";
-    expect(await saveSuccessFactorsAction(form)).toEqual({ ok: false, code: "support-read-only" });
+    expect(await saveSuccessFactorsAction(form)).toEqual({ ok: false, error: "support-read-only" });
     expect(await testSuccessFactorsAction()).toEqual({ ok: false, detail: "support-read-only" });
-    expect(await setDirectoryAction(true, "graph")).toEqual({ ok: false, code: "support-read-only" });
-    expect(await runDirectoryNowAction()).toEqual({ ok: false, code: "support-read-only" });
+    expect(await setDirectoryAction(true, "graph")).toEqual({ ok: false, error: "support-read-only" });
+    expect(await runDirectoryNowAction()).toEqual({ ok: false, error: "support-read-only" });
     expect(await getIntegration(acme.id, "successfactors")).toBeNull();
     expect(await db.directoryRun.count({ where: { companyId: acme.id } })).toBe(0);
   });

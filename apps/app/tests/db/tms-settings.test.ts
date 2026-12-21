@@ -89,25 +89,25 @@ describe("TMS settings page", () => {
   it("switches Teams on only when the app and the tenant are configured, and audits each change", async () => {
     viewer = asViewer(adminId, "manager");
     unconfigure();
-    expect((await setTeamsOnAction({}, form({ slug: SLUG, on: "on" }))).error).toBe("settingsTeams.notConfigured");
+    expect(await setTeamsOnAction(null, form({ slug: SLUG, on: "on" }))).toMatchObject({ ok: false, error: "settingsTeams.notConfigured" });
     configure();
     await db.company.update({ where: { id: companyId }, data: { entraTenantId: null } });
-    expect((await setTeamsOnAction({}, form({ slug: SLUG, on: "on" }))).error).toBe("settingsTeams.noTenant");
+    expect(await setTeamsOnAction(null, form({ slug: SLUG, on: "on" }))).toMatchObject({ ok: false, error: "settingsTeams.noTenant" });
     expect(await db.integration.count({ where: { companyId } })).toBe(0);
     expect(await audits()).toHaveLength(0);
 
     await db.company.update({ where: { id: companyId }, data: { entraTenantId: "tenant-1" } });
-    expect((await setTeamsOnAction({}, form({ slug: SLUG, on: "on" }))).ok).toBe(true);
+    expect((await setTeamsOnAction(null, form({ slug: SLUG, on: "on" }))).ok).toBe(true);
     expect(await db.integration.findUniqueOrThrow({ where: { companyId_system: { companyId, system: "teams" } } })).toMatchObject({ on: true });
-    expect((await setTeamsOnAction({}, form({ slug: SLUG }))).ok).toBe(true);
+    expect((await setTeamsOnAction(null, form({ slug: SLUG }))).ok).toBe(true);
     expect((await db.integration.findUniqueOrThrow({ where: { companyId_system: { companyId, system: "teams" } } })).on).toBe(false);
     expect(await audits()).toHaveLength(2);
   });
 
   it("refuses everything for a non-admin", async () => {
     viewer = asViewer(leaderId, "leader");
-    expect((await setTeamsOnAction({}, form({ slug: SLUG, on: "on" }))).error).toBe("settingsTeams.forbidden");
-    expect((await sendTestCardAction({}, form({ slug: SLUG }))).error).toBe("settingsTeams.forbidden");
+    expect(await setTeamsOnAction(null, form({ slug: SLUG, on: "on" }))).toMatchObject({ ok: false, error: "settingsTeams.forbidden" });
+    expect(await sendTestCardAction(null, form({ slug: SLUG }))).toMatchObject({ ok: false, error: "settingsTeams.forbidden" });
     expect((await GET(new Request("http://x/tms-set/settings/teams/package"), { params })).status).toBe(404);
     expect(await db.integration.count({ where: { companyId } })).toBe(0);
     expect(fake.activities).toHaveLength(0);
@@ -128,16 +128,16 @@ describe("TMS settings page", () => {
 
   it("sends a test card that the fake receives in the admin's conversation, and says so when there is no chat", async () => {
     viewer = asViewer(adminId, "manager");
-    expect((await sendTestCardAction({}, form({ slug: SLUG }))).error).toBe("settingsTeams.testNoChat");
+    expect(await sendTestCardAction(null, form({ slug: SLUG }))).toMatchObject({ ok: false, error: "settingsTeams.testNoChat" });
     await saveConversation(companyId, { userId: adminId, aadObjectId: "aad-1", tenantId: "tenant-1", conversationId: "conv-admin", serviceUrl: fake.serviceUrl });
-    expect((await sendTestCardAction({}, form({ slug: SLUG }))).ok).toBe(true);
+    expect((await sendTestCardAction(null, form({ slug: SLUG }))).ok).toBe(true);
     expect(fake.activities).toHaveLength(1);
     expect(fake.activities[0].conversationId).toBe("conv-admin");
     expect(JSON.stringify(fake.activities[0].activity)).toContain("Test card from NextUp");
     expect(await audits()).toHaveLength(1);
 
     fake.failNext(500);
-    expect(await sendTestCardAction({}, form({ slug: SLUG }))).toMatchObject({ error: "settingsTeams.testFailed", detail: "Teams answered 500" });
+    expect(await sendTestCardAction(null, form({ slug: SLUG }))).toMatchObject({ error: "settingsTeams.testFailed", detail: "Teams answered 500" });
   });
 
   it("shows the last delivered card and the newest failure", async () => {
