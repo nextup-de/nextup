@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
-import { reasonHintAction, reasonHintAvailableAction } from "@/server/agent/hint";
+import { reasonHintAction, reasonHintAvailableAction } from "@/server/actions/agent-hint";
 import styles from "./ReasonHint.module.css";
 
 export function ReasonHint({ caseId, category, reason }: { caseId: string; category: string | null; reason: string }) {

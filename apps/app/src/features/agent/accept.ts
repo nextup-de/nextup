@@ -1,5 +1,5 @@
 // What an accepted or dismissed suggestion writes (plan AGT, D12, D13, D14, D15). Pure: the person, the reduced project, the suggestion and its
-// words in; the events to write, in order, or the reason none is written. The server action (server/agent/actions.ts) writes them in ONE
+// words in; the events to write, in order, or the reason none is written. The server action (server/actions/agent.ts) writes them in ONE
 // transaction under a lock and asks again inside it, so what is decided here is decided on the state it commits against.
 //
 // Every follow-up event is checked with `mayAppend` for the person who accepts, the Report's update included: the agent layer and the project

@@ -1,7 +1,7 @@
 "use client";
 // The first steps and the metric a planned project offers (P7.5:s2): the brief's own lines with the AI off, and the planning draft the desk stored for the
 // case when there is one and the viewer may read it (REM Q7.11). Reading a stored draft calls no model: the brain is asked only when someone presses the
-// button on the case (server/agent/plan.ts), never on a page load. People pick, nobody is told.
+// button on the case (server/actions/agent-plan.ts), never on a page load. People pick, nobody is told.
 // Shared by the planning board and the draft page, so both read the same hints.
 import { useEffect, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
@@ -10,7 +10,7 @@ import { withBrainSteps } from "@/features/projects/brain";
 import type { ReducedProject } from "@/features/projects/types";
 import { suggestedBaseline, suggestedSteps, type BaselineHint, type StepHint } from "@/features/projects/views";
 import { useLocale } from "@/i18n/client";
-import { loadPlanAction } from "@/server/agent/plan";
+import { loadPlanAction } from "@/server/actions/agent-plan";
 
 /** The steps and the metric of a stored planning draft, as the hints take them. */
 export function planHints(draft: PlanDraft | null): { steps: string[]; metric: { name: string; unit: string; better: "up" | "down" } | null } {

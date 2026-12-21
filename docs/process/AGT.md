@@ -79,7 +79,7 @@ The agent drafts and a person decides; it never sends, moves, closes, decides, a
 3. **A suggestion** is the event `agent.suggested` (kind, references, the id of its words) and its words in `AgentText`, written together. Three kinds:
    *Unblock* (a nudge to the owner of a step, riding on a clock fact), *Report* (the week's update, from the check-in day while that week has none) and
    *Plan* (one proposed step). It waits in the Agent tab and in one inbox row for the lead (kind `suggestion`, ask `part`); nobody is mailed (D18).
-4. **Accept, edit, dismiss** (`server/agent/actions.ts`). The lead or a manager accepts; a sponsor may accept or dismiss a Report. The person may edit
+4. **Accept, edit, dismiss** (`server/actions/agent.ts`). The lead or a manager accepts; a sponsor may accept or dismiss a Report. The person may edit
    the words first (nudge up to 600 characters, Report 1 to 4000, a Plan's step title 1 to 120). Acceptance is **one transaction under a lock per
    company and project**: the flag, the rights, the suggestion's state, the project, the words and the active people are read again inside it, and the
    `agent.accepted` event, its follow-up (a Report's `project.update`, a Plan's `project.step.added`, each checked with `mayAppend` for the accepting

@@ -4,9 +4,9 @@
 // the idea's title; nothing is stored, nothing blocks or changes the no, and any failure is null, which the sheet shows as nothing. Never throws.
 import { onDeskOf } from "@/features/cases/selectors";
 import { localeForUser } from "@/i18n/server";
-import { askBrainHint } from "./brain";
-import { caseContext, type CaseContext } from "./case-context";
-import { agentGateFor } from "./gate";
+import { askBrainHint } from "@/server/agent/brain";
+import { caseContext, type CaseContext } from "@/server/agent/case-context";
+import { agentGateFor } from "@/server/agent/gate";
 
 /** The desk and managers; the same people who may answer the case. */
 const mayHint = (c: CaseContext): boolean => c.viewer.role === "manager" || onDeskOf(c.kase, c.viewer.me);

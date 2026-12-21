@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
-import { loadPlanAction, requestPlanAction, type PlanData } from "@/server/agent/plan";
+import { loadPlanAction, requestPlanAction, type PlanData } from "@/server/actions/agent-plan";
 import { CasePlanDraft } from "./CasePlanDraft";
 import styles from "./CasePlanPanel.module.css";
 

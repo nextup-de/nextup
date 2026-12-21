@@ -7,7 +7,7 @@ import { agentTabOf, type AgentTab } from "@/features/agent/view";
 import { agentStateOf } from "@/features/agent/reduce";
 import type { SuggestionText } from "@/features/agent/types";
 import type { ReducedProject } from "@/features/projects/types";
-import { loadSuggestionTextsAction } from "@/server/agent/actions";
+import { loadSuggestionTextsAction } from "@/server/actions/agent";
 
 /** The tab, or null when this person has none on this page; `failed` when the words could not be read. `load`: the tab is the one on show. */
 export function useAgentTab(p: ReducedProject, load: boolean): { view: AgentTab | null; failed: boolean } {

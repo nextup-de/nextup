@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { answerFormAction, type AnswerOutcome } from "@/app/[company]/(app)/forms/[formId]/actions";
+import { answerFormAction, type AnswerOutcome } from "@/server/actions/forms";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { EVENT_BUDGET } from "@/features/projects/pages";
 import type { FormField } from "@/features/projects/types";
