@@ -36,7 +36,6 @@ export function actedByMe(c: ReducedCase, me: Me): Acted | null {
 }
 
 export const deskOf = (state: State, me: Me) => state.cases.filter((c) => onDeskOf(c, me) && (c.open || c.status === "asked"));
-export const clearedByMe = (state: State, me: Me) => state.cases.filter((c) => actedByMe(c, me) !== null);
 
 // The seats that hold an open or asked case (or its escalation), in the order the seats are listed.
 export function deskSeats(state: State): SeatRow[] {

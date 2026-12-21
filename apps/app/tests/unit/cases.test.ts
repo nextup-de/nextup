@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { appendEvent, emptyLog, type CaseEvent, type CaseEventType, type EventLog, type EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { meFor, type Me } from "@/features/auth/identity";
-import { actedByMe, clearedByMe, cosignedOf, deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
+import { actedByMe, cosignedOf, deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { LOCAL_SEED } from "@/features/demo";
 import { seatByLabel } from "@/features/demo/identity";
@@ -70,7 +70,6 @@ describe("reduce", () => {
     expect(c.decided?.reason).toBe("not responsible");
     expect(inboxOf(S, meOf("T. Vogel")).length).toBe(5);
     expect(actedByMe(c, meOf("T. Vogel"))).toBe("decided");
-    expect(clearedByMe(S, meOf("T. Vogel")).length).toBe(1);
   });
 
   it("case.handed moves the case to the other inbox; ledger counts it", () => {
@@ -107,7 +106,6 @@ describe("reduce", () => {
     expect(deskOf(asked, meOf("T. Vogel")).length, "but it is still on the desk").toBe(6);
     const back = reduce(SEED, logOf(as(userOf("T. Vogel"), ev("case.asked", "T. Vogel", "c2", { text: "Which belt?" })), ev("case.answered", "S. Dahl", "c2", { text: "40 mm" }, 1)));
     expect(actedByMe(find(back.cases, "c2"), meOf("T. Vogel")), "answered → back on the desk, not cleared").toBeNull();
-    expect(clearedByMe(back, meOf("T. Vogel")).length).toBe(0);
   });
 
   it("day.advanced ages every open case; a fresh case crosses the promise", () => {

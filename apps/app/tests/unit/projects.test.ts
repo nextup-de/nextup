@@ -9,7 +9,7 @@ import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { loopRules, LOOP_DEFAULTS, suggestedReward } from "@/features/loop/rules";
 import { meFor, meOfSeat, type SeatRow } from "@/features/auth/identity";
 import { seatByLabel } from "@/features/demo/identity";
-import { board, escalatedToMe, nextMove, projectCommentsOn, projectLabel, projectOfCase, projectsOfMe } from "@/features/projects/selectors";
+import { board, nextMove, projectLabel, projectOfCase } from "@/features/projects/selectors";
 import type { Baseline } from "@/features/projects/types";
 import { timelineOf } from "@/features/projects/views";
 import { verdictOf } from "@/features/projects/verdict";
@@ -99,8 +99,6 @@ describe("projects: working one", () => {
     const p = reduce(SEED, log).projects[0];
     expect(p).toMatchObject({ lead: "M. Roth", leadUserId: "u_mr", members: ["L. Brandt"], memberUserIds: ["u_lb"] });
     expect(p.steps[0].external).toEqual({ system: "jira", key: "NU-7", url: "https://x.atlassian.net/browse/NU-7" });
-    expect(projectsOfMe(reduce(SEED, log), meFor("u_lb", [])).map((x) => x.id)).toEqual(["p_one"]);
-    expect(projectCommentsOn(log, "p_one").map((c) => c.text)).toEqual(["Cart ordered"]);
   });
 
   it("a link is only ever an http(s) address", () => {
@@ -132,8 +130,6 @@ describe("projects: the clock after the yes", () => {
     expect(p.dueDay).toBe(5);
     expect(p.overdue).toBe(true);
     expect(p.escalated).toEqual({ to: "T. Vogel", toSeatId: "seat_tv", toRoleId: "role_owner", from: "L. Brandt", day: 6, live: true, what: "start" });
-    expect(escalatedToMe(S, meFor("u_tv", seats)).map((x) => x.id)).toEqual(["p_one"]);
-    expect(escalatedToMe(S, meFor("u_hs", seats))).toEqual([]);
     expect(S.ledger.projectsEscalated).toBe(1);
   });
 

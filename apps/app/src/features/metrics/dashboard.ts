@@ -8,23 +8,6 @@ import { savedPerYear } from "./impact";
 import { hiddenTiles, periodRange, scopeCases, unitSubtree, waitLedger } from "./ledger";
 import type { Baseline, DashboardData, LedgerFacts, LedgerInput, Period, PilotMetricKey, Tile, TileId, TrendMonth } from "./types";
 
-/** One point of the "cases raised per month" line, in the chart's 0-100 box. */
-export type TrendPoint = { x: number; y: number; v: number };
-
-/** Points spread from 4% to 96% across, 0 at the bottom and `yMax` at the top. */
-export function trendPoints(values: readonly number[], yMax: number): TrendPoint[] {
-  const step = values.length > 1 ? 92 / (values.length - 1) : 0;
-  return values.map((v, i) => ({ v, x: 4 + i * step, y: 100 - (Math.min(v, yMax) / yMax) * 100 }));
-}
-
-/** The SVG line through the points, and the area under it down to the baseline. */
-export function trendPaths(points: readonly TrendPoint[]): { line: string; area: string } {
-  if (!points.length) return { line: "", area: "" };
-  const line = points.map((p, i) => (i ? "L" : "M") + p.x.toFixed(2) + " " + p.y.toFixed(2)).join(" ");
-  const first = points[0], last = points[points.length - 1];
-  return { line, area: `${line} L${last.x.toFixed(2)} 100 L${first.x.toFixed(2)} 100 Z` };
-}
-
 const MONTHS = [
   "ideas.monthJan", "ideas.monthFeb", "ideas.monthMar", "ideas.monthApr", "ideas.monthMay", "ideas.monthJun",
   "ideas.monthJul", "ideas.monthAug", "ideas.monthSep", "ideas.monthOct", "ideas.monthNov", "ideas.monthDec",
@@ -58,9 +41,6 @@ export function shares(values: readonly number[]): number[] {
   const total = values.reduce((a, v) => a + v, 0);
   return values.map((v) => (total ? Math.round((v / total) * 100) : 0));
 }
-
-/** 0.84 -> the stroke offset that leaves 84% of a ring of circumference `c` drawn. */
-export const ringOffset = (share: number, c = 213.6) => (c * (1 - Math.max(0, Math.min(1, share)))).toFixed(1);
 
 // ── the six tiles as text ───────────────────────────────────────────────
 

@@ -60,22 +60,6 @@ export function ideaDoc(x: DocInput, locale: Locale = DEFAULT_LOCALE): IdeaDoc {
   };
 }
 
-/** The same document as plain text, for "Copy text" and for sending on in a message. */
-export function docText(d: IdeaDoc, locale: Locale = DEFAULT_LOCALE): string {
-  const t = (key: MessageKey, params?: Record<string, string | number>) => translate(locale, key, params);
-  const out: string[] = [d.title, `${d.author} · ${d.team} · ${d.date}`, t("ideas.docGoesTo", { receiver: d.receiver }), "", t("ideas.docSummary"), d.summary, "", t("ideas.docIdea"), d.description];
-  if (d.details.length) out.push("", t("ideas.docDetails"), ...d.details.map((l) => "- " + l));
-  out.push("", t("ideas.docAssessment"), ...d.dials.map((x) => "- " + t("ideas.docDialLine", { label: x.label, level: x.level, score: x.score, note: x.note })));
-  out.push(t("ideas.docAdvice", { name: d.advice.name, why: d.advice.why }), d.pattern);
-  const facts = d.dials.flatMap((x) => x.facts.map((f) => `- [${f.source}] ${f.text}`));
-  if (facts.length) out.push("", t("ideas.docChecked"), ...facts);
-  if (d.open.length) out.push("", t("ideas.docOpen"), ...d.open.map((o) => "- " + o));
-  out.push("", t("ideas.docSimilar"), ...(d.similar.length ? d.similar.map((s) => `- ${s.title} (${s.status}${s.by ? ", " + s.by : ""})`) : ["- " + t("ideas.docNone")]));
-  if (d.conversation.length) out.push("", t("ideas.docHow"), ...d.conversation.map((l) => `${l.who === "coach" ? t("ideas.docCoach") : d.author}: ${l.text}`));
-  out.push("", t("ideas.docSources"), ...d.sources.map((s, i) => `${i + 1}. ${s.name} - ${s.where}`), "", t("ideas.docDisclaimer"));
-  return out.join("\n");
-}
-
 /** A name for the downloaded PDF: the title, safe for a file system. */
 export const docFileName = (d: IdeaDoc) => d.title.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60) || "idea";
 

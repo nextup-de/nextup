@@ -64,12 +64,6 @@ const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 type Say = (key: MessageKey, params?: Record<string, string | number>) => string;
 const sayIn = (locale: Locale): Say => (key, params) => translate(locale, key, params);
 
-// "12 points to publish" / "Ready to publish".
-export function toGo(overall: number, threshold: number, locale: Locale = DEFAULT_LOCALE): string {
-  const n = threshold - overall;
-  return n <= 0 ? translate(locale, "ideas.coachToGoReady") : translate(locale, "ideas.coachToGo", { count: n });
-}
-
 // What the benchmark says is a message of the catalog (benchmarks.ts), in the page's language; the coach finds it again by its key, so every
 // table below is keyed by the benchmark's message key and the sentence is the coach's own key (plan REM, K1).
 

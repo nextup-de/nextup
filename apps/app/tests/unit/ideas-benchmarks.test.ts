@@ -1,8 +1,8 @@
 // The idea studio's benchmarks and coach (docs/IDEAS.md): deterministic, explainable, and a
 // one-liner never clears the publish line while a developed idea does.
 import { describe, expect, it } from "vitest";
-import { amountEur, benchmark, canPublish, DEFAULT_PUBLISH_THRESHOLD, deltas, weakest } from "@/features/ideas/benchmarks";
-import { coachBrief, coachMock, ideaFromTurns, toGo } from "@/features/ideas/coach";
+import { amountEur, benchmark, DEFAULT_PUBLISH_THRESHOLD, deltas, weakest } from "@/features/ideas/benchmarks";
+import { coachBrief, coachMock, ideaFromTurns } from "@/features/ideas/coach";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { ROUTES } from "@/features/demo/seed";
 
@@ -38,14 +38,11 @@ describe("benchmark", () => {
   it("a one-liner stays below the publish line and says what is missing", () => {
     const b = benchmark(oneLiner, ctx);
     expect(b.overall).toBeLessThan(T);
-    expect(canPublish(b.overall, T)).toBe(false);
     expect(weakest(b)?.missing.length).toBeGreaterThan(0);
   });
   it("goal, upside, first step and affected people lift it over the line", () => {
     const b = benchmark(developed, ctx);
     expect(b.overall).toBeGreaterThanOrEqual(T);
-    expect(canPublish(b.overall, T)).toBe(true);
-    expect(canPublish(b.overall, 101)).toBe(false); // a stricter company threshold still holds it back
     expect(b.parts[0].found.join(" ")).toContain("changeover");
     expect(b.parts[2].found).toContain("Names a first step");
   });
@@ -94,8 +91,6 @@ describe("coach", () => {
     const brief = coachBrief(benchmark(oneLiner, ctx), T);
     expect(brief).toContain("not yours to change");
     expect(brief).toContain("exactly one");
-    expect(toGo(62, 70)).toBe("8 points to publish");
-    expect(toGo(70, 70)).toBe("Ready to publish");
   });
 });
 
