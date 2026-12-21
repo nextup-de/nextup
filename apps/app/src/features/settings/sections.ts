@@ -1,6 +1,7 @@
 // The settings frame: which sections /<company>/settings has, and how far setup is (ADM D7, D14).
 // Pure: the layout and the index page fetch the counts and hand them in.
 import type { MessageKey } from "@/i18n";
+import type { SetupCounts } from "./types";
 
 export type SettingsSectionKey = "company" | "rules" | "approvals" | "calendar" | "org" | "routing" | "members" | "importExport" | "notifications" | "webhooks" | "apiTokens" | "signIn" | "supportAccess" | "teams" | "areas" | "privacy" | "audit" | "goLive" | "pilotReport";
 export type SettingsGroup = "start" | "company" | "structure" | "data";
@@ -34,7 +35,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
 export const SETTINGS_MENU: readonly SettingsSection[] = SETTINGS_SECTIONS.filter((s) => s.menu !== false);
 
 export type SetupStep = "company" | "units" | "roles" | "routes" | "members" | "done";
-export type SetupCounts = { named: boolean; units: number; seats: number; routes: number; members: number };
+export type { SetupCounts } from "./types";
 
 /** The first step not yet done. Derived from what exists, never stored. */
 export function setupStep(c: SetupCounts): SetupStep {
