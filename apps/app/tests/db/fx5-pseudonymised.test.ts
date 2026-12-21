@@ -6,7 +6,7 @@ import { SCIM_LINK_ISSUER } from "@/features/identity";
 import { toSeedJson } from "@/features/demo/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
-import { applyDirectoryDelta } from "@/lib/db/directory";
+import { applyDirectoryDelta } from "@/server/directory/apply";
 import { formerCheck } from "@/lib/db/former";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
