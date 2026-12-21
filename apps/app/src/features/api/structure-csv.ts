@@ -63,61 +63,79 @@ const same = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.le
 
 type Table = { rows: { line: number; row: number; get: (c: string) => string }[]; ok: boolean };
 
+type Fail = (file: FileKind, line: number, column: string, message: ImportMessage, values?: CsvError["values"]) => void;
+/** What every part of the check shares: the current structure, the plan it fills and the errors it collects. */
+type Check = { current: Current; plan: Plan; errors: CsvError[]; fail: Fail };
+/** Roles by unit key + title: the current ones by id, and every one that exists once the files are applied. */
+type RoleIndex = { roleRefs: Set<string>; curRoleRefById: Map<string, RoleRef> };
+
 export function checkStructureCsv(files: StructureFiles, current: Current): CheckResult {
   const errors: CsvError[] = [];
   const plan: Plan = {
     units: [], roles: [], members: [], routes: [],
     same: { units: 0, roles: 0, members: 0, routes: 0 }, ignored: {}, rows: {},
   };
-  const fail = (file: FileKind, line: number, column: string, message: ImportMessage, values?: CsvError["values"]) =>
+  const fail: Fail = (file, line, column, message, values) =>
     errors.push({ file, line, column, message, ...(values ? { values } : {}) });
+  const c: Check = { current, plan, errors, fail };
+  const tables = { units: readTable(c, files, "units"), roles: readTable(c, files, "roles"), members: readTable(c, files, "members"), routes: readTable(c, files, "routes") };
+  const unitKeys = checkUnits(c, tables.units);
+  const roles = checkRoles(c, tables.roles, unitKeys);
+  checkMembers(c, tables.members, roles);
+  checkRoutes(c, tables.routes, roles);
 
-  const read = (kind: FileKind): Table | null => {
-    const text = files[kind];
-    if (text === undefined) return null;
-    const p = parseCsv(text);
-    plan.rows[kind] = p.rows.length;
-    if (p.unterminated) fail(kind, p.lines.at(-1) ?? 1, "", "settingsImport.errQuote");
-    const header = p.header.map((h) => h.toLowerCase());
-    const missing = REQUIRED[kind].filter((c) => !header.includes(c));
-    for (const c of missing) fail(kind, 1, c, "settingsImport.errColumnMissing", { column: c });
-    const extra = p.header.filter((h) => h && !COLUMNS[kind].includes(h.toLowerCase()));
-    if (extra.length) plan.ignored[kind] = extra;
-    if (p.rows.length > MAX_ROWS) {
-      fail(kind, 0, "", "settingsImport.errRows", { max: MAX_ROWS });
-      return { rows: [], ok: false };
-    }
-    if (missing.length) return { rows: [], ok: false };
-    return {
-      ok: true,
-      rows: p.rows.map((cells, i) => ({
-        line: p.lines[i], row: i + 1,
-        get: (c) => (cells[header.indexOf(c)] ?? "").trim(),
-      })),
-    };
+  const order = (e: CsvError) => KINDS.indexOf(e.file);
+  errors.sort((a, b) => order(a) - order(b) || a.line - b.line);
+  return { ok: errors.length === 0, errors, plan };
+}
+
+function readTable({ plan, fail }: Check, files: StructureFiles, kind: FileKind): Table | null {
+  const text = files[kind];
+  if (text === undefined) return null;
+  const p = parseCsv(text);
+  plan.rows[kind] = p.rows.length;
+  if (p.unterminated) fail(kind, p.lines.at(-1) ?? 1, "", "settingsImport.errQuote");
+  const header = p.header.map((h) => h.toLowerCase());
+  const missing = REQUIRED[kind].filter((c) => !header.includes(c));
+  for (const c of missing) fail(kind, 1, c, "settingsImport.errColumnMissing", { column: c });
+  const extra = p.header.filter((h) => h && !COLUMNS[kind].includes(h.toLowerCase()));
+  if (extra.length) plan.ignored[kind] = extra;
+  if (p.rows.length > MAX_ROWS) {
+    fail(kind, 0, "", "settingsImport.errRows", { max: MAX_ROWS });
+    return { rows: [], ok: false };
+  }
+  if (missing.length) return { rows: [], ok: false };
+  return {
+    ok: true,
+    rows: p.rows.map((cells, i) => ({
+      line: p.lines[i], row: i + 1,
+      get: (c) => (cells[header.indexOf(c)] ?? "").trim(),
+    })),
   };
-  const tables = { units: read("units"), roles: read("roles"), members: read("members"), routes: read("routes") };
+}
 
-  // Duplicate keys inside one file.
-  const unique = <T extends { line: number }>(kind: FileKind, column: string, rows: T[], id: (r: T) => string, show: (r: T) => string) => {
-    const seen = new Map<string, number>();
-    for (const r of rows) {
-      const k = id(r);
-      const first = seen.get(k);
-      if (first !== undefined) fail(kind, r.line, column, "settingsImport.errDuplicate", { key: show(r), a: first, b: r.line });
-      else seen.set(k, r.line);
-    }
-  };
+/** Duplicate keys inside one file. */
+function unique<T extends { line: number }>({ fail }: Check, kind: FileKind, column: string, rows: T[], id: (r: T) => string, show: (r: T) => string) {
+  const seen = new Map<string, number>();
+  for (const r of rows) {
+    const k = id(r);
+    const first = seen.get(k);
+    if (first !== undefined) fail(kind, r.line, column, "settingsImport.errDuplicate", { key: show(r), a: first, b: r.line });
+    else seen.set(k, r.line);
+  }
+}
 
-  // ---- units
+/** The units file; returns every unit key that exists once it is applied. */
+function checkUnits(c: Check, table: Table | null): Set<string> {
+  const { current, plan, errors, fail } = c;
   const curUnitByKey = new Map(current.units.map((u) => [u.key, u]));
   const curUnitKeyById = new Map(current.units.map((u) => [u.id, u.key]));
   const unitKeys = new Set(curUnitByKey.keys());
   const parentOf = new Map<string, string | null>(current.units.map((u) => [u.key, u.parentId ? (curUnitKeyById.get(u.parentId) ?? null) : null]));
-  if (tables.units?.ok) {
-    const rows = tables.units.rows;
+  if (table?.ok) {
+    const rows = table.rows;
     for (const r of rows) unitKeys.add(r.get("key"));
-    unique("units", "key", rows, (r) => r.get("key"), (r) => r.get("key"));
+    unique(c, "units", "key", rows, (r) => r.get("key"), (r) => r.get("key"));
     const valid: UnitPlan[] = [];
     for (const r of rows) {
       const key = r.get("key");
@@ -162,8 +180,11 @@ export function checkStructureCsv(files: StructureFiles, current: Current): Chec
     };
     valid.forEach(place);
   }
+  return unitKeys;
+}
 
-  // ---- roles
+function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleIndex {
+  const { current, plan, errors, fail } = c;
   const curUnitById = new Map(current.units.map((u) => [u.id, u]));
   const curRoleByRef = new Map<string, Current["roles"][number]>();
   const curRoleRefById = new Map<string, RoleRef>();
@@ -181,10 +202,10 @@ export function checkStructureCsv(files: StructureFiles, current: Current): Chec
   const holdersOf = new Map<string, number>();
   for (const h of current.holders) holdersOf.set(h.roleId, (holdersOf.get(h.roleId) ?? 0) + 1);
 
-  if (tables.roles?.ok) {
-    const rows = tables.roles.rows;
+  if (table?.ok) {
+    const rows = table.rows;
     for (const r of rows) roleRefs.add(roleId({ unitKey: r.get("unit_key"), title: r.get("title") }));
-    unique("roles", "title", rows, (r) => roleId({ unitKey: r.get("unit_key"), title: r.get("title") }), (r) => `${r.get("unit_key")} / ${r.get("title")}`);
+    unique(c, "roles", "title", rows, (r) => roleId({ unitKey: r.get("unit_key"), title: r.get("title") }), (r) => `${r.get("unit_key")} / ${r.get("title")}`);
     const valid: RolePlan[] = [];
     for (const r of rows) {
       const unitKey = r.get("unit_key");
@@ -239,17 +260,20 @@ export function checkStructureCsv(files: StructureFiles, current: Current): Chec
     };
     valid.forEach(place);
   }
+  return { roleRefs, curRoleRefById };
+}
 
-  // ---- members
+function checkMembers(c: Check, table: Table | null, { roleRefs, curRoleRefById }: RoleIndex) {
+  const { current, plan, errors, fail } = c;
   const curByEmail = new Map(current.members.map((m) => [m.email.toLowerCase(), m]));
   const seatOfUser = new Map<string, Set<string>>();
   for (const h of current.holders) {
     const ref = curRoleRefById.get(h.roleId);
     if (h.userId && ref) seatOfUser.set(h.userId, (seatOfUser.get(h.userId) ?? new Set()).add(roleId(ref)));
   }
-  if (tables.members?.ok) {
-    const rows = tables.members.rows;
-    unique("members", "email", rows, (r) => r.get("email").toLowerCase(), (r) => r.get("email"));
+  if (table?.ok) {
+    const rows = table.rows;
+    unique(c, "members", "email", rows, (r) => r.get("email").toLowerCase(), (r) => r.get("email"));
     const demoted: number[] = [];
     let managers = current.members.filter((m) => m.active && m.role === "manager").length;
     for (const r of rows) {
@@ -285,12 +309,14 @@ export function checkStructureCsv(files: StructureFiles, current: Current): Chec
     // Never leave the company without a manager: nobody could open these settings again.
     if (managers < 1 && demoted.length) fail("members", demoted[0], "app_role", "settingsImport.errNoManager");
   }
+}
 
-  // ---- routes
+function checkRoutes(c: Check, table: Table | null, { roleRefs, curRoleRefById }: RoleIndex) {
+  const { current, plan, errors, fail } = c;
   const curRouteByKey = new Map(current.rules.map((x) => [x.key, x]));
-  if (tables.routes?.ok) {
-    const rows = tables.routes.rows;
-    unique("routes", "key", rows, (r) => r.get("key"), (r) => r.get("key"));
+  if (table?.ok) {
+    const rows = table.rows;
+    unique(c, "routes", "key", rows, (r) => r.get("key"), (r) => r.get("key"));
     for (const r of rows) {
       const key = r.get("key");
       const keywords = list(r.get("keywords"));
@@ -306,10 +332,6 @@ export function checkStructureCsv(files: StructureFiles, current: Current): Chec
       else plan.routes.push({ op: cur ? "change" : "add", line: r.line, key, keywords, owner });
     }
   }
-
-  const order = (e: CsvError) => KINDS.indexOf(e.file);
-  errors.sort((a, b) => order(a) - order(b) || a.line - b.line);
-  return { ok: errors.length === 0, errors, plan };
 }
 
 /** The structure as the four files (comma separated, UTF-8). Never a login code, token, secret or personnel number. */
