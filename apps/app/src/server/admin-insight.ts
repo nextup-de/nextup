@@ -1,7 +1,7 @@
 // The two read-only admin pages for the software team: what each company's knowledge looks like
 // (and what a model would be told), and how the router's proposals fared. Every function checks
 // the admin cookie itself - they are also reached from a route handler, not only from a page.
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { SEED } from "@/features/demo/seed";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { companyBrief, NO_KNOWLEDGE, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";

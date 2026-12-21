@@ -39,7 +39,7 @@ afterAll(async () => {
 describe("INB channel rule saved", () => {
   it("a manager saving the rule for loop as both stores {loop: both}", async () => {
     viewer = asViewer("manager", "inb-s", "manager");
-    expect(await saveNoticeChannelsAction("inb-s", {}, form({ "rule:loop": "both", "rule:raised": "sms", "rule:other": "mail" }))).toEqual({ ok: true });
+    expect(await saveNoticeChannelsAction("inb-s", null, form({ "rule:loop": "both", "rule:raised": "sms", "rule:other": "mail" }))).toEqual({ ok: true, data: null });
     expect(await stored("manager")).toEqual({ loop: "both" });
     const audit = await db.auditEvent.findFirst({ where: { companyId: ids.manager.companyId, action: "audit.settings.notifications" } });
     expect(audit?.changes).toMatchObject({ "noticeChannels.loop": { before: "teams-else-mail", after: "both" } });
@@ -47,19 +47,19 @@ describe("INB channel rule saved", () => {
 
   it("a manager can put a group back to the default", async () => {
     viewer = asViewer("manager", "inb-s", "manager");
-    await saveNoticeChannelsAction("inb-s", {}, form({ "rule:loop": "mail", "rule:digest": "mail" }));
+    await saveNoticeChannelsAction("inb-s", null, form({ "rule:loop": "mail", "rule:digest": "mail" }));
     expect(await stored("manager")).toEqual({ loop: "mail", digest: "mail" });
-    await saveNoticeChannelsAction("inb-s", {}, form({ "rule:loop": "teams-else-mail", "rule:digest": "mail" }));
+    await saveNoticeChannelsAction("inb-s", null, form({ "rule:loop": "teams-else-mail", "rule:digest": "mail" }));
     expect(await stored("manager")).toEqual({ digest: "mail" });
   });
 
   it("a member cannot, and nobody signed in cannot", async () => {
     viewer = asViewer("manager", "inb-s", "manager");
-    await saveNoticeChannelsAction("inb-s", {}, form({ "rule:loop": "both" }));
+    await saveNoticeChannelsAction("inb-s", null, form({ "rule:loop": "both" }));
     viewer = asViewer("member", "inb-s", "member");
-    expect((await saveNoticeChannelsAction("inb-s", {}, form({ "rule:loop": "mail" }))).error).toBe("settingsCompany.forbidden");
+    expect(await saveNoticeChannelsAction("inb-s", null, form({ "rule:loop": "mail" }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     viewer = null;
-    expect((await saveNoticeChannelsAction("inb-s", {}, form({ "rule:loop": "mail" }))).error).toBe("settingsCompany.forbidden");
+    expect(await saveNoticeChannelsAction("inb-s", null, form({ "rule:loop": "mail" }))).toEqual({ ok: false, error: "settingsCompany.forbidden" });
     expect(await stored("manager")).toEqual({ loop: "both" });
   });
 });

@@ -2,7 +2,8 @@
 // D19, D24). Fixed days, no clock; every result is a seat id, a case or a count per desk and carries no person. Flat tests (D32).
 import { expect, it } from "vitest";
 import type { ReducedProject } from "@/features/projects/types";
-import { awayCoverSeat, awayOn, overflowSeat, seatPresent, takeBackable } from "@/features/overload/away";
+import { awayCoverSeat, overflowSeat, seatPresent, takeBackable } from "@/features/overload/away";
+import { awayOn } from "@/features/overload/reduce";
 import { deskLoads, deskWork } from "@/features/overload/load";
 import { above, away, back, ev, handed, raise, stateOf } from "./fixture";
 

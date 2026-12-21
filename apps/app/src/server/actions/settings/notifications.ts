@@ -15,13 +15,14 @@ import { retryOutboxRow } from "@/lib/db/outbox-retry";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
-import type { SettingsFormState } from "./company";
+import { fail, ok } from "../result";
+import type { SettingsFormState, SettingsResult } from "./company";
 import { formText } from "@/lib/utils/form";
 
-export async function saveNotificationsSwitchAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveNotificationsSwitchAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsCompany.forbidden" };
+  if (!viewer) return fail("settingsCompany.forbidden");
   const on = formText(form, "on") === "on";
   const saved = await audited(
     viewer.companyId,
@@ -39,15 +40,15 @@ export async function saveNotificationsSwitchAction(_prev: SettingsFormState, fo
       return row?.notifications ?? null;
     },
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   revalidatePath(`${companyPrefix(slug)}/settings/notifications`);
-  return { ok: true };
+  return ok();
 }
 
 /** How the company's notices travel (INB-C1, D6): one rule per notice group. Managers only; the company is the guard's, never the form's. */
-export async function saveNoticeChannelsAction(slug: string, _prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveNoticeChannelsAction(slug: string, _prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsCompany.forbidden" };
+  if (!viewer) return fail("settingsCompany.forbidden");
   const rules = noticeChannelsFromForm(form);
   const stored = storedNoticeChannels(rules);
   const saved = await audited(
@@ -70,9 +71,9 @@ export async function saveNoticeChannelsAction(slug: string, _prev: SettingsForm
       return row?.noticeChannels ?? null;
     },
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   revalidatePath(`${companyPrefix(slug)}/settings/notifications`);
-  return { ok: true };
+  return ok();
 }
 
 /** Whether Teams is connected for the company (the message platform button, Paper "Messages · interactions" 3). Says nothing about any one person. */
@@ -98,12 +99,12 @@ export async function myTeamsReachableAction(slug: string): Promise<boolean> {
   return !!integration?.on && !!tenant?.entraTenantId && !!chat;
 }
 
-export async function retryOutboxAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function retryOutboxAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const slug = formText(form, "slug");
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsCompany.forbidden" };
+  if (!viewer) return fail("settingsCompany.forbidden");
   const id = formText(form, "id");
-  if (!id || !(await retryOutboxRow(viewer.companyId, id))) return { error: "settingsNotifications.retryGone" };
+  if (!id || !(await retryOutboxRow(viewer.companyId, id))) return fail("settingsNotifications.retryGone");
   revalidatePath(`${companyPrefix(slug)}/settings/notifications`);
-  return { ok: true };
+  return ok();
 }

@@ -17,10 +17,14 @@ import { loadLoopRules, saveLoopRules } from "@/lib/db/loop";
 import { loadCompanyRules, saveCompanyRules } from "@/lib/db/rules";
 import { settingsActor } from "@/server/audit/record";
 import { revalidateSetup } from "@/server/setup-paths";
+import { type ActionResult, fail, ok } from "../result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 
-export type SettingsFormState = { ok?: boolean; error?: MessageKey; field?: string };
+/** What a settings form action answers; a refusal may name the field it is about. */
+export type SettingsResult = ActionResult<null, MessageKey, { field?: string }>;
+/** The form's state for `useActionState`: null until the first submit. */
+export type SettingsFormState = SettingsResult | null;
 
 function fieldsOf(form: FormData): FormFields {
   const out: FormFields = {};
@@ -32,27 +36,27 @@ function fieldsOf(form: FormData): FormFields {
 }
 
 /** The guard, then the parse; the caller gets the viewer and the checked values or a state to return. */
-type Begun<T> = { state: SettingsFormState } | { state?: undefined; viewer: Viewer; slug: string; value: T };
+type Begun<T> = { state: SettingsResult } | { state?: undefined; viewer: Viewer; slug: string; value: T };
 async function begin<T>(form: FormData, parse: (f: FormFields) => Parsed<T>): Promise<Begun<T>> {
   const fields = fieldsOf(form);
   const slug = typeof fields.slug === "string" ? fields.slug : "";
   const viewer = slug ? await companyAdminOf(slug) : null;
-  if (!viewer) return { state: { error: "settingsCompany.forbidden" } };
+  if (!viewer) return { state: fail("settingsCompany.forbidden") };
   const parsed = parse(fields);
-  if (!parsed.ok) return { state: { error: parsed.error, field: parsed.field } };
+  if (!parsed.ok) return { state: fail(parsed.error, { field: parsed.field }) };
   return { viewer, slug, value: parsed.value };
 }
 
-function done(slug: string, section: string): SettingsFormState {
+function done(slug: string, section: string): SettingsResult {
   revalidatePath(`${companyPrefix(slug)}/settings/${section}`);
   revalidateSetup();
-  return { ok: true };
+  return ok();
 }
 
 // The profile's free texts are written as set/replaced/removed only: they are prose that may name people (D9).
 const PROFILE_TEXTS = ["vision", "mission", "principles", "businessModel", "complianceRules"] as const;
 
-export async function saveCompanyAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveCompanyAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const r = await begin(form, parseCompanyForm);
   if (r.state) return r.state;
   const { companyId, name: by } = r.viewer;
@@ -78,11 +82,11 @@ export async function saveCompanyAction(_prev: SettingsFormState, form: FormData
       return auditChanges(was, { name, mark, ...profile }, PROFILE_TEXTS);
     },
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   return done(r.slug, "company");
 }
 
-export async function saveRulesAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveRulesAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const r = await begin(form, parseRulesForm);
   if (r.state) return r.state;
   const { companyId, userId } = r.viewer;
@@ -98,12 +102,12 @@ export async function saveRulesAction(_prev: SettingsFormState, form: FormData):
       await saveLoopRules(companyId, r.value.loop, tx);
     },
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   invalidateFlags(r.slug);
   return done(r.slug, "rules");
 }
 
-export async function saveCalendarAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveCalendarAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const r = await begin(form, parseCalendarForm);
   if (r.state) return r.state;
   const { companyId } = r.viewer;
@@ -117,6 +121,6 @@ export async function saveCalendarAction(_prev: SettingsFormState, form: FormDat
     }),
     (tx) => saveCalendar(companyId, after, r.viewer.userId, tx),
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   return done(r.slug, "calendar");
 }

@@ -2,7 +2,7 @@
 // with a Microsoft account that holds the NextUp.Admin app role. Not a user account: the admin area
 // sits outside the role system.
 import { redirect } from "next/navigation";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthTitle } from "@/components/auth/AuthTitle";

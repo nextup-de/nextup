@@ -1,7 +1,7 @@
 // Routing review (the console, ITC/D3): every raise of the stack's own company, the route the router
 // proposed, and whether people kept it. See features/admin/decisions.ts for the verdicts.
 import { notFound, redirect } from "next/navigation";
-import { isAdmin } from "@/server/actions/admin";
+import { isAdmin } from "@/server/admin-auth";
 import { consoleCompany } from "@/server/console-guard";
 import { decisionData } from "@/server/admin-insight";
 import { adminBase } from "@/features/admin/nav";

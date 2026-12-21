@@ -65,6 +65,9 @@ api/                   route handlers (health; auth in Phase 2)
 - **No dead code:** `npm run lint` runs `knip` (`apps/app/knip.ts`) and fails on a file nothing imports and on an
   export nobody imports. Used only in its own file: drop the `export`. Used nowhere: delete it. A file that must stay
   without an importer (a script run by hand, a feature not wired yet) goes into `knip.ts` with a comment saying why.
+- **No import cycles:** `npm run lint` runs `scripts/check-cycles.mjs` and fails when files import each other round a
+  loop (value imports, re-exports and `import()`; `import type` does not count). Break one by moving the shared piece
+  down into its own file. The few that stay, in files the check may not change alone, are listed in the script.
 - **Nothing named `data/`** - the repo `.gitignore` ignores that folder name everywhere.
 
 ## Contracts and decisions

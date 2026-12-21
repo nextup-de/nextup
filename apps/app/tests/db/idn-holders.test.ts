@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NO_KNOWLEDGE, type Knowledge } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog } from "@/lib/db/events";
-import { loadHolderOf, loadSeats, loadUsersOfRole } from "@/lib/db/holders";
+import { loadSeats } from "@/lib/db/holders";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 
 const db = getDb();
@@ -55,16 +55,6 @@ describe("IDN holder helpers", () => {
     const seats = await loadSeats(a.id);
     expect(seats.map((s) => s.label)).toEqual(["Second", "First", "Third", "Empty"]);
     expect(seats.some((s) => s.userId === userB)).toBe(false);
-  });
-
-  it("loadHolderOf gives the user's first seat, and null for a user of another company", async () => {
-    expect((await loadHolderOf(a.id, userA))?.label).toBe("Second");
-    expect(await loadHolderOf(a.id, userB)).toBeNull();
-  });
-
-  it("loadUsersOfRole gives the role's distinct users", async () => {
-    expect(await loadUsersOfRole(a.id, roleA)).toEqual([userA]);
-    expect(await loadUsersOfRole(a.id, roleA2)).toEqual([userA2]);
   });
 
   it("loadLog returns each event's actorUserId", async () => {

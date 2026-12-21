@@ -14,7 +14,7 @@ import { loadSeats } from "@/lib/db/holders";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { loadSeed } from "@/lib/db/companies";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
-import { caseView, inboxView, metricInputs, visibleCaseIds } from "@/lib/db/projections/readers";
+import { caseView, visibleCaseIds } from "@/lib/db/projections/readers";
 import { visibleTo } from "@/lib/db/projections/visible";
 import { writeStructure } from "@/lib/db/structure-writes";
 
@@ -183,15 +183,13 @@ describe("VIS projections match the reducer", () => {
 describe("VIS projection readers", () => {
   beforeAll(appendThirty);
 
-  it("lists the escalated case on the deputy's inbox", async () => {
+  it("shows the escalated case to the deputy", async () => {
     await rebuildProjections(companyId);
     const seats = await loadSeats(companyId);
     const knowledge = await loadKnowledge(companyId);
     const me = meOfSeat(deputySeat, seats);
     const keys = viewerKeys(me, "leader", unitsOf(me, knowledge));
-    const inbox = await inboxView(companyId, keys, me);
-    expect(inbox.map((r) => r.caseId)).toContain("n5");
-    expect(inbox.every((r) => r.open)).toBe(true);
+    expect(await visibleCaseIds(companyId, keys, WINDOW)).toContain("n5");
   });
 
   it("gives a member their own and shared cases only", async () => {
@@ -221,8 +219,6 @@ describe("VIS projection readers", () => {
     const keys = await visibleTo(companyId, ids.manager);
     expect(await visibleCaseIds(companyId, keys, WINDOW)).not.toContain("other-case");
     expect(await caseView(companyId, "other-case")).toBeNull();
-    expect((await metricInputs(companyId, -1_000_000, 1_000_000)).map((r) => r.caseId)).not.toContain("other-case");
     expect(await visibleCaseIds(otherId, keys, WINDOW)).toEqual(["other-case"]);
-    expect(await inboxView(otherId, keys, meFor(ids.manager, []))).toEqual([]);
   });
 });

@@ -18,7 +18,7 @@ import {
 import { companyUrl } from "@/features/tenant/urls";
 import { translate } from "@/i18n";
 import { localeForUser } from "@/i18n/server";
-import { recordAiCall } from "@/lib/db/ai-usage";
+import { recordAiCall } from "@/server/ai/record-call";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import {
   claimContextRun, companiesWithContextMailDue, companiesWithRunningContext, expireContextDrafts, finishContextRun, loadContextRun, markContextMailed,

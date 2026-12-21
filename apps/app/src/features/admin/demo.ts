@@ -10,7 +10,7 @@
 import { SEED } from "@/features/demo/seed";
 import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
 import { companyUrl } from "@/features/tenant/urls";
-import type { CompanyRow, PilotRequestRow } from "./rows";
+import type { CompanyRow } from "./rows";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -48,60 +48,4 @@ export function demoCompanies(): CompanyRow[] {
       hasTotp: false,
     })),
   }));
-}
-
-/** Three plausible requests, so the list shows its two states: waiting, and already replied to. */
-export function demoPilotRequests(): PilotRequestRow[] {
-  return [
-    {
-      id: "demo-pr-1",
-      name: "K. Berger",
-      company: "Berger Zerspanungstechnik",
-      email: "k.berger@example.com",
-      decision: "I decide together with my brother, who runs production.",
-      council: "no",
-      message:
-        "140 people, two sites. Improvement ideas come up in every shift meeting and none of them have an owner a week later. We would start with one department.",
-      createdAt: daysAgo(1),
-      handledAt: null,
-      notes: "",
-      replies: [],
-    },
-    {
-      id: "demo-pr-2",
-      name: "S. Dietrich",
-      company: "Norddeutsche Kunststoffwerke",
-      email: "s.dietrich@example.com",
-      decision: "I can sign a pilot; a rollout goes to the management board.",
-      council: "yes",
-      message: "The works council will want to see what is anonymous and what is not before we start.",
-      createdAt: daysAgo(4),
-      handledAt: null,
-      notes: "Call booked for Thursday - bring the anonymity one-pager.",
-      replies: [],
-    },
-    {
-      id: "demo-pr-3",
-      name: "A. Fuchs",
-      company: "Fuchs Antriebstechnik",
-      email: "a.fuchs@example.com",
-      decision: "Me, for the pilot budget.",
-      council: "not sure",
-      message: "Saw the dashboard at the trade fair. Which of the numbers are measured and which are estimates?",
-      createdAt: daysAgo(9),
-      handledAt: daysAgo(8),
-      notes: "",
-      replies: [
-        {
-          id: "demo-reply-1",
-          to: "a.fuchs@example.com",
-          subject: "Re: your NextUp pilot request - Fuchs Antriebstechnik",
-          body:
-            "Hello A. Fuchs,\n\nThe cycle times and the owner counts are measured from the case log; the savings figure is an estimate and is labelled as one.\n\nBest regards,\nThe NextUp team",
-          via: "smtp",
-          sentAt: daysAgo(8),
-        },
-      ],
-    },
-  ];
 }

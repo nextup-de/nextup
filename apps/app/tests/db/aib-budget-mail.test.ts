@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AI_BUDGET_TEMPLATE, monthKey } from "@/features/ai/budget-mail";
 import { EMPTY_SEED } from "@/features/demo";
 import { toSeedJson } from "@/features/demo/parse";
-import { recordAiCall } from "@/lib/db/ai-usage";
+import { recordAiCall } from "@/server/ai/record-call";
 import { getDb } from "@/lib/db/client";
 import { warnAiBudget } from "@/server/notify/ai-budget";
 

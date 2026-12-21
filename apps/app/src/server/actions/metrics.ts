@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { baselineFromCsv } from "@/features/metrics/baseline";
 import { breakdownCsv, csvFileName } from "@/features/metrics/csv";
-import type { Baseline, DashboardData } from "@/features/metrics/types";
+import type { Baseline } from "@/features/metrics/types";
 import { workdayOf } from "@/features/clock/calendar";
 import { createT } from "@/i18n";
 import { localeForUser } from "@/i18n/server";
@@ -28,12 +28,6 @@ function cleanInput(input: DashboardInput): DashboardInput {
     kind: (KINDS as readonly unknown[]).includes(input?.kind) ? input.kind : "30d",
     unitId: typeof input?.unitId === "string" && input.unitId !== "" ? input.unitId : null,
   };
-}
-
-export async function loadDashboardAction(slug: string, input: DashboardInput): Promise<ActionResult<DashboardData, Forbidden>> {
-  const viewer = await companyAdminOf(slug);
-  if (!viewer) return fail("forbidden");
-  return ok(await dashboardData(viewer.companyId, cleanInput(input)));
 }
 
 export async function exportDashboardCsvAction(

@@ -47,8 +47,6 @@ export const mail = defineMessages({
     noticeNoteTeams: "Route owner notified in Teams.",
     noticeBy: "NextUp",
     noticeUntitled: "Untitled",
-    noticeNoOwner: "This route has no owner with an email address, so there is nobody to write to.",
-    noticeNoteNotSaved: "The owner was emailed, but the note on the case could not be saved: {error}",
 
     // ── features/loop/notice.ts
     inToday: "today",
@@ -273,8 +271,6 @@ export const mail = defineMessages({
     noticeNoteTeams: "Routenverantwortliche Person in Teams benachrichtigt.",
     noticeBy: "NextUp",
     noticeUntitled: "Ohne Titel",
-    noticeNoOwner: "Diese Route hat keine verantwortliche Person mit E-Mail-Adresse, also gibt es niemanden zum Anschreiben.",
-    noticeNoteNotSaved: "Die verantwortliche Person wurde angeschrieben, aber die Notiz am Fall konnte nicht gespeichert werden: {error}",
 
     inToday: "heute",
     inTomorrow: "morgen",

@@ -36,7 +36,6 @@ const assist = await import("@/server/actions/assist-admin");
 const connectors = await import("@/server/actions/console-connectors");
 const directory = await import("@/server/actions/directory-admin");
 const ideas = await import("@/server/actions/ideas-admin");
-const m365 = await import("@/server/actions/m365");
 const totp = await import("@/server/actions/settings/totp-reset");
 const successFactors = await import("@/server/actions/successfactors-admin");
 const support = await import("@/server/actions/support-access");
@@ -45,6 +44,7 @@ const tickets = await import("@/server/actions/tickets");
 const { openGrant } = await import("@/lib/db/support-grants");
 const { breakGlassBy } = await import("@/features/admin/break-glass");
 const { supportBy } = await import("@/server/admin-session");
+const { isAdmin } = await import("@/server/admin-auth");
 
 const db = getDb();
 const SLUG = "fx1-co";
@@ -78,8 +78,6 @@ const WRITES: Record<string, () => Promise<unknown>> = {
   "actions/directory-admin#setDirectoryAction": () => directory.setDirectoryAction(true, "entra"),
   "actions/directory-admin#runDirectoryNowAction": () => directory.runDirectoryNowAction(),
   "actions/ideas-admin#saveIdeaSettingsAction": () => ideas.saveIdeaSettingsAction({} as never, form({ publishThreshold: "50" })),
-  "actions/m365#setM365SearchAction": () => m365.setM365SearchAction(form({ m365Search: "on" })),
-  "actions/m365#disconnectEveryoneAction": () => m365.disconnectEveryoneAction(),
   "actions/settings/totp-reset#adminResetTotpAction": () => totp.adminResetTotpAction({}, form({ slug: SLUG, userId })),
   "actions/successfactors-admin#saveSuccessFactorsAction": () => successFactors.saveSuccessFactorsAction({}),
   "actions/successfactors-admin#testSuccessFactorsAction": () => successFactors.testSuccessFactorsAction(),
@@ -90,16 +88,14 @@ const WRITES: Record<string, () => Promise<unknown>> = {
 };
 
 /** These answer nothing; only the database shows that they were refused. */
-const SILENT = new Set(["actions/assist-admin#deleteDocumentAction", "actions/m365#setM365SearchAction", "actions/m365#disconnectEveryoneAction"]);
+const SILENT = new Set(["actions/assist-admin#deleteDocumentAction"]);
 
 /** Exports of the same modules that are not console writes, and why. */
 const NOT_WRITES: Record<string, string> = {
-  "actions/admin#isAdmin": "a read",
   "actions/admin#ownCompanyRow": "a read; covered below",
   "actions/admin#adminSignIn": "the way in",
   "actions/admin#adminSignOut": "the way out",
   "actions/support-access#supportSignIn": "the way in",
-  "actions/m365#disconnectM365Action": "a person's own connection, by company session",
   "actions/settings/totp-reset#enrolledManagersAction": "a company admin, by company session",
   "actions/settings/totp-reset#resetTotpAction": "a company admin, by company session",
   "actions/tickets#reportTicket": "a person's report, by company session",
@@ -207,15 +203,15 @@ describe("FX1 console writes", () => {
 
   it("End now and a closed window stop access at once, not only writes", async () => {
     await asSupport(false);
-    expect(await admin.isAdmin()).toBe(true);
+    expect(await isAdmin()).toBe(true);
     expect(await admin.ownCompanyRow()).not.toBeNull();
 
     await db.supportGrant.updateMany({ where: { companyId }, data: { revokedAt: new Date() } });
-    expect(await admin.isAdmin()).toBe(false);
+    expect(await isAdmin()).toBe(false);
     expect(await admin.ownCompanyRow()).toBeNull();
 
     asClosedBreakGlass();
-    expect(await admin.isAdmin()).toBe(false);
+    expect(await isAdmin()).toBe(false);
     expect(cookie).toBeUndefined();
   });
 
@@ -226,8 +222,8 @@ describe("FX1 console writes", () => {
       "actions/admin#setStackAdminAction",
       "actions/admin#setEntraTenantAction",
       "actions/assist-admin#deleteDocumentAction",
-      "actions/m365#setM365SearchAction",
-      "actions/m365#disconnectEveryoneAction",
+      "actions/console-connectors#setConsoleM365",
+      "actions/console-connectors#disconnectEveryoneConsole",
       "actions/settings/totp-reset#adminResetTotpAction",
     ]) {
       const before = await fingerprint();
@@ -238,7 +234,7 @@ describe("FX1 console writes", () => {
     // The shared code on a demo company works as before.
     await db.company.update({ where: { id: companyId }, data: { stage: "demo", entraTenantId: null } });
     cookie = signAdmin(exp(), SECRET, undefined, true, "break-glass");
-    expect(await admin.isAdmin()).toBe(true);
+    expect(await isAdmin()).toBe(true);
     await WRITES["actions/admin#setEntraTenantAction"]();
     expect((await db.company.findUniqueOrThrow({ where: { id: companyId } })).entraTenantId).toBe(TENANT);
   });

@@ -9,7 +9,7 @@
 // whether the schema in front of us is the schema this build expects.
 import { getDb } from "./client";
 
-export type TableCounts = {
+type TableCounts = {
   companies: number;
   people: number;
   events: number;

@@ -16,7 +16,8 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
-import type { SettingsFormState } from "./company";
+import { fail, ok } from "../result";
+import type { SettingsFormState, SettingsResult } from "./company";
 import { companyAdminOf } from "./guard";
 
 const asRecord = (c: ApprovalConfig): Record<string, unknown> => Object.fromEntries(approvalConfigRows(c).map((r) => [r.key, r.value]));
@@ -25,14 +26,14 @@ const asRecord = (c: ApprovalConfig): Record<string, unknown> => Object.fromEntr
 async function save(
   form: FormData,
   change: (current: ApprovalConfig, ctx: { roleIds: string[]; routeKeys: string[] }) => Checked<ApprovalConfig>,
-): Promise<SettingsFormState> {
+): Promise<SettingsResult> {
   const slug = form.get("slug");
   const viewer = typeof slug === "string" && slug !== "" ? await companyAdminOf(slug) : null;
-  if (!viewer || typeof slug !== "string") return { error: "settingsCompany.forbidden" };
+  if (!viewer || typeof slug !== "string") return fail("settingsCompany.forbidden");
   const { companyId, userId } = viewer;
   const [current, knowledge] = await Promise.all([loadApprovalConfig(companyId), loadKnowledge(companyId)]);
   const next = change(current, { roleIds: knowledge.roles.map((r) => r.id), routeKeys: knowledge.rules.map((r) => r.key) });
-  if (!next.ok) return { error: next.error, field: next.field };
+  if (!next.ok) return fail(next.error, { field: next.field });
   const saved = await audited(
     companyId,
     () => ({
@@ -41,16 +42,16 @@ async function save(
     }),
     (tx) => saveApprovalConfig(companyId, next.value, userId, tx),
   );
-  if (!saved.ok) return { error: "settingsCompany.auditFailed" };
+  if (!saved.ok) return fail("settingsCompany.auditFailed");
   for (const section of ["approvals", "routing", "rules"]) revalidatePath(`${companyPrefix(slug)}/settings/${section}`);
-  return { ok: true };
+  return ok();
 }
 
 /** Settings -> Approvals: the review switch, role, days and deputy, the approval days, the rules and the councils. The route modes, the triage role and the fallback role stay. */
-export async function saveApprovalsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveApprovalsAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   const slug = form.get("slug");
   const viewer = typeof slug === "string" && slug !== "" ? await companyAdminOf(slug) : null;
-  if (!viewer) return { error: "settingsCompany.forbidden" };
+  if (!viewer) return fail("settingsCompany.forbidden");
   // A council's first meeting is a date in the form and a working day in the config: the company's calendar converts it.
   const cal = await loadCalendar(viewer.companyId);
   const dayOfDate = (iso: string): number | null => {
@@ -61,7 +62,7 @@ export async function saveApprovalsAction(_prev: SettingsFormState, form: FormDa
 }
 
 /** Settings -> Routing: the triage role and the review mode of each route. Everything else of the config stays. */
-export async function saveRoutingReviewAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveRoutingReviewAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   return save(form, (current, ctx) => {
     const parsed = parseRoutingReviewForm(form, ctx.routeKeys, ctx.roleIds);
     if (!parsed.ok) return parsed;
@@ -72,7 +73,7 @@ export async function saveRoutingReviewAction(_prev: SettingsFormState, form: Fo
 }
 
 /** Settings -> Rules: the fallback desk role. Everything else of the config stays. */
-export async function saveFallbackRoleAction(_prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+export async function saveFallbackRoleAction(_prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   return save(form, (current, ctx) => {
     const parsed = parseFallbackRoleForm(form, ctx.roleIds);
     if (!parsed.ok) return parsed;

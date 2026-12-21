@@ -457,7 +457,7 @@ jobs:
     needs: guard
     if: needs.guard.outputs.heavy == 'true' && needs.guard.outputs.app == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30  # the suite runs 16-19 min; a retried test pushed it past 20 on train #1204
     services:
       postgres:
         image: postgres:17

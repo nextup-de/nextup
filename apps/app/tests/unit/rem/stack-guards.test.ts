@@ -21,7 +21,7 @@ vi.mock("@/lib/db/client", () => ({
   }),
 }));
 vi.mock("@/server/audit/record", () => ({ PLATFORM_ACTOR: { kind: "platform" }, recordAudit: async () => undefined }));
-vi.mock("@/server/tickets-sync", () => ({
+vi.mock("@/server/ops", () => ({
   opsConfig: () => ({ url: "https://ops.test", token: "t", secret: "s" }),
   call: async (_ops: unknown, path: string, init?: RequestInit) => {
     if (init?.method === "POST") { store.posted.push(JSON.parse(String(init.body))); return new Response("{}", { status: 200 }); }

@@ -8,7 +8,6 @@ import { getDb, TenantScopeError } from "@/lib/db/client";
 import {
   claimLease,
   companiesWithIntegrationOn,
-  deleteIntegration,
   getIntegration,
   integrationSecrets,
   JIRA,
@@ -151,10 +150,7 @@ describe("recording a round", () => {
 });
 
 describe("removing", () => {
-  it("deleting the integration removes the row and its secrets; deleting the company removes the rest", async () => {
-    expect(await deleteIntegration(globex.id, JIRA)).toBe(true);
-    expect(await deleteIntegration(globex.id, JIRA)).toBe(false);
-    expect(await integrationSecrets(globex.id, JIRA)).toBeNull();
+  it("deleting the company removes its integrations", async () => {
     await db.company.delete({ where: { id: acme.id } });
     expect(await db.integration.count({ where: { companyId: acme.id } })).toBe(0);
   });

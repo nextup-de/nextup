@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const token = vi.hoisted(() => ({ value: "tok-SECRET-9" as string | null }));
 vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => token.value) }));
 
-import { itemOf, listFolder, versionsOf } from "@/server/files/graph-files";
+import { listFolder, versionsOf } from "@/server/files/graph-files";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, "../../fixtures/graph-files", name), "utf8"));
 const viewer = { companyId: "c1", userId: "u1" };
@@ -86,10 +86,7 @@ it("FIL graph files: nextLink is returned but followed only when the caller pass
   expect(calls).toHaveLength(2);
 });
 
-it("FIL graph files: an item and its versions read through the share, and a foreign item id is refused before Graph is asked", async () => {
-  fake("share-root.json");
-  expect(await itemOf(viewer, SHARE, "")).toMatchObject({ state: "ok", row: { name: "Supplier", isFolder: true } });
-  calls = [];
+it("FIL graph files: an item's versions read through the share, and a foreign item id is refused before Graph is asked", async () => {
   fake("share-root.json", "versions.json");
   const out = await versionsOf(viewer, SHARE, "01ABC1");
   expect(out).toEqual({ state: "ok", versions: [{ id: "3.0", modifiedAt: "2026-11-02T08:00:00Z", modifiedBy: "L. Brandt", size: 48211 }, { id: "2.0", modifiedAt: "2026-10-20T08:00:00Z", modifiedBy: "H. Sander", size: 40100 }] });

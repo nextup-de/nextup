@@ -102,10 +102,6 @@ export async function touchDevice(companyId: string, id: string, now: Date): Pro
   await getDb().floorDevice.updateMany({ where: { id, companyId }, data: { lastUsedAt: now } });
 }
 
-export async function removeDevice(companyId: string, id: string): Promise<void> {
-  await getDb().floorDevice.deleteMany({ where: { id, companyId } });
-}
-
 // ── Floor codes ──────────────────────────────────────────────────────────────────────────────────
 
 /** Sets or replaces a person's floor code. Throws when another person in this company already has the same code. */

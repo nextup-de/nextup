@@ -17,7 +17,7 @@ import { policyFor } from "@/features/admin/stages";
 import { singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
-import { call, opsConfig } from "@/server/tickets-sync";
+import { call, opsConfig } from "@/server/ops";
 
 const g = globalThis as unknown as { __nextupDemoLogins?: Promise<void> | null };
 

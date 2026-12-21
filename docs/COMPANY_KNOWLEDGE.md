@@ -46,8 +46,7 @@ returns the seed with `depts`, `people`, `routes`, `goals`, `promiseDays`, `outc
   otherwise. `EMPTY_SEED` carries no acme content.
 - `rowsFromSeed` goes the other way: it writes the demo structure into the tables when a company
   is created from the demo template. `npm run db:seed` and the admin "demo" template use it.
-- `holdersOfRole(knowledge, roleId)` / `loadHoldersOfRole(companyId, roleId)` give a role's
-  holders by `sort`; `[]` for an unknown role.
+- `holdersOfRole(knowledge, roleId)` gives a role's holders by `sort`; `[]` for an unknown role.
 
 **`CompanyRule`** (`companyId`, `key`, `value` JSON, primary key `(companyId, key)`) holds the
 rules, checked by `src/features/knowledge/rules.ts`; a missing key or an invalid value gives the

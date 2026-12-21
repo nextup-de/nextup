@@ -15,7 +15,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { claimClockLease, recordClockRun, releaseClockLease } from "@/lib/db/clock-lease";
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
-import { fallbackSeat } from "@/features/cases/stamp";
+import { fallbackSeat } from "@/features/cases/fallback-seat";
 import { seatAbove } from "@/features/knowledge";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { beforeAgentRun, writeAgentDue } from "./writers/agent";

@@ -3,8 +3,6 @@
 // same shapes as server/files. Uploads, deletes and requests change it in memory only; a reload starts again.
 import { extOf, kindOf, type FileRow, type FolderAnswer, type VersionsAnswer } from "@/features/files/items";
 
-/** Where the demo folder sits: the breadcrumb above the project's own folder. */
-export const DEMO_TRAIL = ["Shared documents", "Supplier data"] as const;
 const BASE = "https://acme.sharepoint.com/sites/purchasing/Shared%20Documents/Supplier%20data";
 
 /**

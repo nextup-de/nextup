@@ -113,12 +113,6 @@ export async function setIntegrationOn(companyId: string, system: string, on: bo
   return true;
 }
 
-/** Remove the integration row (secrets included). True when there was one. */
-export async function deleteIntegration(companyId: string, system: string, client: Tx | Db = getDb()): Promise<boolean> {
-  const r = await client.integration.deleteMany({ where: { companyId, system } });
-  return r.count > 0;
-}
-
 /** The companies that have this system switched on - what the once-a-minute loop walks. */
 export async function companiesWithIntegrationOn(system: string): Promise<{ id: string; slug: string }[]> {
   // A relation filter from Company, which the tenant guard does not look into; the rows returned are companies, not tenant rows.

@@ -68,24 +68,3 @@ export function validatePilotRequest(r: PilotRequest): PilotErrors {
 
   return e;
 }
-
-export function isRealRequest(r: PilotRequest): boolean {
-  return Object.keys(validatePilotRequest(r)).length === 0;
-}
-
-/** The pre-filled e-mail, for when there is no database to save into. */
-export function pilotMailto(to: string, r: PilotRequest): string {
-  const subject = `Pilot request - ${r.company || r.name}`;
-  const body = [
-    `Name: ${r.name}`,
-    `Company: ${r.company}`,
-    `Work e-mail: ${r.email}`,
-    `Works council: ${r.council}`,
-    "",
-    "The decision that keeps waiting:",
-    r.decision,
-    "",
-    r.message,
-  ].join("\n");
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}

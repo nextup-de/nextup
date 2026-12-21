@@ -4,6 +4,7 @@
 import { useActionState } from "react";
 import type { ApprovalConfig } from "@/features/approvals/types";
 import type { Knowledge } from "@/features/knowledge";
+import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import { saveRoutingReviewAction } from "@/server/actions/settings/approvals";
 import type { SettingsFormState } from "@/server/actions/settings/company";
@@ -16,7 +17,8 @@ type Props = { v: RoutingState; slug: string; knowledge: Knowledge; approvals: A
 
 export function RoutingReviewForm({ v, slug, knowledge: k, approvals, demo }: Props) {
   const t = useT();
-  const [reviewState, reviewAct, reviewPending] = useActionState<SettingsFormState, FormData>(saveRoutingReviewAction, {});
+  const [reviewState, reviewAct, reviewPending] = useActionState<SettingsFormState, FormData>(saveRoutingReviewAction, null);
+  const reviewBad = refusalOf(reviewState);
   return (
     <form id={REVIEW_FORM} action={reviewAct} className={s.card} data-testid="settings-routing-review-form">
       <input type="hidden" name="slug" value={slug} />
@@ -32,9 +34,9 @@ export function RoutingReviewForm({ v, slug, knowledge: k, approvals, demo }: Pr
         </select>
       )}
       <p className={s.help}>{t("approvals.triageHint")}</p>
-      {reviewState.error ? <p className={s.fieldError} role="alert" data-testid="settings-routing-review-error">{t(reviewState.error)}</p> : null}
+      {reviewBad ? <p className={s.fieldError} role="alert" data-testid="settings-routing-review-error">{t(reviewBad.error)}</p> : null}
       <div className={r.reviewFoot}>
-        {reviewState.ok ? <span className={r.note} role="status" data-testid="settings-routing-review-saved">{t("approvals.saved")}</span> : demo ? <span className={r.note}>{t("approvals.demoOff")}</span> : <span />}
+        {reviewState?.ok ? <span className={r.note} role="status" data-testid="settings-routing-review-saved">{t("approvals.saved")}</span> : demo ? <span className={r.note}>{t("approvals.demoOff")}</span> : <span />}
         <button type="submit" className={s.save} disabled={reviewPending || demo} data-testid="settings-routing-review-save">{reviewPending ? t("settingsCompany.saving") : t("settingsCompany.save")}</button>
       </div>
     </form>

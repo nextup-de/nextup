@@ -11,20 +11,6 @@ export function isStage(value: string): value is Stage {
   return (STAGES as readonly string[]).includes(value);
 }
 
-/** What each stage means, so the dropdown is not four words with no definition. */
-export function stageMeaning(stage: Stage, promiseDays: number): string {
-  switch (stage) {
-    case "demo":
-      return "Our content, shown to prospects. Demo tools on.";
-    case "sandbox":
-      return "Their people, our data - they are trying it out.";
-    case "pilot":
-      return `Their real cases, with the ${promiseDays}-working-day promise running.`;
-    case "live":
-      return "In production. Treat the data as theirs.";
-  }
-}
-
 /**
  * Whether a stage move ends every session of the company: leaving `demo`, or moving back to a lower
  * stage. sandbox -> pilot -> live keep everyone signed in.
@@ -91,11 +77,4 @@ export function holdsRealPeople(stage: string): boolean {
 export function canMoveStage(from: string, to: string): boolean {
   if (!isStage(to)) return false;
   return !(to === "demo" && holdsRealPeople(from));
-}
-
-/** The next step, or null at the end. Lets the page offer one button instead of a dropdown. */
-export function nextStage(current: string): Stage | null {
-  const i = (STAGES as readonly string[]).indexOf(current);
-  if (i < 0 || i === STAGES.length - 1) return null;
-  return STAGES[i + 1];
 }

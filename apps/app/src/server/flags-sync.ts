@@ -11,7 +11,7 @@ import { invalidateFlags } from "@/features/flags";
 import { toFlagSettings } from "@/features/flags/resolve";
 import { singleCompany } from "@/features/tenant/urls";
 import { companyForFlags, replaceFlagOverrides } from "@/lib/db/flags";
-import { call, opsConfig } from "@/server/tickets-sync";
+import { call, opsConfig } from "@/server/ops";
 
 const g = globalThis as unknown as { __nextupFlagsPull?: Promise<void> | null };
 

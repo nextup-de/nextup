@@ -4,7 +4,8 @@
 // and a seat, never a person, and no Due ranks anything.
 import { byClock } from "@/features/clock/actor";
 import type { ReducedCase, State } from "@/features/cases/reducer";
-import { awayCoverSeat, awayOn, overflowSeat } from "@/features/overload/away";
+import { awayCoverSeat, overflowSeat } from "@/features/overload/away";
+import { awayOn } from "@/features/overload/reduce";
 import { deskLoads } from "@/features/overload/load";
 import { overloadOf } from "@/features/overload/reduce";
 import type { Due, SeatAbove } from "../due";

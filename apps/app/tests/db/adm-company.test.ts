@@ -61,10 +61,10 @@ afterAll(async () => {
 describe("ADM company settings", () => {
   it("saves the company and its profile for the admin's company only", async () => {
     viewer = asViewer("managerA", "adm-a", "manager");
-    const r = await saveCompanyAction({}, form({
+    const r = await saveCompanyAction(null, form({
       slug: "adm-a", name: "Alpha GmbH", mark: "AG", vision: "v", mission: "m", principles: "one\ntwo", businessModel: "b", complianceRules: "no names",
     }));
-    expect(r).toEqual({ ok: true });
+    expect(r).toEqual({ ok: true, data: null });
     const a = await db.company.findUniqueOrThrow({ where: { slug: "adm-a" } });
     expect(a).toMatchObject({ name: "Alpha GmbH", mark: "AG" });
     const p = await db.companyProfile.findUniqueOrThrow({ where: { companyId: ids.managerA.companyId } });
@@ -75,7 +75,7 @@ describe("ADM company settings", () => {
 
   it("saves the rules and the loop rules, and the seed reads them back", async () => {
     viewer = asViewer("managerA", "adm-a", "manager");
-    expect(await saveRulesAction({}, form(RULES))).toEqual({ ok: true });
+    expect(await saveRulesAction(null, form(RULES))).toEqual({ ok: true, data: null });
     const seed = await seedOf("adm-a");
     expect(seed).toMatchObject({ promiseDays: 4, outcomeDays: 20, spend: { limitEur: 900, text: "Up to 900 euros" } });
     expect(seed.loop).toMatchObject({
@@ -88,8 +88,8 @@ describe("ADM company settings", () => {
 
   it("saves the calendar and loadCalendar reads it back", async () => {
     viewer = asViewer("managerA", "adm-a", "manager");
-    const r = await saveCalendarAction({}, form({ slug: "adm-a", region: "DE-BY", workdays: ["1", "2", "3", "4"], extraHolidays: "2026-12-24", extraWorkdays: "" }));
-    expect(r).toEqual({ ok: true });
+    const r = await saveCalendarAction(null, form({ slug: "adm-a", region: "DE-BY", workdays: ["1", "2", "3", "4"], extraHolidays: "2026-12-24", extraWorkdays: "" }));
+    expect(r).toEqual({ ok: true, data: null });
     expect(await loadCalendar(ids.managerA.companyId)).toEqual({ region: "DE-BY", workdays: [1, 2, 3, 4], extraHolidays: ["2026-12-24"], extraWorkdays: [] });
     expect(await loadCalendar(ids.managerB.companyId)).toMatchObject({ region: "DE", workdays: [1, 2, 3, 4, 5] });
     expect((await seedOf("adm-a")).clock).toMatchObject({ mode: "workdays", calendar: { region: "DE-BY" } });
@@ -97,17 +97,17 @@ describe("ADM company settings", () => {
 
   it("returns the message key and writes nothing for a bad value", async () => {
     viewer = asViewer("managerA", "adm-a", "manager");
-    const r = await saveRulesAction({}, form({ ...RULES, promiseDays: "0" }));
-    expect(r).toEqual({ error: "settingsCompany.errPromiseDays", field: "promiseDays" });
+    const r = await saveRulesAction(null, form({ ...RULES, promiseDays: "0" }));
+    expect(r).toEqual({ ok: false, error: "settingsCompany.errPromiseDays", field: "promiseDays" });
     expect((await seedOf("adm-a"))).toMatchObject({ promiseDays: 4 });
   });
 
   it("refuses a leader and writes nothing", async () => {
     viewer = asViewer("leaderA", "adm-a", "leader");
-    const forbidden = { error: "settingsCompany.forbidden" };
-    expect(await saveCompanyAction({}, form({ slug: "adm-a", name: "Hacked" }))).toEqual(forbidden);
-    expect(await saveRulesAction({}, form({ ...RULES, promiseDays: "9" }))).toEqual(forbidden);
-    expect(await saveCalendarAction({}, form({ slug: "adm-a", region: "DE-HH", workdays: ["1"] }))).toEqual(forbidden);
+    const forbidden = { ok: false, error: "settingsCompany.forbidden" };
+    expect(await saveCompanyAction(null, form({ slug: "adm-a", name: "Hacked" }))).toEqual(forbidden);
+    expect(await saveRulesAction(null, form({ ...RULES, promiseDays: "9" }))).toEqual(forbidden);
+    expect(await saveCalendarAction(null, form({ slug: "adm-a", region: "DE-HH", workdays: ["1"] }))).toEqual(forbidden);
     expect((await db.company.findUniqueOrThrow({ where: { slug: "adm-a" } })).name).toBe("Alpha GmbH");
     expect((await seedOf("adm-a"))).toMatchObject({ promiseDays: 4 });
     expect((await loadCalendar(ids.managerA.companyId)).region).toBe("DE-BY");
@@ -116,8 +116,8 @@ describe("ADM company settings", () => {
   it("does not let a manager of B write A's rows", async () => {
     viewer = asViewer("managerB", "adm-b", "manager");
     // The form names A's slug, but the guard answers for the viewer's own company only.
-    const r = await saveCompanyAction({}, form({ slug: "adm-a", name: "Takeover" }));
+    const r = await saveCompanyAction(null, form({ slug: "adm-a", name: "Takeover" }));
     expect((await db.company.findUniqueOrThrow({ where: { slug: "adm-a" } })).name).toBe("Alpha GmbH");
-    expect(r).toEqual({ error: "settingsCompany.forbidden" });
+    expect(r).toEqual({ ok: false, error: "settingsCompany.forbidden" });
   });
 });

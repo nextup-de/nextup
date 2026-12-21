@@ -36,7 +36,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { adminSignOut, isAdmin } = await import("@/server/actions/admin");
+const { adminSignOut } = await import("@/server/actions/admin");
+const { isAdmin } = await import("@/server/admin-auth");
 
 const db = getDb();
 const env = { ...process.env };

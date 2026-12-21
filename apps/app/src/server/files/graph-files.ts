@@ -5,7 +5,7 @@
 // Logs counts and timings only: never a file name, a path, a share id or a token (like server/m365-search.ts).
 //
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
-import { rowOf, type FileRow, type FileVersion, type FolderAnswer, type VersionsAnswer } from "@/features/files/items";
+import { rowOf, type FileVersion, type FolderAnswer, type VersionsAnswer } from "@/features/files/items";
 import { graphAccessToken } from "@/server/graph-token";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
@@ -67,15 +67,6 @@ export async function listFolder(v: Viewer, shareId: string, path: string, next?
   console.info(`[files] folder: ${rows.length} items in ${Date.now() - started}ms`);
   if (rows.length === 0) return { state: "empty" };
   return { state: "ok", rows, next: typeof link === "string" && graphLink(link) ? link : null };
-}
-
-/** One item of the shared folder by its path ("" is the folder itself), or null. */
-export async function itemOf(v: Viewer, shareId: string, path: string): Promise<{ state: "ok"; row: FileRow } | { state: Failure }> {
-  const rel = encodePath(path);
-  const res = await get(v, rel ? `${GRAPH}/shares/${encodeURIComponent(shareId)}/root:/${rel}` : `${GRAPH}/shares/${encodeURIComponent(shareId)}/driveItem`, "item");
-  if (!res.ok) return { state: res.why };
-  const row = rowOf(res.json);
-  return row ? { state: "ok", row } : { state: "no-access" };
 }
 
 /** The versions of one item: the drive is the shared folder's own, so an id from elsewhere is refused by Graph. */
