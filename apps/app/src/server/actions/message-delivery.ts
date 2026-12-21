@@ -4,8 +4,12 @@
 import { getViewerFor } from "@/features/auth/session";
 import { deliveryKeyPrefix, deliveryOf, type Delivery } from "@/features/notify/delivery";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 const MAX = 50;
+const DeliveryInput = z.tuple([z.string(), z.array(z.string())]);
+const RetryInput = z.tuple([z.string(), z.string()]);
 
 /** The messages among `eventIds` that the viewer wrote and sent by Teams or mail, each with the person it was for. */
 async function ownMessages(slug: string, eventIds: string[]) {
@@ -24,6 +28,7 @@ async function ownMessages(slug: string, eventIds: string[]) {
 
 /** How far each of the viewer's own messages got outside NextUp: event id → delivery. Absent: sent only in NextUp, or nothing written yet. */
 export async function messageDeliveryAction(slug: string, eventIds: string[]): Promise<Record<string, Delivery>> {
+  if (!parseInput(DeliveryInput, [slug, eventIds])) return {};
   const own = await ownMessages(slug, eventIds);
   if (!own || own.messages.length === 0) return {};
   const rows = await getDb().outboxMessage.findMany({
@@ -43,6 +48,7 @@ export async function messageDeliveryAction(slug: string, eventIds: string[]): P
 
 /** Try a message that was not delivered again: its failed outside rows go back to pending. A skipped row (the company held notices back) stays. */
 export async function retryMessageAction(slug: string, eventId: string): Promise<boolean> {
+  if (!parseInput(RetryInput, [slug, eventId])) return false;
   const own = await ownMessages(slug, [eventId]);
   if (!own || own.messages.length === 0) return false;
   const r = await getDb().outboxMessage.updateMany({

@@ -10,13 +10,16 @@ import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { parseKpiCsv, pickForCheck } from "@/features/projects/measure-import";
 import { loadLogAround } from "@/lib/db/events";
+import { z } from "zod";
 import { appendEventAction } from "./events";
+import { badInput, parseInput, type BadInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 
 export type ImportCode = "too-large" | "no-rows" | "no-metric" | "not-allowed" | "closed-check";
-export type ImportOutcome = ActionResult<{ value: number; date: string }, ImportCode>;
+export type ImportOutcome = ActionResult<{ value: number; date: string }, ImportCode> | BadInput;
 
 const MAX_BYTES = 1024 * 1024;
+const ImportInput = z.tuple([z.string(), z.string(), z.number(), z.object({ name: z.string(), text: z.string() })]);
 
 export async function importMeasuresAction(
   slug: string,
@@ -24,6 +27,7 @@ export async function importMeasuresAction(
   check: number,
   file: { name: string; text: string },
 ): Promise<ImportOutcome> {
+  if (!parseInput(ImportInput, [slug, projectId, check, file])) return badInput();
   if (Buffer.byteLength(file.text, "utf8") > MAX_BYTES) return fail("too-large");
   const viewer = await getViewerFor(slug);
   if (!viewer) return fail("not-allowed");
