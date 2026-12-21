@@ -58,7 +58,7 @@ export function useStepDetail(p: ReducedProject, s: Step, onClose: () => void) {
   const tool = s.external ? toolOf(s.external.system) : null;
   const href = safeUrl(s.external?.url);
   const badUrl = linkUrl.trim() !== "" && !safeUrl(linkUrl);
-  // Ask the sponsor (plan RES, D19): the team asks for help on a step that is still open; every ask of this step and whether it was answered.
+  // Ask the sponsor: the team asks for help on a step that is still open; every ask of this step and whether it was answered.
   const help = helpView(p, s, S, idViewerOf(ctx), names.roleTitle);
   const askSponsor = () => {
     const body = askText.trim();

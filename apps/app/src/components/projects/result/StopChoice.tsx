@@ -1,5 +1,5 @@
 "use client";
-// Stop the project (plan RES, D24): the reason, and what happens to the idea behind it - kept archived (the default) or returned to its desk. In server
+// Stop the project: the reason, and what happens to the idea behind it - kept archived (the default) or returned to its desk. In server
 // mode the stop and the returns are one server operation (stopProjectAction) and the page waits for its result before it says anything; in the demo
 // the acts stop and reopen run in order. A retry after a failure sends the same request id, so nothing is written twice.
 import { useRef, useState } from "react";

@@ -1,4 +1,4 @@
-/* The side panels of the Files page (plan FIL-A2): the folder, the file and its history. Sizes follow the Paper frames A, B, 6.2 and 6.3. */
+/* The side panels of the Files page: the folder, the file and its history. Sizes follow the Paper frames A, B, 6.2 and 6.3. */
 .panel { display: flex; flex-direction: column; min-width: 0; }
 .preview { display: flex; flex-shrink: 0; align-items: center; justify-content: center; height: 150px; border: 1px solid var(--nh-line-soft); border-radius: 10px; background: var(--nh-surface); }
 .titleBlock { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-14) 0 var(--nh-sp-16); }

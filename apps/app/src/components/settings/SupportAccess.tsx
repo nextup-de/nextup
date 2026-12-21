@@ -1,5 +1,5 @@
 "use client";
-// Settings -> Support access (SEC-S1, D7): the Now card, the grant / extend dialog, the code shown once,
+// Settings -> Support access: the Now card, the grant / extend dialog, the code shown once,
 // End now with a confirm step, the break-glass line and the log. Every change calls settings/support.ts.
 // State lives in useSupportAccess; the cards and the dialog are the Support* files next to this one.
 import { ConfirmDialog, SecretOnce, SectionCard } from "@/components/ui/elements";

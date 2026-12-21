@@ -1,5 +1,5 @@
 "use client";
-// The weekly update (D21): from the check-in day the lead finds the offline draft built from the board since the previous
+// The weekly update: from the check-in day the lead finds the offline draft built from the board since the previous
 // check-in, edits it and sends it as one project.update; the latest update stays below. No model is asked.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
@@ -11,7 +11,7 @@ import { useSend } from "../parts";
 import styles from "./Move.module.css";
 import { useMoveView } from "./useMoveView";
 
-/** Was the update in view drafted by the agent: the project.update of its week that carries `aiDrafted` (plan REM, Q7.16). A person's own update, or an edited one sent by the lead, does not. */
+/** Was the update in view drafted by the agent: the project.update of its week that carries `aiDrafted`. A person's own update, or an edited one sent by the lead, does not. */
 export function isAiDrafted(p: Pick<ReducedProject, "latestUpdate" | "history">): boolean {
   const u = p.latestUpdate;
   if (!u) return false;

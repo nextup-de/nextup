@@ -1,5 +1,5 @@
 "use client";
-// A draft past its start day went to the seat above (D15): keep it with a new date, hand the lead on, or stop it with a reason.
+// A draft past its start day went to the seat above: keep it with a new date, hand the lead on, or stop it with a reason.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import type { ReducedProject } from "@/features/projects/types";

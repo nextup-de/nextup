@@ -41,7 +41,7 @@ import { CaseQuote } from "./CaseQuote";
 import { CaseTiles } from "./CaseTiles";
 import { CaseYourMove } from "./CaseYourMove";
 
-/** `raiserInactive`: the server says the person who raised it by name has left (D20); false in the demo and without a database. */
+/** `raiserInactive`: the server says the person who raised it by name has left; false in the demo and without a database. */
 /**
  * `embedded`: drawn under the idea card on the idea's one page (/idea?id=, Kevin 16 Nov 2026). The card already shows the
  * title, the text, who raised it, the desk, the versions and the chats, so they are left out here; what stays is what only
@@ -94,7 +94,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
       : c.open ? (c.overdue ? t("dashboard.detailPastPromise", { n: c.clock - P }) : t("dashboard.detailLeftPromise", { n: P - c.clock })) : t("dashboard.detailAnsweredIn", { n: c.clock });
   // Archived and a project: read-only here, the conversation goes on at the project.
   const accepted = c.archived && flag("projects") ? projectOfCase(S, c) : undefined;
-  // A draft is for the people on it, the holder of its escalated seat and (unless the idea is private) managers (SET D13): anyone else gets the
+  // A draft is for the people on it, the holder of its escalated seat and (unless the idea is private) managers: anyone else gets the
   // banner's "being set up" line and no link here, and no comment box either, since the conversation goes on at the draft.
   const hiddenDraft = accepted !== undefined && isOpenDraft(accepted)
     && !mayReadDraft(accepted, { role, userId: ctx.actorUserId }, S.cases.some((x) => accepted.sources.includes(x.id) && isPrivateIdea(x)));
@@ -114,10 +114,10 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
     <div className={styles.split}>
       <div className={styles.stack}>
       <SectionCard name="case">
-        {/* A withdrawn idea promises no answer any more (decision Q1.14). Embedded, the card's head names the desk and the promise; the full
+        {/* A withdrawn idea promises no answer any more. Embedded, the card's head names the desk and the promise; the full
             promise waits under Details with the routing (DESIGN_RULES §9). */}
         {!embedded && seesRouting(c, me, role) && !c.withdrawn && <AnswerPromise c={c} />}
-        {/* Embedded, the card names the raiser; a raiser who has left is marked here (D20), as the quote did. */}
+        {/* Embedded, the card names the raiser; a raiser who has left is marked here, as the quote did. */}
         {embedded && raiserInactive && !isHandle(c.from) && <div className={styles.quoteBy}><PersonFace name={c.from} size="sm" /> {c.from} <span className={styles.inactive} data-testid="raiser-inactive">({t("caseSee.inactive")})</span></div>}
         {!embedded && <div className={styles.meta}>
           <span className={styles.chip} data-tone={CHIP_TONE[statusTone(translate("en", STATUS_LABEL[c.status]))]}>{t(STATUS_LABEL[c.status])}</span>

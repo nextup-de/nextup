@@ -41,7 +41,7 @@ export function RulesForm({ slug, values, demo }: { slug: string; values: Values
 
       <RulesAnswerCard v={v} rules={rules} />
 
-      {/* Decision Q1.7: who a member's raise is preselected as. The member can change it per raise on the last look. */}
+      {/* Who a member's raise is preselected as. The member can change it per raise on the last look. */}
       <Card title={t("settingsCompany.cardPosting")}>
         <fieldset className={s.radioGroup}>
           <legend className={s.help}>{t("settingsCompany.postAsLegend")}</legend>

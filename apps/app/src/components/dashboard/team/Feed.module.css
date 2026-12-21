@@ -260,5 +260,5 @@
 .coverStat[data-long="true"] { font-size: var(--nh-fs-xl); }
 .coverHook { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* The latest-event line, the supporters line and the window footer (MET-F1). */
+/* The latest-event line, the supporters line and the window footer. */
 .latest { font-size: var(--nh-fs-sm); color: var(--nh-mute); text-wrap: pretty; }

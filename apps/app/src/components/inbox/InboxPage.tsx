@@ -1,5 +1,5 @@
 "use client";
-// The one inbox (plan INB): what is asked of this person in three asks - Decide, Approve or confirm, Do my part - from
+// The one inbox: what is asked of this person in three asks - Decide, Approve or confirm, Do my part - from
 // `inboxItems`, each group headed by its count, and the notices below when there are any. A decide item opens in place
 // with the same detail the leader inbox uses, the walk through the inbox in the side view beside it (InboxOpen); every
 // other item goes to its own page. Same for every role, in the demo and on a company. Quiet (DESIGN_RULES
@@ -43,7 +43,7 @@ import { usePhone } from "@/lib/use-media";
 const ASKS: readonly InboxAsk[] = ["decide", "confirm", "part"];
 const ASK_TITLE: Record<InboxAsk, MessageKey> = { decide: "inbox.askDecide", confirm: "inbox.sectionConfirm", part: "inbox.askPart" };
 // A decide item is opened by the id of its case or idea (the ?id= of its link). A project's own decide item (a stalled project, one with no
-// lead) has no case detail: its row is the link to the project page (plan MOV, D28). A second look is answered on its
+// lead) has no case detail: its row is the link to the project page. A second look is answered on its
 // case page (a link), not in this list's pane (features/inbox/walk.ts).
 
 export function InboxPage({ initialId, notices }: { initialId?: string; notices: NoticeView[] }) {
@@ -54,7 +54,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const [cid, setCid] = useState<string | null>(initialId ?? null);
   const phone = usePhone();
   const read = useNoticesRead(notices);
-  // Selection mode (plan OVL, D21): decide items of one desk are ticked, then passed on or asked in bulk.
+  // Selection mode: decide items of one desk are ticked, then passed on or asked in bulk.
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const filter = useInboxFilter();
@@ -119,7 +119,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
     <div className={styles.page} data-list="true" ref={topRef}>
       <h1 className={styles.srOnly}>{t("inbox.title")}</h1>
 
-      {/* The seat above a loaded desk cannot open the Dashboard (OVL D36): the same card, for the desks it may share the load of, sits here. */}
+      {/* The seat above a loaded desk cannot open the Dashboard: the same card, for the desks it may share the load of, sits here. */}
       <DeskLoadCard shareOnly />
       {triage.map((d) => (
         <p key={d.roleId} className={styles.triage} data-testid="inbox-triage" data-level={d.level} role="status">

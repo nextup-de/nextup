@@ -33,7 +33,7 @@ export function AiBlock({ view, readOnly }: { view: AiBlockView; readOnly: boole
   const set = (k: keyof typeof f, v: string) => setF((s) => ({ ...s, [k]: v }));
   const azure = f.choice === "azure-openai";
   const hosted = azure || f.choice === "openai-compatible";
-  // The model on this stack: no region, endpoint, model or key; the brain of this stack answers (Q8.4).
+  // The model on this stack: no region, endpoint, model or key; the brain of this stack answers.
   const local = f.choice === "local";
   // Claude through Anthropic's own API: a key and a model, no region or endpoint; demo companies only (gate.ts).
   const claudeApi = f.choice === "anthropic";

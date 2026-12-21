@@ -9,7 +9,7 @@ export function nextLine(p: ReducedProject, day: number, f: (d: number) => strin
   if (move && lead) return moveLabel(move, locale);
   if (p.status === "planning") return p.baseline ? t("projects.nextPlanningReady") : t("projects.nextPlanningBaseline");
   if (p.status === "running") {
-    const counted = p.steps.filter((s) => !s.dropped); // D31: a dropped step counts in no total
+    const counted = p.steps.filter((s) => !s.dropped); // A dropped step counts in no total
     const done = counted.filter((s) => s.column === "done").length;
     return counted.length ? t("projects.stepsDoneOf", { done, total: counted.length }) : t("projects.nextRunningNoSteps");
   }

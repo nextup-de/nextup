@@ -1,4 +1,4 @@
-/* The project draft page and the invitation part (plan SET; design: Paper "Project draft · setup"). Tokens from
+/* The project draft page and the invitation part (design: Paper "Project draft · setup"). Tokens from
    src/styles/tokens.css; corners from the --radius-* scale. White cards on the frame's ground, separated by space; the
    setup is a process (Kevin, 13 Nov 2026): the status lines on top, one step under them, Back and Next at its foot. */
 .page { display: flex; flex-direction: column; gap: var(--nh-sp-4); width: 100%; max-width: 860px; margin: 0 auto; padding: 0 0 var(--nh-sp-48); min-width: 0; container-type: inline-size; }

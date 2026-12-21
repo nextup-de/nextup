@@ -1,5 +1,5 @@
 "use client";
-// Mark the project done (plan RES, D13): the lead finishes or drops every step still open, each drop with a reason, sees what "done" was meant to
+// Mark the project done: the lead finishes or drops every step still open, each drop with a reason, sees what "done" was meant to
 // mean (the goal's done-when) and may say what is done. One event, project.done with the list. The head's Manage menu opens the sheet.
 // Shown only when the rights would let it through (features/projects/result-view.ts).
 import { useState } from "react";

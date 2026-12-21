@@ -14,7 +14,7 @@ import { ModelSheet, type Model, type Option } from "./ModelSheet";
 import { NoSheet } from "./NoSheet";
 
 /**
- * The seats a case can be handed to (IDN/D5): the route's owner and deputy first, then the other routes' owners (the team
+ * The seats a case can be handed to: the route's owner and deputy first, then the other routes' owners (the team
  * leaders), each once, never a seat of the person handing it over. The id is the seat id, the label is the seat's label.
  */
 export function handCandidates(
@@ -53,7 +53,7 @@ export function InputSheet() {
     return <NoSheet key={c.id} c={c} />;
   } else if (sheet.kind === "ask" && c) {
     const ok = text.length >= 4;
-    // From the second question on: several questions are a discussion (D20).
+    // From the second question on: several questions are a discussion.
     const discuss = askSheet(c, { discussion: ctx.flag("discussion") }).discussFirst;
     m = {
       // Send back (Paper "KEEP · Inbox idea · send back"): the raiser gets the reason, may change the idea and send it again; done steps stay.
@@ -87,7 +87,7 @@ export function InputSheet() {
     const pickedLabel = sheet.picked === BACK ? pass.notMine?.from ?? "" : sheet.picked === UP ? pass.upChoice?.label ?? "" : cands.find((x) => x.id === sheet.picked)?.label ?? "";
     const why = text.length >= 8;
     if (pass.mode === "up" && sheet.picked !== UP) {
-      // After two passes by people: no seat list, it goes to the seat above the desk (the server sets the seat, D13).
+      // After two passes by people: no seat list, it goes to the seat above the desk (the server sets the seat).
       m = {
         eyebrow: t("shell.handUpEyebrow"), title: "", sub: t("shell.handUpSub", { from: c.from }),
         extra: <div className={styles.hint} data-testid="hand-up-line">{pass.up?.label ? t("shell.handUpTo", { name: pass.up.label }) : t("shell.handUpAbove")}</div>,

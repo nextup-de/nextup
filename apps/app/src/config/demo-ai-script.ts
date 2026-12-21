@@ -1,4 +1,4 @@
-// The AI part of a customer demo, as data (plan AID, D3). Every entry is a case of
+// The AI part of a customer demo, as data. Every entry is a case of
 // services/brain/eval/routing_cases.json (same id, lang, text; routeId = route_id).
 // `offlineSafe` means the keyword router (features/routing `propose`) already routes it to
 // `routeId` on acme's routes, so the demo still works with LLM_PROVIDER=mock. The offline-safe

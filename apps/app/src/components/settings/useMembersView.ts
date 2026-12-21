@@ -62,13 +62,13 @@ export function useMembersView({ slug, members, demo }: { slug: string; members:
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [status, setStatus] = useState<"all" | "active" | "inactive">("all");
-  // Managers who enrolled a second factor: only they can have it reset (ADM D19).
+  // Managers who enrolled a second factor: only they can have it reset.
   const [enrolled, setEnrolled] = useState<string[]>([]);
   const [exporting, setExporting] = useState<MemberRow | null>(null);
   const [pseudonymising, setPseudonymising] = useState<MemberRow | null>(null);
   const [editing, setEditing] = useState<MemberRow | null>(null);
   const [privacyMsg, setPrivacyMsg] = useState<string | null>(null);
-  // After an erasure the admin gets the text to send the person, which says what stays (plan REM, C1); nothing of it is stored.
+  // After an erasure the admin gets the text to send the person, which says what stays; nothing of it is stored.
   const [reply, setReply] = useState<{ name: string } | null>(null);
   const [replyCopied, setReplyCopied] = useState(false);
   const [askingTotp, setAskingTotp] = useState<MemberRow | null>(null);

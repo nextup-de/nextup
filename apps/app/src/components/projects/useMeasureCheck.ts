@@ -42,7 +42,7 @@ export function useMeasureCheck(p: ReducedProject, c: CheckDue) {
   const [backWhy, setBackWhy] = useState("");
   const [importMsg, setImportMsg] = useState<string[]>([]);
   const m = p.measures.find((x) => x.check === c.check);
-  // A number that was sent back is not a result: the lead enters the check again (RES D14).
+  // A number that was sent back is not a result: the lead enters the check again.
   const resultStands = m !== undefined && !m.sentBack;
   const lastQuestion = m?.questions[m.questions.length - 1];
   const unit = p.baseline && !p.baseline.none && p.baseline.unit ? " " + p.baseline.unit : "";

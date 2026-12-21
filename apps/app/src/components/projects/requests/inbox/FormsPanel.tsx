@@ -8,7 +8,7 @@ import { useRights } from "../../parts";
 import { useText } from "./useText";
 import styles from "./Inbox.module.css";
 
-/** Where a shared form is answered: REQ-C1's page, app/[company]/(app)/forms/[formId]. `prefix` is the company's URL prefix (href("")). */
+/** Where a shared form is answered: the page app/[company]/(app)/forms/[formId]. `prefix` is the company's URL prefix (href("")). */
 export const formLink = (prefix: string, formId: string): string => `${prefix}/forms/${formId}`;
 export function FormsPanel({ p, forms }: { p: ReducedProject; forms: ReturnType<typeof formSummaries> }) {
   const { href } = useDemo();
@@ -25,7 +25,7 @@ export function FormsPanel({ p, forms }: { p: ReducedProject; forms: ReturnType<
   };
   const open = (formId: string) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("form", formId); // the builder of REQ-B1 reads ?form=<id>, or ?form=new
+    url.searchParams.set("form", formId); // the form builder reads ?form=<id>, or ?form=new
     window.location.assign(url.pathname + url.search);
   };
 

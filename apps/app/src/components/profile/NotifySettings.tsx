@@ -1,7 +1,7 @@
 // "Also tell me in" on a person's own profile (Paper "Notifications · interactions" 5; Kevin, 4 Dec 2026): three rows - someone asks you
 // something, your idea moves a step, comments in Explore - each with a Teams and an Email switch. The bell always has everything. A switch is
 // one NotifyPreference row `via:<channel>:<row>` through setNotifyPrefAction (features/notify/rows.ts). "Someone asks you something" holds
-// duties (D8): they may move between Teams and mail but not go quiet, so its last channel cannot be switched off.
+// duties: they may move between Teams and mail but not go quiet, so its last channel cannot be switched off.
 "use client";
 
 import { useEffect, useState, useTransition } from "react";

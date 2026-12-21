@@ -75,17 +75,17 @@ export function useRights(p: ReducedProject) {
     removeStep: (s: Step) => can("project.step.edited", { stepId: s.id, removed: true }),
     baseline: can("project.baseline", { none: true, why: "-" }),
     start: can("project.started"),
-    // The Done sheet lists every step still open (plan RES, D13): asked with that list, a valid probe that sends nothing.
+    // The Done sheet lists every step still open: asked with that list, a valid probe that sends nothing.
     done: can("project.done", openStepsOf(p).length > 0 ? { openSteps: openStepsOf(p).map((s) => ({ stepId: s.id, end: "done" as const })) } : {}),
     stop: can("project.stopped", { why: "-" }),
-    // Stopping may send the idea back to its desk (D24): the stopper reopens their own stop's source cases, so it is offered when there are any.
+    // Stopping may send the idea back to its desk: the stopper reopens their own stop's source cases, so it is offered when there are any.
     stopReturn: can("project.stopped", { why: "-" }) && stopChoice(p, ctx.S).cases.length > 0,
     link: can("project.linked", { key: "-" }), // a key, not an address: the rules accept only real http(s) addresses
     measure: (check: number) => can("project.measured", { check, value: 0 }),
     confirm: (check: number) => can("project.measure.confirmed", { check }),
     reward: can("project.rewarded"),
     claim: can("project.claimed"),
-    // A project that keeps moving (plan MOV): asked of the same rules, with a probe payload that is valid but sends nothing.
+    // A project that keeps moving: asked of the same rules, with a probe payload that is valid but sends nothing.
     moveDoneBy: can("project.doneby.moved", { doneBy: ctx.S.day + 1, why: "-" }),
     pause: can("project.paused", { why: "-", untilDay: ctx.S.day + 1 }),
     resume: can("project.resumed"),

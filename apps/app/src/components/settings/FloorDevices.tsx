@@ -1,5 +1,5 @@
 "use client";
-// /settings/areas/devices: shared devices and floor codes (FLR-D1). A code is shown once in the box at the top.
+// /settings/areas/devices: shared devices and floor codes. A code is shown once in the box at the top.
 // State lives in useFloorDevices; the cards and the add drawer are the Floor* files next to this one.
 import { Banner, ConfirmDialog } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";

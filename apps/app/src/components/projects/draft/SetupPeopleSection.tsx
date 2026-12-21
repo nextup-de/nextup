@@ -16,7 +16,7 @@ export function SetupPeopleSection({ p, s }: { p: ReducedProject; s: SetupState 
   const { seed, S, log } = useDemo();
   const t = useT();
   const { check, guests, setGuests, find, setFind, change } = s;
-  // Asking someone on a private or custom idea lets them read it (Q5.14), as the draft's Team step says.
+  // Asking someone on a private or custom idea lets them read it, as the draft's Team step says.
   const closed = S.cases.some((c) => p.sources.includes(c.id) && hasClosedAudience(c));
   const people = peopleOf(seed.seats);
   const taken = new Set([p.leadUserId, ...p.memberUserIds, ...p.followerUserIds, ...p.invites.filter((i) => i.state === "pending" || i.state === "accepted").map((i) => i.userId), ...guests.map((g) => g.userId)]);

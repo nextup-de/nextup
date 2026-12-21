@@ -1,4 +1,4 @@
-// The name a baseline waits for, as a draft and the Baseline panel say it (D16): "M. Roth", "M. Roth or H. Sander", or "a manager"
+// The name a baseline waits for, as a draft and the Baseline panel say it: "M. Roth", "M. Roth or H. Sander", or "a manager"
 // when nobody else is there. Display only: who may confirm is the rights' call (features/projects/permissions).
 import type { State } from "@/features/cases/reducer";
 import { baselineWaitsFor } from "@/features/projects/draft";

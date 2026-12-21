@@ -1,5 +1,5 @@
 "use client";
-// The Requests tool: what people answered on the project's forms, turned into steps or reasoned noes (plan REQ, D4, D6).
+// The Requests tool: what people answered on the project's forms, turned into steps or reasoned noes.
 import { useEffect, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { formSummaries, REQUEST_FILTERS, requestCounts, requestList, undoOf, type RequestFilter } from "@/features/projects/requests-view";
@@ -23,7 +23,7 @@ export function Inbox({ p, page, tool }: { p: ReducedProject; page: ProjectPage;
   const rights = useRights(p);
   const send = useSend(p);
   const [filter, setFilter] = useState<RequestFilter>("new");
-  // The toast after an outcome: Undo shows only while a reopen would be accepted (D6).
+  // The toast after an outcome: Undo shows only while a reopen would be accepted.
   const [toast, setToast] = useState<{ message: string; requestId: string } | null>(null);
   useEffect(() => {
     if (!toast) return;
