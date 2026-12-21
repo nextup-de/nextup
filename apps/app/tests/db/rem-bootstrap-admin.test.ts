@@ -2,7 +2,7 @@
 // refused before the first write (plan REM, P8.8:bootstrap-admin). A real Postgres. Flat tests (D2).
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
-import type { GoLiveDeps } from "@/lib/db/go-live";
+import type { GoLiveDeps } from "@/server/read-models/go-live";
 import { bootstrapPilot } from "../../prisma/generators/pilot/bootstrap";
 import { parsePilotConfig, type PilotConfig } from "../../prisma/generators/pilot/config";
 
