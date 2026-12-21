@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { appendEvent, emptyLog, type CaseEvent, type CaseEventType, type EventLog, type EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { meFor, type Me } from "@/features/auth/identity";
-import { actedByMe, cosignedOf, deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
+import { cosignedOf, deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { LOCAL_SEED } from "@/features/demo";
 import { seatByLabel } from "@/features/demo/identity";
@@ -62,14 +62,13 @@ describe("reduce", () => {
     expect(S.cases.filter((c) => c.seed).map((c) => c.kind).join()).toBe("problem,problem,problem,problem,problem,idea,idea,idea");
   });
 
-  it("case.decided closes the case; clock stops; cleared list credits the actor", () => {
+  it("case.decided closes the case; clock stops", () => {
     const S = reduce(SEED, logOf(as(userOf("T. Vogel"), ev("case.decided", "T. Vogel", "c2", { answer: "no", reason: "not responsible", note: "Night shift gets a €500 card." }))));
     const c = find(S.cases, "c2");
     expect(c.status).toBe("decided");
     expect(c.decided?.answer).toBe("no");
     expect(c.decided?.reason).toBe("not responsible");
     expect(inboxOf(S, meOf("T. Vogel")).length).toBe(5);
-    expect(actedByMe(c, meOf("T. Vogel"))).toBe("decided");
   });
 
   it("case.handed moves the case to the other inbox; ledger counts it", () => {
@@ -79,7 +78,6 @@ describe("reduce", () => {
     expect(c.open).toBe(true);
     expect(inboxOf(S, meOf("T. Vogel")).length).toBe(5);
     expect(inboxOf(S, meOf("R. Nowak")).length).toBe(1);
-    expect(actedByMe(c, meOf("T. Vogel"))).toBe("handed");
     expect(S.ledger.handedOver).toBe(1);
   });
 
@@ -101,11 +99,10 @@ describe("reduce", () => {
 
   it('a question is "off the desk" only while unanswered; deskFor keeps paused cases', () => {
     const asked = reduce(SEED, logOf(as(userOf("T. Vogel"), ev("case.asked", "T. Vogel", "c2", { text: "Which belt?" }))));
-    expect(actedByMe(find(asked.cases, "c2"), meOf("T. Vogel"))).toBe("asked");
     expect(inboxOf(asked, meOf("T. Vogel")).length, "paused case is not in the live inbox").toBe(5);
     expect(deskOf(asked, meOf("T. Vogel")).length, "but it is still on the desk").toBe(6);
     const back = reduce(SEED, logOf(as(userOf("T. Vogel"), ev("case.asked", "T. Vogel", "c2", { text: "Which belt?" })), ev("case.answered", "S. Dahl", "c2", { text: "40 mm" }, 1)));
-    expect(actedByMe(find(back.cases, "c2"), meOf("T. Vogel")), "answered → back on the desk, not cleared").toBeNull();
+    expect(inboxOf(back, meOf("T. Vogel")).some((x) => x.id === "c2"), "answered → back in the live inbox").toBe(true);
   });
 
   it("day.advanced ages every open case; a fresh case crosses the promise", () => {

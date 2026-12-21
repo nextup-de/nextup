@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { checkinRequest, planRequest, roundSaid } from "@/features/projects/brain";
+import { checkinRequest, roundSaid } from "@/features/projects/brain";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: ROUTES, promiseDays: PROMISE_DAYS };
 let n = 0;
@@ -47,8 +47,4 @@ describe("brain requests after a decision", () => {
     expect(req.idea.body.length).toBe(5000);
   });
 
-  it("a plan request names the company's goals", () => {
-    const req = planRequest("Acme", { title: " Setup cart ", body: "body" }, [{ goal: "Every changeover under 20 minutes" }]);
-    expect(req).toEqual({ company: "Acme", idea: { title: "Setup cart", body: "body" }, goals: [{ name: "Every changeover under 20 minutes", kpi: "" }] });
-  });
 });

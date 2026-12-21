@@ -98,9 +98,3 @@ export function prefChange(viewer: { userId: string; companySlug: string } | nul
   if (!SWITCHABLE.has(template) && !ADD_MAIL.has(template) && !VIA_KEYS.includes(template)) return { ok: false, error: "unknown template" };
   return { ok: true, userId: viewer.userId, template, on };
 }
-
-/** A group is on when none of its templates is off by the person's rows (own row, else "*", else the default). */
-export function groupOn(group: NotifyGroup, rows: readonly { template: string; on: boolean }[]): boolean {
-  const all = rows.find((r) => r.template === "*")?.on ?? null;
-  return NOTIFY_GROUPS[group].every((t) => (rows.find((r) => r.template === t)?.on ?? all ?? group !== "digest"));
-}

@@ -8,17 +8,6 @@ import type { EventLog } from "@/features/cases/events";
 import { commentsOn } from "@/features/cases/selectors";
 import { ellipsize } from "@/lib/utils/text";
 
-export type PlanRequest = { company: string; idea: { title: string; body: string }; goals: { name: string; kpi: string }[] };
-export type PlanProposal = { steps: string[]; metric: { name: string; unit: string; better: "up" | "down" } | null; version: string };
-
-export function planRequest(company: string, idea: { title: string; body: string }, goals: readonly { goal: string }[]): PlanRequest {
-  return {
-    company: ellipsize(company, 120),
-    idea: { title: ellipsize(idea.title.trim(), 300), body: ellipsize(idea.body.trim(), 5000) },
-    goals: goals.slice(0, 20).map((g) => ({ name: ellipsize(g.goal, 200), kpi: "" })),
-  };
-}
-
 export type CheckinRequest = {
   company: string; idea: { title: string; body: string }; missing: string;
   said: { who: string; text: string }[]; weak: string[]; round: number;
