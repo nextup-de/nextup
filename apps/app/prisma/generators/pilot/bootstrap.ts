@@ -25,7 +25,7 @@ import { loadCalendar, saveCalendar } from "../../../src/lib/db/calendar";
 import { getDb } from "../../../src/lib/db/client";
 import { loadDirectoryRun, setDirectoryOn } from "../../../src/lib/db/directory-run";
 import { flagOverrides } from "../../../src/lib/db/flags";
-import { loadGoLiveInput, type GoLiveDeps } from "../../../src/lib/db/go-live";
+import { loadGoLiveInput, type GoLiveDeps } from "@/server/read-models/go-live";
 import { loadCompanyRules, saveCompanyRules } from "../../../src/lib/db/rules";
 import { applyStructureCsv, loadCurrent } from "../../../src/lib/db/structure-csv";
 import { PLATFORM_ACTOR, recordAudit } from "../../../src/server/audit/record";
