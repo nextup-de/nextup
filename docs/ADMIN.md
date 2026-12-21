@@ -63,7 +63,7 @@ A manager who is no console admin is sent to `/admin/login`.
 
 ## First access and the hand-over
 
-A real stack's company is created by the stack at its first start (`apps/app/src/lib/db/bootstrap-company.ts`, run by the
+A real stack's company is created by the stack at its first start (`apps/app/src/server/bootstrap-company.ts`, run by the
 migrate service): empty, sandbox, closed, no people. The app cannot create a company, and the console cannot create a
 person.
 

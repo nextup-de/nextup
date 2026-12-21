@@ -1,5 +1,5 @@
 // Working-day arithmetic (docs/plans CLK, D5). Pure: no database, no system clock.
-import type { CalendarSpec, Region } from "./index";
+import type { CalendarSpec, Region } from "./types";
 import { holidaysOf } from "./holidays";
 
 /** Working-day numbers count the working days after this date. */

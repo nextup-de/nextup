@@ -20,7 +20,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, passSecondFactor, publishIdea, raiseLine, answerCoach, answerRail, publishTo, DEVELOP, test, openIdeaDetails } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";
-import { deactivateUser } from "../../../src/lib/db/directory";
+import { deactivateUser } from "@/server/directory/apply";
 import { appendEventRow } from "../../../src/lib/db/events";
 import { addRole, addSeat, addUnit, saveRoute } from "../../../src/lib/db/org-edit";
 import { dispatchOnce } from "../../../src/server/notify/dispatch";

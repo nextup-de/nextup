@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/[company]/teams/messages/route";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { getDb } from "@/lib/db/client";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { resetBotKeyCache } from "@/server/teams/auth";

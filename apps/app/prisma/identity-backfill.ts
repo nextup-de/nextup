@@ -5,7 +5,7 @@
 //
 // Run once per stack after the IDN release, after stack/backup.sh. Safe to repeat: a second run
 // writes nothing and prints "left as it is".
-import { backfillIdentity } from "../src/lib/db/identity-backfill";
+import { backfillIdentity } from "@/server/identity-backfill";
 import { getDb } from "../src/lib/db/client";
 
 // Same rule as prisma7.config.ts: .env.local on a laptop, the environment everywhere else.

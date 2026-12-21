@@ -46,13 +46,15 @@ div.day { cursor: default; }
 .toggle { display: flex; align-items: center; gap: var(--nh-sp-8); background: var(--nh-brand-tint); color: var(--nh-brand-ink); border: 1px solid var(--nh-brand-line); border-radius: var(--radius-xs, 9px); padding: var(--nh-sp-8) var(--nh-sp-12); font-family: var(--nh-mono); font-size: var(--nh-fs-xs); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / 12%); }
 .toggle[data-on="true"] { background: var(--nh-brand); color: var(--nh-on-brand); border-color: var(--nh-brand); }
 .toggleDot { width: 6px; height: 6px; border-radius: 50%; background: var(--nh-accent); flex: none; }
+/* A drawer's footer (data-bottom-bar inside an open dialog: Save, Cancel, Delete): stand above it, on every screen size. */
+:global(body:has([aria-modal="true"] [data-bottom-bar])) .dev { bottom: calc(80px + var(--nh-sp-8) + env(safe-area-inset-bottom)); }
 
 @media (max-width: 760px) {
   .dev { right: 12px; bottom: 12px; }
   /* An idea open full screen in the inbox (its data-layer view, z 85): stay reachable, above its decision dock. */
   :global(body:has([data-layer="true"])) .dev { z-index: 100; bottom: calc(80px + env(safe-area-inset-bottom)); }
   :global(body:has([data-layer="true"] [aria-modal="true"])) .dev { display: none; } /* out of the way while one of its sheets is up */
-  /* A bar pinned to the screen's bottom (data-bottom-bar: the inbox's move bar with More): stand above it, never on its buttons, and step aside while its sheet is up. */
+  /* A bar pinned to the screen's bottom (data-bottom-bar: the inbox's move bar with More, a drawer's footer): stand above it, never on its buttons, and step aside while its sheet is up. */
   :global(body:has([data-bottom-bar])) .dev { bottom: calc(80px + var(--nh-sp-8) + env(safe-area-inset-bottom)); }
   :global(body:has([data-bottom-bar] ~ [aria-modal="true"])) .dev { display: none; }
   .panel { width: min(280px, calc(var(--nh-screen-w) - 24px)); max-height: calc(var(--nh-screen-h) - 80px); overflow: auto; }

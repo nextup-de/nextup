@@ -8,7 +8,7 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { applyDirectoryDelta, deactivateUser } from "@/lib/db/directory";
+import { applyDirectoryDelta, deactivateUser } from "@/server/directory/apply";
 import { appendEventRow } from "@/lib/db/events";
 import { writeStructure } from "@/lib/db/structure-writes";
 
