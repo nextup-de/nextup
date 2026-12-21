@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import type { Stage } from "@/features/admin/stages";
 import type { GoLiveCheck } from "@/features/pilot/go-live";
 import { companyPrefix } from "@/features/tenant/urls";
-import { runGoLiveChecks, moveStage, type GoLiveDeps } from "@/lib/db/go-live";
+import { runGoLiveChecks, moveStage, type GoLiveDeps } from "@/server/read-models/go-live";
 import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
 import { z } from "zod";

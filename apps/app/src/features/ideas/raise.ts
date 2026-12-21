@@ -1,4 +1,4 @@
-// What the raise page (components/ideas/Raise.tsx) reads off the benchmark: the rail's five points,
+// What the raise page (components/ideas/Raise.tsx and its parts) reads off the benchmark: the rail's five points,
 // the five analysis dials (the same five, in the chat and in the analysis), the advice line, the note
 // under the coach's latest reply and the sidebar's "when" labels. Every value comes from the benchmark's
 // own facts (benchmarks.ts) - the two dials it has no facts for yet (Cost, Risk) say so. Pure.
@@ -60,7 +60,7 @@ export function railOf(parts: readonly BenchmarkPart[], unknown: readonly string
 // become a fixed list of topics - the preparation for the grilling: a precise idea gets one or two, a vague
 // one every question the benchmark still has (up to 20). Each topic is checked off once the idea answers it,
 // or once the author has answered it when it was asked (answeredOf), or marked unknown when the author does
-// not know yet either. The idea can be published once none is open (components/ideas/Raise.tsx).
+// not know yet either. The idea can be published once none is open (components/ideas/useRaiseDerived.ts, railDone).
 const MIN_TOPICS = 2;
 export const MAX_TOPICS = 20;
 
@@ -144,7 +144,7 @@ export function withoutSkipped(b: Benchmark, skip: readonly string[], locale: Lo
   return { ...b, parts: b.parts.map((p) => ({ ...p, missing: p.missing.filter((m) => !skip.includes(topicKey(m, locale))) })) };
 }
 
-// Edits made in the Idea view travel with the next message after this marker (components/ideas/Raise.tsx).
+// Edits made in the Idea view travel with the next message after this marker (components/ideas/raiseHandlers.ts).
 // The marker is sent in English; a message from a German session carries the German one, and both are read.
 // A function, not a constant: in the browser the catalog arrives after this module loads (src/i18n/load.ts).
 export const ideaUpdateMarker = (): string => translate(DEFAULT_LOCALE, "ideas.updateMarker");

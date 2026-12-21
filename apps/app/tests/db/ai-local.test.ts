@@ -20,7 +20,7 @@ import { loadAiSettings, saveAiSettings } from "@/lib/db/ai";
 import { loadAiBudget } from "@/lib/db/ai-usage";
 import { loadAiRouting, loadAssistSettings } from "@/lib/db/assist";
 import { getDb } from "@/lib/db/client";
-import { loadGoLiveInput } from "@/lib/db/go-live";
+import { loadGoLiveInput } from "@/server/read-models/go-live";
 import { getIntegration } from "@/lib/db/integrations";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 import { aiProviderFor, streamingFor } from "@/server/ai";
