@@ -1,4 +1,4 @@
-// Settings -> Routing: the company's routing table, editable (ADM D8): type, keywords, owner / deputy /
+// Settings -> Routing: the company's routing table, editable: type, keywords, owner / deputy /
 // buddy role, wait, order. Without a database it shows the sample table, read-only.
 import { RoutingEditor } from "@/components/settings/RoutingEditor";
 import { SettingsHead } from "@/components/settings/SettingsParts";

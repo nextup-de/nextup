@@ -5,7 +5,7 @@
 //
 // Publishing is checked here, not in the browser: the draft must still be open and the score is
 // recomputed from the stored turns; only then may the page append case.raised. The draft is marked
-// published by that append, in the same transaction (appendEventAction, Q1.11): a refused raise leaves
+// published by that append, in the same transaction (appendEventAction): a refused raise leaves
 // it open. The score does not gate publishing - the author decides when it is ready.
 import { z } from "zod";
 import { getViewerFor } from "@/features/auth/session";

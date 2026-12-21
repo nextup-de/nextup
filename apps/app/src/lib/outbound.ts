@@ -1,5 +1,5 @@
 // One request to an address a company gave us (a webhook receiver, an identity provider's metadata), that can only reach
-// the public internet. Review of 18 Dec 2026, finding 7.
+// the public internet.
 //
 // The host is checked where it is resolved: the connection's own `lookup` refuses the request when any address the name
 // resolves to is private, loopback, link-local or the cloud metadata service (features/security/private-address.ts), so a

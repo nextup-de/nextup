@@ -1,4 +1,4 @@
-// The unit and role breakdown (MET D11) under small-group suppression (D6). Pure.
+// The unit and role breakdown under small-group suppression. Pure.
 // Primary: a row under MIN_GROUP people is hidden. Complementary: a parent's roll-up includes its hidden child,
 // so when exactly one child of a parent is hidden a viewer could subtract the visible siblings and rebuild it.
 // Then the smallest visible sibling is hidden too, or the parent when it has none. The company tiles stand in
@@ -44,7 +44,7 @@ function unitRows(input: LedgerInput, p: Period): BreakdownRow[] {
     const ids = unitSubtree(input, u.id);
     const rolled = input.cases.filter((c) => c.unitId !== null && ids.has(c.unitId));
     const isHidden = hidden.has(u.id);
-    // Stalled projects stand today, so only the current period has a number; a unit counts the ones of its whole subtree (plan RES, D22).
+    // Stalled projects stand today, so only the current period has a number; a unit counts the ones of its whole subtree.
     const stalled = p.to === input.today ? input.stalled.filter((s) => s.unitId !== null && ids.has(s.unitId)).length : null;
     rows.push({ kind: "unit", id: u.id, label: u.name, depth, hidden: isHidden, ...(isHidden ? HIDDEN_FIGURES : figures(rolled, input, p, stalled)) });
     childrenOf(u.id).forEach((k) => walk(k, depth + 1));

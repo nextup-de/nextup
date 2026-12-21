@@ -154,7 +154,7 @@ raise come on top, and the monthly budget (`docs/ASSISTANT.md`) counts all of th
 threshold of 0.94 (its accuracy rounded down, never below 0.80). `tests/test_provider_choice.py` (CI `brain-tests`)
 recomputes the winner from the recordings in `eval/recorded/` and fails when it differs from `chosen.json` or scores
 below that threshold. `routing.json` stays the keyword router's answers, which `brain-eval` and the app's
-`tests/unit/routing.test.ts` hold to the app's matcher. A `bedrock.json` merged later takes part in the choice by
+`tests/unit/features/routing/routing.test.ts` hold to the app's matcher. A `bedrock.json` merged later takes part in the choice by
 itself: the test then names the cheaper qualifying provider, and `chosen.json` is updated in the same PR.
 
 **Price.** `features/ai/usage.ts` lists `gpt-4.1-mini` at the run's prices, so a company that has not entered its own

@@ -1,5 +1,5 @@
 "use server";
-// The Jira attachments of a project, for the Files tool's read-only group (plan JSY D15, D23). The person must belong to the company and
+// The Jira attachments of a project, for the Files tool's read-only group. The person must belong to the company and
 // read the project (loaded the way server/actions/project-files.ts loads it), the flag projectPages must be on, and only then are the
 // connection, the project's sync and its links asked. Attachments are read with the company's integration account, not the viewer's own
 // Jira identity: the viewer sees what the project's linked issues carry. Never throws.

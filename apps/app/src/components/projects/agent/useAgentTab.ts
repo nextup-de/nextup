@@ -1,5 +1,5 @@
 "use client";
-// The Agent tab's data for one project (plan AGT, D15, D18): the agent's state reduced from the log the page already has, and the words of the
+// The Agent tab's data for one project: the agent's state reduced from the log the page already has, and the words of the
 // open suggestions, read through the server action only while the tab is open (never on a page load of another tab). Nothing here calls a model.
 import { useEffect, useMemo, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
@@ -14,7 +14,7 @@ export function useAgentTab(p: ReducedProject, load: boolean): { view: AgentTab 
   const ctx = useDemo();
   const { log, S, tenant, serverMode } = ctx;
   const flagOn = ctx.flag("agent");
-  // The static demo and the demo stage have no agent (D8): no state is reduced for them.
+  // The static demo and the demo stage have no agent: no state is reduced for them.
   const real = flagOn && serverMode && !ctx.demo;
   const agent = useMemo(() => (real ? agentStateOf(log, S) : null), [real, log, S]);
   const openIds = (agent?.projects[p.id]?.suggestions ?? []).filter((s) => s.status === "open").map((s) => s.id).join(",");

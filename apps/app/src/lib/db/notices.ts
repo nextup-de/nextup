@@ -1,4 +1,4 @@
-// A person's notices in the app (plan INB, decision D5): the `inapp` rows of the outbox. They are written as sent by
+// A person's notices in the app: the `inapp` rows of the outbox. They are written as sent by
 // the planner and never delivered; readAt says the person read one. Scoped by company and by the viewer.
 import { getDb } from "@/lib/db/client";
 

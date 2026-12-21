@@ -1,4 +1,4 @@
-// NextUp support grants (SEC/D7). One implementation for both doors: a company admin in Settings and a
+// NextUp support grants. One implementation for both doors: a company admin in Settings and a
 // console admin in /admin/support. Each change and its audit row share one transaction, so a grant is
 // never on the books without its row. Only the scrypt hash of the code is stored; the code is returned once.
 import type { SupportGrant } from "@prisma/client";

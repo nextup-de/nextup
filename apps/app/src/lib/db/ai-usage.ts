@@ -1,4 +1,4 @@
-// The assistant's and the brain's tokens and estimated cost per company and period (AID D5, AIB D10).
+// The assistant's and the brain's tokens and estimated cost per company and period.
 // Totals only: no user id, no text, no per-person number leaves this function.
 import { capOf, monthOf, onRaisePath, spendOf, tokenCapOf, usedUpBy, type AiBudget } from "@/features/ai/budget";
 import { AI_SYSTEM, type AiPurpose } from "@/features/ai/types";
@@ -88,8 +88,8 @@ export async function aiUsage(companyId: string, from: Date, to: Date): Promise<
 }
 
 /**
- * The company's caps and what its assistant turns and brain calls of the calendar month cost so far (decisions Q7.3,
- * Q7.5): what the gate asks before a model call. Priced with the company's own prices from its AI settings first.
+ * The company's caps and what its assistant turns and brain calls of the calendar month cost so far:
+ * what the gate asks before a model call. Priced with the company's own prices from its AI settings first.
  * Only answered calls are stored, so the sum reads low by whatever timed out.
  */
 export async function loadAiBudget(companyId: string, now: Date = new Date()): Promise<AiBudget> {
@@ -110,10 +110,10 @@ export type AiEstimate = { model: string; tokensIn: number; tokensOut: number };
 const lockKey = (companyId: string): string => `ai:budget:${companyId}`;
 
 /**
- * Reserves a call's estimated cost against the month's cap (plan REM, AGT D21): under one lock per company the estimate is added to what the stored calls
+ * Reserves a call's estimated cost against the month's cap: under one lock per company the estimate is added to what the stored calls
  * cost so far, and when that would use the cap up the answer is null and no call is made. Otherwise the estimate is stored as an AiCall row of the
  * purpose, so every check that follows - the gate's too - counts it at once, and its id is returned. A raise-path purpose (routing, the studio's read and
- * coach) goes on to the grace share first, as the gate lets it (Q7.4). Throws when the database does: the caller treats that as a closed budget.
+ * coach) goes on to the grace share first, as the gate lets it. Throws when the database does: the caller treats that as a closed budget.
  */
 export async function reserveAiCall(companyId: string, purpose: string, estimate: AiEstimate, now: Date = new Date()): Promise<string | null> {
   const grace = onRaisePath((purpose === "read" ? "coach" : purpose) as AiPurpose);

@@ -1,6 +1,6 @@
-// The rules of review and approvals as pure functions (plan GAT, GAT-B1): who reviews a raise, where a raise lands when no desk is named, which
+// The rules of review and approvals as pure functions: who reviews a raise, where a raise lands when no desk is named, which
 // approvals a yes needs. Everything a rule reads is an argument - the seats, the roles with their boss and spend limit, the managers' user ids,
-// the company's configuration - so the server, the clock and the pages call one answer. Roles, not people (D3): a seat is found by its role and
+// the company's configuration - so the server, the clock and the pages call one answer. Roles, not people: a seat is found by its role and
 // by user ids, never by a name.
 import { fallbackSeat } from "@/features/cases/fallback-seat";
 import type { SeatRow } from "@/features/auth/identity";
@@ -14,7 +14,7 @@ function firstSeatOf(seats: readonly SeatRow[], roleId: string | null, not: stri
   return bySort(seats).find((s) => s.roleId === roleId && s.userId !== null && (not === null || s.userId !== not)) ?? null;
 }
 
-/** Is a raise on this route reviewed (D12)? A route that says always, or follows the company switch (the default and a raise without a route) and the switch is on. */
+/** Is a raise on this route reviewed? A route that says always, or follows the company switch (the default and a raise without a route) and the switch is on. */
 export function reviewApplies(config: Pick<ApprovalConfig, "review">, routeKey: string | null): boolean {
   const mode = routeKey === null ? undefined : config.review.routes[routeKey];
   if (mode === "always") return true;
@@ -23,7 +23,7 @@ export function reviewApplies(config: Pick<ApprovalConfig, "review">, routeKey: 
 }
 
 /**
- * The seat that reviews a raise (D12): the first occupied seat of the review role that the raiser does not hold; else of the review's deputy role;
+ * The seat that reviews a raise: the first occupied seat of the review role that the raiser does not hold; else of the review's deputy role;
  * else of the role the review role reports to. null when none of them gives a seat: the raise is then not reviewed. Nobody reviews their own idea.
  */
 export function reviewSeatFor(input: { config: Pick<ApprovalConfig, "review">; seats: readonly SeatRow[]; roles: readonly ApprovalRoleInfo[]; raiserUserId: string | null }): SeatRow | null {
@@ -38,7 +38,7 @@ export function reviewSeatFor(input: { config: Pick<ApprovalConfig, "review">; s
   return null;
 }
 
-/** The first seat, by sort, whose holder has the app role manager (D16); 'the manager role' is that seat's role. */
+/** The first seat, by sort, whose holder has the app role manager; 'the manager role' is that seat's role. */
 export function firstManagerSeat(input: { seats: readonly SeatRow[]; managerUserIds: ReadonlySet<string> }): SeatRow | null {
   return bySort(input.seats).find((s) => s.userId !== null && input.managerUserIds.has(s.userId)) ?? null;
 }
@@ -47,7 +47,7 @@ type DeskInput = { config: Pick<ApprovalConfig, "review" | "triageRoleId" | "fal
 
 /**
  * The seat a setting names, else the first manager role's seat, else today's head of the org chart (block A), so a raise always lands somewhere
- * unless the company has no org chart at all. The review seat comes first while the company's review switch is on (D16).
+ * unless the company has no org chart at all. The review seat comes first while the company's review switch is on.
  */
 function deskSeat(input: DeskInput, roleId: string | null): SeatRow | null {
   const { config, seats, roles, managerUserIds, raiserUserId } = input;
@@ -64,13 +64,13 @@ function deskSeat(input: DeskInput, roleId: string | null): SeatRow | null {
   return fallbackSeat({ seats, roles: roles.map((r) => ({ id: r.id, orgUnitId: "", reportsToId: r.reportsToId })) });
 }
 
-/** Who holds a raise without a route (D16): the review seat when review is on, else the Triage role's seat, else the first manager role's seat, else the head of the chart. */
+/** Who holds a raise without a route: the review seat when review is on, else the Triage role's seat, else the first manager role's seat, else the head of the chart. */
 export const triageSeat = (input: DeskInput): SeatRow | null => deskSeat(input, input.config.triageRoleId);
 
-/** Who holds a raise onto a route without an owner seat (D16): the review seat when review is on, else the fallback role's seat, else the first manager role's seat, else the head of the chart. */
+/** Who holds a raise onto a route without an owner seat: the review seat when review is on, else the fallback role's seat, else the first manager role's seat, else the head of the chart. */
 export const fallbackSeatFor = (input: DeskInput): SeatRow | null => deskSeat(input, input.config.fallbackRoleId);
 
-/** A cost above the fast lane flags the approvals that follow a yes (D12). No cost, no flag. */
+/** A cost above the fast lane flags the approvals that follow a yes. No cost, no flag. */
 export function costFlag(costEur: number | null | undefined, fastLaneEur: number): boolean {
   return typeof costEur === "number" && costEur > fastLaneEur;
 }
@@ -78,14 +78,14 @@ export function costFlag(costEur: number | null | undefined, fastLaneEur: number
 const ruleMatches = (rule: ApprovalRule, routeKey: string | null, costEur: number | null): boolean =>
   (rule.routeKey === null || rule.routeKey === routeKey) && (rule.minEur === null || (costEur !== null && rule.minEur <= costEur));
 
-/** The rules of `config` that apply to a case on this route at this cost, whether or not what they name still exists (D19, D33). */
+/** The rules of `config` that apply to a case on this route at this cost, whether or not what they name still exists. */
 export const matchingRules = (config: Pick<ApprovalConfig, "rules">, routeKey: string | null, costEur: number | null): ApprovalRule[] =>
   config.rules.filter((rule) => ruleMatches(rule, routeKey, costEur));
 
 /**
- * The approver of a cost for a desk (D19): the first role up the chain above the deciding role whose spend limit (none counts as 0) is at least the
+ * The approver of a cost for a desk: the first role up the chain above the deciding role whose spend limit (none counts as 0) is at least the
  * cost, else the top role of the chain. null when the deciding role has nobody above it. The step covers up to that role's limit, or any cost for
- * the top role taken because nobody above reaches the cost (D33).
+ * the top role taken because nobody above reaches the cost.
  */
 function budgetApprover(roles: readonly ApprovalRoleInfo[], decidingRoleId: string | null, costEur: number): { roleId: string; covers: number | null } | null {
   const byId = new Map(roles.map((r) => [r.id, r]));
@@ -103,7 +103,7 @@ function budgetApprover(roles: readonly ApprovalRoleInfo[], decidingRoleId: stri
 }
 
 /**
- * The ordered approvals a yes needs (D19): the budget step, one step per council rule, one per role rule, then the roles the desk added by hand.
+ * The ordered approvals a yes needs: the budget step, one step per council rule, one per role rule, then the roles the desk added by hand.
  * The deciding role is never asked, the same role or council twice is kept once at its first place, and a rule naming a role or council that no longer
  * exists is skipped (unmetApprovals reports it). A case without a cost has no budget step.
  */

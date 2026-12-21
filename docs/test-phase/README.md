@@ -16,11 +16,11 @@ scan of a real stack (CI's ZAP baseline of the demo app passes), 8 for two weeks
 |---|---|---|---|
 | 1 | All suites green in CI, including DB tests and the brain eval | CI jobs `ci`, `db-tests`, brain eval; locally `npm run lint && npm run typecheck && npm test && npm run build` and `DATABASE_URL=…_test bash ops/test-db.sh` | green on this branch's base |
 | 2 | 2,000 accounts: p95 below 1 s for inbox and case pages; no page loads the whole log | `tests/load/musterwerk-load.test.ts` (Node driver, CI) and k6 on the test VM (TST-V1) | holds on a developer PC for 200 accounts all at once: inbox p95 557 ms, case p95 541 ms (8 processes, `COMPANY_CACHE_MS=3000`); working day p95 119 / 196 ms; no response over 79 KB. TST-FL1-1 fixed, see `findings/TST-L1.md`. The all-at-once run is skipped on a machine with fewer than 8 logical cores (CI). The 2,000-account k6 run of record on the VM is Kevin's |
-| 3 | Every deadline, deputy hand-over, check-in and measure fires on the real clock | `tests/db/tst-core.test.ts` (`TST core loop`), including weekend and Bavarian holiday | holds (TST-S1: 12/12) |
-| 4 | 21/21 ground-truth questions in the M365 test tenant; no document visible without access | `tests/db/tst-integrations.test.ts` (recorded Graph, 21 questions, `canRead` cross-check) | holds in the recorded run (TST-I1). Live on Musterwerk (9 Nov, `findings/TST-M365-LIVE.md`): 12 of 21, 0 leaks, 5 not run because Ben's and Fiona's accounts need MFA |
+| 3 | Every deadline, deputy hand-over, check-in and measure fires on the real clock | `tests/db/test-phase-core.test.ts` (`TST core loop`), including weekend and Bavarian holiday | holds (TST-S1: 12/12) |
+| 4 | 21/21 ground-truth questions in the M365 test tenant; no document visible without access | `tests/db/test-phase-integrations.test.ts` (recorded Graph, 21 questions, `canRead` cross-check) | holds in the recorded run (TST-I1). Live on Musterwerk (9 Nov, `findings/TST-M365-LIVE.md`): 12 of 21, 0 leaks, 5 not run because Ben's and Fiona's accounts need MFA |
 | 5 | A member sees only what their role may see, tested on the server | `tst-core.test.ts` (access and decision log), `tests/e2e/db/visibility.spec.ts`, and `musterwerk.spec.ts` (`TST acceptance`, other unit gets no case) | holds |
 | 6 | Restore from the off-box backup within the written RTO; one on-prem install from scratch | `backup.sh <slug> restore-test` against `RTO_SECONDS` of `docs/ops/RPO_RTO.md`, and `stack/tests/install-clean.sh`, both by `ops/tst/vm-run.sh` / `RUNBOOK.md` (TST-V1) | not yet run: Kevin runs the script; `results/` is empty |
-| 7 | No open finding rated high from the pentest or ZAP cycle | Kevin (pentest, ZAP); in-repo findings: `tests/unit/tst/findings.test.ts` | in-repo: green, no high finding open; pentest: Kevin's |
+| 7 | No open finding rated high from the pentest or ZAP cycle | Kevin (pentest, ZAP); in-repo findings: `tests/unit/docs/test-phase-findings.test.ts` | in-repo: green, no high finding open; pentest: Kevin's |
 | 8 | Two weeks of internal real-time use without a data-loss or access bug | Kevin | Kevin's item, not started |
 
 ## The proofs
@@ -29,7 +29,7 @@ scan of a real stack (CI's ZAP baseline of the demo app passes), 8 for two weeks
   generated, then through the browser a member raises a case, the owner desk asks and decides, the member answers, a deputy
   sees a handed-over case, a manager sees the dashboard with small units hidden ("Too few to show"), a member of another unit
   cannot open the case.
-- `apps/app/tests/unit/tst/findings.test.ts`, `TST findings`: reads the findings files and the `it.fails` scenarios (D7).
+- `apps/app/tests/unit/docs/test-phase-findings.test.ts`, `TST findings`: reads the findings files and the `it.fails` scenarios (D7).
   It is red while a high finding is open or a high finding's scenario is still `it.fails`.
 
 Run the spec locally with the database suite's environment (`DATABASE_URL` of a `*_test` database, `AUTH_SECRET`,

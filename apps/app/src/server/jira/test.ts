@@ -1,4 +1,4 @@
-/* eslint-disable -- the /admin connection test: operator console text (D9) */
+/* eslint-disable -- the /admin connection test: operator console text */
 // The admin's "Test connection": can this site, account and token do what the sync needs? Each check
 // is its own line with its reason, so the admin sees what to fix. A refused call is a failed check,
 // never a throw. Not a "use server" module.
@@ -75,7 +75,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
     }
 
     // Versions: Jira lets only a project administrator create or change them. Advisory: without it the sync reads versions and fix
-    // versions and never writes a version, so the result stays green (plan JSY D14).
+    // versions and never writes a version, so the result stays green.
     if (perms) {
       checks.push({
         id: "versions", ok: perms.administer, advisory: true, label: "Versions",

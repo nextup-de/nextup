@@ -5,7 +5,7 @@ import type { ReducedProject } from "@/features/projects/types";
 import { awayCoverSeat, overflowSeat, seatPresent, takeBackable } from "@/features/overload/away";
 import { awayOn } from "@/features/overload/reduce";
 import { deskLoads, deskWork } from "@/features/overload/load";
-import { above, away, back, ev, handed, raise, stateOf } from "./fixture";
+import { above, away, back, ev, handed, raise, stateOf } from "../helpers/overload-company";
 
 const TIGHT = { overloadAt: { triage: 2, up: 4, overflow: 6, late: 2 } }; // thresholds a test can reach with a few cases
 const open = (n: number, seat = "s_own") => Array.from({ length: n }, (_, i) => raise(`c${i}`, 0, "u_ra", seat));

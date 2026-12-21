@@ -1,6 +1,6 @@
 "use client";
-// On a draft project whose case has a planning draft (plan AGT, D19): a link to the case, where the draft is shown read-only and labelled AI
-// (AGT-U2's panel). Only for who may know that a draft exists (D15: the desk, managers, the people invited to the discussion, the raiser).
+// On a draft project whose case has a planning draft: a link to the case, where the draft is shown read-only and labelled AI
+// (the agent's panel). Only for who may know that a draft exists (the desk, managers, the people invited to the discussion, the raiser).
 import Link from "next/link";
 import { useMemo } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";

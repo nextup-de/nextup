@@ -1,4 +1,4 @@
-// Pseudonymising one person who left (GDP D15). One transaction. The event log is never touched: no
+// Pseudonymising one person who left. One transaction. The event log is never touched: no
 // CaseEvent row, payload or seedJson is updated, and no free text is searched or rewritten. Historical
 // actors resolve by actorUserId through the person's Pseudonym row (features/cases/actor-label), and what
 // leaves the server is relabelled on the way out (relabelRows).
@@ -92,7 +92,7 @@ async function run(tx: Tx, companyId: string, userId: string, now: Date): Promis
   };
 }
 
-/** user id -> pseudonym row, for the given people of one company (GDP-M1). */
+/** user id -> pseudonym row, for the given people of one company. */
 export async function pseudonymOf(companyId: string, userIds: string[]): Promise<Map<string, { number: number; label: string; at: Date }>> {
   if (userIds.length === 0) return new Map();
   const rows = await getDb().pseudonym.findMany({ where: { companyId, userId: { in: userIds } }, select: { userId: true, number: true, label: true, at: true } });
@@ -126,7 +126,7 @@ export function loadUnitPeople(companyId: string): Promise<UnitPeople> {
 }
 
 /**
- * Event rows as they may leave the server: the stored rows keep what they were written with (D15). A raise
+ * Event rows as they may leave the server: the stored rows keep what they were written with. A raise
  * under a handle loses its department where the raiser's unit is too small today, and the people who have
  * left carry their pseudonym.
  */

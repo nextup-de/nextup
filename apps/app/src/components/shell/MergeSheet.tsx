@@ -13,7 +13,7 @@ import styles from "./LoopSheets.module.css";
 
 // ── Merge with another idea (Paper "Inbox · Merge dialog") ──
 
-/** This idea joins another open one the desk can see: the AI's suggestion first, then a search; one note for both raisers. A merge is final (SEE D17). */
+/** This idea joins another open one the desk can see: the AI's suggestion first, then a search; one note for both raisers. A merge is final. */
 export function MergeSheet({ c }: { c: ReducedCase }) {
   const { S, me, role, act, closeSheet, showToast } = useDemo();
   const t = useT();

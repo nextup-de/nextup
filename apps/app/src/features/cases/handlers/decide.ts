@@ -11,9 +11,9 @@ import { endReview, reopen, unpause, type Handler } from "./context";
 const decided: Handler = (ctx, { ev, pl, d, target, uid }) => {
   const { book } = ctx;
   const c = ctx.cases[target];
-  if (!c || c.status === "merged") return; // a merged case is closed (plan SEE)
-  // A case waiting for approval is decided only by the settle operation, once, from its run (plan GAT, D21, D32); nobody else's decision counts,
-  // and the settle operation decides nothing else. A supplement run decides nothing (D33): its last yes ends the run in case.approval.
+  if (!c || c.status === "merged") return; // a merged case is closed
+  // A case waiting for approval is decided only by the settle operation, once, from its run; nobody else's decision counts,
+  // and the settle operation decides nothing else. A supplement run decides nothing: its last yes ends the run in case.approval.
   const run = c.approvals;
   const bySettle = uid === null && ev.actor.startsWith("system:approvals");
   const settling = c.status === "approval" && run !== null && !run.supplement && bySettle;
@@ -29,7 +29,7 @@ const decided: Handler = (ctx, { ev, pl, d, target, uid }) => {
   const stillOpen = c.decisions.some((x) => x.projectId != null && book.byId[x.projectId] !== undefined && !book.byId[x.projectId].stopped);
   const first = settling || (c.decided === null && !stillOpen);
   const source = { id: c.id, from: c.from, fromUserId: c.fromUserId, routeId: c.routeId, title: c.title };
-  // The run's draft is already open: the yes decides onto it, no second project. A join links the case to the project now (D21).
+  // The run's draft is already open: the yes decides onto it, no second project. A join links the case to the project now.
   const project = !first || answer !== "yes" ? null
     : settling && run !== null ? (run.parallel === true ? openFromYes(ctx, c, run, ev, source) : run.opened ? book.byId[run.projectId ?? ""] ?? null : openOrJoin(book, { ...ev, payload: { ...pl, projectId: run.projectId ?? undefined } }, source))
     : openOrJoin(book, ev, source);
@@ -55,7 +55,7 @@ const decided: Handler = (ctx, { ev, pl, d, target, uid }) => {
       c.openingRunId = run.runId;
       if (onProject) {
         if (run.opened) approvalGiven(onProject, d);
-        // A join takes the conditions its approvers named into the brief of the project it joined, now that the case is linked to it (D22).
+        // A join takes the conditions its approvers named into the brief of the project it joined, now that the case is linked to it.
         else run.steps.forEach((st) => { const said = st.answers.at(-1); if (st.state === "conditions" && said?.conditions) addCondition(onProject, `Conditions (${approverOf(ctx, st, said.by)}): ${said.conditions}`); });
       }
     } else if (onProject && run.opened) setWaitingForApproval(onProject, false);
@@ -64,7 +64,7 @@ const decided: Handler = (ctx, { ev, pl, d, target, uid }) => {
 };
 
 const reopened: Handler = (ctx, { ev, pl, target, uid }) => {
-  // The case is open on a desk again (D12): a no came back on its revisit day (only the clock says so), or a stopped project's idea went back (a person).
+  // The case is open on a desk again: a no came back on its revisit day (only the clock says so), or a stopped project's idea went back (a person).
   const c = ctx.cases[target];
   if (!c || c.status !== "decided" || c.decided === null) return;
   if (pl.why === "revisit") {
@@ -80,7 +80,7 @@ const reopened: Handler = (ctx, { ev, pl, target, uid }) => {
 };
 
 const appealed: Handler = (ctx, { ev, pl, d, target, uid }) => {
-  // The raiser's second look: once per case, at a no (D18).
+  // The raiser's second look: once per case, at a no.
   const c = ctx.cases[target];
   if (!c || c.status !== "decided" || c.decided?.answer !== "no" || c.appeal !== null) return;
   c.appeal = { text: (pl.text ?? "").trim(), day: d, by: ev.actor, byUserId: uid, seatId: pl.toRoleHolderId ?? null, decided: null };
@@ -100,7 +100,7 @@ const withdrawn: Handler = (ctx, { ev, pl, d, target, uid }) => {
   // Only the raiser, only before a decision (features/cases/permissions.ts); the clock stops with it.
   const c = ctx.cases[target];
   if (!c || c.fromUserId === null || uid !== c.fromUserId || c.decided || c.withdrawn) return;
-  // A returned idea (decision B) is the raiser's again: they may send it again or take it back.
+  // A returned idea is the raiser's again: they may send it again or take it back.
   if (c.status !== "open" && c.status !== "discussion" && c.status !== "asked" && returnedRun(c) === null) return;
   unpause(c, d);
   c.withdrawn = { day: d, by: ev.actor, byUserId: uid, note: (pl.note ?? "").trim().slice(0, 500) };

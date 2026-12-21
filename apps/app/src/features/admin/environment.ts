@@ -1,6 +1,6 @@
 // What the server is configured with, as /admin/connections shows it. Pure: takes the env, returns
 // rows, never a secret's value - only whether it is set and whether it is still the placeholder
-// from .env.example. tests/unit/admin-environment.test.ts.
+// from .env.example. tests/unit/features/admin/environment.test.ts.
 import { appOrigin, servedOverHttps, tenantMode } from "@/features/tenant/urls";
 import type { Tone } from "./nav";
 import { vaultKey } from "@/features/connectors/vault";
@@ -35,7 +35,7 @@ const KNOWN_PLACEHOLDERS = new Set([PLACEHOLDER, "changeme", "change_me", "chang
  * AUTH_SECRET as the cookies may be signed with it, or null. With a database (a real stack, also over plain http behind a
  * proxy) it must have at least 32 characters and not be a known placeholder: a short or guessable secret lets anyone sign
  * a session cookie, the manager's or an admin's included. Without one - the local demo, `npm run dev` from a copied
- * .env.example - the rule of usableSecret is kept, so nothing changes on a laptop. Review of 18 Dec 2026, finding 8.
+ * .env.example - the rule of usableSecret is kept, so nothing changes on a laptop.
  */
 export function usableAuthSecret(value: string | undefined, env: Env = process.env): string | null {
   if (!env.DATABASE_URL) return usableSecret(value, env);

@@ -1,5 +1,5 @@
 // The authenticator code at a door that already knows who is signing in (the manager login, /admin).
-// Review of 18 Dec 2026, finding 3: the login code's company-wide slot is given back before this
+// The login code's company-wide slot is given back before this
 // check, so the TOTP has its own brake per person, and a code works once - the step it belongs to
 // is stored and the same step or an older one is refused.
 //

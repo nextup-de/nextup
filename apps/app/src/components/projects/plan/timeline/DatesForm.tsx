@@ -5,7 +5,7 @@ import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import styles from "./Timeline.module.css";
 
-/** 'Dates…': start and due as days from today, with the dates they fall on, so the edit works without a mouse (D6). */
+/** 'Dates…': start and due as days from today, with the dates they fall on, so the edit works without a mouse. */
 export function DatesForm({ p, stepId, today, f, onApply, onCancel }: { p: ReducedProject; stepId: string; today: number; f: (d: number) => string; onApply: (id: string, change: DateEdit) => void; onCancel: () => void }) {
   const t = useT();
   const s = p.steps.find((st) => st.id === stepId);

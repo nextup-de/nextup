@@ -1,4 +1,4 @@
-// What the Sign-in settings page reads besides the Integration rows (EID-P1): the second-factor count, the
+// What the Sign-in settings page reads besides the Integration rows: the second-factor count, the
 // SCIM token's dates and the SCIM activity of the last 7 days. Every query is scoped by company; nothing
 // secret leaves here.
 import { getDb } from "@/lib/db/client";

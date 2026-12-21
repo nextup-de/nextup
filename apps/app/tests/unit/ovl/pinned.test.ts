@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { inboxItems } from "@/features/inbox";
 import { isPinned } from "@/features/overload/pinned";
 import { deskLoads } from "@/features/overload/load";
-import { ev, handed, inboxInput, raise, stateOf } from "./fixture";
+import { ev, handed, inboxInput, raise, stateOf } from "../helpers/overload-company";
 
 // ca is raised on day 0 (answer date 5) and the clock passes it to the seat above on day 6: the seat above has escalationDays (3) from then on.
 const ESCALATED = [raise("ca"), handed("ca", "s_head", "escalation", 6)];

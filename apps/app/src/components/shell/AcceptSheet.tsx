@@ -28,12 +28,12 @@ export function AcceptSheet({ c }: { c: ReducedCase }) {
   const seatUser = (seatId: string | null | undefined) => seed.seats.find((s) => s.id === seatId)?.userId ?? null;
   const [leadId, setLeadId] = useState(actorUserId ?? people[0]?.userId ?? "");
   const lead = people.find((p) => p.userId === leadId);
-  // A new draft, or an open project the decider leads or is on the team of (D10).
+  // A new draft, or an open project the decider leads or is on the team of.
   const joinable = joinableProjects(S.projects, actorUserId, demo);
   const [join, setJoin] = useState("");
   const [note, setNote] = useState("");
   const [opened, setOpened] = useState<{ id: string; joined: boolean } | null>(null); // the project id, once the yes is sent
-  // Approvals (plan GAT, D20): where rules apply the yes waits for them and the plain yes is not offered; the desk may add roles that must approve.
+  // Approvals: where rules apply the yes waits for them and the plain yes is not offered; the desk may add roles that must approve.
   const [byHand, setByHand] = useState<string[]>([]);
   const joined = joinable.find((x) => x.id === join);
   const model = yesSheetModel(c, S, byHand, joined ? { projectId: joined.id, title: joined.title } : null, locale, { seats: S.seats, deciderUserId: actorUserId, raiserUserId: c.fromUserId });
@@ -56,7 +56,7 @@ export function AcceptSheet({ c }: { c: ReducedCase }) {
     setOpened({ id, joined: join !== "" });
     showToast(t(join ? "shell.acceptDoneJoin" : "shell.acceptDone", { days: fmt.days(c.clock), from: c.from }));
   };
-  // 'Yes, if approved': one case.provisional; the server computes the steps and keeps only the roles added by hand (D20, D21). The approvers vote at once
+  // 'Yes, if approved': one case.provisional; the server computes the steps and keeps only the roles added by hand. The approvers vote at once
   // and the draft opens only with the last yes (decisions A to D, 16 Nov 2026), so there is no project to open yet: the sheet closes.
   const confirmProvisional = () => {
     if (!lead || opened || !model.provisional) return;

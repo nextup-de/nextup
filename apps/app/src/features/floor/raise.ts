@@ -1,5 +1,5 @@
 // A raise from the shop floor, as pure rules: which seat gets it, what the event says, the reference
-// the reporter keeps (plan FLR, D7, D8). No Prisma, no React, no next/*.
+// the reporter keeps. No Prisma, no React, no next/*.
 import { randomInt } from "node:crypto";
 import type { CaseKind, EventPayload } from "@/features/cases/events";
 
@@ -17,7 +17,7 @@ export function pickSeat<H extends Holder>(holders: readonly H[], activeUserIds:
 }
 
 /**
- * The payload of the case.raised event of D7. An anonymous report is seen by the desk only (decision of 6 Nov
+ * The payload of the case.raised event. An anonymous report is seen by the desk only (decision of 6 Nov
  * 2026): it can name a supervisor. "private" lets nobody but the desk and its escalation in, and keeps the case
  * out of API v1 and the webhooks (features/cases/visibility.ts). A signed-in floor user's raise stays open to everyone.
  */

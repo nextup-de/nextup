@@ -1,4 +1,4 @@
-// How a directory recognises someone who was pseudonymised (FX5). Pseudonymising clears their ids and email, so
+// How a directory recognises someone who was pseudonymised. Pseudonymising clears their ids and email, so
 // a source that still lists them would make a new person of them. What stays is a hash, as an ExternalIdentity
 // row of their own provider: it can answer "is this them?" but cannot be read back into the id.
 import { createHash } from "node:crypto";

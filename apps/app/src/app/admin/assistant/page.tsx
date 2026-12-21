@@ -1,4 +1,4 @@
-// Assistant and data protection (the console, ITC/D3): the raise-page assistant of the stack's own
+// Assistant and data protection (the console): the raise-page assistant of the stack's own
 // company - on/off, what it may read, how long it keeps anything, and what it did in the last 30 days
 // (counts only). The Microsoft 365 block moved to Connectors.
 import { notFound, redirect } from "next/navigation";

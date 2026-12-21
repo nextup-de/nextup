@@ -1,10 +1,10 @@
 // OVL-U1 (B1): the people side of a loaded desk (plan OVL, D3, D20, D21, D28): the triage banner, bulk pass and ask, and the desk rows of the Dashboard card.
-// Fixed literal states of tests/unit/ovl/fixture.ts: the desk of role_owner has two holders (u_own, u_own2), the seat above it and the deputy desk is held by u_head.
+// Fixed literal states of tests/unit/helpers/overload-company.ts: the desk of role_owner has two holders (u_own, u_own2), the seat above it and the deputy desk is held by u_head.
 import { expect, it } from "vitest";
 import { meFor } from "@/features/auth/identity";
 import { bulkEvents, deskRows, triageFor } from "@/features/overload/bulk";
 import { deskLoads } from "@/features/overload/load";
-import { above, NAME, raise, SEATS, stateOf } from "./fixture";
+import { above, NAME, raise, SEATS, stateOf } from "../helpers/overload-company";
 
 /** `n` open cases on the owner desk (two holders), raised on day 0 and looked at on day `day`. */
 const loaded = (n: number, day = 3) => {

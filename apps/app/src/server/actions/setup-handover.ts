@@ -1,5 +1,5 @@
 "use server";
-// The hand-over to the customer's IT (Q8.6, block S #660): on /admin/setup, once the server phase is
+// The hand-over to the customer's IT (block S #660): on /admin/setup, once the server phase is
 // checked, IT confirms that it takes the stack over. One audit row (audit.setup.handed_over) records when
 // and how the person came in; nothing else changes. Only Microsoft or a console admin's code may confirm:
 // break-glass and support are NextUp's ways in. The company comes from consoleCompany(), never a form.

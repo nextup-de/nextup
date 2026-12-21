@@ -23,7 +23,7 @@ Gaps answered: G-227 to G-232 of `docs/audit/gaps/platform.md`.
 
 ## Rules for these files
 
-- A name in backticks (file, function, setting) exists on `main`. `apps/app/tests/unit/sec/compliance.test.ts` checks it.
+- A name in backticks (file, function, setting) exists on `main`. `apps/app/tests/unit/docs/compliance.test.ts` checks it.
 - Every row of the TOMs table names a test file and a test title found in it, or says *organisational* with an owner.
 - A feature the code supports only when a company chooses it is marked so.
 - Not provided today: a certification (TISAX, ISO 27001), 24/7 operations, high availability, disk encryption set up

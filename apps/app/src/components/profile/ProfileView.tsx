@@ -85,7 +85,7 @@ export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; m
           <ShowAll list={shown} showAll={(count) => t("common.showAll", { count })} showLess={t("common.showLess")} />
         </SectionCard>}
 
-        {/* Absence (plan OVL, D19, D31): the own span and what to take back, then the people the viewer may set away; both are hidden in the demo. */}
+        {/* Absence: the own span and what to take back, then the people the viewer may set away; both are hidden in the demo. */}
         <AwayCard />
         <AwayForOthers />
       </div>

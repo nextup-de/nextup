@@ -30,7 +30,7 @@ export function useDemoLog({ tenant, shippedSeed, initialLog, viewer, persisted,
     setPending((p) => (p.some((e) => have.has(e.id)) ? p.filter((e) => !have.has(e.id)) : p));
   }
 
-  // Cases loaded on their own page (VIS/D9). Kept in state, so the 8 s refreshes of the same page do not drop them.
+  // Cases loaded on their own page. Kept in state, so the 8 s refreshes of the same page do not drop them.
   const [loaded, setLoaded] = useState<Loaded>({ events: [], cases: [], projects: [] });
 
   // The dev panel's Demo data switch: sample cases, ideas and projects around whoever is looking, in this tab only.

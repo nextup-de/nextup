@@ -1,4 +1,4 @@
-// The finisher every SSO sign-in shares (EID D4): claims in, a session and a redirect out.
+// The finisher every SSO sign-in shares: claims in, a session and a redirect out.
 // Not a "use server" module: a helper the OIDC (and later SAML) route glue calls.
 //
 // Person lookup: the ExternalIdentity link first; only when there is none, exactly one active user of

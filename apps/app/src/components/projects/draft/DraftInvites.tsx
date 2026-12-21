@@ -1,6 +1,6 @@
 "use client";
 // Invitations to a project: invite by person and role, see every invitation with its state, answer your own, and the
-// roles the template suggests as open slots (D12, P6.5). One part for two places: the draft page, and the Team tab of a
+// roles the template suggests as open slots (P6.5). One part for two places: the draft page, and the Team tab of a
 // project that has started, where the draft page is gone but a sponsor can still be named. An inbox link lands on the
 // response itself (#invite-<id>).
 import { useState } from "react";
@@ -30,7 +30,7 @@ export function InvitePanel({ p, bare = false }: { p: ReducedProject; bare?: boo
   const roles = who ? ROLES.filter((x) => x !== "colead" || r.check("project.invited", { userId: who, role: x }).ok) : ROLES;
   const asked = roles.includes(role) ? role : "member";
   const people = peopleOf(seed.seats).filter((x) => x.userId !== p.leadUserId);
-  // Inviting someone on a private or custom idea lets them read it (Q5.14).
+  // Inviting someone on a private or custom idea lets them read it.
   const closed = S.cases.some((c) => p.sources.includes(c.id) && hasClosedAudience(c));
   const mine = pendingInviteOf(p, actorUserId);
 

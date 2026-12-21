@@ -1,7 +1,7 @@
-// What confirmed results save (MET D7, LOOP/D20): the one place where the Dashboard's "Saved per year", the pilot
+// What confirmed results save: the one place where the Dashboard's "Saved per year", the pilot
 // report and the KPI report count impact figures. One sum (`verifiedSum`) and one choice of which results a period
 // counts (`countedIn`, two rules until Kevin picks one for all three). Pure. A project is named by its title and linked
-// by its id; no person is named or counted (D2).
+// by its id; no person is named or counted.
 import type { ReducedProject } from "@/features/projects/types";
 import type { KpiProject, Period, Saved, SavedRow } from "./types";
 
@@ -16,7 +16,7 @@ const inPeriod = (d: number | null, p: Period): d is number => d !== null && d >
 export const euroOf = (m: ImpactMeasure, hourCostEur: number | null): number | null =>
   m.eur ?? (m.hours != null && hourCostEur !== null && hourCostEur > 0 ? m.hours * hourCostEur : null);
 
-/** D7: a result counts for savings, energy, CO2 and outcomes only when a second person confirmed it and its verdict is "better". */
+/** A result counts for savings, energy, CO2 and outcomes only when a second person confirmed it and its verdict is "better". */
 export const countsAsVerified = (m: ImpactMeasure): boolean => m.verified && m.better;
 
 /** The projects finished in the period. */
@@ -77,7 +77,7 @@ export function kpiProjectsOf(projects: readonly ReducedProject[], raiserUnitOf:
 
 /**
  * "Saved per year" on the Dashboard: the results DASHBOARD_RULE counts in the period (in the unit scope, when one is
- * chosen), each a figure per year, summed by `verifiedSum` (D7: confirmed by a second person, verdict better). One row
+ * chosen), each a figure per year, summed by `verifiedSum` (confirmed by a second person, verdict better). One row
  * per counted result with a euro figure (`euroOf`: its own, else its hours times the hour cost); CO2, energy and scrap as
  * totals; hours that have no hour cost to price them as hours. A "better" result nobody has confirmed yet is never in the
  * sum: it is reported apart, as `unconfirmedEur`, whatever its period. Null when no confirmed result saved a euro.

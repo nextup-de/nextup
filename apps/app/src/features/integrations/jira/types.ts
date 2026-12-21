@@ -81,7 +81,7 @@ export type JiraStatus = { id: string; name: string; statusCategory: { key: Jira
 export type JiraIssueType = { id: string; name: string; subtask?: boolean };
 export type JiraUserRef = { accountId: string; displayName?: string };
 
-// ---- Versions and attachments (plan JSY) -----------------------------------------------------------
+// ---- Versions and attachments -----------------------------------------------------------
 
 /** A Jira version of the company's Jira project. Dates are `YYYY-MM-DD` as Jira writes them. */
 export type JiraVersion = {
@@ -101,16 +101,16 @@ type JiraVersionRef = { id: string; name: string; released?: boolean; releaseDat
 export type JiraAttachment = { id: string; filename: string; size: number; mimeType?: string; created: string; author?: JiraUserRef; content: string };
 
 /**
- * How a day number of the log maps to a date when milestones go to Jira (plan JSY D10, D21). The mode follows the company's
+ * How a day number of the log maps to a date when milestones go to Jira. The mode follows the company's
  * clock: `workdays` counts working days of the company calendar after CLOCK_EPOCH (features/clock: dateOfWorkday,
  * workdayOf); `calendar` counts every calendar day from `epoch`, the ISO date of day 0. Nothing converts without one of them.
  */
 export type JiraDayClock = { mode: "workdays"; calendar: CalendarSpec } | { mode: "calendar"; epoch: string };
 
-/** The version fields a person's change may write (D21): only what changed since the cursor goes to Jira. */
+/** The version fields a person's change may write: only what changed since the cursor goes to Jira. */
 export type JiraVersionPatch = { name?: string; description?: string; startDate?: string | null; releaseDate?: string | null; released?: boolean; archived?: boolean };
 
-/** One attachment row of the Files tool's read-only Jira group (plan JSY D15, D23). */
+/** One attachment row of the Files tool's read-only Jira group. */
 export type AttachmentRow = {
   /** The attachment's id and its issue key together identify a row (an attachment id alone is not unique across issues). */
   id: string;
@@ -128,7 +128,7 @@ export type AttachmentRow = {
 };
 
 /**
- * What the Files tool's Jira group gets (plan JSY D15, D23). `ok` carries `partial: true` when some linked issue could not be
+ * What the Files tool's Jira group gets. `ok` carries `partial: true` when some linked issue could not be
  * read (403, 404, an error): the rows are those that could be, and the screen says the list may be incomplete. `no-access`:
  * the viewer may not read the project. `not-connected`: no Jira, or the project does not sync. `offline`: nothing could be read.
  */
@@ -147,9 +147,9 @@ export type JiraIssue = {
     labels?: string[];
     /** ISO 8601, as Jira writes it. */
     updated?: string;
-    /** The issue's fix versions (plan JSY): present when the search asked for the field. */
+    /** The issue's fix versions: present when the search asked for the field. */
     fixVersions?: JiraVersionRef[];
-    /** The issue's attachments (plan JSY): read-only, present when the search asked for the field. */
+    /** The issue's attachments: read-only, present when the search asked for the field. */
     attachment?: JiraAttachment[];
   };
   /** Present when the search asked for expand=changelog. Oldest history first is NOT guaranteed. */
@@ -176,7 +176,7 @@ export type JiraComment = {
 export type JiraTransition = { id: string; name: string; to: JiraStatus };
 
 /** What the integration account may do in the project (GET /mypermissions), for the connection test. */
-export type JiraPermissions = { browse: boolean; create: boolean; edit: boolean; transition: boolean; comment: boolean; /** Administer Projects: the only permission that lets the account create or change versions (plan JSY D14). */ administer: boolean };
+export type JiraPermissions = { browse: boolean; create: boolean; edit: boolean; transition: boolean; comment: boolean; /** Administer Projects: the only permission that lets the account create or change versions. */ administer: boolean };
 
 export type JiraProjectInfo = { id: string; key: string; name: string };
 
@@ -222,7 +222,7 @@ export interface JiraApi {
   transitions(key: string): Promise<JiraTransition[]>;
   transition(key: string, transitionId: string): Promise<void>;
 
-  // ---- Versions (plan JSY): need the Administer Projects permission to write ----
+  // ---- Versions: need the Administer Projects permission to write ----
   /** Every version of the project, archived ones included. */
   versions(projectKey: string): Promise<JiraVersion[]>;
   /** Create a version. `released` creates it already released (a milestone that is shipped before it first reaches Jira). */
@@ -243,7 +243,7 @@ export type JiraCheck = {
   ok: boolean;
   label: string;
   detail: string;
-  /** A failed advisory check is shown but does not turn the whole result red (the Versions check, plan JSY D14). */
+  /** A failed advisory check is shown but does not turn the whole result red (the Versions check). */
   advisory?: boolean;
 };
 

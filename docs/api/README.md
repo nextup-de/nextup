@@ -92,5 +92,5 @@ export function verify(rawBody, header, secret, toleranceSeconds = 300) {
 ## Regenerate `openapi.json`
 
 `docs/api/openapi.json` is generated from the `ApiV1` table in `@nextup/contracts/public`. Do not edit it by hand.
-When the contract changes, the test `apps/app/tests/unit/api/openapi.test.ts` fails and prints the expected file;
+When the contract changes, the test `apps/app/tests/unit/features/api/openapi.test.ts` fails and prints the expected file;
 replace `docs/api/openapi.json` with that output (two-space JSON, final newline) and run the test again.

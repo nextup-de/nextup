@@ -1,5 +1,5 @@
 "use server";
-// Stopping a project and, when the stopper chooses so, sending its ideas back to their desks: one server operation (plan RES, D24).
+// Stopping a project and, when the stopper chooses so, sending its ideas back to their desks: one server operation.
 // project.stopped and one case.reopened per eligible source case land in one transaction or not at all. The state they are checked
 // against is reloaded here, checked again inside the transaction against what was appended since, and the ids derive from the
 // caller's request id, so a retry writes nothing twice. The UI awaits this result before it shows success.

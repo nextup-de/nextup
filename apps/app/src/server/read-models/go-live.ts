@@ -1,4 +1,4 @@
-// Go-live: reading the rows the checks need, moving the stage, and the stage history (PIL D8, D9).
+// Go-live: reading the rows the checks need, moving the stage, and the stage history.
 // The mail check and the backup file are handed in, so a test needs no relay and no volume; the real
 // ones are passed by server/actions/settings/go-live.ts, server-side only.
 import { signsOutOnMove, type Stage } from "@/features/admin/stages";
@@ -27,7 +27,7 @@ export type GoLiveDeps = {
   readBackupStatus: () => Promise<{ at: Date; offbox: boolean } | null>;
   /** The stack's brain, asked only when the company chose the model on this stack. Left out: server/brain-health.ts. */
   brainStatus?: () => Promise<BrainState>;
-  /** The last restore test that passed (REM-O3). Left out: server/restore-status.ts reads the file the restore test writes. */
+  /** The last restore test that passed. Left out: server/restore-status.ts reads the file the restore test writes. */
   readRestoreStatus?: () => Promise<{ at: Date; seconds: number } | null>;
   /** The open TST findings; null where none are recorded. Left out: none are recorded on a stack, so null. */
   readFindings?: () => Promise<{ open: number } | null>;
@@ -98,8 +98,8 @@ export type MoveResult =
   | { ok: false; reason: "refused" | "closed" | "blocked" | "changed"; checks?: GoLiveCheck[] };
 
 /**
- * D8: sandbox -> pilot only when the company is open and no check the pilot needs is open after a fresh run (the
- * needed ones and, Q9.7, reminders and the digest); pilot ->
+ * Sandbox -> pilot only when the company is open and no check the pilot needs is open after a fresh run (the
+ * needed ones and reminders and the digest); pilot ->
  * sandbox with no checks.
  * Everything else is refused. One transaction: the stage, the epoch (signsOutOnMove), the audit row and, when
  * the company never had a pilot.report row, an `on` row for each active manager.

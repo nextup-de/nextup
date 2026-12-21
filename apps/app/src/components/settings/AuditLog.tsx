@@ -1,6 +1,6 @@
 "use client";
-// The audit log (GDP D13): filters in the address bar, a table of what happened, a read-only drawer per row.
-// Nothing here ranks, sorts or counts by person (D2); the total shows only when the server sends one.
+// The audit log: filters in the address bar, a table of what happened, a read-only drawer per row.
+// Nothing here ranks, sorts or counts by person; the total shows only when the server sends one.
 // The table is a real <table> with a test id on every row: the data-protection e2e finds rows by their text.
 // The row's words come from useAuditText; filters, table and drawer are the Audit* files next to this one.
 import { useRouter } from "next/navigation";

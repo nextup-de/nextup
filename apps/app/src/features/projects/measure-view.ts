@@ -1,4 +1,4 @@
-// What the result part of a project page and a step's sheet read off a project (plan RES, D14-D17, D19): per result whether this viewer may send it
+// What the result part of a project page and a step's sheet read off a project: per result whether this viewer may send it
 // back, confirm it or enter it again, what happened to it, the baseline's second confirmation and the recognition date; per step whether the team
 // may ask the sponsor and what was asked. Pure: the project, the reduced state and the viewer in, plain facts out. Every flag is asked of
 // mayAppendProject with the revision named, so no rule is written twice and a button shows only when the server would let it through.
@@ -34,7 +34,7 @@ export type MeasureFlags = {
 export type MeasureView = {
   measures: MeasureFlags[];
   baseline: {
-    /** The baseline number waits for a second person before the start, because a reward is possible (D16). */
+    /** The baseline number waits for a second person before the start, because a reward is possible. */
     needsConfirm: boolean;
     confirmed: { byName: string; day: number } | null;
     canConfirm: boolean;

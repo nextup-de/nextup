@@ -1,4 +1,4 @@
-// The Calendar tool's rules (plan PLN D5, D6): where a step sits, what is unscheduled, and the event a drop,
+// The Calendar tool's rules: where a step sits, what is unscheduled, and the event a drop,
 // a "Move to day…" or a quick add sends. Pure: the caller supplies the day <-> date mapping of its clock.
 import { cellEdit } from "./list-view";
 import { toStepAdded, validStep, type CreateStepInput, type StepAddedPayload } from "./create-step";

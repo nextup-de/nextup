@@ -1,4 +1,4 @@
-// Reads the file the restore test left (REM-O3): stack/backup.sh restore-test writes restore-test.json next to last.json once a test passed. Read-only, never
+// Reads the file the restore test left: stack/backup.sh restore-test writes restore-test.json next to last.json once a test passed. Read-only, never
 // cached beyond a call.
 import { readFile } from "node:fs/promises";
 import path from "node:path";

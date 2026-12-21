@@ -1,4 +1,4 @@
-// What the raise page offers (D14) and where a raise goes (D13). Pure.
+// What the raise page offers and where a raise goes. Pure.
 import type { Desk } from "./desks";
 
 // The actions menu and the start page's action row: attach a file, who is affected, who sees it.

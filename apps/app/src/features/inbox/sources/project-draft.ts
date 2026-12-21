@@ -1,4 +1,4 @@
-// Items from a project draft (plan SET, D11 and D12): a lead the draft waits for, and an invitation waiting for an
+// Items from a project draft: a lead the draft waits for, and an invitation waiting for an
 // answer - also on a project that has started (P6.5). Derived from the reduced state, nothing stored. Each is the
 // person's own part (`ask: "part"`), due on the day the clock reminds.
 import { INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "@/features/clock/due";

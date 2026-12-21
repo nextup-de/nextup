@@ -1,4 +1,4 @@
-// Follow-ups, merges and links between cases (plan SEE, decisions D15 and D17). Pure: a case, a person and plain values in,
+// Follow-ups, merges and links between cases. Pure: a case, a person and plain values in,
 // a verdict or a text out. The helpers never look anything up: a caller that offers a target hands in a case the person
 // may open (the pickers offer only those), and no operation here widens who can read either case.
 import type { Me } from "@/features/auth/identity";
@@ -7,11 +7,11 @@ import type { ReducedCase } from "./reducer";
 import { noCategoryLabel, noCategoryOf, noReasonOf } from "./no";
 import { onDeskOf } from "./selectors";
 
-/** The note of a merge: up to this many characters (D17). */
+/** The note of a merge: up to this many characters. */
 export const MERGE_NOTE_MAX = 300;
 
 /**
- * 'Start a better idea from it' (D15): the raiser of a case whose latest decision is a no - any category, any time, also while
+ * 'Start a better idea from it': the raiser of a case whose latest decision is a no - any category, any time, also while
  * a second look runs - and never on a withdrawn or merged case.
  */
 export function mayFollow(c: Pick<ReducedCase, "fromUserId" | "decided" | "status">, userId: string | null): boolean {
@@ -44,7 +44,7 @@ type MergeSource = Pick<ReducedCase, "id" | "status" | "decided" | "withdrawn" |
 type MergeTarget = Pick<ReducedCase, "id" | "status" | "withdrawn" | "merged">;
 
 /**
- * The desk closes a duplicate (D17): a holder of the case's desk role or escalated role, or a manager, on an undecided case that
+ * The desk closes a duplicate: a holder of the case's desk role or escalated role, or a manager, on an undecided case that
  * is neither withdrawn nor merged, into another case that is neither merged nor withdrawn (a decided one is allowed). A case that
  * absorbed repeats is not merged itself, so every merge points at a case that stays: no chain, no cycle - after A merged into B,
  * B cannot merge into A (A is merged). `dest` is a case the person may open, handed in by the caller; `mayOpenDest` says so.
@@ -61,7 +61,7 @@ type LinkSource = Pick<ReducedCase, "id" | "withdrawn" | "merged" | "links" | "a
 type LinkTarget = Pick<ReducedCase, "id" | "merged">;
 
 /**
- * The same people may mark two cases as related (D17): a case that is neither withdrawn nor merged, to another case that is not
+ * The same people may mark two cases as related: a case that is neither withdrawn nor merged, to another case that is not
  * merged and not linked to it yet. Both stay as they are. `peer` is a case the person may open, handed in by the caller.
  */
 export function mayLink(c: LinkSource, peer: LinkTarget | null, me: Me, isManager: boolean, mayOpenPeer = true): boolean {

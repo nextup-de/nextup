@@ -1,5 +1,5 @@
 "use client";
-// Make it a step: one project.request.stepped, and the dialog stays busy until it has gone (plan REQ, D6).
+// Make it a step: one project.request.stepped, and the dialog stays busy until it has gone.
 import { useMemo, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PersonFace } from "@/components/ui/elements";

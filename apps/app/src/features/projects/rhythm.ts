@@ -1,4 +1,4 @@
-// The weekly check-in rhythm of a project (plan MOV, D21). Pure: a project's start day and weekday, a day number and the
+// The weekly check-in rhythm of a project. Pure: a project's start day and weekday, a day number and the
 // clock in, a working-day number out. The one place that knows which day a week's check-in falls on; the update reminder
 // (clock), the lead's inbox item and the weekly draft all ask here, and never compute `checkInDay - 5` themselves.
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";

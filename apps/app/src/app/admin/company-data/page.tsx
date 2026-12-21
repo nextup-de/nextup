@@ -1,4 +1,4 @@
-// Company data (the console, ITC/D3): what NextUp holds for the stack's own company - a card per source
+// Company data (the console): what NextUp holds for the stack's own company - a card per source
 // (counts, never names), what the AI may read, the structure, the routing table, the brief a model is
 // given, and the idea studio's publish line. One company: the guard's, never a picker.
 import { notFound, redirect } from "next/navigation";

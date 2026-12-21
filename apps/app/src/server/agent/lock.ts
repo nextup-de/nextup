@@ -1,4 +1,4 @@
-// One runner per company, across processes (plan AGT, D16, and the review of 12 Nov). A session lock taken on one pooled query and released on
+// One runner per company, across processes (and the review of 12 Nov). A session lock taken on one pooled query and released on
 // another would sit on connections that have nothing to do with each other, so the lock here lives and dies with one transaction: the
 // transaction holds its own connection, takes `pg_try_advisory_xact_lock` on it, and everything the caller awaits runs while that
 // transaction is open. The lock goes at the commit or rollback, whatever the work did, and at the latest when the transaction's

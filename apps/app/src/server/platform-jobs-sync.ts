@@ -1,4 +1,4 @@
-// Platform jobs from admin.sellux.ch (@nextup/contracts platform-jobs.ts, ITC D6): create a
+// Platform jobs from admin.sellux.ch (@nextup/contracts platform-jobs.ts): create a
 // company, move its stage, delete it. NextUp developers never open a stack's data, so admin asks
 // and this stack does - on the flags tick (server/tickets-sync.ts), outbound only.
 //
@@ -40,7 +40,7 @@ type Code = NonNullable<PlatformJobResult["code"]>;
 const fail = (id: string, code: Code): PlatformJobResult => ({ id, ok: false, code });
 
 /**
- * A stack never leaves demo by a platform job unless it is single-tenant (plan REM, Q9.5): from `demo` to anything else, and from `sandbox` to a real stage, only when
+ * A stack never leaves demo by a platform job unless it is single-tenant: from `demo` to anything else, and from `sandbox` to a real stage, only when
  * the stack serves one company (TENANT_MODE single). A shared stack holds other companies' data next to this one; their move to real people is the stack's operator's
  * to make, not a job from admin. Moves that stay in demo or sandbox are no leaving. Pure; `mode` is the stack's tenant mode.
  */
@@ -109,7 +109,7 @@ async function run(job: PlatformJob): Promise<PlatformJobResult> {
     case "create_company":
       return createCompany(job);
     case "set_stage": {
-      // Sessions end only when leaving demo or moving back to a lower stage (PIL D7). An unknown stage signs out.
+      // Sessions end only when leaving demo or moving back to a lower stage. An unknown stage signs out.
       await getDb().$transaction(async (tx) => {
         const row = await companyBySlug(job.slug, { id: true, stage: true }, tx);
         if (!row) throw new Error("company not found");

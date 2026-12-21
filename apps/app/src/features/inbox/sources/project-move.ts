@@ -1,4 +1,4 @@
-// Items from a project that stopped moving (plan MOV, D28): a stalled project on the desk it escalated to, a project with no lead
+// Items from a project that stopped moving: a stalled project on the desk it escalated to, a project with no lead
 // for whoever may name one (mayNameLead, the rule of project.lead.changed), and the lead's weekly update from the check-in day until it is sent. Derived from the reduced state.
 import { holdsRole } from "@/features/auth/identity";
 import { UPDATE_REMIND_DAYS, VACANT_DAYS } from "@/features/clock/kinds/project";
@@ -24,13 +24,13 @@ export function projectMoveItems(input: InboxSourceInput): InboxItem[] {
   for (const p of projects) {
     const live = p.status !== "stopped" && p.status !== "recognised";
 
-    // A stalled project: the person or the desk the clock escalated it to (D12).
+    // A stalled project: the person or the desk the clock escalated it to.
     const up = p.escalated;
     if (up !== null && up.what === "stalled" && ((me.userId !== null && up.toUserId === me.userId) || holdsRole(me, up.toRoleId))) {
       out.push(item("stalled", "decide", p, up.day, today, holdsRole(me, up.toRoleId) ? up.toRoleId : null));
     }
 
-    // No lead: whoever may name one (D14). The immediate vacancy and the day-5 escalation read the same rule.
+    // No lead: whoever may name one. The immediate vacancy and the day-5 escalation read the same rule.
     if (live && p.leadVacatedDay !== null && p.leadUserId === null && mayNameLead(p, state.routes.find((r) => r.id === p.routeId), { userId: me.userId, me, manager: input.role === "manager" })) {
       out.push(item("vacant", "decide", p, p.leadVacatedDay + VACANT_DAYS, today, null));
     }

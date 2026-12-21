@@ -1,6 +1,6 @@
 // The discussion and project events that mail people (features/loop/notice.ts decides who). The mails themselves
 // are planned from the log by the dispatcher (features/notify/plan.ts, server/notify/dispatch.ts) and sent from the
-// outbox (plan NTF, D13); nothing here sends any more.
+// outbox; nothing here sends any more.
 import type { CaseEventType } from "@/features/cases/events";
 import { AGENT_LOOP_MAIL_TYPES } from "@/features/notify/areas/agent";
 import { APPROVAL_LOOP_MAIL_TYPES } from "@/features/notify/areas/approval";

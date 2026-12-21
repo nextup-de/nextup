@@ -46,7 +46,7 @@ const done: ProjectHandler = (p, { ev, pl, d, live }) => {
   if (p.startedDay !== null && p.doneDay === null && live) {
     p.doneDay = d;
     p.doneNote = pl.note ?? "";
-    // The Done sheet (RES D13, D28): each open step ends as done or as dropped with its reason. A step the list does not know, or that is
+    // The Done sheet: each open step ends as done or as dropped with its reason. A step the list does not know, or that is
     // done already, is left alone; without the list (every old log) nothing else changes.
     if (Array.isArray(pl.openSteps)) {
       for (const o of pl.openSteps) {
@@ -72,9 +72,9 @@ const measured: ProjectHandler = (p, { ev, pl, d, rules }) => {
   if (p.doneDay === null || typeof check !== "number" || !rules.measureDays.includes(check)) return;
   if (typeof pl.value !== "number") return;
   const have = p.measures.find((m) => m.check === check);
-  // A second result for a check is taken once, and only as the re-entry of a number that was sent back (RES D14); it names the revision it replaces.
+  // A second result for a check is taken once, and only as the re-entry of a number that was sent back; it names the revision it replaces.
   if (have && !(have.sentBack && !have.reentered && revisionMatches(pl.measureEventId, have.eventId))) return;
-  // No trusted system importer exists yet: a client-supplied system source is refused (LOOP/D18).
+  // No trusted system importer exists yet: a client-supplied system source is refused.
   if (typeof pl.source === "object" && pl.source !== null && pl.source.kind === "system") return;
   const src = readSource(pl.source);
   const v = verdictOf(p.baseline, pl.value, rules.tolerancePct);
@@ -99,7 +99,7 @@ const measured: ProjectHandler = (p, { ev, pl, d, rules }) => {
 const measureQuestioned: ProjectHandler = (p, { ev, pl, d }) => {
   const m = p.measures.find((x) => x.check === pl.check);
   if (!m || m.confirmed || m.sourceKind === "system" || m.managerOnly || m.sentBack || !revisionMatches(pl.measureEventId, m.eventId)) return;
-  // The first questioning sends the check back; one after the re-entry leaves it to the managers (RES D14); any other is ignored.
+  // The first questioning sends the check back; one after the re-entry leaves it to the managers; any other is ignored.
   if (m.reentered) m.managerOnly = true;
   else if (m.questions.length === 0) m.sentBack = true;
   else return;

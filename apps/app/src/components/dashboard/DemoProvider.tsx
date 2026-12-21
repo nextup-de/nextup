@@ -93,7 +93,7 @@ export type DemoContext = {
   menu: boolean; setMenu: (b: boolean) => void;
   dev: boolean; setDev: (b: boolean) => void;
   act: Act;
-  /** Server mode: fetch a case outside the shipped window (VIS/D9) and merge it into the log; false when the viewer may not open it. */
+  /** Server mode: fetch a case outside the shipped window and merge it into the log; false when the viewer may not open it. */
   loadCase: (id: string) => Promise<boolean>;
   /** A feature flag for this company (src/config/flags.ts); without a value from the server, its demo default. */
   flag: (key: FlagKey) => boolean;
@@ -125,11 +125,11 @@ export type TenantInfo = {
   prefix: string;
   name: string;
   users?: { id?: string; name: string; email: string; role?: Role }[];
-  /** Person pages the viewer may open: user id -> display label (MET D15). Empty without a database. */
+  /** Person pages the viewer may open: user id -> display label. Empty without a database. */
   personLinks?: Record<string, string>;
   /** Former members: user id -> pseudonym. Event actors resolve through it (features/cases/actor-label). */
   actorLabels?: Record<string, string>;
-  /** Nothing fills this any more, so no real names reach the browser (MET D15). Kept optional for components that still read it (Q5). */
+  /** Nothing fills this any more, so no real names reach the browser. Kept optional for components that still read it. */
   hiddenPeople?: string[];
   /** Where the account menu leads to the IT console, or nothing for someone who has none (lib/db/people.ts). */
   consoleHref?: string | null;

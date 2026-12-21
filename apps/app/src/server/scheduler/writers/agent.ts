@@ -1,4 +1,4 @@
-// The agent area of the scheduler's writes (REG/D6): empty until phase AGT fills it.
+// The agent area of the scheduler's writes: the agent's writes go here.
 import type { Due } from "@/features/clock/due";
 import type { WriterCtx, WriterResult } from "./shared";
 

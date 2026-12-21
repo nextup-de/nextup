@@ -54,7 +54,7 @@ export type MineLoop = { rules: Pick<LoopRules, "discussMaxRounds"> & Partial<Pi
 // A day offset (0 = demo today) as a short date; 'today' / 'yesterday' near now.
 export type DayFmt = (d: number) => string;
 
-// In workdays mode a day is a working-day number (CLK/D9): it shows as its calendar date, "Today" and
+// In workdays mode a day is a working-day number: it shows as its calendar date, "Today" and
 // "Yesterday" stay relative to the log's day (`demoDay` here is the log day in either mode).
 export function dayFormatter(today: Date, demoDay: number, locale: Locale = DEFAULT_LOCALE, clock: ClockSpec = DEMO_CLOCK): DayFmt {
   return (d) => {
@@ -102,7 +102,7 @@ function answeredClock(t: LT, c: ReducedCase, dec: NonNullable<ReducedCase["deci
 }
 
 /**
- * The reply of a decision, one line per fact (SEE D12, D14): "Decided before your answer" when the desk did not wait for it; a yes in the desk's own
+ * The reply of a decision, one line per fact: "Decided before your answer" when the desk did not wait for it; a yes in the desk's own
  * words; a no as its category and reason, what would make it a yes, the day it comes back and where the second look stands (features/cases/raiser-view).
  */
 function decidedReply(t: LT, c: ReducedCase, dec: NonNullable<ReducedCase["decided"]>, f: DayFmt, day: number, appealDays: number): string {
@@ -235,7 +235,7 @@ const PROJECT_LABEL: Record<Extract<NonNullable<JourneyStage["outcome"]>, { kind
 };
 
 /**
- * The track of My cases for one case (SEE D11, D13): one step per stage of the journey - raised, the desk with its role, the discussion, the decision with its
+ * The track of My cases for one case: one step per stage of the journey - raised, the desk with its role, the discussion, the decision with its
  * outcome or the day it is expected, the project with its status. A stage that does not apply reads "Not needed"; the words come from the catalog.
  */
 export function journeySteps(stages: readonly JourneyStage[], f: DayFmt, names: JourneyNames, locale: Locale = DEFAULT_LOCALE): Step[] {
@@ -243,7 +243,7 @@ export function journeySteps(stages: readonly JourneyStage[], f: DayFmt, names: 
   const talk = stages.find((x) => x.id === "discussion");
   return stages.map((s): Step => {
     const role = s.roleId !== null ? names.roleTitle(s.roleId) : "";
-    // The review and the approvals name their role in the words themselves (plan GAT, D31): 'With {role}', 'Approval: {role}'.
+    // The review and the approvals name their role in the words themselves: 'With {role}', 'Approval: {role}'.
     const label = s.id === "review" ? (role ? t("approvals.reviewStage", { role }) : t("approvals.reviewStage", { role: "" }).trim())
       : s.id === "approval" ? (role ? t("approvals.stepRole", { role }) : t("approvals.waitsForApproval"))
       : role ? `${t(STAGE_LABEL[s.id])} · ${role}` : t(STAGE_LABEL[s.id]);
@@ -277,7 +277,7 @@ export function journeySteps(stages: readonly JourneyStage[], f: DayFmt, names: 
   });
 }
 
-/** An idea the raiser took back (decision Q1.14): the steps up to that day, then "Withdrawn". */
+/** An idea the raiser took back: the steps up to that day, then "Withdrawn". */
 function withdrawnRow(c: ReducedCase, f: DayFmt, t: LT): MineRow {
   const w = c.withdrawn as NonNullable<ReducedCase["withdrawn"]>;
   return {
@@ -295,13 +295,13 @@ function withdrawnRow(c: ReducedCase, f: DayFmt, t: LT): MineRow {
   };
 }
 
-/** "Decision expected by {date}", or past that day "Decision was expected by {date}" (D13). */
+/** "Decision expected by {date}", or past that day "Decision was expected by {date}". */
 function expectedLine(t: LT, c: ReducedCase, day: number, f: DayFmt): string {
   const by = expectedByDay(c) ?? c.dueDay;
   return t(day > by ? "caseSee.decisionExpectedLate" : "caseSee.decisionExpected", { date: f(by) });
 }
 
-/** A case closed as a duplicate of another (SEE D17): the steps up to the merge day, then "Merged". The target's title is the caller's to name. */
+/** A case closed as a duplicate of another: the steps up to the merge day, then "Merged". The target's title is the caller's to name. */
 function mergedRow(c: ReducedCase, f: DayFmt, t: LT, title: string = c.merged?.into ?? ""): MineRow {
   const m = c.merged as NonNullable<ReducedCase["merged"]>;
   return {
@@ -324,7 +324,7 @@ function lifeRow(c: ReducedCase, day: number, f: DayFmt, P: number, loop: MineLo
   const locale = t.locale;
   const status = (p && dec?.answer === "yes" ? projectStatus(p.status, locale)
     : dec ? t(dec.answer === "yes" ? "cases.statusApproved" : "cases.statusDeclined")
-      : c.status === "approval" ? t("approvals.waitsForApproval") // a 'Yes, if approved' waits for its approvals (plan GAT, D21)
+      : c.status === "approval" ? t("approvals.waitsForApproval") // a 'Yes, if approved' waits for its approvals
       : c.status === "discussion" ? t("cases.statusInDiscussion") : c.status === "asked" ? t("cases.statusQuestionForYou") : t("cases.statusSent")) as MineStatus;
   const last = talk?.rounds[talk.rounds.length - 1];
   const round = talk ? t("cases.roundOf", { round: Math.max(1, talk.round), max: loop.rules.discussMaxRounds }) : "";
@@ -335,9 +335,9 @@ function lifeRow(c: ReducedCase, day: number, f: DayFmt, P: number, loop: MineLo
   const clock = p && dec ? (p.stopped ? t("cases.clockStopped", { named, date: f(p.stopped.day), why: p.stopped.why })
       : t("cases.clockProject", { date: f(dec.day), by: dec.by, named, status: translate(locale, PROJECT_STATUS_LOWER[p.status]), progress, lead: p.lead }))
     : dec ? answeredClock(t, c, dec)
-      : c.status === "approval" ? (returnedRun(c) !== null ? t("approvals.backWithYou") : t("approvals.waitsForApproval")) // one no returned it (decision B)
+      : c.status === "approval" ? (returnedRun(c) !== null ? t("approvals.backWithYou") : t("approvals.waitsForApproval")) // one no returned it
       : talk ? (talk.ready ? t("cases.clockTalkReady", { who: c.assignee })
-        // The raiser reads the day the decision is expected, not the next check-in (SEE D13).
+        // The raiser reads the day the decision is expected, not the next check-in.
         : `${t("cases.statusInDiscussion")} · ${round} · ${expectedLine(t, c, day, f)}.`)
         : waitingClock(t, c, f, P, q);
   const answered = !!(q && q.answer && !dec);

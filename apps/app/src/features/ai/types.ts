@@ -7,7 +7,7 @@ export const AI_SYSTEM = "ai";
 export type AiPurpose = "assist" | "routing" | "coach" | "brain" | "agent";
 
 /**
- * The stack's brain service, for the choice `local` (the model on this stack, Q8.4): `ok` it answers with its model
+ * The stack's brain service, for the choice `local` (the model on this stack): `ok` it answers with its model
  * loaded, `none` this stack runs no brain (BRAIN_URL or BRAIN_API_KEY unset), `down` it is set but does not answer
  * or its model is not there (yet). server/brain-health.ts reads it.
  */

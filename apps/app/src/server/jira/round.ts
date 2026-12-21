@@ -2,7 +2,7 @@
 // Jira back, in that order (so when both sides changed the same step in one round, NextUp wins).
 // The pure decisions are in features/integrations/jira (plan, pull, status); this file and its parts (round-push.ts,
 // round-versions.ts, round-pull.ts, round-shared.ts) do the calling, and know nothing about the database or the
-// vault: they get a RoundStore. That is what lets tests/unit/jira-sync.test.ts run whole rounds against the fake
+// vault: they get a RoundStore. That is what lets tests/unit/server/jira/round.test.ts run whole rounds against the fake
 // Jira with an in-memory log.
 // Not a "use server" module.
 import type { EventPayload } from "@/features/cases/events";
@@ -36,7 +36,7 @@ export type RoundInput = {
   /** Read every linked issue, not only the recent changes (hourly, and the first round). */
   reconcile: boolean;
   now: Date;
-  /** The company's working-day calendar: milestone days become Jira version dates through it (plan JSY D21). */
+  /** The company's working-day calendar: milestone days become Jira version dates through it. */
   calendar: CalendarSpec;
 };
 
@@ -63,7 +63,7 @@ export async function runRound(api: JiraApi, store: RoundStore, input: RoundInpu
   const batchMax = events.length ? events[events.length - 1].seq : input.pushedSeq;
   const jobs = planPush(state0, first ? [] : events, settings, { enabledAt: input.enabledAt });
   await pushIssues(r, jobs, state0);
-  // ---- versions (plan JSY): milestones <-> Jira versions, and a step's fix versions -----------------------
+  // ---- versions: milestones <-> Jira versions, and a step's fix versions -----------------------
   const pushed = await pushVersions(r, state0, first ? [] : events);
   const pushedSeq = Math.max(input.pushedSeq, Number.isFinite(r.holdAt) ? r.holdAt - 1 : batchMax);
 

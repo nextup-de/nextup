@@ -1,5 +1,5 @@
 // A company with its people made straight in the database (never through /admin, which has no
-// company creation any more - ITC/D5). Used by the console e2e (tests/e2e/db/itc-console.spec.ts).
+// company creation any more - ITC/D5). Used by the console e2e (tests/e2e/db/console.spec.ts).
 // Not in setup.ts: that file is the db-tests guard (only *_test databases, run as a vitest setup
 // file); the e2e job's database is named differently and the spec makes its own throwaway company.
 import { generateLoginCode, hashLoginCode } from "../../src/features/auth/login-code";

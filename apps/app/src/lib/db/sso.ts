@@ -1,4 +1,4 @@
-// External identities and single-use sign-in keys (phase EID, D6). An identity is found by provider,
+// External identities and single-use sign-in keys (phase EID). An identity is found by provider,
 // issuer and subject inside one company, so one company's link never matches another's. The keys
 // (SsoReplay) are a SAML assertion id or OIDC state seen once, or a request id kept until its response.
 import { getDb, type Db } from "@/lib/db/client";

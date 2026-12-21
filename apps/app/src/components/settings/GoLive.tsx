@@ -1,5 +1,5 @@
 "use client";
-// Settings -> Go-live (PIL-B1): the stage track, what the stage means, the checklist with a link to each
+// Settings -> Go-live: the stage track, what the stage means, the checklist with a link to each
 // section, Check again, the switch with its dialogs and the history. The page's last check is shown, but the
 // server runs the checks again before a move; a refusal comes back with fresh checks and replaces the list.
 // State lives in useGoLive; the header, switch, cards and checklist groups are the GoLive* files next to this one.
@@ -33,7 +33,7 @@ type Props = {
   /** Section key -> where it is and what it is called. */
   links: Record<string, { href: string; label: string }>;
   history: GoLiveHistoryRow[];
-  /** The agreements recorded so far (Q9.4), and whether the AI counts as on for them. */
+  /** The agreements recorded so far, and whether the AI counts as on for them. */
   agreements: AgreementsMap;
   aiOn: boolean;
 };

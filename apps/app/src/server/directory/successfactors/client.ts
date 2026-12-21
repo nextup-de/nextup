@@ -1,4 +1,4 @@
-// SuccessFactors OData v2 client (plan SFX, D3/D5/D6). Read-only: GET plus the POST to /oauth/token.
+// SuccessFactors OData v2 client. Read-only: GET plus the POST to /oauth/token.
 // The token is requested with a self-signed SAML bearer assertion and cached in memory until five minutes
 // before it expires. Errors read '<what> failed: <status>' - no body, token, key or assertion.
 import { randomUUID } from "node:crypto";
@@ -12,7 +12,7 @@ const TIMEOUT_MS = 30_000;
 const MAX_WAIT_S = 30;
 const RETRIES = 2;
 const MAX_PAGES = 10_000;
-// D3: the only entities the adapter may read.
+// The only entities the adapter may read.
 const ENTITIES = new Set(["User", "EmpEmployment", "EmpJob", "FODepartment"]);
 
 type GetOptions = { select: string[]; filter?: string; asOfDate?: string };

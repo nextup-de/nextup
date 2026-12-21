@@ -1,4 +1,4 @@
-// The baseline row (MET D12): parsing a stored value and reading an imported CSV. Pure.
+// The baseline row: parsing a stored value and reading an imported CSV. Pure.
 import { PILOT_METRIC_KEYS, type Baseline, type PilotMetricKey } from "./types";
 import { isRecord } from "@/lib/utils/guards";
 

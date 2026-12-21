@@ -1,4 +1,4 @@
-// The demo's project acts (plan REG, decision D14): each one event as the current persona. A phase that adds a project
+// The demo's project acts: each one event as the current persona. A phase that adds a project
 // act adds it here, never to DemoProvider.tsx.
 import { newId, type EventPayload } from "@/features/cases/events";
 import { stopChoice, type StopPick } from "@/features/projects/stop-choice";
@@ -20,7 +20,7 @@ type MilestoneChange = { title?: string; startDay?: number | null; dueDay?: numb
 type BaselineInput = { metric: string; unit: string; value: number; better: "up" | "down"; source: string } | { none: true; why: string };
 
 // Everything done to a project, each one event (features/projects). Ids are minted here when the caller needs them back.
-/** `pageId` and `toolId` are only for a caller that needs fixed ids (the browser import, PGB D10); everyone else lets the act mint them. */
+/** `pageId` and `toolId` are only for a caller that needs fixed ids (the browser import); everyone else lets the act mint them. */
 export type PageInput = { title: string; icon: PageIconKey; tools: { kind: ToolKind; title?: string; content?: string; toolId?: string }[]; before?: string | null; pageId?: string };
 export type PageChange = { title?: string; icon?: PageIconKey };
 export type ToolChange = { title?: string; collapsed?: boolean; content?: string; baseRev?: number };
@@ -39,7 +39,7 @@ export type ProjectAct = {
     removeTool: (projectId: string, toolId: string) => void;
     restoreTool: (projectId: string, toolId: string) => void;
     merge: (projectId: string, fromPageId: string, intoPageId: string) => string;
-    /** Like merge, but resolves with the server's answer (the merge dialog waits for it, PGB D13). */
+    /** Like merge, but resolves with the server's answer (the merge dialog waits for it). */
     mergeAndWait: (projectId: string, fromPageId: string, intoPageId: string) => Promise<AppendOutcome & { mergeId: string }>;
     unmerge: (projectId: string, mergeId: string) => void;
   };
@@ -80,48 +80,48 @@ export type ProjectAct = {
    */
   sync: (projectId: string, on: boolean, system?: SyncSystem) => void;
   comment: (projectId: string, text: string) => void;
-  /** `open`: how each step not in Done ends on the Done sheet (D13): finished or dropped with a reason. */
+  /** `open`: how each step not in Done ends on the Done sheet: finished or dropped with a reason. */
   done: (projectId: string, note?: string, open?: NonNullable<EventPayload["openSteps"]>) => void;
   measure: (projectId: string, check: number, value: number, source: string, note?: string) => void;
   reward: (projectId: string, rule: string, amount?: number, note?: string) => void;
   claim: (projectId: string) => void;
   stop: (projectId: string, why: string) => void;
-  // The project draft (plan SET): each one event, appended through the same path as the others.
-  /** The lead takes the draft, or declines it with the reason (D11). */
+  // The project draft: each one event, appended through the same path as the others.
+  /** The lead takes the draft, or declines it with the reason. */
   answerLead: (projectId: string, take: boolean, reason?: string) => void;
-  /** Seeds the board from that exact template version; `title` renames the project (D16). */
+  /** Seeds the board from that exact template version; `title` renames the project. */
   pickTemplate: (projectId: string, key: TemplateKey, version: number, title?: string) => void;
-  /** The lead or a manager invites a person by user id and role (D12). */
+  /** The lead or a manager invites a person by user id and role. */
   invite: (projectId: string, userId: string, role: InviteRole) => void;
   /** The invitee takes or declines their own invitation; `inviteId` is the project.invited event. */
   answerInvite: (projectId: string, inviteId: string, userId: string, take: boolean, reason?: string) => void;
   setGoal: (projectId: string, g: { goal: string; doneWhen: string; doneBy?: number; brief?: string }) => void;
-  /** The seat above keeps a late draft with a new start day (D15). */
+  /** The seat above keeps a late draft with a new start day. */
   moveStart: (projectId: string, dueDay: number, why: string) => void;
   /** A draft gets another name before its start. */
   rename: (projectId: string, title: string) => void;
-  // A project that keeps moving (plan MOV): each one event.
-  /** A new done-by working day, with why (D19). */
+  // A project that keeps moving: each one event.
+  /** A new done-by working day, with why. */
   moveDoneBy: (projectId: string, doneBy: number, why: string) => void;
-  /** Pause until a working day (D20). */
+  /** Pause until a working day. */
   pause: (projectId: string, why: string, untilDay: number) => void;
   resume: (projectId: string) => void;
-  /** The weekly check-in weekday (1 = Monday ... 5 = Friday) and a short note on how the team works (D21). */
+  /** The weekly check-in weekday (1 = Monday ... 5 = Friday) and a short note on how the team works. */
   howWeWork: (projectId: string, checkInWeekday: number, note?: string) => void;
   /** The lead's weekly update; `week` is the check-in day number it is for (the demo's rule is rhythm.ts checkInDayOf). */
   update: (projectId: string, text: string, week: number) => void;
-  /** A new lead while the project has none (D14). */
+  /** A new lead while the project has none. */
   changeLead: (projectId: string, to: { userId: string; name: string }, why?: string) => void;
-  // A result that closes properly (plan RES): each one event, except stopAndReturn.
-  /** Send a typed result back (D14). */
+  // A result that closes properly: each one event, except stopAndReturn.
+  /** Send a typed result back. */
   question: (projectId: string, check: number, why: string) => void;
-  /** A second person confirms a typed result (D14): the revision named when the result has one. */
+  /** A second person confirms a typed result: the revision named when the result has one. */
   confirmMeasure: (projectId: string, check: number, measureEventId?: string | null) => void;
-  /** A second person confirms the baseline number (D16). */
+  /** A second person confirms the baseline number. */
   confirmBaseline: (projectId: string) => void;
-  /** Ask the sponsor for help on a step (D19). */
+  /** Ask the sponsor for help on a step. */
   askHelp: (projectId: string, stepId: string, text: string) => void;
-  /** A stopped project's idea goes back to its desk (D24); the reducer sets the answer date in the demo. */
+  /** A stopped project's idea goes back to its desk; the reducer sets the answer date in the demo. */
   reopen: (caseId: string, why: "stopped") => void;
   /** Stop, then - for `return` - reopen each source case whose latest decision is this project's yes, in that order, each awaiting the one before. */
   stopAndReturn: (projectId: string, why: string, pick: StopPick) => Promise<AppendOutcome>;
@@ -166,7 +166,7 @@ export function projectActs(d: ActDeps): ProjectAct {
       },
       unmerge: (id, mergeId) => emit("project.page.unmerged", id, { mergeId }),
     },
-    // Taking a person off the team also frees their open steps (D22).
+    // Taking a person off the team also frees their open steps.
     member: (id, who, on) => emit("project.member", id, { name: who.name, userId: who.userId, on, ...(on ? {} : { unassign: true }) }),
     coLeadOff: (id, who) => emit("project.member", id, { name: who.name, userId: who.userId, coLead: false }),
     hand: (id, to, why) => emit("project.handed", id, { to: to.name, toUserId: to.userId, why }),

@@ -1,6 +1,6 @@
-// What the daily run looks at (plan AGT, D12, D16, D17): which projects, which clock facts a nudge may ride on, which kinds of suggestion are
+// What the daily run looks at: which projects, which clock facts a nudge may ride on, which kinds of suggestion are
 // wanted, what expires, and which of the brain's suggestions are kept. Pure: reduced state, the log and the day in, a list out. Workdays only:
-// in demo mode the clock and the agent do not fire (D9).
+// in demo mode the clock and the agent do not fire.
 import type { EventLog } from "@/features/cases/events";
 import type { ClockSpec } from "@/features/clock";
 import { checkInDayOf } from "@/features/projects/rhythm";
@@ -13,7 +13,7 @@ import type { AgentProject, AgentState, AgentSuggestion, AgentSuggestionKind } f
 export type Ride = { id: string; kind: (typeof RIDE_KINDS)[number]; stepId: string | null; dueDay: number | null; day: number; index: number };
 
 /**
- * A step still to do. A step dropped on the Done sheet (plan RES: `Step.dropped`) is no longer one; the field is read without importing RES's type, so
+ * A step still to do. A step dropped on the Done sheet (`Step.dropped`) is no longer one; the field is read without importing RES's type, so
  * this file stands on a base with and without it.
  */
 export const stepIsOpen = (s: Step): boolean => s.column !== "done" && !(s as { dropped?: unknown }).dropped;
@@ -61,7 +61,7 @@ const openStep = (p: ReducedProject, id: string | null): boolean => id !== null 
 const recentlyDismissed = (s: AgentSuggestion, today: number): boolean => s.status === "dismissed" && s.answeredDay !== null && today - s.answeredDay < REPEAT_DAYS;
 
 /**
- * The kinds worth asking the brain for today (D12, D17).
+ * The kinds worth asking the brain for today.
  * - unblock: a ride on a step (late, blocked) or on the project (quiet, stalled) with no open Unblock for it, none dismissed in the last REPEAT_DAYS,
  *   and no accepted nudge that rode on a fact as new as this one (an accepted nudge is that step's reminder: only a newer fact for it asks again).
  *   Newer is the order of the log, not the day.

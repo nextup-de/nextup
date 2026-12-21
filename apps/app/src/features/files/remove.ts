@@ -1,10 +1,10 @@
-// What the row menu offers and how Delete reads (plan FIL-B2, D8). Pure.
+// What the row menu offers and how Delete reads. Pure.
 import type { FileRow } from "./items";
 
 export type MenuItem = "open" | "openInBrowser" | "download" | "copyLink" | "linkToStep" | "history" | "rename" | "move" | "delete";
 
 /**
- * The items of the ⋮ menu. A folder has no download or history. Rename and Move leave NextUp for SharePoint (D8). Delete
+ * The items of the ⋮ menu. A folder has no download or history. Rename and Move leave NextUp for SharePoint. Delete
  * shows only to people who may append project.linked (`editor`); a read-only grant is told at the press, not hidden here.
  */
 export function rowMenuItems(row: Pick<FileRow, "isFolder">, o: { editor: boolean }): MenuItem[] {

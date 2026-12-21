@@ -1,4 +1,4 @@
-/* The Dashboard (MET D19), shared by the board, the breakdown card and the baseline dialog.
+/* The Dashboard, shared by the board, the breakdown card and the baseline dialog.
    Each tile, series, stage and answer keeps one colour, straight from src/styles/tokens.css; a status uses the status
    tokens only (DESIGN_RULES §9): better --nh-ok, needs you --nh-warn, late or worse --nh-danger. Blue is never a status.
    State shows as data-* attributes; only data-driven geometry is inline. */
@@ -147,7 +147,7 @@
 /* ── by unit and role ── */
 .table { display: flex; flex-direction: column; font-size: var(--nh-fs-sm); }
 .tr { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 0.8fr)) minmax(0, 1.3fr) repeat(2, minmax(0, 0.8fr)); gap: var(--nh-sp-12); align-items: center; min-height: 44px; padding: var(--nh-sp-4) var(--nh-sp-8); border-radius: 10px; }
-/* The unit table has one more column, the stalled projects (plan RES, D22); the role table keeps its six. */
+/* The unit table has one more column, the stalled projects; the role table keeps its six. */
 .tr[data-stalled="true"] { grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 0.8fr)) minmax(0, 1.3fr) repeat(3, minmax(0, 0.8fr)); }
 .tr + .tr { border-top: 1px solid var(--nh-line-soft); }
 .tr:not([data-head]):hover { background: var(--nh-app-ground); }

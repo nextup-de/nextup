@@ -1,4 +1,4 @@
-// Where a measured number came from (LOOP/D18) and what it is worth in impact figures (LOOP/D20).
+// Where a measured number came from and what it is worth in impact figures.
 // Pure: values in, values out.
 import { isRecord, isString } from "@/lib/utils/guards";
 

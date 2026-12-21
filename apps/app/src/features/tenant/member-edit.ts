@@ -1,4 +1,4 @@
-// Correcting a member's name and email from Settings -> Members (RES-M1, D23): the rules as a pure function.
+// Correcting a member's name and email from Settings -> Members: the rules as a pure function.
 // Only a person NextUp created itself can be corrected here; a person from the directory is corrected at the
 // source, and a pseudonymised person has nothing left to correct. The database write is in
 // src/server/actions/members.ts.

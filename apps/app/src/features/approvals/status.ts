@@ -12,7 +12,7 @@ export type ApproverAnswer = "approved" | "pending" | "no";
 
 type ApproverView = {
   stepId: string;
-  /** The named person (decision A); null on an old run's step, which a role or a council answers. */
+  /** The named person; null on an old run's step, which a role or a council answers. */
   userId: string | null;
   /** The person's name, or the role's title or the council's name on an old step; empty when neither is known any more. */
   name: string;
@@ -20,8 +20,8 @@ type ApproverView = {
 };
 
 /**
- * `none`: no approval was asked; `pending`: the approvers are voting; `returned`: one no sent the idea back to its raiser (decision B); `approved`: every
- * approver said yes; `refused`: an old sequential run said no, which decided the idea no (D22).
+ * `none`: no approval was asked; `pending`: the approvers are voting; `returned`: one no sent the idea back to its raiser; `approved`: every
+ * approver said yes; `refused`: an old sequential run said no, which decided the idea no.
  */
 type IdeaApprovalState = "none" | "pending" | "returned" | "approved" | "refused";
 

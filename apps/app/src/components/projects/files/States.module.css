@@ -1,4 +1,4 @@
-/* The states of the Files page, the folder picker and the SharePoint popover (plan FIL-A3): frames 4.1, 4.2, 4.3, 5.1 and 6.4. */
+/* The states of the Files page, the folder picker and the SharePoint popover: frames 4.1, 4.2, 4.3, 5.1 and 6.4. */
 .state { display: flex; flex-direction: column; align-items: center; gap: var(--nh-gap); padding: calc(var(--nh-pad-card) * 2) var(--nh-pad-card); text-align: center; }
 .title { margin: 0; font-size: var(--nh-fs-lg); font-weight: 600; }
 .hint { max-width: calc(var(--nh-space) * 60); margin: 0; color: var(--nh-mute); font-size: var(--nh-fs-sm); }

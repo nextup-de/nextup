@@ -1,18 +1,18 @@
 // May a model be called for this company, for this purpose, right now? Pure, fail closed; every
-// "no" says in plain words which switch is missing (docs/plans AIP D6).
+// "no" says in plain words which switch is missing.
 //
 //   no database  the local demo: the mock only, and only in a demo stage.
 //   demo stage   our made-up content: on, with the settings.
 //   real stages  the choice must not be off; anything but the mock and the model on this stack (`local`) needs
 //                the signed data-processing agreement; assist needs the assistant switch, routing needs aiRouting.
-//   local        the model on this stack (Q8.4) needs the stack's brain service (stackBrain) wherever there is a
+//   local        the model on this stack needs the stack's brain service (stackBrain) wherever there is a
 //                database: every call goes there and nothing leaves the stack, so no agreement is asked.
 //   anthropic    Claude through Anthropic's own API: the demo stage only, our made-up content. Any other stage
 //                is refused whatever is signed - a real company's data stays with Bedrock or Azure in the EU.
-//   every stage  Bedrock needs the brain's model for every purpose but the assistant (plan REM, reason `no_model`); a real model is not called once the month's budget is used up (budget.ts, decision Q7.3), or
-//                once its models without a price used their monthly token cap (decision Q7.5); the raise path
-//                (budget.ts RAISE_PATH_PURPOSES) goes on to GRACE_PCT of a cap first (decision Q7.4);
-//                the callers' fallbacks answer and the rest of the app goes on. The project agent (purpose `agent`, plan AGT, D21)
+//   every stage  Bedrock needs the brain's model for every purpose but the assistant (reason `no_model`); a real model is not called once the month's budget is used up (budget.ts), or
+//                once its models without a price used their monthly token cap; the raise path
+//                (budget.ts RAISE_PATH_PURPOSES) goes on to GRACE_PCT of a cap first;
+//                the callers' fallbacks answer and the rest of the app goes on. The project agent (purpose `agent`)
 //                has no switch of its own here (its flag is checked by its callers) and is not on the raise path: it follows
 //                the brain's rules and stops at 100 %. The mock is spared only for the
 //                assistant, which it answers itself; with the mock chosen the brain's purposes still call the
@@ -67,7 +67,7 @@ export function aiGate(a: {
   if (a.settings.choice === "local" && !a.stackBrain) {
     return { on: false, why: "The model on this stack is chosen, but this stack runs no brain service." };
   }
-  // No call without a model (plan REM): the brain's purposes - routing, the studio's read and coach, plans, check-ins, the project agent - call the model the company
+  // No call without a model: the brain's purposes - routing, the studio's read and coach, plans, check-ins, the project agent - call the model the company
   // named. Bedrock without one would fall back to whatever the brain service has loaded, a model nobody chose and nobody priced.
   if (a.purpose !== "assist" && noBrainModel(a.settings)) {
     return { on: false, reason: "no_model", why: NO_MODEL_WORDS };

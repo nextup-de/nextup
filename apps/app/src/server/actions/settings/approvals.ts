@@ -1,5 +1,5 @@
 "use server";
-// Settings -> Approvals, -> Routing and -> Rules, the part that is the review and approval configuration (plan GAT, D12, D16, D27). Every action
+// Settings -> Approvals, -> Routing and -> Rules, the part that is the review and approval configuration. Every action
 // starts with companyAdminOf and writes the company id from the guard, never one from the form. Each reads the stored config, changes only its own
 // part and writes the six rows back (saveApprovalConfig); the change and its audit row (audit.settings.rules: they are company rules) are one
 // transaction. The parsing is pure and lives in features/approvals/settings-form.ts.

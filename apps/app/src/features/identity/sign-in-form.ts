@@ -1,4 +1,4 @@
-// The forms of the Sign-in page (EID-P1), on top of settings.ts: one parser per card and the state each
+// The forms of the Sign-in page, on top of settings.ts: one parser per card and the state each
 // card shows. Pure: strings in, a value or a list of what is wrong out. The client secret is write-only:
 // it comes in with the form, never goes back out, and an empty field means "keep the one we have".
 import {

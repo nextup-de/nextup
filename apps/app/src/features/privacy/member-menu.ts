@@ -1,4 +1,4 @@
-// Which privacy entries a member's ⋯ menu offers (GDP D19). Pure: no React, no database.
+// Which privacy entries a member's ⋯ menu offers. Pure: no React, no database.
 export type MemberPrivacyInput = { id: string; active: boolean; hasEmail: boolean; pseudonymisedAt: string | null };
 
 export type MemberPrivacyActions = {

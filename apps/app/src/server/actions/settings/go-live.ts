@@ -1,7 +1,7 @@
 "use server";
-// /<company>/settings/go-live (PIL D8). Each action starts with companyAdminOf; the company id is the guard's,
+// /<company>/settings/go-live. Each action starts with companyAdminOf; the company id is the guard's,
 // never the form's. The checks run again on the server before a move: the page's last result is not trusted.
-// A refusal is a reason, not a text: the page (PIL-B1) picks the message.
+// A refusal is a reason, not a text: the page picks the message.
 import { revalidatePath } from "next/cache";
 import type { Stage } from "@/features/admin/stages";
 import type { GoLiveCheck } from "@/features/pilot/go-live";

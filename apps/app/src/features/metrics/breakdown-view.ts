@@ -1,4 +1,4 @@
-// Which breakdown rows the Dashboard shows (MET D11, D19). Pure. A row under MIN_GROUP people is left out, not
+// Which breakdown rows the Dashboard shows. Pure. A row under MIN_GROUP people is left out, not
 // greyed: the card only says how many are missing. A row with no case, nothing past its promise and nothing
 // escalated is left out too, unless a unit under it has some; then it stays as a heading without figures.
 import type { BreakdownRow } from "./types";

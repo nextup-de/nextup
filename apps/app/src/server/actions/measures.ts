@@ -1,8 +1,8 @@
 "use server";
-// A KPI file becomes the measure of an open check (LOOP/D19). The file's text is read and dropped:
+// A KPI file becomes the measure of an open check. The file's text is read and dropped:
 // the event keeps its name, its sha256 and its row count, nothing else. Hash and name identify the
 // file only - they prove neither the numbers nor where the file came from, so the measure stays
-// unconfirmed until a second person confirms it (D18).
+// unconfirmed until a second person confirms it.
 import { createHash } from "node:crypto";
 import { getViewerFor } from "@/features/auth/session";
 import { newId } from "@/features/cases/events";

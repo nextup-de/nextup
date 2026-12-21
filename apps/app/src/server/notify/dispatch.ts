@@ -1,4 +1,4 @@
-// The dispatcher (plan NTF, D6): turn each new event of a company's log into outbox rows.
+// The dispatcher: turn each new event of a company's log into outbox rows.
 //
 // Per company, under the NotifyCursor lease (one runner at a time, also across processes): read the events behind
 // the cursor in seq order, plan each (features/notify/plan.ts), write the drafts and move the cursor in one
@@ -73,7 +73,7 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
   if (firstNew === -1) return { events: 0, rows: 0 };
   const upto = Math.min(rows.length, firstNew + PLAN_BATCH);
 
-  // Teams works for the company (TMS D6): the app is set up, the switch is on, the tenant is known.
+  // Teams works for the company: the app is set up, the switch is on, the tenant is known.
   const [integration, tenant] = teamsApp()
     ? await Promise.all([getIntegration(company.id, TEAMS_SYSTEM), db.company.findUnique({ where: { id: company.id }, select: { entraTenantId: true } })])
     : [null, null];
@@ -81,7 +81,7 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
   const teamsIds = teamsOn ? await teamsUserIds(company.id) : new Set<string>();
 
   const [users, config, subs] = await Promise.all([
-    db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, name: true, email: true, handle: true, role: true } }), // a leaver gets no notice (Q10.18)
+    db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, name: true, email: true, handle: true, role: true } }), // a leaver gets no notice
     db.companyConfig.findUnique({ where: { companyId: company.id }, select: { notifications: true, n8n: true, noticeChannels: true } }),
     db.webhookSubscription.findMany({ where: { companyId: company.id }, select: { id: true, events: true, on: true } }),
   ]);
@@ -115,7 +115,7 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
     const inAppOnly = rows[i].source === LIFE_SOURCE;
     try {
       const planCtx: PlanCtx = { ...ctx, state: reduce(seed, log) };
-      // The in-app copy never leaves: written as sent, now (INB/D5).
+      // The in-app copy never leaves: written as sent, now.
       for (const d of planNotices(ev, planCtx)) if (!inAppOnly || d.channel === "inapp") drafts.push({ ...d, companyId: company.id, ...(d.status === "sent" ? { sentAt: now } : {}) });
     } catch (e) {
       // One event that cannot be planned must not hold back the company's other notices.

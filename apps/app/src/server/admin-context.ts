@@ -3,7 +3,7 @@
 // The layout needs it for the sidebar badges and every page needs a slice of it, so it is wrapped
 // in React's cache(): the layout and the page share one read per request, not one each.
 //
-// The console (ITC/D5) is the stack's own company and nothing else: no company list, no pilot
+// The console is the stack's own company and nothing else: no company list, no pilot
 // requests, no notices, no mail relay. Those belong to admin.sellux.ch.
 import { cache } from "react";
 import { ownCompanyRow } from "@/server/actions/admin";

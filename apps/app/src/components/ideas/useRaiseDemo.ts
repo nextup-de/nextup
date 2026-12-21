@@ -1,5 +1,5 @@
 "use client";
-// What fills the raise page (Raise.tsx) from outside: the follow-up's start (D15), the dev panel's sample idea
+// What fills the raise page (Raise.tsx) from outside: the follow-up's start, the dev panel's sample idea
 // (lib/dev-fill.ts) and the demo controls (lib/demo-controls.ts), which make the click the script needs next.
 import { useEffect, useRef } from "react";
 import { newId } from "@/features/cases/events";
@@ -18,7 +18,7 @@ export function useRaiseDemo(st: RaiseState, d: RaiseDerived) {
   const { published, evaluating, scriptAt, canFinalize } = d;
 
   const followed = useRef<string | null>(null); // the follow-up whose start was filled in: once, so a person's own edits are never overwritten
-  // The follow-up starts with the old title as its line and the editable context about the answer, while both are empty (D15).
+  // The follow-up starts with the old title as its line and the editable context about the answer, while both are empty.
   useEffect(() => {
     if (!follows || followed.current === follows.id || stage !== "start") return;
     followed.current = follows.id;

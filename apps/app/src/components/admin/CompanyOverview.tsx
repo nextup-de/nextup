@@ -8,7 +8,7 @@ import { formatDate } from "@/i18n/format";
 import type { T } from "@/i18n";
 import styles from "@/app/admin/admin.module.css";
 
-/** The console's own front page (ITC-G1, ITC-H1): who can get in, what is connected, what to do. */
+/** The console's own front page: who can get in, what is connected, what to do. */
 export function ConsoleOverview({ company, facts, base, t }: { company: CompanyRow; facts: ConsoleOverviewFacts; base: string; t: T }) {
   const state = (on: boolean) => (on ? t("adminConsole.on") : t("adminConsole.off"));
   const c = facts.connectors;

@@ -23,7 +23,7 @@ export function ProjectPages({ p, onBack }: { p: ReducedProject; onBack: () => v
   const base = href("/projects/" + p.id);
   const counts: Partial<Record<ProjectTab, number>> = { board: p.steps.length, team: p.members.length + 1 };
   const source = p.sources[0] ?? null;
-  // The Agent tab only for who may see it, as on the page's own strip of tabs (plan AGT, D15).
+  // The Agent tab only for who may see it, as on the page's own strip of tabs.
   const agent = useAgentTab(p, false).view !== null;
   if (flag("projectPages")) return <LoggedProjectPages key={p.id} p={p} onBack={onBack} agent={agent} editor={editor} />;
   const tabs = PROJECT_TABS.filter((k) => k !== "agent" || agent);

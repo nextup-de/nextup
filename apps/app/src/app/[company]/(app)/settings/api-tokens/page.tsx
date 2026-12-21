@@ -1,4 +1,4 @@
-// Settings -> API tokens: tokens of the company for API v1 and the old events API. Company admins only (D12).
+// Settings -> API tokens: tokens of the company for API v1 and the old events API. Company admins only.
 import { notFound } from "next/navigation";
 import { ApiTokens, type TokenView } from "@/components/settings/ApiTokens";
 import { SettingsHead } from "@/components/settings/SettingsParts";

@@ -62,7 +62,7 @@ is wired into `inboxItems` and returns nothing until RES-E1.
 ## Loop
 
 A result closes in one short loop. Everything below is an event on the project; nothing is edited. The acceptance is
-`apps/app/tests/e2e/db/res.spec.ts`.
+`apps/app/tests/e2e/db/project-results.spec.ts`.
 
 1. **The baseline's second person (D16, D29, D30).** Where a reward is possible (measure and recognition on, a reward other than
    none) and the baseline is a number, the project cannot start until a second person confirms it (`project.baseline.confirmed`): the
@@ -151,7 +151,7 @@ sync creates them again. The Members action messages go through the settings cat
   stale confirmation after a replacement is covered by `tests/unit/res/reduce.test.ts` and `permissions.test.ts` and, for the server's
   refusal, by the acceptance; a reward reminder that ends when the reward is recorded or the result is replaced by
   `tests/unit/res/clock.test.ts` (and the acceptance for the recorded case); a source case decided again while the stop form was open
-  by `tests/db/res-stop-return.test.ts`.
+  by `tests/db/project-results-stop-return.test.ts`.
 - The raiser panel is not the cut of the data (Q1, a later release). The acceptance records that the raiser's browser still receives the
   project's events and does not count the panel as a privacy check.
 - Not in RES (D27): claim reminders and how long a claim stays valid per country (Q6.19, Kevin's), payout to payroll, a later return

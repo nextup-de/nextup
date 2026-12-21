@@ -1,5 +1,5 @@
 // The stack's brain service as a place to send a model call to, for the choice `local` (the model on this
-// stack, Q8.4). Inside the stack only: BRAIN_URL is a service name, the key is the stack's own. Small on
+// stack). Inside the stack only: BRAIN_URL is a service name, the key is the stack's own. Small on
 // purpose, so the console, go-live and the adapters can ask without loading server/brain.ts.
 // Not a "use server" module.
 import type { BrainState } from "@/features/ai/settings";

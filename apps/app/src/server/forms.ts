@@ -1,4 +1,4 @@
-// What a signed-in person of the company may read of a shared form (plan REQ, D3): the form, the title of the project it asks, and the
+// What a signed-in person of the company may read of a shared form: the form, the title of the project it asks, and the
 // state of their own requests of it. Nothing else of the project. Who asks and which company it is come only from the signed-in session
 // on the server, as server/actions/events.ts finds its viewer: no function here takes a user id or a company id from the caller.
 import { getViewer, getViewerFor, type Viewer } from "@/features/auth/session";

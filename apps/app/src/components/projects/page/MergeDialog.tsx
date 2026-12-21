@@ -16,7 +16,7 @@ export type MergeDialogProps = {
   open: boolean;
   onClose: () => void;
   onMerged: (intoPageId: string, movedToolIds: string[]) => void;
-  /** The company's connector row: with a Jira project the rows carry the tags of D4. */
+  /** The company's connector row: with a Jira project the rows carry its tags. */
   jira?: JiraRow;
 };
 const toolKey = (kind: ToolKind) => `projectPages.tool${kind[0].toUpperCase()}${kind.slice(1)}` as MessageKey;

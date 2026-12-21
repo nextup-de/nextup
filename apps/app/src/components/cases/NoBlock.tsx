@@ -1,6 +1,6 @@
 "use client";
-// Why a no was given (plan SEE, D12, D14, D15): the category, the reason, what would make it a yes, the day it comes back, the case or
-// project it duplicates, and - for the raiser - a way to start a better idea from it. The second look (NOR) follows it as it works today.
+// Why a no was given: the category, the reason, what would make it a yes, the day it comes back, the case or
+// project it duplicates, and - for the raiser - a way to start a better idea from it. The second look follows it as it works today.
 import Link from "next/link";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useRelatedCase } from "@/components/cases/useRelatedCase";

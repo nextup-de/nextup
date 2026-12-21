@@ -1,4 +1,4 @@
-/* The Files list, the grid, the toolbar and the breadcrumb (plan FIL-A1). */
+/* The Files list, the grid, the toolbar and the breadcrumb. */
 .toolbar { display: flex; align-items: center; gap: var(--nh-sp-10); flex-wrap: wrap; min-width: 0; padding: var(--nh-sp-14) var(--nh-sp-16) var(--nh-sp-14) var(--nh-sp-20); }
 .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--nh-sp-6); flex: 1 1 200px; min-width: 0; font-size: var(--nh-fs-input); line-height: 20px; color: var(--nh-mute); }
 .crumb { display: inline-flex; align-items: center; gap: var(--nh-sp-6); }

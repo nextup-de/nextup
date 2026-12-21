@@ -1,5 +1,5 @@
 "use client";
-// Goal, done-when, an optional done-by and an optional brief (D17). The sponsor may set the goal too; everyone else reads it.
+// Goal, done-when, an optional done-by and an optional brief. The sponsor may set the goal too; everyone else reads it.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -21,7 +21,7 @@ export function briefOfIdea(c: Pick<ReducedCase, "title" | "body">): string {
 }
 
 /**
- * What the brief field starts with (plan REM, P5.4): the brief the lead stored, whatever it is - an empty one is a choice - and, while no goal is stored, the text of the
+ * What the brief field starts with (P5.4): the brief the lead stored, whatever it is - an empty one is a choice - and, while no goal is stored, the text of the
  * idea whose yes opened the project, so the lead edits it instead of retyping it. Empty when the idea is not in the state.
  */
 export function initialBrief(p: Pick<ReducedProject, "id" | "goal">, cases: readonly Pick<ReducedCase, "title" | "body" | "decided">[]): string {
