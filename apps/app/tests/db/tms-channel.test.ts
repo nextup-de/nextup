@@ -8,7 +8,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { bindDemoCompany } from "@/lib/db/demo-identity";
+import { bindDemoCompany } from "@/server/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { saveConversation } from "@/lib/db/teams";
 import { deliverOnce } from "@/server/notify/deliver";

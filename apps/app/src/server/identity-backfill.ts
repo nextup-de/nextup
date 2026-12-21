@@ -6,9 +6,9 @@
 import type { EventPayload } from "@/features/cases/events";
 import { seatByLabel, userByLabel, type DemoUser } from "@/features/demo/identity";
 import type { SeatRow } from "@/features/auth/identity";
-import { getDb } from "./client";
-import { bindDemoCompany } from "./demo-identity";
-import { loadSeats } from "./holders";
+import { getDb } from "@/lib/db/client";
+import { bindDemoCompany } from "@/server/demo-identity";
+import { loadSeats } from "@/lib/db/holders";
 import { isRecord } from "@/lib/utils/guards";
 
 type Row = { id: string; type: string; actor: string; actorUserId: string | null; payload: unknown };

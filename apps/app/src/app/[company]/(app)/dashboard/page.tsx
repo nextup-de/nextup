@@ -3,7 +3,7 @@
 // come from the log (companyAdminOf first); without either, the board counts the browser's own log.
 import { DashboardBoard } from "@/components/dashboard/shared/DashboardBoard";
 import { hasDatabase } from "@/lib/db/mode";
-import { dashboardData } from "@/lib/db/metrics";
+import { dashboardData } from "@/server/read-models/metrics";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { getT } from "@/i18n/server";
 

@@ -63,7 +63,7 @@ A manager who is no console admin is sent to `/admin/login`.
 
 ## First access and the hand-over
 
-A real stack's company is created by the stack at its first start (`apps/app/src/lib/db/bootstrap-company.ts`, run by the
+A real stack's company is created by the stack at its first start (`apps/app/src/server/bootstrap-company.ts`, run by the
 migrate service): empty, sandbox, closed, no people. The app cannot create a company, and the console cannot create a
 person.
 
@@ -121,5 +121,5 @@ platform pages, and the support session of this document.
 
 ## Proof
 
-`apps/app/tests/e2e/db/itc-console.spec.ts` ("ITC acceptance") covers the nav, the 404 platform paths,
+`apps/app/tests/e2e/db/console.spec.ts` ("ITC acceptance") covers the nav, the 404 platform paths,
 the refused manager, and the support code, banner, read-only Connectors page and revoke.

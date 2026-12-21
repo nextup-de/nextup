@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
-import type { GoLiveDeps } from "@/lib/db/go-live";
+import type { GoLiveDeps } from "@/server/read-models/go-live";
 import { bootstrapPilot, checkLine } from "../../prisma/generators/pilot/bootstrap";
 import { parsePilotConfig, type PilotConfig } from "../../prisma/generators/pilot/config";
 import { pilotSample } from "../../prisma/generators/pilot/sample";

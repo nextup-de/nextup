@@ -182,3 +182,20 @@ export type PilotReport = {
   metrics: PilotMetric[];
   zi: { company: ZiRow; units: ZiRow[] };
 };
+
+/** The KPI report (MET D19/D20): one of the fixed periods and its figures (server/read-models/pilot-report.ts). */
+export type KpiPeriodKind = "year" | "lastYear" | "golive";
+
+export type KpisData = {
+  kind: KpiPeriodKind;
+  /** False when the period does not exist yet (go-live without a finished baseline). */
+  available: boolean;
+  period: Period;
+  fromDate: string | null;
+  toDate: string | null;
+  zi: PilotReport["zi"];
+  baselineSource: "counted" | "imported" | "mixed" | null;
+  projectsOn: boolean;
+  /** Configured headcount is customer-supplied (D13); false when the people are the active users. */
+  headcountConfigured: boolean;
+};

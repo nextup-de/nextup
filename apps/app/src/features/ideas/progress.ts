@@ -1,4 +1,4 @@
-// The evaluation under the first message, as it really runs (components/ideas/RaiseStart.tsx, `Evaluating`).
+// The evaluation under the first message, as it really runs (components/ideas/Evaluating.tsx).
 // Its phases are the turn's own work (lib/use-idea-studio.ts, app/api/[company]/ideas/turn): the draft is
 // started, the server scores the idea and looks for a similar one (event `scores`), then the coach
 // thinks (event `stage`) until its first words (event `text`). A phase ends only when its event arrives;

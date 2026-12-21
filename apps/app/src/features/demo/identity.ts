@@ -3,7 +3,7 @@
 // label in its cases, history, projects and personas. bindDemoIds() fills the optional id fields
 // next to those labels, so every domain function after it compares ids only.
 //
-// Who may call this file: itself, src/lib/db/demo-identity.ts and src/lib/db/identity-backfill.ts.
+// Who may call this file: itself, src/server/demo-identity.ts and src/server/identity-backfill.ts.
 // Nothing else matches a label to an id - not a page, not a reducer, not a selector.
 // Pure: no Prisma, no React. It never changes a label and never overwrites an id that is set.
 import type { SeatRow } from "@/features/auth/identity";
