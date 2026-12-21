@@ -19,9 +19,16 @@ import { syncTickets } from "@/server/tickets-sync";
 import { isAdmin } from "@/server/admin-auth";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { policyFor } from "@/features/admin/stages";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";
 
-export type ReportResult = ActionResult<{ label: string }, string>;
+export type ReportResult = ActionResult<{ label: string }, string> | BadInput;
+
+// The report's fields are ReportInput's to judge; here only that they come as one plain object.
+const Report = z.record(z.string(), z.unknown());
+const TicketInput = z.tuple([z.string(), Report]);
+const AdminInput = z.tuple([Report]);
 
 type Reporter = { companyId: string; slug: string; stage: string; userId: string | null; role: string; email: string | null };
 
@@ -75,6 +82,7 @@ async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Prom
 
 /** A signed-in person of `slug` reports from the dashboard. */
 export async function reportTicket(slug: string, raw: unknown): Promise<ReportResult> {
+  if (!parseInput(TicketInput, [slug, raw])) return badInput();
   if (!hasDatabase()) return fail("Reports need the database - this is the offline demo.");
   const viewer = await getViewerFor(slug);
   if (!viewer) return fail("Your session ended. Log in again, then send the report.");
@@ -98,6 +106,7 @@ export async function reportTicket(slug: string, raw: unknown): Promise<ReportRe
 
 /** The company admin (/admin) reports. Only where this deployment serves one company. */
 export async function reportFromAdmin(raw: unknown): Promise<ReportResult> {
+  if (!parseInput(AdminInput, [raw])) return badInput();
   if (!hasDatabase() || !(await isAdmin())) return fail("Log in to the admin area first.");
   const refused = await consoleWriteRefusal();
   if (refused) return fail(refused);

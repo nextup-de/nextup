@@ -13,6 +13,8 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { dashboardData, type DashboardInput } from "@/lib/db/metrics";
 import { recordAudit } from "@/server/audit/record";
+import { z } from "zod";
+import { badInput, parseInput, textForm, type BadInput } from "./input";
 import { type ActionFail, type ActionResult, fail, ok } from "./result";
 import { companyAdminOf } from "./settings/guard";
 import { formTrimmed } from "@/lib/utils/form";
@@ -22,6 +24,10 @@ const MAX_CSV_BYTES = 100_000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 type Forbidden = "forbidden";
+
+// The period kind is cleanInput's to judge. `csv` may be a file and is read either way, so the form check leaves it out.
+const ExportInput = z.tuple([z.string(), z.object({ kind: z.string(), unitId: z.string().nullable() }), z.enum(["unit", "role"])]);
+const BaselineInput = z.tuple([z.string(), textForm("fromDay", "toDay", "fromDate", "toDate", "source")]);
 
 function cleanInput(input: DashboardInput): DashboardInput {
   return {
@@ -34,7 +40,8 @@ export async function exportDashboardCsvAction(
   slug: string,
   input: DashboardInput,
   kind: "unit" | "role",
-): Promise<ActionResult<{ name: string; body: string }, Forbidden>> {
+): Promise<ActionResult<{ name: string; body: string }, Forbidden> | BadInput> {
+  if (!parseInput(ExportInput, [slug, input, kind])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   const [data, locale] = await Promise.all([dashboardData(viewer.companyId, cleanInput(input)), localeForUser(viewer.companyId, viewer.userId)]);
@@ -48,13 +55,15 @@ export async function exportDashboardCsvAction(
 /** A refused CSV says why and on which line; the other refusals carry nothing more. */
 export type SaveBaselineResult =
   | ActionResult<null, Forbidden | "period" | "source" | "too-large">
-  | ActionFail<"csv", { reason: "header" | "key" | "value"; line: number }>;
+  | ActionFail<"csv", { reason: "header" | "key" | "value"; line: number }>
+  | BadInput;
 
 /**
  * Fields: `fromDate`, `toDate` (ISO, first and last day of the fixed period; a working-days company), or
  * `fromDay`, `toDay` (a demo company); optional `csv` (text or file) with `source` (its label).
  */
 export async function saveBaselineAction(slug: string, form: FormData): Promise<SaveBaselineResult> {
+  if (!parseInput(BaselineInput, [slug, form])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   const companyId = viewer.companyId;

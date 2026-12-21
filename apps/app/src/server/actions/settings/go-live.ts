@@ -9,17 +9,24 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { runGoLiveChecks, moveStage, type GoLiveDeps } from "@/lib/db/go-live";
 import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
+import { z } from "zod";
+import { badInput, parseInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { companyAdminOf } from "./guard";
 
-type GoLiveFailure = "forbidden" | "refused" | "closed" | "blocked" | "changed" | "failed";
+type GoLiveFailure = "forbidden" | "refused" | "closed" | "blocked" | "changed" | "failed" | "errors.badInput";
 export type CheckGoLiveResult = ActionResult<{ checks: GoLiveCheck[]; at: string }, GoLiveFailure>;
 export type MoveStageResult = ActionResult<{ stage: Stage }, GoLiveFailure, { checks?: GoLiveCheck[] }>;
+
+const CheckInput = z.tuple([z.string()]);
+// The stage is the action's to judge ("refused"); here only that it is text.
+const MoveInput = z.tuple([z.string(), z.string()]);
 
 const deps: GoLiveDeps = { mailStatus, readBackupStatus };
 const refresh = (slug: string) => revalidatePath(`${companyPrefix(slug)}/settings/go-live`);
 
 export async function checkGoLiveAction(slug: string): Promise<CheckGoLiveResult> {
+  if (!parseInput(CheckInput, [slug])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   const now = new Date();
@@ -31,6 +38,7 @@ export async function checkGoLiveAction(slug: string): Promise<CheckGoLiveResult
 }
 
 export async function moveStageAction(slug: string, to: string): Promise<MoveStageResult> {
+  if (!parseInput(MoveInput, [slug, to])) return badInput();
   const viewer = await companyAdminOf(slug);
   if (!viewer) return fail("forbidden");
   if (to !== "pilot" && to !== "sandbox") return fail("refused");

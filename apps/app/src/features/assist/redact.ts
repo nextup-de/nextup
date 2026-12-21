@@ -5,9 +5,9 @@
 // or stored (check.ts). Patterns err towards redacting - a masked part number costs a re-read,
 // a leaked IBAN costs a finding in the audit.
 import { rank, type Level } from "./classify";
+import type { HitKind, Hits } from "./types";
 
-type HitKind = "secret" | "email" | "iban" | "card" | "vin" | "phone" | "custom" | "name";
-export type Hits = Partial<Record<HitKind, number>>;
+export type { Hits } from "./types";
 
 export type RedactOptions = {
   /** People the company knows, each replaced by their role - the model sees roles, not names. */

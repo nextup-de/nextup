@@ -29,6 +29,9 @@ import { usableAuthSecret, usableSecret } from "@/features/admin/environment";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { breakGlassBy, codeMatches as windowCodeMatches, windowOpen } from "@/features/admin/break-glass";
 import { readBreakGlassWindow } from "@/server/break-glass-window";
+import { createT, DEFAULT_LOCALE } from "@/i18n";
+import { z } from "zod";
+import { formArgs, parseInput, textForm } from "./input";
 
 // The row shapes live in features/admin/rows.ts, next to the demo rows that mirror them.
 export type { CompanyRow };
@@ -46,7 +49,14 @@ function codeMatches(given: string, expected: string): boolean {
 
 export type AdminLoginState = { error?: string };
 
+const SignInInput = formArgs("code", "totp");
+const SignOutInput = z.tuple([textForm("to").optional()]);
+const SlugUsersInput = formArgs("slug", "userId");
+const StackAdminInput = formArgs("slug", "userId", "stackAdmin");
+const TenantInput = formArgs("slug", "tenantId");
+
 export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promise<AdminLoginState> {
+  if (!parseInput(SignInInput, [_prev, form])) return { error: createT(DEFAULT_LOCALE)("adminAccess.adminWrong") };
   const expected = usableSecret(process.env.ADMIN_ACCESS_CODE);
   const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!secret) {
@@ -136,6 +146,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
  * id, and an anonymous caller moving it would log every admin out - again, every second.
  */
 export async function adminSignOut(form?: FormData) {
+  if (!parseInput(SignOutInput, [form])) redirect(adminHome() + "/login");
   if (await isAdmin()) {
     const now = Math.floor(Date.now() / 1000);
     noteAdminSignOut(now);
@@ -201,6 +212,7 @@ export type LoginCodeState = { codes?: { id: string; name: string; code: string 
  * is also how a lost or leaked code is revoked. Shown once; only the hashes are stored.
  */
 export async function issueLoginCodesAction(_prev: LoginCodeState, form: FormData): Promise<LoginCodeState> {
+  if (!parseInput(SlugUsersInput, [_prev, form])) return { error: "No such person in this company." };
   if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
   if (!hasDatabase()) return { error: "No database is configured." };
   const refused = await consoleWriteRefusal();
@@ -239,6 +251,7 @@ export type StackAdminState = { saved?: boolean; error?: string };
  * stack's behalf of another company (foreignCompany).
  */
 export async function setStackAdminAction(_prev: StackAdminState, form: FormData): Promise<StackAdminState> {
+  if (!parseInput(StackAdminInput, [_prev, form])) return { error: "No such person in this company." };
   if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
   if (!hasDatabase()) return { error: "No database is configured." };
   const refused = await consoleWriteRefusal();
@@ -267,6 +280,7 @@ export type TenantState = { slug?: string; saved?: boolean; error?: string };
 
 /** Turns "Continue with Microsoft" on for a company (its Entra tenant ID), or off (empty). */
 export async function setEntraTenantAction(_prev: TenantState, form: FormData): Promise<TenantState> {
+  if (!parseInput(TenantInput, [_prev, form])) return { error: "No such company." };
   if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
   if (!hasDatabase()) return { error: "No database is configured." };
   const refused = await consoleWriteRefusal();

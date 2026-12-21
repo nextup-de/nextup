@@ -21,6 +21,7 @@ import { FLOOR_DEVICE_COOKIE, readSignedValue, hashDeviceToken } from "@/feature
 import { getDb } from "@/lib/db/client";
 import { hashFloor } from "@/lib/db/floor";
 import { pairDeviceAction } from "@/server/actions/floor-pair";
+import { floorDeviceOf, floorPath } from "@/server/floor/raise";
 import { createDeviceAction, issueFloorCodeAction, newPairCodeAction, removeDeviceAction } from "@/server/actions/settings/floor-devices";
 
 const db = getDb();
@@ -99,6 +100,19 @@ describe("FLR devices and codes", () => {
     const again = await pairDeviceAction(SLUG, r.data.pairCode);
     expect(again).toMatchObject({ ok: false, error: "floorDevices.pairWrong" });
     expect(jar.has(FLOOR_DEVICE_COOKIE)).toBe(false);
+  });
+
+  it("the floor pages recognise the device the pairing cookie names, and nothing for an altered or foreign cookie", async () => {
+    const r = await okCreate("Recognised");
+    expect(await pairDeviceAction(SLUG, r.data.pairCode)).toMatchObject({ ok: true });
+    const cookie = jar.get(FLOOR_DEVICE_COOKIE)!;
+    expect(cookie.options).toMatchObject({ path: floorPath(SLUG) });
+    expect(await floorDeviceOf(SLUG, co.a.id, false)).toEqual({ key: `d:${r.data.deviceId}`, deviceId: r.data.deviceId });
+
+    // Another company does not know this device, and an altered cookie names none.
+    expect((await floorDeviceOf(OTHER, co.b.id, false)).deviceId).toBeNull();
+    jar.set(FLOOR_DEVICE_COOKIE, { value: "x" + cookie.value, options: cookie.options });
+    expect((await floorDeviceOf(SLUG, co.a.id, false)).deviceId).toBeNull();
   });
 
   it("an expired code fails and a code of another company fails", async () => {

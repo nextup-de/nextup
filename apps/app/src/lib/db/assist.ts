@@ -4,7 +4,7 @@
 import { LEVELS, ceilingOf, rank, type Level } from "@/features/assist/classify";
 import { expandTerms, stem } from "@/features/assist/terms";
 import { WHOLE_DOC_CHARS, type DocHit, type Source } from "@/features/assist/tools";
-import type { Hits } from "@/features/assist/redact";
+import type { Hits } from "@/features/assist/types";
 import { effectiveRules } from "@/features/privacy/retention";
 import { getDb } from "./client";
 

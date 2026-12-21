@@ -5,6 +5,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { FLOOR_ANON_COOKIE, FLOOR_DEVICE_COOKIE, FLOOR_USER_COOKIE, verifyFloorCookie } from "@/features/floor/cookies";
+import { hashDeviceToken, readSignedValue } from "@/features/floor/codes";
 import { companyPrefix, servedOverHttps } from "@/features/tenant/urls";
 import { actorLabel } from "@/features/auth/identity";
 import { reviewApplies, reviewSeatFor } from "@/features/approvals/rules";
@@ -203,9 +204,10 @@ export async function floorAddressLimit(bucket: "floorCodeAddress" | "floorStatu
 export async function floorDeviceOf(slug: string, companyId: string, mayWrite: boolean): Promise<FloorDevice> {
   const jar = await cookies();
   const secret = floorSecret();
-  const device = secret ? verifyFloorCookie(jar.get(FLOOR_DEVICE_COOKIE)?.value, secret) : null;
-  if (device && typeof device.t === "string") {
-    const row = await deviceByToken(companyId, hashFloor(companyId, device.t));
+  // The device cookie is what pairDeviceAction writes: `<token>.<hmac>` (signCookieValue), and the row keeps sha256(token).
+  const token = secret ? readSignedValue(jar.get(FLOOR_DEVICE_COOKIE)?.value, secret) : null;
+  if (token) {
+    const row = await deviceByToken(companyId, hashDeviceToken(token));
     if (row) return { key: `d:${row.id}`, deviceId: row.id };
   }
   let anon = jar.get(FLOOR_ANON_COOKIE)?.value;

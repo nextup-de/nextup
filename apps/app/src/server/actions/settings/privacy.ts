@@ -14,6 +14,8 @@ import { loadPrivacyPolicy } from "@/lib/db/privacy-settings";
 import { countRemovable, loadRetention, type RetentionTotals } from "@/lib/db/retention";
 import { settingsActor } from "@/server/audit/record";
 import { listExportsAction, type ExportListItem } from "@/server/actions/privacy-export";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "../input";
 import { type ActionResult, fail, ok } from "../result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
@@ -31,10 +33,18 @@ export type PrivacyPageData = {
   names: Record<string, string>;
 };
 
-export type SaveResult = ActionResult<null, "forbidden" | "invalid" | "auditFailed", { fields?: Partial<Record<RetentionKind, FormErrorKey>> }>;
+export type SaveResult = ActionResult<null, "forbidden" | "invalid" | "auditFailed" | BadInput["error"], { fields?: Partial<Record<RetentionKind, FormErrorKey>> }>;
+
+const SlugInput = z.tuple([z.string()]);
+// The kind and the days are isRetentionKind's and checkRule's to judge; here only their shape.
+const PreviewInput = z.tuple([z.string(), z.string(), z.number().nullable()]);
+// Each rule is read as a number or else null below; here only that the rules come as one plain object.
+const RetentionInput = z.tuple([z.string(), z.record(z.string(), z.unknown())]);
+const ScreenshotsInput = z.tuple([z.string(), z.boolean()]);
 
 /** The page's data for a company admin, else null. */
 export async function loadPrivacyPage(slug: string): Promise<PrivacyPageData | null> {
+  if (!parseInput(SlugInput, [slug])) return null;
   const admin = await companyAdminOf(slug);
   if (!admin) return null;
   const { companyId } = admin;
@@ -64,6 +74,7 @@ export async function loadPrivacyPage(slug: string): Promise<PrivacyPageData | n
 
 /** The company total a rule of `keepDays` would remove now, for the confirm dialog. Null for a non-admin or a refused value. */
 export async function previewRetention(slug: string, kind: RetentionKind, keepDays: number | null): Promise<number | null> {
+  if (!parseInput(PreviewInput, [slug, kind, keepDays])) return null;
   const admin = await companyAdminOf(slug);
   if (!admin || !isRetentionKind(kind)) return null;
   if (!checkRule(kind, keepDays).ok) return null;
@@ -71,6 +82,7 @@ export async function previewRetention(slug: string, kind: RetentionKind, keepDa
 }
 
 export async function saveRetentionAction(slug: string, input: RuleInput): Promise<SaveResult> {
+  if (!parseInput(RetentionInput, [slug, input])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("forbidden");
   const next = {} as RuleInput;
@@ -111,6 +123,7 @@ export async function saveRetentionAction(slug: string, input: RuleInput): Promi
 }
 
 export async function saveScreenshotsAction(slug: string, on: boolean): Promise<SaveResult> {
+  if (!parseInput(ScreenshotsInput, [slug, on])) return badInput();
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("forbidden");
   const { companyId } = admin;
@@ -142,6 +155,7 @@ export async function saveScreenshotsAction(slug: string, on: boolean): Promise<
 
 /** For the report dialog: any signed-in person of the company may ask. Not signed in: false. */
 export async function reportScreenshotsAllowed(slug: string): Promise<boolean> {
+  if (!parseInput(SlugInput, [slug])) return false;
   const viewer = await getViewerFor(slug);
   if (!viewer) return false;
   return (await loadPrivacyPolicy(viewer.companyId)).reportScreenshots;

@@ -3,7 +3,7 @@
 import { expect, it, vi } from "vitest";
 import { aiGate, NO_MODEL_WORDS, type AiPurpose } from "@/features/ai/gate";
 import { aiSettings, noBrainModel, type AiSettings } from "@/features/ai/settings";
-import { askBrain, askBrainCheckin, askBrainCoach, askBrainPlan, askBrainRead } from "@/server/brain";
+import { askBrain, askBrainCheckin, askBrainCoach, askBrainRead } from "@/server/brain";
 
 const bedrock: AiSettings = { choice: "bedrock", region: "eu-central-1", model: "assistant-model", endpoint: null, deployment: null };
 const base = { stage: "pilot", hasDatabase: true, dpaSignedAt: new Date("2026-10-01"), assistantOn: true, aiRouting: true, budget: null, stackBrain: true } as const;
@@ -31,7 +31,6 @@ it("REM ai gate closes Bedrock without a model", async () => {
   expect(await askBrain(closed, "acme", idea, policy, { fetch: fetchSpy })).toBeNull();
   expect(await askBrainRead(readGate, "acme", input, policy, undefined, { fetch: fetchSpy })).toBeNull();
   expect(await askBrainCoach(readGate, "acme", { idea, turns: [], reading: {} as never, audience: { userId: "u" } as never, locale: "en" }, policy, undefined, { fetch: fetchSpy })).toBeNull();
-  expect(await askBrainPlan(plan, "acme", "c1", policy, { fetch: fetchSpy })).toBeNull();
   expect(await askBrainCheckin(plan, "acme", "c1", [], policy, { fetch: fetchSpy })).toBeNull();
   expect(fetchSpy).not.toHaveBeenCalled();
   // The old assistGate and its Gate type are gone: nothing asks the assistant's wrapper any more.
@@ -75,7 +74,6 @@ it("REM ai off stays off", async () => {
   const fetchSpy = vi.fn();
   const gate = aiGate({ ...base, settings: off, purpose: "routing" });
   expect(await askBrain(gate, "acme", { title: "t", body: "b" }, policy, { fetch: fetchSpy })).toBeNull();
-  expect(await askBrainPlan(gate, "acme", "c1", policy, { fetch: fetchSpy })).toBeNull();
   expect(await askBrainCheckin(gate, "acme", "c1", [], policy, { fetch: fetchSpy })).toBeNull();
   expect(fetchSpy).not.toHaveBeenCalled();
 });

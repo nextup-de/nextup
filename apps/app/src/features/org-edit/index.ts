@@ -2,17 +2,13 @@
 // null or the message key of the rule that refuses it out. lib/db/org-edit.ts writes what passes.
 import type { Knowledge } from "@/features/knowledge";
 import type { MessageKey } from "@/i18n";
+import type { RoleInput, RouteInput, UnitInput, UnitPatch } from "./types";
+
+export type { RoleInput, RouteInput, UnitInput, UnitPatch } from "./types";
 
 export type OrgError = Extract<MessageKey, `settingsOrg.err${string}`>;
 
-export type UnitInput = { key: string; name: string; kind: string; headcount: number; parentId: string | null };
-export type UnitPatch = Omit<UnitInput, "key">;
-export type RoleInput = { orgUnitId: string; title: string; reportsToId: string | null; decides: string[]; spendLimitEur: number | null };
 type SeatInput = { roleId: string; name: string; userId: string | null };
-export type RouteInput = {
-  key: string; type: string; keywords: string[]; ownerRoleId: string | null;
-  deputyRoleId: string | null; buddyRoleId: string | null; wait: string;
-};
 
 export type OrgChange =
   | { kind: "addUnit"; unit: UnitInput }

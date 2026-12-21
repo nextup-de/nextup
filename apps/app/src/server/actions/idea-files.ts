@@ -11,8 +11,12 @@ import { hasDatabase } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadLogFor, seedForViewer } from "@/lib/db/viewer-log";
 import { listFolder } from "@/server/files/graph-files";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 type Reader = { companyId: string; userId: string; shareId: string };
+
+const FolderInput = z.tuple([z.string(), z.string(), z.string().nullable().optional()]);
 
 async function readerFor(caseId: string): Promise<Reader | "not-connected" | "no-access"> {
   try {
@@ -39,6 +43,7 @@ const insideFolder = (path: string): boolean =>
   typeof path === "string" && path.length <= 400 && !/[\\\u0000-\u001f]/.test(path) && path.split("/").every((s) => s !== ".." && s !== ".");
 
 export async function ideaFolderAction(caseId: string, path: string, next?: string | null): Promise<FolderAnswer> {
+  if (!parseInput(FolderInput, [caseId, path, next])) return { state: "no-access" };
   if (!insideFolder(path)) return { state: "no-access" };
   const reader = await readerFor(caseId);
   if (typeof reader === "string") return { state: reader };

@@ -14,9 +14,32 @@ import { settingsActor, type AuditEntry } from "@/server/audit/record";
 import { revalidateSetup } from "@/server/setup-paths";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
+import { z } from "zod";
+import { badInput, parseInput, type BadInput } from "../input";
 import { type ActionResult, ok, fail } from "../result";
 
-export type OrgResult = ActionResult<null, OrgError>;
+export type OrgResult = ActionResult<null, OrgError> | BadInput;
+
+// Shapes only: checkChange judges the values with its own codes, a NaN or a fraction count included.
+const aNumber = z.custom<number>((v) => typeof v === "number");
+const Unit = z.object({ key: z.string(), name: z.string(), kind: z.string(), headcount: aNumber, parentId: z.string().nullable() });
+const Role = z.object({
+  orgUnitId: z.string(), title: z.string(), reportsToId: z.string().nullable(), decides: z.array(z.string()), spendLimitEur: aNumber.nullable(),
+});
+const Route = z.object({
+  key: z.string(), type: z.string(), keywords: z.array(z.string()), ownerRoleId: z.string().nullable(),
+  deputyRoleId: z.string().nullable(), buddyRoleId: z.string().nullable(), wait: z.string(),
+});
+const AddUnitInput = z.tuple([z.string(), Unit]);
+const UpdateUnitInput = z.tuple([z.string(), z.string(), Unit.omit({ key: true })]);
+const IdInput = z.tuple([z.string(), z.string()]);
+const AddRoleInput = z.tuple([z.string(), Role]);
+const AddRoleWithSeatsInput = z.tuple([z.string(), Role, z.array(z.object({ name: z.string(), userId: z.string().nullable() }))]);
+const UpdateRoleInput = z.tuple([z.string(), z.string(), Role]);
+const AddSeatInput = z.tuple([z.string(), z.string(), z.string(), z.string().nullable()]);
+const LinkSeatInput = z.tuple([z.string(), z.string(), z.string().nullable()]);
+const SaveRouteInput = z.tuple([z.string(), Route]);
+const MoveRouteInput = z.tuple([z.string(), z.string(), z.string()]);
 
 /** What a change records; the actor and the source are the same for all of them. */
 type Described = Pick<AuditEntry, "action" | "target" | "changes">;
@@ -65,6 +88,7 @@ async function apply(
 }
 
 export async function addUnitAction(slug: string, unit: UnitInput): Promise<OrgResult> {
+  if (!parseInput(AddUnitInput, [slug, unit])) return badInput();
   return apply(
     slug, { kind: "addUnit", unit },
     async (c, by, tx) => ({ id: await write.addUnit(c, by, unit, tx) }),
@@ -72,6 +96,7 @@ export async function addUnitAction(slug: string, unit: UnitInput): Promise<OrgR
   );
 }
 export async function updateUnitAction(slug: string, id: string, unit: UnitPatch): Promise<OrgResult> {
+  if (!parseInput(UpdateUnitInput, [slug, id, unit])) return badInput();
   return apply(
     slug, { kind: "updateUnit", id, unit },
     (c, by, tx) => write.updateUnit(c, by, id, unit, tx),
@@ -82,6 +107,7 @@ export async function updateUnitAction(slug: string, id: string, unit: UnitPatch
   );
 }
 export async function removeUnitAction(slug: string, id: string): Promise<OrgResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   return apply(
     slug, { kind: "removeUnit", id },
     (c, _by, tx) => write.removeUnit(c, id, tx),
@@ -93,6 +119,7 @@ export async function removeUnitAction(slug: string, id: string): Promise<OrgRes
 }
 
 export async function addRoleAction(slug: string, role: RoleInput): Promise<OrgResult> {
+  if (!parseInput(AddRoleInput, [slug, role])) return badInput();
   return apply(
     slug, { kind: "addRole", role },
     async (c, by, tx) => ({ id: await write.addRole(c, by, role, tx) }),
@@ -101,6 +128,7 @@ export async function addRoleAction(slug: string, role: RoleInput): Promise<OrgR
 }
 /** A new role and its seats, as the setup step adds them. Each seat goes through addSeatAction and its rules. */
 export async function addRoleWithSeatsAction(slug: string, role: RoleInput, seats: readonly { name: string; userId: string | null }[]): Promise<OrgResult> {
+  if (!parseInput(AddRoleWithSeatsInput, [slug, role, seats])) return badInput();
   let roleId: string | undefined;
   const made = await apply(
     slug, { kind: "addRole", role },
@@ -118,6 +146,7 @@ export async function addRoleWithSeatsAction(slug: string, role: RoleInput, seat
   return ok();
 }
 export async function updateRoleAction(slug: string, id: string, role: RoleInput): Promise<OrgResult> {
+  if (!parseInput(UpdateRoleInput, [slug, id, role])) return badInput();
   return apply(
     slug, { kind: "updateRole", id, role },
     (c, by, tx) => write.updateRole(c, by, id, role, tx),
@@ -128,6 +157,7 @@ export async function updateRoleAction(slug: string, id: string, role: RoleInput
   );
 }
 export async function removeRoleAction(slug: string, id: string): Promise<OrgResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   return apply(
     slug, { kind: "removeRole", id },
     (c, _by, tx) => write.removeRole(c, id, tx),
@@ -140,6 +170,7 @@ export async function removeRoleAction(slug: string, id: string): Promise<OrgRes
 
 // A seat name can be a person's name, so a seat is recorded by ids only (D9).
 export async function addSeatAction(slug: string, roleId: string, name: string, userId: string | null): Promise<OrgResult> {
+  if (!parseInput(AddSeatInput, [slug, roleId, name, userId])) return badInput();
   return apply(
     slug, { kind: "addSeat", seat: { roleId, name, userId } },
     async (c, _by, tx) => {
@@ -154,6 +185,7 @@ export async function addSeatAction(slug: string, roleId: string, name: string, 
   );
 }
 export async function linkSeatAction(slug: string, seatId: string, userId: string | null): Promise<OrgResult> {
+  if (!parseInput(LinkSeatInput, [slug, seatId, userId])) return badInput();
   return apply(
     slug, { kind: "linkSeat", id: seatId },
     async (c, _by, tx) => ((await write.linkSeat(c, seatId, userId, tx)) ? undefined : "settingsOrg.errMember"),
@@ -164,6 +196,7 @@ export async function linkSeatAction(slug: string, seatId: string, userId: strin
   );
 }
 export async function removeSeatAction(slug: string, seatId: string): Promise<OrgResult> {
+  if (!parseInput(IdInput, [slug, seatId])) return badInput();
   return apply(
     slug, { kind: "removeSeat", id: seatId },
     (c, _by, tx) => write.removeSeat(c, seatId, tx),
@@ -175,6 +208,7 @@ export async function removeSeatAction(slug: string, seatId: string): Promise<Or
 }
 
 export async function saveRouteAction(slug: string, route: RouteInput): Promise<OrgResult> {
+  if (!parseInput(SaveRouteInput, [slug, route])) return badInput();
   return apply(
     slug, { kind: "saveRoute", route },
     async (c, by, tx) => {
@@ -193,6 +227,7 @@ export async function saveRouteAction(slug: string, route: RouteInput): Promise<
   );
 }
 export async function removeRouteAction(slug: string, id: string): Promise<OrgResult> {
+  if (!parseInput(IdInput, [slug, id])) return badInput();
   return apply(
     slug, { kind: "removeRoute", id },
     (c, _by, tx) => write.removeRoute(c, id, tx),
@@ -203,6 +238,7 @@ export async function removeRouteAction(slug: string, id: string): Promise<OrgRe
   );
 }
 export async function moveRouteAction(slug: string, id: string, dir: "up" | "down"): Promise<OrgResult> {
+  if (!parseInput(MoveRouteInput, [slug, id, dir])) return badInput();
   const way = dir === "up" ? "up" : "down";
   return apply(
     slug, { kind: "removeRoute", id },

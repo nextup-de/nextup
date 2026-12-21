@@ -29,6 +29,17 @@ import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
 import { sameText } from "@/lib/db/exact-match";
 import { type ActionResult, fail, ok } from "./result";
+import { z } from "zod";
+import { formArgs, parseInput } from "./input";
+
+// The forms' text fields, every one this file reads; a refusal is the state's own error (or problem), errors.badInput in the request's language.
+const SlugInput = z.tuple([z.string()]);
+const CodeInput = formArgs("slug", "userId");
+const RoleInput = formArgs("slug", "userId", "role");
+const AddInput = formArgs("slug", "name", "email", "role", "dept");
+const SeatInput = formArgs("slug", "userId", "seatId", "intent");
+const UserInput = formArgs("slug", "userId");
+const DetailsInput = formArgs("slug", "userId", "name", "email");
 
 /** A message of this file's actions, in the language of the request (D5). */
 async function say(key: MessageKey, params?: Record<string, string | number>): Promise<string> {
@@ -118,6 +129,7 @@ export type MembersPage =
 
 /** What the Members page renders. Addresses only ever reach a manager of this company. */
 export async function loadMembers(slug: string): Promise<MembersPage> {
+  if (!parseInput(SlugInput, [slug])) return { status: "forbidden" };
   if (!hasDatabase()) return { status: "no-database" };
   const manager = await managerOf(slug);
   if (!manager) return { status: "forbidden" };
@@ -129,6 +141,7 @@ export type CodeState = ActionResult<{ name: string; code: string }, string>;
 
 /** A new personal login code. The previous one stops working at once. Shown once. */
 export async function issueMemberCodeAction(_prev: CodeState | null, form: FormData): Promise<CodeState> {
+  if (!parseInput(CodeInput, [_prev, form])) return fail(await say("errors.badInput"));
   const manager = await managerOf(String(form.get("slug") ?? ""));
   if (!manager) return fail(await say("settings.memberForbidden"));
   const user = await getDb().user.findFirst({
@@ -158,6 +171,7 @@ export type RoleState = ActionResult<string, string>;
 
 /** Takes effect at the person's next login - the session cookie carries the role it was issued with. */
 export async function setMemberRoleAction(_prev: RoleState | null, form: FormData): Promise<RoleState> {
+  if (!parseInput(RoleInput, [_prev, form])) return fail(await say("errors.badInput"));
   const manager = await managerOf(String(form.get("slug") ?? ""));
   if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
@@ -237,6 +251,7 @@ async function createMember(manager: Scope & { userId: string }, form: FormData,
 
 /** Adds a person and issues their first login code in one step - there is no code-less state worth having. */
 export async function addMemberAction(_prev: AddState | null, form: FormData): Promise<AddState> {
+  if (!parseInput(AddInput, [_prev, form])) return fail("refused", { problems: [await say("errors.badInput")] });
   const manager = await managerOf(String(form.get("slug") ?? ""));
   if (!manager) return fail("refused", { problems: [await say("settings.memberForbidden")] });
   const created = await createMember(manager, form, "audit.member.added");
@@ -256,6 +271,7 @@ export type InviteState = ActionResult<
  * closed only a setup person gets the mail: anyone else could not sign in with it, so theirs waits for Open.
  */
 export async function inviteMemberAction(_prev: InviteState | null, form: FormData): Promise<InviteState> {
+  if (!parseInput(AddInput, [_prev, form])) return fail("refused", { problems: [await say("errors.badInput")] });
   const admin = await companyAdminOf(String(form.get("slug") ?? ""));
   if (!admin) return fail("refused", { problems: [await say("settings.memberForbidden")] });
   const hold = (await loadOpenedAt(admin.companyId)) === null && String(form.get("role") ?? "member") !== "manager";
@@ -274,6 +290,7 @@ export type SeatState = ActionResult<null, string>;
 
 /** Link a free seat to a member, or (intent "unlink") clear a seat that member holds. Through linkSeat. */
 export async function memberSeatAction(_prev: SeatState | null, form: FormData): Promise<SeatState> {
+  if (!parseInput(SeatInput, [_prev, form])) return fail(await say("errors.badInput"));
   const admin = await companyAdminOf(String(form.get("slug") ?? ""));
   if (!admin) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
@@ -300,6 +317,7 @@ export type RemoveState = ActionResult<string, string>;
 
 /** The leaver path of the directory sync for one person: inactive, seats vacated, open cases handed. Never oneself. */
 export async function deactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
+  if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
   const manager = await managerOf(String(form.get("slug") ?? ""));
   if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
@@ -331,6 +349,7 @@ export async function deactivateMemberAction(_prev: RemoveState | null, form: Fo
  * silently valid again: a manager issues a new one. Their seats stay vacant until someone links them.
  */
 export async function reactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
+  if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
   const manager = await managerOf(String(form.get("slug") ?? ""));
   if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
@@ -354,6 +373,7 @@ export async function reactivateMemberAction(_prev: RemoveState | null, form: Fo
 
 /** Removes an inactive person. Their events stay with the label; the link to the user is cleared (SetNull). */
 export async function deleteMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
+  if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
   const manager = await managerOf(String(form.get("slug") ?? ""));
   if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
@@ -383,6 +403,7 @@ export type EditState = ActionResult<null, string>;
  * (the fields that changed, before and after) commit together. Nothing changed: nothing is written.
  */
 export async function saveMemberDetailsAction(_prev: EditState | null, form: FormData): Promise<EditState> {
+  if (!parseInput(DetailsInput, [_prev, form])) return fail(await say("errors.badInput"));
   const admin = await companyAdminOf(String(form.get("slug") ?? ""));
   if (!admin) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");

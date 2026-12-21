@@ -7,9 +7,14 @@ import { getViewerFor } from "@/features/auth/session";
 import { companyPrefix } from "@/features/tenant/urls";
 import { hasDatabase } from "@/lib/db/client";
 import { deleteConnection } from "@/lib/db/connections";
+import { z } from "zod";
+import { parseInput, textForm } from "./input";
+
+const DisconnectInput = z.tuple([textForm("slug")]);
 
 /** The signed-in person removes their own connection. Only ever their own: the id comes from the session. */
 export async function disconnectM365Action(form: FormData): Promise<void> {
+  if (!parseInput(DisconnectInput, [form])) return;
   const slug = String(form.get("slug") ?? "");
   const viewer = slug ? await getViewerFor(slug) : null;
   if (!viewer || !hasDatabase()) return;

@@ -39,7 +39,7 @@ export async function answerApprovalAction(slug: string, caseId: string, input: 
   const t = createT(locale);
   if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
   const parsed = Input.safeParse(input);
-  if (!parsed.success || typeof caseId !== "string" || caseId === "" || caseId.length > 64) return { ok: false, error: t("cases.actionBadEvent") };
+  if (!parsed.success || typeof slug !== "string" || typeof caseId !== "string" || caseId === "" || caseId.length > 64) return { ok: false, error: t("cases.actionBadEvent") };
   const viewer = await getViewerFor(slug);
   if (!viewer) return { ok: false, error: t("cases.actionSessionExpired") };
   const result = await settleApproval(viewer.companyId, caseId, parsed.data, { userId: viewer.userId, role: viewer.role, name: viewer.name, handle: viewer.handle }, { locale });

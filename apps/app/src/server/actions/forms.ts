@@ -6,11 +6,17 @@ import { createT } from "@/i18n";
 import { getLocale } from "@/i18n/server";
 import { appendEventAction } from "@/server/actions/events";
 import { answerTarget, formForAnswer, type AnswerForm } from "@/server/forms";
+import { z } from "zod";
+import { parseInput } from "./input";
 
 export type AnswerOutcome = { ok: true } | { ok: false; error: string; changed?: AnswerForm };
 
+// The shape only; the append action judges the answers against the form.
+const AnswerInput = z.tuple([z.object({ formId: z.string(), formRev: z.number(), answers: z.record(z.string(), z.string()) })]);
+
 export async function answerFormAction(input: { formId: string; formRev: number; answers: Record<string, string> }): Promise<AnswerOutcome> {
   const t = createT(await getLocale());
+  if (!parseInput(AnswerInput, [input])) return { ok: false, error: t("errors.badInput") };
   const target = await answerTarget(input.formId);
   if (!target || !(await getViewer())) return { ok: false, error: t("projectRequests.permNoForm") };
   // The form changed under the person: hand over the new revision, so the page keeps what still fits (D8).
