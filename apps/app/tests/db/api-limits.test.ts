@@ -1,6 +1,6 @@
 // Every address a token can call has a body limit and a rate limit (review of 22 Dec 2026).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { GET as getEvents, POST as postEvent } from "@/app/api/[company]/events/route";
+import { GET, POST } from "@/app/api/[company]/events/route";
 import { POST as postDocuments } from "@/app/api/[company]/knowledge/documents/route";
 import { POST as postUser } from "@/app/api/scim/[company]/v2/Users/route";
 import { getDb } from "@/lib/db/client";
@@ -18,6 +18,9 @@ let n8nId = "";
 const params = { params: Promise.resolve({ company: SLUG }) } as never;
 const request = (token: string, body?: string) =>
   new Request(`http://x/api/${SLUG}`, { method: body === undefined ? "GET" : "POST", body, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" } });
+// The routes' inferred type has an undefined in it (their shared auth answers either an error or a token).
+const getEvents = async (r: Request, c: never) => (await GET(r, c))!;
+const postEvent = async (r: Request, c: never) => (await POST(r, c))!;
 /** Valid JSON of more than `max` bytes. */
 const over = (max: number) => JSON.stringify({ documents: [], pad: "x".repeat(max) });
 
