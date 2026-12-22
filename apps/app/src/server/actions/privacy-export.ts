@@ -113,7 +113,7 @@ export async function requestExport(slug: string, input: ExportInput): Promise<R
       const [company, locale, prefRows] = await Promise.all([
         db.company.findUniqueOrThrow({ where: { id: companyId }, select: { name: true, stage: true, config: { select: { notifications: true, n8n: true } } } }),
         localeForUser(companyId, subject.id),
-        db.notifyPreference.findMany({ where: { companyId, userId: subject.id, template: { in: ["privacy.export", "*"] } } }),
+        db.notifyPreference.findMany({ where: { companyId, userId: subject.id, template: { in: ["privacy.export", "*"] } } }), // bounded: two of one person's preferences
       ]);
       const gate = gateOf(
         { stage: company.stage, notifications: company.config?.notifications ?? false, n8n: company.config?.n8n ?? false },
