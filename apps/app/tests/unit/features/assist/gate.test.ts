@@ -27,10 +27,10 @@ it("REM ai gate closes Bedrock without a model", async () => {
   const readGate = aiGate({ ...base, settings: bedrock, purpose: "coach" });
   const plan = aiGate({ ...base, settings: bedrock, purpose: "brain" });
   const idea = { title: "Shorter changeover", body: "Pre-stage the tools." };
-  const input = { idea, affected: 0, attachments: 0, skip: [], previous: null, audience: { userId: "u" } as never, locale: "en" as const };
+  const input = { idea, affected: 0, attachments: 0, skip: [], previous: null, company: {} as never, locale: "en" as const };
   expect(await askBrain(closed, "acme", idea, policy, { fetch: fetchSpy })).toBeNull();
   expect(await askBrainRead(readGate, "acme", input, policy, undefined, { fetch: fetchSpy })).toBeNull();
-  expect(await askBrainCoach(readGate, "acme", { idea, turns: [], reading: {} as never, audience: { userId: "u" } as never, locale: "en" }, policy, undefined, { fetch: fetchSpy })).toBeNull();
+  expect(await askBrainCoach(readGate, "acme", { idea, turns: [], reading: {} as never, company: {} as never, locale: "en" }, policy, undefined, { fetch: fetchSpy })).toBeNull();
   expect(await askBrainCheckin(plan, "acme", "c1", [], policy, { fetch: fetchSpy })).toBeNull();
   expect(fetchSpy).not.toHaveBeenCalled();
   // The old assistGate and its Gate type are gone: nothing asks the assistant's wrapper any more.

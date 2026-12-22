@@ -1,4 +1,4 @@
-// Settings: Import and export (API-F1, D4). Check errors name the column in the table next to the message.
+// Settings: Import and export. Check errors name the column in the table next to the message.
 import { defineMessages } from "../define";
 
 export const settingsImport = defineMessages({

@@ -1,5 +1,5 @@
 // How often people overrule the router. Pure: events in, counts out.
-// Per company only - never a number per person (PILOT/HD5).
+// Per company only - never a number per person.
 import type { CaseEvent } from "@/features/cases/events";
 
 export type OverrideRate = { proposed: number; overridden: number; rate: number | null };

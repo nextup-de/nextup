@@ -2,7 +2,7 @@
 // PostHog Cloud EU (Frankfurt) records what a test participant does, so we see where people get stuck.
 //
 // Three locks, all of which must open:
-//   1. the company's stage keeps our own content (policyFor().demoData) - never a real company's people (HD5, BetrVG §87(1) 6);
+//   1. the company's stage keeps our own content (policyFor().demoData) - never a real company's people (BetrVG §87(1) 6);
 //   2. the stack has POSTHOG_KEY set;
 //   3. the browser was opened with ?tester=P01 - a participant who signed the consent. No code, nothing is loaded.
 // The browser talks to /api/<company>/ingest only; that route forwards to PostHog and checks locks 1 and 2 itself.

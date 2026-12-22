@@ -1,5 +1,5 @@
-// Metrics: wait ledger, baseline and the manager's Dashboard (MET-H1 adds the dash*, tile*, overlay*, trend*, stage*,
-// answers*, pay*, bd* and bl* keys here).
+// Metrics: wait ledger, baseline and the manager's Dashboard (the dash*, tile*, overlay*, trend*, stage*,
+// answers*, pay*, bd* and bl* keys).
 import { defineMessages } from "../define";
 
 export const metrics = defineMessages({

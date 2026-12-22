@@ -1,7 +1,7 @@
 // Suggested answers under the coach's question: whole sentences the author can send as they are
 // or edit first. Built from the company's own facts (its goals, its routing map, the team spend
 // limit) and offered for a bar that still has a missing part. They are not ranked or filtered by
-// score gain (HD16): the order is the bar the coach asked, then the fixed bar order; each says
+// score gain: the order is the bar the coach asked, then the fixed bar order; each says
 // where it came from (`source`). Pure.
 import { words } from "@/features/evaluate";
 import { proposeRoute } from "@/features/routing";
@@ -54,7 +54,7 @@ function candidates(idea: IdeaInput, now: Benchmark, ctx: BenchmarkContext, loca
 
 // Up to three answers, at most one per bar, for bars that still have a missing part. Within a bar
 // the most relevant candidate wins (the order above). Across bars the one the coach just asked
-// about comes first, then the fixed bar order. Never sorted or filtered by score gain (HD16).
+// about comes first, then the fixed bar order. Never sorted or filtered by score gain.
 export function suggestReplies(idea: IdeaInput, now: Benchmark, ctx: BenchmarkContext, locale: Locale = DEFAULT_LOCALE): Reply[] {
   const open = new Set(now.parts.filter((p) => p.missing.length > 0).map((p) => p.id));
   const best = new Map<BenchmarkId, Reply>();

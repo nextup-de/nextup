@@ -41,7 +41,7 @@ export function RulesAnswerCard({ v, rules }: { v: RulesState; rules: Values["ru
       <Row id="questionDays" label={t("settingsCompany.questionDays")} wide help={t("settingsCompany.questionDaysHelp")} error={err("questionDays")}>
         <div className={s.inline}><Num id="questionDays" tid="question-days" value={rules.questionDays ?? LOOP_DEFAULTS.questionDays} invalid={Boolean(err("questionDays"))} /><span className={s.unit}>{t("settingsCompany.workingDaysUnit")}</span></div>
       </Row>
-      {/* Plan REM: the thresholds of a busy desk and the days a blocked step may stand (MOV). */}
+      {/* The thresholds of a busy desk and the days a blocked step may stand. */}
       <Row id="overloadTriage" label={t("settingsCompany.overloadAt")} wide help={t("settingsCompany.overloadAtHelp")} error={err("overloadAt")}>
         <div className={s.inline}>
           {([["overloadTriage", "triage", "triage"], ["overloadUp", "up", "up"], ["overloadOverflow", "overflow", "overflow"], ["overloadLate", "late", "late"]] as const).map(([id, key, tid]) => (

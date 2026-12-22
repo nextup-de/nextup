@@ -67,9 +67,6 @@ export type CoreActs = {
 
 export type Act = CoreActs & CaseActs & { project: ProjectAct };
 
-;
-;
-
 export type DemoContext = {
   tenant: TenantInfo;
   seed: Seed;

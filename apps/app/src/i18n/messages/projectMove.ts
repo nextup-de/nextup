@@ -1,7 +1,6 @@
-// Phase MOV, "A project that keeps moving" (plan REG, decision D13): the namespace is registered here.
-// MOV adds its keys to this file only; its mail and notice texts live here too, never in `mail`.
-// MOV-G1 holds the keys more than one task shows (the inbox lines, the weekly draft, the rights errors); MOV-E1 adds the
-// mail and reminder texts and MOV-U1 its page texts below.
+// A project that keeps moving: every string of it. Its mail and notice texts live here too, never in `mail`.
+// First the keys more than one place shows (the inbox lines, the weekly draft, the rights errors), then the page texts, then
+// the mails and reminders.
 import { defineMessages } from "../define";
 
 export const projectMove = defineMessages({
@@ -10,18 +9,18 @@ export const projectMove = defineMessages({
     // Who holds a project or a step when nobody does.
     noLead: "No lead",
     noOwner: "No owner",
-    // The inbox lines of the three asks (D28).
+    // The inbox lines of the three asks.
     itemStalled: "{label} has had no progress: move it on",
     itemVacant: "{label} has no lead: name one",
     itemUpdate: "Weekly update for {label}",
-    // The weekly update's draft, built from the board (D21).
+    // The weekly update's draft, built from the board.
     weeklyHeading: "This week on {label}",
     weeklyAdded: "Added: {steps}",
     weeklyMoved: "Moved on: {steps}",
     weeklyDone: "Done: {steps}",
     weeklyBlocked: "Blocked: {steps}",
     weeklyNothing: "Nothing moved on the board this week.",
-    // The reasons the server gives when it refuses a MOV event.
+    // The reasons the server gives when it refuses one of these events.
     permSponsorOrLead: "Only the project's lead, its sponsor or a manager can do this.",
     permDoneByOnce: "The lead has already moved the done-by date once: ask the sponsor or a manager to move it again.",
     permDoneByDay: "Pick a done-by working day after today.",
@@ -39,7 +38,7 @@ export const projectMove = defineMessages({
     permNameLead: "Name the person who leads the project from now on.",
     permLeadTarget: "Pick a person who can lead the project.",
     permSystemOnly: "Only the system writes this event.",
-    // The project page (MOV-U1): the done-by date, a pause, No lead, how we work and the weekly update.
+    // The project page: the done-by date, a pause, No lead, how we work and the weekly update.
     doneByLine: "Done by {date}",
     doneByLateTag: "late",
     doneByMove: "Move the done-by date…",
@@ -80,7 +79,7 @@ export const projectMove = defineMessages({
     updateSend: "Send the update",
     updateLatest: "Last update, sent {date}:",
     updateAiDrafted: "Drafted with AI",
-    // The mails of the project events (D23) and the reminders of the clock's facts, built in features/loop/notice/project.ts and features/notify/areas/project.ts.
+    // The mails of the project events and the reminders of the clock's facts, built in features/loop/notice/project.ts and features/notify/areas/project.ts.
     handedOthersSubject: "{name} now leads {label}: {title}",
     handedOthersIntro: "{name} now leads {label}.",
     handedWhy: "Why: {why}",

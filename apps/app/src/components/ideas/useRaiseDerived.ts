@@ -55,7 +55,7 @@ export function useRaiseDerived(st: RaiseState) {
   // own pace: the idea and the two answers the controls fill (FILLED_ANSWERS).
   const said = turns.filter((t) => t.role === "user").length;
   const scripted = story && scriptAt >= MIN_EXCHANGES;
-  // At the turn limit no further question can be asked: the rail counts as done, and the last look lists what is still open (R1).
+  // At the turn limit no further question can be asked: the rail counts as done, and the last look lists what is still open.
   const atLimit = turnLimitReached(turns.length);
   const railDone = scriptAt >= 1 ? said >= MIN_EXCHANGES
     : turns.some((t) => t.role === "assistant") && (openCount(gaps) === 0 || (reading !== null && said >= MIN_EXCHANGES) || atLimit);

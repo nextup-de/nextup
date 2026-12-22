@@ -1,5 +1,5 @@
 // The texts of a case: why an action is not allowed, the rows and steps of "My cases" and the overview,
-// the discussion stage. Facts live in the event log; these are the sentences built from them (LNG-F1).
+// the discussion stage. Facts live in the event log; these are the sentences built from them.
 import { defineMessages } from "../define";
 
 export const cases = defineMessages({
@@ -33,7 +33,7 @@ export const cases = defineMessages({
     permNotAllowed: "That event is not allowed here.",
     permYesOpensProject: "Only a yes opens a project.",
     permAlreadyDecided: "This case is already decided.",
-    // ── the reasoned no, the pass, the second look (plan NOR, NOR-B1)
+    // ── the reasoned no, the pass, the second look
     permMerged: "This case was merged into another one: nothing can be added to it.",
     permMerge: "This case cannot be merged into that one. Pick another case you can see that is still open.",
     permMergeNote: "The note of a merge must be text.",

@@ -27,7 +27,7 @@ export type CaseAreaEventType =
   | "case.asked" // { text }
   | "case.answered" // { text }
   | "case.withdrawn" // { note? }  the raiser takes back an idea nobody decided yet: archived, no decision
-  | "case.reopened" // { why: 'revisit'|'stopped'|'resent', dueDay?, toRoleHolderId? }  the case is open on a desk again. revisit: only the clock writes it, on the revisit day of a no. stopped: written by RES when a stopped project's idea goes back. resent: the raiser sends a rejected idea again for a new judgement (30 Nov 2026); its earlier steps stay as history. A second look that is not upheld reopens the case through case.appeal.decided, not through this event
+  | "case.reopened" // { why: 'revisit'|'stopped'|'resent', dueDay?, toRoleHolderId? }  the case is open on a desk again. revisit: only the clock writes it, on the revisit day of a no. stopped: written when a stopped project's idea goes back. resent: the raiser sends a rejected idea again for a new judgement (30 Nov 2026); its earlier steps stay as history. A second look that is not upheld reopens the case through case.appeal.decided, not through this event
   | "case.appealed" // { text, toRoleHolderId? }  the raiser asks for a second look at a no, once per case; the server sets the desk (toRoleHolderId)
   | "case.appeal.decided" // { uphold, reason }  the second look's answer: uphold true keeps the no, final; uphold false reopens the case
   | "case.invite.declined" // { why? }  an invited person says the discussion is not for them: off the list, no view item

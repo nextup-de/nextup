@@ -1,4 +1,4 @@
-// Progress: project steps, movement and the wait ledger after the yes (MET-E1); Collaboration's three lists.
+// Progress: project steps, movement and the wait ledger after the yes; Collaboration's three lists.
 import { defineMessages } from "../define";
 
 export const progress = defineMessages({

@@ -1,6 +1,6 @@
 // The case score: how much a raised problem or idea matters, from facts on the case - never
 // from who raised it (board §17: score the case, never the person). Arithmetic over facts, so the
-// demo can explain every point; a model's proposal earns no points (HD16): a route the model
+// demo can explain every point; a model's proposal earns no points: a route the model
 // proposed is shown as such, and only a route the keywords found or a person chose scores.
 import type { CaseEvent } from "@/features/cases/events";
 import { createT, type T } from "@/i18n";

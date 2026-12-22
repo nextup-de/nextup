@@ -1,12 +1,12 @@
-// Phase OVL, "Overload and absence" (plan REG, decision D13; plan OVL, D5, D27): every string of absence, the desk's load and the notices of both. OVL adds its
-// keys to this file only; its mail and notice texts live here too, never in `mail`. Roles, not people (D3): a text names a desk or a seat, never ranks or
+// Overload and absence: every string of absence, the desk's load and the notices of both.
+// The mail and notice texts live here too, never in `mail`. Roles, not people: a text names a desk or a seat, never ranks or
 // compares people, and an absence has no reason. A notice has a `...Subject` and a `...Body`.
 import { defineMessages } from "../define";
 
 export const overload = defineMessages({
   en: {
     title: "Overload and absence",
-    // Away (D19): a person's absence, set for them by the seat above, and the cases to take back
+    // Away: a person's absence, set for them by the seat above, and the cases to take back
     "away.title": "Away",
     "away.from": "First day away",
     "away.to": "Last day away",
@@ -23,7 +23,7 @@ export const overload = defineMessages({
     "away.othersFilter": "Find a person",
     "away.takeBackTitle": "Cases handed on while you were away",
     "away.takeBack": "Take back",
-    // The inbox (D20): what a loaded desk offers and the pinned case
+    // The inbox: what a loaded desk offers and the pinned case
     "inbox.triage": "Triage the desk's open items",
     "inbox.triageLate": "{count} late",
     "inbox.select": "Select",
@@ -34,7 +34,7 @@ export const overload = defineMessages({
     "inbox.done": "Done",
     "inbox.refused": "This could not be done.",
     "inbox.pinned": "Left alone by the seat above: it stays here until someone acts on it",
-    // The desk's load (D18, D28): per desk, never per person
+    // The desk's load: per desk, never per person
     "load.title": "Load per desk",
     "load.loaded_one": "{count} loaded",
     "load.loaded_other": "{count} loaded",
@@ -54,7 +54,7 @@ export const overload = defineMessages({
     "load.coverSaved": "The cover is set.",
     "load.passBulk": "Pass cases on in one go",
     "load.none": "No desk is loaded.",
-    // The notices (D22)
+    // The notices
     "mail.awaySetSubject": "You have been set away",
     "mail.awaySetBody": "{who} set you away from {from} to {to}. Your cases go to a colleague meanwhile.",
     "mail.coverSubject": "You answer for a colleague's seat",

@@ -3,8 +3,6 @@
 import { CATALOGS } from "#i18n/catalogs";
 import type { en } from "./en";
 
-;
-
 export const LOCALES = ["de", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";

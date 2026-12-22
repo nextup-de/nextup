@@ -1,4 +1,4 @@
-// Settings pages: the members table and "add a person" (LNG-A1).
+// Settings pages: the members table and "add a person".
 import { defineMessages } from "../define";
 
 export const settings = defineMessages({

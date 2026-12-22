@@ -29,7 +29,7 @@ export async function projectAttachmentsAction(projectId: string): Promise<Attac
     const state = reduce(caseIds && projectIds ? seedForViewer(seed, caseIds, projectIds) : seed, log);
     const project = state.projects.find((p) => p.id === projectId);
     if (!project) return { state: "no-access" };
-    // The pages are behind the flag (PAGES HD15): with it off there is no Jira group to show.
+    // The pages are behind the flag: with it off there is no Jira group to show.
     if (!(await isEnabled(viewer.companySlug, "projectPages"))) return { state: "not-connected" };
     return await readAttachments({ id: viewer.companyId }, project, await jiraConnFor(viewer.companyId));
   } catch (err) {

@@ -1,4 +1,4 @@
-// Settings: Notifications (ADM-N1).
+// Settings: Notifications.
 import { defineMessages } from "../define";
 
 export const settingsNotifications = defineMessages({

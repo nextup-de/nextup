@@ -1,4 +1,4 @@
-// Settings: Webhooks (API-D1, D11).
+// Settings: Webhooks.
 import { defineMessages } from "../define";
 
 export const settingsWebhooks = defineMessages({

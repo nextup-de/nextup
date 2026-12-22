@@ -1,4 +1,4 @@
-// Settings: Connectors (ADM-C1 adds its keys here).
+// Settings: Connectors.
 import { defineMessages } from "../define";
 
 export const settingsConnectors = defineMessages({

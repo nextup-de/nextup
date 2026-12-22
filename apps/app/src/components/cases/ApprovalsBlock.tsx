@@ -1,7 +1,7 @@
 "use client";
 // The approvals of a case on its page: every run with its steps in order, what each step said (conditions, the reason of a
-// send-back or a no, how many were present at a council) and the day it is due. A step never shows who answered and a council never how it voted
-//. The answer to the current step is "Your move" on the idea's page (ApproverMove), not here.
+// send-back or a no, how many were present at a council) and the day it is due. A step never shows who answered and a council never how it voted.
+// The answer to the current step is "Your move" on the idea's page (ApproverMove), not here.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { caseApprovalView, type RunView, type StepView } from "@/features/approvals/case-view";
 import type { ReducedCase } from "@/features/cases/reducer";

@@ -42,7 +42,7 @@ export function deriveCase(ctx: ReduceCtx, c: ReducedCase, promise: number): voi
     const cycle = cycleEvents(c);
     const fact = c.open ? [...cycle].reverse().find((e) => e.type === "clock.due" && e.payload.kind === "deadline") : undefined;
     const seat = fact ? seats.find((s) => s.id === fact.payload.toRoleHolderId) : undefined;
-    // LOOP-R1: a deadline hand-over after the latest fact ends the escalation; the seat now holds the case.
+    // A deadline hand-over after the latest fact ends the escalation; the seat now holds the case.
     const handedAfter = fact !== undefined && cycle.indexOf(fact) < cycle.findLastIndex((e) => e.type === "case.handed" && e.payload.why === "deadline");
     c.escalated = fact && seat && !handedAfter
       ? { to: seat.label, from: c.assignee, day: (fact.payload.dueDay ?? c.dueDay) + 1, live: true, toSeatId: seat.id, toRoleId: seat.roleId }

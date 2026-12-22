@@ -177,7 +177,9 @@ case "$action" in
     # The throwaway database runs the image of the db service in compose.yml, not a second tag.
     db_image="$(awk '/^  [A-Za-z0-9_-]+:/{f=($1=="db:")} f&&$1=="image:"{print $2; exit}' "$here/compose.yml" | tr -d '\r"')"
     [ -n "$db_image" ] || die "no image for the db service in $here/compose.yml"
-    drop; work="$(mktemp -d)"; chmod 700 "$work"; trap 'drop; rm -rf "$work"' EXIT
+    # health.sh reads the last restore-test line of the log, so every way out of here writes one with the slug.
+    passed=no
+    drop; work="$(mktemp -d)"; chmod 700 "$work"; trap 'drop; rm -rf "$work"; [ "$passed" = yes ] || log "restore-test FAILED"' EXIT
     extra_mounts=(-v "$work:/restore")
     restic restore "$snap" --target /restore --include /data/stack >/dev/null
     dump="$work/data/stack/db.dump"
@@ -198,6 +200,7 @@ case "$action" in
     log "restore-test $snap: companies=$companies users=$users migrations=$migrations instance.env=$has_env image=$db_image seconds=$seconds"
     [ "$migrations" -gt 0 ] && [ "$has_env" = yes ] || die "restore-test FAILED"
     [ "$seconds" -le "$rto" ] || die "restore-test FAILED: $seconds s over RTO $rto s"
+    passed=yes
     log "restore-test OK"
     write_restore_status "$seconds"
     ;;

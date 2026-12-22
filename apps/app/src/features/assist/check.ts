@@ -12,7 +12,7 @@ const TAG = /\[(S\d{1,3})\]/g;
 /** "[S1, S4]", "[S1;S4]", "[S1 S4]": one bracket for several tags, which models write although told not to. */
 const TAG_LIST = /\[(S\d{1,3}(?:\s*[,;]?\s*S\d{1,3})+)\]/g;
 
-/** Every tag in its own brackets: "[S1, S4]" -> "[S1][S4]" (TST-M365-LIVE F5: the list lost every source). */
+/** Every tag in its own brackets: "[S1, S4]" -> "[S1][S4]" (before, the list lost every source). */
 export function splitTagLists(text: string): string {
   return text.replace(TAG_LIST, (_m, list: string) => (list.match(/S\d{1,3}/g) ?? []).map((t) => `[${t}]`).join(""));
 }

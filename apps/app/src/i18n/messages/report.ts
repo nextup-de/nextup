@@ -1,4 +1,4 @@
-// The bug icon and its dialog, and "My reports" (LNG-A1).
+// The bug icon and its dialog, and "My reports".
 import { defineMessages } from "../define";
 
 export const report = defineMessages({

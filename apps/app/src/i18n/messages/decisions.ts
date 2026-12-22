@@ -1,4 +1,4 @@
-// Decision log (LOOP-G1 adds its keys here).
+// Decision log.
 import { defineMessages } from "../define";
 
 export const decisions = defineMessages({

@@ -1,5 +1,4 @@
-// Phase NOR, "The reasoned no" (plan REG, decision D13): the namespace is registered here, empty but for its title.
-// NOR adds its keys to this file only; its mail and notice texts live here too, never in `mail`.
+// The reasoned no: every string of it. Its mail and notice texts live here too, never in `mail`.
 import { defineMessages } from "../define";
 
 export const caseNo = defineMessages({
@@ -27,7 +26,7 @@ export const caseNo = defineMessages({
     notMine: "Not mine",
     sendUp: "Send up",
     movedToYou: "Moved to you",
-    // The mails and reminders of plan NOR (NOR-E1): who hears what after a reasoned no.
+    // The mails and reminders: who hears what after a reasoned no.
     dateNumeric: "{d}/{m}/{y}",
     noChangeIf: "What would make it a yes: {text}",
     noRevisit: "It comes back on {date}: it is on the desk's list again then.",

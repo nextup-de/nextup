@@ -19,13 +19,13 @@ export const MAX_TURNS = 40; // messages in one draft (both sides)
 
 /**
  * No further turn fits in the draft: the turn route refuses one more pair of messages (app/api/[company]/ideas/turn). From here the
- * rail counts as done and the last look lists what is still open (R1), instead of the author waiting for a rail that can
+ * rail counts as done and the last look lists what is still open, instead of the author waiting for a rail that can
  * no longer be answered.
  */
 export const turnLimitReached = (messages: number): boolean => messages + 2 > MAX_TURNS;
 
 /**
- * A short fingerprint of the text a routing proposal was made for (R1): the title and the body the way the keyword router reads them,
+ * A short fingerprint of the text a routing proposal was made for: the title and the body the way the keyword router reads them,
  * whitespace collapsed. The raise page sends it with the proposal it showed; the server reuses that proposal only when the text it is
  * raising has the same fingerprint. Not a secret and not a signature: it tells an unchanged text from an edited one. Pure, the same in the browser and on the server.
  */

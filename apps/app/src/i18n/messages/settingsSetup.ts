@@ -1,4 +1,4 @@
-// The setup process (ADM-F1).
+// The setup process.
 import { defineMessages } from "../define";
 
 export const settingsSetup = defineMessages({
