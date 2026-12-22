@@ -47,6 +47,68 @@ function deputyRoleOf(seed: Pick<Seed, "routes" | "seats">, areaRoleId: string):
   return deputy === areaRoleId ? null : deputy;
 }
 
+type Seat = { id: string; label: string };
+type Db = ReturnType<typeof getDb>;
+
+/** Who the raise is from: the signed-in floor user, or system:floor for an anonymous one; null for a user who is gone. */
+async function floorActor(db: Db, companyId: string, who: { userId: string } | "anonymous"): Promise<{ actor: string; actorUserId: string | null } | null> {
+  if (who === "anonymous") return { actor: "system:floor", actorUserId: null };
+  const user = await db.user.findFirst({
+    where: { id: who.userId, companyId, active: true },
+    select: { id: true, name: true, handle: true, role: true },
+  });
+  if (!user) return null;
+  return { actor: actorLabel({ role: user.role as Role, name: user.name, handle: user.handle }), actorUserId: user.id };
+}
+
+/**
+ * The seat a raise lands on without review: a seat of the area's role with an active person; in a role nobody sits in, the
+ * first seat with a user of the deputy role of the route it owns, else the seat above it. Null when there is none of these.
+ */
+async function landingSeat(db: Db, companyId: string, seed: Seed, areaRoleId: string): Promise<Seat | null> {
+  // bounded: the seats of one role
+  const holders = await db.orgRoleHolder.findMany({
+    where: { companyId, roleId: areaRoleId },
+    orderBy: { sort: "asc" },
+    select: { id: true, name: true, userId: true, sort: true },
+  });
+  const userIds = holders.flatMap((h) => (h.userId === null ? [] : [h.userId]));
+  const active = userIds.length
+    // bounded: the people in those seats
+    ? await db.user.findMany({ where: { companyId, id: { in: userIds }, active: true }, select: { id: true } })
+    : [];
+  const seat = pickSeat(
+    holders.map((h) => ({ id: h.id, label: h.name, userId: h.userId, sort: h.sort })),
+    active.map((u) => u.id),
+  );
+  // A role nobody sits in: the first seat with a user of the deputy role of the route it owns takes the raise, else the seat above
+  // it. Only with neither is it refused.
+  const deputyRole = seat ? null : deputyRoleOf(seed, areaRoleId);
+  // bounded: the seats of one role
+  const deputyHolders = deputyRole === null ? [] : await db.orgRoleHolder.findMany({
+    where: { companyId, roleId: deputyRole },
+    orderBy: { sort: "asc" },
+    select: { id: true, name: true, userId: true, sort: true },
+  });
+  const deputyUsers = deputyHolders.flatMap((h) => (h.userId === null ? [] : [h.userId]));
+  // bounded: the people in those seats
+  const deputyActive = deputyUsers.length ? await db.user.findMany({ where: { companyId, id: { in: deputyUsers }, active: true }, select: { id: true } }) : [];
+  const deputyIds = new Set(deputyActive.map((u) => u.id));
+  const deputyFound = deputyHolders.find((h) => h.userId !== null && deputyIds.has(h.userId)); // a deputy seat counts only with an active user
+  const deputy = deputyFound ? { id: deputyFound.id, label: deputyFound.name } : null;
+  const above = seat || deputy ? null : seatAbove(await loadKnowledge(companyId), areaRoleId);
+  return seat ?? deputy ?? (above ? { id: above.id, label: above.name } : null);
+}
+
+/** A fresh reference for the case, saved by its hash; null when every try collided. */
+async function newSavedReference(companyId: string, caseId: string, areaId: string): Promise<string | null> {
+  for (let i = 0; i < REFERENCE_TRIES; i++) {
+    const candidate = newReference();
+    if (await saveReference(companyId, { hash: hashFloor(companyId, candidate), caseId, areaId })) return candidate;
+  }
+  return null;
+}
+
 export async function raiseFromFloor(
   slug: string,
   input: FloorRaiseInput,
@@ -68,17 +130,9 @@ export async function raiseFromFloor(
   if (!area.on) return { ok: false, reason: "paused" };
   if (who === "anonymous" && !area.anonymous) return { ok: false, reason: "anonymousOff" };
 
-  let actor = "system:floor";
-  let actorUserId: string | null = null;
-  if (who !== "anonymous") {
-    const user = await db.user.findFirst({
-      where: { id: who.userId, companyId, active: true },
-      select: { id: true, name: true, handle: true, role: true },
-    });
-    if (!user) return { ok: false, reason: "unknown" };
-    actor = actorLabel({ role: user.role as Role, name: user.name, handle: user.handle });
-    actorUserId = user.id;
-  }
+  const from = await floorActor(db, companyId, who);
+  if (!from) return { ok: false, reason: "unknown" };
+  const { actor, actorUserId } = from;
 
   // Review comes first (the same review as the web, whatever the channel). When review applies to the area's route and a review seat is
   // free of the raiser, the raise is placed on that seat: the area's own role is not asked, so a vacant area is no obstacle.
@@ -93,42 +147,8 @@ export async function raiseFromFloor(
       })
     : null;
 
-  let landed: { id: string; label: string } | null = null;
-  if (reviewSeat === null) {
-    // bounded: the seats of one role
-    const holders = await db.orgRoleHolder.findMany({
-      where: { companyId, roleId: area.roleId },
-      orderBy: { sort: "asc" },
-      select: { id: true, name: true, userId: true, sort: true },
-    });
-    const userIds = holders.flatMap((h) => (h.userId === null ? [] : [h.userId]));
-    const active = userIds.length
-      // bounded: the people in those seats
-      ? await db.user.findMany({ where: { companyId, id: { in: userIds }, active: true }, select: { id: true } })
-      : [];
-    const seat = pickSeat(
-      holders.map((h) => ({ id: h.id, label: h.name, userId: h.userId, sort: h.sort })),
-      active.map((u) => u.id),
-    );
-    // A role nobody sits in: the first seat with a user of the deputy role of the route it owns takes the raise, else the seat above
-    // it. Only with neither is it refused.
-    const deputyRole = seat ? null : deputyRoleOf(seed, area.roleId);
-    // bounded: the seats of one role
-    const deputyHolders = deputyRole === null ? [] : await db.orgRoleHolder.findMany({
-      where: { companyId, roleId: deputyRole },
-      orderBy: { sort: "asc" },
-      select: { id: true, name: true, userId: true, sort: true },
-    });
-    const deputyUsers = deputyHolders.flatMap((h) => (h.userId === null ? [] : [h.userId]));
-    // bounded: the people in those seats
-    const deputyActive = deputyUsers.length ? await db.user.findMany({ where: { companyId, id: { in: deputyUsers }, active: true }, select: { id: true } }) : [];
-    const deputyIds = new Set(deputyActive.map((u) => u.id));
-    const deputyFound = deputyHolders.find((h) => h.userId !== null && deputyIds.has(h.userId)); // a deputy seat counts only with an active user
-    const deputy = deputyFound ? { id: deputyFound.id, label: deputyFound.name } : null;
-    const above = seat || deputy ? null : seatAbove(await loadKnowledge(companyId), area.roleId);
-    landed = seat ?? deputy ?? (above ? { id: above.id, label: above.name } : null);
-    if (!landed) return { ok: false, reason: "vacant" };
-  }
+  const landed = reviewSeat === null ? await landingSeat(db, companyId, seed, area.roleId) : null;
+  if (reviewSeat === null && !landed) return { ok: false, reason: "vacant" };
 
   const limited =
     (await throttle("floorRaise", `${device.key}|${area.id}`)) ??
@@ -151,7 +171,7 @@ export async function raiseFromFloor(
       actor,
       targetId: caseId,
       payload: reviewSeat === null
-        ? floorRaisePayload({ ...checked.value, seat: landed as { id: string; label: string }, unitName, anonymous: who === "anonymous" })
+        ? floorRaisePayload({ ...checked.value, seat: landed as Seat, unitName, anonymous: who === "anonymous" })
         : stampEvent("case.raised", { ...floorRaisePayload({ ...checked.value, seat: reviewSeat, unitName, anonymous: who === "anonymous" }), routeId }, seed, { raiserUserId: actorUserId, today }),
     },
     { actorUserId, source: "floor", idemKey: `floor:${input.nonce}` },
@@ -159,11 +179,7 @@ export async function raiseFromFloor(
   if (!result.ok) return { ok: false, reason: "unknown" };
   if (result.duplicate) return { ok: true, reference: null, duplicate: true, roleTitle: area.role.title };
 
-  let reference: string | null = null;
-  for (let i = 0; i < REFERENCE_TRIES && reference === null; i++) {
-    const candidate = newReference();
-    if (await saveReference(companyId, { hash: hashFloor(companyId, candidate), caseId, areaId: area.id })) reference = candidate;
-  }
+  const reference = await newSavedReference(companyId, caseId, area.id);
   if (reference === null) return { ok: false, reason: "unknown" };
 
   if (device.deviceId) await touchDevice(companyId, device.deviceId, new Date());
