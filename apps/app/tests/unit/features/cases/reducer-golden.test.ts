@@ -1,5 +1,5 @@
 // The cases reducer's golden: fixed logs reduced to a digest of every case, idea, project and the rest of the state. The digest in
-// ./snapshot/reducer.json was written from reduce() before it was split into handlers by event family; a refactor of the reducer
+// ./snapshot/reducer-golden.json was written from reduce() before it was split into handlers by event family; a refactor of the reducer
 // must leave it byte-for-byte the same. A change that means to change an event's outcome updates the snapshot and says so.
 //
 // The logs: Musterwerk's working day played for 70 days (./fixtures/life-log.json, written once by features/demo/life and frozen,
@@ -12,7 +12,7 @@ import { logFromRows } from "@/features/cases/persist";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import type { Route, SeedRole } from "@/features/demo/types";
-import { REPLAY_ROWS } from "../helpers/events-replay";
+import { REPLAY_ROWS } from "../../helpers/events-replay";
 import life from "./fixtures/life-log.json";
 
 const SEATS: SeatRow[] = [
@@ -60,5 +60,5 @@ it("reduces the fixed logs to the golden digest", async () => {
     demo0: summary(reduce(DEMO_SEED, { events: [], day: 0 })),
     demo12: summary(reduce(DEMO_SEED, { events: [], day: 12 })),
   };
-  await expect(JSON.stringify(golden, null, 1)).toMatchFileSnapshot("./snapshot/reducer.json");
+  await expect(JSON.stringify(golden, null, 1)).toMatchFileSnapshot("./snapshot/reducer-golden.json");
 });
