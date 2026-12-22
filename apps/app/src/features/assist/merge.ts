@@ -1,6 +1,6 @@
 // One list of document hits out of the company's own documents and a person's live Microsoft 365
 // search. Pure. docs/plans/2026-10-22_sso-and-data-access.md, step 2.5.
-import type { DocHit } from "./tools";
+import type { DocHit } from "./types";
 
 
 const norm = (title: string) => title.toLowerCase().replace(/\s+/g, " ").trim();

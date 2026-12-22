@@ -2,26 +2,11 @@
 // bookkeeping on them. (companyId, key) is the idempotency key. Reads and writes for one company are scoped
 // by it; claimDue is the delivery's, across companies, and takes rows by their own id.
 import { Prisma } from "@prisma/client";
+import type { OutboxDraft } from "@/features/notify/types";
 import { getDb } from "@/lib/db/client";
 
 /** MAX stored error text; cut so one bad response cannot fill the row. */
 const MAX_ERROR = 500;
-
-/** Every column a planner sets. The rest (attempt, nextAt, sentAt) is the delivery's. */
-export type OutboxDraft = {
-  channel: string;
-  key: string;
-  recipientUserId: string | null;
-  address: string | null;
-  template: string;
-  locale: string;
-  subject: string;
-  text: string;
-  link: string | null;
-  data: Prisma.InputJsonValue;
-  status: "pending" | "skipped" | "failed";
-  lastError: string | null;
-};
 
 export type OutboxRow = Prisma.OutboxMessageGetPayload<object>;
 

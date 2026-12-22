@@ -1,8 +1,10 @@
 // The Milestones tool's rules: a milestone's state, progress and estimate, the create form's checks and
 // the unsent comment 'Ask <person> in a comment' prepares. Pure.
-import type { MilestoneInput } from "@/components/dashboard/demo/project-acts";
 import type { Milestone, ReducedProject, Step, StepColumn } from "./types";
 import type { MessageKey } from "@/i18n";
+
+/** What a new milestone is made from (the act on the page fills in its id). */
+export type MilestoneInput = { title: string; startDay?: number | null; dueDay: number; note?: string };
 
 type MilestoneState = "planned" | "running" | "atRisk" | "shipped";
 export type Estimate = { kind: "none" } | { kind: "some"; endDay: number; lateDays: number };

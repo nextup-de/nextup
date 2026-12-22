@@ -7,7 +7,7 @@ import type { PilotMetric, PilotMetricKey, PilotReport } from "@/features/metric
 import { addDays, isoWeekNumber, mondayOf, type PilotWeek } from "@/features/pilot/weeks";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { createT, type Locale, type MessageKey } from "@/i18n";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 
 export const PILOT_REPORT_TEMPLATE = "pilot.report";
 

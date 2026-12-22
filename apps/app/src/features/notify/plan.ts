@@ -9,7 +9,7 @@ import { hasClosedAudience } from "@/features/cases/visibility";
 import { byClock } from "@/features/clock/actor";
 import { loopNotices } from "@/features/loop/notice";
 import { createT, DEFAULT_LOCALE, type Locale } from "@/i18n";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import { AGENT_LOOP_TYPES, AGENT_REMINDER_AUDIENCE } from "./areas/agent";
 import { APPROVAL_LOOP_TYPES, APPROVAL_REMINDER_AUDIENCE } from "./areas/approval";
 import { CASE_LOOP_TYPES, CASE_REMINDER_AUDIENCE } from "./areas/case";

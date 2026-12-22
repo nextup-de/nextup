@@ -12,7 +12,8 @@ import { adminUrl } from "@/features/tenant/urls";
 import { resolveLocale, resolveRecipientLocale } from "@/i18n";
 import { loadAiBudget } from "@/lib/db/ai-usage";
 import { getDb } from "@/lib/db/client";
-import { enqueue, type OutboxDraft } from "@/lib/db/outbox";
+import { enqueue } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import { byId, readAll } from "@/lib/db/paged";
 
 /** Who is told: the console admins, else the managers; active and with an address, oldest account first. */

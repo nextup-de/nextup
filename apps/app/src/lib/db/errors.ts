@@ -1,7 +1,7 @@
 // Errors this stack ran into, one row per kind (features/errors, prisma/schema.prisma ErrorGroup).
 // Written once a minute by src/server/errors.ts from what it counted in memory. Not a tenant table:
 // a row holds no company data by construction, so no query here names a company.
-import type { ErrorGroup as Counted, StoredErrorGroup } from "@/features/errors";
+import type { ErrorGroup as Counted, StoredErrorGroup } from "@/features/errors/types";
 import { getDb } from "@/lib/db/client";
 
 const KEEP_DAYS = 30;

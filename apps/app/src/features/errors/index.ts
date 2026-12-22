@@ -9,17 +9,11 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { ERRORS_CONTRACT_VERSION, type ErrorBatch } from "@nextup/contracts";
+import type { ErrorEvent, ErrorGroup, ErrorSource, StoredErrorGroup } from "./types";
 
-const ERROR_SOURCES = ["server", "client"] as const;
-export type ErrorSource = (typeof ERROR_SOURCES)[number];
+const ERROR_SOURCES = ["server", "client"] as const satisfies readonly ErrorSource[];
 
 export const ERROR_LIMITS = { name: 80, message: 300, frame: 200, route: 200, stack: 4000, groups: 200 } as const;
-
-/** One error as it is kept: already scrubbed and cut to size. */
-export type ErrorEvent = { source: ErrorSource; name: string; message: string; frame: string; route: string; at: number };
-
-/** Every occurrence of one error, counted. `frame` is where it was seen last - shown, never compared. */
-export type ErrorGroup = Omit<ErrorEvent, "at"> & { fingerprint: string; count: number; firstSeen: number; lastSeen: number };
 
 // ── Scrubbing ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -217,20 +211,6 @@ export function putBack(store: ErrorStore, groups: ErrorGroup[]): void {
 }
 
 // ── Sending to admin.sellux.ch ──────────────────────────────────────────────────────────────────
-
-/** An ErrorGroup row as the send needs it (prisma/schema.prisma). */
-export type StoredErrorGroup = {
-  fingerprint: string;
-  source: string;
-  name: string;
-  message: string;
-  frame: string;
-  route: string;
-  count: number;
-  firstSeenAt: Date;
-  lastSeenAt: Date;
-  appCommit: string | null;
-};
 
 /** The rows as one POST /api/errors body (@nextup/contracts errors.ts). Counts are totals, so a re-send changes nothing. */
 export function toErrorBatch(rows: StoredErrorGroup[], companySlug: string, now: Date): ErrorBatch {

@@ -7,7 +7,8 @@ import { DEMO_GOALS } from "@/features/demo/structure";
 import { rowsFromSeed } from "@/features/knowledge";
 import { assist, type Provider } from "@/features/assist";
 import { mergeHits } from "@/features/assist/merge";
-import { runTool, Sources, storedSource, type DocHit } from "@/features/assist/tools";
+import { runTool, Sources, storedSource } from "@/features/assist/tools";
+import type { DocHit } from "@/features/assist/types";
 
 const local = (id: string, title: string): DocHit => ({ id, title, snippet: "local " + id, classification: "internal", source: "erp" });
 const cloud = (id: string, title: string, over: Partial<DocHit> = {}): DocHit => ({

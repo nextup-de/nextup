@@ -6,7 +6,8 @@
 // database inside a request, and an error raised while recording an error is dropped, not recorded.
 // Without a database (the built-in demo) the one console line per kind and hour is all there is.
 // Not a "use server" module.
-import { drain, isControlFlow, putBack, record, toErrorEvent, type ErrorSource, type ErrorStore } from "@/features/errors";
+import { drain, isControlFlow, putBack, record, toErrorEvent, type ErrorStore } from "@/features/errors";
+import type { ErrorSource } from "@/features/errors/types";
 import { databaseOutage, hasDatabase } from "@/lib/db/mode";
 
 // On globalThis: Next's dev server re-evaluates modules on every edit.

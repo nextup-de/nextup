@@ -7,35 +7,8 @@
 // The migration read is raw SQL against `_prisma_migrations`, which is Prisma's own bookkeeping
 // table and belongs to no tenant. It is the one question the ORM cannot answer about itself:
 // whether the schema in front of us is the schema this build expects.
+import type { DatabaseFacts, MigrationState } from "@/features/admin/types";
 import { getDb } from "./client";
-
-type TableCounts = {
-  companies: number;
-  people: number;
-  events: number;
-  tokens: number;
-  pilotRequests: number;
-};
-
-type MigrationState = {
-  applied: number;
-  latest: string | null;
-  appliedAt: string | null;
-  /** Migrations that started and never finished - a half-applied schema. */
-  failed: string[];
-};
-
-export type DatabaseFacts = {
-  /** Round trip for one trivial query, in milliseconds. */
-  latencyMs: number;
-  /** host:port, never the password. */
-  server: string;
-  database: string;
-  /** Postgres' own version string, trimmed to the useful part. */
-  version: string;
-  counts: TableCounts;
-  migrations: MigrationState | null;
-};
 
 /** host:port of the connection string. Never the user, never the password. */
 export function serverOf(url: string | undefined): string {

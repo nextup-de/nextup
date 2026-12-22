@@ -22,7 +22,7 @@ import { companySeed } from "@/lib/db/companies";
 import { prefsByCompany } from "@/lib/db/notify-prefs";
 import { getIntegration } from "@/lib/db/integrations";
 import { byId, readAll } from "@/lib/db/paged";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import { teamsUserIds } from "@/lib/db/teams";
 import { companyBaseUrl } from "@/server/case-notice";
 

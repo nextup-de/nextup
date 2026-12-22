@@ -6,7 +6,7 @@
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
 import { mergeHits } from "@/features/assist/merge";
 import type { Level } from "@/features/assist/classify";
-import type { DocHit } from "@/features/assist/tools";
+import type { DocHit } from "@/features/assist/types";
 import { searchDocuments } from "@/lib/db/assist";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
 

@@ -13,7 +13,7 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { createT, DEFAULT_LOCALE } from "@/i18n";
 import { localeForUser } from "@/i18n/server";
 import { getDb } from "@/lib/db/client";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import {
   companyExportRows, createExport, downloadedExportIds, enqueueIn, getExport, listExports, markDelivered, markFailed, markReady,
   personExportRows,

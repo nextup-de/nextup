@@ -2,7 +2,8 @@
 // keeps working on the demo tenant, so nothing looks broken and the card is the only signal.
 import { describe, expect, it } from "vitest";
 import { describeDatabase, SLOW_MS } from "@/features/admin/health";
-import { databaseNameOf, serverOf, type DatabaseFacts } from "@/lib/db/health";
+import { databaseNameOf, serverOf } from "@/lib/db/health";
+import type { DatabaseFacts } from "@/features/admin/types";
 
 const facts = (over: Partial<DatabaseFacts> = {}): DatabaseFacts => ({
   latencyMs: 4,
