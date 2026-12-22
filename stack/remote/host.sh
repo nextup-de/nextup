@@ -25,6 +25,7 @@
 # ran in between (stack/remote/README.md).
 set -euo pipefail
 umask 077
+source "$(dirname "$0")/../lib/common.sh"
 
 home="${NEXTUP_HOME:-$HOME/nextup}"
 conf="$home/host.conf"
@@ -50,9 +51,6 @@ conf_get() {  # file key
   sed -n -E "s/^$2=(.*)$/\1/p" "$1" 2>/dev/null | tail -n 1 | tr -d '\r' || true
 }
 
-# CI logs are no place for secrets: drop the admin code and any login codes (as stack/nginx/deploy.sh).
-hide_codes() { grep -vE 'code:|[a-z0-9]+-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\s*$' || true; }
-
 stamp() { date -u +%FT%TZ; }
 step() { echo "$*"; echo "$(stamp) $*" >> "$log"; }
 
@@ -62,7 +60,7 @@ slug="$(conf_get "$conf" SLUG)"
 registry="$(conf_get "$conf" NEXTUP_REGISTRY)"; registry="${registry:-ghcr.io/nextup-de}"
 stack_url="$(conf_get "$conf" NEXTUP_STACK_URL)"
 [ -n "$stack_url" ] || stack_url='https://codeload.github.com/nextup-de/nextup/tar.gz/{sha}'
-[[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$ ]] || { echo "!! SLUG in $conf is missing or not 2-32 of a-z, 0-9, '-'" >&2; exit 1; }
+valid_slug "$slug" || { echo "!! SLUG in $conf is missing or not 2-32 of a-z, 0-9, '-'" >&2; exit 1; }
 case "$stack_url" in
   https://*|file://*) ;;
   *) echo "!! NEXTUP_STACK_URL in $conf must start with https:// or file://" >&2; exit 1 ;;
@@ -87,24 +85,6 @@ bail() {
   exit 1
 }
 
-# stack/ of one commit into stack.new, from NEXTUP_STACK_URL.
-fetch_stack() {  # sha
-  local url tmp
-  url="${stack_url//"$placeholder"/$1}"
-  tmp="$(mktemp -d)"
-  curl -fsSL --max-time 60 "$url" | tar xz -C "$tmp" --wildcards '*/stack/' \
-    || { rm -rf "$tmp"; return 1; }
-  rm -rf "$new"
-  mv "$tmp"/*/stack "$new" || { rm -rf "$tmp"; return 1; }
-  rm -rf "$tmp"
-  # Never let a download carry instances in. It holds no secret, so everyone may read it (the
-  # containers mount files from it).
-  rm -rf "$new/instances"
-  chmod -R go+rX "$new"
-  [ -f "$new/install.sh" ] && [ -f "$new/backup.sh" ] && [ -f "$new/compose.yml" ] \
-    || { rm -rf "$new"; return 1; }
-}
-
 release() {
   local app_origin images i prev rc=0
   take_lock
@@ -120,7 +100,7 @@ release() {
   done
   step "images pulled: ${images[*]} at sha-$sha"
 
-  fetch_stack "$sha" || bail "could not fetch a complete stack/ at $sha"
+  fetch_stack "${stack_url//"$placeholder"/$sha}" "$new" install.sh backup.sh compose.yml || bail "could not fetch a complete stack/ at $sha"
   step "stack/ at $sha fetched into $new"
 
   NEXTUP_INSTANCES="$instances" "$new/backup.sh" "$slug" pre-migrate "$sha" >> "$backup_log" 2>&1 \

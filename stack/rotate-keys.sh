@@ -16,7 +16,7 @@ instances="${NEXTUP_INSTANCES:-$here/instances}"
 docker_cmd="${ROTATE_DOCKER:-docker}"
 wait_seconds="${ROTATE_WAIT_SECONDS:-180}"
 poll_seconds="${ROTATE_POLL_SECONDS:-3}"
-restic_image="restic/restic:0.19.1"
+source "$here/lib/restic.sh"
 usage="usage: stack/rotate-keys.sh SLUG auth|vault|restic [--yes]"
 
 bad() { echo "rotate-keys: $*" >&2; exit 2; }
@@ -120,24 +120,13 @@ restic)
   old_pw="$(get RESTIC_PASSWORD)"; repo="$(get RESTIC_REPOSITORY)"
   [ -n "$old_pw" ] && [ -n "$repo" ] || stop "$slug has no RESTIC_REPOSITORY / RESTIC_PASSWORD (run stack/backup.sh $slug backup first)"
   confirm "Rotating RESTIC_PASSWORD of '$slug': a new repository key is added and checked, then the old one is removed."
-  s3_env=()
-  if [ -n "$(get BACKUP_S3_ACCESS_KEY_ID)" ] && [ -n "$(get BACKUP_S3_SECRET_ACCESS_KEY)" ]; then
-    export AWS_ACCESS_KEY_ID="$(get BACKUP_S3_ACCESS_KEY_ID)" AWS_SECRET_ACCESS_KEY="$(get BACKUP_S3_SECRET_ACCESS_KEY)"
-    s3_env=(-e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY)
-  fi
+  restic_s3 "$(get BACKUP_S3_ACCESS_KEY_ID)" "$(get BACKUP_S3_SECRET_ACCESS_KEY)"
   newpw_file="$(umask 077; mktemp)"
   trap 'rm -f "$newpw_file"' EXIT
   new_pw="$(openssl rand -hex 32)"
   printf '%s' "$new_pw" > "$newpw_file"
-  # rrestic PASSWORD ARGS...: restic in its image, as the calling user.
-  rrestic() {
-    local pw="$1"; shift
-    local mounts=() target="$repo"
-    if [[ "$repo" = /* ]]; then mounts=(-v "$repo:/repo"); target=/repo; fi
-    RESTIC_PASSWORD="$pw" "$docker_cmd" run --rm --user "$(id -u):$(id -g)" -e RESTIC_CACHE_DIR=/tmp/restic-cache \
-      -e RESTIC_PASSWORD -e RESTIC_REPOSITORY="$target" ${s3_env[@]+"${s3_env[@]}"} \
-      -v "$newpw_file:/newpw:ro" ${mounts[@]+"${mounts[@]}"} "$restic_image" "$@"
-  }
+  restic_opts=(-v "$newpw_file:/newpw:ro")
+  rrestic() { restic_run "$repo" "$@"; }  # PASSWORD ARGS...
   old_id="$(rrestic "$old_pw" key list 2>/dev/null | awk '/^\*/ { sub(/^\*/, "", $1); print $1; exit }')" || old_id=""
   [ -n "$old_id" ] || stop "could not find the id of the current repository key; nothing changed"
   rrestic "$old_pw" key add --new-password-file /newpw >/dev/null 2>&1 \

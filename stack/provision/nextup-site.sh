@@ -31,6 +31,7 @@ die() { echo "nextup-site: $*" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || die "run it with sudo"
 
 action="${1:-}" slug="${2:-}" port="${3:-}"
+# A copy of valid_slug in stack/lib/common.sh, on purpose: this file runs as root and sources nothing.
 [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$ ]] || die "SLUG must be 2-32 of a-z, 0-9, '-'"
 case "$RESERVED" in *" $slug "*) die "'$slug' is reserved" ;; esac
 host="$slug.$DOMAIN"

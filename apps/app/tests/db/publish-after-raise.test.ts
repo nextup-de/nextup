@@ -5,7 +5,8 @@ import type { Viewer } from "@/features/auth/session";
 import { toSeedJson } from "@/features/demo/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
-import { addTurns, createDraft, getDraft } from "@/lib/db/ideas";
+import { addTurns, createDraft } from "@/lib/db/ideas";
+import { getDraft } from "@/server/read-models/idea-draft";
 
 let viewer: Viewer | null = null;
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));

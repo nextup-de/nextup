@@ -6,9 +6,10 @@ import { closest, goalOf, words, type KnownCase } from "@/features/evaluate";
 import { propose, type RouteRow } from "@/features/routing";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
 import { formatEuro } from "@/i18n/format";
+import type { BenchmarkId, BenchmarkPart } from "./types";
 
-export type BenchmarkId = "fit" | "impact" | "feasibility" | "clarity";
-export type BenchmarkPart = { id: BenchmarkId; label: string; value: number; found: string[]; missing: string[] };
+export { DEFAULT_PUBLISH_THRESHOLD, type BenchmarkId, type BenchmarkPart } from "./types";
+
 export type Benchmark = { overall: number; parts: BenchmarkPart[]; sameAs: KnownCase | null };
 
 export type IdeaInput = { text: string; affected: readonly string[]; attachments: number };
@@ -18,8 +19,6 @@ export type BenchmarkContext = {
   cases: readonly KnownCase[]; // what is already raised, for "has this been said before?"
   spendLimitEur: number | null; // team-level authority - the company's spend rule; null: none set
 };
-
-export const DEFAULT_PUBLISH_THRESHOLD = 70;
 
 // Labels as the page shows them; the order is the order of the bars.
 const LABEL_KEY: Record<BenchmarkId, MessageKey> = {

@@ -5,8 +5,6 @@
 // every other reader gets a "has a token" boolean and nothing more.
 import { Prisma } from "@prisma/client";
 import { getDb, type Db } from "@/lib/db/client";
-import { auditChanges, type AuditChanges } from "@/features/audit";
-import { parseJiraSettings } from "@/features/integrations/jira/settings";
 
 /** The client of a `getDb().$transaction(async (tx) => …)`; a helper given one writes inside that transaction. */
 export type Tx = Parameters<Parameters<Db["$transaction"]>[0]>[0];
@@ -163,24 +161,4 @@ export async function recordRun(
         ...(r.account ? { account: r.account } : {}),
       };
   await getDb().integration.updateMany({ where: { companyId, system }, data });
-}
-
-/**
- * What a Jira save changed, for the audit row. The token and the integration account's email are
- * secret fields: they show only as set, replaced or removed. `newSealed` is the sealed token of this
- * save, or undefined when the token was left alone.
- */
-export function jiraSaveChanges(
-  existing: IntegrationInfo | null,
-  settings: Record<string, unknown>,
-  newSealed: string | undefined,
-): AuditChanges {
-  const old = existing ? parseJiraSettings(existing.settings) : null;
-  const before = old?.ok ? { ...old.settings } : {};
-  const had = existing?.hasSecret ? "sealed" : null;
-  return auditChanges(
-    existing ? { ...before, token: had } : null,
-    { ...settings, token: newSealed !== undefined ? `new:${newSealed}` : had },
-    ["token", "email"],
-  );
 }

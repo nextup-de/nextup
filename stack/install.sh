@@ -55,6 +55,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
+source "$here/lib/common.sh"
 repo="$(cd "$here/.." && pwd)"
 
 slug="" origin="" stage="demo" landing="" n8n=false brain=false brain_cloud=false build=false dir="" proxy_port="" images="" app_replicas="" name="" ops_url="" entra_id="" entra_tenant="" teams_id="" teams_tenant=""
@@ -87,8 +88,7 @@ die() { echo "install: $*" >&2; exit 1; }
 
 if $brain && $brain_cloud; then die "--brain and --brain-cloud exclude each other: --brain runs its own model, --brain-cloud calls the AI provider"; fi
 
-# Same rules as isValidSlug() in apps/app/src/features/auth/request.ts.
-[[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$ ]] || die "--slug must be 2-32 of a-z, 0-9, '-' (got '$slug')"
+valid_slug "$slug" || die "--slug must be 2-32 of a-z, 0-9, '-' (got '$slug')"
 case " www admin api n8n mail automation ops status app static assets _next login signup pricing contact imprint privacy forgot-password invite " in
   *" $slug "*) die "'$slug' is reserved by the app" ;;
 esac
