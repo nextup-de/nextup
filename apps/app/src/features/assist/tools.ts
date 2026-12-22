@@ -66,7 +66,7 @@ export type ToolDef = { name: string; description: string; input_schema: { type:
 
 const q = { query: { type: "string", description: "A few words describing what to look for." } };
 
-/** Documents one search hands the model. 4 lost the right file behind look-alikes (TST-M365-LIVE F9). */
+/** Documents one search hands the model. 4 lost the right file behind look-alikes. */
 export const DOC_HITS = 8;
 
 export const TOOLS: ToolDef[] = [

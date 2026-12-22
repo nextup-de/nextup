@@ -1,4 +1,4 @@
-// Console: assistant and data protection, company data, routing review (ITC-B1).
+// Console: assistant and data protection, company data, routing review.
 import { defineMessages } from "../define";
 
 export const adminPrivacy = defineMessages({

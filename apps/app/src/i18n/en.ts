@@ -1,4 +1,4 @@
-// Every namespace of the catalog, in the order of LNG decision D6.
+// Every namespace of the catalog, in the same fixed order in both languages.
 import { common } from "./messages/common";
 import { errors } from "./messages/errors";
 import { shell } from "./messages/shell";

@@ -1,5 +1,5 @@
 "use server";
-// The console's connector actions (replaces ADM-C1): Jira test, save, on/off and sync now; the
+// The console's connector actions: Jira test, save, on/off and sync now; the
 // Microsoft 365 company switch and "disconnect everyone"; the AI choice. Each calls consoleWrite()
 // first and writes for the company id it returns, never for one from the form. A support
 // session only reads. A key or token is write-only: it goes in sealed and nothing returns it.

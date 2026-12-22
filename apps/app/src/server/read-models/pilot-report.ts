@@ -74,7 +74,7 @@ const EMPTY_ZI: PilotReport["zi"] = {
   units: [],
 };
 
-/** The fixed periods of D19/D20: this year, last year, since go-live (the day after the baseline). */
+/** The fixed periods of the KPI report: this year, last year, since go-live (the day after the baseline). */
 export async function kpisData(companyId: string, kind: KpiPeriodKind): Promise<KpisData> {
   const db = getDb();
   const [company, baseline, rules, top] = await Promise.all([

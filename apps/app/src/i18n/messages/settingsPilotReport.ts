@@ -1,4 +1,4 @@
-// Settings: Pilot report (PIL-G1). The page, the print view, the CSV and the weekly mail (PIL D11, D12).
+// Settings: Pilot report. The page, the print view, the CSV and the weekly mail.
 import { defineMessages } from "../define";
 
 export const settingsPilotReport = defineMessages({

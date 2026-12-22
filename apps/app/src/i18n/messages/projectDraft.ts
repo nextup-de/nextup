@@ -1,12 +1,11 @@
-// The project draft (plan SET, decision D4): a yes opens a draft that the lead sets up before it starts.
-// SET-G1 registers the namespace; the other SET tasks add their keys here.
+// The project draft: a yes opens a draft that the lead sets up before it starts.
 import { defineMessages } from "../define";
 
 export const projectDraft = defineMessages({
   en: {
     title: "Draft",
     beingSetUp: "Accepted · being set up by {role}, start expected {date}",
-    // The draft page (SET-U1)
+    // The draft page
     checkLead: "Lead has taken it",
     checkGoal: "Goal and done-when set",
     checkBaseline: "Baseline taken",

@@ -1,4 +1,4 @@
-// What FilesView holds and hands to its parts, so that FIL-A1 to A3 and FIL-B1 to B3 fill their stub without editing FilesView.
+// What FilesView holds and hands to its parts, so that a part can change without editing FilesView.
 import type { FileRow, FolderAnswer } from "@/features/files/items";
 import type { FileFilter, SortField } from "@/features/files/view";
 import type { Link, ReducedProject } from "@/features/projects/types";

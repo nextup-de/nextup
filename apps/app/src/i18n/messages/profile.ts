@@ -1,4 +1,4 @@
-// A person's profile page and its Microsoft 365 card, with the language switch (LNG-A1).
+// A person's profile page and its Microsoft 365 card, with the language switch.
 import { defineMessages } from "../define";
 
 export const profile = defineMessages({

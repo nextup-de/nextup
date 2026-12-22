@@ -1,4 +1,4 @@
-// Settings: data and privacy (GDP D3, D18; spec 05).
+// Settings: data and privacy.
 import { defineMessages } from "../define";
 
 export const settingsPrivacy = defineMessages({

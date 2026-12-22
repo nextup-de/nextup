@@ -1,10 +1,10 @@
-// The project area of the scheduler's writes: the events a project Due becomes. MOV and RES add their writes here, never in clock.ts.
+// The project area of the scheduler's writes: the events a project Due becomes. New writes go here, never in clock.ts.
 import type { Due } from "@/features/clock/due";
 import type { EventPayload } from "@/features/cases/events";
 import { ensureMovSinceDay } from "@/lib/db/rules";
 import type { WriterCtx, WriterResult } from "./shared";
 
-/** The kinds MOV adds and RES's reward reminder: each is a plain clock.due fact, so the scheduler stores it with stepId, userId, check, toRoleHolderId and originEventId as they are. */
+/** The movement kinds and the reward reminder: each is a plain clock.due fact, so the scheduler stores it with stepId, userId, check, toRoleHolderId and originEventId as they are. */
 const MOV_KINDS: readonly Due["kind"][] = ["late", "blocked", "quiet", "stalled", "update", "vacant", "reward"];
 
 /** A lapse is the answer itself: the draft goes back to the decider, or the invitation is let go. Every other project Due stays a clock.due fact (null). */
@@ -25,7 +25,7 @@ export const writeProjectDue: (d: Due, ctx: WriterCtx) => WriterResult = (d) => 
   return null;
 };
 
-/** Before a run: the first run after MOV is deployed fixes the day its clock starts from, before the seed is read. The row never changes after that. */
+/** Before a run: the first run with the movement checks deployed fixes the day their clock starts from, before the seed is read. The row never changes after that. */
 export const beforeProjectRun: (companyId: string, day: number) => Promise<void> = async (companyId, day) => {
   await ensureMovSinceDay(companyId, day);
 };

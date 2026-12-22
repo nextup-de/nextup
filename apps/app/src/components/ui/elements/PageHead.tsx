@@ -12,7 +12,7 @@ type PageHeadSource = {
   /** The finished sentence, "Synced 2 min ago". */
   syncedAt?: string;
   state: "ok" | "syncing" | "problem";
-  /** Makes the pill a button (the popover of FIL-A3). */
+  /** Makes the pill a button (it opens the sync popover). */
   onOpen?: () => void;
 };
 export type PageHeadProps = {

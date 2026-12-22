@@ -50,7 +50,7 @@ export const FLAGS = {
     added: "2026-10-15",
     removeBy: "2026-12-31",
   },
-  // docs/process/AGT.md, plan AGT
+  // docs/process/AGT.md
   agent: {
     description: "The project agent: the switch on a project, the daily suggestions, the planning run and the reason hint",
     owner: "Victor",

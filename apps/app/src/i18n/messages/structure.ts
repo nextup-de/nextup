@@ -1,4 +1,4 @@
-// Plan LNG, LNG-S1: the texts of the raise-page evaluation (features/evaluate). Company data (goal titles, rule
+// The texts of the raise-page evaluation (features/evaluate). Company data (goal titles, rule
 // text, case titles) is passed in as {params} and never translated.
 import { defineMessages } from "../define";
 

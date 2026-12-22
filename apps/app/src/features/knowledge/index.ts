@@ -162,8 +162,8 @@ export function seedParts(k: Knowledge): Pick<Seed, "depts" | "people" | "routes
 }
 
 /**
- * The Seed the pages read: `seed` with its structure, goals and rules replaced by the tables'
- *. Whatever the stored seed holds for depts, people, routes, goals, promiseDays, outcomeDays
+ * The Seed the pages read: `seed` with its structure, goals and rules replaced by the tables'.
+ * Whatever the stored seed holds for depts, people, routes, goals, promiseDays, outcomeDays
  * and spend is ignored; a company without rows gets none and the default rules.
  *
  * This is the compatibility selector that gives the reducer its old `Seed` shape.

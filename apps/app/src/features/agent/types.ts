@@ -9,7 +9,7 @@ export type AgentSuggestionKind = "unblock" | "report" | "plan";
 type AgentSuggestionStatus = "open" | "accepted" | "dismissed" | "expired";
 
 /**
- * What one project's turn of a daily run came to (RES review, 12 Nov). Only `suggested` and `none` finish the turn: the model answered
+ * What one project's turn of a daily run came to. Only `suggested` and `none` finish the turn: the model answered
  * (with suggestions, or with nothing worth saying) and the project's input mark moves on. `failed` (the call or its answer was unusable),
  * `refused` (the flag or the AI gate was closed) and `skipped` (not eligible: paused, done, agent off) leave the mark where it was, so the
  * project is tried again at the next change or the next run.

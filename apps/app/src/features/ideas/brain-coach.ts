@@ -42,7 +42,7 @@ export function coachText(a: CoachAnswer): string {
 
 // The brain's best guess as a suggested answer: "For example:" (or "Zum Beispiel:") and quotes dropped (the author
 // edits it anyway). Offered, source "ai", whenever it is a real sentence and not a duplicate of an
-// offered text - no gain check (HD16: a model's text is never ranked or filtered by score). It
+// offered text - no gain check (a model's text is never ranked or filtered by score). It
 // answers the question just asked, so it goes first.
 export function withCoachSuggestion(a: CoachAnswer, _idea: IdeaInput, now: Benchmark, _ctx: BenchmarkContext, replies: readonly Reply[]): Reply[] {
   const text = a.recommended.replace(/^\s*(?:for example|zum beispiel):\s*/i, "").replace(/^['"“]+|['"”]+$/g, "").trim();

@@ -1,6 +1,6 @@
 // API v1 mapping: the reduced state and the company's knowledge become the canonical model of
-// @nextup/contracts/public. Pure: no database, no clock of its own. Ids only - never a name, handle or email
-//; the one display field is RoleHolder.label, which the contract asks for.
+// @nextup/contracts/public. Pure: no database, no clock of its own. Ids only - never a name, handle or email;
+// the one display field is RoleHolder.label, which the contract asks for.
 import type { ApiV1Org, CaseRef, Decision, ProjectRef } from "@nextup/contracts/public";
 import type { SeatRow } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";

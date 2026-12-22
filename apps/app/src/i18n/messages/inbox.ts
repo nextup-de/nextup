@@ -1,4 +1,4 @@
-// The one inbox (plan INB): the page title, the groups of its list, what a row says, the notices and their read mark.
+// The one inbox: the page title, the groups of its list, what a row says, the notices and their read mark.
 import { defineMessages } from "../define";
 
 export const inbox = defineMessages({

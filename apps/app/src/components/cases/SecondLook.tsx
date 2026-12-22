@@ -1,7 +1,7 @@
 "use client";
 // The second look of a no on the case page: the raiser asks for it once, inside the days the company gives,
 // and the desk that may answer it keeps the no or reopens the case, with a reason. Once asked, the page says when, and what was
-// answered. The smallest UI that reaches the events; SEE replaces the presentation later.
+// answered. The smallest UI that reaches the events.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { caseActions } from "@/features/cases/case-actions";

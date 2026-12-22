@@ -1,4 +1,4 @@
-// The project area's hook of the append action: MOV and RES write here; server/actions/events.ts is closed.
+// The project area's hook of the append action: New project events are checked here; server/actions/events.ts is closed.
 // Whoever becomes the lead (a hand-over or a new lead after the leaver) must be an active person of this company,
 // and the actor must hold the right to name them now: the state is the one this request reduced, not the one the sheet was
 // opened on.

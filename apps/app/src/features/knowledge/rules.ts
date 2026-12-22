@@ -51,7 +51,7 @@ export const HOUR_COST_MAX = 1000;
 export const PROJECT_START_DAYS_MAX = 60;
 
 /**
- * The key of the day MOV went live for a company. It is not in COMPANY_RULE_KEYS on purpose: saving
+ * The key of the day the movement checks went live for a company. It is not in COMPANY_RULE_KEYS on purpose: saving
  * the rules (lib/db/rules.ts saveCompanyRules) deletes only those keys, so it can never delete this one.
  */
 export const MOV_SINCE_KEY = "mov_since_day";
@@ -156,7 +156,7 @@ export function rowsFromRules(r: CompanyRules): RuleRow[] {
   return rows;
 }
 
-/** The day MOV went live, from the rows of one company; null while there is no such row or it is not a whole day number >= 0. */
+/** The day the movement checks went live, from the rows of one company; null while there is no such row or it is not a whole day number >= 0. */
 export function movSinceOf(rows: readonly RuleRow[]): number | null {
   const v = rows.find((r) => r.key === MOV_SINCE_KEY)?.value;
   return isRecord(v) && typeof v.day === "number" && Number.isInteger(v.day) && v.day >= 0 ? v.day : null;

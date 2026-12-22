@@ -1,4 +1,4 @@
-// The shared dashboard views, the case page, the collaboration map, the manager overview and the dashboard root (LNG-B1).
+// The shared dashboard views, the case page, the collaboration map, the manager overview and the dashboard root.
 import { defineMessages } from "../define";
 
 export const dashboard = defineMessages({

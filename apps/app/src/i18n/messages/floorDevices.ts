@@ -1,4 +1,4 @@
-// Settings and floor: shared shop-floor devices, pairing codes and floor codes (FLR-D1).
+// Settings and floor: shared shop-floor devices, pairing codes and floor codes.
 // The devices page and the pairing page /<company>/floor/pair both read this namespace.
 import { defineMessages } from "../define";
 

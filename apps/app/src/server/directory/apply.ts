@@ -84,7 +84,7 @@ async function handCases(companyId: string, vacated: string[], now: Date, load: 
 }
 
 /**
- * The projects a leaver leaves behind (MOV). Per live project: where they lead, project.lead.vacated (the
+ * The projects a leaver leaves behind. Per live project: where they lead, project.lead.vacated (the
  * reducer frees their open steps too); else where they are a member, the sponsor, a follower or own an open step,
  * project.member off with unassign. The key carries the leaver's deactivation (`deactivatedAt`, persisted by switchOff),
  * so the same departure retried writes nothing new, while leaving again after a reactivation and a new appointment

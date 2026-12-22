@@ -7,10 +7,10 @@ export type InboxAsk = "decide" | "confirm" | "part";
 
 export type InboxKind = "case" | "idea" | "view" | "question" | "confirm" | "reward" | "move" | "lead" | "invitation" | "approval" | "stalled" | "vacant" | "update" | "appeal"
   // A result that closes properly and an agent's suggestion.
-  | "help" // an open 'ask the sponsor' on a step (RES): for the asked person or the holders of the asked role
-  | "baseline" // a baseline that waits for a second person's confirmation before the start (RES)
+  | "help" // an open 'ask the sponsor' on a step: for the asked person or the holders of the asked role
+  | "baseline" // a baseline that waits for a second person's confirmation before the start
   | "suggestion" // an agent's suggestion (the agent fills it; results write none)
-  | "comment" // unread comments on a case the person follows, one item per case (I1)
+  | "comment" // unread comments on a case the person follows, one item per case
   | "step"; // a step before the desk's yes that asks this person (30 Nov 2026)
 
 export type InboxItem = {
@@ -30,10 +30,10 @@ export type InboxItem = {
   deskRoleId: string | null;
   /** Why a case is back on the list: reopened, passed on, sent back, taken up a level, or its date moved. Absent on every other item. */
   cause?: "reopened" | "passed" | "back" | "up" | "moved";
-  /** Who passed the case and why (I1): the title of the passing seat's role, and the reason the passer gave. Only on a case whose cause is `passed`; each one only when the pass says it. */
+  /** Who passed the case and why: the title of the passing seat's role, and the reason the passer gave. Only on a case whose cause is `passed`; each one only when the pass says it. */
   fromRole?: string;
   why?: string;
-  /** How many comments by others are unread on the case (I1). Only on a `comment` item. */
+  /** How many comments by others are unread on the case. Only on a `comment` item. */
   count?: number;
 };
 

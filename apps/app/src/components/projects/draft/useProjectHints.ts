@@ -1,5 +1,5 @@
 "use client";
-// The first steps and the metric a planned project offers (P7.5:s2): the brief's own lines with the AI off, and the planning draft the desk stored for the
+// The first steps and the metric a planned project offers: the brief's own lines with the AI off, and the planning draft the desk stored for the
 // case when there is one and the viewer may read it. Reading a stored draft calls no model: the brain is asked only when someone presses the
 // button on the case (server/actions/agent-plan.ts), never on a page load. People pick, nobody is told.
 // Shared by the planning board and the draft page, so both read the same hints.
