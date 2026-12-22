@@ -1,5 +1,6 @@
 // The notifications page's database touches. Scoped by the company the guard named.
 import { getDb } from "@/lib/db/client";
+import { readAll } from "@/lib/db/paged";
 
 /** One failed message of this company goes back to pending, first attempt, due now. Nothing else changes. */
 export async function retryOutboxRow(companyId: string, id: string): Promise<boolean> {
@@ -12,7 +13,10 @@ export async function retryOutboxRow(companyId: string, id: string): Promise<boo
 
 /** The stored opt-outs of the company; the page only counts them. */
 export async function loadOptOuts(companyId: string): Promise<{ userId: string; template: string; on: boolean }[]> {
-  return getDb().notifyPreference.findMany({ where: { companyId, on: false }, select: { userId: true, template: true, on: true } });
+  return readAll(
+    (page) => getDb().notifyPreference.findMany({ where: { companyId, on: false }, select: { userId: true, template: true, on: true }, orderBy: [{ userId: "asc" }, { template: "asc" }], ...page }),
+    (r: { userId: string; template: string }) => ({ companyId_userId_template: { companyId, userId: r.userId, template: r.template } }),
+  );
 }
 
 /** The company's switch and stage. */
