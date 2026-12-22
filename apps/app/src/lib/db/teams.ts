@@ -1,5 +1,6 @@
 // A person's Teams conversation with the bot (TeamsConversation). Every query is scoped by company.
 import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 
 export type ConversationInput = { userId: string; aadObjectId: string; tenantId: string; conversationId: string; serviceUrl: string };
 
@@ -19,6 +20,6 @@ export async function conversationOf(companyId: string, userId: string) {
 
 /** The people of this company who have a conversation with the bot. */
 export async function teamsUserIds(companyId: string): Promise<Set<string>> {
-  const rows = await getDb().teamsConversation.findMany({ where: { companyId }, select: { userId: true } });
+  const rows = await readAll((page) => getDb().teamsConversation.findMany({ where: { companyId }, select: { id: true, userId: true }, orderBy: { id: "asc" }, ...page }), byId);
   return new Set(rows.map((r) => r.userId));
 }

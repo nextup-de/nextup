@@ -62,6 +62,7 @@ export async function consoleOverviewFacts(companyId: string): Promise<ConsoleOv
     db.company.findUnique({ where: { id: companyId }, select: { entraTenantId: true, stage: true } }),
     jiraNavFacts(companyId).catch(() => null),
     loadAssistSettings(companyId).catch(() => null),
+    // small table: a company's unrevoked support grants, one open at a time
     db.supportGrant.findMany({ where: { companyId, revokedAt: null }, orderBy: { expiresAt: "desc" } }),
     m365SearchOn(companyId).catch(() => false),
     getIntegration(companyId, AI_SYSTEM).catch(() => null),

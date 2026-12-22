@@ -95,6 +95,7 @@ export async function resealAll(
   onFailed?: (model: string, id: string) => void,
 ): Promise<ResealResult> {
   const result: ResealResult = { resealed: 0, left: 0, failed: 0 };
+  // small table: the companies of one stack
   const companies = await client.company.findMany({ select: { id: true }, orderBy: { id: "asc" } });
   for (const { id: companyId } of companies) {
     for (const column of RESEALED_COLUMNS) {

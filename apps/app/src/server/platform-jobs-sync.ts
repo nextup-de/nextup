@@ -123,6 +123,7 @@ async function run(job: PlatformJob): Promise<PlatformJobResult> {
       // A company rolled back from a pilot is still a former pilot: its history says so, and it stays.
       const target = await companyBySlug(job.slug, { id: true });
       if (target) {
+        // bounded: one company's stage moves, a handful
         const moves = await getDb().auditEvent.findMany({ where: { companyId: target.id, action: "audit.company.stage" }, select: { changes: true } });
         const wasPilot = moves.some((m) => {
           const after = (m.changes as { stage?: { after?: unknown } } | null)?.stage?.after;

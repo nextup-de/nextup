@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db/client";
 export type SsoButton = { provider: "oidc" | "saml"; text: string };
 
 export async function ssoButtonsFor(companyId: string): Promise<SsoButton[]> {
+  // small table: a company's sign-in integrations
   const rows = await getDb().integration.findMany({
     where: { companyId, on: true, system: { in: ["oidc", "saml"] } },
     select: { system: true, settings: true },

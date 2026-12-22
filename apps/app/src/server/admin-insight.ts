@@ -71,6 +71,7 @@ type CompanyRef = { id: string; slug: string };
 /** company slug -> its routing table, read the way the pages read it (tables over seedJson). */
 async function companyRoutes(companies: readonly CompanyRef[]): Promise<Record<string, Route[]>> {
   if (companies.length === 0) return {};
+  // bounded: the companies it was given
   const rows = await getDb().company.findMany({ where: { id: { in: companies.map((c) => c.id) } }, select: { id: true, slug: true, seedJson: true } });
   const entries = await Promise.all(
     rows.map(async (c) => {

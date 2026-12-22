@@ -116,6 +116,7 @@ export async function setIntegrationOn(companyId: string, system: string, on: bo
 /** The companies that have this system switched on - what the once-a-minute loop walks. */
 export async function companiesWithIntegrationOn(system: string): Promise<{ id: string; slug: string }[]> {
   // A relation filter from Company, which the tenant guard does not look into; the rows returned are companies, not tenant rows.
+  // small table: the companies of one stack
   return getDb().company.findMany({
     where: { integrations: { some: { system, on: true } } },
     select: { id: true, slug: true },

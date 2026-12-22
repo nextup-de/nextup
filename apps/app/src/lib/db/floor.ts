@@ -29,6 +29,7 @@ const isUniqueClash = (e: unknown): boolean => e instanceof Prisma.PrismaClientK
 // ── Areas ────────────────────────────────────────────────────────────────────────────────────────
 
 export async function listAreas(companyId: string): Promise<AreaRow[]> {
+  // small table: a company's floor areas
   return getDb().floorArea.findMany({ where: { companyId }, include: AREA_WITH_NAMES, orderBy: [{ name: "asc" }, { key: "asc" }] });
 }
 
@@ -66,6 +67,7 @@ export async function removeArea(companyId: string, id: string): Promise<void> {
 // ── Devices ──────────────────────────────────────────────────────────────────────────────────────
 
 export async function listDevices(companyId: string): Promise<DeviceRow[]> {
+  // small table: a company's floor devices
   return getDb().floorDevice.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
 }
 
