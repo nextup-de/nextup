@@ -3,7 +3,7 @@
 // outbox key carries both, so a second crossing of a level in the same month writes nothing.
 import { formatDate, formatEuro, formatNumber } from "@/i18n/format";
 import { createT, type Locale } from "@/i18n";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import { budgetShare, GRACE_PCT, monthLevel, monthOf, tokenShare, type AiBudget, type BudgetLevel } from "./budget";
 
 export const AI_BUDGET_TEMPLATE = "ai.budget";

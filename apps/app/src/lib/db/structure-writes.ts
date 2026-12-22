@@ -1,7 +1,8 @@
 // Writes a company's structure (units, roles, holders, routes, goals, rules) into its tables, and
 // backfills companies stored before the tables existed (docs/COMPANY_KNOWLEDGE.md).
 import { isSeed } from "@/features/demo/parse";
-import { rowsFromSeed, type Knowledge } from "@/features/knowledge";
+import { rowsFromSeed } from "@/features/knowledge";
+import type { Knowledge } from "@/features/knowledge/types";
 import type { CompanyRules } from "@/features/knowledge/rules";
 import { getDb } from "./client";
 import { saveCompanyRules } from "./rules";

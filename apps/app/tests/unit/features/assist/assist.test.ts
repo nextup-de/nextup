@@ -11,7 +11,8 @@ import { checkAnswer, stripTags } from "@/features/assist/check";
 import { mockProvider } from "@/features/assist/mock";
 import { buildSystem } from "@/features/assist/prompt";
 import { markerOf, redact } from "@/features/assist/redact";
-import { runTool, Sources, type DocHit, type ToolContext } from "@/features/assist/tools";
+import { runTool, Sources, type ToolContext } from "@/features/assist/tools";
+import type { DocHit } from "@/features/assist/types";
 
 const counter = () => { let n = 0; return () => "id" + ++n; };
 const knowledge = rowsFromSeed(SEED, DEMO_GOALS, counter());

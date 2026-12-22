@@ -6,7 +6,8 @@
 // callable from a browser. Callers do the checking.
 import { databaseOutage, getDb, hasDatabase, orDemo, reconnectDatabase } from "@/lib/db/client";
 import { automationFor, raiseCountFor, raisesFor } from "@/lib/db/automation";
-import { databaseFacts, type DatabaseFacts } from "@/lib/db/health";
+import { databaseFacts } from "@/lib/db/health";
+import type { DatabaseFacts } from "@/features/admin/types";
 import { companySeed } from "@/lib/db/companies";
 import { byId as idCursor, readAll } from "@/lib/db/paged";
 import { companyDay, dateOfCompanyDay } from "@/lib/db/events";

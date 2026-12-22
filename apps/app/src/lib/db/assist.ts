@@ -3,8 +3,7 @@
 // which Prisma cannot express) names it in SQL and re-applies the classification ceiling there.
 import { LEVELS, ceilingOf, rank, type Level } from "@/features/assist/classify";
 import { expandTerms, stem } from "@/features/assist/terms";
-import { WHOLE_DOC_CHARS, type DocHit, type Source } from "@/features/assist/tools";
-import type { Hits } from "@/features/assist/types";
+import { WHOLE_DOC_CHARS, type DocHit, type Hits, type Source } from "@/features/assist/types";
 import { effectiveRules } from "@/features/privacy/retention";
 import { getDb } from "./client";
 

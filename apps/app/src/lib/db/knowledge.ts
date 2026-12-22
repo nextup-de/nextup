@@ -1,7 +1,7 @@
 // Company knowledge tables <-> the plain rows in src/features/knowledge. Every query names the
 // company at the top level, so the tenant guard sees all of them (no nested includes from Company).
 import type { VisMember } from "@/features/cases/visibility";
-import type { Knowledge, Profile } from "@/features/knowledge";
+import type { Knowledge, Profile } from "@/features/knowledge/types";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
 import { byId, readAll } from "./paged";

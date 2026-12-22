@@ -17,7 +17,7 @@ import { runTool, Sources, TOOLS, type ToolContext, type ToolDef } from "./tools
 import { MAX_IDEA } from "./idea";
 
 export { ASSIST_PROMPT_VERSION } from "./prompt";
-export type { Source } from "./tools";
+export type { Source } from "./types";
 
 type ChatMessage = { role: "user" | "assistant"; text: string };
 

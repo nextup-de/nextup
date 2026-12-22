@@ -4,7 +4,8 @@
 //   - an answer that cites nothing is flagged "unsourced", so the page can say so and /admin can count it.
 import { canUse, type Level } from "./classify";
 import { redact, type Hits, type RedactOptions } from "./redact";
-import type { Source, Sources } from "./tools";
+import type { Sources } from "./tools";
+import type { Source } from "./types";
 
 export type Checked = { text: string; cited: Source[]; unsourced: boolean; hits: Hits };
 
