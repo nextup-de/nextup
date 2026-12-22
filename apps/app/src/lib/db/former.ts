@@ -3,6 +3,7 @@
 // row of their own provider: it can answer "is this them?" but cannot be read back into the id.
 import { createHash } from "node:crypto";
 import { getDb } from "./client";
+import { byId, readAll } from "./paged";
 import type { Tx } from "./org-edit";
 
 const PROVIDER = "former";
@@ -21,7 +22,10 @@ export async function keepFormerKeys(tx: Tx, companyId: string, userId: string, 
 
 /** The company's check: does this source key or email belong to someone pseudonymised? */
 export async function formerCheck(companyId: string): Promise<(value: string | null | undefined) => boolean> {
-  const rows = await getDb().externalIdentity.findMany({ where: { companyId, provider: PROVIDER, issuer: ISSUER }, select: { subject: true } });
+  const rows = await readAll(
+    (page) => getDb().externalIdentity.findMany({ where: { companyId, provider: PROVIDER, issuer: ISSUER }, select: { id: true, subject: true }, orderBy: { id: "asc" }, ...page }),
+    byId,
+  );
   const known = new Set(rows.map((r) => r.subject));
   return (value) => known.size > 0 && Boolean(value?.trim()) && known.has(hashOf(companyId, value as string));
 }

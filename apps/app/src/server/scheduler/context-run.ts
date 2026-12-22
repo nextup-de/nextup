@@ -20,6 +20,7 @@ import { translate } from "@/i18n";
 import { localeForUser } from "@/i18n/server";
 import { recordAiCall } from "@/server/ai/record-call";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import {
   claimContextRun, companiesWithContextMailDue, companiesWithRunningContext, expireContextDrafts, finishContextRun, loadContextRun, markContextMailed,
 } from "@/lib/db/context-run";
@@ -84,8 +85,9 @@ async function searchAll(sources: readonly KnowledgeSource[], q: { companyId: st
 async function peopleOf(companyId: string): Promise<{ name: string; role: string }[]> {
   const db = getDb();
   const [users, holders, roles] = await Promise.all([
-    db.user.findMany({ where: { companyId }, select: { name: true } }),
-    db.orgRoleHolder.findMany({ where: { companyId }, select: { name: true, roleId: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId }, select: { id: true, name: true }, orderBy: { id: "asc" }, ...page }), byId),
+    readAll((page) => db.orgRoleHolder.findMany({ where: { companyId }, select: { id: true, name: true, roleId: true }, orderBy: { id: "asc" }, ...page }), byId),
+    // small table: the company's roles
     db.orgRole.findMany({ where: { companyId }, select: { id: true, title: true } }),
   ]);
   const titles = new Map(roles.map((r) => [r.id, r.title]));

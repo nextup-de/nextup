@@ -13,14 +13,14 @@ import { logFromRows } from "@/features/cases/persist";
 import { relabelRows } from "@/lib/db/pseudonymise";
 import { reduce } from "@/features/cases/reducer";
 import { planNotices, type PlanCtx, type PlanPerson } from "@/features/notify/plan";
-import { localeForEmail } from "@/i18n/server";
-import { DEFAULT_LOCALE } from "@/i18n";
+import { DEFAULT_LOCALE, resolveRecipientLocale } from "@/i18n";
 import { loadCalendar } from "@/lib/db/calendar";
 import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { dateOfCompanyDay, companyDay } from "@/lib/db/events";
 import { getIntegration } from "@/lib/db/integrations";
 import { prefsOf } from "@/lib/db/notify-prefs";
+import { byId, readAll } from "@/lib/db/paged";
 import { teamsUserIds } from "@/lib/db/teams";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { companyBaseUrl } from "@/server/case-notice";
@@ -51,7 +51,7 @@ async function claim(companyId: string, now: Date): Promise<boolean> {
 }
 
 /** One company's run, lease already held. Returns what it planned. */
-async function planCompany(company: { id: string; slug: string; stage: string; demoDay: number; seedJson: unknown }, now: Date): Promise<{ events: number; rows: number }> {
+async function planCompany(company: { id: string; slug: string; stage: string; demoDay: number; seedJson: unknown; entraTenantId: string | null }, now: Date): Promise<{ events: number; rows: number }> {
   const db = getDb();
   const cursor = await db.notifyCursor.findUniqueOrThrow({ where: { companyId: company.id }, select: { seq: true } });
   // This run plans the first PLAN_BATCH events after the cursor. Most runs find none: then the log is not read at all.
@@ -64,32 +64,33 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
     select: { seq: true },
   });
   if (batch.length === 0) return { events: 0, rows: 0 };
-  const rows = await db.caseEvent.findMany({
+  const rows = await readAll((page) => db.caseEvent.findMany({
     where: { companyId: company.id, seq: { lte: batch[batch.length - 1].seq } },
     orderBy: { seq: "asc" },
     select: { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true, source: true },
-  });
+    ...page,
+  }), byId);
   const firstNew = rows.findIndex((r) => r.seq > cursor.seq);
   if (firstNew === -1) return { events: 0, rows: 0 };
   const upto = Math.min(rows.length, firstNew + PLAN_BATCH);
 
   // Teams works for the company: the app is set up, the switch is on, the tenant is known.
-  const [integration, tenant] = teamsApp()
-    ? await Promise.all([getIntegration(company.id, TEAMS_SYSTEM), db.company.findUnique({ where: { id: company.id }, select: { entraTenantId: true } })])
-    : [null, null];
-  const teamsOn = !!integration?.on && !!tenant?.entraTenantId;
+  const integration = teamsApp() ? await getIntegration(company.id, TEAMS_SYSTEM) : null;
+  const teamsOn = !!integration?.on && !!company.entraTenantId;
   const teamsIds = teamsOn ? await teamsUserIds(company.id) : new Set<string>();
 
   const [users, config, subs] = await Promise.all([
-    db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, name: true, email: true, handle: true, role: true } }), // a leaver gets no notice
-    db.companyConfig.findUnique({ where: { companyId: company.id }, select: { notifications: true, n8n: true, noticeChannels: true } }),
+    // a leaver gets no notice
+    readAll((page) => db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, name: true, email: true, handle: true, role: true, locale: true }, orderBy: { id: "asc" }, ...page }), byId),
+    db.companyConfig.findUnique({ where: { companyId: company.id }, select: { notifications: true, n8n: true, noticeChannels: true, defaultLocale: true } }),
+    // small table: the company's webhooks
     db.webhookSubscription.findMany({ where: { companyId: company.id }, select: { id: true, events: true, on: true } }),
   ]);
-  const people: PlanPerson[] = [];
-  for (const u of users) {
+  const people: PlanPerson[] = users.map((u) => {
     const email = u.email.trim() || null;
-    people.push({ id: u.id, email, locale: email ? await localeForEmail(company.id, email) : DEFAULT_LOCALE, name: u.name, handle: u.handle, teams: teamsIds.has(u.id), manager: u.role === "manager" });
-  }
+    const locale = email ? resolveRecipientLocale({ userLocale: u.locale, companyLocale: config?.defaultLocale }) : DEFAULT_LOCALE;
+    return { id: u.id, email, locale, name: u.name, handle: u.handle, teams: teamsIds.has(u.id), manager: u.role === "manager" };
+  });
   const ctx = {
     companyId: company.id,
     people,
@@ -137,7 +138,8 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
 export async function dispatchOnce(now: Date = new Date()): Promise<DispatchCount> {
   const count: DispatchCount = { companies: 0, events: 0, rows: 0, skipped: 0 };
   const db = getDb();
-  const companies = await db.company.findMany({ select: { id: true, slug: true, stage: true, demoDay: true, seedJson: true }, orderBy: { id: "asc" } });
+  // small table: the companies of one stack
+  const companies = await db.company.findMany({ select: { id: true, slug: true, stage: true, demoDay: true, seedJson: true, entraTenantId: true }, orderBy: { id: "asc" } });
   for (const company of companies) {
     try {
       await ensureCursor(company.id);
@@ -153,8 +155,10 @@ export async function dispatchOnce(now: Date = new Date()): Promise<DispatchCoun
       } catch (e) {
         const why = e instanceof Error ? e.message : String(e);
         console.warn(`[notify] ${company.slug}: ${why}`);
+        // sequential: the company's own lease row, held by this run
         await db.notifyCursor.updateMany({ where: { companyId: company.id }, data: { lastError: why.slice(0, MAX_ERROR) || "failed" } });
       } finally {
+        // sequential: the company's own lease row, held by this run
         await db.notifyCursor.updateMany({ where: { companyId: company.id }, data: { leaseUntil: null } }).catch(() => undefined);
       }
     } catch (e) {

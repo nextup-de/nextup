@@ -9,17 +9,18 @@
 import { AI_BUDGET_TEMPLATE, aiBudgetDraft, aiBudgetKey, mailLevelOf } from "@/features/ai/budget-mail";
 import { gateOf } from "@/features/notify/gate";
 import { adminUrl } from "@/features/tenant/urls";
-import { companyLocale, localeForUser } from "@/i18n/server";
+import { resolveLocale, resolveRecipientLocale } from "@/i18n";
 import { loadAiBudget } from "@/lib/db/ai-usage";
 import { getDb } from "@/lib/db/client";
 import { enqueue, type OutboxDraft } from "@/lib/db/outbox";
+import { byId, readAll } from "@/lib/db/paged";
 
 /** Who is told: the console admins, else the managers; active and with an address, oldest account first. */
-async function recipientsOf(companyId: string): Promise<{ id: string; email: string }[]> {
+async function recipientsOf(companyId: string): Promise<{ id: string; email: string; locale: string | null }[]> {
   const db = getDb();
   const find = (where: { isStackAdmin: true } | { role: "manager" }) =>
-    db.user.findMany({ where: { companyId, active: true, ...where }, select: { id: true, email: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] })
-      .then((us) => us.map((u) => ({ id: u.id, email: u.email.trim() })).filter((u) => u.email !== ""));
+    readAll((page) => db.user.findMany({ where: { companyId, active: true, ...where }, select: { id: true, email: true, locale: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], ...page }), byId)
+      .then((us) => us.map((u) => ({ id: u.id, email: u.email.trim(), locale: u.locale })).filter((u) => u.email !== ""));
   const admins = await find({ isStackAdmin: true });
   return admins.length > 0 ? admins : find({ role: "manager" });
 }
@@ -38,7 +39,7 @@ export async function warnAiBudget(companyId: string, now: Date = new Date()): P
   // Almost always written already: one lookup and done.
   if (await db.outboxMessage.findUnique({ where: { companyId_key: { companyId, key } }, select: { id: true } })) return 0;
 
-  const config = await db.companyConfig.findUnique({ where: { companyId }, select: { notifications: true, n8n: true } });
+  const config = await db.companyConfig.findUnique({ where: { companyId }, select: { notifications: true, n8n: true, defaultLocale: true } });
   const gate = gateOf({ stage: company.stage, notifications: config?.notifications ?? false, n8n: config?.n8n ?? false }, "mail", AI_BUDGET_TEMPLATE);
   const status = (d: Omit<OutboxDraft, "status" | "lastError">, reached: boolean): OutboxDraft =>
     gate.send
@@ -49,10 +50,10 @@ export async function warnAiBudget(companyId: string, now: Date = new Date()): P
   const drafts: OutboxDraft[] = [];
   if (people.length === 0) {
     // Nobody to tell: the row still stands, so Settings -> Notifications shows a warning reached no one.
-    drafts.push(status(aiBudgetDraft({ ...base, key, userId: null, address: null, locale: await companyLocale(companyId) }), false));
+    drafts.push(status(aiBudgetDraft({ ...base, key, userId: null, address: null, locale: resolveLocale({ companyLocale: config?.defaultLocale }) }), false));
   }
   for (const [n, p] of people.entries()) {
-    const d = aiBudgetDraft({ ...base, key: n === 0 ? key : `${key}:${p.id}`, userId: p.id, address: p.email, locale: await localeForUser(companyId, p.id) });
+    const d = aiBudgetDraft({ ...base, key: n === 0 ? key : `${key}:${p.id}`, userId: p.id, address: p.email, locale: resolveRecipientLocale({ userLocale: p.locale, companyLocale: config?.defaultLocale }) });
     drafts.push(status(d, true));
   }
   return enqueue(companyId, drafts);

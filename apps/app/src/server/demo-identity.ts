@@ -7,6 +7,7 @@ import { bindDemoIds, userByLabel, type DemoUser } from "@/features/demo/identit
 import { isSeed, parseSeed, toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { loadSeats } from "@/lib/db/holders";
+import { byId, readAll } from "@/lib/db/paged";
 
 /**
  * Sets userId on every seat with none whose label names exactly one user, then stores the seed bound
@@ -14,7 +15,7 @@ import { loadSeats } from "@/lib/db/holders";
  */
 export async function bindDemoCompany(companyId: string): Promise<{ seatsLinked: number; seedBound: boolean }> {
   const db = getDb();
-  const users: DemoUser[] = await db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true } });
+  const users: DemoUser[] = await readAll((page) => db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId);
   const seats = await loadSeats(companyId);
 
   let seatsLinked = 0;
@@ -22,6 +23,7 @@ export async function bindDemoCompany(companyId: string): Promise<{ seatsLinked:
   for (const s of seats) {
     const userId = s.userId ?? userByLabel(users, s.label);
     if (s.userId === null && userId !== null) {
+      // sequential: each seat gets its own user
       await db.orgRoleHolder.update({ where: { id: s.id, companyId }, data: { userId } });
       seatsLinked++;
     }

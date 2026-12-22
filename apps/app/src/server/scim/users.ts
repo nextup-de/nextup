@@ -3,6 +3,7 @@
 import type { DirectoryEntry } from "@nextup/contracts/public";
 import { Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { applyDirectoryDelta, deactivateUser } from "@/server/directory/apply";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
 import type { DirectoryCounts } from "@/features/directory";
@@ -36,8 +37,8 @@ async function findBySubject(companyId: string, subject: string): Promise<Found 
 /** manager.value is a SCIM id: the subject of that user's link, else the id itself when it is one of our users. */
 async function managerResolver(companyId: string): Promise<(id: string) => string | null> {
   const [links, users] = await Promise.all([
-    getDb().externalIdentity.findMany({ where: { companyId, provider: "scim", issuer: SCIM_LINK_ISSUER }, select: { userId: true, subject: true } }),
-    getDb().user.findMany({ where: { companyId }, select: { id: true } }),
+    readAll((page) => getDb().externalIdentity.findMany({ where: { companyId, provider: "scim", issuer: SCIM_LINK_ISSUER }, select: { id: true, userId: true, subject: true }, orderBy: { id: "asc" }, ...page }), byId),
+    readAll((page) => getDb().user.findMany({ where: { companyId }, select: { id: true }, orderBy: { id: "asc" }, ...page }), byId),
   ]);
   const subject = new Map(links.map((l) => [l.userId, l.subject]));
   const ids = new Set(users.map((u) => u.id));

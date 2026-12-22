@@ -101,6 +101,7 @@ export async function deliverOnce(now: Date = new Date()): Promise<DeliverCount>
       count.sent++;
     } else if (result.error === MAIL_WAITING && row.channel === "mail") {
       // No relay: not a failed try. Give the attempt back and look again later.
+      // sequential: each row is marked after its own send to the outside
       await getDb().outboxMessage.updateMany({
         where: { id: row.id, companyId: row.companyId },
         data: { attempt: row.attempt - 1, nextAt: new Date(now.getTime() + WAIT_MS), status: "pending" },

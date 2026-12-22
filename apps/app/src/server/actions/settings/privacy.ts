@@ -56,6 +56,7 @@ export async function loadPrivacyPage(slug: string): Promise<PrivacyPageData | n
   ]);
   const list = exports ?? [];
   const ids = [...new Set([admin.userId, ...list.flatMap((e) => [e.requestedByUserId, e.delivered?.byUserId ?? admin.userId])])];
+  // bounded: the people the exports name
   const users = ids.length ? await getDb().user.findMany({ where: { companyId, id: { in: ids } }, select: { id: true, name: true } }) : [];
   return {
     rules: retention.rules,
@@ -101,12 +102,14 @@ export async function saveRetentionAction(slug: string, input: RuleInput): Promi
           }
         : null,
     async (tx) => {
+      // small table: one rule per retention kind
       const rows = await tx.retentionRule.findMany({ where: { companyId }, select: { kind: true, keepDays: true } });
       const cfg = await tx.companyConfig.findUnique({ where: { companyId }, select: { retentionDays: true } });
       const before = effectiveRules(rows, cfg);
       const changedKinds = RETENTION_KINDS.filter((k) => before[k] !== next[k]);
       if (!changedKinds.length) return null;
       for (const kind of changedKinds) {
+        // sequential: at most one upsert per retention kind (three), each with its own value
         await tx.retentionRule.upsert({
           where: { companyId_kind: { companyId, kind } },
           create: { companyId, kind, keepDays: next[kind], updatedById: admin.userId },

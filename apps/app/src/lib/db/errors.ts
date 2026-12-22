@@ -11,6 +11,7 @@ const MAX_ROWS = 1000;
 export async function saveErrorGroups(groups: Counted[], appCommit: string | null): Promise<void> {
   const db = getDb();
   for (const g of groups) {
+    // sequential: an upsert that counts up has no batch form; a round holds a handful of kinds
     await db.errorGroup.upsert({
       where: { fingerprint: g.fingerprint },
       create: {
@@ -74,6 +75,7 @@ export async function pendingErrorGroups(limit = 50): Promise<StoredErrorGroup[]
 export async function markErrorsSent(sent: Pick<StoredErrorGroup, "fingerprint" | "lastSeenAt">[], now: Date): Promise<void> {
   const db = getDb();
   for (const s of sent) {
+    // sequential: each row is guarded on its own lastSeenAt
     await db.errorGroup.updateMany({
       where: { fingerprint: s.fingerprint, lastSeenAt: { lte: s.lastSeenAt } },
       data: { pending: false, forwardedAt: now, forwardError: null },

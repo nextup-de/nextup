@@ -24,12 +24,14 @@ export type NewTicket = {
 export async function createTicket(t: NewTicket): Promise<{ id: string; number: number }> {
   const db = getDb();
   for (let attempt = 0; attempt < 5; attempt++) {
+    // sequential: a retry; it reads the number again after another report took it
     const last = await db.ticket.findFirst({
       where: { companyId: t.companyId },
       orderBy: { number: "desc" },
       select: { number: true },
     });
     try {
+      // sequential: a retry; the unique index refuses a number another report took
       return await db.ticket.create({
         data: {
           companyId: t.companyId,
@@ -173,10 +175,12 @@ export async function saveReplies(companyId: string, replies: TicketReplyMessage
   const db = getDb();
   // Two reads for the whole batch instead of two a reply.
   const [tickets, known] = await Promise.all([
+    // bounded: the tickets the replies name
     db.ticket.findMany({
       where: { companyId, id: { in: [...new Set(replies.map((r) => r.stackTicketId))] } },
       select: { id: true, number: true, reporter: { select: { email: true } } },
     }),
+    // bounded: the replies given
     db.ticketReply.findMany({ where: { companyId, opsReplyId: { in: replies.map((r) => r.id) } }, select: { opsReplyId: true } }),
   ]);
   const ticketOf = new Map(tickets.map((t) => [t.id, t]));
@@ -197,6 +201,7 @@ export async function saveReplies(companyId: string, replies: TicketReplyMessage
       data: toSave.map(({ r, ticket }) => ({ companyId, ticketId: ticket.id, opsReplyId: r.id, body: r.body, status: r.status, createdAt: new Date(r.createdAt) })),
       select: { id: true, opsReplyId: true },
     });
+    // sequential: one update per status (a handful), each with its own value
     for (const [status, ids] of byStatus) await tx.ticket.updateMany({ where: { companyId, id: { in: ids } }, data: { status } });
     return new Map(rows.map((row) => [row.opsReplyId, row.id]));
   });
@@ -221,6 +226,7 @@ export async function saveAssignees(companyId: string, tickets: TicketState[]): 
   for (const [id, assignee] of assigneeOf) byAssignee.set(assignee, [...(byAssignee.get(assignee) ?? []), id]);
   const db = getDb();
   for (const [assignee, ids] of byAssignee) {
+    // sequential: one update per person, each with its own value
     await db.ticket.updateMany({ where: { companyId, id: { in: ids }, NOT: { assignee } }, data: { assignee } });
   }
 }

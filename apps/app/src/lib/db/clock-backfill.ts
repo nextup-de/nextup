@@ -3,16 +3,19 @@
 import { workdayOf } from "@/features/clock/calendar";
 import { getDb } from "./client";
 import { loadCalendar } from "./calendar";
+import { byId, readAll } from "./paged";
 
 export type ClockBackfillLine = { slug: string; changed: number; line: string };
 
 export async function backfillClock(): Promise<ClockBackfillLine[]> {
   const db = getDb();
+  // small table: the companies of one stack
   const companies = await db.company.findMany({ where: { stage: { not: "demo" } }, select: { id: true, slug: true }, orderBy: { slug: "asc" } });
   const out: ClockBackfillLine[] = [];
   for (const c of companies) {
     const cal = await loadCalendar(c.id);
-    const events = await db.caseEvent.findMany({ where: { companyId: c.id }, select: { id: true, day: true, ts: true } });
+    // sequential: one company's log in memory at a time
+    const events = await readAll((page) => db.caseEvent.findMany({ where: { companyId: c.id }, select: { id: true, day: true, ts: true }, orderBy: { id: "asc" }, ...page }), byId);
     const byDay = new Map<number, string[]>();
     for (const e of events) {
       const day = workdayOf(e.ts, cal);
@@ -20,6 +23,7 @@ export async function backfillClock(): Promise<ClockBackfillLine[]> {
     }
     let changed = 0;
     for (const [day, ids] of byDay) {
+      // sequential: one update per working day, each with its own value
       const { count } = await db.caseEvent.updateMany({ where: { companyId: c.id, id: { in: ids } }, data: { day } });
       changed += count;
     }
