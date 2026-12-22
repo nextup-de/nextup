@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n";
 import { benchmark, type Benchmark, type BenchmarkContext, type BenchmarkPart } from "./benchmarks";
 import { ideaFromTurns } from "./coach";
 import type { Reading } from "./reading";
+import { cyrb53 } from "@/lib/utils/hash";
 
 export type DraftStatus = "draft" | "published" | "discarded";
 export type DraftTurn = Turn & { id: string; overall: number | null; at: string; reading?: Reading | null };
@@ -31,17 +32,7 @@ export const turnLimitReached = (messages: number): boolean => messages + 2 > MA
  */
 export function routingTextHash(title: string, body: string): string {
   const text = [title, body].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-  // cyrb53: 53 bits, no dependency, the same result everywhere.
-  let h1 = 0xdeadbeef;
-  let h2 = 0x41c6ce57;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 2654435761);
-    h2 = Math.imul(h2 ^ c, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, "0");
+  return cyrb53(text).toString(16).padStart(14, "0");
 }
 
 /** The proposal a raise carries when the raiser saw it before sending: the proposal, and the fingerprint of the text it was made for. */

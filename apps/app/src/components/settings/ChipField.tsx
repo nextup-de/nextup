@@ -1,11 +1,23 @@
 "use client";
-// Words as chips in the org editor's role drawer.
+// Words as chips: the org editor's role drawer, and the company form's principles (./Principles.tsx).
 import { useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./settings.module.css";
 
+type Props = {
+  name: string;
+  initial: string[];
+  /** Names the field of a new word; and the add button, when that shows only a "+". */
+  label: string;
+  /** What the add button says; without it, a "+". */
+  addText?: string;
+  placeholder?: string;
+  invalid?: boolean;
+  testIds?: { value: string; add: string };
+};
+
 /** Words as chips, sent one per line under `name`. */
-export function ChipField({ name, initial, label }: { name: string; initial: string[]; label: string }) {
+export function ChipField({ name, initial, label, addText, placeholder, invalid, testIds }: Props) {
   const t = useT();
   const [items, setItems] = useState(initial);
   const [draft, setDraft] = useState<string | null>(null);
@@ -16,7 +28,7 @@ export function ChipField({ name, initial, label }: { name: string; initial: str
   };
   return (
     <div className={s.chips}>
-      <input type="hidden" name={name} value={items.join("\n")} />
+      <input type="hidden" name={name} value={items.join("\n")} data-testid={testIds?.value} />
       {items.map((x) => (
         <span key={x} className={s.chip}>
           {x}
@@ -24,9 +36,9 @@ export function ChipField({ name, initial, label }: { name: string; initial: str
         </span>
       ))}
       {draft === null ? (
-        <button type="button" className={s.dashed} aria-label={label} onClick={() => setDraft("")}>+</button>
+        <button type="button" className={s.dashed} aria-label={addText ? undefined : label} onClick={() => setDraft("")} data-testid={testIds?.add}>{addText ?? "+"}</button>
       ) : (
-        <input className={`${s.input} ${s.chipInput}`} autoFocus value={draft} aria-label={label}
+        <input className={`${s.input} ${s.chipInput}`} autoFocus value={draft} placeholder={placeholder} aria-label={label} aria-invalid={invalid || undefined}
           onChange={(e) => setDraft(e.target.value)} onBlur={add}
           onKeyDown={(e) => {
             if (e.key === "Enter") { e.preventDefault(); add(); }

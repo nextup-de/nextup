@@ -133,6 +133,28 @@ async function afterwards(slug: string, companyId: string, projectId: string, ev
   revalidatePath("/", "layout");
 }
 
+type World = Awaited<ReturnType<typeof worldOf>>;
+
+/**
+ * One write on a project, start to end: under its lock the world is read, `eventsOf` decides on it, and what it returns is written as the person;
+ * after the commit the pages follow. `eventsOf` throws a Refusal to refuse, and returns null when there is nothing to do (a duplicate).
+ */
+async function writeOnce(slug: string, ctx: Ctx, projectId: string, eventsOf: (tx: Tx, w: World) => Promise<Written[] | null>): Promise<AgentOutcome> {
+  const now = new Date();
+  try {
+    const written = await locked(ctx.viewer, projectId, async (tx) => {
+      const w = await worldOf(slug, ctx.viewer, projectId);
+      const events = await eventsOf(tx, w);
+      if (events) await write(tx, ctx, w.actor, w.seed.postAs ?? DEFAULT_POST_AS, events, now);
+      return events;
+    });
+    if (written) await afterwards(slug, ctx.viewer.companyId, projectId, written, now);
+    return { ok: true, duplicate: written === null };
+  } catch (err) {
+    return failure(err, ctx.t);
+  }
+}
+
 /** The lead or a manager switches the agent on or off for a project. Switching to what it already is writes nothing. */
 export async function switchAgentAction(slug: string, projectId: string, on: boolean): Promise<AgentOutcome> {
   if (!parseInput(SwitchInput, [slug, projectId, on])) return badShape();
@@ -140,25 +162,13 @@ export async function switchAgentAction(slug: string, projectId: string, on: boo
   if (!entered.ok) return entered;
   const { ctx } = entered;
   if (typeof projectId !== "string" || !ID.test(projectId) || typeof on !== "boolean") return { ok: false, error: ctx.t("cases.actionBadEvent") };
-  const now = new Date();
-  try {
-    const written: Written[] = [];
-    const duplicate = await locked(ctx.viewer, projectId, async (tx) => {
-      const w = await worldOf(slug, ctx.viewer, projectId);
-      if (!w.project) throw new Refusal(ctx.t("projects.permNoProject"));
-      const verdict = maySwitchAgent({ userId: w.actor.userId, role: w.actor.role, me: w.actor.me }, w.project);
-      if (!verdict.ok) throw new Refusal(translate(ctx.locale, verdict.key));
-      if ((w.agent.projects[projectId]?.on ?? false) === on) return true;
-      const event: Written = { id: `ags_${randomUUID()}`, type: "agent.switched", target: projectId, payload: { on }, idemKey: null };
-      await write(tx, ctx, w.actor, w.seed.postAs ?? DEFAULT_POST_AS, [event], now);
-      written.push(event);
-      return false;
-    });
-    if (written.length > 0) await afterwards(slug, ctx.viewer.companyId, projectId, written, now);
-    return { ok: true, duplicate };
-  } catch (err) {
-    return failure(err, ctx.t);
-  }
+  return writeOnce(slug, ctx, projectId, async (_tx, w) => {
+    if (!w.project) throw new Refusal(ctx.t("projects.permNoProject"));
+    const verdict = maySwitchAgent({ userId: w.actor.userId, role: w.actor.role, me: w.actor.me }, w.project);
+    if (!verdict.ok) throw new Refusal(translate(ctx.locale, verdict.key));
+    if ((w.agent.projects[projectId]?.on ?? false) === on) return null;
+    return [{ id: `ags_${randomUUID()}`, type: "agent.switched", target: projectId, payload: { on }, idemKey: null }];
+  });
 }
 
 const planned = (e: PlannedEvent): Written => ({ id: e.id, type: e.type, target: e.target, payload: e.payload, idemKey: e.idemKey });
@@ -166,94 +176,71 @@ const planned = (e: PlannedEvent): Written => ({ id: e.id, type: e.type, target:
 /** Is this suggestion answered already, by this very person the way asked? Then the answer stands and a retry is that answer, not another. */
 const answeredBy = (s: AgentSuggestion, userId: string, status: "accepted" | "dismissed"): boolean => s.status === status && s.answeredByUserId === userId;
 
+/** What an answer is decided on, read under the lock: the open suggestion, its project and the person. */
+type Question = { ctx: Ctx; tx: Tx; w: World; project: NonNullable<World["project"]>; suggestion: AgentSuggestion };
+
+/** One answer to a suggestion, accepted or dismissed: who asks, which project it is about, and once only. `words`: what the person typed, at most `max` characters. */
+async function answer(
+  slug: string, suggestionId: string, status: "accepted" | "dismissed", words: string | undefined, max: number, eventsOf: (q: Question) => Promise<Written[]>,
+): Promise<AgentOutcome> {
+  if (!parseInput(AnswerInput, [slug, suggestionId, words])) return badShape();
+  const entered = await enter(slug);
+  if (!entered.ok) return entered;
+  const { ctx } = entered;
+  if (words !== undefined && words.length > max) return { ok: false, error: ctx.t("projectAgent.permText") };
+  const projectId = await projectOfSuggestion(ctx.viewer.companyId, suggestionId);
+  if (projectId === null) return { ok: false, error: ctx.t("cases.actionBadEvent") };
+  return writeOnce(slug, ctx, projectId, async (tx, w) => {
+    const suggestion = w.agent.projects[projectId]?.suggestions.find((x) => x.id === suggestionId);
+    if (!w.project || !suggestion) throw new Refusal(ctx.t("cases.actionBadEvent"));
+    if (answeredBy(suggestion, ctx.viewer.userId, status)) return null;
+    return eventsOf({ ctx, tx, w, project: w.project, suggestion });
+  });
+}
+
 /**
  * Accepts a suggestion, with the words as drafted or as the person edited them. An Unblock sends the one notice (to the recipients read here), a
  * Report writes the week's update, a Plan adds the step: the answer and its follow-up are one write.
  */
 export async function acceptSuggestionAction(slug: string, suggestionId: string, text?: string): Promise<AgentOutcome> {
-  if (!parseInput(AnswerInput, [slug, suggestionId, text])) return badShape();
-  const entered = await enter(slug);
-  if (!entered.ok) return entered;
-  const { ctx } = entered;
-  if (text !== undefined && (typeof text !== "string" || text.length > EDIT_MAX)) return { ok: false, error: ctx.t("projectAgent.permText") };
-  const projectId = await projectOfSuggestion(ctx.viewer.companyId, suggestionId);
-  if (projectId === null) return { ok: false, error: ctx.t("cases.actionBadEvent") };
-  const now = new Date();
-  try {
-    const written: Written[] = [];
-    const duplicate = await locked(ctx.viewer, projectId, async (tx) => {
-      const w = await worldOf(slug, ctx.viewer, projectId);
-      const s = w.agent.projects[projectId]?.suggestions.find((x) => x.id === suggestionId);
-      if (!w.project || !s) throw new Refusal(ctx.t("cases.actionBadEvent"));
-      if (answeredBy(s, ctx.viewer.userId, "accepted")) return true;
+  return answer(slug, suggestionId, "accepted", text, EDIT_MAX, async ({ ctx, tx, w, project, suggestion: s }) => {
+    const words = parseSuggestionText((await loadAgentTexts(ctx.viewer.companyId, [s.textId], tx)).get(s.textId));
+    // The people who may get a nudge, as the company has them now: active, and of this company.
+    const candidates = [...new Set(project.steps.flatMap((st) => nudgeCandidates(project, st)))];
+    const active = candidates.length === 0
+      ? []
+      // bounded: the people one project's steps may nudge
+      : await tx.user.findMany({ where: { companyId: ctx.viewer.companyId, id: { in: candidates }, active: true }, select: { id: true } });
+    const plan = acceptPlan({ actor: w.actor, project, suggestion: s, words, editedText: text, state: w.state, activeUserIds: new Set(active.map((u) => u.id)), locale: ctx.locale });
+    if (!plan.ok) throw new Refusal(plan.error ?? translate(ctx.locale, plan.key));
 
-      const words = parseSuggestionText((await loadAgentTexts(ctx.viewer.companyId, [s.textId], tx)).get(s.textId));
-      // The people who may get a nudge, as the company has them now: active, and of this company.
-      const project = w.project;
-      const candidates = [...new Set(project.steps.flatMap((st) => nudgeCandidates(project, st)))];
-      const active = candidates.length === 0
-        ? []
-        // bounded: the people one project's steps may nudge
-        : await tx.user.findMany({ where: { companyId: ctx.viewer.companyId, id: { in: candidates }, active: true }, select: { id: true } });
-      const plan = acceptPlan({ actor: w.actor, project: w.project, suggestion: s, words, editedText: text, state: w.state, activeUserIds: new Set(active.map((u) => u.id)), locale: ctx.locale });
-      if (!plan.ok) throw new Refusal(plan.error ?? translate(ctx.locale, plan.key));
-
-      // Every follow-up goes through the project's own hook and rule once more, as the person, on the state it commits against.
-      const events = plan.events.map(planned);
-      for (const e of events.filter((x) => x.type.startsWith("project."))) {
-        const hook = await prepareProjectAppend({ companyId: ctx.viewer.companyId, viewer: { userId: ctx.viewer.userId, role: ctx.viewer.role }, type: e.type, target: e.target, payload: e.payload, state: w.state, seed: w.seed, locale: ctx.locale });
-        if (!hook.ok) throw new Refusal(hook.error);
-        e.payload = hook.payload;
-        const verdict = mayAppend(w.actor, { type: e.type, target: e.target, payload: e.payload }, w.state, ctx.locale);
-        if (!verdict.ok) throw new Refusal(verdict.error);
-      }
-      // An edited text is kept as a text of its own for the Agent tab's history; the answer points at it.
-      const accepted = events[0];
-      if (accepted.payload.edited === true) {
-        const textId = newAgentTextId();
-        await saveAgentText(ctx.viewer.companyId, "suggestion", plan.text, { id: textId, tx });
-        accepted.payload = { ...accepted.payload, textId };
-      }
-      await write(tx, ctx, w.actor, w.seed.postAs ?? DEFAULT_POST_AS, events, now);
-      written.push(...events);
-      return false;
-    });
-    if (written.length > 0) await afterwards(slug, ctx.viewer.companyId, projectId, written, now);
-    return { ok: true, duplicate };
-  } catch (err) {
-    return failure(err, ctx.t);
-  }
+    // Every follow-up goes through the project's own hook and rule once more, as the person, on the state it commits against.
+    const events = plan.events.map(planned);
+    for (const e of events.filter((x) => x.type.startsWith("project."))) {
+      const hook = await prepareProjectAppend({ companyId: ctx.viewer.companyId, viewer: { userId: ctx.viewer.userId, role: ctx.viewer.role }, type: e.type, target: e.target, payload: e.payload, state: w.state, seed: w.seed, locale: ctx.locale });
+      if (!hook.ok) throw new Refusal(hook.error);
+      e.payload = hook.payload;
+      const verdict = mayAppend(w.actor, { type: e.type, target: e.target, payload: e.payload }, w.state, ctx.locale);
+      if (!verdict.ok) throw new Refusal(verdict.error);
+    }
+    // An edited text is kept as a text of its own for the Agent tab's history; the answer points at it.
+    const accepted = events[0];
+    if (accepted.payload.edited === true) {
+      const textId = newAgentTextId();
+      await saveAgentText(ctx.viewer.companyId, "suggestion", plan.text, { id: textId, tx });
+      accepted.payload = { ...accepted.payload, textId };
+    }
+    return events;
+  });
 }
 
-/** Dismisses an open suggestion, with the reason when the person gave one (at most 400 characters). */
+/** Dismisses an open suggestion, with the reason when the person gave one (at most 400 characters: dismissPlan). */
 export async function dismissSuggestionAction(slug: string, suggestionId: string, why?: string): Promise<AgentOutcome> {
-  if (!parseInput(AnswerInput, [slug, suggestionId, why])) return badShape();
-  const entered = await enter(slug);
-  if (!entered.ok) return entered;
-  const { ctx } = entered;
-  if (why !== undefined && typeof why !== "string") return { ok: false, error: ctx.t("projectAgent.permText") };
-  const projectId = await projectOfSuggestion(ctx.viewer.companyId, suggestionId);
-  if (projectId === null) return { ok: false, error: ctx.t("cases.actionBadEvent") };
-  const now = new Date();
-  try {
-    const written: Written[] = [];
-    const duplicate = await locked(ctx.viewer, projectId, async (tx) => {
-      const w = await worldOf(slug, ctx.viewer, projectId);
-      const s = w.agent.projects[projectId]?.suggestions.find((x) => x.id === suggestionId);
-      if (!w.project || !s) throw new Refusal(ctx.t("cases.actionBadEvent"));
-      if (answeredBy(s, ctx.viewer.userId, "dismissed")) return true;
-      const plan = dismissPlan({ actor: w.actor, project: w.project, suggestion: s, why });
-      if (!plan.ok) throw new Refusal(translate(ctx.locale, plan.key));
-      const events = plan.events.map(planned);
-      await write(tx, ctx, w.actor, w.seed.postAs ?? DEFAULT_POST_AS, events, now);
-      written.push(...events);
-      return false;
-    });
-    if (written.length > 0) await afterwards(slug, ctx.viewer.companyId, projectId, written, now);
-    return { ok: true, duplicate };
-  } catch (err) {
-    return failure(err, ctx.t);
-  }
+  return answer(slug, suggestionId, "dismissed", why, Infinity, async ({ ctx, w, project, suggestion }) => {
+    const plan = dismissPlan({ actor: w.actor, project, suggestion, why });
+    if (!plan.ok) throw new Refusal(translate(ctx.locale, plan.key));
+    return plan.events.map(planned);
+  });
 }
 
 /**
