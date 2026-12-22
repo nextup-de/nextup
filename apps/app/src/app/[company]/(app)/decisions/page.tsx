@@ -2,9 +2,9 @@
 import { DecisionLog, type DecisionFilters, type DecisionLine } from "@/components/decisions/DecisionLog";
 import { SampleDecisions } from "@/components/decisions/SampleDecisions";
 import { getViewerFor } from "@/features/auth/session";
+import { clockDay, decisionPeriodOf, periodStart } from "@/features/cases/decision-period";
 import { dayFormatter } from "@/features/cases/rows";
 import { DEMO_CLOCK, type ClockSpec } from "@/features/clock";
-import { workdayOf } from "@/features/clock/calendar";
 import { flagsFor } from "@/server/flags";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getLocale, getT } from "@/i18n/server";
@@ -26,7 +26,7 @@ export default async function DecisionsPage({ params, searchParams }: { params: 
   const { company } = await params;
   const [sp, t, locale, flags] = await Promise.all([searchParams, getT(), getLocale(), flagsFor(company)]);
   const filters: DecisionFilters = {
-    period: sp.period === "30" || sp.period === "year" || sp.period === "all" ? sp.period : "90",
+    period: decisionPeriodOf(sp.period),
     answer: sp.answer === "yes" || sp.answer === "no" ? sp.answer : "",
     project: flags.projects && (sp.project === "with" || sp.project === "without") ? sp.project : "",
     q: (sp.q ?? "").slice(0, 200),
@@ -47,10 +47,8 @@ export default async function DecisionsPage({ params, searchParams }: { params: 
   const now = new Date();
   const co = await companyByIdOrThrow(viewer.companyId, { stage: true, demoDay: true });
   const clock: ClockSpec = co.stage === "demo" ? DEMO_CLOCK : { mode: "workdays", calendar: await loadCalendar(viewer.companyId) };
-  const today = clock.mode === "workdays" ? workdayOf(now, clock.calendar) : co.demoDay;
-  const daysAgo = (n: number): number => (clock.mode === "workdays" ? workdayOf(new Date(now.getTime() - n * 86_400_000), clock.calendar) : today - n);
-  const yearStart = clock.mode === "workdays" ? workdayOf(new Date(`${now.getUTCFullYear() - 1}-12-31T12:00:00Z`), clock.calendar) + 1 : today - 365;
-  const fromDay = filters.period === "30" ? daysAgo(30) : filters.period === "90" ? daysAgo(90) : filters.period === "year" ? yearStart : undefined;
+  const today = clockDay(clock, co.demoDay, now);
+  const fromDay = periodStart(filters.period, clock, co.demoDay, now);
 
   const filter: DecisionFilter = {
     ...(fromDay !== undefined ? { fromDay } : {}),
