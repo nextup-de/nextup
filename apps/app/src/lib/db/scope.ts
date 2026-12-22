@@ -138,24 +138,29 @@ export class TenantScopeError extends Error {
   }
 }
 
+/** A value that names one company or a list of them. `{ not: … }` and the like leave every other company in. */
+function namesCompany(value: unknown): boolean {
+  if (typeof value === "string") return true;
+  if (!isObjectLike(value)) return false;
+  return typeof value.equals === "string" || Array.isArray(value.in);
+}
+
 /**
- * True when `where` pins the query to a company somewhere in its tree.
+ * True when `where` pins the query to a company, whatever else it says.
  *
- * Walks AND/OR/NOT and nested objects so that compound uniques
- * (`{ companyId_email: { companyId, email } }`) and grouped conditions both count.
+ * Only what every returned row must meet counts: `companyId` at the top level, inside a compound unique
+ * (`{ companyId_email: { companyId, email } }`), or in an AND. In an OR the other branch would return any company's
+ * rows, in a NOT it returns every company but the one named, and in a relation it is another table's column.
  */
 export function mentionsCompanyId(where: unknown): boolean {
   if (!isObjectLike(where)) return false;
-  if (where.companyId !== undefined && where.companyId !== null) return true;
-
-  for (const value of Object.values(where)) {
-    if (Array.isArray(value)) {
-      if (value.some(mentionsCompanyId)) return true;
-    } else if (isObjectLike(value) && mentionsCompanyId(value)) {
-      return true;
-    }
+  if (namesCompany(where.companyId)) return true;
+  for (const [key, value] of Object.entries(where)) {
+    // Prisma names a compound unique after its columns; companyId is one of them.
+    if (key.split("_").includes("companyId") && isObjectLike(value) && namesCompany(value.companyId)) return true;
   }
-  return false;
+  const and = where.AND;
+  return Array.isArray(and) ? and.some(mentionsCompanyId) : mentionsCompanyId(and);
 }
 
 /** True when every row being written names its company, by id or by relation. */

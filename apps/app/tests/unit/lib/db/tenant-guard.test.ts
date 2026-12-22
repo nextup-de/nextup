@@ -15,10 +15,28 @@ describe("mentionsCompanyId", () => {
     expect(mentionsCompanyId({ companyId_email: { companyId: "c1", email: "a@b.c" } })).toBe(true);
   });
 
-  it("walks AND / OR / NOT", () => {
+  it("accepts it in an AND, however deep", () => {
     expect(mentionsCompanyId({ AND: [{ type: "case.raised" }, { companyId: "c1" }] })).toBe(true);
-    expect(mentionsCompanyId({ OR: [{ companyId: "c1" }] })).toBe(true);
-    expect(mentionsCompanyId({ NOT: { companyId: "c1" } })).toBe(true);
+    expect(mentionsCompanyId({ AND: { companyId: "c1" } })).toBe(true);
+    expect(mentionsCompanyId({ AND: [{ AND: [{ companyId: "c1" }] }] })).toBe(true);
+    expect(mentionsCompanyId({ companyId: "c1", OR: [{ type: "a" }, { type: "b" }] })).toBe(true);
+  });
+
+  // Review of 22 Dec 2026: these passed, and each returns rows of other companies.
+  it("refuses it where a row of another company could still match", () => {
+    expect(mentionsCompanyId({ OR: [{ companyId: "c1" }, { type: "case.raised" }] })).toBe(false);
+    expect(mentionsCompanyId({ OR: [{ companyId: "c1" }] })).toBe(false);
+    expect(mentionsCompanyId({ NOT: { companyId: "c1" } })).toBe(false);
+    expect(mentionsCompanyId({ NOT: [{ companyId: "c1" }] })).toBe(false);
+    expect(mentionsCompanyId({ AND: [{ OR: [{ companyId: "c1" }, { id: "e1" }] }] })).toBe(false);
+    expect(mentionsCompanyId({ companyId: { not: "c1" } })).toBe(false);
+    expect(mentionsCompanyId({ companyId: { notIn: ["c1"] } })).toBe(false);
+    expect(mentionsCompanyId({ user: { companyId: "c1" } })).toBe(false);
+  });
+
+  it("accepts one company or a list of them", () => {
+    expect(mentionsCompanyId({ companyId: { equals: "c1" } })).toBe(true);
+    expect(mentionsCompanyId({ companyId: { in: ["c1", "c2"] } })).toBe(true);
   });
 
   it("rejects anything that does not name a company", () => {
