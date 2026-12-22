@@ -116,7 +116,7 @@ export async function settleApproval(companyId: string, caseId: string, input: A
   const seed = await companySeed(company);
   const answerId = `approval-answer:${input.requestId}`;
   try {
-    return await withCaseLock(companyId, caseId, async (tx, log): Promise<SettleResult> => {
+    return await withCaseLock(companyId, seed, caseId, async (tx, log): Promise<SettleResult> => {
       const state = reduce(seed, log);
       const kase = state.cases.find((c) => c.id === caseId);
       // A retry: the answer is there already. Its result is read back from the log, never decided again.
