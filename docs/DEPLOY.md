@@ -78,8 +78,11 @@ them. Every active Webhook node then needs its own Header Auth. Apply it with
 
 **3. Deploy:**
 
+The script for this (`ops/deploy.sh`) is gone: company stacks are released by `stack/nginx/deploy.sh`
+(`stack/nginx/RUNBOOK.md`) and customer hosts by `stack/deploy-remote.sh`. For this older single-stack setup, on the box:
+
 ```bash
-ssh <box> 'cd /srv/nextup && ops/deploy.sh'
+git pull --ff-only && docker compose build app migrate && docker compose up -d --wait
 ```
 
 ### TLS
