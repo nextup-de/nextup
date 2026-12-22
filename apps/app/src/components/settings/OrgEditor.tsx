@@ -11,12 +11,12 @@ import { OrgRoleDrawer } from "./OrgRoleDrawer";
 import { OrgUnitDetail } from "./OrgUnitDetail";
 import { OrgUnitDrawer } from "./OrgUnitDrawer";
 import { OrgUnitTree } from "./OrgUnitTree";
+import type { MemberOption } from "@/features/settings/types";
 import { SettingsHead } from "./SettingsParts";
 import { useOrgEditor } from "./useOrgEditor";
 import s from "./settings.module.css";
 import o from "./OrgEditor.module.css";
 
-export type MemberOption = { id: string; name: string };
 /** `people`: unit id -> active people, sub-units included (features/settings/org-view peoplePerUnit). Without it, the stored head count. */
 type Props = { slug: string; knowledge: Knowledge; members: MemberOption[]; demo?: boolean; showHead?: boolean; people?: Record<string, number> };
 

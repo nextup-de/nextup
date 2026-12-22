@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Knowledge } from "@/features/knowledge";
 import { useT } from "@/i18n/client";
 import { ChipField } from "./ChipField";
-import type { MemberOption } from "./OrgEditor";
+import type { MemberOption } from "../../features/settings/types";
 import { OrgSeatEditor } from "./OrgSeatEditor";
 import type { OrgEditorState } from "./useOrgEditor";
 import s from "./settings.module.css";

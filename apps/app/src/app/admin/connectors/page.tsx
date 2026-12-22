@@ -10,7 +10,7 @@ import { DirectoryBlock } from "@/components/admin/connectors/DirectoryBlock";
 import { STATUS_KEY, StatusBadge } from "@/components/admin/connectors/ConnectorCard";
 import { aiStatus, directoryStatus, jiraStatus, m365Status } from "@/features/connectors/status";
 import styles from "@/components/admin/connectors/Connectors.module.css";
-import { loadConnectors } from "./load";
+import { loadConnectors } from "@/server/read-models/console-connectors";
 
 export default async function ConnectorsPage() {
   const c = await consoleCompany();

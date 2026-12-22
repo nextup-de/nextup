@@ -5,12 +5,8 @@
 import { useState } from "react";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
-import type { CompanyForm as CompanyValues } from "@/features/settings/company-forms";
-import type { Knowledge } from "@/features/knowledge";
 import type { SetupFormStep } from "@/server/actions/settings/setup";
-import type { MemberRow, SeatLabel } from "@/server/actions/members";
-import type { MemberOption } from "@/components/settings/OrgEditor";
-import type { ContextPanelData } from "@/server/setup-context";
+import type { SetupData } from "@/server/setup-page";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { CompanyStep } from "./CompanyStep";
 import { MembersStep } from "./MembersStep";
@@ -21,18 +17,6 @@ import { SetupProgress } from "./SetupProgress";
 import { UnitsStep } from "./UnitsStep";
 import s from "./Setup.module.css";
 
-export type SetupData = {
-  company: CompanyValues;
-  /** Where the company lives, e.g. "nextup.app/acme". */
-  address: string;
-  knowledge: Knowledge;
-  options: MemberOption[];
-  me: string;
-  members: MemberRow[];
-  freeSeats: SeatLabel[];
-  /** The company context draft, on the Company step. */
-  context: ContextPanelData;
-};
 type Props = {
   /** The company's setup address, without a step. */
   base: string;

@@ -10,7 +10,7 @@ import {
   addRoleAction, addUnitAction, removeRoleAction, removeUnitAction, updateRoleAction, updateUnitAction, type OrgResult,
 } from "@/server/actions/settings/org";
 import { formTrimmed } from "@/lib/utils/form";
-import type { MemberOption } from "./OrgEditor";
+import type { MemberOption } from "../../features/settings/types";
 import { orNull, whole } from "./orgLabels";
 
 export type OrgEditorState = ReturnType<typeof useOrgEditor>;

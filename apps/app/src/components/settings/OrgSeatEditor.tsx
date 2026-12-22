@@ -4,7 +4,7 @@ import { useT } from "@/i18n/client";
 import { addSeatAction, linkSeatAction, removeSeatAction } from "@/server/actions/settings/org";
 import { formTrimmed } from "@/lib/utils/form";
 import { PersonFace } from "@/components/ui/elements";
-import type { MemberOption } from "./OrgEditor";
+import type { MemberOption } from "../../features/settings/types";
 import { orNull } from "./orgLabels";
 import type { OrgEditorState } from "./useOrgEditor";
 import s from "./settings.module.css";

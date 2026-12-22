@@ -7,7 +7,7 @@ import type { MessageKey } from "@/i18n";
 import { orgSummary } from "@/features/settings/org-view";
 import { workdayRange, type SetupDoneFacts } from "@/features/settings/setup-done";
 import { SettingsHead } from "@/components/settings/SettingsParts";
-import type { SetupData } from "./SetupStepView";
+import type { SetupData } from "@/server/setup-page";
 import s from "./Setup.module.css";
 
 /** `prefix` is the company's address part, so links work in every tenant mode; `backHref` is the last step. */

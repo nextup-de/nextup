@@ -1,7 +1,7 @@
 "use server";
 // The KPI report's server side: every action asks companyAdminOf(slug) first and uses the
 // company id of that viewer, never one from the caller. A refused call is fail("forbidden").
-import { kpisCsv } from "@/components/metrics/kpi-view";
+import { kpisCsv } from "@/features/metrics/kpi-view";
 import { csvFileName } from "@/features/metrics/csv";
 import { createT } from "@/i18n";
 import { localeForUser } from "@/i18n/server";

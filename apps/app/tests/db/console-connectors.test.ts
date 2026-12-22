@@ -15,7 +15,7 @@ vi.mock("@/server/admin-session", () => ({ adminActor: vi.fn(async () => "consol
 vi.mock("@/server/jira-sync", () => ({ kickJira: vi.fn() }));
 
 import { saveConsoleAi, saveConsoleJira, setConsoleJiraOn, setConsoleM365 } from "@/server/actions/console-connectors";
-import { loadConnectors } from "@/app/admin/connectors/load";
+import { loadConnectors } from "@/server/read-models/console-connectors";
 
 const db = getDb();
 const SECRET = "pat-secret-value";

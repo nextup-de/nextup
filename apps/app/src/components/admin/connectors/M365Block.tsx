@@ -7,7 +7,7 @@ import { disconnectEveryoneConsole, setConsoleM365, type ConsoleConnectorState }
 import { CODE_KEY } from "./codes";
 import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
 import { Switch } from "./Switch";
-import type { M365BlockView } from "./views";
+import type { M365BlockView } from "@/features/admin/connector-views";
 import c from "./Connectors.module.css";
 
 const PeopleIcon = () => (

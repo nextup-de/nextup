@@ -6,7 +6,7 @@ import type { Knowledge, RoleRow } from "@/features/knowledge";
 import { unitTree } from "@/features/settings/org-view";
 import { useT } from "@/i18n/client";
 import { addRoleWithSeatsAction, addSeatAction, linkSeatAction, removeSeatAction, updateRoleAction } from "@/server/actions/settings/org";
-import type { MemberOption } from "@/components/settings/OrgEditor";
+import type { MemberOption } from "@/features/settings/types";
 import settings from "@/components/settings/settings.module.css";
 import { AddButton } from "./AddButton";
 import { Added } from "./Added";

@@ -7,7 +7,7 @@ import type { Knowledge } from "@/features/knowledge";
 import { useT } from "@/i18n/client";
 import { addMemberAction, inviteMemberAction, type InviteState, type MemberRow } from "@/server/actions/members";
 import { linkSeatAction } from "@/server/actions/settings/org";
-import type { MemberOption } from "@/components/settings/OrgEditor";
+import type { MemberOption } from "@/features/settings/types";
 import settings from "@/components/settings/settings.module.css";
 import { PersonFace } from "@/components/ui/elements";
 import { AddButton } from "./AddButton";
