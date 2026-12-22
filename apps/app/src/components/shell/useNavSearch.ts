@@ -7,7 +7,7 @@ import { useDemo, useSearchText, useShellState } from "@/components/dashboard/De
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { runSearch, tokens } from "@/features/search";
-import { navbarIndex, type NavHit } from "@/features/search/navbar";
+import { navbarIndex, type NavHit } from "@/components/shell/navbarIndex";
 
 export type Filter = "all" | "Problem" | "Idea" | "Person";
 const GROUP_LABEL: Record<NavHit["kind"], MessageKey> = { Problem: "shell.searchProblems", Idea: "shell.searchIdeas", Person: "shell.searchPeople", Team: "shell.searchTeams", Case: "shell.searchCases" };

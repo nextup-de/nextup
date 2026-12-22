@@ -26,7 +26,7 @@ export const COVER_LIBRARY: readonly CoverPic[] = [
 
 export type SampleCover = CoverPic & { title: string; text: string };
 
-// The dev panel's "Fill a sample idea" (lib/dev-fill.ts DEV_SAMPLES): its title and how its text
+// The dev panel's "Fill a sample idea" (components/shell/devFill.ts DEV_SAMPLES): its title and how its text
 // starts, with the picture made for it.
 export const SAMPLE_COVERS: readonly SampleCover[] = [
   { title: "A reporting screen at each assembly station", text: "We should put a simple reporting screen at each assembly station so operators can flag recurring problems", src: "/feed/sample-reporting-screen.webp", fit: 1, stat: "Seen", hook: "problems followed up" },

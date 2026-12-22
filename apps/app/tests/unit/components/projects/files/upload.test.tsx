@@ -10,7 +10,7 @@ import { I18nProvider } from "@/i18n/client";
 vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ serverMode: false, persona: { who: { name: "L. Brandt" } }, href: (p: string) => "/acme" + p }) }));
 vi.mock("@/server/actions/project-files-upload", () => ({ uploadAccessAction: async () => ({ state: "ok" }), uploadSmallAction: async () => ({ state: "ok" }), startUploadAction: async () => ({ state: "ok" }), uploadChunkAction: async () => ({ state: "ok" }), cancelUploadAction: async () => undefined }));
 
-import { startUploads } from "@/features/files/upload-run";
+import { startUploads } from "@/components/projects/files/uploadRun";
 import { listDemoFolder, resetDemoFiles } from "@/features/demo/files-demo";
 import { DropZone } from "@/components/projects/files/DropZone";
 import { UploadMenu } from "@/components/projects/files/UploadMenu";

@@ -7,7 +7,7 @@ import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import type { Coach, Phase } from "@/features/ideas/progress";
 import { bars, phaseIndex, phaseOf, PHASES, remaining } from "@/features/ideas/progress";
-import type { EvalRun } from "@/lib/use-idea-studio";
+import type { EvalRun } from "@/components/ideas/studio/useIdeaStudio";
 import s from "./Raise.module.css";
 import { useReducedMotion } from "@/lib/use-media";
 

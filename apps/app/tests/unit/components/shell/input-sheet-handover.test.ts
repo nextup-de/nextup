@@ -6,7 +6,7 @@ import { handPayload } from "@/features/cases/hand";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { handCandidates } from "@/components/shell/InputSheet";
-import { navbarIndex } from "@/features/search/navbar";
+import { navbarIndex } from "@/components/shell/navbarIndex";
 import type { DemoContext } from "@/components/dashboard/DemoProvider";
 import { demoData } from "@/features/metrics";
 import { createT } from "@/i18n";

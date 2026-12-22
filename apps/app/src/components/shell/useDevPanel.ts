@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
 import { DOTS_DEFAULT } from "@/features/design/dots";
-import { hasDevFill, subscribeDevFill } from "@/lib/dev-fill";
+import { hasDevFill, subscribeDevFill } from "@/components/shell/devFill";
 
 export function useDevPanel() {
   const { setDev, dots } = useDemo();

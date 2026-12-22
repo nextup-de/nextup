@@ -33,7 +33,7 @@ import { meFor } from "@/features/auth/identity";
 import { LOCAL_SEED as SEED } from "@/features/demo";
 import { reduce } from "@/features/cases/reducer";
 import { demoData } from "@/features/metrics";
-import { navbarIndex } from "@/features/search/navbar";
+import { navbarIndex } from "@/components/shell/navbarIndex";
 import { canOpen } from "@/components/dashboard/derive";
 import type { DemoContext } from "@/components/dashboard/DemoProvider";
 
