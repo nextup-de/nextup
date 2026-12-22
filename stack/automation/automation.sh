@@ -16,7 +16,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 dir="${NEXTUP_AUTOMATION:-$HOME/nextup/automation}"
 env_file="$dir/.env"
-restic_image="restic/restic:0.19.1"
+source "$here/../lib/restic.sh"
 compose=(docker compose -f "$here/compose.yml" --env-file "$env_file")
 action="${1:-}"; shift || true
 
@@ -132,14 +132,9 @@ ENV
   echo "account if nobody has yet."
 }
 
-# restic in a container, as the calling user; a local repository is mounted at /repo.
 restic() {
-  local repo mounts=() target
-  repo="$(get RESTIC_REPOSITORY)"; target="$repo"
-  if [[ "$repo" = /* ]]; then mkdir -p "$repo"; mounts=(-v "$repo:/repo"); target=/repo; fi
-  RESTIC_PASSWORD="$(get RESTIC_PASSWORD)" docker run --rm --user "$(id -u):$(id -g)" \
-    -e RESTIC_CACHE_DIR=/tmp/restic-cache -e RESTIC_PASSWORD -e RESTIC_REPOSITORY="$target" \
-    --hostname nextup-automation ${mounts[@]+"${mounts[@]}"} ${extra_mounts[@]+"${extra_mounts[@]}"} "$restic_image" "$@"
+  restic_opts=(--hostname nextup-automation ${extra_mounts[@]+"${extra_mounts[@]}"})
+  restic_run "$(get RESTIC_REPOSITORY)" "$(get RESTIC_PASSWORD)" "$@"
 }
 extra_mounts=()
 
