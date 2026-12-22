@@ -21,7 +21,7 @@ export function briefOfIdea(c: Pick<ReducedCase, "title" | "body">): string {
 }
 
 /**
- * What the brief field starts with (P5.4): the brief the lead stored, whatever it is - an empty one is a choice - and, while no goal is stored, the text of the
+ * What the brief field starts with: the brief the lead stored, whatever it is - an empty one is a choice - and, while no goal is stored, the text of the
  * idea whose yes opened the project, so the lead edits it instead of retyping it. Empty when the idea is not in the state.
  */
 export function initialBrief(p: Pick<ReducedProject, "id" | "goal">, cases: readonly Pick<ReducedCase, "title" | "body" | "decided">[]): string {

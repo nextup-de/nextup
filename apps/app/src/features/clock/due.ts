@@ -33,9 +33,9 @@ export type Due = {
   inviteId?: string;
   /** lead: the event that asked the lead (the yes, or a project.handed on the draft), so a new ask is a new cycle. */
   askId?: string;
-  /** MOV: the project step a fact is about. */
+  /** The project step a fact is about. */
   stepId?: string;
-  /** MOV: the event a fact belongs to. */
+  /** The event a fact belongs to. */
   originEventId?: string;
   idemKey: string;
 };

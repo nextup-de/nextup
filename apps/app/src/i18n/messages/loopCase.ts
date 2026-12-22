@@ -1,4 +1,4 @@
-// Case loop: answer date, holder and routing trail (LOOP-G1 adds its keys here).
+// Case loop: answer date, holder and routing trail.
 import { defineMessages } from "../define";
 
 export const loopCase = defineMessages({
@@ -35,7 +35,7 @@ export const loopCase = defineMessages({
     draftBrief: "Brief",
     draftComment: "Add a comment to the draft",
     draftSend: "Send",
-    // The reasoned no on the case page (plan NOR, D14, D18, D21).
+    // The reasoned no on the case page.
     secondLookAsk: "Ask for a second look",
     secondLookUntil: "{action} (until {date})",
     secondLookText: "Why should someone look again? (20 to 1000 characters)",
@@ -49,7 +49,7 @@ export const loopCase = defineMessages({
     secondLookKept: "The no stands. {reason}",
     secondLookReopened: "Reopened on a desk again. {reason}",
     secondLookAnsweredOn: "Answered on {date}",
-    // The cases around a case (plan SEE, D16, D17): what a title reads as when the viewer may not open that case, and the pickers.
+    // The cases around a case: what a title reads as when the viewer may not open that case, and the pickers.
     aCase: "a case",
     aProject: "a project",
     pickSearch: "Search by title",

@@ -1,5 +1,5 @@
 // The texts of the project pages: the hub, the board, steps, team, measure and summary, and the sentences the
-// project features build (why an action is not allowed, view labels, the timeline) (LNG-D1).
+// project features build (why an action is not allowed, view labels, the timeline).
 import { defineMessages } from "../define";
 
 export const projects = defineMessages({
@@ -581,7 +581,7 @@ export const projects = defineMessages({
     noteOptional: "Note (optional)",
     notePlaceholder: "Thanked at the team meeting",
     rewardDueCompany: "Reward due by the company’s rule: {rule}. A manager records it.",
-    // ── the measure card: source, impact, confirmation, file import (LOOP-U1)
+    // ── the measure card: source, impact, confirmation, file import
     srcImported: "From {file} · imported {date}",
     srcTypedUnconfirmed: "Typed by {role} · not confirmed",
     srcTypedBy: "Typed by {role}",

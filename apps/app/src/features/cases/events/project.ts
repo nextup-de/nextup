@@ -1,5 +1,5 @@
 // The project area's events: every project.* type, the app list of them, and the payload
-// fields only project events carry. MOV and RES write here; the composer (../events.ts) is closed. A field that more
+// fields only project events carry. New ones go here; the composer (../events.ts) is closed. A field that more
 // than one file uses (stepId, dueDay, userId, check, source, system, ...) lives in CorePayload in ../events.ts.
 import type { FormFieldInput, PageIconKey, StepChecklistOp, StepColumn, StepWaitingOnInput, ToolKind } from "@/features/projects/types";
 import type { MeasureImpact } from "@/features/projects/measure-source";
@@ -131,9 +131,9 @@ export type ProjectAreaPayload = {
   originEventId?: string; // clock.due of a project: the event the occurrence belongs to (a block or vacancy cycle)
   // A result that closes properly. check, why, stepId and text are shared (CorePayload).
   openSteps?: { stepId: string; end: "done" | "dropped"; why?: string }[]; // project.done: every step not in Done, how it ends ("open" is case.checkin's)
-  // The revision a confirmation, a questioning or a re-entry is about (RES review, 12 Nov): the id of the project.measured / project.baseline
+  // The revision a confirmation, a questioning or a re-entry is about: the id of the project.measured / project.baseline
   // event that wrote the number. An event naming a revision that has since been replaced is refused, so a confirmation for revision A never
-  // confirms its replacement B. A missing field (every event stored before RES) names the revision that stood when it was written.
+  // confirms its replacement B. A missing field (every event stored before numbers were confirmed) names the revision that stood when it was written.
   measureEventId?: string; // project.measure.confirmed, project.measure.questioned, project.measured (a re-entry)
   baselineEventId?: string; // project.baseline.confirmed
   // Pages built from tools. title, kind and before are shared core fields.

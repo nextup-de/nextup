@@ -1,6 +1,6 @@
 import { defineMessages } from "../define";
 
-// Jira versions as milestones, and the attachments group of the Files tool (plan JSY). Files is not a Jira tool: only the
+// Jira versions as milestones, and the attachments group of the Files tool. Files is not a Jira tool: only the
 // milestone tag has a tooltip. German in Sie.
 export const projectJsy = defineMessages({
   en: {

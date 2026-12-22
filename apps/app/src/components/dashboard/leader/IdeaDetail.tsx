@@ -23,8 +23,6 @@ import { avatarTone } from "@/lib/avatar";
 import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
 
-;
-
 /** `steps`: the steps before the desk's yes (components/cases/IdeaSteps), above the idea in its column (Paper "KEEP · Inbox idea"). */
 /** `side`: the cards under Your move (components/cases/IdeaSide: From the feed, History; Paper "KEEP · Inbox idea · steps open"). */
 /** `phoneTabs`: on a phone the cards beside the idea become two more tabs, Feed and History (Paper "Phone · Inbox idea"). */

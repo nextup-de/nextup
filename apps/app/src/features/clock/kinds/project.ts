@@ -1,5 +1,5 @@
-// The project area of the clock: what falls due on a project, a project draft included. MOV and RES add their
-// kinds and loops here, never in due.ts.
+// The project area of the clock: what falls due on a project, a project draft included. New project
+// kinds and loops go here, never in due.ts.
 import type { State } from "@/features/cases/reducer";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { CONFIRM_ESCALATE_DAYS, unconfirmedOf } from "@/features/projects/confirm";
@@ -37,7 +37,7 @@ export const VACANT_DAYS = 5;
 export const PAUSE_MAX_DAYS = 20;
 /** A started project without a goal date is done by this many working days after its start. */
 export const DONE_BY_DEFAULT_DAYS = 30;
-// A result that closes properly: the logic is RES-E1's.
+// A result that closes properly.
 /** A reward still due this many working days after the confirmation that made it due: one reminder to every manager. */
 export const REWARD_REMIND_DAYS = 10;
 /** A step on Blocked tells the lead after this many working days when the company set no blocked_days. */
@@ -110,7 +110,7 @@ function draftDue(state: State, today: number, above: SeatAbove, out: Due[]): vo
       else if (today >= remind && !hasCycleFact(p.history, "lead", remind, cycle)) out.push({ kind: "lead", target: p.id, dueDay: remind, userId, askId, idemKey: key });
     }
 
-    // Each invitation that is still open: also after the start (P6.5:add). The invitation's own event is the cycle.
+    // Each invitation that is still open: also after the start. The invitation's own event is the cycle.
     for (const i of p.invites) {
       if (i.state !== "pending" || i.role === "follower") continue;
       const remind = i.day + INVITE_REMIND_DAYS;
@@ -142,11 +142,11 @@ export const projectAfterFacts = (d: Due): boolean => d.lapse === true;
 
 // ── A project that keeps moving ──
 
-/** The idempotency key of a MOV fact: `clk:<kind>:<target>:<dueDay>[:<check>][:<stepId>][:<originEventId>]`. Pre-MOV keys stay as idemKeyOf makes them. */
+/** The idempotency key of a movement fact (late, blocked, quiet, stalled, update, vacant): `clk:<kind>:<target>:<dueDay>[:<check>][:<stepId>][:<originEventId>]`. Older kinds keep their keys as idemKeyOf makes them. */
 export const projectIdemKey = (kind: DueKind, target: string, dueDay: number, check?: number, stepId?: string, originEventId?: string): string =>
   idemKeyOf(kind, target, dueDay, check, stepId) + (originEventId === undefined ? "" : `:${originEventId}`);
 
-/** Is this MOV fact stored: a clock.due of that kind and day whose check, step and origin event are exactly the ones given (none given: none stored). */
+/** Is this movement fact stored: a clock.due of that kind and day whose check, step and origin event are exactly the ones given (none given: none stored). */
 export const hasProjectFact = (p: Pick<ReducedProject, "history">, kind: DueKind, dueDay: number, check?: number, stepId?: string, originEventId?: string): boolean =>
   p.history.some((e) => e.type === "clock.due" && e.payload.kind === kind && e.payload.dueDay === dueDay
     && e.payload.check === check && e.payload.stepId === stepId && e.payload.originEventId === originEventId);
@@ -177,7 +177,7 @@ const leadHoldsOwner = (state: State, p: ReducedProject): boolean => {
   return p.leadUserId !== null && ownerUser === p.leadUserId;
 };
 
-/** The day the quiet count starts from: the latest activity, MOV's release day, the day after a pause that ran out. An early resume is an activity of its own. */
+/** The day the quiet count starts from: the latest activity, the day the movement checks went live, the day after a pause that ran out. An early resume is an activity of its own. */
 const quietBase = (p: ReducedProject, since: number): number =>
   Math.max(p.lastActivityDay ?? p.startedDay ?? 0, since, p.pausedUntil !== null ? p.pausedUntil + 1 : 0);
 
@@ -293,7 +293,7 @@ function vacantDues(state: State, today: number, since: number, above: SeatAbove
 }
 
 /**
- * The reward-due episode of a project (RES review, 12 Nov): the event that made its reward due, the latest result event - a typed one that
+ * The reward-due episode of a project: the event that made its reward due, the latest result event - a typed one that
  * was confirmed, or a system or imported one that counts at once. A replacement measure, or a result sent back and entered again, is
  * another event and so another episode; the reminder belongs to one episode only.
  */
@@ -302,7 +302,7 @@ export const rewardEpisodeOf = (p: Pick<ReducedProject, "history">): string | un
 
 /**
  * A reward still due REWARD_REMIND_DAYS working days after it fell due: one fact for the episode, no seat and no user - the
- * recipients are the managers. Nothing for a stopped or recognised project, for a reward that fell due before MOV's release day, or while
+ * recipients are the managers. Nothing for a stopped or recognised project, for a reward that fell due before the movement checks went live, or while
  * the reward is not due (paid, sent back, replaced by a measure that is not confirmed yet): a fact written for an episode that has since
  * ended is not mailed (the audience checks the episode), and the next episode gets its own fact.
  */
@@ -318,7 +318,7 @@ function rewardDues(state: State, today: number, since: number, out: Due[]): voi
 
 /**
  * Order of the project facts (the overload area takes this over): start, measure, the draft's facts (lead, invite, draft), confirm,
- * then MOV's late, blocked, quiet, stalled, update, vacant, then RES's reward. A new kind goes at the end of the list it belongs to, never between.
+ * then the movement facts late, blocked, quiet, stalled, update, vacant, then the reward. A new kind goes at the end of the list it belongs to, never between.
  */
 export function projectDues(state: State, today: number, above: SeatAbove): Due[] {
   const out: Due[] = [];
@@ -357,7 +357,7 @@ export function projectDues(state: State, today: number, above: SeatAbove): Due[
       if (to !== null) out.push({ kind: "confirm", target: p.id, dueDay: upDay, check: u.check, toRoleHolderId: to, idemKey: idemKeyOf("confirm", p.id, upDay, u.check) });
     }
   }
-  // MOV: workdays mode only, from MOV's release day on; the demo clock fires nothing.
+  // The movement checks: workdays mode only, from the day they went live on; the demo clock fires nothing.
   if (state.clock.mode === "workdays") {
     const since = state.rules.movSinceDay;
     lateDues(state, today, since, out);

@@ -97,8 +97,8 @@ const pick = (payload: unknown, keys: readonly string[]): EventPayload => {
 };
 
 /**
- * The person who holds the seat a late draft was given to reads it like the people on it, while that escalation is live
- *: they keep, hand on or stop it, which they cannot do blind. By seat and user id, never by name.
+ * The person who holds the seat a late draft was given to reads it like the people on it, while that escalation is live:
+ * they keep, hand on or stop it, which they cannot do blind. By seat and user id, never by name.
  */
 function holdsDraftEscalation(p: ReducedProject, viewer: LogViewer, seats: readonly SeatRow[]): boolean {
   const up = p.escalated;

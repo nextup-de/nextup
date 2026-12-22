@@ -61,7 +61,7 @@ function withLooksLike(proposal: RouteProposal, payload: EventPayload): CaseProp
 }
 
 /**
- * The proposal the raiser saw (R1): the raise page sends it as payload.proposal with `textHash`, the fingerprint of the text it was
+ * The proposal the raiser saw: the raise page sends it as payload.proposal with `textHash`, the fingerprint of the text it was
  * made for. It is reused only when that fingerprint is the one of the title and body being raised, so an edit since asks again, and only
  * when it is a proposal this server could have made: a known route or none, a confidence of 0 to 100, one of the two sources. Null otherwise.
  */

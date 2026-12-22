@@ -1,4 +1,4 @@
-// Settings: Microsoft Teams (TMS D3, D16).
+// Settings: Microsoft Teams.
 import { defineMessages } from "../define";
 
 export const settingsTeams = defineMessages({

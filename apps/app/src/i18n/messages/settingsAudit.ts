@@ -1,4 +1,4 @@
-// Settings: the audit log (GDP D3, D12). One label per action of AUDIT_ACTIONS (key = the action with dots
+// Settings: the audit log. One label per action of AUDIT_ACTIONS (key = the action with dots
 // replaced by underscores) and one per actor kind.
 import { defineMessages } from "../define";
 

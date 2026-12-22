@@ -30,7 +30,7 @@ type Facts = {
 };
 
 export function rowFact({ t, locale, desk, ideaBy, cases }: Facts) {
-  // Why a case is back on the list: its plain cause, a pass who passed it (I1). The pass's reason is in the open item.
+  // Why a case is back on the list: its plain cause, a pass who passed it. The pass's reason is in the open item.
   const causeText = (cause: NonNullable<InboxItem["cause"]>, i: InboxItem): string =>
     cause === "passed" && i.fromRole ? t("inbox.passedByNoWhy", { role: i.fromRole }) : t(CAUSE[cause]);
   // What is asked, for a row that is not decided here: a comment row how many are new, a project move which move it is ("Take

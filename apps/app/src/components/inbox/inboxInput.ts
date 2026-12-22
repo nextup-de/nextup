@@ -10,6 +10,6 @@ export function inboxInputOf(ctx: Ctx): CommentsInboxInput & { role: Ctx["role"]
   return {
     state: S, me, seats: seed.seats ?? [], today: S.day, demo, role, flags: { projects: flag("projects"), discussion: flag("discussion") },
     agent: agentForInbox(ctx.log, S, { flagOn: flag("agent"), serverMode, demo }),
-    events: ctx.log.events, // the unread comments are read from the log (I1)
+    events: ctx.log.events, // the unread comments are read from the log
   };
 }

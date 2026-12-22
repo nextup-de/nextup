@@ -1,4 +1,4 @@
-// The shop-floor phone pages under /<company>/floor (FLR-B1, -D1 add their keys here).
+// The shop-floor phone pages under /<company>/floor.
 import { defineMessages } from "../define";
 
 export const floor = defineMessages({

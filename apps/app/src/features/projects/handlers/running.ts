@@ -108,7 +108,7 @@ const measureQuestioned: ProjectHandler = (p, { ev, pl, d }) => {
 
 const measureConfirmed: ProjectHandler = (p, { ev, pl, d }) => {
   const m = p.measures.find((x) => x.check === pl.check);
-  // A number that was sent back is not confirmed, and a confirmation names the revision it is for: one for a replaced number never confirms its replacement (RES review).
+  // A number that was sent back is not confirmed, and a confirmation names the revision it is for: one for a replaced number never confirms its replacement.
   if (!m || m.confirmed || m.sentBack || m.sourceKind === "system" || !revisionMatches(pl.measureEventId, m.eventId)) return;
   m.confirmed = true;
   m.confirmedByUserId = ev.actorUserId ?? null;

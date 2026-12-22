@@ -1,4 +1,4 @@
-// Console: support access (ITC-F1).
+// Console: support access.
 import { defineMessages } from "../define";
 
 export const adminSupport = defineMessages({

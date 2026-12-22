@@ -1,6 +1,4 @@
-// Phase AGT, "Orchestrator" (plan REG, decision D13): the namespace is registered here.
-// AGT adds its keys to this file only; its mail and notice texts live here too, never in `mail`.
-// AGT-G1 holds the keys more than one task shows and every key AGT-U2 shows; AGT-K1 adds the notice texts and AGT-U1 its tab keys below.
+// The project agent ("Orchestrator"): every string of it. Its mail and notice texts live here too, never in `mail`.
 import { defineMessages } from "../define";
 
 export const projectAgent = defineMessages({
@@ -52,10 +50,10 @@ export const projectAgent = defineMessages({
     permText: "Say it in a few words (up to 600 characters).",
     permWeekSent: "This week's update is already sent.",
     acceptStale: "This suggestion no longer fits the project. Nothing was sent or changed.",
-    // The notice an accepted Unblock sends (D12): one to the step's owner or the people of its role, with the nudge as the lead sent it.
+    // The notice an accepted Unblock sends: one to the step's owner or the people of its role, with the nudge as the lead sent it.
     nudgeSubject: "A nudge on your step: {step}",
     nudgeProject: "On the project {label}: {title}",
-    // The Agent tab (AGT-U1): the switch, what waits for the person, what came of what was answered.
+    // The Agent tab: the switch, what waits for the person, what came of what was answered.
     stateOn: "The agent is on for this project. It looks at the project each working day and drafts; you decide.",
     stateOff: "The agent is off for this project.",
     openTitle: "Waiting for you",

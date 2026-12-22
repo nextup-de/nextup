@@ -100,7 +100,7 @@ export type Baseline =
   | ({ none: false; metric: string; unit: string; value: number; better: "up" | "down"; source: string; day: number; by: string } & BaselineRevision)
   | ({ none: true; why: string; day: number; by: string } & BaselineRevision);
 
-/** What RES adds to either baseline: who typed it, the revision's identity, and the second person's confirmation. */
+/** What a checked result adds to either baseline: who typed it, the revision's identity, and the second person's confirmation. */
 type BaselineRevision = {
   /** The user who typed it (the actorUserId of project.baseline): never the one who confirms it. */
   byUserId?: string | null;
@@ -131,7 +131,7 @@ export type Measure = {
   verdict: VerdictWord;
   /** Change against the baseline in percent, signed as measured (null without a usable baseline). */
   changePct: number | null;
-  /** The project.measured event that wrote this revision: its identity. A questioning or confirmation names it (RES review, 12 Nov). Absent on a seed. */
+  /** The project.measured event that wrote this revision: its identity. A questioning or confirmation names it. Absent on a seed. */
   eventId?: string | null;
   // A result that closes properly.
   /** Questioned once: the check counts as not measured until the lead enters it again. */

@@ -44,7 +44,7 @@ export type NoticeChannel = "mail" | "teams";
 /**
  * A comment as people read it. The raise notice's note is built here from its channel, in the reader's
  * language and from NextUp, never shown as the text stored with it (that was the owner's language and
- * always said "by email", also for a Teams notice: TMS-L2). Every other comment is returned as it is.
+ * always said "by email", also for a Teams notice). Every other comment is returned as it is.
  */
 export function readableComment<C extends { by: string; text: string; notice?: NoticeChannel | null }>(m: C, t: T): C {
   if (!m.notice) return m; // set by commentsOn only on a note the notice channels wrote

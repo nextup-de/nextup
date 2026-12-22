@@ -70,7 +70,7 @@ export function TeamPanel({ p, bare = false }: { p: ReducedProject; bare?: boole
           {to && <span className={styles.actionRow}><button type="submit" className="nh-btn nh-btn-ghost nh-btn-sm">{t("projects.handOver")}</button></span>}
         </form>
       )}
-      {/* A project a draft opened keeps inviting after the start (P6.5): a sponsor can still be named, an invitee still answers. */}
+      {/* A project a draft opened keeps inviting after the start: a sponsor can still be named, an invitee still answers. */}
       {p.draft && live && <InvitePanel p={p} bare={bare} />}
     </section>
   );

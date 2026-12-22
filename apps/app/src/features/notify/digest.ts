@@ -23,7 +23,7 @@ export const DIGEST_TEMPLATE = "digest";
 /** The key of one person's digest on one working day: a second run that day writes nothing new. */
 export const digestKey = (userId: string, workday: number): string => `digest:${userId}:${workday}`;
 
-/** The company's loop steps as the inbox reads them, the person's role (only read for what a manager alone is asked), and the log's events, which the unread comments are read from (I1). */
+/** The company's loop steps as the inbox reads them, the person's role (only read for what a manager alone is asked), and the log's events, which the unread comments are read from. */
 export type DigestOpts = { flags: { projects: boolean; discussion: boolean }; role?: Role; events?: readonly CaseEvent[] };
 
 /**
@@ -92,8 +92,7 @@ export type PrefChange = { ok: true; userId: string; template: string; on: boole
 /** What setNotifyPrefAction stores: always for the signed-in viewer of this company, never for anybody else. */
 export function prefChange(viewer: { userId: string; companySlug: string } | null, slug: string, template: string, on: boolean): PrefChange {
   if (!viewer || viewer.companySlug !== slug) return { ok: false, error: "not signed in" };
-  // A duty is refused before the list of switches is asked: reminder.lead and its kin are duties since the project draft,
-  // before SET-E1 adds their kinds to the groups.
+  // A duty is refused before the list of switches is asked: reminder.lead and its kin are duties since the project draft.
   if (!on && isDuty(template)) return { ok: false, error: "duty" };
   if (!SWITCHABLE.has(template) && !ADD_MAIL.has(template) && !VIA_KEYS.includes(template)) return { ok: false, error: "unknown template" };
   return { ok: true, userId: viewer.userId, template, on };

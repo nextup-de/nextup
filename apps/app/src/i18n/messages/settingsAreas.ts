@@ -1,4 +1,4 @@
-// Settings: shop-floor areas and their QR codes (FLR-A1).
+// Settings: shop-floor areas and their QR codes.
 import { defineMessages } from "../define";
 
 export const settingsAreas = defineMessages({
