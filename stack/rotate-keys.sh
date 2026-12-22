@@ -3,7 +3,7 @@
 #
 #   stack/rotate-keys.sh acme auth [--yes]     new AUTH_SECRET; every session ends
 #   stack/rotate-keys.sh acme vault [--yes]    new CONNECTOR_VAULT_KEY; the app re-seals what it holds
-#   stack/rotate-keys.sh acme restic [--yes]   new RESTIC_PASSWORD, old repository key removed
+#   stack/rotate-keys.sh acme restic [--yes]   new RESTIC_PASSWORD; the old repository key goes last
 #
 # Every change to the instance .env is atomic (temp file beside it, mode 0600, mv). Each step appends
 # one line to $NEXTUP_INSTANCES/<slug>/rotations.log: time, key name, by - never a value.
@@ -39,11 +39,11 @@ by="${SUDO_USER:-$(id -un 2>/dev/null || echo unknown)}"
 note() { printf '%s %s by %s%s\n' "$(date -u +%FT%TZ)" "$1" "$by" "${2:+ ($2)}" >> "$inst/rotations.log"; }
 
 # set_env NAME VALUE [NAME VALUE ...]: an empty VALUE removes the line. One atomic replace of .env.
-# Values travel through the environment, never through a command line.
+# Values travel through the environment, never through a command line. Returns 1, with .env as it was, when the
+# new file cannot be written or moved into place.
 set_env() {
   local tmp names="" i=1
-  tmp="$(umask 077; mktemp "$inst/.env.XXXXXX")"
-  chmod 0600 "$tmp"
+  tmp="$(umask 077; mktemp "$inst/.env.XXXXXX")" || { echo "rotate-keys: could not write in $inst; .env is unchanged" >&2; return 1; }
   while [ "$i" -le "$#" ]; do
     local n="${!i}" v=$((i + 1))
     names="$names $n"
@@ -56,8 +56,10 @@ set_env() {
       if (key in val) { if (!(key in done)) { if (val[key] != "") print key "=" val[key]; done[key] = 1 }; next }
       print }
     END { for (k = 1; k <= c; k++) if (!(nm[k] in done) && val[nm[k]] != "") print nm[k] "=" val[nm[k]] }
-  ' "$env_file" > "$tmp" || stop "could not write the new .env; nothing changed"
-  mv "$tmp" "$env_file"
+  ' "$env_file" > "$tmp" && chmod 0600 "$tmp" && mv "$tmp" "$env_file" && return 0
+  rm -f "$tmp"
+  echo "rotate-keys: could not write the new .env; $env_file is unchanged" >&2
+  return 1
 }
 
 # Run ctl.sh with the stub (or real) docker first in PATH.
@@ -117,7 +119,7 @@ vault)
 restic)
   old_pw="$(get RESTIC_PASSWORD)"; repo="$(get RESTIC_REPOSITORY)"
   [ -n "$old_pw" ] && [ -n "$repo" ] || stop "$slug has no RESTIC_REPOSITORY / RESTIC_PASSWORD (run stack/backup.sh $slug backup first)"
-  confirm "Rotating RESTIC_PASSWORD of '$slug': a new repository key is added and checked, then the old one is removed."
+  confirm "Rotating RESTIC_PASSWORD of '$slug': a new repository key is added, saved and checked, then the old one is removed."
   s3_env=()
   if [ -n "$(get BACKUP_S3_ACCESS_KEY_ID)" ] && [ -n "$(get BACKUP_S3_SECRET_ACCESS_KEY)" ]; then
     export AWS_ACCESS_KEY_ID="$(get BACKUP_S3_ACCESS_KEY_ID)" AWS_SECRET_ACCESS_KEY="$(get BACKUP_S3_SECRET_ACCESS_KEY)"
@@ -142,9 +144,16 @@ restic)
     || { note RESTIC_PASSWORD "stopped: key add failed, old password kept"; stop "restic key add failed; the old password still works and is kept"; }
   rrestic "$new_pw" snapshots >/dev/null 2>&1 \
     || { note RESTIC_PASSWORD "stopped: new key did not open the repository, old password kept"; stop "the new key does not open the repository; the old password still works and is kept"; }
-  rrestic "$new_pw" key remove "$old_id" >/dev/null 2>&1 \
-    || { note RESTIC_PASSWORD "stopped: old key not removed, old password kept"; stop "restic key remove failed; the old password still works and is kept in .env"; }
-  set_env RESTIC_PASSWORD "$new_pw"
+  # Both keys open the repository now. The new password must be on disk, and proven from there, before the old
+  # key goes: once it is gone, a password that was never saved means no backup can be read again.
+  set_env RESTIC_PASSWORD "$new_pw" \
+    || { note RESTIC_PASSWORD "stopped: .env not written, old password kept"; stop "the new password could not be saved; the old password still works and is kept"; }
+  sync
+  saved_pw="$(get RESTIC_PASSWORD)"
+  { [ "$saved_pw" = "$new_pw" ] && rrestic "$saved_pw" snapshots >/dev/null 2>&1; } \
+    || { note RESTIC_PASSWORD "stopped: saved password not confirmed, both keys kept"; stop "the password in $env_file could not be confirmed; no key was removed, the old password still works. Check RESTIC_PASSWORD in that file before the next backup"; }
+  rrestic "$saved_pw" key remove "$old_id" >/dev/null 2>&1 \
+    || { note RESTIC_PASSWORD "new password saved, old key $old_id not removed"; stop "the new password is saved and works, but the old repository key $old_id could not be removed: remove it with 'restic key remove $old_id'. Copy the new password from $env_file off this machine now"; }
   note RESTIC_PASSWORD "rotated, old key removed"
   echo "RESTIC_PASSWORD rotated. Copy the new password from $env_file off this machine now."
   ;;
