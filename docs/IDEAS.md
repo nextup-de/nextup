@@ -80,7 +80,7 @@ Each bar also lists what is `missing`; the coach asks about the weakest one.
    any error, counts as no answer, and the next on the list answers. When the author leaves during the
    wait the model calls stop, and the message is still stored with the offline reply.
 3. Every turn is kept: server mode in `IdeaDraft` / `IdeaTurn`, the local demo in this browser's
-   localStorage (`src/lib/idea-drafts.ts`, same shapes). The coach's turn carries the reading it was
+   localStorage (`src/components/ideas/studio/localDrafts.ts`, same shapes). The coach's turn carries the reading it was
    written from (`IdeaTurn.reading`, "The reading" below). In server mode the next message sends the
    latest one back as the brain's "last reading"; the local demo sends none.
 4. **Publish idea** opens only once the rail is done: NextUp has replied and every topic on the rail is answered, checked off or "not sure"; with an AI
@@ -326,4 +326,4 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
 - Customer feedback and market research as inputs to opportunity detection.
 - Similarity by embeddings (pgvector) instead of shared words; connecting authors of close ideas.
 - `AssistAnswer` (the old "ask first, then raise") was removed on 20 Dec 2026; `/api/[company]/assist` still
-  works and `src/lib/use-assist.ts` now serves the idea assistant (`components/ideas/ai/IdeaAi.tsx`).
+  works and `src/components/ideas/ai/useAssist.ts` now serves the idea assistant (`components/ideas/ai/IdeaAi.tsx`).

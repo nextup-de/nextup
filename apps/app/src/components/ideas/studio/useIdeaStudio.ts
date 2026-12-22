@@ -2,7 +2,7 @@
 // The idea studio's side of the conversation (docs/IDEAS.md): the drafts list, the open draft,
 // one message at a time streamed from /api/<company>/ideas/turn, and the actions on a draft.
 // Server mode keeps drafts in Postgres through server/actions/ideas.ts; the local demo keeps them
-// in this browser (lib/idea-drafts.ts), per person like the database (`owner`). Either way the
+// in this browser (localDrafts.ts), per person like the database (`owner`). Either way the
 // benchmark comes from the server route -
 // except on the static demo (app/demo), which passes `local`: there nothing leaves the browser, the
 // benchmark runs here and the coach is the demo script (features/ideas/demo-script) or the offline one.
@@ -17,8 +17,8 @@ import { scoreDraft } from "@/features/ideas/drafts";
 import { latestReading, type Reading } from "@/features/ideas/reading";
 import type { Progress, Timings } from "@/features/ideas/progress";
 import type { BrainProposal } from "@/features/routing/brain";
-import { draftScope, localDrafts } from "@/lib/idea-drafts";
-import { flights, recoverLost, sendTurn, watching, type Flight } from "@/lib/idea-studio-turn";
+import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
+import { flights, recoverLost, sendTurn, watching, type Flight } from "@/components/ideas/studio/studioTurn";
 import { brainProposalAction } from "@/server/actions/brain";
 import { dataOrNull } from "@/server/actions/result";
 import {
@@ -104,6 +104,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
     setDraft(d); setLive(fromView(d));
     const f = flights.get(id);
     if (f) follow(f);
+    // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
     if (!d) { setError("That draft could not be opened."); return null; }
     // The suggested answers are worked out on the server, where the company's goals and routes are.
     if (d.status !== "draft" || local) return d;
@@ -119,7 +120,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
     setDraft(null); setLive(null); setSending(null); setError(""); setEvalRun(null);
   }, [mine]);
 
-  // One message (lib/idea-studio-turn.ts), with the studio as it was when it was sent.
+  // One message (studioTurn.ts), with the studio as it was when it was sent.
   const send = useCallback((text: string, meta: { affected: string[]; attachments: number; skip?: string[] }): Promise<Sent> => sendTurn({
     draft, sending, slug, serverMode, local, mine, refresh, load, learned, opened, abort,
     setError, setEvalRun, setSending, setLive, setDraft, setThreshold,
@@ -165,6 +166,7 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
   // case.raised publishes the draft; the local demo marks it here, as its raise cannot be refused.
   // Then asks the brain for the routing row (null where the stack has none or it did not answer).
   const publish = useCallback(async (caseId: string): Promise<{ ok: true; title: string; body: string; brain: BrainProposal | null } | { ok: false; reason: string }> => {
+    // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
     if (!draft) return { ok: false, reason: "Write the idea first." };
     const withBrain = async (title: string, body: string) =>
       ({ ok: true as const, title, body, brain: local ? null : await brainProposalAction({ slug, title, body }).catch(() => null) });

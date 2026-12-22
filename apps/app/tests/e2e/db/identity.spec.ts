@@ -5,7 +5,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, publishIdea, test } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";
-import { createMicrosoftUser } from "../../../src/lib/db/accounts";
+import { createMicrosoftUser } from "@/server/identity/accounts";
 import { generateLoginCode, hashLoginCode } from "../../../src/features/auth/login-code";
 import { createTestCompany, deleteTestCompany, emailOf } from "./company-fixture";
 

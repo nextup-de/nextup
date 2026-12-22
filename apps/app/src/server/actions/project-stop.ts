@@ -12,7 +12,7 @@ import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { notEligible, reopenEvents } from "@/features/projects/stop-choice";
 import { createT } from "@/i18n";

@@ -12,7 +12,7 @@ import { useT } from "@/i18n/client";
 import type { Dial, DialKey, Move, Topic } from "@/features/ideas/raise";
 import { Solid } from "./raiseIcons";
 import { Evaluating } from "./Evaluating";
-import type { EvalRun } from "@/lib/use-idea-studio";
+import type { EvalRun } from "@/components/ideas/studio/useIdeaStudio";
 import { ChatMoved } from "./ChatMoved";
 import { ChatQuestion } from "./ChatQuestion";
 import { ChatAsked } from "./ChatAsked";

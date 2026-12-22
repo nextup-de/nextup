@@ -3,7 +3,7 @@
 // A stack admin only, as the phases they act on; the company id is the guard's, never the form's. A decision
 // is an audit row and nothing else: it never opens or blocks anything.
 import { cleanReason, isDeclinable } from "@/features/settings/declined";
-import { declineSystem, reopenSystem } from "@/lib/db/declined";
+import { declineSystem, reopenSystem } from "@/server/settings/declined";
 import { setupPersonOf } from "@/server/setup-overview";
 import { revalidateSetup } from "@/server/setup-paths";
 import { z } from "zod";

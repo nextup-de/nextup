@@ -8,7 +8,7 @@ import { holdsOpenStep, type AgentViewer } from "@/features/agent/permissions";
 import type { AgentState } from "@/features/agent/types";
 import { getViewerFor } from "@/features/auth/session";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { loadLogAround } from "@/lib/db/events";

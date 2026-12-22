@@ -2,8 +2,8 @@
 // through the server actions, or into the demo tree in memory. Calls `landed` once when a batch has finished.
 import { addDemoFile } from "@/features/demo/files-demo";
 import { cancelUploadAction, startUploadAction, uploadChunkAction, uploadSmallAction } from "@/server/actions/project-files-upload";
-import { CHUNK_SIZE } from "./upload-limits";
-import { runUpload, splitRelative, uploadQueue, type UploadSteps } from "./upload";
+import { CHUNK_SIZE } from "@/features/files/upload-limits";
+import { runUpload, splitRelative, uploadQueue, type UploadSteps } from "@/features/files/upload";
 
 export type UploadContext = { projectId: string; path: string; demo: boolean; by: string; landed: () => void };
 type Picked = File & { webkitRelativePath?: string };

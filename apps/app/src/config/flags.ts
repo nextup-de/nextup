@@ -2,7 +2,7 @@
 // ready for everyone ships on for demo companies only - staging, acme, globex and the demo are our
 // test stacks, so they see every feature first - and off for everyone else. admin.sellux.ch turns
 // it on per company - one customer, then everyone - and off again within two minutes if it
-// misbehaves, without a deploy. How a value is decided: src/features/flags.
+// misbehaves, without a deploy. How a value is decided: src/features/flags/resolve.ts; how it is read: src/server/flags.ts.
 //
 // Not customer settings. What a company decides for itself (the assistant, its DPA date,
 // retention) is CompanyConfig, edited in its own /admin. A flag is ours; the company never sees it.

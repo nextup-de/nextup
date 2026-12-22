@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useAiClose } from "@/components/projects/ai/ProjectAi";
 import { stripTags } from "@/features/assist/check";
-import { useAssist } from "@/lib/use-assist";
+import { useAssist } from "@/components/ideas/ai/useAssist";
 import { useT } from "@/i18n/client";
 import p from "@/components/projects/ai/ProjectAi.module.css";
 import s from "./IdeaAi.module.css";

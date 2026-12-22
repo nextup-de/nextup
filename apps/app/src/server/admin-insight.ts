@@ -9,7 +9,7 @@ import { decisionRows, type DecisionRow } from "@/features/admin/decisions";
 import type { Route } from "@/features/demo/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
-import { decisionInputs } from "@/lib/db/decisions";
+import { decisionInputs } from "@/server/read-models/admin-decisions";
 import { loadKnowledge, loadProfile } from "@/lib/db/knowledge";
 import { assistStats, listDocuments, loadAssistSettings, type AssistSettings, type AssistStats } from "@/lib/db/assist";
 import { loadAiSettings } from "@/lib/db/ai";
@@ -17,7 +17,7 @@ import { loadAiBudget } from "@/lib/db/ai-usage";
 import type { AiBudget } from "@/features/ai/budget";
 import type { AiSettings } from "@/features/ai/settings";
 import { ideaStats, loadPublishThreshold } from "@/lib/db/ideas";
-import { inventoryCounts } from "@/lib/db/inventory";
+import { inventoryCounts } from "@/server/read-models/inventory";
 import { dataInventory, documentsByClass, type ClassRow, type InventoryFacts, type KnowledgeFrom, type SourceCard } from "@/features/admin/data";
 import { DEFAULT_CEILING, type Level } from "@/features/assist/classify";
 

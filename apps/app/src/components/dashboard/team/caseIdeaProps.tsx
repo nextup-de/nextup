@@ -8,7 +8,7 @@ import { overviewSteps, raisedWith, type DashRow } from "@/features/cases/rows";
 import { onDeskOf, rescoresOn } from "@/features/cases/selectors";
 import { briefForCase, extOf } from "@/features/ideas/brief";
 import type { DeskLabel } from "@/features/overview/rows";
-import { loadRaised } from "@/lib/raised";
+import { loadRaised } from "@/components/ideas/raised";
 import { loadShots } from "@/lib/shots";
 import { mayReviseIdea } from "@/features/projects/sidebar";
 import { applyIdeaEdits, applyPageEdits, ideaContent } from "@/features/ideas/edits";

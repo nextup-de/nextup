@@ -2,8 +2,8 @@
 // console admin in /admin/support. Each change and its audit row share one transaction, so a grant is
 // never on the books without its row. Only the scrypt hash of the code is stored; the code is returned once.
 import type { SupportGrant } from "@prisma/client";
-import type { AuditActor } from "@/server/audit/record";
-import { recordAudit, settingsActor } from "@/server/audit/record";
+import type { AuditActor } from "./audit-write";
+import { recordAudit, settingsActor } from "./audit-write";
 import type { AuditSource } from "@/features/audit";
 import { extendTo, grantActive, hashSupportCode, newSupportCode } from "@/features/admin/support-code";
 import { listAudit } from "@/lib/db/audit";

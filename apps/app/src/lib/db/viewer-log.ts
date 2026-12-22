@@ -5,7 +5,7 @@ import { cache } from "react";
 import type { Role } from "@/config/roles";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import type { EventLog, EventPayload } from "@/features/cases/events";
-import { logFromRows, type EventRow } from "@/features/cases/persist";
+import { logFromRows, projectIdOf, type EventRow } from "@/features/cases/persist";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { canOpen, membersForViewer, unitsOf, viewerKeys, type VisMember } from "@/features/cases/visibility";
 import type { ReducedProject } from "@/features/projects/types";
@@ -54,11 +54,6 @@ export async function membersOfViewer(companyId: string, userId: string): Promis
   return membersForViewer(members, meFor(userId, seats), knowledge);
 }
 
-const projectIdOf = (payload: unknown): string[] => {
-  const id = (payload as EventPayload | null)?.projectId;
-  return typeof id === "string" ? [id] : [];
-};
-
 /** The company's seed as the pages see it. */
 function seedOf(companyId: string): Promise<Seed> {
   return memo("viewer-seed", companyId, async () => {
@@ -75,7 +70,7 @@ async function eventsOf(companyId: string, caseIds: string[], seed: Seed, shared
     : { companyId, targetId: { in: caseIds } };
   const own: EventRow[] = await db.caseEvent.findMany({ where, orderBy: { seq: "asc" }, select: SELECT });
   const seedIds = (seed.projects ?? []).filter((p) => (p.sources ?? []).some((c) => caseIds.includes(c))).map((p) => p.id);
-  const projectIds = [...new Set([...own.flatMap((r) => projectIdOf(r.payload)), ...seedIds])].filter((p) => !caseIds.includes(p));
+  const projectIds = [...new Set([...own.flatMap((r) => projectIdOf(r.payload) ?? []), ...seedIds])].filter((p) => !caseIds.includes(p));
   const more: EventRow[] = projectIds.length === 0 ? [] : await db.caseEvent.findMany({ where: { companyId, targetId: { in: projectIds } }, select: SELECT });
   const seen = new Set(own.map((r) => r.id));
   const rows = [...own, ...more.filter((r) => !seen.has(r.id))].sort((a, b) => a.seq - b.seq);
@@ -116,8 +111,8 @@ async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[],
   // A draft opens with a yes that carries `draft: true`, or with a provisional yes, whose project is the one it names or p_<its event id>.
   const drafts = new Set(rows.flatMap((r) => {
     const pl = r.payload as EventPayload | null;
-    if (r.type === "case.decided" && pl?.draft === true) return projectIdOf(r.payload);
-    if (r.type === "case.provisional" && pl?.supplement !== true) return projectIdOf(r.payload).length > 0 ? projectIdOf(r.payload) : [`p_${r.id}`];
+    if (r.type === "case.decided" && pl?.draft === true) return projectIdOf(r.payload) ?? [];
+    if (r.type === "case.provisional" && pl?.supplement !== true) return projectIdOf(r.payload) ?? `p_${r.id}`;
     return [];
   }));
   if (drafts.size === 0) return rows;
@@ -135,7 +130,7 @@ async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[],
   const noteHeld = (r: EventRow): boolean => {
     const pl = r.payload as EventPayload | null;
     if ((r.type !== "case.decided" && r.type !== "case.provisional") || (r.type === "case.decided" && pl?.draft !== true) || pl?.raiserNote === undefined) return true;
-    const p = state.projects.find((x) => projectIdOf(r.payload).includes(x.id) || x.id === `p_${r.id}`);
+    const p = state.projects.find((x) => projectIdOf(r.payload) === x.id || x.id === `p_${r.id}`);
     const cases = state.cases.filter((c) => c.id === r.targetId);
     if (cases.some((c) => c.fromUserId === viewer.userId)) return true;
     return p !== undefined && (mayReadDraft(p, viewer, cases.some(isPrivateIdea), approverOfDraft(cases, { role: viewer.role, userId: viewer.userId, me }, state), confirmsDraftBaseline(p, { role: viewer.role, userId: viewer.userId, me }, state)) || holdsDraftEscalation(p, viewer, seats));

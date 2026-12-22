@@ -11,7 +11,7 @@ import {
 } from "@/features/settings/company-forms";
 import { companyPrefix } from "@/features/tenant/urls";
 import type { MessageKey } from "@/i18n";
-import { invalidateFlags } from "@/features/flags";
+import { invalidateFlags } from "@/server/flags";
 import { loadCalendar, saveCalendar } from "@/lib/db/calendar";
 import { loadLoopRules, saveLoopRules } from "@/lib/db/loop";
 import { loadCompanyRules, saveCompanyRules } from "@/lib/db/rules";

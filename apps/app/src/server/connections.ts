@@ -5,7 +5,7 @@
 // NOT a "use server" module on purpose: nothing here checks a cookie, so nothing here may be
 // callable from a browser. Callers do the checking.
 import { databaseOutage, getDb, hasDatabase, orDemo, reconnectDatabase } from "@/lib/db/client";
-import { automationFor, raiseCountFor, raisesFor } from "@/lib/db/automation";
+import { automationFor, raiseCountFor, raisesFor } from "@/server/read-models/automation";
 import { databaseFacts, type DatabaseFacts } from "@/lib/db/health";
 import { companySeed } from "@/lib/db/companies";
 import { byId as idCursor, readAll } from "@/lib/db/paged";

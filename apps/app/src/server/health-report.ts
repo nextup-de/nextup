@@ -7,7 +7,7 @@
 import { HEALTH_CONTRACT_VERSION, type HealthReport } from "@nextup/contracts";
 import { connectionChecks } from "@/features/admin/connections";
 import { describeEnvironment } from "@/features/admin/environment";
-import { flagReport } from "@/features/flags";
+import { flagReport } from "@/server/flags";
 import { countByState } from "@/features/integrations/tasks";
 import { companyForFlags } from "@/lib/db/flags";
 import { singleCompany } from "@/features/tenant/urls";

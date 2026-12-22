@@ -10,7 +10,7 @@ let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { beginContextRun, claimContextRun, loadContextRun } from "@/lib/db/context-run";
+import { beginContextRun, claimContextRun, loadContextRun } from "@/server/settings/context-run";
 import { companyExportRows } from "@/lib/db/privacy-export";
 import { saveAiSettings } from "@/lib/db/ai";
 import { discardContextDraftAction, saveContextReviewAction, startContextRunAction } from "@/server/actions/settings/setup-context";

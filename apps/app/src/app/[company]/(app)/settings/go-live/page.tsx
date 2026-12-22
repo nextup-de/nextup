@@ -9,7 +9,7 @@ import { getT } from "@/i18n/server";
 import { hasDatabase } from "@/lib/db/client";
 import { companyById, companyConfigOf } from "@/lib/db/companies";
 import { userNames } from "@/lib/db/users";
-import { loadAgreements } from "@/lib/db/agreements";
+import { loadAgreements } from "@/server/settings/agreements";
 import { loadGoLiveInput, stageMoves } from "@/server/read-models/go-live";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { readBackupStatus } from "@/server/backup-status";

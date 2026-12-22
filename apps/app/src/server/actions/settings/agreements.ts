@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { parseAgreement, type AgreementError, type AgreementInput } from "@/features/pilot/agreements";
 import { companyPrefix } from "@/features/tenant/urls";
-import { recordAgreement } from "@/lib/db/agreements";
+import { recordAgreement } from "@/server/settings/agreements";
 import { revalidateSetup } from "@/server/setup-paths";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "../input";

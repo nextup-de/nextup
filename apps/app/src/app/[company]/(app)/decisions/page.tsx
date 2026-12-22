@@ -5,7 +5,7 @@ import { getViewerFor } from "@/features/auth/session";
 import { dayFormatter } from "@/features/cases/rows";
 import { DEMO_CLOCK, type ClockSpec } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
-import { flagsFor } from "@/features/flags";
+import { flagsFor } from "@/server/flags";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getLocale, getT } from "@/i18n/server";
 import { loadCalendar } from "@/lib/db/calendar";
