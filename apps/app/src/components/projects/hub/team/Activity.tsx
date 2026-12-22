@@ -1,32 +1,16 @@
 "use client";
 // Activity in the card style of the redesign: what was said and what happened, newest first, under day headers.
-import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PersonFace } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
-import { timelineOf } from "@/features/projects/views";
-import { useLocale, useT } from "@/i18n/client";
-import { useSend } from "../../parts";
+import { useT } from "@/i18n/client";
+import { useActivity, type FeedItem } from "../../useActivity";
 import styles from "./Team.module.css";
 
-type FeedItem = { kind: "comment" | "event"; id: string; by: string; text: string; day: number };
-
 export function Activity({ p }: { p: ReducedProject }) {
-  const { act, f } = useDemo();
+  const { f } = useDemo();
   const t = useT();
-  const locale = useLocale();
-  const send = useSend(p);
-  const [text, setText] = useState("");
-  const [more, setMore] = useState(false);
-  const lines = new Map(timelineOf(p, locale).map((l) => [l.id, l]));
-  const feed = p.history.slice().reverse().flatMap((e): FeedItem[] => {
-    if (e.type === "project.commented") return [{ kind: "comment", id: e.id, by: e.actor, text: e.payload.text ?? "", day: e.day }];
-    const l = lines.get(e.id);
-    return l ? [{ kind: "event", ...l }] : [];
-  });
-  const comments = feed.filter((x) => x.kind === "comment").length;
-  const events = feed.length - comments;
-  const shown = more ? feed : feed.slice(0, 8);
+  const { shown, summary, moreLabel, toggleMore, text, setText, submit } = useActivity(p);
   const days = shown.reduce<{ day: number; items: FeedItem[] }[]>((acc, x) => {
     const last = acc[acc.length - 1];
     if (last && last.day === x.day) last.items.push(x); else acc.push({ day: x.day, items: [x] });
@@ -38,9 +22,9 @@ export function Activity({ p }: { p: ReducedProject }) {
       <div className={styles.head}>
         {/* Its section (or the page) carries the name: kept for screen readers only (DESIGN_RULES §9). */}
         <h2 id={"activity-" + p.id} className="nh-sr">{t("projects.activityTitle")}</h2>
-        <span className={styles.muted}>{[comments ? t("projects.commentCount", { count: comments }) : "", events ? t("projects.eventCount", { count: events }) : ""].filter(Boolean).join(" · ")}</span>
+        <span className={styles.muted}>{summary}</span>
       </div>
-      <form className={styles.form} onSubmit={(e) => { e.preventDefault(); if (send("project.commented", { text }, () => act.project.comment(p.id, text.trim()))) setText(""); }}>
+      <form className={styles.form} onSubmit={submit}>
         <textarea className={`nh-input nh-textarea ${styles.field}`} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("projects.commentPlaceholder")} aria-label={t("projects.comment")} maxLength={2000} />
         {text.trim() && <button type="submit" className="nh-btn nh-btn-primary nh-btn-sm">{t("projects.comment")}</button>}
       </form>
@@ -61,7 +45,7 @@ export function Activity({ p }: { p: ReducedProject }) {
           </ol>
         </div>
       ))}
-      {feed.length > 8 && <button type="button" className={styles.link} onClick={() => setMore(!more)}>{more ? t("projects.showLess") : t("projects.showAll", { count: feed.length })}</button>}
+      {moreLabel && <button type="button" className={styles.link} onClick={toggleMore}>{moreLabel}</button>}
     </section>
   );
 }
