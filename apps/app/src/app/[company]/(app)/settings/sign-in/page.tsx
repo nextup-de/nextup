@@ -5,7 +5,7 @@ import { SettingsHead } from "@/components/settings/SettingsParts";
 import { SignInSettings, type SignInView, type TestView } from "@/components/settings/SignInSettings";
 import { SectionCard } from "@/components/ui/elements";
 import { holdsRealPeople } from "@/features/admin/stages";
-import { certStatus } from "@/features/identity/saml-metadata";
+import { soonestCert } from "@/features/identity/saml-metadata";
 import { parseLogExportSettings, parseOidcSettings, parseSamlSettings, parseScimSettings } from "@/features/identity/settings";
 import { cardState, lastTestOf, type CardKind } from "@/features/identity/sign-in-form";
 import { companyOrigin, companyPrefix } from "@/features/tenant/urls";
@@ -22,8 +22,6 @@ import { samlAcsUrl, samlEntityId } from "@/server/identity/saml";
 export async function generateMetadata() {
   return { title: (await getT())("settingsSignIn.navLabel") };
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function testView(companyId: string, row: IntegrationInfo | null, sso: boolean): Promise<TestView | null> {
   const t = lastTestOf(row?.account);
@@ -60,11 +58,7 @@ export default async function SignInSettingsPage({ params, searchParams }: { par
   const token = scimSettings?.ok ? await scimTokenInfo(id, scimSettings.value.tokenId) : null;
   const activity = scim ? await scimActivity(id, now) : { added: 0, updated: 0, deactivated: 0 };
 
-  let cert: SignInView["saml"]["cert"] = null;
-  if (samlSettings?.ok && samlSettings.value.certExpiresAt.length > 0) {
-    const soonest = [...samlSettings.value.certExpiresAt].sort()[0];
-    cert = { expiresAt: soonest, days: Math.floor((new Date(soonest).getTime() - now.getTime()) / DAY_MS), status: certStatus(soonest, now) };
-  }
+  const cert: SignInView["saml"]["cert"] = samlSettings?.ok ? soonestCert(samlSettings.value.certExpiresAt, now) : null;
 
   const view: SignInView = {
     slug, company: co.name, demo, tested: tested === "oidc" || tested === "saml" ? tested : null,

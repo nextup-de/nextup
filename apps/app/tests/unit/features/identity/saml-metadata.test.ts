@@ -2,7 +2,7 @@ import { X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { certStatus, parseIdpMetadata, spMetadata } from "../../../../src/features/identity/saml-metadata";
+import { certStatus, parseIdpMetadata, soonestCert, spMetadata } from "../../../../src/features/identity/saml-metadata";
 
 const sample = (name: string) => readFileSync(join(__dirname, "../../../fixtures/saml", name), "utf8");
 
@@ -51,4 +51,13 @@ describe("EID SAML metadata", () => {
     expect(certStatus("2026-12-05T00:00:00Z", now)).toBe("ok");
     expect(certStatus("2026-11-03T00:00:00Z", now)).toBe("expired");
   });
+});
+
+describe("soonestCert", () => {
+  const now = new Date("2026-12-22T12:00:00Z");
+  it("takes the certificate that ends first and counts whole days", () => {
+    expect(soonestCert(["2027-06-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z"], now)).toEqual({ expiresAt: "2027-01-01T00:00:00.000Z", days: 9, status: "soon" });
+    expect(soonestCert(["2026-12-22T00:00:00.000Z"], now)).toEqual({ expiresAt: "2026-12-22T00:00:00.000Z", days: -1, status: "expired" });
+  });
+  it("is null without one", () => expect(soonestCert([], now)).toBeNull());
 });

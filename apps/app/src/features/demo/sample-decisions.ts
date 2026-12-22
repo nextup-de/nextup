@@ -1,12 +1,13 @@
 // The decision log's lines from the reduced state, for the sample data: the server's log reads stored rows,
 // and the sample data is in none. Same filters, newest first. Pure.
+import type { DecisionPeriod } from "@/features/cases/decision-period";
 import { noCategoryOf, noReasonOf } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { DayFmt } from "@/features/cases/rows";
 import { projectOfCase } from "@/features/projects/selectors";
 import type { SeedRole } from "./types";
 
-type Filters = { period: "30" | "90" | "year" | "all"; answer: "" | "yes" | "no"; project: "" | "with" | "without"; q: string };
+type Filters = { period: DecisionPeriod; answer: "" | "yes" | "no"; project: "" | "with" | "without"; q: string };
 
 const WINDOW_DAYS = { "30": 30, "90": 90, year: 365 } as const;
 
