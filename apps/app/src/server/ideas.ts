@@ -12,7 +12,7 @@ import { latestReading } from "@/features/ideas/reading";
 import type { ReducedProject } from "@/features/projects/types";
 import { hasDatabase } from "@/lib/db/client";
 import { loadLogForSlug } from "@/lib/db/events";
-import { getDraft } from "@/lib/db/ideas";
+import { getDraft } from "@/server/read-models/idea-draft";
 import { caseFilterFor, type LogViewer } from "@/lib/db/viewer-log";
 
 // Who an idea's comparison is for. A title they could not open must not come back to them, not in a
