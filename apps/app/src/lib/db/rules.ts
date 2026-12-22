@@ -8,6 +8,7 @@ import type { Tx } from "./org-edit";
 
 export function loadCompanyRules(companyId: string): Promise<CompanyRules> {
   return memo("rules", companyId, async () => {
+    // small table: a company's rules
     const rows = await getDb().companyRule.findMany({ where: { companyId }, select: { key: true, value: true } });
     return rulesFromRows(rows);
   });

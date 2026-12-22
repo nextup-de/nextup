@@ -10,6 +10,7 @@ export async function companyForFlags(slug: string): Promise<{ id: string; stage
 
 /** What admin set: flag key -> on or off. A key admin never set is absent. */
 export async function flagOverrides(companyId: string): Promise<Record<string, boolean>> {
+  // small table: a company's flag overrides
   const rows = await getDb().featureFlag.findMany({ where: { companyId }, select: { key: true, enabled: true } });
   return Object.fromEntries(rows.map((r) => [r.key, r.enabled]));
 }
@@ -23,13 +24,9 @@ export type FlagSetting = { key: string; enabled: boolean; updatedAt: Date };
 export async function replaceFlagOverrides(companyId: string, settings: readonly FlagSetting[]): Promise<void> {
   const db = getDb();
   await db.$transaction(async (tx) => {
-    await tx.featureFlag.deleteMany({ where: { companyId, key: { notIn: settings.map((s) => s.key) } } });
-    for (const s of settings) {
-      await tx.featureFlag.upsert({
-        where: { companyId_key: { companyId, key: s.key } },
-        create: { companyId, key: s.key, enabled: s.enabled, updatedAt: s.updatedAt },
-        update: { enabled: s.enabled, updatedAt: s.updatedAt },
-      });
-    }
+    // A key named twice keeps its last setting, as when each was written in turn.
+    const last = new Map(settings.map((s) => [s.key, s]));
+    await tx.featureFlag.deleteMany({ where: { companyId } });
+    if (last.size > 0) await tx.featureFlag.createMany({ data: [...last.values()].map((s) => ({ companyId, key: s.key, enabled: s.enabled, updatedAt: s.updatedAt })) });
   });
 }

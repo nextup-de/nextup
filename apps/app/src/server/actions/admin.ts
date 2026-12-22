@@ -222,15 +222,15 @@ export async function issueLoginCodesAction(_prev: LoginCodeState, form: FormDat
   if (foreignCompany(slug)) return { error: "No such company." };
   const ids = selectedIds(form);
   const company = await companyBySlug(slug, { id: true });
-  const users = company
-    ? await getDb().user.findMany({ where: { id: { in: ids }, companyId: company.id }, orderBy: { name: "asc" }, select: { id: true, name: true } })
-    : [];
+  // bounded: the people selected in the form
+  const users = company ? await getDb().user.findMany({ where: { id: { in: ids }, companyId: company.id }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [];
   if (!company || ids.length === 0 || users.length !== ids.length) return { error: "No such person in this company." };
 
   const codes = users.map((u) => ({ id: u.id, name: u.name, code: generateLoginCode(slug) }));
   const actor = await consoleActor();
   await getDb().$transaction(async (tx) => {
     for (const { id, code } of codes) {
+      // sequential: each person gets their own code
       await tx.user.update({
         where: { id, companyId: company.id },
         // A code handed out by hand ends the wait for "Open NextUp": their mail would replace this code.
@@ -263,12 +263,13 @@ export async function setStackAdminAction(_prev: StackAdminState, form: FormData
   const on = form.get("stackAdmin") === "on";
   const company = await companyBySlug(slug, { id: true });
   if (!company) return { error: "No such person in this company." };
+  // bounded: the people selected in the form
   const people = await getDb().user.findMany({ where: { id: { in: ids }, companyId: company.id }, select: { id: true, isStackAdmin: true } });
   if (ids.length === 0 || people.length !== ids.length) return { error: "No such person in this company." };
   const actor = await consoleActor();
   await getDb().$transaction(async (tx) => {
+    await tx.user.updateMany({ where: { id: { in: people.map((p) => p.id) }, companyId: company.id }, data: { isStackAdmin: on } });
     for (const person of people) {
-      await tx.user.updateMany({ where: { id: person.id, companyId: company.id }, data: { isStackAdmin: on } });
       await recordAudit(company.id, { actor, action: "audit.access.stack_admin", target: { kind: "user", id: person.id }, changes: { isStackAdmin: { before: person.isStackAdmin, after: on } }, source: "console" }, tx);
     }
   }, BULK_TX);

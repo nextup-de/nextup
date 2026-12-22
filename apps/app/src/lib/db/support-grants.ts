@@ -75,6 +75,7 @@ export function recentGrants(companyId: string): Promise<SupportGrant[]> {
 }
 
 export async function activeGrant(companyId: string, now: Date): Promise<SupportGrant | null> {
+  // small table: a company's open support grants, one at a time
   const rows = await getDb().supportGrant.findMany({ where: open(companyId, now), orderBy: { expiresAt: "desc" } });
   return rows.find((g) => grantActive(g, now)) ?? null;
 }
@@ -104,6 +105,7 @@ export async function extendGrant(companyId: string, hours: number, now: Date, b
 /** Ends the open grant now. False when none is open. A support session on it stops at its next request. */
 export async function endGrant(companyId: string, byUserId: string, now: Date = new Date()): Promise<boolean> {
   return getDb().$transaction(async (tx) => {
+    // small table: a company's open support grants, one at a time
     const g = await tx.supportGrant.findMany({ where: open(companyId, now), select: { id: true } });
     if (g.length === 0) return false;
     await tx.supportGrant.updateMany({ where: open(companyId, now), data: { revokedAt: now } });

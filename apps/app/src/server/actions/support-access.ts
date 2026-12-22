@@ -57,6 +57,7 @@ export async function revokeSupportAccess(): Promise<SupportRevokeState> {
   const now = new Date();
   const actor = await consoleActor();
   await getDb().$transaction(async (tx) => {
+    // small table: a company's open support grants, one at a time
     const open = await tx.supportGrant.findMany({ where: { companyId: c.companyId, revokedAt: null, expiresAt: { gt: now } }, select: { id: true } });
     if (open.length === 0) return;
     await tx.supportGrant.updateMany({ where: { companyId: c.companyId, revokedAt: null, expiresAt: { gt: now } }, data: { revokedAt: now } });
@@ -84,6 +85,7 @@ export async function supportSignIn(code: string): Promise<SupportSignInState> {
   const db = getDb();
   const company = given ? await companyBySlug(slug, { id: true }) : null;
   const now = new Date();
+  // small table: a company's open support grants, one at a time
   const grants = company ? await db.supportGrant.findMany({ where: { companyId: company.id, revokedAt: null, expiresAt: { gt: now } } }) : [];
   const grant = grants.find((g) => grantActive(g, now) && verifySupportCode(given, g.codeHash));
   if (!grant) {

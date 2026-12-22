@@ -10,6 +10,7 @@ import type { Tx } from "./org-edit";
 
 export function loadApprovalConfig(companyId: string): Promise<ApprovalConfig> {
   return memo("approvals", companyId, async () => {
+    // small table: a company's rules
     const rows = await getDb().companyRule.findMany({ where: { companyId, key: { in: [...APPROVAL_CONFIG_KEYS] } }, select: { key: true, value: true } });
     return parseApprovalConfig(rows);
   });

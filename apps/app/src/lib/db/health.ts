@@ -70,6 +70,7 @@ export async function databaseFacts(): Promise<DatabaseFacts> {
   await db.$queryRaw`SELECT 1`;
   const latencyMs = Date.now() - started;
 
+  // small table: the companies of one stack
   const companies = await db.company.findMany({ select: { id: true } });
   const ids = companies.map((c) => c.id);
 
