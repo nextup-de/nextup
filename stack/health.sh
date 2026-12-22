@@ -9,7 +9,8 @@
 # What it checks:
 #   web      every stack's APP_ORIGIN/api/health, automation's login page, and HEALTH_URLS
 #   backup   a "<name>: backup done" line in backup.log from the last 26 h, for every stack,
-#            automation and BACKUP_NAMES; the latest restore test of each must not have failed
+#            automation and BACKUP_NAMES; the latest restore test of each must have
+#            ended with "restore-test OK" in the last 9 days (it runs weekly)
 #   cert     the https certificate of every web check has more than 14 days left (hourly)
 #   disk     / is less than 85% full        memory   more than 400 MB available
 #
@@ -158,14 +159,21 @@ for env in "$instances"/*/.env; do [ -f "$env" ] && ! stopped "$env" && names+=(
 [ -f "$base/automation/.env" ] && names+=(automation)
 for n in $(get BACKUP_NAMES "$conf"); do names+=("$n"); done
 limit=$(( $(date +%s) - 26 * 3600 ))
+rt_limit=$(( $(date +%s) - 9 * 86400 ))
 for n in "${names[@]}"; do
   last="$(grep -E "^[0-9TZ:-]+ $n: backup done" "$backup_log" 2>/dev/null | tail -1 | cut -d' ' -f1)"
   if [ -z "$last" ]; then check "backup $n" 0 "no backup in $backup_log yet"
   elif [ "$(date -d "$last" +%s)" -lt "$limit" ]; then check "backup $n" 0 "last backup $last"
   else check "backup $n" 1 "last $last"; fi
   rt="$(grep -E "^[0-9TZ:-]+ $n: restore-test" "$backup_log" 2>/dev/null | tail -1)"
-  if grep -qiE 'fail|error' <<< "$rt"; then check "restore-test $n" 0 "${rt#* }"
-  elif [ -n "$rt" ]; then check "restore-test $n" 1 "${rt%% *}"; fi
+  if [ -z "$rt" ]; then
+    # A new stack has no restore test yet; one that is backed up for longer than a week should have.
+    first="$(grep -E "^[0-9TZ:-]+ $n: backup done" "$backup_log" 2>/dev/null | head -1 | cut -d' ' -f1)"
+    [ -n "$first" ] && [ "$(date -d "$first" +%s)" -lt "$rt_limit" ] && check "restore-test $n" 0 "never ran, backups since $first"
+  # Only the OK line counts: a test that broke off, or that logged numbers and no verdict, has not passed.
+  elif ! grep -qE "restore-test OK$" <<< "$rt"; then check "restore-test $n" 0 "not passed: ${rt#* }"
+  elif [ "$(date -d "${rt%% *}" +%s)" -lt "$rt_limit" ]; then check "restore-test $n" 0 "last passed ${rt%% *}"
+  else check "restore-test $n" 1 "${rt%% *}"; fi
 done
 
 # --- disk + memory -----------------------------------------------------------------------------

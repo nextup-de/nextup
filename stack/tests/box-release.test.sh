@@ -115,6 +115,15 @@ t_ok "output names the failed backup" grep -q '!! acme: backup failed' <<< "$out
 t_ok "deploy.log records the failure" host_exec 'grep -q "release ccccccc done (failed=1)" "$(cat /tmp/box-path)/deploy.log"'
 host_exec ': > "$(cat /tmp/box-path)/fail"'
 
+# --- promote with a failing backup: nothing moves, and deploy.log says so ---
+host_exec 'echo acme > "$(cat /tmp/box-path)/fail"'
+reset_calls
+out="$(deploy promote acme ccccccc)"; rc=$?
+t_eq "promote with a failed backup exits 1" 1 "$rc"
+t_eq "promote with a failed backup moves nothing" 0 "$(calls | grep -c '^add-stack.sh')"
+t_ok "deploy.log records the failed promote" host_exec 'grep -q "promote acme ccccccc failed: backup failed" "$(cat /tmp/box-path)/deploy.log"'
+host_exec ': > "$(cat /tmp/box-path)/fail"'
+
 # --- pinned by hand: release skips it; unpin puts it back on the last released sha ---
 deploy promote globex ccccccc >/dev/null
 reset_calls

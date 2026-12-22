@@ -4,16 +4,15 @@
 import type { CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { logFromRows } from "@/features/cases/persist";
 import { DEFAULT_CALENDAR } from "@/features/clock/types";
-import type { Seed } from "@/features/demo/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { companyDay } from "./events";
 import type { Tx } from "./integrations";
-import { walkLog } from "./log-walk";
+import { walkLog, type WalkSeed } from "./log-walk";
 import { projectCases } from "./projections/case-view";
 
 /** The case's log and everything that decides it (walkLog), read inside the transaction. Labels are not relabelled: nothing here shows them. */
-async function loadAround(tx: Tx, companyId: string, seed: Pick<Seed, "projects">, caseId: string, now: Date): Promise<EventLog> {
+async function loadAround(tx: Tx, companyId: string, seed: WalkSeed, caseId: string, now: Date): Promise<EventLog> {
   const company = await tx.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
   const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await loadCalendar(companyId);
   return logFromRows(await walkLog(tx, companyId, seed, [caseId]), companyDay(company, cal, now));
@@ -25,7 +24,7 @@ async function loadAround(tx: Tx, companyId: string, seed: Pick<Seed, "projects"
  * refreshed, as appendEventRow does; a projection error is logged and never fails the write.
  */
 export async function withCaseLock<T>(
-  companyId: string, seed: Pick<Seed, "projects">, caseId: string, fn: (tx: Tx, log: EventLog) => Promise<T>, now: Date = new Date(),
+  companyId: string, seed: WalkSeed, caseId: string, fn: (tx: Tx, log: EventLog) => Promise<T>, now: Date = new Date(),
 ): Promise<T> {
   const result = await getDb().$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${companyId + ":" + caseId}::text, 0::bigint))`;

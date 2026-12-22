@@ -369,7 +369,7 @@ case "$action" in
     bail() { echo "!! $1"; echo "$(date -u +%FT%TZ) promote $slug $tag failed: $1" >> "$log"; exit 1; }
     pull_images "sha-$tag" || bail "no images"
     # The database as it is now, before the new commit's migrations run (backup_before).
-    backup_before "$slug" "$tag" "$stack_root"       || { echo "$(date -u +%FT%TZ) promote $slug $tag failed: backup failed"; exit 1; }
+    backup_before "$slug" "$tag" "$stack_root" || bail "backup failed"
     own_copy "$slug" "$tag" || bail "stack/ not fetched - nothing changed"
     set_conf "$slug" "$port" "$stage" PINNED "$tag"
     echo "== $slug -> $tag (pinned)"

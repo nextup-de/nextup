@@ -6,6 +6,7 @@ import { hitShared } from "@/lib/db/rate-limit";
 import { markTokenUsed, resolveToken, type ResolvedToken } from "@/lib/db/tokens";
 import { BadCursorError } from "@/features/api/map";
 import { bearerFrom, hasScope, type Scope } from "@/features/integrations";
+import { BODY_MAX, readJson } from "@/server/request-body";
 import { RULES } from "@/server/throttle";
 
 type Code = ApiV1Error["error"]["code"];
@@ -60,13 +61,11 @@ export function parseQuery<T = unknown>(endpoint: ApiV1Endpoint, url: string | U
 /** The endpoint's request schema applied to the JSON body. Throws V1Failure bad_request. */
 export async function parseBody<T = unknown>(endpoint: ApiV1Endpoint, request: Request): Promise<T> {
   if (!endpoint.request) return undefined as T;
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    throw new V1Failure("bad_request", "Body is not valid JSON.");
+  const body = await readJson(request, BODY_MAX.apiV1);
+  if (!body.ok) {
+    throw body.reason === "too-large" ? new V1Failure("bad_request", "Body is too large.", 413) : new V1Failure("bad_request", "Body is not valid JSON.");
   }
-  const parsed = endpoint.request.safeParse(raw);
+  const parsed = endpoint.request.safeParse(body.value);
   if (!parsed.success) throw new V1Failure("bad_request", firstIssue(parsed.error));
   return parsed.data as T;
 }

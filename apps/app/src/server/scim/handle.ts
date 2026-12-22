@@ -7,6 +7,7 @@ import { hitShared } from "@/lib/db/rate-limit";
 import { markTokenUsed, resolveToken, type ResolvedToken } from "@/lib/db/tokens";
 import { bearerFrom, hasScope, SCIM_SCOPE } from "@/features/integrations";
 import { SCIM_CONTENT_TYPE, ScimFailure, scimError, type ScimErrorType } from "@/features/scim";
+import { BODY_MAX, readJson } from "@/server/request-body";
 import { RULES } from "@/server/throttle";
 
 export type ScimCall = { token: ResolvedToken; request: Request };
@@ -22,13 +23,12 @@ function scimFail(status: number, scimType: ScimErrorType | null, detail: string
   return scimJson(scimError(status, scimType, detail), status, headers);
 }
 
-/** Parse a JSON body or throw ScimFailure 400. */
+/** Parse a JSON body or throw ScimFailure: 400, or 413 for one that is too large. */
 export async function jsonBody(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch {
-    throw new ScimFailure(400, "invalidSyntax", "Body is not valid JSON.");
-  }
+  const body = await readJson(request, BODY_MAX.scim);
+  if (body.ok) return body.value;
+  if (body.reason === "too-large") throw new ScimFailure(413, null, "Body is too large.");
+  throw new ScimFailure(400, "invalidSyntax", "Body is not valid JSON.");
 }
 
 /** The handler returns the body (sent as 200) or a Response, and throws ScimFailure for a refusal. */
