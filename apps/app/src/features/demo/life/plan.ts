@@ -61,12 +61,24 @@ const NO_REASONS: readonly (readonly [NoCategory, string, string])[] = [
 ];
 const RAISER_NOTE = "Gute Idee, das machen wir.";
 
-/** The day's events, in the order they should be written. */
-export function lifeDay(input: LifeInput): LifeEvent[] {
-  const { slug, iso, today, state, promiseDays, routes, people, humans } = input;
+/** What every part of the day reads: the input, the day's context, and the events written so far. */
+type LifeRun = {
+  input: LifeInput;
+  ctx: DayCtx;
+  out: LifeEvent[];
+  focusPeople: LifePerson[];
+  /** Running simulated projects each focus person is in, counted up as they join today's. */
+  joined: Map<string, number>;
+  routeByHolder: Map<string, LifeRoute>;
+  /** The generator's own case and project ids. */
+  generated: RegExp;
+  raisers: LifePerson[];
+};
+
+function lifeRun(input: LifeInput): LifeRun {
+  const { slug, iso, today, state, people, humans } = input;
   const focus = input.focus ?? new Set<string>();
   const focusPeople = people.filter((p) => focus.has(p.id));
-  // Running simulated projects each focus person is in, counted up as they join today's.
   const joined = new Map(focusPeople.map((f) => [f.id, state.projects.filter((p) => p.id.includes("-lp-") && !p.closed && !p.stopped && (p.memberUserIds.includes(f.id) || p.leadUserId === f.id)).length]));
   const out: LifeEvent[] = [];
   const at: At = (key, type, by, targetId, payload = {}) => {
@@ -75,72 +87,91 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
   };
   const personById = new Map(people.map((p) => [p.id, p]));
   const ctx: DayCtx = { today, people, personById, humans, focus, at, rng: (label) => rngOf(`${slug}:${iso}:${label}`), stable: (label) => rngOf(`${slug}:${label}`) };
-  const routeByHolder = new Map(routes.map((r) => [r.holderId, r]));
-  const generated = new RegExp(`^${slug}-(c|pr)\\d+$`);
   const members = people.filter((p) => p.role === "member" && !humans.has(p.id));
-  const raisers = members.length ? members : people.filter((p) => !humans.has(p.id));
+  return {
+    input, ctx, out, focusPeople, joined,
+    routeByHolder: new Map(input.routes.map((r) => [r.holderId, r])),
+    generated: new RegExp(`^${slug}-(c|pr)\\d+$`),
+    raisers: members.length ? members : people.filter((p) => !humans.has(p.id)),
+  };
+}
+
+/** One open case on a colleague's desk: read it; shortly before the promise ask its steps or decide; once every step is done, yes. */
+function caseDay(run: LifeRun, c: ReducedCase, asked: Set<string>, mayAsk: (userId: string) => boolean) {
+  const { slug, iso, today, state, promiseDays, humans } = run.input;
+  const { ctx } = run;
+  const { at, focus } = ctx;
+  const route = c.assigneeSeatId ? run.routeByHolder.get(c.assigneeSeatId) : undefined;
+  // A case the clock passed on (deadline, overflow, one level up) sits on a seat that owns no route: its holder decides it.
+  const seat = route || !c.assigneeSeatId ? undefined : state.seats.find((x) => x.id === c.assigneeSeatId);
+  const owner = route?.owner ?? (seat?.userId ? ctx.personById.get(seat.userId) ?? null : null);
+  if (!owner) return;
+  const old = run.generated.test(c.id);
+  if (humans.has(owner.id) && !old) return;
+  const r = rngOf(`${slug}:${iso}:${c.id}`);
+  const age = today - c.raisedDay;
+  if (c.read === null && age >= 1 && r.chance(0.7)) at(`${c.id}:read`, "case.read", owner, c.id);
+  const yesOf = (): DeskYes => ({ projectId: `${slug}-lp-${c.id.slice(slug.length + 1)}`, lead: leadOf(c, owner, r, ctx), title: c.title, raiserNote: RAISER_NOTE });
+  if (currentSteps(c).length > 0) {
+    stepsDay(c, state, owner, ctx, yesOf);
+    return;
+  }
+  const due = age >= promiseDays + 3 || (age >= promiseDays - 1 && r.chance(0.45));
+  if (!due) return;
+  const idea = old ? null : ideaByTitle(c.title);
+  if (idea && r.chance(0.6)) {
+    // The desk asks its approvers (and sometimes a colleague) as steps before it decides (30 Nov 2026).
+    const steps = askSteps(c, state, owner, r, ctx, mayAsk);
+    for (const u of steps.approvers) if (focus.has(u)) asked.add(u);
+    // Nobody to ask (no other unit has a head): the yes opens the draft at once.
+    if (steps.total === 0) at(`${c.id}:yes`, "case.decided", owner, c.id, yesPayload(yesOf()));
+  } else if (old && r.chance(0.7)) {
+    at(`${c.id}:yes`, "case.decided", owner, c.id, { answer: "yes", note: "Ist erledigt, danke für den Hinweis." });
+  } else {
+    const [category, reason, changeIf] = r.pick(NO_REASONS);
+    at(`${c.id}:no`, "case.decided", owner, c.id, { answer: "no", category, reason, changeIf });
+  }
+}
+
+/** 1. The open cases (see caseDay). */
+function casesDay(run: LifeRun) {
+  const { state } = run.input;
+  const { focus } = run.ctx;
   // A demo account is named approver of one idea at a time: nobody else answers for them, so a second one would only pile up.
   const asked = new Set([
     ...state.cases.flatMap((c) => (c.approvals?.parallel === true && !c.approvals.done ? c.approvals.steps.filter((s) => s.state === "pending").map((s) => s.userId ?? "") : [])),
     ...state.cases.flatMap((c) => (c.decided === null ? currentSteps(c).filter((s) => s.answer === null && s.kind === "approval").map((s) => s.toUserId ?? "") : [])),
   ]);
-  const mayAsk = (userId: string): boolean => simulated(ctx, userId) !== null || (focus.has(userId) && !asked.has(userId));
-
-  // 1. The open cases: read; shortly before the promise the desk asks its steps or decides; once every step is done it says yes (steps.ts).
+  const mayAsk = (userId: string): boolean => simulated(run.ctx, userId) !== null || (focus.has(userId) && !asked.has(userId));
   for (const c of state.cases) {
     if (!c.open || c.decided || c.withdrawn) continue;
-    const route = c.assigneeSeatId ? routeByHolder.get(c.assigneeSeatId) : undefined;
-    // A case the clock passed on (deadline, overflow, one level up) sits on a seat that owns no route: its holder decides it.
-    const seat = route || !c.assigneeSeatId ? undefined : state.seats.find((x) => x.id === c.assigneeSeatId);
-    const owner = route?.owner ?? (seat?.userId ? personById.get(seat.userId) ?? null : null);
-    if (!owner) continue;
-    const old = generated.test(c.id);
-    if (humans.has(owner.id) && !old) continue;
-    const r = rngOf(`${slug}:${iso}:${c.id}`);
-    const age = today - c.raisedDay;
-    if (c.read === null && age >= 1 && r.chance(0.7)) at(`${c.id}:read`, "case.read", owner, c.id);
-    const yesOf = (): DeskYes => ({ projectId: `${slug}-lp-${c.id.slice(slug.length + 1)}`, lead: leadOf(c, owner, r, ctx), title: c.title, raiserNote: RAISER_NOTE });
-    if (currentSteps(c).length > 0) {
-      stepsDay(c, state, owner, ctx, yesOf);
-      continue;
-    }
-    const due = age >= promiseDays + 3 || (age >= promiseDays - 1 && r.chance(0.45));
-    if (!due) continue;
-    const idea = old ? null : ideaByTitle(c.title);
-    if (idea && r.chance(0.6)) {
-      // The desk asks its approvers (and sometimes a colleague) as steps before it decides (30 Nov 2026).
-      const steps = askSteps(c, state, owner, r, ctx, mayAsk);
-      for (const u of steps.approvers) if (focus.has(u)) asked.add(u);
-      // Nobody to ask (no other unit has a head): the yes opens the draft at once.
-      if (steps.total === 0) at(`${c.id}:yes`, "case.decided", owner, c.id, yesPayload(yesOf()));
-    } else if (old && r.chance(0.7)) {
-      at(`${c.id}:yes`, "case.decided", owner, c.id, { answer: "yes", note: "Ist erledigt, danke für den Hinweis." });
-    } else {
-      const [category, reason, changeIf] = r.pick(NO_REASONS);
-      at(`${c.id}:no`, "case.decided", owner, c.id, { answer: "no", category, reason, changeIf });
-    }
+    caseDay(run, c, asked, mayAsk);
   }
+}
 
-  // 2. Ideas of the old way (a run started before 30 Nov 2026): the approvers answer, the last yes opens the draft, a returned idea is sent again or
-  // taken back. And a rejected idea of the new way: its raiser changes it and sends it again.
-  for (const c of state.cases) if (c.status === "approval" && c.withdrawn === null) approvalDay(c, ctx);
-  for (const c of state.cases) if (c.status === "decided" && c.withdrawn === null) resendDay(c, ctx);
-
-  // 3. The projects: a draft is set up and started; a project is planned, started, worked step by step, finished, measured.
+/** 3. The projects: a draft is set up and started; a project is planned, started, worked step by step, finished, measured. */
+function projectsDay(run: LifeRun) {
+  const { slug, iso, today, state, people, humans } = run.input;
+  const { ctx } = run;
   for (const p of state.projects) {
     if (p.stopped || p.closed || (p.waitsForApproval ?? false)) continue;
-    const lead = p.leadUserId ? personById.get(p.leadUserId) ?? null : null;
-    if (!lead || (humans.has(lead.id) && !generated.test(p.id))) continue;
-    if (p.draft && p.status === "planning") draftDay(p, lead, state, ctx, joined);
+    const lead = p.leadUserId ? ctx.personById.get(p.leadUserId) ?? null : null;
+    if (!lead || (humans.has(lead.id) && !run.generated.test(p.id))) continue;
+    if (p.draft && p.status === "planning") draftDay(p, lead, state, ctx, run.joined);
     else if (!p.draft || p.startedDay !== null) {
-      projectDay(p, lead, rngOf(`${slug}:${iso}:${p.id}`), today, people, focus, at);
+      projectDay(p, lead, rngOf(`${slug}:${iso}:${p.id}`), today, people, ctx.focus, ctx.at);
       resultDay(p, ideaByTitle(p.title), state, ctx);
     }
   }
+}
 
-  // 4. New ideas: 2 to 4 a day, none the same as one still open. (One waiting on its approvers does not hold its title back: with three
-  // ideas a desk in the catalogue, the desks would run dry and the demo accounts would miss their daily discussion.)
-  const r = rngOf(`${slug}:${iso}:raise`);
+/**
+ * 4. New ideas: 2 to 4 a day, none the same as one still open. (One waiting on its approvers does not hold its title back: with three
+ * ideas a desk in the catalogue, the desks would run dry and the demo accounts would miss their daily discussion.)
+ */
+function raiseDay(run: LifeRun, r: Rng): { id: string; route: LifeRoute }[] {
+  const { slug, iso, state, routes, humans } = run.input;
+  const { raisers } = run;
   // An idea waiting on its steps is past the desk's first look, as one in approval was: its title may come again.
   const openTitles = new Set(state.cases.filter((c) => c.open && currentSteps(c).length === 0).map((c) => c.title));
   const staffed = routes.filter((x) => x.owner);
@@ -153,7 +184,7 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
     const idea = r.pick(fresh(route.key));
     openTitles.add(idea.title);
     const raiser = r.pick(raisers);
-    at(key, "case.raised", raiser, id, {
+    run.ctx.at(key, "case.raised", raiser, id, {
       title: idea.title, body: idea.body, upside: idea.upside, routeId: route.key, assignee: route.owner!.name, assigneeRoleHolderId: route.holderId,
       fromDept: raiser.dept, kind: "idea", reason: "keywords",
       proposal: { routeId: route.key, confidence: r.int(70, 95), source: "keywords", version: "musterwerk-life" },
@@ -164,7 +195,7 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
   // (Kevin, 16 Nov 2026: one idea a day shared between the two left one of them without buttons). Not when today's ideas
   // already put one on their desk (a run earlier the same day).
   if (raisers.length) {
-    focusPeople.forEach((f, k) => {
+    run.focusPeople.forEach((f, k) => {
       const route = staffed.find((x) => x.owner!.id === f.id && fresh(x.key).length > 0);
       if (!route || state.cases.some((c) => c.id.startsWith(day) && c.assigneeSeatId === route.holderId)) return;
       raise(`raise:focus:${f.id}`, `${day}f${k}`, route);
@@ -175,19 +206,36 @@ export function lifeDay(input: LifeInput): LifeEvent[] {
     if (candidates.length === 0) break;
     raise(`raise:${n}`, `${day}${n}`, r.pick(candidates));
   }
+  return raised;
+}
 
-  // 5. A colleague asks the focus people to discuss one of today's ideas on a desk of their own (not one a focus person or a real person holds).
-  const invitees = (x: LifeRoute) => focusPeople.filter((f) => f.id !== x.owner!.id);
+/** 5. A colleague asks the focus people to discuss one of today's ideas on a desk of their own (not one a focus person or a real person holds). */
+function discussDay(run: LifeRun, raised: readonly { id: string; route: LifeRoute }[], r: Rng) {
+  const { humans } = run.input;
+  const { focus } = run.ctx;
+  const invitees = (x: LifeRoute) => run.focusPeople.filter((f) => f.id !== x.owner!.id);
   const talk = raised.filter((x) => !humans.has(x.route.owner!.id) && !focus.has(x.route.owner!.id) && invitees(x.route).length > 0);
-  if (talk.length) {
-    const { id, route } = r.pick(talk);
-    const who = invitees(route);
-    at(`discuss:${id}`, "case.discussion", route.owner!, id, {
-      invited: who.map((f) => f.name), invitedUserIds: who.map((f) => f.id),
-      missing: "Wie seht ihr das aus eurer Sicht? Gibt es etwas, das dagegen spricht oder das wir mitdenken müssen?",
-    });
-  }
-  return out;
+  if (!talk.length) return;
+  const { id, route } = r.pick(talk);
+  const who = invitees(route);
+  run.ctx.at(`discuss:${id}`, "case.discussion", route.owner!, id, {
+    invited: who.map((f) => f.name), invitedUserIds: who.map((f) => f.id),
+    missing: "Wie seht ihr das aus eurer Sicht? Gibt es etwas, das dagegen spricht oder das wir mitdenken müssen?",
+  });
+}
+
+/** The day's events, in the order they should be written. */
+export function lifeDay(input: LifeInput): LifeEvent[] {
+  const run = lifeRun(input);
+  casesDay(run);
+  // 2. Ideas of the old way (a run started before 30 Nov 2026): the approvers answer, the last yes opens the draft, a returned idea is sent again or
+  // taken back. And a rejected idea of the new way: its raiser changes it and sends it again.
+  for (const c of input.state.cases) if (c.status === "approval" && c.withdrawn === null) approvalDay(c, run.ctx);
+  for (const c of input.state.cases) if (c.status === "decided" && c.withdrawn === null) resendDay(c, run.ctx);
+  projectsDay(run);
+  const r = rngOf(`${input.slug}:${input.iso}:raise`);
+  discussDay(run, raiseDay(run, r), r);
+  return run.out;
 }
 
 /** Who the desk asks to set the draft up: often the raiser or a colleague of the desk's department, else the desk itself. Never a real person or a demo account. */
