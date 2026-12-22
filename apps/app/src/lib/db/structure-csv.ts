@@ -7,11 +7,12 @@ import { loadKnowledge } from "./knowledge";
 import * as write from "./org-edit";
 import type { Tx } from "./org-edit";
 import { sameText } from "./exact-match";
+import { byId, readAll } from "./paged";
 
 export async function loadCurrent(companyId: string): Promise<Current> {
   const [k, members] = await Promise.all([
     loadKnowledge(companyId),
-    getDb().user.findMany({ where: { companyId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, dept: true, role: true, locale: true, active: true } }),
+    readAll((page) => getDb().user.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true, name: true, email: true, dept: true, role: true, locale: true, active: true }, ...page }), byId),
   ]);
   return { ...k, members };
 }
@@ -30,6 +31,7 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
     const out: Applied = { units: { added: 0, changed: 0 }, roles: { added: 0, changed: 0 }, members: { added: 0, changed: 0 }, routes: { added: 0, changed: 0 } };
     const count = (k: FileKind, op: "add" | "change") => { out[k][op === "add" ? "added" : "changed"]++; };
 
+    // small table: one company's units
     const units = await tx.orgUnit.findMany({ where: { companyId }, select: { id: true, key: true } });
     const unitId = new Map(units.map((u) => [u.key, u.id]));
     for (const u of plan.units) {
@@ -46,6 +48,7 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
     }
 
     const unitKeyOf = new Map([...unitId].map(([k, id]) => [id, k]));
+    // small table: one company's roles
     const roles = await tx.orgRole.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, title: true, orgUnitId: true } });
     const roleId = new Map<string, string>();
     for (const r of roles) {
@@ -58,7 +61,8 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
       return id;
     };
     const holders = new Map<string, { id: string; name: string; userId: string | null }[]>();
-    for (const h of await tx.orgRoleHolder.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, roleId: true, name: true, userId: true } })) {
+    const seats = await readAll((page) => tx.orgRoleHolder.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, roleId: true, name: true, userId: true }, ...page }), byId);
+    for (const h of seats) {
       holders.set(h.roleId, [...(holders.get(h.roleId) ?? []), h]);
     }
     const addHolder = async (rid: string, name: string, userId: string | null) => {
@@ -85,15 +89,39 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
       count("roles", r.op);
     }
 
+    // Every member the plan names, found by email (case aside) in one read; the oldest wins where two match.
+    const key = (email: string) => email.toLowerCase();
+    const known = new Map<string, string>();
+    // bounded: the members the plan names
+    const matches = plan.members.length === 0 ? [] : await tx.user.findMany({
+      where: { companyId, OR: plan.members.map((m) => ({ email: sameText(m.email) })) },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, email: true },
+    });
+    for (const u of matches) if (!known.has(key(u.email))) known.set(key(u.email), u.id);
+    // The new ones in one insert. No login code: the member gets one the usual way (invite or console).
+    // A repeated email is created once, from its first row; its later rows then update it, as one by one did.
+    const fresh: Plan["members"] = [];
+    const firstOf = new Set<string>();
     for (const m of plan.members) {
-      const found = await tx.user.findFirst({ where: { companyId, email: sameText(m.email) }, select: { id: true } });
-      let userId: string;
-      if (found) {
-        userId = found.id;
-        await tx.user.updateMany({ where: { id: found.id, companyId }, data: { name: m.name, dept: m.dept, role: m.role, locale: m.locale } });
-      } else {
-        // No login code: the member gets one the usual way (invite or console).
-        userId = (await tx.user.create({ data: { companyId, name: m.name, email: m.email, dept: m.dept, role: m.role, locale: m.locale }, select: { id: true } })).id;
+      if (known.has(key(m.email)) || firstOf.has(key(m.email))) continue;
+      firstOf.add(key(m.email));
+      fresh.push(m);
+    }
+    if (fresh.length > 0) {
+      const made = await tx.user.createManyAndReturn({
+        data: fresh.map((m) => ({ companyId, name: m.name, email: m.email, dept: m.dept, role: m.role, locale: m.locale })),
+        select: { id: true, email: true },
+      });
+      for (const u of made) known.set(key(u.email), u.id);
+    }
+    const created = new Set(fresh);
+    for (const m of plan.members) {
+      const userId = known.get(key(m.email));
+      if (userId === undefined) throw gone("a member");
+      if (!created.has(m)) {
+        // sequential: each member gets their own fields
+        await tx.user.updateMany({ where: { id: userId, companyId }, data: { name: m.name, dept: m.dept, role: m.role, locale: m.locale } });
       }
       if (m.seat) {
         const rid = need(m.seat);
@@ -109,6 +137,7 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
       count("members", m.op);
     }
 
+    // small table: one company's routes
     const existing = new Map((await tx.routingRule.findMany({ where: { companyId }, select: { key: true, type: true, deputyRoleId: true, buddyRoleId: true, wait: true } })).map((x) => [x.key, x]));
     for (const r of plan.routes) {
       const old = existing.get(r.key);

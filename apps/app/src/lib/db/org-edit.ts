@@ -104,6 +104,7 @@ export async function removeRoute(companyId: string, id: string, tx?: Tx): Promi
 /** Swap a route's place with its neighbour. No-op at the ends. */
 export async function moveRoute(companyId: string, by: string, id: string, dir: "up" | "down", outer?: Tx): Promise<void> {
   await inTx(outer, async (tx) => {
+    // small table: one company's routes
     const rows = await tx.routingRule.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { key: "asc" }], select: { id: true } });
     const i = rows.findIndex((r) => r.id === id);
     const j = dir === "up" ? i - 1 : i + 1;
@@ -111,6 +112,7 @@ export async function moveRoute(companyId: string, by: string, id: string, dir: 
     // Renumber the whole list so equal sorts cannot make a swap a no-op.
     const order = rows.map((r) => r.id);
     [order[i], order[j]] = [order[j], order[i]];
+    // sequential: each route gets its own place
     for (const [n, rid] of order.entries()) await tx.routingRule.updateMany({ where: { id: rid, companyId }, data: { sort: n, updatedBy: by } });
   });
 }
