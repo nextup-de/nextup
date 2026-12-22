@@ -30,6 +30,7 @@ import { SYSTEM_ACTOR } from "@/server/audit/record";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
 import { mailConfigured, sendMail } from "@/server/mail";
 import { contextFacts, contextUsable } from "@/server/setup-context";
+import { intervalOf } from "@/lib/utils/interval";
 
 /** Longer than the searches and the model together; a run that dies is picked up after this. */
 const LEASE_MS = 5 * 60_000;
@@ -46,10 +47,7 @@ const mailTried = new Map<string, number>();
 /** The most a run reads, whatever the assistant may: a stored draft outlives the question it answers. A stricter company ceiling still wins. */
 const RUN_CEILING: Level = "internal";
 
-const intervalMs = (): number => {
-  const n = Number(process.env.CONTEXT_RUN_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 500 ? n : 15_000;
-};
+const intervalMs = () => intervalOf(process.env.CONTEXT_RUN_INTERVAL_MS, 15_000);
 
 /** The adapter for the choice. The mock has none of its own (server/ai): it answers from the prompt. */
 export function contextProviderFor(settings: AiSettings, key: string | null): AiProvider | null {

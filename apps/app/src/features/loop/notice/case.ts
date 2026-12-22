@@ -5,23 +5,9 @@ import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/fe
 import { hasClosedAudience } from "@/features/cases/visibility";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { byClock } from "@/features/clock/actor";
-import { dateOfWorkday } from "@/features/clock/calendar";
 import { projectLabel } from "@/features/projects/selectors";
 import type { T } from "@/i18n";
-import { inDays, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
-
-/** A working-day number as the company's date, laid out the way the reader's language writes it; "day N" where the company has no calendar (the demo). */
-function dateOf(t: T, state: Pick<State, "clock">, day: number): string {
-  if (state.clock.mode === "workdays") {
-    try {
-      const [y, m, d] = dateOfWorkday(day, state.clock.calendar).split("-");
-      return t("caseNo.dateNumeric", { y, m, d });
-    } catch {
-      // A calendar without working days has no date to name.
-    }
-  }
-  return t("mail.dayNumber", { day });
-}
+import { dateOf, inDays, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
 
 /** Everyone invited to the discussion who has not said it is not for them: a declined invitee is never mailed again. */
 const stillInvited = (kase: ReducedCase, ids: readonly string[]): string[] => ids.filter((id) => !(kase.discussion?.declinedUserIds ?? []).includes(id));

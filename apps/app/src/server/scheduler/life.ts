@@ -17,6 +17,7 @@ import { companySeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { byId as rowId, readAll } from "@/lib/db/paged";
+import { intervalOf } from "@/lib/utils/interval";
 
 const LIFE_COMPANY_NAME = "Musterwerk GmbH";
 /**
@@ -36,10 +37,7 @@ const LIFE_HOUR = 7;
 /** Events the people of the company did not write themselves: the generator's, the clock's, this loop's, the directory's, the agent's. */
 const NOT_A_PERSON = ["clock", LIFE_SOURCE, "directory", "agent"];
 
-const intervalMs = (): number => {
-  const n = Number(process.env.LIFE_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 1000 ? n : 10 * 60_000;
-};
+const intervalMs = () => intervalOf(process.env.LIFE_INTERVAL_MS, 10 * 60_000, 1000);
 
 const berlinHour = (now: Date): number =>
   Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(now));

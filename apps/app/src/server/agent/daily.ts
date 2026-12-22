@@ -29,6 +29,7 @@ import { loadKnowledge } from "@/lib/db/knowledge";
 import { companyOf, askBrainAgent, type AgentBrainOptions } from "./brain";
 import { agentGateFor } from "./gate";
 import { withCompanyLock } from "./lock";
+import { intervalOf } from "@/lib/utils/interval";
 
 const AGENT_ACTOR = "system:agent";
 const AGENT_SOURCE = "agent";
@@ -226,10 +227,7 @@ async function runAgentsOnce(now: Date = new Date(), opts: AgentRunOptions = {})
   return out;
 }
 
-const intervalMs = (): number => {
-  const n = Number(process.env.AGENT_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 500 ? n : AGENT_INTERVAL_MS;
-};
+const intervalMs = () => intervalOf(process.env.AGENT_INTERVAL_MS, AGENT_INTERVAL_MS);
 
 const g = globalThis as unknown as { __nextupAgent?: ReturnType<typeof setInterval>; __nextupAgentBusy?: boolean };
 

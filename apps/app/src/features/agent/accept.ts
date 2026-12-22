@@ -13,6 +13,7 @@ import type { State } from "@/features/cases/reducer";
 import { checkInDayOf, previousCheckInDayOf } from "@/features/projects/rhythm";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import type { Locale } from "@/i18n";
+import { cyrb53 } from "@/lib/utils/hash";
 import { stepIsOpen } from "./select";
 import { checkAgentText, checkDismissWhy, mayAnswerSuggestion, type PermKey } from "./permissions";
 import type { AgentSuggestion, SuggestionText } from "./types";
@@ -45,19 +46,8 @@ export type AcceptInput = {
 };
 
 const MAX_ID = 64;
-/** A 53-bit string hash (cyrb53), base 36: the same text always gives the same short name. */
-function shortHash(text: string): string {
-  let h1 = 0xdeadbeef;
-  let h2 = 0x41c6ce57;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 2654435761);
-    h2 = Math.imul(h2 ^ c, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
-}
+/** The same text always gives the same short name. */
+const shortHash = (text: string): string => cyrb53(text).toString(36);
 /**
  * A stable, id-shaped name derived from the suggestion's id (the id of an event): the same suggestion gives the same name, always, and two suggestions
  * never the same one. An id that is too long for an event's id is not cut (two long ids share their start) but hashed whole.

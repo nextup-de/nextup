@@ -1,7 +1,7 @@
 "use client";
 // The dev panel's page-wide look switches, from this browser's prefs onto <html>: animations, round corners,
 // the black accent and the Ground's dot grid.
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { normalizeDots } from "@/features/design/dots";
 import type { DemoPrefs } from "@/lib/demo-log";
 
@@ -27,7 +27,7 @@ export function usePageLook(prefs: DemoPrefs) {
   // The dot grid: this browser's values when it has any, else the config default the Ground carries.
   const { dotsStrength, dotSpacing } = prefs;
   const dotsCustom = dotsStrength !== undefined || dotSpacing !== undefined;
-  const dots = normalizeDots({ dotsStrength, dotSpacing });
+  const dots = useMemo(() => normalizeDots({ dotsStrength, dotSpacing }), [dotsStrength, dotSpacing]);
   useEffect(() => {
     const st = document.documentElement.style;
     if (dotsStrength === undefined) st.removeProperty("--dots-strength"); else st.setProperty("--dots-strength", String(dotsStrength));

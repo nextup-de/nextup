@@ -5,7 +5,7 @@
 // other item goes to its own page. Same for every role, in the demo and on a company. Quiet (DESIGN_RULES
 // §9): the bar names the page, so its heading is for screen readers only; a row is its title and one fact.
 import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
 import { inboxIdeas } from "@/components/dashboard/derive";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
@@ -50,6 +50,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const ctx = useDemo();
   const t = useT();
   const locale = useLocale();
+  const { sheetOpen } = useShellState();
   const { S, me, ready } = ctx;
   const [cid, setCid] = useState<string | null>(initialId ?? null);
   const phone = usePhone();
@@ -108,7 +109,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   if (isOpen && !phone && cid !== null) {
     return (
       <div className={styles.page}>
-        <InboxOpen items={walk} openId={cid} counts={counts} detail={detail} onPick={pick} onClose={() => setCid(null)} sheetOpen={!!ctx.sheet} />
+        <InboxOpen items={walk} openId={cid} counts={counts} detail={detail} onPick={pick} onClose={() => setCid(null)} sheetOpen={sheetOpen} />
       </div>
     );
   }

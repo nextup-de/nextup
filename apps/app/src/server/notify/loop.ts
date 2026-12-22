@@ -6,11 +6,9 @@ import { deliverOnce } from "./deliver";
 import { dispatchOnce } from "./dispatch";
 import { runDigests } from "./digest";
 import { runPilotReports } from "./pilot-report";
+import { intervalOf } from "@/lib/utils/interval";
 
-const intervalMs = (): number => {
-  const n = Number(process.env.NOTIFY_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 100 ? n : 30_000;
-};
+const intervalMs = () => intervalOf(process.env.NOTIFY_INTERVAL_MS, 30_000, 100);
 
 let running = false;
 

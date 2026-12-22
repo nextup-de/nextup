@@ -23,6 +23,7 @@ import {
 import { DIRECTORY_ACTOR, recordAudit } from "@/server/audit/record";
 import { successFactorsFor } from "@/server/connectors/directory";
 import { graphDirectory } from "@/server/directory/graph";
+import { intervalOf } from "@/lib/utils/interval";
 
 /** A round that dies without releasing loses its lease after this. */
 const LEASE_MS = 10 * 60_000;
@@ -40,10 +41,7 @@ export type SourceFor = (
 export const NO_TENANT = "No Entra tenant ID is saved for this company. Save it in the console under Access.";
 export const NO_ENTRA_APP = "This server has no Entra app: ENTRA_CLIENT_ID and ENTRA_CLIENT_SECRET are not set.";
 
-const intervalMs = (): number => {
-  const n = Number(process.env.DIRECTORY_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 500 ? n : 900_000;
-};
+const intervalMs = () => intervalOf(process.env.DIRECTORY_INTERVAL_MS, 900_000);
 
 /** A source that remembers where its round ended (the Graph deltaLink) says so through deltaLink(). */
 const endOf = (s: DirectorySource): string | null => {
