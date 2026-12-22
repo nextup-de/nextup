@@ -28,6 +28,7 @@ import {
 } from "@/lib/db/integrations";
 import { jiraApiFor } from "@/server/jira/flavors";
 import { runRound, type RoundStore } from "@/server/jira/round";
+import { intervalOf } from "@/lib/utils/interval";
 
 /** A round that dies without releasing loses its lease after this. Longer than any round should take. */
 const LEASE_MS = 5 * 60_000;
@@ -35,10 +36,7 @@ const RECONCILE_EVERY_MS = 60 * 60_000;
 /** Several events in a row (a person editing a board) start one round, not one each. */
 const KICK_DELAY_MS = 1_500;
 
-const intervalMs = (): number => {
-  const n = Number(process.env.JIRA_SYNC_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 500 ? n : 60_000;
-};
+const intervalMs = () => intervalOf(process.env.JIRA_SYNC_INTERVAL_MS, 60_000);
 
 const accountOf = (v: unknown): JiraAccount | null => {
   if (typeof v !== "object" || v === null) return null;

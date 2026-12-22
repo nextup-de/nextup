@@ -7,15 +7,13 @@
 import { retentionDue } from "@/features/privacy/retention";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { runRetention } from "@/lib/db/retention";
+import { intervalOf } from "@/lib/utils/interval";
 
 /** A run that dies without releasing loses its lease after this. */
 const LEASE_MS = 10 * 60_000;
 const MAX_ERROR = 500;
 
-const intervalMs = (): number => {
-  const n = Number(process.env.RETENTION_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 500 ? n : 3_600_000;
-};
+const intervalMs = () => intervalOf(process.env.RETENTION_INTERVAL_MS, 3_600_000);
 
 /** Take the lease: an update guarded on the row's old lease value, so one runner wins. */
 async function claim(companyId: string, now: Date): Promise<boolean> {
