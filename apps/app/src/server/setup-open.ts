@@ -8,6 +8,7 @@ import { signInEntry, type SetupPerson, type SignInEntry } from "@/features/pilo
 import { companyUrl } from "@/features/tenant/urls";
 import { localeForEmail } from "@/i18n/server";
 import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { sendMail, type MailResult } from "@/server/mail";
 
@@ -52,11 +53,12 @@ export async function sendHeldInvitations(companyId: string, byUserId: string): 
   const db = getDb();
   const company = await db.company.findUnique({ where: { id: companyId }, select: { id: true, slug: true, name: true, openedAt: true } });
   if (!company?.openedAt) return { sent: 0, failed: 0, waiting: 0 };
-  const people = await db.user.findMany({
+  const people = await readAll((page) => db.user.findMany({
     where: { companyId, active: true, invitationHeldAt: { not: null } },
-    orderBy: { name: "asc" },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
     select: { id: true, name: true, email: true },
-  });
+    ...page,
+  }), byId);
   let sent = 0;
   let failed = 0;
   let inARow = 0;
@@ -80,6 +82,7 @@ export async function sendHeldInvitations(companyId: string, byUserId: string): 
     } else {
       failed++;
       inARow++;
+      // sequential: one person at a time, claimed before their mail goes out
       await db.user.updateMany({ where: { id: person.id, companyId }, data: { invitationHeldAt: new Date() } });
     }
   }

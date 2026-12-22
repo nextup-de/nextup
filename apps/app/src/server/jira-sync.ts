@@ -20,6 +20,7 @@ import { parseJiraSettings } from "@/features/integrations/jira/settings";
 import { JiraError, type JiraAccount } from "@/features/integrations/jira/types";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { companyBySlug } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import {
@@ -53,11 +54,12 @@ function dbStore(company: { id: string; slug: string }): RoundStore {
       return reduce(await seedFor(company.slug), log);
     },
     async eventsSince(after) {
-      const rows = await getDb().caseEvent.findMany({
+      const rows = await readAll((page) => getDb().caseEvent.findMany({
         where: { companyId: company.id, seq: { gt: after }, type: { startsWith: "project." } },
         orderBy: { seq: "asc" },
         select: { id: true, seq: true, day: true, ts: true, type: true, actor: true, targetId: true, payload: true },
-      });
+        ...page,
+      }), byId);
       const log = logFromRows(rows, 0);
       return log.events.map((e, i) => ({ ...e, seq: rows[i].seq }));
     },

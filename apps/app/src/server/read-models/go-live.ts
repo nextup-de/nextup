@@ -16,6 +16,7 @@ import { loadAgreements } from "@/lib/db/agreements";
 import { loadAiSettings } from "@/lib/db/ai";
 import { loadBaseline } from "@/lib/db/baseline";
 import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { loadDirectoryStatus } from "@/lib/db/directory-run";
 import { loadSetupCounts } from "@/lib/db/setup-counts";
 import { activeGrant } from "@/lib/db/support-grants";
@@ -39,12 +40,15 @@ export async function loadGoLiveInput(companyId: string, now: Date, deps: GoLive
   const db = getDb();
   const company = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, entraTenantId: true } });
   const [units, roles, rules, seats, calendar, users, config, ai, grant, directory, recipients, baseline, agreements, mail, backup] = await Promise.all([
+    // small table: one company's structure (units, roles, routes) stays in the hundreds
     db.orgUnit.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { name: "asc" }], select: { name: true } }),
+    // small table: one company's roles
     db.orgRole.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { title: "asc" }], select: { title: true, _count: { select: { holders: true } } } }),
+    // small table: one company's routes
     db.routingRule.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { key: true, ownerRoleId: true } }),
-    db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { roleId: true, userId: true } }),
+    readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, orderBy: { id: "asc" }, select: { id: true, roleId: true, userId: true }, ...page }), byId),
     db.companyCalendar.findUnique({ where: { companyId }, select: { companyId: true } }),
-    db.user.findMany({ where: { companyId, active: true }, select: { id: true, role: true, loginCodeAt: true, entraOid: true, totpEnabledAt: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId, active: true }, orderBy: { id: "asc" }, select: { id: true, role: true, loginCodeAt: true, entraOid: true, totpEnabledAt: true }, ...page }), byId),
     db.companyConfig.findUnique({ where: { companyId }, select: { notifications: true, dpaSignedAt: true } }),
     loadAiSettings(companyId, company.stage),
     activeGrant(companyId, now),
@@ -125,6 +129,7 @@ export async function moveStage(companyId: string, to: Stage, byUserId: string, 
     if (to === "pilot") {
       const any = await tx.notifyPreference.count({ where: { companyId, template: PILOT_REPORT_TEMPLATE } });
       if (any === 0) {
+        // bounded: the company's admins (role manager), a handful
         const managers = await tx.user.findMany({ where: { companyId, role: "manager", active: true }, select: { id: true } });
         if (managers.length > 0) {
           await tx.notifyPreference.createMany({ data: managers.map((m) => ({ companyId, userId: m.id, template: PILOT_REPORT_TEMPLATE, on: true })), skipDuplicates: true });

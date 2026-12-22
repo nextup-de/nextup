@@ -45,6 +45,7 @@ export async function enrolledManagersAction(slug: string): Promise<string[]> {
   if (!parseInput(SlugInput, [slug])) return [];
   const admin = await companyAdminOf(slug);
   if (!admin) return [];
+  // bounded: the company's admins (role manager) who enrolled
   const rows = await getDb().user.findMany({
     where: { companyId: admin.companyId, role: "manager", totpEnabledAt: { not: null } },
     select: { id: true },

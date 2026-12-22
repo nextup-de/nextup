@@ -17,6 +17,7 @@ import { loadAiSettings } from "@/lib/db/ai";
 import { loadBaseline } from "@/lib/db/baseline";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { loadSeed } from "@/lib/db/companies";
 import { loadSeats } from "@/lib/db/holders";
 import { loadMembers } from "@/lib/db/knowledge";
@@ -39,12 +40,14 @@ async function clockOf(companyId: string): Promise<{ clock: ClockSpec; today: nu
 async function orgOf(companyId: string): Promise<{ org: MetricsOrg; unitOfRole: Map<string, string>; seatsOfUser: Map<string, string>; unitOfMember: Map<string, string> }> {
   const db = getDb();
   const [units, roles, holders] = await Promise.all([
+    // small table: one company's structure (units, roles) stays in the hundreds
     db.orgUnit.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, name: true, parentId: true, headcount: true } }),
+    // small table: one company's roles
     db.orgRole.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, title: true, orgUnitId: true } }),
-    db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { roleId: true, userId: true } }),
+    readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, roleId: true, userId: true }, ...page }), byId),
   ]);
   const active = new Set(
-    (await db.user.findMany({ where: { companyId, active: true, id: { in: holders.flatMap((h) => (h.userId ? [h.userId] : [])) } }, select: { id: true } })).map((u) => u.id),
+    (await readAll((page) => db.user.findMany({ where: { companyId, active: true, id: { in: holders.flatMap((h) => (h.userId ? [h.userId] : [])) } }, orderBy: { id: "asc" }, select: { id: true }, ...page }), byId)).map((u) => u.id),
   );
   const unitOfRole = new Map(roles.map((r) => [r.id, r.orgUnitId]));
   // People without a seat count in the unit their department names.
@@ -93,15 +96,20 @@ export async function ledgerInputs(companyId: string, period: Period, projects?:
     clockOf(companyId),
     loadCompanyRules(companyId),
     orgOf(companyId),
-    db.caseView.findMany({
-      where: { companyId },
-      orderBy: { caseId: "asc" },
-      select: { caseId: true, kind: true, status: true, open: true, routeId: true, assigneeRoleId: true, fromUserId: true, dueDay: true, lastDay: true },
-    }),
+    readAll(
+      (page) => db.caseView.findMany({
+        where: { companyId },
+        orderBy: { caseId: "asc" },
+        select: { caseId: true, kind: true, status: true, open: true, routeId: true, assigneeRoleId: true, fromUserId: true, dueDay: true, lastDay: true },
+        ...page,
+      }),
+      (v: { caseId: string }) => ({ companyId_caseId: { companyId, caseId: v.caseId } }),
+    ),
+    // small table: one company's routes
     db.routingRule.findMany({ where: { companyId }, select: { key: true, ownerRoleId: true } }),
   ]);
   const ev = (types: string[]) =>
-    db.caseEvent.findMany({ where: { companyId, type: { in: types } }, orderBy: { seq: "asc" }, select: { type: true, day: true, targetId: true, payload: true } });
+    readAll((page) => db.caseEvent.findMany({ where: { companyId, type: { in: types } }, orderBy: { seq: "asc" }, select: { id: true, type: true, day: true, targetId: true, payload: true }, ...page }), byId);
   const [raised, answers, handed, due, overrides] = await Promise.all([
     ev(["case.raised"]),
     ev(["case.decided", "case.asked"]),

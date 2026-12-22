@@ -7,6 +7,7 @@ import { jitSeatRole, type MicrosoftIdentity } from "@/features/auth/entra";
 import { needsHandle, newHandle } from "@/features/auth/handle";
 import { initialsOf } from "@/features/tenant/create";
 import { getDb } from "./client";
+import { byId, readAll } from "./paged";
 
 export type SeatOutcome = "created" | "kept" | "none";
 export type JitUser = { id: string; name: string; email: string; role: string };
@@ -16,8 +17,8 @@ export async function linkJitSeat(companyId: string, user: JitUser, department: 
   const db = getDb();
   if (await db.orgRoleHolder.findFirst({ where: { companyId, userId: user.id }, select: { id: true } })) return "kept";
   const [units, roles] = await Promise.all([
-    db.orgUnit.findMany({ where: { companyId }, select: { id: true, key: true, name: true, sort: true } }),
-    db.orgRole.findMany({ where: { companyId }, select: { id: true, orgUnitId: true, reportsToId: true, sort: true } }),
+    db.orgUnit.findMany({ where: { companyId }, select: { id: true, key: true, name: true, sort: true } }), // small table: one company's units
+    db.orgRole.findMany({ where: { companyId }, select: { id: true, orgUnitId: true, reportsToId: true, sort: true } }), // small table: one company's roles
   ]);
   const roleId = jitSeatRole({ units, roles }, department, user.role as Role);
   if (!roleId) return "none";
@@ -46,7 +47,7 @@ export async function createMicrosoftUser(
   const display = who.name.trim() || who.email.split("@")[0];
   let handle: string | null = null;
   if (needsHandle(role)) {
-    const taken = await db.user.findMany({ where: { companyId, handle: { not: null } }, select: { handle: true } });
+    const taken = await readAll((page) => db.user.findMany({ where: { companyId, handle: { not: null } }, select: { id: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId);
     handle = newHandle(taken.flatMap((t) => (t.handle ? [t.handle] : [])));
   }
   const user = await db.user.create({

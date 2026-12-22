@@ -42,6 +42,7 @@ export async function touchIdentity(companyId: string, id: string): Promise<void
 
 /** Every link a person has. */
 export async function identitiesOf(companyId: string, userId: string): Promise<IdentityInfo[]> {
+  // bounded: one person's sign-in links
   return getDb().externalIdentity.findMany({ where: { companyId, userId }, orderBy: { createdAt: "asc" } });
 }
 

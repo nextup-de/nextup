@@ -4,6 +4,7 @@ import type { VisMember } from "@/features/cases/visibility";
 import type { Knowledge, Profile } from "@/features/knowledge";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
+import { byId, readAll } from "./paged";
 
 const unit = { id: true, key: true, name: true, kind: true, headcount: true, parentId: true, sort: true } as const;
 const role = { id: true, orgUnitId: true, title: true, reportsToId: true, decides: true, spendLimitEur: true, skills: true, sort: true } as const;
@@ -20,12 +21,12 @@ async function readKnowledge(companyId: string): Promise<Knowledge> {
   const where = { companyId };
   const orderBy = { sort: "asc" } as const;
   const [units, roles, holders, rules, goals, withManager] = await Promise.all([
-    db.orgUnit.findMany({ where, orderBy, select: unit }),
-    db.orgRole.findMany({ where, orderBy, select: role }),
-    db.orgRoleHolder.findMany({ where, orderBy, select: holder }),
-    db.routingRule.findMany({ where, orderBy, select: rule }),
-    db.goal.findMany({ where, orderBy, select: goal }),
-    db.user.findMany({ where: { companyId, active: true, managerId: { not: null } }, select: { id: true, managerId: true } }),
+    db.orgUnit.findMany({ where, orderBy, select: unit }), // small table: one company's units
+    db.orgRole.findMany({ where, orderBy, select: role }), // small table: one company's roles (titles, not people)
+    readAll((page) => db.orgRoleHolder.findMany({ where, orderBy: [orderBy, { id: "asc" }], select: holder, ...page }), byId),
+    db.routingRule.findMany({ where, orderBy, select: rule }), // small table: one company's routes
+    db.goal.findMany({ where, orderBy, select: goal }), // small table: one company's goals
+    readAll((page) => db.user.findMany({ where: { companyId, active: true, managerId: { not: null } }, select: { id: true, managerId: true }, orderBy: { id: "asc" }, ...page }), byId),
   ]);
   const managers = withManager.flatMap((u) => (u.managerId ? [{ userId: u.id, managerId: u.managerId }] : []));
   return { units, roles, holders, rules, goals, ...(managers.length ? { managers } : {}) };
@@ -42,9 +43,9 @@ export function loadMembers(companyId: string): Promise<VisMember[]> {
 async function readMembers(companyId: string): Promise<VisMember[]> {
   const db = getDb();
   const [users, units, holders] = await Promise.all([
-    db.user.findMany({ where: { companyId, active: true }, select: { id: true, dept: true, managerId: true } }),
-    db.orgUnit.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, key: true, name: true } }),
-    db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { userId: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId, active: true }, select: { id: true, dept: true, managerId: true }, orderBy: { id: "asc" }, ...page }), byId),
+    db.orgUnit.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, key: true, name: true } }), // small table: one company's units
+    readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { id: true, userId: true }, orderBy: { id: "asc" }, ...page }), byId),
   ]);
   const seated = new Set(holders.map((h) => h.userId));
   const active = new Set(users.map((u) => u.id));

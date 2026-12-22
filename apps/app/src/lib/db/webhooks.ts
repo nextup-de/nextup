@@ -41,6 +41,7 @@ export async function saveSubscription(
 
 /** The company's subscriptions with their secrets opened. A secret that does not open is dropped and logged once. */
 export async function subscriptionsOf(companyId: string): Promise<Subscription[]> {
+  // small table: a company's webhook subscriptions
   const rows = await getDb().webhookSubscription.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
   const key = vaultKey();
   return rows.map((r) => {
@@ -69,6 +70,7 @@ export type SubscriptionSummary = {
 
 /** The company's subscriptions for the settings page: no secrets, only how many each has. */
 export async function listSubscriptions(companyId: string): Promise<SubscriptionSummary[]> {
+  // small table: a company's webhook subscriptions
   const rows = await getDb().webhookSubscription.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
   return rows.map((r) => ({ id: r.id, url: r.url, events: r.events, on: r.on, secretCount: r.secrets.length, updatedBy: r.updatedBy, updatedAt: r.updatedAt }));
 }

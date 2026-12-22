@@ -16,6 +16,7 @@ import { isRole, reactivateProblem, roleChangeProblem, validateNewMember, type M
 import { companySeed } from "@/lib/db/companies";
 import type { Seed } from "@/features/demo/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { deactivateUser } from "@/server/directory/apply";
 import { pseudonymOf } from "@/lib/db/pseudonymise";
 import { hasVerifiedEmail } from "@/features/privacy/export";
@@ -77,21 +78,23 @@ async function managerOf(slug: string): Promise<Manager | null> {
 
 /** A handle no one in the company has yet. */
 async function freshHandle(companyId: string): Promise<string> {
-  const taken = await getDb().user.findMany({ where: { companyId, handle: { not: null } }, select: { handle: true } });
+  const taken = await readAll((page) => getDb().user.findMany({ where: { companyId, handle: { not: null } }, select: { id: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId);
   return newHandle(taken.flatMap((t) => (t.handle ? [t.handle] : [])));
 }
 
 async function membersOf(companyId: string): Promise<MemberRow[]> {
-  const held = await getDb().orgRoleHolder.findMany({
+  const held = await readAll((page) => getDb().orgRoleHolder.findMany({
     where: { companyId, userId: { not: null } },
-    orderBy: { sort: "asc" },
+    orderBy: [{ sort: "asc" }, { id: "asc" }],
     select: { id: true, name: true, userId: true, role: { select: { title: true } } },
-  });
-  const rows = await getDb().user.findMany({
+    ...page,
+  }), byId);
+  const rows = await readAll((page) => getDb().user.findMany({
     where: { companyId },
-    orderBy: { name: "asc" },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
     select: { id: true, name: true, email: true, role: true, dept: true, loginCodeAt: true, entraOid: true, active: true, directorySyncedAt: true, invitationHeldAt: true },
-  });
+    ...page,
+  }), byId);
   const pseudonyms = await pseudonymOf(companyId, rows.map((u) => u.id));
   return rows
     .filter((u) => isRole(u.role))
@@ -114,11 +117,12 @@ async function membersOf(companyId: string): Promise<MemberRow[]> {
 
 /** Seats nobody holds, for the "link a seat" choice. */
 async function freeSeatsOf(companyId: string): Promise<SeatLabel[]> {
-  const rows = await getDb().orgRoleHolder.findMany({
+  const rows = await readAll((page) => getDb().orgRoleHolder.findMany({
     where: { companyId, userId: null },
-    orderBy: { sort: "asc" },
+    orderBy: [{ sort: "asc" }, { id: "asc" }],
     select: { id: true, name: true, role: { select: { title: true } } },
-  });
+    ...page,
+  }), byId);
   return rows.map((h) => ({ id: h.id, label: `${h.role.title} · ${h.name}` }));
 }
 

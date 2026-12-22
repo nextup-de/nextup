@@ -8,6 +8,7 @@ import { databaseOutage, getDb, hasDatabase, orDemo, reconnectDatabase } from "@
 import { automationFor, raiseCountFor, raisesFor } from "@/lib/db/automation";
 import { databaseFacts, type DatabaseFacts } from "@/lib/db/health";
 import { companySeed } from "@/lib/db/companies";
+import { byId as idCursor, readAll } from "@/lib/db/paged";
 import { companyDay, dateOfCompanyDay } from "@/lib/db/events";
 import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 
@@ -24,6 +25,7 @@ import type { MailStatus } from "@/server/mail";
 export async function noticesSnapshot(mail: Pick<MailStatus, "configured" | "reachable" | "target">): Promise<AutomationReport | null> {
   if (!hasDatabase()) return null;
 
+  // small table: the companies of one stack
   const companies = await getDb().company.findMany({
     orderBy: { createdAt: "desc" },
     select: { id: true, slug: true, name: true },
@@ -61,14 +63,24 @@ function stamp(iso: string): string {
 export async function noticeTasks(limit = 25): Promise<AutomationTaskView[]> {
   if (!hasDatabase()) return [];
 
-  const companies = await getDb().company.findMany({
-    select: { id: true, slug: true, name: true, stage: true, demoDay: true, seedJson: true, users: { select: { id: true, name: true, email: true } } },
-  });
+  // small table: the companies of one stack
+  const companies = await getDb().company.findMany({ select: { id: true, slug: true, name: true, stage: true, demoDay: true, seedJson: true } });
   if (companies.length === 0) return [];
 
-  const byId = new Map(companies.map((c) => [c.id, c]));
   const seeds = new Map(await Promise.all(companies.map(async (c) => [c.id, await companySeed(c)] as const)));
   const raises = await raisesFor(companies.map((c) => c.id), limit);
+  // The people only of the companies these raises are in: a notice names its owner.
+  const shown = [...new Set(raises.map((r) => r.companyId))];
+  const people = shown.length
+    ? await readAll((page) => getDb().user.findMany({ where: { companyId: { in: shown } }, select: { id: true, name: true, email: true, companyId: true }, orderBy: { id: "asc" }, ...page }), idCursor)
+    : [];
+  const peopleOf = new Map<string, { id: string; name: string; email: string }[]>();
+  for (const { companyId, ...p } of people) {
+    const list = peopleOf.get(companyId);
+    if (list) list.push(p);
+    else peopleOf.set(companyId, [p]);
+  }
+  const byId = new Map(companies.map((c) => [c.id, { ...c, users: peopleOf.get(c.id) ?? [] }]));
   const now = Date.now();
 
   return raises.map((r) => {

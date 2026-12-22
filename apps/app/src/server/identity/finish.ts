@@ -60,6 +60,7 @@ async function matchUser(companyId: string, provider: SsoProvider, claims: Ident
   }
 
   if (!claims.email) throw new SsoError("no_email");
+  // bounded: the people with this one email
   const sameEmail = await db.user.findMany({
     where: { companyId, email: sameText(claims.email) },
     select: { ...select, externalIdentities: { where: { provider }, select: { id: true } } },

@@ -20,6 +20,7 @@ export async function decisionInputs(
   const raises = await raisesFor(ids, limit);
   const caseIds = raises.flatMap((r) => (r.caseId ? [r.caseId] : []));
   const later = caseIds.length
+    // bounded: the settling events of the `limit` raises read above, a few each
     ? await getDb().caseEvent.findMany({
         where: { companyId: { in: ids }, targetId: { in: caseIds }, type: { in: SETTLING } },
         orderBy: { seq: "asc" },

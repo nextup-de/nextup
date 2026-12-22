@@ -31,6 +31,7 @@ async function namesOf(companyId: string, rows: readonly AuditRow[]): Promise<Re
     if ((r.targetKind === "user" || r.targetKind === "member") && r.targetId) ids.add(r.targetId);
   }
   if (!ids.size) return {};
+  // bounded: the people named on one page of the log
   const users = await getDb().user.findMany({ where: { companyId, id: { in: [...ids] } }, select: { id: true, name: true } });
   return Object.fromEntries(users.map((u) => [u.id, u.name]));
 }
@@ -48,6 +49,7 @@ export async function loadAuditPage(slug: string, filter: AuditFilter): Promise<
     const [fetched, company, people, total] = await Promise.all([
       listAudit(companyId, { ...q, take: take + 1 }),
       getDb().company.findUnique({ where: { id: companyId }, select: { name: true } }),
+      // bounded: the company's admins (role manager or stack admin)
       getDb().user.findMany({
         where: { companyId, OR: [{ role: "manager" }, { isStackAdmin: true }] },
         select: { id: true, name: true },

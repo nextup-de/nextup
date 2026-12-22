@@ -44,12 +44,17 @@ export async function writeStructure(
  */
 export async function backfillStructure(): Promise<{ slug: string; line: string }[]> {
   const db = getDb();
+  // small table: the companies of one stack
   const companies = await db.company.findMany({ select: { id: true, slug: true, seedJson: true }, orderBy: { slug: "asc" } });
+  // Which of them have units, in one read: writing one company's structure below never gives another one units.
+  const withUnits = new Set(
+    (await db.orgUnit.groupBy({ by: ["companyId"], where: { companyId: { in: companies.map((c) => c.id) } } })).map((g) => g.companyId),
+  );
   const out: { slug: string; line: string }[] = [];
   for (const c of companies) {
     const skip = { slug: c.slug, line: `${c.slug}: left as it is` };
     if (!isSeed(c.seedJson) || c.seedJson.depts.length === 0) { out.push(skip); continue; }
-    if ((await db.orgUnit.count({ where: { companyId: c.id } })) > 0) { out.push(skip); continue; }
+    if (withUnits.has(c.id)) { out.push(skip); continue; }
     const k = rowsFromSeed(c.seedJson, [], () => crypto.randomUUID());
     await replaceStructure(c.id, k, "backfill");
     out.push({ slug: c.slug, line: `${c.slug}: wrote ${k.units.length} units, ${k.roles.length} roles, ${k.rules.length} rules` });

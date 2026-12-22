@@ -3,6 +3,7 @@
 import type { EventPayload } from "@/features/cases/events";
 import { userByLabel } from "@/features/demo/identity";
 import { getDb } from "./client";
+import { byId, readAll } from "./paged";
 
 /**
  * case.raised with visibility "custom": seenByUserIds and seenByUnitIds from the names in seenBy, whatever the
@@ -12,7 +13,8 @@ export async function stampAudience(companyId: string, type: string, payload: Ev
   if (type !== "case.raised" || payload.visibility !== "custom") return payload;
   const db = getDb();
   const [users, units] = await Promise.all([
-    db.user.findMany({ where: { companyId, active: true }, select: { id: true, name: true, handle: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId, active: true }, orderBy: { id: "asc" }, select: { id: true, name: true, handle: true }, ...page }), byId),
+    // small table: one company's units
     db.orgUnit.findMany({ where: { companyId }, select: { id: true, name: true } }),
   ]);
   const labels = Array.isArray(payload.seenBy) ? payload.seenBy : [];
@@ -27,13 +29,18 @@ const CLOSED = ["private", "custom"];
 /** The ids of the cases whose raiser chose who sees them, and of the projects they became. */
 export async function closedTargets(companyId: string): Promise<Set<string>> {
   const db = getDb();
-  const raised = await db.caseEvent.findMany({
+  const raised = await readAll((page) => db.caseEvent.findMany({
     where: { companyId, type: "case.raised", OR: CLOSED.map((v) => ({ payload: { path: ["visibility"], equals: v } })) },
-    select: { targetId: true },
-  });
+    orderBy: { seq: "asc" },
+    select: { id: true, targetId: true },
+    ...page,
+  }), byId);
   const cases = raised.flatMap((r) => (r.targetId ? [r.targetId] : []));
   if (cases.length === 0) return new Set();
-  const decided = await db.caseEvent.findMany({ where: { companyId, type: "case.decided", targetId: { in: cases } }, select: { payload: true } });
+  const decided = await readAll(
+    (page) => db.caseEvent.findMany({ where: { companyId, type: "case.decided", targetId: { in: cases } }, orderBy: { seq: "asc" }, select: { id: true, payload: true }, ...page }),
+    byId,
+  );
   const projects = decided.flatMap((d) => {
     const id = (d.payload as EventPayload | null)?.projectId;
     return typeof id === "string" ? [id] : [];

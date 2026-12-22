@@ -13,9 +13,13 @@ import type { Tx } from "@/lib/db/org-edit";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { formerCheck } from "@/lib/db/former";
 import { loadSeats } from "@/lib/db/holders";
-import { linkIdentity } from "@/lib/db/sso";
+import { byId, readAll } from "@/lib/db/paged";
 
 const ACTOR = "system:directory";
+
+/** The company's active people, every one of them, a page at a time. */
+const activeUserIds = (companyId: string) =>
+  readAll((page) => getDb().user.findMany({ where: { companyId, active: true }, select: { id: true }, orderBy: { id: "asc" }, ...page }), byId);
 
 /** Switch users off and vacate their seats. Returns the ids actually switched (active ones only) and the seats vacated. */
 async function switchOff(companyId: string, userIds: string[], now: Date, alsoInTx?: (tx: Tx) => Promise<void>): Promise<{ users: string[]; seatIds: Map<string, string[]> }> {
@@ -26,6 +30,7 @@ async function switchOff(companyId: string, userIds: string[], now: Date, alsoIn
     const done = await db.$transaction(async (tx) => {
       const r = await tx.user.updateMany({ where: { id: userId, companyId, active: true }, data: { active: false, deactivatedAt: now } });
       if (r.count === 0) return null;
+      // bounded: one person's seats
       const seats = await tx.orgRoleHolder.findMany({ where: { companyId, userId }, select: { id: true } });
       await tx.orgRoleHolder.updateMany({ where: { companyId, userId }, data: { userId: null } });
       await alsoInTx?.(tx);
@@ -58,11 +63,10 @@ function leaverState(companyId: string, now: Date): LeaverState {
 /** Hand each open case on a vacated seat to the role's first other seat with an active user. */
 async function handCases(companyId: string, vacated: string[], now: Date, load: LeaverState): Promise<number> {
   if (vacated.length === 0) return 0;
-  const db = getDb();
   const loaded = await load();
   if (!loaded) return 0;
   const { seats, state } = loaded;
-  const activeIds = new Set((await db.user.findMany({ where: { companyId, active: true }, select: { id: true } })).map((u) => u.id));
+  const activeIds = new Set((await activeUserIds(companyId)).map((u) => u.id));
   const gone = new Set(vacated);
   let handed = 0;
   for (const c of state.cases) {
@@ -92,6 +96,7 @@ async function vacateProjects(companyId: string, userIds: string[], now: Date, l
   const loaded = await load();
   if (!loaded) return 0;
   const { state } = loaded;
+  // bounded: the leavers given
   const left = await db.user.findMany({ where: { companyId, id: { in: userIds } }, select: { id: true, deactivatedAt: true } });
   const occurrence = new Map(left.map((u) => [u.id, (u.deactivatedAt ?? now).getTime()]));
   let written = 0;
@@ -135,12 +140,15 @@ async function markVacantSeats(companyId: string, off: { users: string[]; seatId
   // Read once for every seat, not three queries a seat: nothing below changes users, seats or these events' counts
   // for another seat (each seat was held by one leaver).
   const [activeRows, seatRows, earlier] = await Promise.all([
-    db.user.findMany({ where: { companyId, active: true }, select: { id: true } }),
+    activeUserIds(companyId),
+    // bounded: the seats given
     db.orgRoleHolder.findMany({ where: { companyId, id: { in: seatIds } }, select: { id: true, roleId: true } }),
+    // bounded: the vacancies of the seats given
     db.caseEvent.findMany({ where: { companyId, type: "org.seat.vacant", targetId: { in: seatIds } }, select: { targetId: true, payload: true } }),
   ]);
   const active = new Set(activeRows.map((u) => u.id));
   const roleOf = new Map(seatRows.map((s) => [s.id, s.roleId]));
+  // bounded: the seats of these seats' roles
   const holders = await db.orgRoleHolder.findMany({ where: { companyId, roleId: { in: [...new Set(roleOf.values())] } }, select: { id: true, roleId: true, userId: true } });
   const earlierFor = (seatId: string, userId: string) =>
     earlier.filter((e) => e.targetId === seatId && (e.payload as { userId?: unknown } | null)?.userId === userId).length;
@@ -182,16 +190,22 @@ export async function applyDirectoryDelta(
   const db = getDb();
   // SCIM keys people by the subject of their SCIM link; the other sources do not read the links.
   const [users, units, withHandle, scimLinks, pseudonyms, isFormer] = await Promise.all([
-    db.user.findMany({
+    readAll((page) => db.user.findMany({
       where: { companyId },
       select: { id: true, entraOid: true, employeeId: true, email: true, active: true, managerId: true, dept: true, name: true, line: true },
-    }),
+      orderBy: { id: "asc" },
+      ...page,
+    }), byId),
+    // small table: one company's units
     db.orgUnit.findMany({ where: { companyId }, select: { key: true, name: true, sort: true } }),
-    db.user.findMany({ where: { companyId, handle: { not: null } }, select: { handle: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId, handle: { not: null } }, select: { id: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId),
     source === "scim"
-      ? db.externalIdentity.findMany({ where: { companyId, provider: "scim", issuer: SCIM_LINK_ISSUER }, select: { userId: true, subject: true } })
+      ? readAll((page) => db.externalIdentity.findMany({ where: { companyId, provider: "scim", issuer: SCIM_LINK_ISSUER }, select: { id: true, userId: true, subject: true }, orderBy: { id: "asc" }, ...page }), byId)
       : Promise.resolve([]),
-    db.pseudonym.findMany({ where: { companyId }, select: { userId: true } }),
+    readAll(
+      (page) => db.pseudonym.findMany({ where: { companyId }, select: { userId: true }, orderBy: { userId: "asc" }, ...page }),
+      (p: { userId: string }) => ({ companyId_userId: { companyId, userId: p.userId } }),
+    ),
     formerCheck(companyId),
   ]);
   const subjectOf = new Map(scimLinks.map((l) => [l.userId, l.subject]));
@@ -210,21 +224,30 @@ export async function applyDirectoryDelta(
   });
 
   await db.$transaction(async (tx) => {
-    const created: string[] = [];
-    for (const c of plan.creates) {
-      const row = await tx.user.create({
-        data: {
-          companyId, name: c.name, email: c.email, role: c.role, dept: c.dept, line: c.line, ini: c.ini, handle: c.handle,
-          entraOid: c.entraOid, employeeId: c.employeeId, directorySyncedAt: now,
-        },
-        select: { id: true },
-      });
-      created.push(row.id);
-      if (source === "scim") await linkIdentity({ companyId, userId: row.id, provider: "scim", issuer: SCIM_LINK_ISSUER, subject: c.externalId }, tx);
+    // One insert for every new person; the email is unique in the company, so it finds each plan entry's row.
+    const rows = plan.creates.length === 0 ? [] : await tx.user.createManyAndReturn({
+      data: plan.creates.map((c) => ({
+        companyId, name: c.name, email: c.email, role: c.role, dept: c.dept, line: c.line, ini: c.ini, handle: c.handle,
+        entraOid: c.entraOid, employeeId: c.employeeId, directorySyncedAt: now,
+      })),
+      select: { id: true, email: true },
+    });
+    const idByEmail = new Map(rows.map((r) => [r.email, r.id]));
+    const created = plan.creates.map((c) => {
+      const id = idByEmail.get(c.email);
+      if (id === undefined) throw new Error("directory: a created user is missing");
+      return id;
+    });
+    const links = [
+      ...(source === "scim" ? plan.creates.map((c, i) => ({ userId: created[i], subject: c.externalId })) : []),
+      ...plan.links,
+    ];
+    if (links.length > 0) {
+      await tx.externalIdentity.createMany({ data: links.map((l) => ({ companyId, userId: l.userId, provider: "scim", issuer: SCIM_LINK_ISSUER, subject: l.subject })) });
     }
-    for (const l of plan.links) await linkIdentity({ companyId, userId: l.userId, provider: "scim", issuer: SCIM_LINK_ISSUER, subject: l.subject }, tx);
     for (const u of plan.updates) {
       const { active, ...rest } = u.fields;
+      // sequential: each person gets their own changed fields
       await tx.user.updateMany({
         where: { id: u.userId, companyId },
         data: { ...rest, ...(active ? { active: true, deactivatedAt: null } : {}) },
@@ -232,8 +255,13 @@ export async function applyDirectoryDelta(
     }
     if (plan.seen.length > 0) await tx.user.updateMany({ where: { companyId, id: { in: plan.seen } }, data: { directorySyncedAt: now } });
     const idOf = (r: PlanRef) => ("userId" in r ? r.userId : created[r.create]);
-    for (const m of plan.managers) {
-      await tx.user.updateMany({ where: { id: idOf(m.who), companyId }, data: { managerId: m.manager ? idOf(m.manager) : null } });
+    // One update per manager for everyone who reports to them; a person named twice keeps the last, as before.
+    const managerOf = new Map(plan.managers.map((m) => [idOf(m.who), m.manager ? idOf(m.manager) : null]));
+    const byManager = new Map<string | null, string[]>();
+    for (const [who, manager] of managerOf) byManager.set(manager, [...(byManager.get(manager) ?? []), who]);
+    for (const [managerId, ids] of byManager) {
+      // sequential: one update per manager, each with its own value
+      await tx.user.updateMany({ where: { id: { in: ids }, companyId }, data: { managerId } });
     }
   });
 

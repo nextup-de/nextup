@@ -101,6 +101,7 @@ export type TokenSummary = {
 
 /** The company's tokens, newest first, revoked ones included. Never the hash. */
 export async function listTokens(companyId: string): Promise<TokenSummary[]> {
+  // small table: a company's API tokens
   return getDb().apiToken.findMany({
     where: { companyId },
     select: { id: true, name: true, scopes: true, createdAt: true, createdBy: true, lastUsedAt: true, expiresAt: true, revokedAt: true },

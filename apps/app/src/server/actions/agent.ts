@@ -111,6 +111,7 @@ async function write(tx: Tx, c: Ctx, actor: Actor, postAs: Parameters<typeof eve
   const calendar = company.stage === "demo" ? DEFAULT_CALENDAR : await loadCalendar(c.viewer.companyId);
   const day = companyDay(company, calendar, now);
   for (const e of events) {
+    // sequential: each event gets its seq in this order
     await tx.caseEvent.create({
       data: {
         id: e.id, companyId: c.viewer.companyId, day, type: e.type, actor: eventLabel(actor, { type: e.type, payload: e.payload }, undefined, postAs),
@@ -192,6 +193,7 @@ export async function acceptSuggestionAction(slug: string, suggestionId: string,
       const candidates = [...new Set(project.steps.flatMap((st) => nudgeCandidates(project, st)))];
       const active = candidates.length === 0
         ? []
+        // bounded: the people one project's steps may nudge
         : await tx.user.findMany({ where: { companyId: ctx.viewer.companyId, id: { in: candidates }, active: true }, select: { id: true } });
       const plan = acceptPlan({ actor: w.actor, project: w.project, suggestion: s, words, editedText: text, state: w.state, activeUserIds: new Set(active.map((u) => u.id)), locale: ctx.locale });
       if (!plan.ok) throw new Refusal(plan.error ?? translate(ctx.locale, plan.key));
