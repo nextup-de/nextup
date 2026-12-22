@@ -1,4 +1,4 @@
-// Items from comments (kind `comment`; plan REM, I1): one item per case the person follows - it is on their desk, they are invited to its
+// Items from comments (kind `comment`): one item per case the person follows - it is on their desk, they are invited to its
 // discussion, or they raised it - with the number of comments by others that came after the last thing the person did on it. "Did" is read from
 // the log: any event of theirs on the case, so their own comment, answer, pass or raise marks what came before as seen; no read state is stored.
 // Never a comment of the person's own, nor the system's raise note. A case that already has another row for the person (a case to decide, a view,

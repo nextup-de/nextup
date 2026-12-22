@@ -1,7 +1,7 @@
 // The case area's hook of the append action: case checks are written here; server/actions/events.ts is closed.
 // What the server decides about a person's pass and second look, whatever the client sent (the destination of Not mine and
 // Send up, the route and the date floor of a pass, the desk of a second look), and the link of a no that says Already solved or in work.
-// SEE-B1: a raise keeps the case it looked like, the cases related to it and the case it follows up only when they are the
+// A raise keeps the case it looked like, the cases related to it and the case it follows up only when they are the
 // person's to see; a merge and a link name a second case the person must be able to open, and the note of a merge is cut; a case that
 // another case was merged into is not merged on itself.
 // It runs before mayAppend, which then checks the stamped payload against the same state.

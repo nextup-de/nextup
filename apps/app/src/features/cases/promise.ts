@@ -1,4 +1,4 @@
-// The answer promise of a case (HD19): by which working day the submitter hears back, whether
+// The answer promise of a case: by which working day the submitter hears back, whether
 // that held, and who holds the case now. Pure: today is passed in, never read from the system clock.
 import { dateOfWorkday } from "@/features/clock/calendar";
 import type { ClockSpec } from "@/features/clock";

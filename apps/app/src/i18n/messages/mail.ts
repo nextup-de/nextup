@@ -1,5 +1,5 @@
-// The mails NextUp sends: the raise notice to a route owner and the loop notices (LNG-F1).
-// A mail goes out in its recipient's language (docs: LNG decision D7).
+// The mails NextUp sends: the raise notice to a route owner and the loop notices.
+// A mail goes out in its recipient's language.
 import { defineMessages } from "../define";
 
 export const mail = defineMessages({
@@ -163,7 +163,7 @@ export const mail = defineMessages({
     digestLate: "late",
     digestDueTomorrow: "due tomorrow",
     digestPaused: "Waiting for an answer to your question: {titles}",
-    // ── the project draft (plan SET): the notices of a yes that opens a draft, its lead, its invitations and its kickoff
+    // ── the project draft: the notices of a yes that opens a draft, its lead, its invitations and its kickoff
     acceptedDraftIntro: "{actor} said yes. It is now {label} \"{title}\" and is being set up by {lead}.",
     acceptedNote: "{actor} adds: {note}",
     draftLeadSubject: "Lead a project: {title}",
@@ -217,7 +217,7 @@ export const mail = defineMessages({
     reminderDraftLead: "The start day of this project has passed ({when}) and it has not started. Please start it, or ask for a new date:",
     reminderDraftAboveSubject: "Not started yet: {title}",
     reminderDraftAbove: "This project should have started by {when} and has not. Keep it with a new date, hand the lead on or stop it:",
-    // ── features/ai/budget-mail.ts (decision Q7.6)
+    // ── features/ai/budget-mail.ts
     aiBudgetSubject: "AI budget of {company} at {level} %",
     aiBudgetIntro: "{company} has used {level} % of this month's AI budget.",
     aiBudgetSpent: "Spent: {spent} of {cap} ({share} %).",
@@ -386,7 +386,7 @@ export const mail = defineMessages({
     digestLate: "überfällig",
     digestDueTomorrow: "morgen fällig",
     digestPaused: "Wartet auf eine Antwort auf Ihre Frage: {titles}",
-    // ── the project draft (plan SET): the notices of a yes that opens a draft, its lead, its invitations and its kickoff
+    // ── the project draft: the notices of a yes that opens a draft, its lead, its invitations and its kickoff
     acceptedDraftIntro: "{actor} hat Ja gesagt. Es ist jetzt {label} „{title}“ und wird von {lead} aufgesetzt.",
     acceptedNote: "{actor} ergänzt: {note}",
     draftLeadSubject: "Ein Projekt leiten: {title}",

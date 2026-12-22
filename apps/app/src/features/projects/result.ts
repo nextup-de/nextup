@@ -1,4 +1,4 @@
-// What a result needs that more than one RES task asks. Pure: a project and the loop rules in, an answer out. The one
+// What a result needs that more than one place asks. Pure: a project and the loop rules in, an answer out. The one
 // place that knows when a reward is possible, which baseline waits for a second person, and which steps are still open.
 import { usersOfRole, type Me } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
@@ -44,7 +44,7 @@ export const openStepsOf = (p: Pick<ReducedProject, "steps">): Step[] => p.steps
 
 /**
  * Does an event that names a revision (a confirmation, a questioning, a re-entry) mean the one that stands now? A missing name is every
- * event stored before RES: it meant the revision that stood when it was written, so it always matches. A name that differs belongs to a
- * replaced revision and never confirms its replacement (RES review, 12 Nov). `current` is Baseline.eventId or Measure.eventId.
+ * event stored before revisions had names: it meant the revision that stood when it was written, so it always matches. A name that differs belongs to a
+ * replaced revision and never confirms its replacement. `current` is Baseline.eventId or Measure.eventId.
  */
 export const revisionMatches = (named: string | undefined, current: string | null | undefined): boolean => named === undefined || named === (current ?? undefined);

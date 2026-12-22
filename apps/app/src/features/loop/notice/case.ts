@@ -195,7 +195,7 @@ const caseDecidedNotice: NoticeBuilder = ({ ev, state, pl, kase, send, caseLink,
   const d = kase?.decided;
   // One decision per case: a later event is not the one that decided it.
   if (!kase || !d || (ev.actorUserId ?? null) !== d.byUserId) return;
-  // A decision while the case was in discussion ends it: everyone invited who did not decline hears the answer (P4.5).
+  // A decision while the case was in discussion ends it: everyone invited who did not decline hears the answer.
   // After the people the decision is about, so a person who is also a lead is told as the lead.
   const endDiscussion = () => {
     if (kase.discussion === null) return;

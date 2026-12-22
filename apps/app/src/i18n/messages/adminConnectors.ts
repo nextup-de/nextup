@@ -1,4 +1,4 @@
-// Console: connectors (ITC-A1).
+// Console: connectors.
 import { defineMessages } from "../define";
 
 export const adminConnectors = defineMessages({

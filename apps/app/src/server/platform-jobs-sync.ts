@@ -5,7 +5,7 @@
 // Each job id runs once: the answer is kept in memory, and a repeat gets the old answer again. The
 // answer is { id, ok, code? } and nothing else - no name, email or login code ever goes back.
 // Without OPS_URL / OPS_TOKEN nothing happens. An admin from before the endpoint answers 404.
-// The same logic as the /admin actions (server/actions/admin.ts), which ITC-C1 removes. Not a
+// The same logic as the /admin actions (server/actions/admin.ts). Not a
 // "use server" module.
 import {
   PLATFORM_JOBS_CONTRACT_VERSION,

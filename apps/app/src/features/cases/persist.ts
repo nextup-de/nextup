@@ -64,6 +64,12 @@ export function logFromRows(rows: readonly EventRow[], day: number): EventLog {
   return { events: rows.map(toEvent), day: day | 0 };
 }
 
+/** The project an event's payload names, or null. */
+export const projectIdOf = (payload: unknown): string | null => {
+  const id = (payload as { projectId?: unknown } | null)?.projectId;
+  return typeof id === "string" ? id : null;
+};
+
 /** The cursor a caller should poll from next. */
 export function cursorOf(rows: readonly EventRow[], since: number): number {
   return rows.reduce((max, r) => (r.seq > max ? r.seq : max), since);

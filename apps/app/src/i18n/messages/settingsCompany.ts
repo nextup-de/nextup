@@ -1,4 +1,4 @@
-// Settings: Company, Rules and Calendar (ADM-A1).
+// Settings: Company, Rules and Calendar.
 import { defineMessages } from "../define";
 
 export const settingsCompany = defineMessages({

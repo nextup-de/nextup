@@ -1,4 +1,4 @@
-// Settings: Go-live (PIL-G1). The stage, the checklist, the switch dialogs and the check lines of PIL D9.
+// Settings: Go-live. The stage, the checklist, the switch dialogs and the check lines.
 import { defineMessages } from "../define";
 
 export const settingsGoLive = defineMessages({

@@ -1,4 +1,4 @@
-// Settings: Org and Routing editors (ADM-B1).
+// Settings: Org and Routing editors.
 import { defineMessages } from "../define";
 
 export const settingsOrg = defineMessages({

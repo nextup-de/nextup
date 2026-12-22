@@ -1,5 +1,5 @@
 // A short-lived, per-process memory for the reads every page of a company repeats: its structure, seats,
-// people links, rules, calendar and tenant row. About thirty queries of a page's thirty-odd are these (TST-FL1-1);
+// people links, rules, calendar and tenant row. About thirty queries of a page's thirty-odd are these;
 // the rest (the viewer's events, the session check, the page's own reads) are never kept here.
 //
 // Off unless COMPANY_CACHE_MS is a positive number of milliseconds (the stack sets it; tests and `npm run dev` do
