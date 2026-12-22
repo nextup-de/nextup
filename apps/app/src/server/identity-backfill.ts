@@ -9,6 +9,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import { getDb } from "@/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";
 import { loadSeats } from "@/lib/db/holders";
+import { byId, readAll } from "@/lib/db/paged";
 import { isRecord } from "@/lib/utils/guards";
 
 type Row = { id: string; type: string; actor: string; actorUserId: string | null; payload: unknown };
@@ -47,18 +48,26 @@ function payloadIds(type: string, p: EventPayload, users: readonly DemoUser[], s
  */
 export async function backfillIdentity(): Promise<{ slug: string; line: string }[]> {
   const db = getDb();
+  // small table: the companies of one stack
   const companies = await db.company.findMany({ select: { id: true, slug: true }, orderBy: { slug: "asc" } });
+  // Everyone of every company in one read; binding the seats below changes no user.
+  const everyone = await readAll(
+    (page) => db.user.findMany({ where: { companyId: { in: companies.map((c) => c.id) } }, select: { id: true, name: true, handle: true, companyId: true }, orderBy: { id: "asc" }, ...page }),
+    byId,
+  );
+  const usersOf = new Map<string, DemoUser[]>();
+  for (const { companyId, ...u } of everyone) usersOf.set(companyId, [...(usersOf.get(companyId) ?? []), u]);
   const out: { slug: string; line: string }[] = [];
   for (const company of companies) {
     const companyId = company.id;
     const { seatsLinked, seedBound } = await bindDemoCompany(companyId);
-    const users: DemoUser[] = await db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true } });
+    const users = usersOf.get(companyId) ?? [];
     const seats = await loadSeats(companyId);
-    const rows: Row[] = await db.caseEvent.findMany({
-      where: { companyId },
-      orderBy: { seq: "asc" },
-      select: { id: true, type: true, actor: true, actorUserId: true, payload: true },
-    });
+    // sequential: one company's log in memory at a time
+    const rows: Row[] = await readAll(
+      (page) => db.caseEvent.findMany({ where: { companyId }, orderBy: { seq: "asc" }, select: { id: true, type: true, actor: true, actorUserId: true, payload: true }, ...page }),
+      byId,
+    );
 
     let events = 0;
     for (const r of rows) {
@@ -66,6 +75,7 @@ export async function backfillIdentity(): Promise<{ slug: string; line: string }
       const ids = isPayload(r.payload) ? payloadIds(r.type, r.payload, users, seats) : {};
       const payloadChanged = Object.keys(ids).length > 0;
       if (actorUserId === null && !payloadChanged) continue;
+      // sequential: each event gets its own ids; a one-off run
       await db.caseEvent.update({
         where: { id: r.id, companyId },
         data: {
