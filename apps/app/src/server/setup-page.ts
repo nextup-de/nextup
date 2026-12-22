@@ -12,6 +12,7 @@ import { consoleHrefFor } from "@/lib/db/people";
 import { loadCompanyRules } from "@/lib/db/rules";
 import { appHost, companyPrefix } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { loadMembers } from "@/server/actions/members";
 import { companyAdminOf } from "@/server/actions/settings/guard";
@@ -67,7 +68,7 @@ export async function loadSetupPage(slug: string, step: SetupStep): Promise<Setu
       select: { vision: true, mission: true, principles: true, businessModel: true, complianceRules: true },
     }),
     loadKnowledge(admin.companyId),
-    db.user.findMany({ where: { companyId: admin.companyId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    readAll((page) => db.user.findMany({ where: { companyId: admin.companyId, active: true }, select: { id: true, name: true }, orderBy: [{ name: "asc" }, { id: "asc" }], ...page }), byId),
     loadMembers(slug),
     loadCompanyRules(admin.companyId),
     loadCalendar(admin.companyId),
