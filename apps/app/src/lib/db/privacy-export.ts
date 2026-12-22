@@ -5,6 +5,7 @@ import type { Row, ExportRows } from "@/features/privacy/types";
 import { getDb } from "@/lib/db/client";
 import type { OutboxDraft } from "@/lib/db/outbox";
 import type { Tx } from "@/lib/db/org-edit";
+import { byId, readAll } from "@/lib/db/paged";
 
 export type DataExportRow = Prisma.DataExportGetPayload<{ omit: { file: true } }>;
 /** The plain client or a `$transaction` client. */
@@ -16,8 +17,11 @@ const rows = (x: unknown[]): Row[] => x as Row[];
 async function identitiesOf(companyId: string): Promise<Record<string, string>> {
   const db = getDb();
   const [users, pseudonyms] = await Promise.all([
-    db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true } }),
-    db.pseudonym.findMany({ where: { companyId }, select: { userId: true, label: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId),
+    readAll(
+      (page) => db.pseudonym.findMany({ where: { companyId }, select: { userId: true, label: true }, orderBy: { userId: "asc" }, ...page }),
+      (p: { userId: string }) => ({ companyId_userId: { companyId, userId: p.userId } }),
+    ),
   ]);
   const out: Record<string, string> = {};
   for (const u of users) out[u.id] = u.handle || u.name;
@@ -35,19 +39,24 @@ export async function companyExportRows(companyId: string): Promise<ExportRows> 
   const w = { where: { companyId } };
   const [company, identities, users, companyProfile, companyContextRun, orgUnits, orgRoles, seats, routingRules, goals, companyRules, floorAreas, floorDevices, calendar, companyConfig, events, caseViews, assistTurns, ideaDrafts, tickets, ticketReplies, integrations, auditEvents, retentionRules, privacyPolicy] = await Promise.all([
     head(companyId), identitiesOf(companyId),
-    db.user.findMany({ ...w, omit: USER_OMIT, orderBy: { createdAt: "asc" } }),
-    db.companyProfile.findMany(w), db.companyContextRun.findMany(w), db.orgUnit.findMany(w), db.orgRole.findMany(w), db.orgRoleHolder.findMany(w),
-    db.routingRule.findMany(w), db.goal.findMany(w), db.companyRule.findMany(w), db.floorArea.findMany(w),
-    db.floorDevice.findMany({ ...w, omit: { tokenHash: true, pairCodeHash: true } }),
-    db.companyCalendar.findMany(w), db.companyConfig.findMany(w),
-    db.caseEvent.findMany({ ...w, orderBy: { seq: "asc" } }),
-    db.caseView.findMany(w), db.assistTurn.findMany({ ...w, orderBy: { createdAt: "asc" } }),
-    db.ideaDraft.findMany({ where: { companyId, status: "published" } }),
-    db.ticket.findMany({ ...w, omit: { screenshot: true, screenshotMime: true }, orderBy: { number: "asc" } }),
-    db.ticketReply.findMany(w),
-    db.integration.findMany({ ...w, omit: { secretSealed: true, webhookSecretSealed: true } }),
-    db.auditEvent.findMany({ ...w, orderBy: [{ at: "asc" }, { id: "asc" }] }),
-    db.retentionRule.findMany(w), db.privacyPolicy.findMany(w),
+    readAll((page) => db.user.findMany({ ...w, omit: USER_OMIT, orderBy: [{ createdAt: "asc" }, { id: "asc" }], ...page }), byId),
+    db.companyProfile.findMany(w), db.companyContextRun.findMany(w), db.orgUnit.findMany(w), db.orgRole.findMany(w), // small table: one company's profile and structure
+    readAll((page) => db.orgRoleHolder.findMany({ ...w, orderBy: { id: "asc" }, ...page }), byId),
+    db.routingRule.findMany(w), db.goal.findMany(w), db.companyRule.findMany(w), db.floorArea.findMany(w), // small table: one company's settings
+    db.floorDevice.findMany({ ...w, omit: { tokenHash: true, pairCodeHash: true } }), // small table: one company's floor devices
+    db.companyCalendar.findMany(w), db.companyConfig.findMany(w), // small table: one row each
+    readAll((page) => db.caseEvent.findMany({ ...w, orderBy: { seq: "asc" }, ...page }), byId),
+    readAll(
+      (page) => db.caseView.findMany({ ...w, orderBy: { caseId: "asc" }, ...page }),
+      (v: { caseId: string }) => ({ companyId_caseId: { companyId, caseId: v.caseId } }),
+    ),
+    readAll((page) => db.assistTurn.findMany({ ...w, orderBy: [{ createdAt: "asc" }, { id: "asc" }], ...page }), byId),
+    readAll((page) => db.ideaDraft.findMany({ where: { companyId, status: "published" }, orderBy: { id: "asc" }, ...page }), byId),
+    readAll((page) => db.ticket.findMany({ ...w, omit: { screenshot: true, screenshotMime: true }, orderBy: [{ number: "asc" }, { id: "asc" }], ...page }), byId),
+    readAll((page) => db.ticketReply.findMany({ ...w, orderBy: { id: "asc" }, ...page }), byId),
+    db.integration.findMany({ ...w, omit: { secretSealed: true, webhookSecretSealed: true } }), // small table: one company's connectors
+    readAll((page) => db.auditEvent.findMany({ ...w, orderBy: [{ at: "asc" }, { id: "asc" }], ...page }), byId),
+    db.retentionRule.findMany(w), db.privacyPolicy.findMany(w), // small table: one company's privacy settings
   ]);
   return {
     company, exportedAt: new Date(), identities,
@@ -65,20 +74,21 @@ export async function companyExportRows(companyId: string): Promise<ExportRows> 
 export async function personExportRows(companyId: string, userId: string): Promise<ExportRows> {
   const db = getDb();
   const w = { companyId };
+  // bounded: one person's tickets and drafts
   const tickets = await db.ticket.findMany({ where: { ...w, reporterId: userId }, orderBy: { number: "asc" } });
-  const drafts = await db.ideaDraft.findMany({ where: { ...w, userId } });
+  const drafts = await db.ideaDraft.findMany({ where: { ...w, userId } }); // bounded: one person's drafts
   const [company, identities, users, seats, events, caseViews, ticketReplies, notifyPreferences, connections, auditEvents, assistTurns, ideaTurns] = await Promise.all([
     head(companyId), identitiesOf(companyId),
-    db.user.findMany({ where: { ...w, id: userId }, omit: USER_OMIT }),
-    db.orgRoleHolder.findMany({ where: { ...w, userId } }),
-    db.caseEvent.findMany({ where: { ...w, actorUserId: userId }, orderBy: { seq: "asc" } }),
-    db.caseView.findMany({ where: { ...w, fromUserId: userId } }),
-    db.ticketReply.findMany({ where: { ...w, ticketId: { in: tickets.map((t) => t.id) } } }),
-    db.notifyPreference.findMany({ where: { ...w, userId } }),
-    db.connection.findMany({ where: { ...w, userId }, select: { id: true, userId: true, provider: true, lastUsedAt: true, createdAt: true, updatedAt: true } }),
-    db.auditEvent.findMany({ where: { ...w, OR: [{ actorUserId: userId }, { targetId: userId }] }, orderBy: [{ at: "asc" }, { id: "asc" }] }),
-    db.assistTurn.findMany({ where: { ...w, userId }, orderBy: { createdAt: "asc" } }),
-    db.ideaTurn.findMany({ where: { ...w, draftId: { in: drafts.map((d) => d.id) } } }),
+    db.user.findMany({ where: { ...w, id: userId }, omit: USER_OMIT }), // bounded: one person
+    db.orgRoleHolder.findMany({ where: { ...w, userId } }), // bounded: one person's seats
+    readAll((page) => db.caseEvent.findMany({ where: { ...w, actorUserId: userId }, orderBy: { seq: "asc" }, ...page }), byId),
+    db.caseView.findMany({ where: { ...w, fromUserId: userId } }), // bounded: the cases one person raised
+    db.ticketReply.findMany({ where: { ...w, ticketId: { in: tickets.map((t) => t.id) } } }), // bounded: the replies on one person's tickets
+    db.notifyPreference.findMany({ where: { ...w, userId } }), // bounded: one person's preferences
+    db.connection.findMany({ where: { ...w, userId }, select: { id: true, userId: true, provider: true, lastUsedAt: true, createdAt: true, updatedAt: true } }), // bounded: one person's connections
+    readAll((page) => db.auditEvent.findMany({ where: { ...w, OR: [{ actorUserId: userId }, { targetId: userId }] }, orderBy: [{ at: "asc" }, { id: "asc" }], ...page }), byId),
+    readAll((page) => db.assistTurn.findMany({ where: { ...w, userId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], ...page }), byId),
+    db.ideaTurn.findMany({ where: { ...w, draftId: { in: drafts.map((d) => d.id) } } }), // bounded: the turns of one person's drafts
   ]);
   return {
     company, exportedAt: new Date(), identities,
@@ -105,7 +115,7 @@ export async function markFailed(companyId: string, id: string, error: string): 
 
 /** The company's exports, newest first, without file bytes. */
 export function listExports(companyId: string): Promise<DataExportRow[]> {
-  return getDb().dataExport.findMany({ where: { companyId }, omit: { file: true }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
+  return readAll((page) => getDb().dataExport.findMany({ where: { companyId }, omit: { file: true }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], ...page }), byId);
 }
 
 export function getExport(companyId: string, id: string): Promise<DataExportRow | null> {
@@ -130,6 +140,7 @@ export async function exportFile(companyId: string, id: string, now: Date): Prom
 /** Of these exports, the ones whose file was downloaded at least once (by the audit log). */
 export async function downloadedExportIds(companyId: string, ids: string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
+  // bounded: one row for each of the exports given
   const rows = await getDb().auditEvent.findMany({
     where: { companyId, action: "audit.privacy.downloaded", targetKind: "export", targetId: { in: ids } },
     select: { targetId: true }, distinct: ["targetId"],
