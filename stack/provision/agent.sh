@@ -43,6 +43,7 @@ umask 077
 
 here="$(cd "$(dirname "$0")" && pwd)"
 stack="$(dirname "$here")"
+source "$stack/lib/common.sh"
 home_dir="${NEXTUP_HOME:-$HOME/nextup}"
 config="${NEXTUP_PROVISION_ENV:-$home_dir/provision/.env}"
 export NEXTUP_INSTANCES="${NEXTUP_INSTANCES:-$home_dir/instances}"
@@ -197,7 +198,7 @@ run_watched() {
 }
 
 [[ "$action" =~ ^(create|credentials|restart|stop|purge|promote|unpin)$ ]] || fail "action '$action' is not allowed"
-[[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$ ]] || fail "bad slug"
+valid_slug "$slug" || fail "bad slug"
 if [ "$action" = promote ] || [ "$action" = unpin ]; then
   # May name a reserved slug (demo): they only ever move an installed release-track stack (checked
   # below), and only to a commit that passed staging. Port and stage come from the box, never from the job.

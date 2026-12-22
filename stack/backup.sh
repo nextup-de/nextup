@@ -29,7 +29,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 instances="${NEXTUP_INSTANCES:-$here/instances}"
 # Outside the repo by default, so a laptop never has backups in the working tree.
 backups="${NEXTUP_BACKUPS:-$HOME/nextup-backups}"
-restic_image="restic/restic:0.19.1"
+source "$here/lib/restic.sh"
 slug="${1:?usage: stack/backup.sh SLUG|all backup|snapshots|pre-migrate SHA|restore-test [ID]|restore ID}"
 action="${2:?usage: stack/backup.sh SLUG|all backup|snapshots|pre-migrate SHA|restore-test [ID]|restore ID}"
 snap="${3:-latest}"
@@ -72,24 +72,10 @@ if [ -z "$(get RESTIC_PASSWORD)" ]; then
   log "added RESTIC_REPOSITORY and RESTIC_PASSWORD to $env_file - copy the password off this machine"
 fi
 repo="$(get RESTIC_REPOSITORY)"
-export RESTIC_PASSWORD="$(get RESTIC_PASSWORD)"
-# S3 credentials for restic, only when set. Never the app's AWS_* lines.
-s3_env=()
-if [ -n "$(get BACKUP_S3_ACCESS_KEY_ID)" ] && [ -n "$(get BACKUP_S3_SECRET_ACCESS_KEY)" ]; then
-  export AWS_ACCESS_KEY_ID="$(get BACKUP_S3_ACCESS_KEY_ID)" AWS_SECRET_ACCESS_KEY="$(get BACKUP_S3_SECRET_ACCESS_KEY)"
-  s3_env=(-e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY)
-else
-  unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
-fi
-
-# restic runs in a container. A local repository is mounted at /repo; any other kind is passed on.
+restic_s3 "$(get BACKUP_S3_ACCESS_KEY_ID)" "$(get BACKUP_S3_SECRET_ACCESS_KEY)"
 restic() {
-  local mounts=() target="$repo"
-  if [[ "$repo" = /* ]]; then mkdir -p "$repo"; mounts=(-v "$repo:/repo"); target=/repo; fi
-  # As the calling user, so restored files and a local repository stay ours, not root's.
-  docker run --rm --user "$(id -u):$(id -g)" -e RESTIC_CACHE_DIR=/tmp/restic-cache \
-    -e RESTIC_PASSWORD -e RESTIC_REPOSITORY="$target" ${s3_env[@]+"${s3_env[@]}"} --hostname "nextup-$slug" \
-    ${mounts[@]+"${mounts[@]}"} ${extra_mounts[@]+"${extra_mounts[@]}"} "$restic_image" "$@"
+  restic_opts=(--hostname "nextup-$slug" ${extra_mounts[@]+"${extra_mounts[@]}"})
+  restic_run "$repo" "$(get RESTIC_PASSWORD)" "$@"
 }
 extra_mounts=()
 

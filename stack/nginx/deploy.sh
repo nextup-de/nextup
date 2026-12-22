@@ -43,6 +43,7 @@
 # moved; a stack without one set up yet, or with its database down, moves without.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
+source "$here/../lib/common.sh"
 export NEXTUP_INSTANCES="${NEXTUP_INSTANCES:-$HOME/nextup/instances}"
 log="${NEXTUP_DEPLOY_LOG:-$HOME/nextup/deploy.log}"
 backup_log="${NEXTUP_BACKUP_LOG:-$HOME/nextup/backup.log}"
@@ -75,22 +76,17 @@ action="${args[0]:-}" tag="${args[1]:-}"
 repo="${NEXTUP_REPO:-nextup-de/nextup}"
 stack_root="$(dirname "$here")"
 
-# stack/ at one commit, from GitHub into DEST (which must not exist yet).
-fetch_stack() {
-  local ref="$1" dest="$2" tmp
-  tmp="$(mktemp -d)"
-  curl -fsSL --max-time 60 "https://codeload.github.com/$repo/tar.gz/$ref"     | tar xz -C "$tmp" --wildcards '*/stack/' || { rm -rf "$tmp"; echo "!! could not fetch stack/ at $ref"; return 1; }
-  rm -rf "$dest"; mv "$tmp"/*/stack "$dest"; rm -rf "$tmp"
-  [ -x "$dest/nginx/add-stack.sh" ] && [ -f "$dest/compose.yml" ] || { rm -rf "$dest"; echo "!! stack/ at $ref looks wrong"; return 1; }
-  # Never let a download carry secrets or instances in.
-  rm -rf "$dest/instances"
+# stack/ at one commit, from GitHub into DEST.
+fetch_commit() {  # sha dest
+  fetch_stack "https://codeload.github.com/$repo/tar.gz/$1" "$2" nginx/add-stack.sh compose.yml \
+    || { echo "!! could not fetch a complete stack/ at $1"; return 1; }
 }
 
 # stack/ at exactly the commit being deployed, so scripts and images always match. Swapped in
 # with mv: this script keeps running from the old copy's already-open file.
 sync_stack() {
   local ref="$1" new="$stack_root.new"
-  fetch_stack "$ref" "$new" || return 1
+  fetch_commit "$ref" "$new" || return 1
   rm -rf "$stack_root.prev"; mv "$stack_root" "$stack_root.prev"; mv "$new" "$stack_root"
   echo "stack/ now at $ref (previous in $stack_root.prev)"
 }
@@ -144,12 +140,9 @@ set_conf() {  # slug port stage KEY [value]
 own_copy() {  # slug sha
   local dir="$NEXTUP_INSTANCES/$1"
   mkdir -p "$dir"
-  fetch_stack "$2" "$dir/stack.new" || return 1
+  fetch_commit "$2" "$dir/stack.new" || return 1
   rm -rf "$dir/stack"; mv "$dir/stack.new" "$dir/stack"
 }
-
-# CI logs are no place for secrets: drop the admin code and any login codes.
-hide_codes() { grep -vE 'code:|[a-z0-9]+-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\s*$' || true; }
 
 # The shas in a list file, and whether one is in it.
 last_in() { [ -f "$1" ] && tail -n 1 "$1" | cut -d' ' -f1 || true; }
@@ -354,7 +347,7 @@ case "$action" in
     # Move one stack to one commit and pin it there. Also its first install. A pin is a commit,
     # never the moving `main`.
     slug="$tag"; tag="${args[2]:-}"; extra=("${args[@]:3}")
-    [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$ ]] && [[ "$tag" =~ ^[0-9a-f]{7}$ ]] \
+    valid_slug "$slug" && [[ "$tag" =~ ^[0-9a-f]{7}$ ]] \
       || { echo "usage: promote <slug> <7-char commit sha> [install.sh options]" >&2; exit 2; }
     # install.sh options (--name on the first install) only by hand, never from the CI key.
     [ -z "${SSH_ORIGINAL_COMMAND:-}" ] || [ "${#extra[@]}" -eq 0 ] || { echo "promote: no options over ssh" >&2; exit 2; }
@@ -386,7 +379,7 @@ case "$action" in
     # backup first, then the stack runs from the shared stack/ (or its track's own copy) again
     # and every later stage or release moves it. Pinning it again is a `promote`.
     slug="$tag"
-    [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$ ]] || { echo "usage: unpin <slug>" >&2; exit 2; }
+    valid_slug "$slug" || { echo "usage: unpin <slug>" >&2; exit 2; }
     read -r _ port stage track < <(known | awk -v s="$slug" '$1 == s') || true
     [ -n "${port:-}" ] || { echo "unpin: '$slug' is neither in ports.md nor in a stack.conf" >&2; exit 2; }
     [ -f "$NEXTUP_INSTANCES/$slug/.env" ] || { echo "unpin: $slug is not installed" >&2; exit 2; }
