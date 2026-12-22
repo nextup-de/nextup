@@ -11,6 +11,9 @@ import type { Tx } from "./integrations";
 import { walkLog, type WalkSeed } from "./log-walk";
 import { projectCases } from "./projections/case-view";
 
+const lockCase = (tx: Tx, companyId: string, id: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${companyId + ":" + id}::text, 0::bigint))`;
+
 /** The case's log and everything that decides it (walkLog), read inside the transaction. Labels are not relabelled: nothing here shows them. */
 async function loadAround(tx: Tx, companyId: string, seed: WalkSeed, caseId: string, now: Date): Promise<EventLog> {
   const company = await tx.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
@@ -27,7 +30,7 @@ export async function withCaseLock<T>(
   companyId: string, seed: WalkSeed, caseId: string, fn: (tx: Tx, log: EventLog) => Promise<T>, now: Date = new Date(),
 ): Promise<T> {
   const result = await getDb().$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${companyId + ":" + caseId}::text, 0::bigint))`;
+    await lockCase(tx, companyId, caseId);
     return fn(tx, await loadAround(tx, companyId, seed, caseId, now));
   });
   try {
@@ -36,6 +39,25 @@ export async function withCaseLock<T>(
     console.error("projectCases failed", err);
   }
   return result;
+}
+
+/**
+ * For an event that was checked against `checked` before its transaction began (appendEventRow's `along`): takes the lock of its
+ * targets and, when their log has changed since, asks `refusal` again with the log as it is now. A refusal throws, and the
+ * event goes with the transaction. The event itself is in the log already and is left out of what `refusal` sees.
+ */
+export async function recheckLocked(
+  tx: Tx, companyId: string, seed: WalkSeed, event: { id: string; targets: readonly (string | null | undefined)[] }, checked: EventLog, refusal: (log: EventLog) => string | null,
+): Promise<void> {
+  // One order for everybody, so two events that name the same two targets never wait for each other.
+  const ids = [...new Set(event.targets.filter((t): t is string => typeof t === "string" && t !== ""))].sort();
+  if (ids.length === 0) return;
+  for (const id of ids) await lockCase(tx, companyId, id); // sequential: the order is the point
+  const rows = (await walkLog(tx, companyId, seed, ids)).filter((r) => r.id !== event.id);
+  const seen = new Set(checked.events.map((e) => e.id));
+  if (rows.length === seen.size && rows.every((r) => seen.has(r.id))) return;
+  const why = refusal(logFromRows(rows, checked.day));
+  if (why !== null) throw new Error(why);
 }
 
 /** One event to insert: the id is the caller's (a retry collides on it), `idemKey` makes a second write of the same decision impossible. */
