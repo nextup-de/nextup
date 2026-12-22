@@ -148,10 +148,12 @@ type Props = {
   initialLog?: EventLog;
   /** Server mode: who is signed in. Absent means the localStorage demo. */
   viewer?: ViewerInfo | null;
+  /** Server mode: what the log stood at when it was read (lib/db/viewer-changes.ts); the poll refreshes on another one. */
+  changeMark?: string;
   children: React.ReactNode;
 };
 
-export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, children }: Props) {
+export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, changeMark, children }: Props) {
   const serverMode = Boolean(viewer);
   const router = useRouter();
   const pathname = usePathname();
@@ -187,7 +189,7 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
   const { motion, roundCorners, blackAccent, dots, dotsCustom } = usePageLook(persisted.prefs);
 
   const [today] = useState(() => new Date()); // views render dates only once `ready`, so server/client never disagree on screen
-  const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, serverMode });
+  const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, slug, serverMode, changeMark });
   const { q, setQ, pop, setPop, sheet, setSheet, toast, menu, setMenu, dev, setDev, showToast, closeAll } = useShellUi();
 
   const S = useMemo(() => reduce(seed, log), [seed, log]);
