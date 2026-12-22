@@ -58,7 +58,7 @@ export function isPrivateAddress(address: string): boolean {
 
 /**
  * A host that is refused before any lookup: an IP address in a blocked range, `localhost` and names under `.localhost`,
- * `.local` and `.internal`. Other names are checked once they are resolved (server/outbound.ts).
+ * `.local` and `.internal`. Other names are checked once they are resolved (lib/outbound.ts).
  */
 export function isPrivateHostLiteral(hostname: string): boolean {
   const host = hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();

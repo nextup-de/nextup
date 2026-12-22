@@ -1,6 +1,6 @@
 // The raise-page assistant: one question in, one checked answer out. docs/ASSISTANT.md.
 //
-// Pure orchestration - the model sits behind `Provider` (src/server/assist/provider.ts has the
+// Pure orchestration - the model sits behind `Provider` (src/server/ai/bedrock.ts has the
 // Bedrock one; mock.ts here needs no network), the documents behind ToolContext.searchDocuments.
 // The order is the compliance story, so it is spelled out once, here:
 //   1. redact the question (and the earlier turns) - names become roles, secrets become [secret];

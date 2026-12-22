@@ -41,7 +41,7 @@
   .notes, .input, .cell { font-size: var(--nh-fs-input); }
 }
 
-/* An idea's files (FilesCard). */
+/* A boxed list of rows (the Links tool's list, .files). */
 .count { font-size: var(--nh-fs-sm); color: var(--nh-mute); }
 .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--nh-line-soft); border-radius: var(--radius-xs, 6px); }
 .file { display: flex; align-items: center; gap: var(--nh-sp-12); min-height: 44px; padding: 0 var(--nh-sp-12); border-top: 1px solid var(--nh-line-soft); }

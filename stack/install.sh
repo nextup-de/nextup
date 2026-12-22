@@ -315,7 +315,7 @@ if [ -n "$entra_id" ]; then
 fi
 
 # The company's Entra tenant, new or existing instance: the line is set (or replaced) in the .env. The
-# migrate service copies it into the company once (apps/app/src/lib/db/bootstrap-company.ts); a tenant
+# migrate service copies it into the company once (apps/app/src/server/bootstrap-company.ts); a tenant
 # set or removed in /admin is never overwritten. A demo stage's company comes from the seed instead.
 if [ -n "$entra_tenant" ]; then
   if grep -q '^SEED_DEMO=true$' "$env_file"; then

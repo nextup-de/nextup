@@ -239,7 +239,7 @@ test.describe("OVL acceptance: an away holder is covered and an overloaded desk 
     const pinned = `${SLUG}-pinned`;
 
     // ── what the clock left behind: a case escalated to the seat above desk C and left alone ───────────────────────
-    // Written the way the clock writes it (clk-escalation.test.ts): raised long ago, past its answer date the deadline fact, then the escalation fact naming the
+    // Written the way the clock writes it (tests/db/clock-escalation.test.ts): raised long ago, past its answer date the deadline fact, then the escalation fact naming the
     // seat above, then the hand-over to it by system:clock with why "escalation" and the clock's own keys; nobody touched the case since. With the facts there,
     // no later clock run has anything left to do on it. Done before the rest.
     await raise(pinned, "Scaffold case: the scaffold ties at desk C are loose", "r-c", D - 14);
