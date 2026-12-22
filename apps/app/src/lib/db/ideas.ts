@@ -31,6 +31,7 @@ export async function getDraft(companyId: string, userId: string, id: string): P
   const db = getDb();
   const d = await db.ideaDraft.findFirst({ where: { companyId, userId, id, status: { not: "discarded" } } });
   if (!d) return null;
+  // bounded: one draft's conversation
   const turns = await db.ideaTurn.findMany({ where: { companyId, draftId: id }, orderBy: { createdAt: "asc" } });
   return {
     ...summary(d),
@@ -54,10 +55,15 @@ export async function addTurns(companyId: string, userId: string, draftId: strin
   const db = getDb();
   const owned = await db.ideaDraft.count({ where: { companyId, userId, id: draftId, status: "draft" } });
   if (!owned) return false;
+  // One insert for the turns. Each is a millisecond after the one before, so getDraft reads them back in order.
+  const at = Date.now();
   await db.$transaction([
-    ...turns.map((t) => db.ideaTurn.create({
-      data: { companyId, draftId, role: t.role, text: t.text, overall: t.overall ?? null, model: t.model ?? "", promptVersion: t.promptVersion ?? "", reading: t.reading ?? undefined },
-    })),
+    ...(turns.length > 0 ? [db.ideaTurn.createMany({
+      data: turns.map((t, i) => ({
+        companyId, draftId, role: t.role, text: t.text, overall: t.overall ?? null, model: t.model ?? "", promptVersion: t.promptVersion ?? "",
+        reading: t.reading ?? undefined, createdAt: new Date(at + i),
+      })),
+    })] : []),
     db.ideaDraft.updateMany({ where: { companyId, userId, id: draftId }, data: { title: snap.title, overall: snap.overall, scores: snap.scores } }),
   ]);
   return true;

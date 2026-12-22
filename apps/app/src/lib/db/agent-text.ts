@@ -49,6 +49,7 @@ export async function loadAgentTexts(companyId: string, ids: readonly string[], 
   const wanted = [...new Set(ids)];
   if (wanted.length === 0) return new Map();
   const db: Client = tx ?? getDb();
+  // bounded: the ids it was given
   const rows = await db.agentText.findMany({ where: { companyId, id: { in: wanted } }, select: { id: true, text: true } });
   return new Map(rows.map((r) => [r.id, r.text]));
 }
