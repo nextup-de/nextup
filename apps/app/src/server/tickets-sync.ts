@@ -93,6 +93,7 @@ export function syncTickets(): Promise<void> {
   if (!ops) return Promise.resolve();
   running ??= (async () => {
     try {
+      // small table: the companies of one stack
       const companies = await getDb().company.findMany({ select: { id: true, slug: true } });
       for (const c of companies) {
         await forward(ops, c);
