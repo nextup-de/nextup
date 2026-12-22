@@ -12,12 +12,11 @@ import type { State } from "@/features/cases/reducer";
 import { DUE_KINDS } from "@/features/clock/due";
 import { APPROVAL_DUE_KINDS, approvalAfterFacts, approvalDues, REVIEW_REMIND_DAYS } from "@/features/clock/kinds/approval";
 import type { Seed } from "@/features/demo/types";
-import { APPROVAL_DUTY_TEMPLATES, APPROVAL_FOLLOWS, APPROVAL_LOOP_MAIL_TYPES, APPROVAL_LOOP_TEMPLATES, APPROVAL_LOOP_TYPES, APPROVAL_REMINDER_AUDIENCE, APPROVAL_REMINDER_KINDS, APPROVAL_REMINDER_TEXTS } from "@/features/notify/areas/approval";
+import { APPROVAL_DUTY_TEMPLATES, APPROVAL_FOLLOWS, APPROVAL_LOOP_TEMPLATES, APPROVAL_LOOP_TYPES, APPROVAL_REMINDER_AUDIENCE, APPROVAL_REMINDER_KINDS, APPROVAL_REMINDER_TEXTS } from "@/features/notify/areas/approval";
 import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { REMINDER_KINDS } from "@/features/notify/templates";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import { FIXTURES, above, TODAY } from "../../helpers/clock-fixture";
 
 it("GAT scaffold lists the four approval events as app types", () => {
@@ -44,11 +43,9 @@ it("GAT scaffold lists the three loop types with templates and mail types", () =
   expect([...APPROVAL_LOOP_TYPES]).toEqual(["case.reviewed", "case.provisional", "case.approval"]);
   for (const t of APPROVAL_LOOP_TYPES) {
     expect(LOOP_TYPES.has(t), t).toBe(true);
-    expect(LOOP_MAIL_TYPES.has(t), t).toBe(true);
     expect(LOOP_TEMPLATES, `loop.${t}`).toContain(`loop.${t}`);
     expect(FOLLOWS[`loop.${t}`], `loop.${t} follows`).toBe("loop.case.decided");
   }
-  expect([...APPROVAL_LOOP_MAIL_TYPES]).toEqual([...APPROVAL_LOOP_TYPES]);
   expect([...APPROVAL_LOOP_TEMPLATES]).toEqual(APPROVAL_LOOP_TYPES.map((t) => `loop.${t}`));
   expect(Object.keys(APPROVAL_FOLLOWS).filter((k) => k.startsWith("loop."))).toEqual(APPROVAL_LOOP_TEMPLATES);
 });

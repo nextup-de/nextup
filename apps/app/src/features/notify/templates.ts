@@ -1,5 +1,5 @@
 // The texts of the notices that are not the raise or the loop: reminders and the digest. Pure, and in
-// the recipient's language through the catalog. `raised` and `loop.*` come from composeNoticeMail and loopMails.
+// the recipient's language through the catalog. `raised` and `loop.*` come from composeNoticeMail and loopNotices.
 import { createT, type Locale } from "@/i18n";
 import { AGENT_REMINDER_KINDS, AGENT_REMINDER_TEXTS } from "./areas/agent";
 import { APPROVAL_REMINDER_KINDS, APPROVAL_REMINDER_TEXTS } from "./areas/approval";

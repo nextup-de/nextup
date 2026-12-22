@@ -38,7 +38,7 @@ A later phase adds nothing area-specific to these:
 - `apps/app/src/features/cases/events.ts`, `features/cases/persist.ts`
 - `features/clock/due.ts`, `server/scheduler/clock.ts`
 - `features/notify/plan.ts`, `digest.ts`, `templates.ts`, `channels.ts`
-- `server/loop-notice.ts`, `features/loop/notice.ts`
+- `features/loop/notice.ts`
 - `i18n/de.ts`, `i18n/en.ts`
 - `components/dashboard/DemoProvider.tsx`
 - `server/actions/events.ts`

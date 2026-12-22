@@ -3,9 +3,8 @@
 // Also what a desk does with an idea before a yes (docs/plans/2026-11-10_loop-holes.md, item 1): a question
 // and a no go to the raiser, the answer to the desk, a pass to the new desk and the raiser.
 // Pure like features/cases/notice.ts - the state after the event in, the messages out - so who gets
-// what is unit-tested without a relay. server/loop-notice.ts sends them, never blocking the event.
+// what is unit-tested without a relay. features/notify/plan.ts turns them into outbox rows, one mail per address.
 import { usersOfRole } from "@/features/auth/identity";
-import type { NoticeMail } from "@/features/cases/notice";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
 import { createT, DEFAULT_LOCALE, type Locale, type T } from "@/i18n";
@@ -20,13 +19,11 @@ import type { EventArg, NoticeCtx } from "./notice/shared";
 const undecided = (c: ReducedCase) =>
   !c.decided && !c.withdrawn && !c.merged && (c.status === "open" || c.status === "discussion" || c.status === "asked");
 
-/** A person who can get mail: their user id, their name (shown in the greeting) and the handle they post under. */
-export type Person = { id: string; name: string; email: string; handle?: string | null; manager?: boolean };
-
-/** A person a notice can be addressed to: the address is optional, a member without one still gets the in-app notice. */
-export type NoticePerson = Omit<Person, "email"> & { email: string | null };
-
-type Args = { ev: EventArg; state: State; people: Person[]; baseUrl: string };
+/**
+ * A person a notice can be addressed to: their user id, their name (shown in the greeting) and the handle they post under.
+ * The address is optional, a member without one still gets the in-app notice.
+ */
+export type NoticePerson = { id: string; name: string; email: string | null; handle?: string | null; manager?: boolean };
 
 /**
  * One notice to one person, kept by user id; `to` is their address when they have one. `link` is where its in-app copy
@@ -35,27 +32,6 @@ type Args = { ev: EventArg; state: State; people: Person[]; baseUrl: string };
  */
 /** `template`: when it is not `loop.<event type>` - a follower's copy (loop.case.following). */
 export type LoopNotice = { userId: string; to: string | null; subject: string; text: string; link: string | null; template?: string };
-
-/** One language for all mails, or the language of each recipient by address. */
-export type MailLocale = Locale | ((email: string) => Locale);
-
-/**
- * The mails after the routing: one per person with an address, never to whoever did it, never twice to one address
- * (two people sharing an address get one mail, the first in order). Built on loopNotices; callers that also
- * write for people without an address (the planner) use that directly.
- */
-export function loopMails({ ev, state, people, baseUrl }: Args, locale: MailLocale = DEFAULT_LOCALE): NoticeMail[] {
-  const actorEmail = ev.actorUserId ? people.find((p) => p.id === ev.actorUserId)?.email : undefined;
-  const seen = new Set<string>();
-  const out: NoticeMail[] = [];
-  const localeOf = (p: NoticePerson): Locale => (typeof locale === "function" ? (p.email ? locale(p.email) : DEFAULT_LOCALE) : locale);
-  for (const n of loopNotices({ ev, state, people, baseUrl }, localeOf)) {
-    if (!n.to || n.to === actorEmail || seen.has(n.to)) continue;
-    seen.add(n.to);
-    out.push({ to: n.to, subject: n.subject, text: n.text });
-  }
-  return out;
-}
 
 /** Who is told what after the routing, by user id: every addressed person, with or without an address. */
 export function loopNotices({ ev, state, people, baseUrl }: { ev: EventArg; state: State; people: readonly NoticePerson[]; baseUrl: string }, localeOf: (p: NoticePerson) => Locale = () => DEFAULT_LOCALE): LoopNotice[] {

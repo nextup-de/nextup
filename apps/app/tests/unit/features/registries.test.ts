@@ -32,7 +32,6 @@ import * as agentAreas from "@/features/notify/areas/agent";
 import * as approvalAreas from "@/features/notify/areas/approval";
 import * as overloadAreas from "@/features/notify/areas/overload";
 import { COMPANY_RULE_KEYS, MOV_SINCE_KEY } from "@/features/knowledge/rules";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import eventsSnapshot from "../helpers/registry-snapshots/events.json";
 import clockSnapshot from "../helpers/registry-snapshots/clock.json";
 import noticesSnapshot from "../helpers/registry-snapshots/notices.json";
@@ -84,7 +83,7 @@ describe("REG acceptance: every registry is composed from area files and nothing
     expect([...DUE_KINDS]).toEqual(areas);
   });
 
-  it("LOOP_TYPES, LOOP_TEMPLATES, REMINDER_KINDS, DUTY_TEMPLATES, LOOP_MAIL_TYPES and FOLLOWS hold every recorded entry and are the five area lists in order", () => {
+  it("LOOP_TYPES, LOOP_TEMPLATES, REMINDER_KINDS, DUTY_TEMPLATES and FOLLOWS hold every recorded entry and are the five area lists in order", () => {
     const loopTypes = listOf(NOTIFY, "LOOP_TYPES");
     expectCoversSnapshot("LOOP_TYPES", LOOP_TYPES, noticesSnapshot.loopTypes, loopTypes);
     expect([...LOOP_TYPES]).toEqual([...new Set(loopTypes)]);
@@ -102,9 +101,6 @@ describe("REG acceptance: every registry is composed from area files and nothing
     expectCoversSnapshot("DUTY_TEMPLATES", DUTY_TEMPLATES, noticesSnapshot.dutyTemplates, duties, ["raised"]);
     expect([...DUTY_TEMPLATES]).toEqual(["raised", ...duties]);
 
-    const mail = listOf(NOTIFY, "LOOP_MAIL_TYPES");
-    expectCoversSnapshot("LOOP_MAIL_TYPES", LOOP_MAIL_TYPES, noticesSnapshot.loopMailTypes, mail);
-    expect([...LOOP_MAIL_TYPES]).toEqual([...new Set(mail)]);
 
     const follows = mapOf(NOTIFY, "FOLLOWS");
     const recorded = noticesSnapshot.follows as Record<string, string>;
@@ -144,7 +140,6 @@ const COMPOSERS: { file: string; imports: string[] }[] = [
   { file: "src/features/notify/digest.ts", imports: AREAS.map((a) => `./areas/${a}`) },
   { file: "src/features/notify/templates.ts", imports: AREAS.map((a) => `./areas/${a}`) },
   { file: "src/features/notify/channels.ts", imports: AREAS.map((a) => `./areas/${a}`) },
-  { file: "src/server/loop-notice.ts", imports: AREAS.map((a) => `@/features/notify/areas/${a}`) },
   { file: "src/features/loop/notice.ts", imports: AREAS.map((a) => `./notice/${a}`) },
   { file: "src/components/dashboard/DemoProvider.tsx", imports: ["./demo/case-acts", "./demo/project-acts"] },
   { file: "src/server/actions/events.ts", imports: AREAS.map((a) => `./append/${a}`) },

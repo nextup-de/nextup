@@ -71,18 +71,6 @@ export async function listDevices(companyId: string): Promise<DeviceRow[]> {
   return getDb().floorDevice.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
 }
 
-export async function createDevice(
-  companyId: string,
-  input: { label: string; areaIds: string[] },
-  by: string | null,
-): Promise<DeviceRow> {
-  return getDb().floorDevice.create({ data: { companyId, label: input.label, areaIds: input.areaIds, createdBy: by } });
-}
-
-export async function setPairCode(companyId: string, deviceId: string, codeHash: string, until: Date): Promise<void> {
-  await getDb().floorDevice.updateMany({ where: { id: deviceId, companyId }, data: { pairCodeHash: codeHash, pairCodeUntil: until } });
-}
-
 /** The device a pairing code is waiting for - only while the code has not expired. */
 export async function devicePairByCode(companyId: string, codeHash: string, now: Date): Promise<DeviceRow | null> {
   return getDb().floorDevice.findFirst({ where: { companyId, pairCodeHash: codeHash, pairCodeUntil: { gt: now } } });
@@ -105,18 +93,6 @@ export async function touchDevice(companyId: string, id: string, now: Date): Pro
 }
 
 // ── Floor codes ──────────────────────────────────────────────────────────────────────────────────
-
-/** Sets or replaces a person's floor code. Throws when another person in this company already has the same code. */
-export async function setFloorCode(companyId: string, userId: string, codeHash: string, by: string | null): Promise<void> {
-  const db = getDb();
-  const user = await db.user.findFirst({ where: { id: userId, companyId }, select: { id: true } });
-  if (!user) throw new Error("The person is not part of this company.");
-  await db.floorCode.upsert({
-    where: { userId, companyId },
-    create: { userId, companyId, codeHash, createdBy: by },
-    update: { codeHash, createdBy: by, createdAt: new Date() },
-  });
-}
 
 /** The active person behind a floor code, or null. */
 export async function floorUserByCode(companyId: string, codeHash: string): Promise<{ id: string; name: string; role: string } | null> {

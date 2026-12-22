@@ -1,4 +1,3 @@
-import type { EventPayload } from "@/features/cases/events";
 import { LIMITS, PAGE_ICON_KEYS, TOOL_KINDS } from "./pages";
 import type { PageIconKey, ToolKind } from "./types";
 
@@ -42,12 +41,4 @@ export function wizard(state: WizardState, action: WizardAction): WizardState {
     case "icon": return PAGE_ICON_KEYS.includes(action.icon) ? { ...state, icon: action.icon, iconChosen: true } : state;
   }
   return { ...state, picks, icon: state.iconChosen ? state.icon : picks.length ? toolIcon[picks[0].kind] : "doc" };
-}
-
-/** Existing tools retain their identity and are moved only after this page has been persisted. */
-export function toPageAdded(state: WizardState, ids: { pageId: string; toolIds: string[] }): EventPayload {
-  if (!canCreate(state)) throw new Error("Invalid page wizard");
-  const tools = state.picks.filter((pick) => !pick.toolId);
-  if (tools.length !== ids.toolIds.length) throw new Error("Each new tool needs an id");
-  return { pageId: ids.pageId, title: state.name.trim(), icon: state.icon, tools: tools.map((pick, i) => ({ kind: pick.kind, toolId: ids.toolIds[i] })) };
 }

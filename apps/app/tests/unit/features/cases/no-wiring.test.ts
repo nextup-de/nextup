@@ -15,7 +15,6 @@ import type { InboxKind } from "@/features/inbox/types";
 import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";
 import { LOOP_TYPES } from "@/features/notify/plan";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import { caseNo } from "@/i18n/messages/caseNo";
 
 const SEED: ReduceSeed = { cases: [], ideas: [], problems: PROBLEMS, routes: LOCAL_SEED.routes, promiseDays: PROMISE_DAYS, seats: LOCAL_SEED.seats };
@@ -36,14 +35,12 @@ describe("NOR scaffold", () => {
       expect(LOOP_TEMPLATES, t).toContain(`loop.${t}`);
       expect(FOLLOWS[`loop.${t}`], t).toBe("loop.case.decided");
       expect(LOOP_TYPES.has(t), t).toBe(true);
-      expect(LOOP_MAIL_TYPES.has(t), t).toBe(true);
     }
   });
 
   it("case.invite.declined sends no mail and is no loop template", () => {
     expect(LOOP_TEMPLATES).not.toContain("loop.case.invite.declined");
     expect(LOOP_TYPES.has("case.invite.declined")).toBe(false);
-    expect(LOOP_MAIL_TYPES.has("case.invite.declined")).toBe(false);
   });
 
   it("reminder.appeal is a duty and follows reminder.deadline; reminder.view follows reminder.checkin", () => {

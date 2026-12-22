@@ -49,7 +49,7 @@ of the case's seat; start and measure, the project's lead; confirm, every manage
 without an address (and no Teams chat) still gets the mail row, written as `failed` with "no mail address for <name>",
 so Settings → Notifications shows that a notice reached nobody; in a sandbox, or with the switch off, it is `skipped`
 like every other row. For a raise, the pairing key `notify:<eventId>` goes to the first holder who can be reached.
-Loop mails (`loop.*`) still go only to people with an address. Who gets which is decided by the pure `loopMails`
+Loop mails (`loop.*`) still go only to people with an address. Who gets which is decided by the pure `loopNotices`
 (`src/features/loop/notice.ts`): a question (`case.asked`) and a no go to the raiser; the answer (`case.answered`) goes to
 every holder of the case's desk and to who asked; a pass by a person (`case.handed`) goes to every holder of the new desk
 and to the raiser; a withdrawn idea (`case.withdrawn`) goes to every holder of its desk and everyone invited to its
@@ -218,8 +218,9 @@ earlier opt-out covers it; the profile switch writes a row for every template of
 
 ## Subscriptions
 
-`WebhookSubscription` rows (`url`, sealed `secrets`, `events`, `on`) are written with `saveSubscription`
-(`src/lib/db/webhooks.ts`). The editor and the failed-messages view belong to ADM.
+`WebhookSubscription` rows (`url`, sealed `secrets`, `events`, `on`) are written by the editor in Settings
+(`src/server/actions/settings/webhooks.ts`) and read with `subscriptionsOf` (`src/lib/db/webhooks.ts`). The failed-messages
+view belongs to ADM.
 
 ## NTF gaps
 

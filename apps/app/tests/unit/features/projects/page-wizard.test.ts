@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { projectActs } from "@/components/dashboard/demo/project-acts";
 import type { ActDeps } from "@/components/dashboard/demo/act-deps";
 import type { AppendOutcome } from "@/server/actions/events";
-import { canCreate, canNext, preselect, toPageAdded, wizard } from "@/features/projects/page-wizard";
+import { canCreate, canNext, preselect, wizard } from "@/features/projects/page-wizard";
 
 it("PGB wizard: numbers picks in selection order and renumbers after unpick and drop", () => {
   let state = preselect();
@@ -30,7 +30,6 @@ it("PGB wizard: preselect starts picked and Create requires a trimmed name of 1â
     state = wizard(state, { type: "name", name }); expect(canCreate(state)).toBe(valid);
   }
   expect(wizard(state, { type: "back" }).step).toBe(1);
-  expect(() => toPageAdded(state, { pageId: "page-1", toolIds: ["tool-1"] })).toThrow();
 });
 
 it("PGB wizard: icon follows the first tool through reorder and drop until explicitly chosen", () => {
@@ -48,17 +47,13 @@ it("PGB wizard: icon follows the first tool through reorder and drop until expli
   expect(wizard(state, { type: "reorder", from: -1, to: 0 })).toBe(state);
 });
 
-it("PGB wizard: event contains new tools in chosen order and excludes an existing preselected tool", () => {
+it("PGB wizard: reorder keeps the chosen order and the identity of an existing preselected tool", () => {
   let state = preselect({ kind: "calendar", toolId: "existing-calendar" });
   state = wizard(state, { type: "pick", kind: "timeline" });
   state = wizard(state, { type: "pick", kind: "board" });
   state = wizard(state, { type: "reorder", from: 2, to: 0 });
-  state = wizard(state, { type: "name", name: " Plan " });
-  expect(toPageAdded(state, { pageId: "page-1", toolIds: ["board-1", "timeline-1"] })).toEqual({
-    pageId: "page-1", title: "Plan", icon: "board", tools: [{ toolId: "board-1", kind: "board" }, { toolId: "timeline-1", kind: "timeline" }],
-  });
-  expect(state.picks[1].toolId).toBe("existing-calendar");
-  expect(() => toPageAdded(state, { pageId: "page-1", toolIds: [] })).toThrow();
+  expect(state.picks).toEqual([{ kind: "board" }, { kind: "calendar", toolId: "existing-calendar" }, { kind: "timeline" }]);
+  expect(state.icon).toBe("board");
 });
 
 it("PGB wizard: clearing and repicking a preselected tool retains its identity", () => {
@@ -66,7 +61,6 @@ it("PGB wizard: clearing and repicking a preselected tool retains its identity",
   state = wizard(state, { type: "clear" });
   state = wizard(state, { type: "pick", kind: "overview" });
   state = wizard(state, { type: "name", name: "Overview" });
-  expect(toPageAdded(state, { pageId: "page-2", toolIds: [] }).tools).toEqual([]);
   expect(state.picks[0].toolId).toBe("existing-overview");
 });
 
@@ -75,11 +69,7 @@ it("PGB wizard: persistence finishes before the existing tool is moved, with no 
   let finish!: (result: AppendOutcome) => void;
   const emit = vi.fn().mockImplementationOnce(() => new Promise<AppendOutcome>((resolve) => { finish = resolve; })).mockResolvedValue({ ok: true });
   const acts = projectActs({ emit } as unknown as ActDeps).page;
-  let state = preselect({ kind: "calendar", toolId: "existing-calendar" });
-  state = wizard(state, { type: "pick", kind: "timeline" });
-  state = wizard(state, { type: "name", name: "Plan" });
-  const payload = toPageAdded(state, { pageId: "probe", toolIds: ["probe-tool"] });
-  const pending = acts.create("project-1", { title: payload.title!, icon: state.icon, tools: payload.tools! });
+  const pending = acts.create("project-1", { title: "Plan", icon: "calendar", tools: [{ kind: "timeline" }] });
   expect(emit).toHaveBeenCalledTimes(1);
   expect(emit.mock.calls[0][2].tools).toEqual([{ kind: "timeline", toolId: expect.any(String) }]);
   let settled = false;

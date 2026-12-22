@@ -3,8 +3,7 @@ import path from "node:path";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Banner, DataTable, DeptChip, PageHeader, PersonFace, SectionCard, Tabs, TooFewToShow } from "@/components/ui/elements";
-import { ConfirmDialog, SecretOnce } from "@/components/ui/elements/interactive";
+import { Banner, ConfirmDialog, DataTable, DeptChip, PageHeader, PersonFace, SecretOnce, SectionCard, Tabs, TooFewToShow } from "@/components/ui/elements";
 import { avatarTone } from "@/lib/avatar";
 import { deptTone } from "@/lib/dept-tone";
 
