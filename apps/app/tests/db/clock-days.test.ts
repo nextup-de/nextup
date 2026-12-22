@@ -5,7 +5,7 @@ import { workdayOf } from "@/features/clock/calendar";
 import { contentOnly } from "@/features/demo/content";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
-import { backfillClock } from "@/lib/db/clock-backfill";
+import { backfillClock } from "@/server/clock-backfill";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 
 const db = getDb();

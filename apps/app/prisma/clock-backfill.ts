@@ -5,7 +5,7 @@
 //
 // Run once per stack after the CLK release, after stack/backup.sh. Safe to repeat: a second run
 // writes nothing and prints "left as it is".
-import { backfillClock } from "../src/lib/db/clock-backfill";
+import { backfillClock } from "@/server/clock-backfill";
 import { getDb } from "../src/lib/db/client";
 
 // Same rule as prisma7.config.ts: .env.local on a laptop, the environment everywhere else.

@@ -11,8 +11,8 @@ vi.mock("@/server/mail", () => ({ mailStatus: vi.fn(async () => ({ configured: t
 vi.mock("@/server/backup-status", () => ({ readBackupStatus: vi.fn(async () => ({ at: new Date(), offbox: true })) }));
 
 import { getDb } from "@/lib/db/client";
-import { loadDeclined } from "@/lib/db/declined";
-import { loadAgreements } from "@/lib/db/agreements";
+import { loadDeclined } from "@/server/settings/declined";
+import { loadAgreements } from "@/server/settings/agreements";
 import { runRetention } from "@/lib/db/retention";
 import { declineSystemAction, reopenSystemAction } from "@/server/actions/settings/declined";
 import { recordAgreementAction } from "@/server/actions/settings/agreements";

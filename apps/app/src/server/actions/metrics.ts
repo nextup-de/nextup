@@ -8,7 +8,7 @@ import type { Baseline } from "@/features/metrics/types";
 import { workdayOf } from "@/features/clock/calendar";
 import { createT } from "@/i18n";
 import { localeForUser } from "@/i18n/server";
-import { saveBaseline } from "@/lib/db/baseline";
+import { saveBaseline } from "@/server/settings/baseline";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { dashboardData, type DashboardInput } from "@/server/read-models/metrics";
