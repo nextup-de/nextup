@@ -214,6 +214,7 @@ export async function runAgentForCompany(company: AgentCompanyRow, now: Date = n
 /** One pass over every company that is not a demo: one that fails is logged and the others go on. */
 async function runAgentsOnce(now: Date = new Date(), opts: AgentRunOptions = {}): Promise<{ slug: string; result: AgentRunResult }[]> {
   const out: { slug: string; result: AgentRunResult }[] = [];
+  // small table: the companies of one stack
   const companies = await getDb().company.findMany({ where: { stage: { not: "demo" } }, select: { id: true, slug: true, stage: true, seedJson: true }, orderBy: { createdAt: "asc" } });
   for (const company of companies) {
     try {

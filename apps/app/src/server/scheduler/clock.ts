@@ -72,7 +72,7 @@ async function runCompany(company: { id: string; slug: string; seedJson: unknown
  */
 export async function runClockOnce(now: Date = new Date()): Promise<{ slug: string; written: number }[]> {
   const out: { slug: string; written: number }[] = [];
-  // A plain Company read, no tenant rows (as companiesWithIntegrationOn).
+  // small table: the companies of one stack; a plain Company read, no tenant rows (as companiesWithIntegrationOn).
   const companies = await getDb().company.findMany({
     where: { stage: { not: "demo" } },
     select: { id: true, slug: true, seedJson: true, stage: true },

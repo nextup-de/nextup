@@ -44,6 +44,7 @@ export async function beginContextRun(companyId: string, startedById: string, no
 
 /** Companies with a run waiting. A plain Company read, no tenant rows (as companiesWithIntegrationOn). */
 export async function companiesWithRunningContext(): Promise<{ id: string; slug: string; name: string }[]> {
+  // small table: the companies of one stack
   return getDb().company.findMany({
     where: { contextRun: { is: { status: "running" } } },
     select: { id: true, slug: true, name: true },
@@ -53,6 +54,7 @@ export async function companiesWithRunningContext(): Promise<{ id: string; slug:
 
 /** Companies whose finished run has not told its starter yet, within `since`. */
 export async function companiesWithContextMailDue(since: Date): Promise<{ id: string; slug: string; name: string }[]> {
+  // small table: the companies of one stack
   return getDb().company.findMany({
     where: { contextRun: { is: { status: { in: ["ready", "failed"] }, mailedAt: null, finishedAt: { gte: since } } } },
     select: { id: true, slug: true, name: true },
@@ -106,17 +108,15 @@ export async function settleContextDraft(companyId: string, draft: ContextDraft 
 
 /** Old drafts leave the database even if nobody looked at them (they hold text from files). Returns how many. */
 export async function expireContextDrafts(before: Date, client: Tx | Db = getDb()): Promise<number> {
+  // small table: the companies of one stack
   const companies = await getDb().company.findMany({
     where: { contextRun: { is: { status: "ready", finishedAt: { lt: before }, reviewedAt: null, error: null } } },
     select: { id: true },
   });
-  let n = 0;
-  for (const c of companies) {
-    const r = await client.companyContextRun.updateMany({
-      where: { companyId: c.id, status: "ready", reviewedAt: null },
-      data: { draft: Prisma.DbNull, error: "expired" },
-    });
-    n += r.count;
-  }
-  return n;
+  if (companies.length === 0) return 0;
+  const r = await client.companyContextRun.updateMany({
+    where: { companyId: { in: companies.map((c) => c.id) }, status: "ready", reviewedAt: null },
+    data: { draft: Prisma.DbNull, error: "expired" },
+  });
+  return r.count;
 }

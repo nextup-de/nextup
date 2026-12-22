@@ -4,6 +4,7 @@ import { AUDIT_KEEP_DAYS, AUDIT_KEPT_ACTIONS, OUTBOX_KEEP_DAYS, checkRule, cutof
 import { SYSTEM_ACTOR, recordAudit } from "@/server/audit/record";
 import { countAgentTextsBefore, deleteAgentTextsBefore } from "./agent-text";
 import { getDb } from "./client";
+import { byId, readAll } from "./paged";
 
 export type RetentionTotals = { assistTurns: number; agentTexts: number; drafts: number; cases: number; events: number; auditEvents: number; exports: number; outbox: number; teamsLinks: number };
 
@@ -15,13 +16,16 @@ export type RetentionState = {
 /** The last nightly run of every company on this stack, for the public health report: no company, no ids. */
 export async function allRetentionRuns(): Promise<{ lastRunAt: Date | null; lastOkAt: Date | null; lastError: string | null }[]> {
   const db = getDb();
+  // small table: the companies of one stack
   const ids = (await db.company.findMany({ select: { id: true } })).map((c) => c.id);
+  // bounded: one row per company
   return ids.length ? db.retentionRun.findMany({ where: { companyId: { in: ids } }, select: { lastRunAt: true, lastOkAt: true, lastError: true } }) : [];
 }
 
 export async function loadRetention(companyId: string): Promise<RetentionState> {
   const db = getDb();
   const [rows, cfg, run] = await Promise.all([
+    // small table: one rule per retention kind
     db.retentionRule.findMany({ where: { companyId }, select: { kind: true, keepDays: true } }),
     db.companyConfig.findUnique({ where: { companyId }, select: { retentionDays: true } }),
     db.retentionRun.findUnique({ where: { companyId }, select: { lastRunAt: true, lastOkAt: true, lastError: true, removed: true } }),
@@ -92,8 +96,9 @@ export async function runRetention(companyId: string, now = new Date()): Promise
     for (let i = 0; i < ids.length; i += CHUNK) {
       const part = ids.slice(i, i + CHUNK);
       const [ev, views] = await db.$transaction([
+        // sequential: CHUNK cases a transaction, so one delete never holds the whole history
         db.caseEvent.deleteMany({ where: { companyId, targetId: { in: part } } }),
-        db.caseView.deleteMany({ where: { companyId, open: false, caseId: { in: part } } }),
+        db.caseView.deleteMany({ where: { companyId, open: false, caseId: { in: part } } }), // sequential: with its chunk's events
       ]);
       t.events += ev.count;
       t.cases += views.count;
@@ -109,7 +114,7 @@ export async function runRetention(companyId: string, now = new Date()): Promise
 
   t.outbox = (await db.outboxMessage.deleteMany({ where: { companyId, status: { not: "pending" }, createdAt: { lt: cutoff(OUTBOX_KEEP_DAYS, now) } } })).count;
   // Someone who left gets no Teams message: nothing needs their conversation. It comes back when they write to the bot.
-  const left = await db.user.findMany({ where: { companyId, active: false }, select: { id: true } });
+  const left = await readAll((page) => db.user.findMany({ where: { companyId, active: false }, select: { id: true }, orderBy: { id: "asc" }, ...page }), byId);
   t.teamsLinks = (await db.teamsConversation.deleteMany({ where: { companyId, userId: { in: left.map((u) => u.id) } } })).count;
 
   const removed = t as unknown as Prisma.InputJsonValue;
