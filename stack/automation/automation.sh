@@ -139,7 +139,7 @@ restic() {
   if [[ "$repo" = /* ]]; then mkdir -p "$repo"; mounts=(-v "$repo:/repo"); target=/repo; fi
   RESTIC_PASSWORD="$(get RESTIC_PASSWORD)" docker run --rm --user "$(id -u):$(id -g)" \
     -e RESTIC_CACHE_DIR=/tmp/restic-cache -e RESTIC_PASSWORD -e RESTIC_REPOSITORY="$target" \
-    --hostname nextup-automation "${mounts[@]}" "${extra_mounts[@]}" "$restic_image" "$@"
+    --hostname nextup-automation ${mounts[@]+"${mounts[@]}"} ${extra_mounts[@]+"${extra_mounts[@]}"} "$restic_image" "$@"
 }
 extra_mounts=()
 
@@ -161,10 +161,16 @@ case "$action" in
       backup)
         work="$(mktemp -d)"; chmod 700 "$work"; trap 'rm -rf "$work"' EXIT
         # Exports are consistent even while n8n runs; credentials stay encrypted with the key.
-        "${compose[@]}" exec -T n8n sh -c 'rm -rf /tmp/bk && mkdir -p /tmp/bk &&
-          (n8n export:workflow --all --output=/tmp/bk/workflows.json || echo "[]" > /tmp/bk/workflows.json) &&
-          (n8n export:credentials --all --output=/tmp/bk/credentials.json || echo "[]" > /tmp/bk/credentials.json)' </dev/null >/dev/null 2>&1
-        "${compose[@]}" cp n8n:/tmp/bk/. "$work/" >/dev/null 2>&1
+        # n8n fails an export of nothing with "No workflows found"; only that counts as an empty list. Any other
+        # failure stops the backup: an empty file in its place would look like a good backup.
+        "${compose[@]}" exec -T n8n sh -c 'rm -rf /tmp/bk && mkdir -p /tmp/bk || exit 1
+          for kind in workflow:workflows credentials:credentials; do
+            out="/tmp/bk/${kind#*:}.json"
+            n8n "export:${kind%:*}" --all --output="$out" >/tmp/bk.log 2>&1 && continue
+            grep -q "No ${kind#*:} found" /tmp/bk.log || { echo "n8n export:${kind%:*} failed" >&2; exit 1; }
+            echo "[]" > "$out"
+          done' </dev/null >/dev/null || die "backup FAILED: n8n could not export its workflows and credentials"
+        "${compose[@]}" cp n8n:/tmp/bk/. "$work/" >/dev/null 2>&1 || die "backup FAILED: the exports could not be copied"
         "${compose[@]}" exec -T n8n rm -rf /tmp/bk </dev/null
         cp "$env_file" "$work/automation.env"
         extra_mounts=(-v "$work:/data/export:ro" -v "nextup-automation_n8ndata:/data/n8n:ro")
@@ -176,22 +182,33 @@ case "$action" in
       restore-test)
         # A throwaway n8n with a fresh database imports the exports and decrypts the credentials
         # with the key from the backup. The running n8n is not touched.
-        work="$(mktemp -d)"; chmod 700 "$work"; trap 'rm -rf "$work"' EXIT
+        # Everything the backup holds must come back. health.sh reads the last line, so every way out logs one.
+        passed=no
+        work="$(mktemp -d)"; chmod 700 "$work"; trap 'rm -rf "$work"; [ "$passed" = yes ] || log "restore-test FAILED"' EXIT
         extra_mounts=(-v "$work:/restore")
         restic restore "${1:-latest}" --target /restore --include /data/export >/dev/null
         x="$work/data/export"
         [ -s "$x/automation.env" ] || die "snapshot has no automation.env"
         key="$(grep '^N8N_ENCRYPTION_KEY=' "$x/automation.env" | cut -d= -f2-)"
-        # The same n8n version that made the backup.
-        image="$(docker inspect -f '{{.Config.Image}}' nextup-automation-n8n-1 2>/dev/null || echo n8nio/n8n:2.41.3)"
-        out="$(docker run --rm --network none --user "$(id -u):$(id -g)" -e N8N_ENCRYPTION_KEY="$key" -e N8N_DIAGNOSTICS_ENABLED=false \
+        # The same n8n version that made the backup. N8N_USER_FOLDER: its own home belongs to uid 1000, which the
+        # calling user need not be; without a writable one every import fails.
+        image="$(docker inspect -f '{{.Config.Image}}' nextup-automation-n8n-1 2>/dev/null)" || image=n8nio/n8n:2.41.3
+        out="$(docker run --rm --network none --user "$(id -u):$(id -g)" -e N8N_ENCRYPTION_KEY="$key" -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_USER_FOLDER=/tmp \
           -v "$x:/r:ro" --entrypoint sh "$image" -c '
+            count() { node -p "JSON.parse(require(\"fs\").readFileSync(process.argv[1], \"utf8\")).length" "$1" 2>/dev/null || echo "$2"; }
             n8n import:workflow --input=/r/workflows.json >/dev/null 2>&1 || true
             n8n import:credentials --input=/r/credentials.json >/dev/null 2>&1 || true
-            echo "workflows=$(n8n list:workflow 2>/dev/null | grep -c "|" || true)"
-            n8n export:credentials --all --decrypted --output=/tmp/c.json >/dev/null 2>&1 && \
-              echo "credentials=$(grep -o "\"id\"" /tmp/c.json | wc -l) decrypted=yes" || echo "credentials=0"' 2>/dev/null)"
-        log "restore-test: $(echo $out)"
+            n8n export:workflow --all --output=/tmp/w.json >/dev/null 2>&1 || true
+            n8n export:credentials --all --decrypted --output=/tmp/c.json >/dev/null 2>&1 || true
+            echo "workflows=$(count /tmp/w.json 0)/$(count /r/workflows.json unreadable) credentials=$(count /tmp/c.json 0)/$(count /r/credentials.json unreadable)"' 2>/dev/null)" \
+          || die "the throwaway n8n did not run"
+        # "restored/in the backup": 0/0 is a box without any, 0/3 is a lost or undecryptable set.
+        log "restore-test: $out"
+        [[ "$out" =~ ^workflows=([0-9]+)/([0-9]+)\ credentials=([0-9]+)/([0-9]+)$ ]] \
+          && [ "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}" ] && [ "${BASH_REMATCH[3]}" = "${BASH_REMATCH[4]}" ] \
+          || die "not everything in the backup came back"
+        passed=yes
+        log "restore-test OK"
         ;;
     esac ;;
 

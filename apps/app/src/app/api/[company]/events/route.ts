@@ -11,6 +11,7 @@ import { hasDatabase } from "@/lib/db/client";
 import { closedTargets } from "@/lib/db/audience";
 import { appendEventRow, eventsAfter, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { relabelRows } from "@/lib/db/pseudonymise";
+import { hitShared } from "@/lib/db/rate-limit";
 import { markTokenUsed, resolveToken } from "@/lib/db/tokens";
 import {
   bearerFrom,
@@ -25,6 +26,8 @@ import { cursorOf, logFromRows, needsProjectsFlag } from "@/features/cases/persi
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { isEnabled } from "@/features/flags";
+import { BODY_MAX, readJson } from "@/server/request-body";
+import { RULES } from "@/server/throttle";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +36,7 @@ const json = (body: unknown, status = 200) =>
 
 type Ctx = { params: Promise<{ company: string }> };
 
-/** Shared auth: 401 for no/unknown token, 403 for a token belonging to another company. */
+/** Shared auth: 401 for no/unknown token, 403 for a token belonging to another company, 429 over the token's limit. */
 async function authorise(request: Request, slug: string, needed: "events:read" | "events:write") {
   if (!hasDatabase()) return { error: json({ error: "No database configured." }, 503) };
 
@@ -50,6 +53,11 @@ async function authorise(request: Request, slug: string, needed: "events:read" |
   }
   if (!hasScope(token.scopes, needed)) {
     return { error: json({ error: `Token is missing the ${needed} scope.` }, 403) };
+  }
+  // The same budget as API v1, per token: one token has one limit, whichever address it calls.
+  const verdict = await hitShared(`apiV1|${token.id}`, RULES.apiV1, Date.now());
+  if (!verdict.ok) {
+    return { error: Response.json({ error: "Too many requests." }, { status: 429, headers: { "retry-after": String(verdict.retryAfterSeconds) } }) };
   }
   return { token };
 }
@@ -90,14 +98,10 @@ export async function POST(request: Request, { params }: Ctx) {
   const auth = await authorise(request, company, "events:write");
   if ("error" in auth) return auth.error;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "Body is not valid JSON." }, 400);
-  }
+  const body = await readJson(request, BODY_MAX.event);
+  if (!body.ok) return body.reason === "too-large" ? json({ error: "Body is too large." }, 413) : json({ error: "Body is not valid JSON." }, 400);
 
-  const parsed = parseInbound(body, request.headers.get("idempotency-key"));
+  const parsed = parseInbound(body.value, request.headers.get("idempotency-key"));
   if (!parsed.ok) return json({ error: parsed.error }, 400);
 
   const tenant = await findCompanyBySlug(company);

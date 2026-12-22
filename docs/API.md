@@ -18,7 +18,8 @@ Base path `/api/v1/{company}`, company bearer token, JSON in and out.
 
 - The OpenAPI 3.1 document is served without a token at `GET /api/v1/openapi.json` and committed as `docs/api/openapi.json`.
 - A v1 token acts for the company system, never as a person. Responses carry ids, never names, handles or emails.
-- Limit: 600 requests per minute per token. Every response has `x-request-id`; every error is an `ApiV1Error`.
+- Limit: 600 requests per minute per token, counted together with `/api/<company>/events` and `/knowledge/documents`.
+  A body over 256 KB is a 413 (`src/server/request-body.ts`). Every response has `x-request-id`; every error is an `ApiV1Error`.
 - Outbound webhooks: signed `WebhookEnvelope` posts for the public event types (`case.raised`, `case.handed`,
   `case.answered`, `case.decided`, `project.started`, `project.done`, `project.stopped`).
 

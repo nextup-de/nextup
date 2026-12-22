@@ -23,7 +23,9 @@ test("UIP kpis and profile", async ({ page }) => {
 
   await test.step("the KPI report switches period and keeps its parts", async () => {
     await page.goto(`/${SLUG}/dashboard/kpis`);
-    await expect(page.locator("h1")).toHaveText("KPIs"); // one name per page (DESIGN_RULES §9): the tab says KPIs too
+    // One name per page (DESIGN_RULES §9): the tab says KPIs too. By role, because that skips the hidden copy React can hold while the
+    // page streams (see the mails step below); `locator("h1")` found both and failed now and then.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("KPIs");
     await page.getByTestId("kpis-period-lastYear").click();
     await expect(page.getByTestId("kpis-period-lastYear")).toHaveAttribute("data-on", "true");
     await expect(page.getByTestId("kpis-footnote")).toBeVisible();
