@@ -14,6 +14,7 @@ import { companyBySlug } from "@/lib/db/companies";
 import { getIntegration, integrationSecrets, JIRA } from "@/lib/db/integrations";
 import { kickJira } from "@/server/jira-sync";
 import { MAX_WEBHOOK_BODY, SIGNATURE_HEADER, verifyJiraSignature } from "@/server/jira/webhook";
+import { readText } from "@/server/request-body";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +24,8 @@ export async function POST(request: Request, { params }: Ctx) {
   const { company } = await params;
   if (!hasDatabase()) return Response.json({ error: "No database configured." }, { status: 503 });
 
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > MAX_WEBHOOK_BODY) return Response.json({ error: "Too large." }, { status: 413 });
-  const raw = await request.text();
-  if (raw.length > MAX_WEBHOOK_BODY) return Response.json({ error: "Too large." }, { status: 413 });
+  const raw = await readText(request, MAX_WEBHOOK_BODY);
+  if (raw === null) return Response.json({ error: "Too large." }, { status: 413 });
 
   const row = await companyBySlug(company, { id: true });
   const info = row ? await getIntegration(row.id, JIRA) : null;
