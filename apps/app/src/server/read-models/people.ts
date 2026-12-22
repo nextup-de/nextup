@@ -3,9 +3,9 @@
 import { adminBase } from "@/features/admin/nav";
 import { singleCompany } from "@/features/tenant/urls";
 import type { PersonCandidate } from "@/features/people/resolve";
-import { getDb } from "./client";
-import { memo } from "./company-memo";
-import { byId, readAll } from "./paged";
+import { getDb } from "@/lib/db/client";
+import { memo } from "@/lib/db/company-memo";
+import { byId, readAll } from "@/lib/db/paged";
 
 export type PersonPage = { name: string; role: string; unitPath: string[] };
 

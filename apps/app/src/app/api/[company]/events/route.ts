@@ -8,7 +8,7 @@
 // always path-addressed and authenticates by bearer token, never by cookie.
 import { companyBySlug, findCompanyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/client";
-import { closedTargets } from "@/lib/db/audience";
+import { closedTargets } from "@/server/audience";
 import { appendEventRow, eventsAfter, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { relabelRows } from "@/lib/db/pseudonymise";
 import { hitShared } from "@/lib/db/rate-limit";

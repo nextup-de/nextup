@@ -19,7 +19,7 @@ import { appendEventRow, deleteEventsForTargets, loadLogAround, resetCompanyLog 
 import { markPublished } from "@/lib/db/ideas";
 import type { Tx } from "@/lib/db/integrations";
 import { draftToPublish } from "@/server/ideas";
-import { stampAudience } from "@/lib/db/audience";
+import { stampAudience } from "@/server/audience";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { loadMembers } from "@/lib/db/knowledge";

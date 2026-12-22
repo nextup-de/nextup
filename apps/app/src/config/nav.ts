@@ -151,7 +151,7 @@ export function sectionTabAt(path: string, who: { role: Role; serverMode: boolea
 
 /**
  * The account menu's ways to the company's administration: Settings for a manager, while the database
- * they need is there, and the IT console for whom the server names it (`consoleHref`, lib/db/people.ts).
+ * they need is there, and the IT console for whom the server names it (`consoleHref`, server/read-models/people.ts).
  * `key` is a message key.
  */
 export type AdminMenuLink = { key: "shell.navSettings" | "shell.itConsole"; href: string };

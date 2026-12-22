@@ -2,7 +2,7 @@
 // events and n8n notice, and only the companies asked for come back.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
-import { decisionInputs } from "@/lib/db/decisions";
+import { decisionInputs } from "@/server/read-models/admin-decisions";
 import { toDecision } from "@/features/admin/decisions";
 
 const db = getDb();

@@ -1,7 +1,7 @@
 // Is the person who raised this case no longer active? The case page shows a muted "(inactive)" after the raiser's name.
 // The reduced State does not know who is active, so the page asks here. Every query names the company at the top level.
 import { underHandle } from "@/features/cases/stamp";
-import { getDb } from "./client";
+import { getDb } from "@/lib/db/client";
 
 /**
  * True when the case.raised event of this case names a user who is deactivated and who raised it by name. False for an active
