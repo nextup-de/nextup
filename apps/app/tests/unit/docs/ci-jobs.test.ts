@@ -90,7 +90,8 @@ describe("CI checks the stack scripts", () => {
     expect(block).not.toBeNull();
     expect(block).toContain("if: needs.guard.outputs.stack == 'true'");
     expect(block).toContain("shellcheck -S error");
-    expect(block).toMatch(/stack\/tests\/\{[a-z,-]*rotate-keys[a-z,-]*\}\.test\.sh/);
+    // Every test that does not start the Docker-in-Docker host, picked by what it sources, not by a hand-kept list.
+    expect(block).toContain('$(grep -L "lib/host.sh" stack/tests/*.test.sh)');
     expect(block).toContain("node --test stack/caddy/webhook.test.mjs stack/automation/gate/server.test.mjs");
   });
 
@@ -98,12 +99,14 @@ describe("CI checks the stack scripts", () => {
     expect(jobBlock(yaml, "app")).toMatch(/needs: \[guard, lint, unit, build, stack\]/);
   });
 
-  it("every host-free test the job names exists and starts no Docker-in-Docker host", () => {
-    const names = /stack\/tests\/\{([a-z,-]+)\}\.test\.sh/.exec(jobBlock(yaml, "stack") ?? "")?.[1].split(",") ?? [];
-    expect(names.length).toBeGreaterThan(5);
-    for (const n of names) {
-      const src = readFileSync(path.join(repoRoot(), "stack", "tests", `${n}.test.sh`), "utf8");
-      expect(src, n).not.toMatch(/lib\/host\.sh|host_up/);
-    }
+  it("the rule picks the host-free tests: enough of them, rotate-keys included, and none starts the Docker-in-Docker host", () => {
+    const dir = path.join(repoRoot(), "stack", "tests");
+    const picked = readdirSync(dir)
+      .filter((f) => f.endsWith(".test.sh"))
+      .map((f) => ({ f, src: readFileSync(path.join(dir, f), "utf8") }))
+      .filter(({ src }) => !src.includes("lib/host.sh"));
+    expect(picked.length).toBeGreaterThan(5);
+    expect(picked.map(({ f }) => f)).toContain("rotate-keys.test.sh");
+    for (const { f, src } of picked) expect(src, f).not.toMatch(/host_up/);
   });
 });
