@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
-import { flagsFor, invalidateFlags } from "@/features/flags";
+import { flagsFor, invalidateFlags } from "@/server/flags";
 import { getDb } from "@/lib/db/client";
 import { replaceFlagOverrides } from "@/lib/db/flags";
 import { saveCompanyRules } from "@/lib/db/rules";

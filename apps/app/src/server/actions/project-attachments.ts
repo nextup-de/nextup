@@ -3,7 +3,7 @@
 // read the project (openProject, server/files/access.ts), the flag projectPages must be on, and only then are the
 // connection, the project's sync and its links asked. Attachments are read with the company's integration account, not the viewer's own
 // Jira identity: the viewer sees what the project's linked issues carry. Never throws.
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import type { AttachmentsAnswer } from "@/features/integrations/jira/types";
 import { openProject, orWhenFailing } from "@/server/files/access";
 import { jiraConnFor, readAttachments } from "@/server/jira/attachments";

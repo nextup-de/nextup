@@ -19,7 +19,7 @@ import { hasDatabase, orDemo } from "@/lib/db/client";
 import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
 import { policyFor } from "@/features/admin/stages";
-import { flagsFor } from "@/features/flags";
+import { flagsFor } from "@/server/flags";
 import { DemoProvider, type ViewerInfo } from "@/components/dashboard/DemoProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { noticeView } from "@/features/inbox/notices";

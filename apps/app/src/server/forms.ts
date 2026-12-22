@@ -4,7 +4,7 @@
 import { getViewer, getViewerFor, type Viewer } from "@/features/auth/session";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import type { Form, FormField, ReducedProject, Request } from "@/features/projects/types";
 import { getDb } from "@/lib/db/client";
 import { loadLogAround } from "@/lib/db/events";

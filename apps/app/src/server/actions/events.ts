@@ -11,7 +11,7 @@ import { choosesPosting, DEFAULT_POST_AS, eventLabel } from "@/features/ideas/po
 import { getViewerFor } from "@/features/auth/session";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { APP_EVENT_TYPES, DISCUSSION_EVENT_TYPES, needsProjectsFlag } from "@/features/cases/persist";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
