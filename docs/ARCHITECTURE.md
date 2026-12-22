@@ -49,14 +49,19 @@ page.tsx               / -> /login (the public site is the nextup-landing repo)
   login/               company-branded login
   (app)/               authenticated shell (rail, top bar)
     page.tsx           role router -> ROLE_HOME[role]
-    manager/ leader/ team/           the three role homes
-    problems/ ideas/ collaboration/ progress/ cases/[caseId]/   shared views
+    dashboard/ inbox/ raise/         the role homes: manager, leader, member
+    manager/ leader/ team/           their old addresses, which redirect
+    projects/ feed/ decisions/ cases/[caseId]/ ...   shared views
     settings/          company admin (manager only)
-api/                   route handlers (health; auth in Phase 2)
+  setup/               a new company's setup
+  floor/               the shop-floor tablet and QR pages, no session
+admin/                 the console of a company stack
+api/                   route handlers
 ```
 
-`src/proxy.ts` (Next 16 middleware) will add: subdomain -> path rewrite, session redirect,
-`ROLE_ACCESS` enforcement. Until then pages render with the demo tenant.
+`src/proxy.ts` (Next 16's name for middleware) runs before every page: subdomain -> path rewrite, redirect to the
+login without a session, `ROLE_ACCESS`, and the Content-Security-Policy. It checks the cookie's signature and never
+asks the database; layouts, pages and actions check again. The full list of routes is `docs/ROUTES.md`.
 
 ## Conventions
 
