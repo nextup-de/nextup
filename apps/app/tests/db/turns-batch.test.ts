@@ -6,7 +6,8 @@ import { EMPTY_SEED } from "@/features/demo";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { recordTurns } from "@/lib/db/assist";
-import { addTurns, createDraft, getDraft } from "@/lib/db/ideas";
+import { addTurns, createDraft } from "@/lib/db/ideas";
+import { getDraft } from "@/server/read-models/idea-draft";
 
 const db = getDb();
 let companyId = "";
