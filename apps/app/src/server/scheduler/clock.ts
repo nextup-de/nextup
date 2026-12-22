@@ -2,11 +2,13 @@
 //
 // Every CLOCK_INTERVAL_MS (default 60000), for every company that is not a demo: take its clock
 // lease (one runner at a time, also across processes), load seed and log, append each Due as a
-// clock.due event, record the run, release. The idemKey is unique per company, so a restart or a
+// clock.due event, record the run, release. A run whose inputs are the ones of a run that wrote nothing
+// does not load the log (`settled`). The idemKey is unique per company, so a restart or a
 // second instance cannot write a fact twice: a duplicate counts as done. Demo companies are left
 // alone (their reducer escalates at render time). Started from instrumentation.ts, like jira-sync.ts.
 //
 // Not a "use server" module.
+import { createHash } from "node:crypto";
 import { reduce } from "@/features/cases/reducer";
 import type { CaseEventType } from "@/features/cases/events";
 import { CLOCK_ACTOR } from "@/features/clock/actor";
@@ -14,9 +16,10 @@ import { dueNow } from "@/features/clock/due";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { claimClockLease, recordClockRun, releaseClockLease } from "@/lib/db/clock-lease";
 import { companySeed } from "@/lib/db/companies";
-import { appendEventRow, loadLog } from "@/lib/db/events";
+import { appendEventRow, dayOfCompany, loadLog } from "@/lib/db/events";
 import { fallbackSeat } from "@/features/cases/fallback-seat";
-import { seatAbove } from "@/features/knowledge";
+import type { Seed } from "@/features/demo/types";
+import { seatAbove, type Knowledge } from "@/features/knowledge";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { beforeAgentRun, writeAgentDue } from "./writers/agent";
 import { beforeApprovalRun, writeApprovalDue } from "./writers/approval";
@@ -34,17 +37,36 @@ const intervalMs = (): number => {
   return Number.isFinite(n) && n >= 500 ? n : 60_000;
 };
 
+/** What the last run of this process that wrote nothing was computed from, per company, and when. */
+const settled = new Map<string, { inputs: string; at: number }>();
+/** At most this long the clock trusts `settled`; then it replays the log again whatever the inputs say. */
+const REPLAY_MS = 60 * 60_000;
+
+/**
+ * Everything a run is computed from, as one hash: the day, the company's structure, settings and seed, and the log, by its
+ * length and newest number (events are only ever appended, or deleted by retention). Read before the log, so an event that
+ * lands in between makes the next run replay.
+ */
+async function inputsOf(companyId: string, day: number, knowledge: Knowledge, seed: Seed): Promise<string> {
+  const log = await getDb().caseEvent.aggregate({ where: { companyId }, _count: { _all: true }, _max: { seq: true } });
+  return createHash("sha256").update(JSON.stringify([day, log._count._all, log._max.seq, knowledge, seed])).digest("hex");
+}
+
 /** One company's run. Throws on failure; the caller records it. Returns how many facts were newly written. */
 async function runCompany(company: { id: string; slug: string; seedJson: unknown; stage: string }, now: Date): Promise<number> {
-  const log = await loadLog(company.id, now);
+  const day = await dayOfCompany(company.id, now);
   // Composer: a phase writes events in its writers/<area>.ts, never here.
-  await beforeCaseRun(company.id, log.day);
-  await beforeProjectRun(company.id, log.day);
-  await beforeAgentRun(company.id, log.day);
-  await beforeApprovalRun(company.id, log.day);
-  await beforeOverloadRun(company.id, log.day);
+  await beforeCaseRun(company.id, day);
+  await beforeProjectRun(company.id, day);
+  await beforeAgentRun(company.id, day);
+  await beforeApprovalRun(company.id, day);
+  await beforeOverloadRun(company.id, day);
   const knowledge = await loadKnowledge(company.id);
   const seed = await companySeed(company, knowledge);
+  const inputs = await inputsOf(company.id, day, knowledge, seed);
+  const last = settled.get(company.id);
+  if (last?.inputs === inputs && Math.abs(now.getTime() - last.at) < REPLAY_MS) return 0;
+  const log = await loadLog(company.id, now);
   const state = reduce(seed, log);
   // What the reduced state does not carry: the company's answer length and its fallback desk.
   const extra = { promiseDays: seed.promiseDays, fallbackSeatId: fallbackSeat(seed)?.id ?? null };
@@ -63,6 +85,8 @@ async function runCompany(company: { id: string; slug: string; seedJson: unknown
     if (!r.ok) throw new Error(r.error);
     if (!r.duplicate) written++;
   }
+  if (written === 0) settled.set(company.id, { inputs, at: now.getTime() });
+  else settled.delete(company.id);
   return written;
 }
 
