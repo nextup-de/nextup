@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
@@ -46,10 +48,10 @@ describe("EID OIDC sign-in", () => {
     return to.pathname + to.search;
   }
 
-  const setOidc = async (on: boolean) => {
+  const setOidc = async (on: boolean, issuer = idp.issuer) => {
     await saveIntegration({
       companyId: co.companyId, system: "oidc", updatedBy: null,
-      settings: { buttonText: "Company SSO", issuer: idp.issuer, clientId: idp.clientId },
+      settings: { buttonText: "Company SSO", issuer, clientId: idp.clientId },
       secretSealed: seal(idp.clientSecret, vaultKey()!, integrationContext(co.companyId, "oidc")),
     });
     await setIntegrationOn(co.companyId, "oidc", on, null);
@@ -157,6 +159,54 @@ describe("EID OIDC sign-in", () => {
     const row2 = await db.integration.findUnique({ where: { companyId_system: { companyId: co.companyId, system: "oidc" } } });
     expect((row2!.account as { lastTest: { ok: boolean; detail: string } }).lastTest).toMatchObject({ ok: false, detail: "unknown_user" });
     expect(JSON.stringify(row2!.account)).not.toContain("token");
+  });
+
+  it("does not call an issuer on a private address, and says why", async () => {
+    for (const issuer of ["https://169.254.169.254", "https://10.0.0.5/realms/x", "https://keycloak.internal/realms/x"]) {
+      await setOidc(true, issuer);
+      const res = await start(req(`/${slug}/login/oidc`), ctx);
+      expect(res.headers.get("location"), issuer).toContain("sso_error=private_address");
+    }
+    await setOidc(true);
+  });
+
+  it("does not call a private address the discovery document names", async () => {
+    const other = idp;
+    for (const endpoints of [{ token_endpoint: "https://169.254.169.254/token" }, { jwks_uri: "https://169.254.169.254/jwks" }]) {
+      idp = await startFakeIssuer({ endpoints });
+      try {
+        await setOidc(true);
+        expect(await signIn({ sub: "bob-sub", email: "bob@oidc.test" })).toBe(`/${slug}/login?sso_error=private_address`);
+      } finally {
+        await idp.stop();
+        idp = other;
+      }
+    }
+    await setOidc(true);
+  });
+
+  it("follows no redirect: the client secret and the requests stay at the named address", async () => {
+    const other = idp;
+    const hits: string[] = [];
+    const inside = createServer((r, res) => {
+      hits.push(`${r.method} ${r.url}`);
+      res.end("{}");
+    });
+    await new Promise<void>((resolve) => inside.listen(0, "127.0.0.1", resolve));
+    const at = `http://127.0.0.1:${(inside.address() as AddressInfo).port}`;
+    try {
+      for (const path of ["/.well-known/openid-configuration", "/token", "/jwks"]) {
+        idp = await startFakeIssuer({ redirects: { [path]: `${at}${path}` } });
+        await setOidc(true);
+        expect(await signIn({ sub: "bob-sub", email: "bob@oidc.test" }), path).toContain("sso_error=");
+        await idp.stop();
+      }
+      expect(hits).toEqual([]);
+    } finally {
+      idp = other;
+      inside.close();
+    }
+    await setOidc(true);
   });
 
   it("refuses to start with the row off, and on a demo company", async () => {

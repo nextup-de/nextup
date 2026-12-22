@@ -80,7 +80,9 @@ Not moved to ids in IDN (D14): they show org data, they do not decide who someon
 ## Sign-in and linking
 
 - **OIDC** (`/<company>/login/oidc`, callback `…/login/oidc/callback`): code flow with PKCE, state and nonce in a flow cookie,
-  ID token checked for signature, issuer, audience, nonce and expiry; RS256 only.
+  ID token checked for signature, issuer, audience, nonce and expiry; RS256 only. The server's
+  requests to the provider go through `lib/outbound.ts`: public https addresses only, no redirect followed, 1 MB at most. A
+  private address is refused with `sso_error=private_address`.
 - **SAML 2.0** (start `…/login/saml`, ACS `…/login/saml/acs`, SP metadata `…/login/saml/metadata`; node-saml): the assertion must
   be signed; audience, issuer, `InResponseTo` and `NotOnOrAfter` are checked; request ids and assertion ids are single-use
   (`SsoReplay`); an encrypted assertion is refused. `RelayState` is a signed token, not a cookie.

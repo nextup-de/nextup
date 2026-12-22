@@ -28,6 +28,7 @@ const SSO_ERROR_KEY: Record<string, MessageKey> = {
   demo_company: "ssoLogin.demo_company", not_on: "ssoLogin.not_on", state: "ssoLogin.state", expired: "ssoLogin.expired",
   invalid_response: "ssoLogin.invalid_response", email_unverified: "ssoLogin.email_unverified", no_email: "ssoLogin.no_email",
   unknown_user: "ssoLogin.unknown_user", ambiguous: "ssoLogin.ambiguous", inactive: "ssoLogin.inactive", failed: "ssoLogin.failed",
+  private_address: "ssoLogin.private_address",
   closed: "settingsSetupOpen.refused",
 };
 
