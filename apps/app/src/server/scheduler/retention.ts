@@ -33,11 +33,14 @@ export async function runRetentionOnce(now: Date = new Date()): Promise<string[]
   const ran: string[] = [];
   try {
     const db = getDb();
+    // small table: the companies of one stack
     const companies = await db.company.findMany({ where: { stage: { not: "demo" } }, select: { id: true, slug: true }, orderBy: { createdAt: "asc" } });
+    // bounded: one row per company
+    const runs = await db.retentionRun.findMany({ where: { companyId: { in: companies.map((c) => c.id) } }, select: { companyId: true, lastOkAt: true } });
+    const lastOk = new Map(runs.map((r) => [r.companyId, r.lastOkAt]));
     for (const company of companies) {
       try {
-        const state = await db.retentionRun.findUnique({ where: { companyId: company.id }, select: { lastOkAt: true } });
-        if (!retentionDue(state?.lastOkAt ?? null, now)) continue;
+        if (!retentionDue(lastOk.get(company.id) ?? null, now)) continue;
         if (!(await claim(company.id, now))) continue;
       } catch (e) {
         console.warn(`[retention] ${company.slug}: ${e instanceof Error ? e.message : String(e)}`);
@@ -45,15 +48,18 @@ export async function runRetentionOnce(now: Date = new Date()): Promise<string[]
       }
       try {
         await runRetention(company.id, now);
+        // sequential: the company's own lease row, held by this run
         await db.retentionRun.updateMany({ where: { companyId: company.id }, data: { lastRunAt: now, lastOkAt: now, lastError: null } });
         ran.push(company.slug);
       } catch (e) {
         const why = e instanceof Error ? e.message : String(e);
         console.warn(`[retention] ${company.slug}: ${why}`);
+        // sequential: the company's own lease row, held by this run
         await db.retentionRun
           .updateMany({ where: { companyId: company.id }, data: { lastRunAt: now, lastError: why.slice(0, MAX_ERROR) || "failed" } })
           .catch(() => undefined);
       } finally {
+        // sequential: the company's own lease row, held by this run
         await db.retentionRun.updateMany({ where: { companyId: company.id }, data: { leaseUntil: null } }).catch(() => undefined);
       }
     }
