@@ -4,7 +4,7 @@
 import type { Prisma } from "@prisma/client";
 import { usersOfRole, type SeatRow } from "@/features/auth/identity";
 import { composeNoticeMail, noticeKey, type RaisedNotice } from "@/features/cases/notice";
-import type { State } from "@/features/cases/reducer";
+import type { ReducedCase, State } from "@/features/cases/reducer";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { byClock } from "@/features/clock/actor";
 import { loopNotices } from "@/features/loop/notice";
@@ -77,7 +77,14 @@ const REMINDER_AUDIENCE: Record<ReminderKind, ReminderAudienceFn> = {
 
 const isReminder = (k: unknown): k is ReminderKind => (REMINDER_KINDS as readonly unknown[]).includes(k);
 
-export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
+type Rest = Omit<OutboxDraft, "channel" | "recipientUserId" | "address" | "status" | "lastError">;
+type Compose = (p: PlanPerson, email: string | null, reachable: boolean) => Rest | null;
+
+/** What every branch of planNotices writes with: the drafts so far and the ways to add to them. */
+type Planner = ReturnType<typeof plannerFor>;
+
+/** The links, people lookups and writers one event's planning shares; every row lands in `drafts`, in order. */
+function plannerFor(ev: PlanEvent, ctx: PlanCtx) {
   const { state, baseUrl } = ctx;
   const drafts: PlannedDraft[] = [];
   const person = (id: string) => ctx.people.find((p) => p.id === id);
@@ -87,28 +94,12 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
     const roleId = seatId ? state.seats.find((s: SeatRow) => s.id === seatId)?.roleId : undefined;
     return roleId ? usersOfRole(state.seats, roleId) : [];
   };
-  const uniq = (xs: string[]) => [...new Set(xs)];
 
   /** `undeliverable`: why a message that may leave cannot; it is written as failed, so /admin lists it. */
   const push = (d: Omit<OutboxDraft, "status" | "lastError" | "channel">, channel: string, userId: string | null, undeliverable: string | null = null) => {
     const gate = gateOf(ctx.company, channel, d.template, userId ? prefOf(ctx.prefs, userId, d.template, followsTemplate(d.template)) : NO_PREF);
     const status = !gate.send ? "skipped" : undeliverable ? "failed" : "pending";
     drafts.push({ ...d, channel, status, lastError: !gate.send ? gate.reason : undeliverable });
-  };
-  type Rest = Omit<OutboxDraft, "channel" | "recipientUserId" | "address" | "status" | "lastError">;
-  const hasPref = (userId: string, template: string) => ctx.prefs.some((r) => r.userId === userId && r.template === template && r.on);
-  /** Which outside channels a person gets this notice on, the first one with the row's own key. */
-  const channelsFor = (p: PlanPerson, template: string): ("mail" | "teams")[] => {
-    const group = groupOf(template);
-    const rule: NoticeChannelRule = group ? noticeChannelFor({ noticeChannels: ctx.noticeChannels }, group) : "teams-else-mail";
-    const viaTeams = !!ctx.teamsOn && !!p.teams;
-    if (rule === "mail") return ["mail"];
-    if (rule === "both") return viaTeams ? ["mail", "teams"] : ["mail"];
-    // The person's own choice for the notice's row (Paper "Notifications · interactions" 5): Teams, mail, both or only the bell.
-    const chosen = chosenChannels(template, ctx.prefs.filter((r) => r.userId === p.id), viaTeams);
-    if (chosen) return chosen;
-    if (!viaTeams) return ["mail"];
-    return group && hasPref(p.id, `${ADD_MAIL_PREFIX}${group}`) ? ["teams", "mail"] : ["teams"];
   };
   /**
    * One notice to one person: the rows for the channels the company's rule (and the person's +mail) chose, then
@@ -117,7 +108,7 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
    * written as a failed row when `diagnose` is set and no other channel reaches the person (so /admin sees it).
    */
   const notify = (p: PlanPerson, rest: Rest, appKey: string, mail: string | null, diagnose: boolean, also?: "teams" | "mail") => {
-    const channels = channelsFor(p, rest.template);
+    const channels = channelsFor(ctx, p, rest.template);
     // The writer sent the message this way too (sendVia): it goes there as well; Teams that does not reach the person becomes mail.
     const wanted = also === "teams" && !(ctx.teamsOn && p.teams) ? "mail" : also;
     if (wanted && !channels.includes(wanted)) channels.push(wanted);
@@ -134,100 +125,133 @@ export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
   // outside row can be written. A person with neither mail nor Teams still gets the in-app copy and, as before,
   // a failed mail row so the admin sees that a notice reached nobody outside (Settings -> Notifications).
   // Returns false when no row was written.
-  const mailTo = (userId: string, template: string, appKey: string, d: (p: PlanPerson, email: string | null, reachable: boolean) => Rest | null): boolean => {
+  const mailTo = (userId: string, template: string, appKey: string, d: Compose): boolean => {
     const p = person(userId);
     if (!p || (ev.actorUserId && ev.actorUserId === userId)) return false;
-    const reachable = channelsFor(p, template).some((c) => c === "teams" || !!p.email);
+    const reachable = channelsFor(ctx, p, template).some((c) => c === "teams" || !!p.email);
     const rest = d(p, p.email, reachable);
     if (!rest) return false;
     notify(p, rest, appKey, p.email, true);
     return true;
   };
 
-  const kase = ev.target ? state.cases.find((c) => c.id === ev.target) : undefined;
+  return { drafts, person, caseLink, projectLink, usersOfSeat, push, notify, mailTo };
+}
 
-  if (ev.type === "case.raised" && kase && ev.target) {
-    const seatId = ev.payload.assigneeRoleHolderId ?? kase.assigneeSeatId ?? kase.route?.ownerSeatId ?? null;
-    let first = true;
-    for (const userId of usersOfSeat(seatId)) {
-      mailTo(userId, "raised", `${noticeKey(ev.id)}:${userId}:app`, (p, email, reachable) => {
-        // composeNoticeMail only needs someone to send to; a Teams row has no address.
-        const n: RaisedNotice = {
-          eventId: ev.id, slug: "", day: state.day,
-          case: { id: kase.id, title: kase.title, body: kase.body, from: kase.from, routeId: kase.routeId, dueDay: kase.dueDay, dueDate: ctx.dateOfDay?.(kase.dueDay) ?? null },
-          route: { id: kase.route?.id ?? null, label: kase.route?.type ?? null, ownerName: p.name || null, ownerEmail: email ?? p.id, deputyName: kase.route?.deputy ?? null },
-          links: { inbox: `${baseUrl}/leader`, case: caseLink(kase.id) },
-        };
-        const mail = composeNoticeMail(n, p.locale);
-        if (!mail) return null;
-        // The pairing key (what /admin's "send again" finds) goes to the first holder who can be reached.
-        const key = first && reachable ? noticeKey(ev.id) : `${noticeKey(ev.id)}:${userId}`;
-        if (reachable) first = false;
-        return { key, template: "raised", locale: p.locale, subject: mail.subject, text: mail.text, link: n.links.case, data: { eventId: ev.id, caseId: kase.id } };
-      });
-    }
+/** Which outside channels a person gets this notice on, the first one with the row's own key. */
+function channelsFor(ctx: PlanCtx, p: PlanPerson, template: string): ("mail" | "teams")[] {
+  const group = groupOf(template);
+  const rule: NoticeChannelRule = group ? noticeChannelFor({ noticeChannels: ctx.noticeChannels }, group) : "teams-else-mail";
+  const viaTeams = !!ctx.teamsOn && !!p.teams;
+  if (rule === "mail") return ["mail"];
+  if (rule === "both") return viaTeams ? ["mail", "teams"] : ["mail"];
+  // The person's own choice for the notice's row (Paper "Notifications · interactions" 5): Teams, mail, both or only the bell.
+  const chosen = chosenChannels(template, ctx.prefs.filter((r) => r.userId === p.id), viaTeams);
+  if (chosen) return chosen;
+  if (!viaTeams) return ["mail"];
+  const addMail = group && ctx.prefs.some((r) => r.userId === p.id && r.template === `${ADD_MAIL_PREFIX}${group}` && r.on);
+  return addMail ? ["teams", "mail"] : ["teams"];
+}
+
+/** A raised case: the notice to every holder of the seat it went to. */
+function planRaised(ev: PlanEvent, ctx: PlanCtx, pl: Planner, kase: ReducedCase) {
+  const { state, baseUrl } = ctx;
+  const seatId = ev.payload.assigneeRoleHolderId ?? kase.assigneeSeatId ?? kase.route?.ownerSeatId ?? null;
+  let first = true;
+  for (const userId of pl.usersOfSeat(seatId)) {
+    pl.mailTo(userId, "raised", `${noticeKey(ev.id)}:${userId}:app`, (p, email, reachable) => {
+      // composeNoticeMail only needs someone to send to; a Teams row has no address.
+      const n: RaisedNotice = {
+        eventId: ev.id, slug: "", day: state.day,
+        case: { id: kase.id, title: kase.title, body: kase.body, from: kase.from, routeId: kase.routeId, dueDay: kase.dueDay, dueDate: ctx.dateOfDay?.(kase.dueDay) ?? null },
+        route: { id: kase.route?.id ?? null, label: kase.route?.type ?? null, ownerName: p.name || null, ownerEmail: email ?? p.id, deputyName: kase.route?.deputy ?? null },
+        links: { inbox: `${baseUrl}/leader`, case: pl.caseLink(kase.id) },
+      };
+      const mail = composeNoticeMail(n, p.locale);
+      if (!mail) return null;
+      // The pairing key (what /admin's "send again" finds) goes to the first holder who can be reached.
+      const key = first && reachable ? noticeKey(ev.id) : `${noticeKey(ev.id)}:${userId}`;
+      if (reachable) first = false;
+      return { key, template: "raised", locale: p.locale, subject: mail.subject, text: mail.text, link: n.links.case, data: { eventId: ev.id, caseId: kase.id } };
+    });
   }
+}
 
-  if (LOOP_TYPES.has(ev.type)) {
-    const people = ctx.people.map((p) => ({ id: p.id, name: p.name ?? "", email: p.email, handle: p.handle ?? null, manager: !!p.manager }));
-    // One mail per address, never to the address of whoever did it (as loopMails); the in-app copy goes to every person.
-    const sentTo = new Set<string>(ev.actorUserId && person(ev.actorUserId)?.email ? [person(ev.actorUserId)!.email!] : []);
-    for (const n of loopNotices({ ev, state, people, baseUrl }, (np) => person(np.id)?.locale ?? DEFAULT_LOCALE)) {
-      const p = person(n.userId);
-      if (!p) continue;
-      const mail = p.email && !sentTo.has(p.email) ? p.email : null;
-      if (mail) sentTo.add(mail);
-      // A follower's copy is not the message's own: only the person it is for gets it the way the writer picked.
-      const also = n.template === FOLLOWING_COPY ? undefined : ev.payload.sendVia;
-      notify(p, { key: `loop:${ev.id}:${p.id}`, template: n.template ?? `loop.${ev.type}`, locale: p.locale, subject: n.subject, text: n.text, link: n.link, data: { eventId: ev.id, subjectId: ev.target } },
-        `loop:${ev.id}:${p.id}:app`, mail, false, also === "teams" || also === "mail" ? also : undefined);
-    }
+/** A loop event: the notices loopNotices composes, one mail per address. */
+function planLoop(ev: PlanEvent, ctx: PlanCtx, pl: Planner) {
+  const { state, baseUrl } = ctx;
+  const { person } = pl;
+  const people = ctx.people.map((p) => ({ id: p.id, name: p.name ?? "", email: p.email, handle: p.handle ?? null, manager: !!p.manager }));
+  // One mail per address, never to the address of whoever did it (as loopMails); the in-app copy goes to every person.
+  const sentTo = new Set<string>(ev.actorUserId && person(ev.actorUserId)?.email ? [person(ev.actorUserId)!.email!] : []);
+  for (const n of loopNotices({ ev, state, people, baseUrl }, (np) => person(np.id)?.locale ?? DEFAULT_LOCALE)) {
+    const p = person(n.userId);
+    if (!p) continue;
+    const mail = p.email && !sentTo.has(p.email) ? p.email : null;
+    if (mail) sentTo.add(mail);
+    // A follower's copy is not the message's own: only the person it is for gets it the way the writer picked.
+    const also = n.template === FOLLOWING_COPY ? undefined : ev.payload.sendVia;
+    pl.notify(p, { key: `loop:${ev.id}:${p.id}`, template: n.template ?? `loop.${ev.type}`, locale: p.locale, subject: n.subject, text: n.text, link: n.link, data: { eventId: ev.id, subjectId: ev.target } },
+      `loop:${ev.id}:${p.id}:app`, mail, false, also === "teams" || also === "mail" ? also : undefined);
   }
+}
 
-  // The clock handed a case to the deputy on a breached date: the desk is told by its reminder, the raiser here.
-  // Not when the raiser is the new holder. The answer date stays.
-  if (ev.type === "case.handed" && byClock(ev) && ev.payload.why === "deadline" && kase && ev.payload.to && kase.assigneeSeatId === (ev.payload.toRoleHolderId ?? null)) {
-    const raiser = kase.fromUserId ?? kase.history.find((h) => h.type === "case.raised")?.actorUserId ?? null;
-    const p = raiser && !usersOfSeat(ev.payload.toRoleHolderId).includes(raiser) ? person(raiser) : undefined;
-    if (p) {
-      const t = createT(p.locale);
-      notify(p, {
-        key: `loop:${ev.id}:${p.id}`, template: "loop.case.handed", locale: p.locale,
-        subject: t("mail.passedRaiserSubject", { title: kase.title }),
-        text: [`${p.name || t("mail.noticeHello")},`, "", t("mail.passedRaiserIntro", { actor: "NextUp", to: ev.payload.to }), "", caseLink(kase.id)].join("\n"),
-        link: caseLink(kase.id), data: { eventId: ev.id, subjectId: ev.target },
-      }, `loop:${ev.id}:${p.id}:app`, p.email, false);
-    }
+// The clock handed a case to the deputy on a breached date: the desk is told by its reminder, the raiser here.
+// Not when the raiser is the new holder. The answer date stays.
+function planHandedToRaiser(ev: PlanEvent, pl: Planner, kase: ReducedCase | undefined) {
+  if (!(ev.type === "case.handed" && byClock(ev) && ev.payload.why === "deadline" && kase && ev.payload.to && kase.assigneeSeatId === (ev.payload.toRoleHolderId ?? null))) return;
+  const raiser = kase.fromUserId ?? kase.history.find((h) => h.type === "case.raised")?.actorUserId ?? null;
+  const p = raiser && !pl.usersOfSeat(ev.payload.toRoleHolderId).includes(raiser) ? pl.person(raiser) : undefined;
+  if (!p) return;
+  const t = createT(p.locale);
+  pl.notify(p, {
+    key: `loop:${ev.id}:${p.id}`, template: "loop.case.handed", locale: p.locale,
+    subject: t("mail.passedRaiserSubject", { title: kase.title }),
+    text: [`${p.name || t("mail.noticeHello")},`, "", t("mail.passedRaiserIntro", { actor: "NextUp", to: ev.payload.to }), "", pl.caseLink(kase.id)].join("\n"),
+    link: pl.caseLink(kase.id), data: { eventId: ev.id, subjectId: ev.target },
+  }, `loop:${ev.id}:${p.id}:app`, p.email, false);
+}
+
+/** A reminder fell due: its text to the audience its kind names (notify/areas/). */
+function planReminder(ev: PlanEvent, ctx: PlanCtx, pl: Planner, kase: ReducedCase | undefined, kind: ReminderKind) {
+  const template: ReminderTemplate = `reminder.${kind}`;
+  const project = ctx.state.projects.find((p) => p.id === ev.target);
+  // Who gets it, with which title, link and text input: the audience of this kind (notify/areas/).
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  const audience = REMINDER_AUDIENCE[kind](ev, { state: ctx.state, people: ctx.people, caseLink: (id) => pl.caseLink(id), projectLink: (id) => pl.projectLink(id), usersOfSeat: pl.usersOfSeat, uniq, kase, project, dateOfDay: ctx.dateOfDay });
+  // The day a reminder names: the day its fact fell due; for triage, the answer date the raiser was promised.
+  const shownDay = audience?.day !== undefined ? audience.day : ev.payload.dueDay;
+  for (const userId of audience?.users ?? []) {
+    pl.mailTo(userId, template, `rem:${ev.id}:${userId}:app`, (p) => {
+      const r = renderTemplate(template, p.locale, { name: p.name, title: audience?.title, day: shownDay, dueDate: typeof shownDay === "number" ? ctx.dateOfDay?.(shownDay) ?? null : null, days: ev.payload.check, link: audience?.link ?? "", ...(audience?.varsFor?.(userId) ?? {}) });
+      return { key: `rem:${ev.id}:${userId}`, template, locale: p.locale, subject: r.subject, text: r.text, link: r.link, data: { eventId: ev.id, subjectId: ev.target, kind } };
+    });
   }
+}
 
-  if (ev.type === "clock.due" && ev.target && isReminder(ev.payload.kind)) {
-    const kind = ev.payload.kind;
-    const template: ReminderTemplate = `reminder.${kind}`;
-    const project = state.projects.find((p) => p.id === ev.target);
-    // Who gets it, with which title, link and text input: the audience of this kind (notify/areas/).
-    const audience = REMINDER_AUDIENCE[kind](ev, { state, people: ctx.people, caseLink: (id) => caseLink(id), projectLink: (id) => projectLink(id), usersOfSeat, uniq, kase, project, dateOfDay: ctx.dateOfDay });
-    // The day a reminder names: the day its fact fell due; for triage, the answer date the raiser was promised.
-    const shownDay = audience?.day !== undefined ? audience.day : ev.payload.dueDay;
-    for (const userId of audience?.users ?? []) {
-      mailTo(userId, template, `rem:${ev.id}:${userId}:app`, (p) => {
-        const r = renderTemplate(template, p.locale, { name: p.name, title: audience?.title, day: shownDay, dueDate: typeof shownDay === "number" ? ctx.dateOfDay?.(shownDay) ?? null : null, days: ev.payload.check, link: audience?.link ?? "", ...(audience?.varsFor?.(userId) ?? {}) });
-        return { key: `rem:${ev.id}:${userId}`, template, locale: p.locale, subject: r.subject, text: r.text, link: r.link, data: { eventId: ev.id, subjectId: ev.target, kind } };
-      });
-    }
-  }
-
-  // A case whose raiser chose who sees it, and a project that came from one, stay inside the app.
+/** The public events a webhook subscription asked for. A case whose raiser chose who sees it, and a project that came from one, stay inside the app. */
+function planWebhooks(ev: PlanEvent, ctx: PlanCtx, pl: Planner, kase: ReducedCase | undefined) {
+  const { state } = ctx;
   const sources = state.projects.find((p) => p.id === ev.target)?.sources ?? [];
   const closed = [kase, ...sources.map((id) => state.cases.find((c) => c.id === id))].some((c) => c && hasClosedAudience(c));
   for (const pe of closed ? [] : toPublicEvents(ev, state, ctx.companyId)) {
     for (const sub of ctx.subscriptions) {
       if (!sub.on || !sub.events.includes(pe.type)) continue;
-      push({
+      pl.push({
         key: `wh:${pe.id}:${sub.id}`, recipientUserId: null, address: sub.id, template: "webhook", locale: DEFAULT_LOCALE,
         subject: pe.type, text: "", link: null, data: { event: JSON.parse(JSON.stringify(pe)) } as Prisma.InputJsonValue,
       }, "webhook", null);
     }
   }
+}
 
-  return drafts;
+export function planNotices(ev: PlanEvent, ctx: PlanCtx): PlannedDraft[] {
+  const pl = plannerFor(ev, ctx);
+  const kase = ev.target ? ctx.state.cases.find((c) => c.id === ev.target) : undefined;
+  if (ev.type === "case.raised" && kase && ev.target) planRaised(ev, ctx, pl, kase);
+  if (LOOP_TYPES.has(ev.type)) planLoop(ev, ctx, pl);
+  planHandedToRaiser(ev, pl, kase);
+  if (ev.type === "clock.due" && ev.target && isReminder(ev.payload.kind)) planReminder(ev, ctx, pl, kase, ev.payload.kind);
+  planWebhooks(ev, ctx, pl, kase);
+  return pl.drafts;
 }
