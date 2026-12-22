@@ -2,8 +2,9 @@
 // and the references reporters keep. Every query goes through the tenant-scoped client and names its company.
 // Secrets (device token, pairing code, floor code, reference) are stored as hashes only; hashFloor builds them.
 import { createHash } from "node:crypto";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db/client";
+import { isUniqueClash } from "@/lib/db/unique";
 
 /** sha256 hex of `companyId:secret`, so the same code in two companies hashes differently. */
 export function hashFloor(companyId: string, secret: string): string {
@@ -23,8 +24,6 @@ export type AreaInput = {
 const AREA_WITH_NAMES = { unit: { select: { name: true } }, role: { select: { title: true } } } as const;
 export type AreaRow = Prisma.FloorAreaGetPayload<{ include: typeof AREA_WITH_NAMES }>;
 export type DeviceRow = Prisma.FloorDeviceGetPayload<object>;
-
-const isUniqueClash = (e: unknown): boolean => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
 // ── Areas ────────────────────────────────────────────────────────────────────────────────────────
 

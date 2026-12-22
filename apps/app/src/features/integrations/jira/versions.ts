@@ -15,6 +15,7 @@ import type { CalendarSpec } from "@/features/clock";
 import { jiraMilestoneId, syncIdemKey } from "@/features/integrations";
 import type { Milestone, ReducedProject } from "@/features/projects/types";
 import { isSystemActor } from "@/features/integrations";
+import { hash36 } from "@/lib/utils/hash";
 import { isOpenProject, issueKeyOf, jiraIndex, syncMode } from "./map";
 import type { SeqEvent } from "./plan";
 import type { JiraDayClock, JiraIssue, JiraSettings, JiraVersion, JiraVersionPatch } from "./types";
@@ -101,11 +102,6 @@ export const sameDay = (iso: string, day: number, clock: ClockIn): boolean => da
 
 const titleOf = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE);
 const noteOf = (s: string) => nl(s).trim().slice(0, MAX_NOTE);
-const hash36 = (v: string): string => {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v.charCodeAt(i), 0x01000193) >>> 0;
-  return h.toString(36);
-};
 /** The suffix that keeps a version name unique when its title is taken: stable per project and milestone. */
 const suffixOf = (projectId: string, milestoneId: string) => ` (${hash36(`${projectId}:${milestoneId}`).slice(0, 6)})`;
 const encoded = (title: string, projectId: string, milestoneId: string) => (titleOf(title).slice(0, MAX_VERSION_NAME - 10) + suffixOf(projectId, milestoneId)).slice(0, MAX_VERSION_NAME);

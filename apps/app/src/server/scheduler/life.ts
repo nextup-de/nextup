@@ -8,7 +8,7 @@
 //
 // Not a "use server" module.
 import { reduce } from "@/features/cases/reducer";
-import { berlinDate, isWorkday } from "@/features/clock/calendar";
+import { berlinDate, berlinHour, isWorkday } from "@/features/clock/calendar";
 import { isEnabled } from "@/server/flags";
 import { lifeDay, LIFE_SOURCE, type LifePerson, type LifeRoute } from "@/features/demo/life/plan";
 import { loadCalendar } from "@/lib/db/calendar";
@@ -38,9 +38,6 @@ const LIFE_HOUR = 7;
 const NOT_A_PERSON = ["clock", LIFE_SOURCE, "directory", "agent"];
 
 const intervalMs = () => intervalOf(process.env.LIFE_INTERVAL_MS, 10 * 60_000, 1000);
-
-const berlinHour = (now: Date): number =>
-  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(now));
 
 /** One company's day. Returns how many events were newly written. */
 async function runLifeDay(company: { id: string; slug: string; seedJson: unknown; stage: string }, now: Date): Promise<number> {
