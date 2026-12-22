@@ -129,6 +129,12 @@ ADFS has no SCIM; use the directory sync or the import for people.
 3. In NextUp: issuer = `https://<keycloak>/realms/<realm>`, client ID, the secret from the *Credentials* tab.
    The client scope `email` must be on, and the email must be verified.
 
+**Your OIDC provider must have a public address.** NextUp calls it from its server for the discovery document, the keys and
+the token, and never calls a private or internal address (10.x, 192.168.x, `.local`, `.internal`, or a name that resolves
+to one), also when NextUp runs on your own server. It follows no redirect: enter the issuer exactly as the provider
+publishes it. For a provider that is only reachable inside your network, use SAML with the metadata **file**: then only the
+browser talks to the provider.
+
 ## SCIM in NextUp
 
 1. In **Sign-in → SCIM** choose **Replace token**. Copy the token now; it is not shown again. Give it to your identity provider
@@ -188,6 +194,7 @@ Switch it on in **Sign-in → Log export**. Only the audit log goes out (who cha
 | `inactive` | the person was deactivated (by SCIM or an admin) |
 | `email_unverified`, `no_email` | the provider sends no verified email claim |
 | `invalid_response` | SAML: wrong certificate, unsigned assertion, wrong audience, replayed or expired response, or an encrypted assertion |
+| `private_address` | OIDC: the provider's address is private or internal; publish it, or use SAML with the metadata file |
 | `state`, `expired` | the sign-in took too long or the browser blocked cookies; start again |
 | `not_on` | the switch is off |
 | SCIM `403` | switch off, or the token is for another company |

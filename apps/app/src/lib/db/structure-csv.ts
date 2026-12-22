@@ -12,7 +12,7 @@ import { byId, readAll } from "./paged";
 export async function loadCurrent(companyId: string): Promise<Current> {
   const [k, members] = await Promise.all([
     loadKnowledge(companyId),
-    readAll((page) => getDb().user.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true, name: true, email: true, dept: true, role: true, locale: true, active: true }, ...page }), byId),
+    readAll((page) => getDb().user.findMany({ where: { companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true, name: true, email: true, dept: true, role: true, locale: true, active: true, isStackAdmin: true }, ...page }), byId),
   ]);
   return { ...k, members };
 }
@@ -96,9 +96,11 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
     const matches = plan.members.length === 0 ? [] : await tx.user.findMany({
       where: { companyId, OR: plan.members.map((m) => ({ email: sameText(m.email) })) },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, email: true },
+      select: { id: true, email: true, role: true, isStackAdmin: true },
     });
     for (const u of matches) if (!known.has(key(u.email))) known.set(key(u.email), u.id);
+    // The check refuses a console admin's role; one who became a console admin since is caught here.
+    const adminRole = new Map(matches.flatMap((u) => (u.isStackAdmin ? [[u.id, u.role] as const] : [])));
     // The new ones in one insert. No login code: the member gets one the usual way (invite or console).
     // A repeated email is created once, from its first row; its later rows then update it, as one by one did.
     const fresh: Plan["members"] = [];
@@ -120,6 +122,7 @@ export async function applyStructureCsv(companyId: string, plan: Plan, by: strin
       const userId = known.get(key(m.email));
       if (userId === undefined) throw gone("a member");
       if (!created.has(m)) {
+        if (adminRole.has(userId) && adminRole.get(userId) !== m.role) throw gone("a member's role");
         // sequential: each member gets their own fields
         await tx.user.updateMany({ where: { id: userId, companyId }, data: { name: m.name, dept: m.dept, role: m.role, locale: m.locale } });
       }

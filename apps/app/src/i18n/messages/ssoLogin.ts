@@ -18,6 +18,7 @@ export const ssoLogin = defineMessages({
     no_email: "Your sign-in provider did not send an email address.",
     unknown_user: "Nobody at {company} has this email.",
     ambiguous: "More than one account at {company} has this email. Ask your admin.",
+    private_address: "Your sign-in provider's address is not public, so NextUp does not call it. Ask your admin.",
     failed: "The sign-in did not work. Try again or ask your admin.",
   },
   de: {
@@ -36,6 +37,7 @@ export const ssoLogin = defineMessages({
     no_email: "Ihr Anmeldedienst hat keine E-Mail-Adresse geschickt.",
     unknown_user: "Bei {company} hat niemand diese E-Mail.",
     ambiguous: "Bei {company} haben mehrere Konten diese E-Mail. Fragen Sie Ihre Admin-Person.",
+    private_address: "Die Adresse Ihres Anmeldedienstes ist nicht öffentlich, deshalb ruft NextUp sie nicht auf. Fragen Sie Ihre Admin-Person.",
     failed: "Die Anmeldung hat nicht funktioniert. Versuchen Sie es noch einmal oder fragen Sie Ihre Admin-Person.",
   },
 });

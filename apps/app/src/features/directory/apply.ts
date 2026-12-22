@@ -19,6 +19,8 @@ export type PlanUser = {
   dept: string;
   /** Pseudonymised: a page never changes them, whatever it says. */
   pseudonymised?: boolean;
+  /** An IT console admin: a page never changes their email, everything else follows the directory. */
+  isStackAdmin?: boolean;
   /** Optional: when missing, the field is not compared. */
   name?: string;
   line?: string;
@@ -214,7 +216,7 @@ function changedFields(run: DeltaRun, u: PlanUser, e: Entry, unit: PlanUnit | nu
   const fields: PlanUpdate["fields"] = {};
   if (u.name !== undefined && u.name !== e.displayName) fields.name = e.displayName;
   const email = lower(e.email);
-  if (email && email !== lower(u.email) && !run.emailsInUse.has(email)) { fields.email = email; run.emailsInUse.add(email); }
+  if (email && !u.isStackAdmin && email !== lower(u.email) && !run.emailsInUse.has(email)) { fields.email = email; run.emailsInUse.add(email); }
   // SCIM sends partial documents: an unknown or missing department leaves the unit alone.
   const dept = unit ? unit.key : source === "scim" ? u.dept : "";
   if (dept !== u.dept) fields.dept = dept;

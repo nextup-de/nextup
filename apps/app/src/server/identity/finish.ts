@@ -17,7 +17,7 @@ import { sameText } from "@/lib/db/exact-match";
 
 const SSO_ERRORS = [
   "demo_company", "not_on", "state", "expired", "invalid_response", "email_unverified",
-  "no_email", "unknown_user", "ambiguous", "inactive", "closed", "failed",
+  "no_email", "unknown_user", "ambiguous", "inactive", "closed", "private_address", "failed",
 ] as const;
 export type SsoErrorCode = (typeof SSO_ERRORS)[number];
 
