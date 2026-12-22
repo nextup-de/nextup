@@ -7,7 +7,7 @@
 #   stack/backup.sh acme pre-migrate SHA     # snapshot before a release migrates (SHA: 7 hex chars)
 #   stack/backup.sh acme snapshots [--json]  # list what's there (nightly and pre-migrate snapshots)
 #   stack/backup.sh acme restore-test [ID]   # restore into a throwaway project and check it
-#   stack/backup.sh acme restore ID          # replace the LIVE database (asks for the slug)
+#   stack/backup.sh acme restore ID          # replace the LIVE database (asks for the slug); the old one is kept beside it
 #
 # Each stack has its own repository and password. Both live in the stack's .env and are added
 # on the first run if missing:
@@ -211,14 +211,39 @@ case "$action" in
     extra_mounts=(-v "$work:/restore")
     restic restore "$snap" --target /restore --include /data/stack/db.dump >/dev/null
     [ -s "$work/data/stack/db.dump" ] || die "snapshot $snap has no database dump"
-    "${compose[@]}" stop app
-    psql() { "${compose[@]}" exec -T db psql -U nextup -d postgres -v ON_ERROR_STOP=1 -c "$1"; }
-    psql 'DROP DATABASE IF EXISTS nextup WITH (FORCE)'
-    psql 'CREATE DATABASE nextup OWNER nextup'
-    "${compose[@]}" exec -T db pg_restore -U nextup -d nextup --no-owner < "$work/data/stack/db.dump"
+    # The snapshot is loaded into a second database and checked there while the live one stays in use. Only then
+    # the names are swapped. A failure at any point before the swap leaves the live database as it was.
+    loading=nextup_restore
+    kept="nextup_before_$(date -u +%Y%m%dt%H%M%S)"
+    psql() { "${compose[@]}" exec -T db psql -q -U nextup -v ON_ERROR_STOP=1 -tA "$@" </dev/null; }
+    drop_loading() { psql -d postgres -c "DROP DATABASE IF EXISTS $loading WITH (FORCE)"; }
+    keep_live() { drop_loading >/dev/null 2>&1 || true; die "$1 - the live database is unchanged"; }
+    drop_loading && psql -d postgres -c "CREATE DATABASE $loading OWNER nextup" || keep_live "could not create $loading"
+    "${compose[@]}" exec -T db pg_restore -U nextup -d "$loading" --no-owner --exit-on-error < "$work/data/stack/db.dump" \
+      || keep_live "loading snapshot $snap failed"
+    companies="$(psql -d "$loading" -c 'SELECT count(*) FROM "Company"')" \
+      && migrations="$(psql -d "$loading" -c 'SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL')" \
+      && [ "$companies" -gt 0 ] && [ "$migrations" -gt 0 ] || keep_live "snapshot $snap holds no company or no finished migration"
+    log "snapshot $snap loaded and checked: companies=$companies migrations=$migrations"
     # --no-deps: `start app` would also re-run the one-shot migrate and apply the migrations the
     # snapshot predates; going forward again is a release.
-    "${compose[@]}" up -d --no-deps --no-recreate app
+    start_app() { "${compose[@]}" up -d --no-deps --no-recreate app; }
+    "${compose[@]}" stop app || { start_app || true; keep_live "the app did not stop"; }
+    # Both renames in one transaction. A rename needs the database without sessions: end what is left, try again.
+    has_live="$(psql -d postgres -c "SELECT count(*) FROM pg_database WHERE datname = 'nextup'")" || has_live=1
+    renames="ALTER DATABASE $loading RENAME TO nextup;"
+    [ "$has_live" = 0 ] || renames="ALTER DATABASE nextup RENAME TO $kept; $renames"
+    swapped=no
+    for _ in 1 2 3; do
+      psql -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('nextup', '$loading')" >/dev/null || true
+      psql -d postgres -c "BEGIN; $renames COMMIT;" && { swapped=yes; break; }
+      sleep 1
+    done
+    [ "$swapped" = yes ] || { start_app || log "warning: the app did not start again"; keep_live "the databases could not be swapped"; }
+    if [ "$has_live" != 0 ]; then
+      log "the database from before the restore is kept as $kept. Once the restored data is right, delete it: stack/ctl.sh $slug exec db dropdb -U nextup $kept"
+    fi
+    start_app || die "snapshot $snap is in place, but the app did not start: stack/ctl.sh $slug logs app"
     log "restored $snap into the live database seconds=$(( $(date +%s) - started ))"
     ;;
 
