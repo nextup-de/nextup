@@ -1,5 +1,5 @@
 // The demo's project acts: each one event as the current persona. A phase that adds a project
-// act adds it here, never to DemoProvider.tsx.
+// act adds it here, never to WorkspaceProvider.tsx.
 import { newId, type EventPayload } from "@/features/cases/events";
 import { stopChoice, type StopPick } from "@/features/projects/stop-choice";
 import type { AppendOutcome } from "@/server/actions/events";

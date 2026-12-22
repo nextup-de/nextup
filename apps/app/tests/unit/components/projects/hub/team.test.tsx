@@ -1,7 +1,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { Activity } from "@/components/projects/hub/team/Activity";
 import { Team } from "@/components/projects/hub/team/Team";
 import { reduce } from "@/features/cases/reducer";
@@ -27,7 +27,7 @@ const base = (): ReducedProject => ({ ...reduce(LOCAL_SEED, { events: [], day: 2
   history: [comment("c1", "Lead", 3, "First words"), comment("c2", "Lead", 5, "Second words"), comment("c3", "Lead", 5, "Third words")],
 });
 function render(child: (p: ReducedProject) => ReactNode, p: ReducedProject, locale: "en" | "de" = "en") {
-  return html(h(I18nProvider, { locale, children: h(DemoProvider, {
+  return html(h(I18nProvider, { locale, children: h(WorkspaceProvider, {
     tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children: child(p),
   }) }));
 }

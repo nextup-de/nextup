@@ -146,7 +146,7 @@ const COMPOSERS: { file: string; imports: string[] }[] = [
   { file: "src/features/notify/channels.ts", imports: AREAS.map((a) => `./areas/${a}`) },
   { file: "src/server/loop-notice.ts", imports: AREAS.map((a) => `@/features/notify/areas/${a}`) },
   { file: "src/features/loop/notice.ts", imports: AREAS.map((a) => `./notice/${a}`) },
-  { file: "src/components/dashboard/DemoProvider.tsx", imports: ["./demo/case-acts", "./demo/project-acts"] },
+  { file: "src/components/workspace/WorkspaceProvider.tsx", imports: ["./acts/case-acts", "./acts/project-acts"] },
   { file: "src/server/actions/events.ts", imports: AREAS.map((a) => `./append/${a}`) },
 ];
 

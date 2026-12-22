@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import { projectActs } from "@/components/dashboard/demo/project-acts";
-import type { ActDeps } from "@/components/dashboard/demo/act-deps";
+import { projectActs } from "@/components/workspace/acts/project-acts";
+import type { ActDeps } from "@/components/workspace/acts/act-deps";
 import type { AppendOutcome } from "@/server/actions/events";
 import { canCreate, canNext, preselect, toPageAdded, wizard } from "@/features/projects/page-wizard";
 

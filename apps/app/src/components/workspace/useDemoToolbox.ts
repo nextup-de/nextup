@@ -1,5 +1,5 @@
 "use client";
-// The dev panel's tools in DemoProvider (reset, delete what was added, add a sample project, copy the seed
+// The dev panel's tools in WorkspaceProvider (reset, delete what was added, add a sample project, copy the seed
 // snippet) and loading one case outside the shipped window.
 import { useCallback, type Dispatch, type SetStateAction, type TransitionStartFunction } from "react";
 import { newId } from "@/features/cases/events";
@@ -12,17 +12,17 @@ import { resetLog, setPrefs, updateLog } from "@/lib/demo-log";
 import { clearShots, dropShots } from "@/lib/shots";
 import { loadCaseLog } from "@/server/actions/case-log";
 import { deleteAddedAction, resetCompanyAction } from "@/server/actions/events";
-import type { DemoContext, Pop, Sheet } from "./DemoProvider";
+import type { Viewer, Pop, Sheet } from "./types";
 import type { Loaded } from "./useDemoLog";
 import type { useEmit } from "./useEmit";
 
 type Args = {
-  slug: string; serverMode: boolean; S: State; t: T; actorUserId: string | null; persona: DemoContext["persona"]; emit: ReturnType<typeof useEmit>;
+  slug: string; serverMode: boolean; S: State; t: T; actorUserId: string | null; persona: Viewer["persona"]; emit: ReturnType<typeof useEmit>;
   setQ: (q: string) => void; setPop: (p: Pop | null) => void; setSheet: (s: Sheet | null) => void; showToast: (msg: string) => void;
   setLoaded: Dispatch<SetStateAction<Loaded>>; startTransition: TransitionStartFunction;
 };
 
-export function useDevTools({ slug, serverMode, S, t, actorUserId, persona, emit, setQ, setPop, setSheet, showToast, setLoaded, startTransition }: Args) {
+export function useDemoToolbox({ slug, serverMode, S, t, actorUserId, persona, emit, setQ, setPop, setSheet, showToast, setLoaded, startTransition }: Args) {
   const resetDemo = useCallback(() => {
     clearShots(slug);
     setQ(""); setPop(null); setSheet(null);

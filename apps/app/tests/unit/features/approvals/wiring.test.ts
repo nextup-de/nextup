@@ -2,9 +2,9 @@
 // Fixed literals and registry reads only; no reducer run. The area lists are read through the composers, so a name that is in the area
 // file but not in the registry fails here.
 import { expect, expectTypeOf, it } from "vitest";
-import type { ActDeps, Emit } from "@/components/dashboard/demo/act-deps";
-import { caseActs } from "@/components/dashboard/demo/case-acts";
-import type { Act, CoreActs } from "@/components/dashboard/DemoProvider";
+import type { ActDeps, Emit } from "@/components/workspace/acts/act-deps";
+import { caseActs } from "@/components/workspace/acts/case-acts";
+import type { Act, CoreActs } from "@/components/workspace/types";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import { APPROVAL_EVENT_TYPES } from "@/features/cases/events/approval";
 import { APP_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
