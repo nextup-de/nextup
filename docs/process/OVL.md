@@ -30,7 +30,7 @@ All six are declared in `features/cases/events/overload.ts`. The first three are
 - `away: AwaySpan[]`, each `{ awayId, userId, from, to, setBy, endedDay }`. A second span of the same person that overlaps one still open replaces it. `person.back` sets `endedDay` on the span with that `awayId` and that `userId`; a pair that does not match changes nothing. A span whose last day is before its first, or whose days are not whole numbers, is no span.
 - `desks: DeskEpisode[]`, each `{ roleId, since, level, coverSeatId, clearedDay }`. `desk.overloaded` opens an episode for the role or raises the open one to 30 (never lowers it); `desk.covered` sets the cover seat of the open episode (none open: nothing); `desk.cleared` closes it. `org.seat.vacant` changes no state.
 
-The only change to the case reducer is one hook: `State` gains the optional `overload` (absent means empty, read it through `overloadOf(state)`, so State literals in tests stay valid), `reduce` starts it with `emptyOverload()` and calls `applyOverload` for the six types before its switch, so they reach no other branch. A log written before OVL reduces to the same State apart from the empty field (`tests/unit/ovl/replay.test.ts`, golden committed before the change).
+The only change to the case reducer is one hook: `State` gains the optional `overload` (absent means empty, read it through `overloadOf(state)`, so State literals in tests stay valid), `reduce` starts it with `emptyOverload()` and calls `applyOverload` for the six types before its switch, so they reach no other branch. A log written before OVL reduces to the same State apart from the empty field (`tests/unit/features/cases/replay-overload.test.ts`, golden committed before the change).
 
 ### What a work item is (D18)
 

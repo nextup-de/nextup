@@ -11,7 +11,7 @@ stack. Demo companies hold made-up data and are out of scope.
 
 | Control | How NextUp does it | Proof |
 |---|---|---|
-| Roles and what each may do | A person is a manager, leader or member. `mayAppend` decides who may add a case event; every server action re-checks the session for the company | `apps/app/tests/unit/permissions.test.ts` · "keeps deciding, handing and asking with the person the case sits with" |
+| Roles and what each may do | A person is a manager, leader or member. `mayAppend` decides who may add a case event; every server action re-checks the session for the company | `apps/app/tests/unit/features/cases/permissions.test.ts` · "keeps deciding, handing and asking with the person the case sits with" |
 | Personal sign-in per person | A personal login code per person, stored as a sha256 hash; the shared company code opens nothing | `apps/app/tests/unit/features/auth/login-code.test.ts` · "hashes the same however it is typed" |
 | Sessions are signed and checked | HMAC-signed cookie, checked against the database on every request (`sessionEpoch`, `loginCodeAt`); a tampered or expired cookie is refused | `apps/app/tests/unit/features/auth/session.test.ts` · "rejects a tampered payload" |
 | Second factor | A manager who signs in with a code enrols TOTP (RFC 6238, `features/auth/totp.ts`); the secret is sealed. Microsoft sign-in relies on the customer's Entra multi-factor setting. Leaders and members have no second factor with a code | `apps/app/tests/unit/features/auth/totp.test.ts` · "accepts one step of drift and refuses two" |

@@ -216,7 +216,7 @@ describe("NOR server boundaries", () => {
   it("a route with no deputy takes the seat above the owner's desk for a second look, and a case with nobody above is left for a manager", async () => {
     const noDeputy = seed.routes.find((r) => r.ownerSeatId && !r.deputySeatId);
     const text = "The quote came in at 4000 euro, please look again at it.";
-    if (!noDeputy) return; // the demo structure has no such route; the stamp itself is covered by tests/unit/nor/stamp.test.ts
+    if (!noDeputy) return; // the demo structure has no such route; the stamp itself is covered by tests/unit/features/cases/stamp-no.test.ts
     const owner = seed.seats.find((s) => s.id === noDeputy.ownerSeatId)!;
     await raise("nb-ap4", "J. Schmidt", {}, noDeputy.id);
     await append("nb-ap4-no", "case.decided", owner.label, owner.userId, "nb-ap4", { answer: "no", category: "no-fit", reason: REASON });

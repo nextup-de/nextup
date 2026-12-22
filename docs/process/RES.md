@@ -148,9 +148,9 @@ sync creates them again. The Members action messages go through the settings cat
 - The sponsor's right to confirm a result (D15) is RES's. The sponsor's right to accept an agent **Report** is AGT-K1's, and AGT-K1
   proves it through `mayAppend`, not through the page.
 - A baseline or a result is replaced, never edited: every confirmation names the revision it confirms (see "Revision identity"). A
-  stale confirmation after a replacement is covered by `tests/unit/res/reduce.test.ts` and `permissions.test.ts` and, for the server's
+  stale confirmation after a replacement is covered by `tests/unit/features/projects/reduce-results.test.ts` and `permissions.test.ts` and, for the server's
   refusal, by the acceptance; a reward reminder that ends when the reward is recorded or the result is replaced by
-  `tests/unit/res/clock.test.ts` (and the acceptance for the recorded case); a source case decided again while the stop form was open
+  `tests/unit/features/clock/kinds/project-results.test.ts` (and the acceptance for the recorded case); a source case decided again while the stop form was open
   by `tests/db/project-results-stop-return.test.ts`.
 - The raiser panel is not the cut of the data (Q1, a later release). The acceptance records that the raiser's browser still receives the
   project's events and does not count the panel as a privacy check.
