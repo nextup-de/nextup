@@ -15,7 +15,7 @@ import { seedFor } from "@/features/demo";
 import { getViewerFor } from "@/features/auth/session";
 import { loadLogFor, membersOfViewer, seedForViewer } from "@/lib/db/viewer-log";
 import { hasDatabase, orDemo } from "@/lib/db/client";
-import { consoleHrefFor, personLinksFor } from "@/lib/db/people";
+import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
 import { policyFor } from "@/features/admin/stages";
 import { flagsFor } from "@/features/flags";

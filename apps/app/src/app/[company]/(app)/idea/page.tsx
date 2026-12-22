@@ -10,7 +10,7 @@ import { ProjectsHub } from "@/components/projects/ProjectsHub";
 import { getViewerFor } from "@/features/auth/session";
 import { getT } from "@/i18n/server";
 import { hasDatabase, orDemo } from "@/lib/db/client";
-import { raiserIsInactive } from "@/lib/db/raiser-active";
+import { raiserIsInactive } from "@/server/read-models/raiser-active";
 import { mayOpen } from "@/lib/db/viewer-log";
 export async function generateMetadata() {
   return { title: (await getT())("projects.hubIdeas") };
