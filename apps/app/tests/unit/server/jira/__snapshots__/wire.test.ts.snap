@@ -1,0 +1,2080 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Jira clients on the wire > Cloud: every request and every answer as it reads it 1`] = `
+{
+  "steps": {
+    "400 not json": {
+      "result": {
+        "error": {
+          "message": "400 Error",
+          "retryAfterMs": null,
+          "status": 400,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-6",
+        },
+      ],
+    },
+    "429 long": {
+      "result": {
+        "error": {
+          "message": "429 Too Many Requests: Jira asked us to slow down",
+          "retryAfterMs": 30000,
+          "status": 429,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-3",
+        },
+      ],
+    },
+    "429 no header": {
+      "result": {
+        "error": {
+          "message": "429 Too Many Requests: Jira asked us to slow down",
+          "retryAfterMs": 60000,
+          "status": 429,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-4",
+        },
+      ],
+    },
+    "429 short then ok": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-2",
+        },
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-2",
+        },
+      ],
+    },
+    "500 with reasons": {
+      "result": {
+        "error": {
+          "message": "500 Server Error: broken; too long",
+          "retryAfterMs": null,
+          "status": 500,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-5",
+        },
+      ],
+    },
+    "addComment": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "body": {
+              "content": [
+                {
+                  "content": [
+                    {
+                      "text": "Line one",
+                      "type": "text",
+                    },
+                  ],
+                  "type": "paragraph",
+                },
+                {
+                  "content": [
+                    {
+                      "text": "Line two",
+                      "type": "text",
+                    },
+                  ],
+                  "type": "paragraph",
+                },
+              ],
+              "type": "doc",
+              "version": 1,
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1/comment",
+        },
+      ],
+    },
+    "addLabel": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "update": {
+              "labels": [
+                {
+                  "add": "nextup-removed",
+                },
+              ],
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1",
+        },
+      ],
+    },
+    "comments": {
+      "result": {
+        "ok": [
+          {
+            "author": {
+              "accountId": "acc-1",
+              "displayName": "Ann",
+              "key": "u-key",
+              "name": "u-name",
+            },
+            "body": "hi",
+            "id": "c1",
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1/comment?startAt=0&maxResults=100&orderBy=created",
+        },
+      ],
+    },
+    "createIssue child": {
+      "result": {
+        "ok": {
+          "id": "",
+          "key": "NUP-11",
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "issuetype": {
+                "id": "2",
+              },
+              "labels": [],
+              "parent": {
+                "key": "NUP-1",
+              },
+              "project": {
+                "key": "NUP",
+              },
+              "summary": "Child",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue",
+        },
+      ],
+    },
+    "createIssue epic": {
+      "result": {
+        "ok": {
+          "id": "201",
+          "key": "NUP-10",
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "issuetype": {
+                "id": "1",
+              },
+              "labels": [
+                "nextup-p1",
+              ],
+              "project": {
+                "key": "NUP",
+              },
+              "summary": "Epic",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue",
+        },
+      ],
+    },
+    "createIssue without key": {
+      "result": {
+        "error": {
+          "message": "502 Jira did not return the new issue's key",
+          "retryAfterMs": null,
+          "status": 502,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "issuetype": {
+                "id": "1",
+              },
+              "labels": [],
+              "project": {
+                "key": "NUP",
+              },
+              "summary": "E",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue",
+        },
+      ],
+    },
+    "createVersion": {
+      "result": {
+        "ok": {
+          "archived": false,
+          "id": "10",
+          "name": "M1",
+          "released": true,
+          "startDate": "2026-01-01",
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "description": "d",
+            "name": "M1",
+            "project": "NUP",
+            "released": true,
+            "startDate": "2026-01-01",
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/version",
+        },
+      ],
+    },
+    "createVersion bare": {
+      "result": {
+        "ok": {
+          "archived": false,
+          "id": "11",
+          "name": "V11",
+          "releaseDate": "2026-02-02",
+          "released": false,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "name": "M2",
+            "project": "NUP",
+            "releaseDate": "2026-02-02",
+            "released": false,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/version",
+        },
+      ],
+    },
+    "issue": {
+      "result": {
+        "ok": {
+          "changelog": {
+            "histories": [
+              {
+                "author": {
+                  "accountId": "acc-1",
+                  "displayName": "Ann",
+                  "key": "u-key",
+                  "name": "u-name",
+                },
+                "created": "2026-01-01",
+                "id": "h1",
+                "items": [],
+              },
+            ],
+          },
+          "fields": {
+            "attachment": [
+              {
+                "author": {
+                  "accountId": "acc-1",
+                  "displayName": "Ann",
+                  "key": "u-key",
+                  "name": "u-name",
+                },
+                "filename": "f.txt",
+                "id": "att1",
+              },
+            ],
+            "labels": [
+              "a",
+            ],
+            "summary": "S NUP-1",
+          },
+          "id": "105",
+          "key": "NUP-1",
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1?fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment&expand=changelog",
+        },
+      ],
+    },
+    "issue gone": {
+      "result": {
+        "ok": null,
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-404?fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment",
+        },
+      ],
+    },
+    "issueTypes": {
+      "result": {
+        "ok": [
+          {
+            "id": "1",
+            "name": "Epic",
+            "subtask": false,
+          },
+          {
+            "id": "2",
+            "name": "Task",
+            "subtask": false,
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/createmeta/NUP/issuetypes",
+        },
+      ],
+    },
+    "issueTypes 401": {
+      "result": {
+        "error": {
+          "message": "401 Unauthorized",
+          "retryAfterMs": null,
+          "status": 401,
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/createmeta/NOAUTH/issuetypes",
+        },
+      ],
+    },
+    "issueTypes fallback": {
+      "result": {
+        "ok": [
+          {
+            "id": "9",
+            "name": "Sub",
+            "subtask": true,
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/createmeta/OLD/issuetypes",
+        },
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/project/OLD",
+        },
+      ],
+    },
+    "myself": {
+      "result": {
+        "ok": {
+          "id": "acc-bot",
+          "name": "Bot",
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/myself",
+        },
+      ],
+    },
+    "myself without id": {
+      "result": {
+        "error": {
+          "message": "502 Jira did not say who the token belongs to",
+          "retryAfterMs": null,
+          "status": 502,
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/myself",
+        },
+      ],
+    },
+    "no answer": {
+      "result": {
+        "error": {
+          "message": "0 No answer from jira.test: socket hang up",
+          "retryAfterMs": null,
+          "status": 0,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-7",
+        },
+      ],
+    },
+    "permissions": {
+      "result": {
+        "ok": {
+          "administer": false,
+          "browse": true,
+          "comment": false,
+          "create": false,
+          "edit": true,
+          "transition": false,
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/mypermissions?projectKey=NUP&permissions=BROWSE_PROJECTS,CREATE_ISSUES,EDIT_ISSUES,TRANSITION_ISSUES,ADD_COMMENTS,ADMINISTER_PROJECTS",
+        },
+      ],
+    },
+    "project": {
+      "result": {
+        "ok": {
+          "id": "100",
+          "key": "NUP",
+          "name": "NextUp",
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/project/NUP",
+        },
+      ],
+    },
+    "project missing": {
+      "result": {
+        "ok": null,
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/project/NOPE",
+        },
+      ],
+    },
+    "search": {
+      "result": {
+        "ok": [
+          {
+            "changelog": {
+              "histories": [
+                {
+                  "author": {
+                    "accountId": "acc-1",
+                    "displayName": "Ann",
+                    "key": "u-key",
+                    "name": "u-name",
+                  },
+                  "created": "2026-01-01",
+                  "id": "h1",
+                  "items": [],
+                },
+              ],
+            },
+            "fields": {
+              "attachment": [
+                {
+                  "author": {
+                    "accountId": "acc-1",
+                    "displayName": "Ann",
+                    "key": "u-key",
+                    "name": "u-name",
+                  },
+                  "filename": "f.txt",
+                  "id": "att1",
+                },
+              ],
+              "labels": [
+                "a",
+              ],
+              "summary": "S NUP-1",
+            },
+            "id": "105",
+            "key": "NUP-1",
+          },
+          {
+            "changelog": {
+              "histories": [
+                {
+                  "author": {
+                    "accountId": "acc-1",
+                    "displayName": "Ann",
+                    "key": "u-key",
+                    "name": "u-name",
+                  },
+                  "created": "2026-01-01",
+                  "id": "h1",
+                  "items": [],
+                },
+              ],
+            },
+            "fields": {
+              "attachment": [
+                {
+                  "author": {
+                    "accountId": "acc-1",
+                    "displayName": "Ann",
+                    "key": "u-key",
+                    "name": "u-name",
+                  },
+                  "filename": "f.txt",
+                  "id": "att1",
+                },
+              ],
+              "labels": [
+                "a",
+              ],
+              "summary": "S NUP-2",
+            },
+            "id": "105",
+            "key": "NUP-2",
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": {
+            "expand": "changelog",
+            "fields": [
+              "summary",
+              "status",
+              "issuetype",
+              "parent",
+              "labels",
+              "updated",
+              "fixVersions",
+              "attachment",
+            ],
+            "jql": "project = "NUP"",
+            "maxResults": 100,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/search/jql",
+        },
+        {
+          "body": {
+            "expand": "changelog",
+            "fields": [
+              "summary",
+              "status",
+              "issuetype",
+              "parent",
+              "labels",
+              "updated",
+              "fixVersions",
+              "attachment",
+            ],
+            "jql": "project = "NUP"",
+            "maxResults": 100,
+            "nextPageToken": "p2",
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/search/jql",
+        },
+      ],
+    },
+    "search plain": {
+      "result": {
+        "ok": [],
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": [
+              "summary",
+              "status",
+              "issuetype",
+              "parent",
+              "labels",
+              "updated",
+              "fixVersions",
+              "attachment",
+            ],
+            "jql": "labels = x",
+            "maxResults": 100,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/search/jql",
+        },
+      ],
+    },
+    "setFixVersions": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "fixVersions": [
+                {
+                  "id": "7",
+                },
+                {
+                  "id": "8",
+                },
+              ],
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1",
+        },
+      ],
+    },
+    "setSummary": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "New",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1",
+        },
+      ],
+    },
+    "transition": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "transition": {
+              "id": "31",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1/transitions",
+        },
+      ],
+    },
+    "transitions": {
+      "result": {
+        "ok": [
+          {
+            "id": "31",
+            "name": "Go",
+            "to": {
+              "id": "3",
+              "name": "Doing",
+            },
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/issue/NUP-1/transitions",
+        },
+      ],
+    },
+    "updateVersion": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "name": "M1b",
+            "released": false,
+            "startDate": null,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/version/7",
+        },
+      ],
+    },
+    "version without id": {
+      "result": {
+        "error": {
+          "message": "502 Jira did not return the version's id",
+          "retryAfterMs": null,
+          "status": 502,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "name": "M3",
+            "project": "NUP",
+            "released": false,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/version",
+        },
+      ],
+    },
+    "versions": {
+      "result": {
+        "ok": [
+          {
+            "archived": false,
+            "id": "7",
+            "name": "V7",
+            "released": true,
+            "startDate": "2026-01-01",
+          },
+          {
+            "archived": true,
+            "description": "x",
+            "id": "8",
+            "name": "V8",
+            "released": false,
+          },
+          {
+            "archived": false,
+            "id": "9",
+            "name": "V9",
+            "released": false,
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/project/NUP/version?startAt=0&maxResults=50",
+        },
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Ym90QGFjbWUudGVzdDp0b2s=",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/3/project/NUP/version?startAt=50&maxResults=50",
+        },
+      ],
+    },
+  },
+  "waits": [
+    2000,
+  ],
+}
+`;
+
+exports[`Jira clients on the wire > Data Center: every request and every answer as it reads it 1`] = `
+{
+  "steps": {
+    "400 not json": {
+      "result": {
+        "error": {
+          "message": "400 Error",
+          "retryAfterMs": null,
+          "status": 400,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-6",
+        },
+      ],
+    },
+    "429 long": {
+      "result": {
+        "error": {
+          "message": "429 Too Many Requests: Jira asked us to slow down",
+          "retryAfterMs": 30000,
+          "status": 429,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-3",
+        },
+      ],
+    },
+    "429 no header": {
+      "result": {
+        "error": {
+          "message": "429 Too Many Requests: Jira asked us to slow down",
+          "retryAfterMs": 60000,
+          "status": 429,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-4",
+        },
+      ],
+    },
+    "429 short then ok": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-2",
+        },
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-2",
+        },
+      ],
+    },
+    "500 with reasons": {
+      "result": {
+        "error": {
+          "message": "500 Server Error: broken; too long",
+          "retryAfterMs": null,
+          "status": 500,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-5",
+        },
+      ],
+    },
+    "addComment": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "body": "Line one
+
+Line two",
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1/comment",
+        },
+      ],
+    },
+    "addLabel": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "update": {
+              "labels": [
+                {
+                  "add": "nextup-removed",
+                },
+              ],
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1",
+        },
+      ],
+    },
+    "comments": {
+      "result": {
+        "ok": [
+          {
+            "author": {
+              "accountId": "u-key",
+              "displayName": "Ann",
+            },
+            "body": "hi",
+            "id": "c1",
+          },
+          {
+            "author": undefined,
+            "body": "anon",
+            "id": "c2",
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1/comment?startAt=0&maxResults=100&orderBy=created",
+        },
+      ],
+    },
+    "createIssue child": {
+      "result": {
+        "ok": {
+          "id": "",
+          "key": "NUP-11",
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "issuetype": {
+                "id": "2",
+              },
+              "labels": [],
+              "parent": {
+                "key": "NUP-1",
+              },
+              "project": {
+                "key": "NUP",
+              },
+              "summary": "Child",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue",
+        },
+      ],
+    },
+    "createIssue epic": {
+      "result": {
+        "ok": {
+          "id": "201",
+          "key": "NUP-10",
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "issuetype": {
+                "id": "1",
+              },
+              "labels": [
+                "nextup-p1",
+              ],
+              "project": {
+                "key": "NUP",
+              },
+              "summary": "Epic",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue",
+        },
+      ],
+    },
+    "createIssue without key": {
+      "result": {
+        "error": {
+          "message": "502 Jira did not return the new issue's key",
+          "retryAfterMs": null,
+          "status": 502,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "issuetype": {
+                "id": "1",
+              },
+              "labels": [],
+              "project": {
+                "key": "NUP",
+              },
+              "summary": "E",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue",
+        },
+      ],
+    },
+    "createVersion": {
+      "result": {
+        "ok": {
+          "archived": false,
+          "id": "10",
+          "name": "M1",
+          "released": true,
+          "startDate": "2026-01-01",
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "description": "d",
+            "name": "M1",
+            "project": "NUP",
+            "released": true,
+            "startDate": "2026-01-01",
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/version",
+        },
+      ],
+    },
+    "createVersion bare": {
+      "result": {
+        "ok": {
+          "archived": false,
+          "id": "11",
+          "name": "V11",
+          "releaseDate": "2026-02-02",
+          "released": false,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "name": "M2",
+            "project": "NUP",
+            "releaseDate": "2026-02-02",
+            "released": false,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/version",
+        },
+      ],
+    },
+    "issue": {
+      "result": {
+        "ok": {
+          "changelog": {
+            "histories": [
+              {
+                "author": {
+                  "accountId": "u-key",
+                  "displayName": "Ann",
+                },
+                "created": "2026-01-01",
+                "id": "h1",
+                "items": [],
+              },
+            ],
+          },
+          "fields": {
+            "attachment": [
+              {
+                "author": {
+                  "accountId": "u-key",
+                  "displayName": "Ann",
+                },
+                "filename": "f.txt",
+                "id": "att1",
+              },
+            ],
+            "labels": [
+              "a",
+            ],
+            "summary": "S NUP-1",
+          },
+          "id": "105",
+          "key": "NUP-1",
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1?fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment&expand=changelog",
+        },
+      ],
+    },
+    "issue gone": {
+      "result": {
+        "ok": null,
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-404?fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment",
+        },
+      ],
+    },
+    "issueTypes": {
+      "result": {
+        "ok": [
+          {
+            "id": "1",
+            "name": "Epic",
+            "subtask": false,
+          },
+          {
+            "id": "2",
+            "name": "Task",
+            "subtask": false,
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/createmeta/NUP/issuetypes",
+        },
+      ],
+    },
+    "issueTypes 401": {
+      "result": {
+        "error": {
+          "message": "401 Unauthorized",
+          "retryAfterMs": null,
+          "status": 401,
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/createmeta/NOAUTH/issuetypes",
+        },
+      ],
+    },
+    "issueTypes fallback": {
+      "result": {
+        "ok": [
+          {
+            "id": "9",
+            "name": "Sub",
+            "subtask": true,
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/createmeta/OLD/issuetypes",
+        },
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/project/OLD",
+        },
+      ],
+    },
+    "myself": {
+      "result": {
+        "ok": {
+          "id": "bot-key",
+          "name": "Bot",
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/myself",
+        },
+      ],
+    },
+    "myself without id": {
+      "result": {
+        "error": {
+          "message": "502 Jira did not say who the token belongs to",
+          "retryAfterMs": null,
+          "status": 502,
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/myself",
+        },
+      ],
+    },
+    "no answer": {
+      "result": {
+        "error": {
+          "message": "0 No answer from jira.test: socket hang up",
+          "retryAfterMs": null,
+          "status": 0,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "x",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-7",
+        },
+      ],
+    },
+    "permissions": {
+      "result": {
+        "ok": {
+          "administer": false,
+          "browse": true,
+          "comment": true,
+          "create": false,
+          "edit": false,
+          "transition": false,
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/mypermissions?projectKey=NUP&permissions=BROWSE_PROJECTS,CREATE_ISSUES,EDIT_ISSUES,TRANSITION_ISSUES,ADD_COMMENTS,ADMINISTER_PROJECTS",
+        },
+      ],
+    },
+    "project": {
+      "result": {
+        "ok": {
+          "id": "100",
+          "key": "NUP",
+          "name": "NextUp",
+        },
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/project/NUP",
+        },
+      ],
+    },
+    "project missing": {
+      "result": {
+        "ok": null,
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/project/NOPE",
+        },
+      ],
+    },
+    "search": {
+      "result": {
+        "ok": [
+          {
+            "changelog": {
+              "histories": [
+                {
+                  "author": {
+                    "accountId": "u-key",
+                    "displayName": "Ann",
+                  },
+                  "created": "2026-01-01",
+                  "id": "h1",
+                  "items": [],
+                },
+              ],
+            },
+            "fields": {
+              "attachment": [
+                {
+                  "author": {
+                    "accountId": "u-key",
+                    "displayName": "Ann",
+                  },
+                  "filename": "f.txt",
+                  "id": "att1",
+                },
+              ],
+              "labels": [
+                "a",
+              ],
+              "summary": "S NUP-1",
+            },
+            "id": "105",
+            "key": "NUP-1",
+          },
+          {
+            "changelog": {
+              "histories": [
+                {
+                  "author": {
+                    "accountId": "u-key",
+                    "displayName": "Ann",
+                  },
+                  "created": "2026-01-01",
+                  "id": "h1",
+                  "items": [],
+                },
+              ],
+            },
+            "fields": {
+              "attachment": [
+                {
+                  "author": {
+                    "accountId": "u-key",
+                    "displayName": "Ann",
+                  },
+                  "filename": "f.txt",
+                  "id": "att1",
+                },
+              ],
+              "labels": [
+                "a",
+              ],
+              "summary": "S NUP-2",
+            },
+            "id": "105",
+            "key": "NUP-2",
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/search?jql=project%20%3D%20%22NUP%22&fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment&startAt=0&maxResults=100&expand=changelog",
+        },
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/search?jql=project%20%3D%20%22NUP%22&fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment&startAt=1&maxResults=100&expand=changelog",
+        },
+      ],
+    },
+    "search plain": {
+      "result": {
+        "ok": [],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/search?jql=labels%20%3D%20x&fields=summary,status,issuetype,parent,labels,updated,fixVersions,attachment&startAt=0&maxResults=100",
+        },
+      ],
+    },
+    "setFixVersions": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "fixVersions": [
+                {
+                  "id": "7",
+                },
+                {
+                  "id": "8",
+                },
+              ],
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1",
+        },
+      ],
+    },
+    "setSummary": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "fields": {
+              "summary": "New",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1",
+        },
+      ],
+    },
+    "transition": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "transition": {
+              "id": "31",
+            },
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1/transitions",
+        },
+      ],
+    },
+    "transitions": {
+      "result": {
+        "ok": [
+          {
+            "id": "31",
+            "name": "Go",
+            "to": {
+              "id": "3",
+              "name": "Doing",
+            },
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/issue/NUP-1/transitions",
+        },
+      ],
+    },
+    "updateVersion": {
+      "result": {
+        "ok": undefined,
+      },
+      "sent": [
+        {
+          "body": {
+            "name": "M1b",
+            "released": false,
+            "startDate": null,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "PUT",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/version/7",
+        },
+      ],
+    },
+    "version without id": {
+      "result": {
+        "error": {
+          "message": "502 Jira did not return the version's id",
+          "retryAfterMs": null,
+          "status": 502,
+        },
+      },
+      "sent": [
+        {
+          "body": {
+            "name": "M3",
+            "project": "NUP",
+            "released": false,
+          },
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+            "content-type": "application/json",
+          },
+          "method": "POST",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/version",
+        },
+      ],
+    },
+    "versions": {
+      "result": {
+        "ok": [
+          {
+            "archived": false,
+            "id": "7",
+            "name": "V7",
+            "released": true,
+            "startDate": "2026-01-01",
+          },
+          {
+            "archived": true,
+            "id": "8",
+            "name": "V8",
+            "released": false,
+          },
+        ],
+      },
+      "sent": [
+        {
+          "body": undefined,
+          "cache": "no-store",
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Bearer pat",
+          },
+          "method": "GET",
+          "signal": true,
+          "url": "https://jira.test/rest/api/2/project/NUP/versions",
+        },
+      ],
+    },
+  },
+  "waits": [
+    2000,
+  ],
+}
+`;
