@@ -6,7 +6,7 @@ import { seedFor } from "@/features/demo";
 import { checkReply, statusView, type StatusView } from "@/features/floor/status";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
-import { appendEventRow, loadLog } from "@/lib/db/events";
+import { appendEventRow, loadLogAround } from "@/lib/db/events";
 import { hashFloor, referenceByHash } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
 import { type ActionResult, fail, ok } from "@/server/actions/result";
@@ -29,9 +29,10 @@ async function find(slug: string, reference: string): Promise<Found | null> {
   return ref ? { companyId: company.id, ...ref } : null;
 }
 
+/** The case, from its own part of the log. */
 async function reduced(slug: string, found: Found) {
   const seed = await seedFor(slug);
-  const log = await loadLog(found.companyId);
+  const log = await loadLogAround(found.companyId, seed, [found.caseId]);
   return reduce(seed, log).cases.find((c) => c.id === found.caseId) ?? null;
 }
 
