@@ -10,7 +10,7 @@ import { SAMPLE_KPIS } from "@/features/demo/sample-data";
 import { useLocale, useT } from "@/i18n/client";
 import type { KpisData, KpiPeriodKind } from "@/features/metrics/types";
 import { exportKpisCsvAction, loadKpisAction } from "@/server/actions/kpis";
-import { kpiView } from "./kpi-view";
+import { kpiView } from "@/features/metrics/kpi-view";
 import styles from "./KpisView.module.css";
 
 const PERIODS = [

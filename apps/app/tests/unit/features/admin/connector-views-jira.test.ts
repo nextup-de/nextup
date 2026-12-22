@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readJiraForm, settingsFromForm } from "@/features/admin/jira-admin";
 import { parseJiraSettings } from "@/features/integrations/jira/settings";
-import { aiBlockView, directoryBlockView, jiraBlockView, m365BlockView } from "@/components/admin/connectors/views";
+import { aiBlockView, directoryBlockView, jiraBlockView, m365BlockView } from "@/features/admin/connector-views";
 
 const SECRET = "s3cr3t-token-value";
 

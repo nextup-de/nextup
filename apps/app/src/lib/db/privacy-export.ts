@@ -3,7 +3,7 @@
 import type { Prisma } from "@prisma/client";
 import type { Row, ExportRows } from "@/features/privacy/types";
 import { getDb } from "@/lib/db/client";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import type { Tx } from "@/lib/db/org-edit";
 import { byId, readAll } from "@/lib/db/paged";
 

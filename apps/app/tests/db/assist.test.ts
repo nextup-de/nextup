@@ -6,7 +6,7 @@ import { SEED } from "@/features/demo/seed";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb, TenantScopeError } from "@/lib/db/client";
 import { assistStats, purgeAssistTurns, recordTurns, searchDocuments, tsQuery, upsertDocuments } from "@/lib/db/assist";
-import { WHOLE_DOC_CHARS } from "@/features/assist/tools";
+import { WHOLE_DOC_CHARS } from "@/features/assist/types";
 
 const db = getDb();
 let acme: { id: string };

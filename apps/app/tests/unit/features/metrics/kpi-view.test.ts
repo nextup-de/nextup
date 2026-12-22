@@ -1,6 +1,6 @@
 // MET-K1: the KPI view's text and the KPI CSV. Pure.
 import { describe, expect, it } from "vitest";
-import { kpisCsv, kpiView } from "@/components/metrics/kpi-view";
+import { kpisCsv, kpiView } from "@/features/metrics/kpi-view";
 import type { ZiRow } from "@/features/metrics/types";
 import { createT } from "@/i18n";
 

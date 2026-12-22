@@ -3,6 +3,7 @@
 import { newId, type EventPayload } from "@/features/cases/events";
 import { stopChoice, type StopPick } from "@/features/projects/stop-choice";
 import type { AppendOutcome } from "@/server/actions/events";
+import type { MilestoneInput } from "@/features/projects/milestones-view";
 import type { FormField, InviteRole, PageIconKey, StepChecklistOp, StepColumn, StepWaitingOnInput, SyncSystem, ToolKind } from "@/features/projects/types";
 import { DEMO_JIRA_KEY, DEMO_JIRA_SITE } from "@/features/projects/views";
 import type { TemplateKey } from "@/features/templates/library";
@@ -14,7 +15,6 @@ type StepChange = { text?: string; owner?: string; ownerUserId?: string | null; 
 type FormInput = { title: string; intro: string; fields: FormField[]; shared: boolean };
 type RequestStep = { text: string; column: StepColumn; ownerUserId?: string | null; dueDay?: number | null; note?: string };
 
-export type MilestoneInput = { title: string; startDay?: number | null; dueDay: number; note?: string };
 type MilestoneChange = { title?: string; startDay?: number | null; dueDay?: number; note?: string; shipped?: boolean; removed?: boolean };
 
 type BaselineInput = { metric: string; unit: string; value: number; better: "up" | "down"; source: string } | { none: true; why: string };

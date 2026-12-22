@@ -120,3 +120,10 @@ export function certStatus(expiresAt: string | Date, now: Date = new Date()): Ce
   if (Number.isNaN(left) || left <= 0) return "expired";
   return left <= 30 * DAY_MS ? "soon" : "ok";
 }
+
+/** The certificate that ends first, with the whole days left; null when the settings hold none. */
+export function soonestCert(expiresAt: readonly string[], now: Date): { expiresAt: string; days: number; status: CertStatus } | null {
+  if (expiresAt.length === 0) return null;
+  const soonest = [...expiresAt].sort()[0];
+  return { expiresAt: soonest, days: Math.floor((new Date(soonest).getTime() - now.getTime()) / DAY_MS), status: certStatus(soonest, now) };
+}

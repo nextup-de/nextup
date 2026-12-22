@@ -1,7 +1,7 @@
 // A Teams card that cannot be delivered goes out as mail for the same notice. Pure: the failed
 // row and the person's address in, the mail draft out. The delivery (server/notify/deliver.ts) writes it.
 import type { Prisma } from "@prisma/client";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 
 /** A card that still fails after this many tries is given up for the mail, when the person has an address. */
 export const TEAMS_ATTEMPTS = 3;

@@ -4,7 +4,7 @@
 // Three states, not two. "Configured but not answering" is the one that matters on a laptop: the
 // app keeps working on the built-in demo tenant, so nothing looks broken, and without this card
 // the only clue is a warning in a terminal nobody is reading.
-import type { DatabaseFacts } from "@/lib/db/health";
+import type { DatabaseFacts } from "@/features/admin/types";
 
 export type DatabaseState = "off" | "down" | "up";
 

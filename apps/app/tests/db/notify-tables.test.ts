@@ -1,7 +1,8 @@
 // NTF-G1: the outbox, webhook subscription and preference tables with their helpers, against a real Postgres.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
-import { claimDue, enqueue, listOutbox, type OutboxDraft } from "@/lib/db/outbox";
+import { claimDue, enqueue, listOutbox } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import { prefsOf, setPref } from "@/lib/db/notify-prefs";
 import { saveSubscription, subscriptionsOf } from "@/lib/db/webhooks";
 import { everyCompany } from "./tenant-wide";

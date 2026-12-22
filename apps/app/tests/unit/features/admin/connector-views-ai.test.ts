@@ -1,7 +1,7 @@
 // AIB-K1: the console sets the brain's model next to the assistant's.
 import { describe, expect, it } from "vitest";
 import { aiSettings, type AiSettings } from "@/features/ai/settings";
-import { aiBlockView, cleanBrainModel } from "@/components/admin/connectors/views";
+import { aiBlockView, cleanBrainModel } from "@/features/admin/connector-views";
 import { adminConnectors } from "@/i18n/messages/adminConnectors";
 
 describe("AIB console", () => {

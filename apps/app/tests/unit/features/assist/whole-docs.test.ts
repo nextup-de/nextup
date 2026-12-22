@@ -8,7 +8,8 @@ import { DEMO_GOALS } from "@/features/demo/structure";
 import { rowsFromSeed } from "@/features/knowledge";
 import { assist, type Provider } from "@/features/assist";
 import { mockProvider } from "@/features/assist/mock";
-import { runTool, Sources, WHOLE_DOC_CHARS, WHOLE_TEXT_BUDGET, wholeText, type DocHit, type ToolContext } from "@/features/assist/tools";
+import { runTool, Sources, WHOLE_TEXT_BUDGET, wholeText, type ToolContext } from "@/features/assist/tools";
+import { WHOLE_DOC_CHARS, type DocHit } from "@/features/assist/types";
 
 let n = 0;
 const knowledge = rowsFromSeed(SEED, DEMO_GOALS, () => "id" + ++n);

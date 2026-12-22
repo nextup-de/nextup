@@ -8,7 +8,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import { inboxItems } from "@/features/inbox";
 import { createT, type Locale } from "@/i18n";
-import type { OutboxDraft } from "@/lib/db/outbox";
+import type { OutboxDraft } from "@/features/notify/types";
 import { AGENT_FOLLOWS, AGENT_LOOP_TEMPLATES } from "./areas/agent";
 import { APPROVAL_FOLLOWS, APPROVAL_LOOP_TEMPLATES } from "./areas/approval";
 import { CASE_FOLLOWS, CASE_LOOP_TEMPLATES } from "./areas/case";

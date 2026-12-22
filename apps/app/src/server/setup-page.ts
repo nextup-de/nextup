@@ -1,7 +1,9 @@
 // What a setup page shows. The step comes from the address; what exists decides how far the
 // visitor may go, on every load. Not a "use server" module: a loader the setup pages call.
 import { notFound, redirect } from "next/navigation";
-import type { SetupData } from "@/components/setup/SetupStepView";
+import type { CompanyForm as CompanyValues } from "@/features/settings/company-forms";
+import type { Knowledge } from "@/features/knowledge";
+import type { MemberOption } from "@/features/settings/types";
 import { SAMPLE_COMPANY, SAMPLE_FREE_SEATS, SAMPLE_KNOWLEDGE, SAMPLE_ME, SAMPLE_MEMBER_ROWS, SAMPLE_MEMBERS } from "@/features/settings/demo";
 import { setupStep, type SetupStep } from "@/features/settings/sections";
 import { setupDoneFacts, type SetupDoneFacts } from "@/features/settings/setup-done";
@@ -14,11 +16,11 @@ import { appHost, companyPrefix } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import { loadKnowledge } from "@/lib/db/knowledge";
-import { loadMembers } from "@/server/actions/members";
+import { loadMembers, type MemberRow, type SeatLabel } from "@/server/actions/members";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { SETUP_FORM_STEPS, setupCounts } from "@/server/actions/settings/setup";
 import { guardPage } from "@/server/page-guard";
-import { CONTEXT_NOT_USED, loadContextPanel } from "@/server/setup-context";
+import { CONTEXT_NOT_USED, loadContextPanel, type ContextPanelData } from "@/server/setup-context";
 
 const ORDER: readonly SetupStep[] = [...SETUP_FORM_STEPS, "done"];
 
@@ -27,6 +29,20 @@ export const setupIsDemo = () => !hasDatabase() || !process.env.AUTH_SECRET;
 
 /** The address of a setup step. */
 export const setupHref = (slug: string, step: SetupStep) => `${companyPrefix(slug)}/setup/${step}`;
+
+/** What the form steps show and fill in. */
+export type SetupData = {
+  company: CompanyValues;
+  /** Where the company lives, e.g. "nextup.app/acme". */
+  address: string;
+  knowledge: Knowledge;
+  options: MemberOption[];
+  me: string;
+  members: MemberRow[];
+  freeSeats: SeatLabel[];
+  /** The company context draft, on the Company step. */
+  context: ContextPanelData;
+};
 
 export type SetupPageData = {
   data: SetupData;
