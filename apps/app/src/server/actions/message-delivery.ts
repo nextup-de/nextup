@@ -15,6 +15,7 @@ const RetryInput = z.tuple([z.string(), z.string()]);
 async function ownMessages(slug: string, eventIds: string[]) {
   const viewer = hasDatabase() ? await getViewerFor(slug) : null;
   if (!viewer || eventIds.length === 0) return null;
+  // bounded: at most MAX of the ids given
   const rows = await getDb().caseEvent.findMany({
     where: { companyId: viewer.companyId, id: { in: eventIds.slice(0, MAX) }, actorUserId: viewer.userId, type: { in: ["case.commented", "case.answered"] } },
     select: { id: true, payload: true },
@@ -31,6 +32,7 @@ export async function messageDeliveryAction(slug: string, eventIds: string[]): P
   if (!parseInput(DeliveryInput, [slug, eventIds])) return {};
   const own = await ownMessages(slug, eventIds);
   if (!own || own.messages.length === 0) return {};
+  // bounded: the notices of at most MAX messages, a few each
   const rows = await getDb().outboxMessage.findMany({
     where: { companyId: own.viewer.companyId, OR: own.messages.map((m) => ({ key: { startsWith: `loop:${m.id}:` } })) },
     select: { key: true, channel: true, status: true, readAt: true, recipientUserId: true },

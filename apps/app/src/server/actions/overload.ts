@@ -21,6 +21,7 @@ import { overloadOf } from "@/features/overload/reduce";
 import { createT, type Locale, type MessageKey, type T } from "@/i18n";
 import { getLocale } from "@/i18n/server";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { appendEventRow, loadLog, loadLogAround } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { prepareCaseAppend } from "./append/case";
@@ -157,7 +158,7 @@ export async function listAwayTargets(input: { slug: string }): Promise<AwayTarg
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
   if (!begun.ok) return [];
   const { viewer, state, above } = begun.ctx;
-  const rows = await getDb().user.findMany({ where: { companyId: viewer.companyId, active: true }, select: { id: true, name: true, active: true } });
+  const rows = await readAll((page) => getDb().user.findMany({ where: { companyId: viewer.companyId, active: true }, orderBy: { id: "asc" }, select: { id: true, name: true, active: true }, ...page }), byId);
   return awayTargets(viewer, rows.map((r) => ({ userId: r.id, name: r.name, active: r.active })), state, above)
     .map((m) => ({ userId: m.userId, name: m.name, span: currentOrNextSpan(state, m.userId, state.day) }));
 }

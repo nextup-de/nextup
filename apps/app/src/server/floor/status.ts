@@ -45,6 +45,7 @@ export async function floorStatus(slug: string, reference: string, deviceKey: st
   const db = getDb();
   const [area, roles] = await Promise.all([
     found.areaId ? db.floorArea.findFirst({ where: { id: found.areaId, companyId: found.companyId }, select: { name: true } }) : null,
+    // small table: one company's roles
     db.orgRole.findMany({ where: { companyId: found.companyId }, select: { id: true, title: true } }),
   ]);
   const view = statusView(kase, {

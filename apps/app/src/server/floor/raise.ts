@@ -95,6 +95,7 @@ export async function raiseFromFloor(
 
   let landed: { id: string; label: string } | null = null;
   if (reviewSeat === null) {
+    // bounded: the seats of one role
     const holders = await db.orgRoleHolder.findMany({
       where: { companyId, roleId: area.roleId },
       orderBy: { sort: "asc" },
@@ -102,6 +103,7 @@ export async function raiseFromFloor(
     });
     const userIds = holders.flatMap((h) => (h.userId === null ? [] : [h.userId]));
     const active = userIds.length
+      // bounded: the people in those seats
       ? await db.user.findMany({ where: { companyId, id: { in: userIds }, active: true }, select: { id: true } })
       : [];
     const seat = pickSeat(
@@ -111,12 +113,14 @@ export async function raiseFromFloor(
     // A role nobody sits in: the first seat with a user of the deputy role of the route it owns takes the raise, else the seat above
     // it. Only with neither is it refused.
     const deputyRole = seat ? null : deputyRoleOf(seed, area.roleId);
+    // bounded: the seats of one role
     const deputyHolders = deputyRole === null ? [] : await db.orgRoleHolder.findMany({
       where: { companyId, roleId: deputyRole },
       orderBy: { sort: "asc" },
       select: { id: true, name: true, userId: true, sort: true },
     });
     const deputyUsers = deputyHolders.flatMap((h) => (h.userId === null ? [] : [h.userId]));
+    // bounded: the people in those seats
     const deputyActive = deputyUsers.length ? await db.user.findMany({ where: { companyId, id: { in: deputyUsers }, active: true }, select: { id: true } }) : [];
     const deputyIds = new Set(deputyActive.map((u) => u.id));
     const deputyFound = deputyHolders.find((h) => h.userId !== null && deputyIds.has(h.userId)); // a deputy seat counts only with an active user
