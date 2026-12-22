@@ -7,7 +7,13 @@ import type { AddressInfo } from "node:net";
 
 type Attack = "wrong_issuer" | "wrong_audience" | "wrong_nonce" | "expired" | "hs256" | "unknown_kid";
 
-export type FakeIssuerOptions = { clientId?: string; clientSecret?: string; kid?: string };
+export type FakeIssuerOptions = {
+  clientId?: string; clientSecret?: string; kid?: string;
+  /** Endpoints named in the discovery document instead of this issuer's own. */
+  endpoints?: { token_endpoint?: string; jwks_uri?: string };
+  /** Paths answered with a 307 to another address. */
+  redirects?: Record<string, string>;
+};
 type SignOptions = { alg?: "RS256" | "HS256" | "none"; kid?: string };
 
 export type FakeIssuer = {
@@ -65,10 +71,16 @@ export async function startFakeIssuer(opts: FakeIssuerOptions = {}): Promise<Fak
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(body));
     };
+    const elsewhere = opts.redirects?.[url.pathname];
+    if (elsewhere) {
+      res.writeHead(307, { location: elsewhere });
+      return res.end();
+    }
     if (url.pathname === "/.well-known/openid-configuration") {
       state.seen.discovery++;
       return json(200, {
         issuer, authorization_endpoint: `${issuer}/authorize`, token_endpoint: `${issuer}/token`, jwks_uri: `${issuer}/jwks`,
+        ...opts.endpoints,
       });
     }
     if (url.pathname === "/jwks") {

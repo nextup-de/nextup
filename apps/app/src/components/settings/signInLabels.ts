@@ -12,6 +12,7 @@ export const SSO_CODE: Record<string, MessageKey> = {
   demo_company: "ssoLogin.demo_company", not_on: "ssoLogin.not_on", state: "ssoLogin.state", expired: "ssoLogin.expired",
   invalid_response: "ssoLogin.invalid_response", email_unverified: "ssoLogin.email_unverified", no_email: "ssoLogin.no_email",
   unknown_user: "ssoLogin.unknown_user", ambiguous: "ssoLogin.ambiguous", inactive: "ssoLogin.inactive", failed: "ssoLogin.failed",
+  private_address: "ssoLogin.private_address",
 };
 export const stamp = (iso: string) => iso.slice(0, 16).replace("T", " ");
 export const day = (iso: string) => iso.slice(0, 10);

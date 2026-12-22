@@ -1,6 +1,8 @@
 // Generic OpenID Connect sign-in: the IdentityProvider adapter and the two steps the routes
 // call. Authorization code + PKCE S256; state, nonce, verifier, next and the test flag travel in the
-// signed flow cookie `nextup_oidc_flow`. Pure parts: src/features/identity/oidc.ts. Not "use server".
+// signed flow cookie `nextup_oidc_flow`. A company admin sets the issuer, and the issuer names the other addresses, so
+// every request goes through lib/outbound.ts: public addresses only, no redirect followed.
+// Pure parts: src/features/identity/oidc.ts. Not "use server".
 import { cookies } from "next/headers";
 import type { IdentityClaims, IdentityProvider, LoginCallback, LoginStart } from "@nextup/contracts/public";
 import { usableAuthSecret } from "@/features/admin/environment";
@@ -17,12 +19,15 @@ import { companyOrigin, companyPrefix } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { getIntegration, integrationSecrets } from "@/lib/db/integrations";
+import { OutboundRefused, outboundRequest } from "@/lib/outbound";
 import { secureCookies } from "@/server/issue-session";
 import { SsoError, finishSsoLogin, loginErrorUrl, storeFailedTest, type SsoErrorCode } from "@/server/identity/finish";
 import { safeNext } from "@/server/microsoft-login";
 
 const OIDC_FLOW_COOKIE = "nextup_oidc_flow";
 const TIMEOUT_MS = 10_000;
+/** Discovery, keys and a token answer are a few KB; more than 1 MB is not one of them. */
+const MAX_BYTES = 1_000_000;
 const CACHE_MS = 60 * 60 * 1000;
 
 type OidcFlow = Flow & { test?: boolean };
@@ -31,10 +36,15 @@ type Config = { settings: OidcSettings; secret: string };
 const discoveryCache = new Map<string, { at: number; value: Discovery }>();
 const jwksCache = new Map<string, { at: number; keys: Jwk[] }>();
 
+const isOk = (status: number) => status >= 200 && status < 300;
+
+/** The code a failed request gets: a private address has its own line, so an admin with an internal provider sees why. */
+const codeOf = (err: unknown): SsoErrorCode => (err instanceof SsoError ? err.code : err instanceof OutboundRefused ? "private_address" : "failed");
+
 async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } });
-  if (!res.ok) throw new Error(`${new URL(url).pathname} ${res.status}`);
-  return res.json();
+  const res = await outboundRequest(url, { method: "GET", timeoutMs: TIMEOUT_MS, maxBytes: MAX_BYTES, headers: { accept: "application/json" } });
+  if (!isOk(res.status)) throw new Error(`${new URL(url).pathname} ${res.status}`);
+  return JSON.parse(res.body.toString("utf8"));
 }
 
 async function discover(issuer: string): Promise<Discovery> {
@@ -53,6 +63,16 @@ async function signingKeys(jwksUri: string, fresh: boolean): Promise<Jwk[]> {
   const keys = Array.isArray(body.keys) ? body.keys : [];
   jwksCache.set(jwksUri, { at: Date.now(), keys });
   return keys;
+}
+
+/** The token endpoint's answer; an empty object when it is not a JSON object. */
+function tokenAnswer(raw: Buffer): { id_token?: unknown; error?: unknown } {
+  try {
+    const v: unknown = JSON.parse(raw.toString("utf8"));
+    return typeof v === "object" && v !== null ? v : {};
+  } catch {
+    return {};
+  }
 }
 
 /** The key id in the token's header, whatever the algorithm - only used to decide on a refetch. */
@@ -124,11 +144,11 @@ async function oidcProvider(companyId: string): Promise<OidcProvider | null> {
         tokenAuth: settings.tokenAuth, clientId: settings.clientId, clientSecret: secret, code,
         redirectUri: redirectUriFor(slug), verifier: flow.verifier,
       });
-      const res = await fetch(discovery.tokenEndpoint, {
-        method: "POST", headers: req.headers, body: req.body, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS),
+      const res = await outboundRequest(discovery.tokenEndpoint, {
+        method: "POST", headers: req.headers, body: req.body, timeoutMs: TIMEOUT_MS, maxBytes: MAX_BYTES,
       });
-      const body = (await res.json().catch(() => ({}))) as { id_token?: unknown; error?: unknown };
-      if (!res.ok || typeof body.id_token !== "string") {
+      const body = tokenAnswer(res.body);
+      if (!isOk(res.status) || typeof body.id_token !== "string") {
         console.warn(`[oidc] ${slug}: token endpoint ${res.status} ${typeof body.error === "string" ? body.error : ""}`);
         throw new SsoError("invalid_response");
       }
@@ -146,7 +166,7 @@ async function oidcProvider(companyId: string): Promise<OidcProvider | null> {
     } catch (err) {
       if (err instanceof SsoError) throw new SsoError(err.code, test);
       console.warn(`[oidc] ${slug}: sign-in failed`, err);
-      throw new SsoError("failed", test);
+      throw new SsoError(codeOf(err), test);
     }
   };
 
@@ -154,8 +174,9 @@ async function oidcProvider(companyId: string): Promise<OidcProvider | null> {
     info: { kind: "IdentityProvider", id: "oidc", contractVersion: 1 },
     async startLogin({ returnTo, test }: { companyId: string; returnTo: string; test?: boolean }) {
       if (!authSecret) throw new SsoError("failed");
-      const discovery = await discover(settings.issuer).catch(() => {
-        throw new SsoError("failed");
+      const discovery = await discover(settings.issuer).catch((err: unknown) => {
+        console.warn(`[oidc] ${slug}: discovery failed`, err instanceof Error ? err.message : err);
+        throw new SsoError(err instanceof OutboundRefused ? "private_address" : "failed");
       });
       const { verifier, challenge } = pkcePair();
       const state = randomToken();
