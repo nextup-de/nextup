@@ -2,7 +2,7 @@
 // client.ts refuses anything else). Pure rules live in features/tickets.
 import { Prisma } from "@prisma/client";
 import type { TicketReplyMessage, TicketState, TicketStatus } from "@nextup/contracts";
-import type { ReportInput, Screenshot } from "@/features/tickets";
+import type { ReportInput, Screenshot, TicketListRow } from "@/features/tickets";
 import { getDb } from "@/lib/db/client";
 
 export type NewTicket = {
@@ -57,27 +57,6 @@ export async function createTicket(t: NewTicket): Promise<{ id: string; number: 
   }
   throw new Error("Could not allocate a ticket number.");
 }
-
-export type TicketListRow = {
-  id: string;
-  number: number;
-  kind: string;
-  impact: string;
-  status: string;
-  description: string;
-  expected: string;
-  reporterRole: string;
-  /** Who filed it: their name; null when filed from /admin or the person was deleted. */
-  reporterName: string | null;
-  /** Who of the NextUp team is on it ("" = nobody yet). */
-  assignee: string;
-  /** Demo stacks: who of the team (or Marc) opened it; "" = not said. */
-  openedBy: string;
-  hasScreenshot: boolean;
-  forwarded: boolean;
-  createdAt: Date;
-  replies: { id: string; body: string; status: string; createdAt: Date }[];
-};
 
 const listSelect = {
   id: true,

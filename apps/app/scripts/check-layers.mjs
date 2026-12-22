@@ -1,0 +1,103 @@
+// Import directions between the folders of src/: `npm run layers -w @nextup/app`, also run by `npm run lint`, so by the
+// required `app` check. The rules are docs/ARCHITECTURE.md › Layers: app -> components, features, server -> lib.
+//
+// Fails when a file imports against that direction. `import type` counts too: it is gone after compiling, but it still
+// says who knows whom. What to do instead: a read that needs feature logic goes to server/read-models, a shape that
+// two folders share goes to an import-free types.ts of its feature, browser code goes next to its components.
+//
+// ALLOWED lists what stays for now, by file, with the reason. Do not add to it to get a pull request through. A listed
+// import that no longer exists fails the check as well, so the list only gets shorter.
+import path from "node:path";
+import { ROOT, files, importsOf } from "./import-graph.mjs";
+
+const EVENT_STORE = "the event store: appending an event, its projection and the relabelling move together or not at all";
+const SEED = "a company's content is built from its rows here, because the event store and the viewer's log need it";
+const RIGHTS = "rights and sign-in code, only changed by Kevin (CLAUDE.md › Ownership)";
+const ROWS = "turns stored rows into the feature's shape and back, in the company's memo; the seed above needs it";
+const AI = "the AI gate's settings and budget; a visibility test pins both files where they are";
+const DEMO = "asks the database and falls back to the built-in company; many callers, a move to server/ is its own change";
+
+/** file -> [reason, the files it may import against the direction]. Paths under src/. */
+const ALLOWED = {
+  "lib/db/events.ts": [EVENT_STORE, ["features/cases/persist.ts", "features/clock/calendar.ts"]],
+  "lib/db/case-lock.ts": [EVENT_STORE, ["features/cases/persist.ts"]],
+  "lib/db/log-walk.ts": [EVENT_STORE, ["features/cases/persist.ts"]],
+  "lib/db/projections/case-view.ts": [EVENT_STORE, [
+    "features/cases/persist.ts", "features/cases/reducer.ts", "features/cases/visibility.ts", "features/clock/calendar.ts", "features/demo/identity.ts",
+  ]],
+  "lib/db/pseudonymise.ts": [EVENT_STORE, ["features/cases/relabel.ts", "features/cases/stamp.ts", "features/privacy/pseudonymise.ts"]],
+
+  "lib/db/viewer-log.ts": [RIGHTS, ["features/cases/persist.ts", "features/cases/reducer.ts", "features/cases/visibility.ts", "features/projects/views.ts"]],
+  "lib/db/projections/visible.ts": [RIGHTS, ["features/cases/visibility.ts"]],
+  "lib/db/knowledge.ts": [RIGHTS, ["features/cases/visibility.ts"]],
+  "lib/db/sessions.ts": [RIGHTS, ["features/auth/cookie.ts"]],
+  "features/auth/session.ts": [RIGHTS, ["next/headers", "lib/db/mode.ts", "lib/db/sessions.ts"]],
+
+  "lib/db/companies.ts": [SEED, ["features/demo/parse.ts"]],
+  "lib/db/structure-writes.ts": [SEED, ["features/demo/parse.ts", "features/knowledge/rules.ts"]],
+  "lib/db/structure-csv.ts": ["the plan's types sit next to the code that makes it", ["features/api/structure-csv.ts"]],
+  "lib/db/approvals-config.ts": [ROWS, ["features/approvals/config.ts"]],
+  "lib/db/calendar.ts": [ROWS, ["features/clock/index.ts"]],
+  "lib/db/rules.ts": [ROWS, ["features/knowledge/rules.ts"]],
+
+  "lib/db/ai.ts": [AI, ["features/ai/settings.ts"]],
+  "lib/db/ai-usage.ts": [AI, ["features/ai/budget.ts"]],
+
+  "features/demo/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
+  "features/tenant/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
+};
+
+/** The folder rule a path falls under: its first folder, with lib/db on its own. */
+const under = (file, ...dirs) => dirs.some((d) => file.startsWith(d + "/"));
+const rel = (file) => path.relative(path.join(ROOT, "src"), file).split(path.sep).join("/");
+
+const imports = new Map(files.map((f) => [rel(f), importsOf(f).map((i) => ({ ...i, to: i.to && rel(i.to) }))]));
+
+/** A feature file that brings no other code with it: types, constants, small helpers over lib/utils. lib may use it. */
+const isLeaf = (file) => imports.get(file).every((i) => i.typeOnly || !i.to || under(i.to, "lib/utils"));
+
+/** Why `from` may not import this, or null when it may. */
+function broken(from, { spec, to, typeOnly }) {
+  if (!to) return under(from, "features") && /^(react|react-dom|next)(\/|$)/.test(spec) ? "features are plain TypeScript, without React or Next" : null;
+  if (under(from, "lib")) {
+    if (under(to, "app", "components", "server")) return "lib is the lowest layer";
+    if (under(to, "features") && !isLeaf(to)) return "lib may use only a feature file that brings no other code with it (types, constants)";
+  }
+  if (under(from, "features") && under(to, "app", "components", "server", "lib/db")) return "features are pure: no screens, no server code, no database";
+  if (under(from, "server") && under(to, "app", "components")) return "server code does not know the screens";
+  if (under(from, "components")) {
+    if (under(to, "app", "lib/db")) return "components get plain props; pages and server code read the database";
+    if (under(to, "server") && !under(to, "server/actions") && !typeOnly) return "components call server actions only; from other server code they may take types";
+  }
+  if (under(from, "config", "types") && !typeOnly && !under(to, "config", "types")) return "config is data";
+  return null;
+}
+
+const used = new Set();
+const problems = [];
+let kept = 0;
+for (const [from, list] of imports) {
+  for (const i of list) {
+    const why = broken(from, i);
+    if (!why) continue;
+    const target = i.to ?? i.spec;
+    if (ALLOWED[from]?.[1].includes(target)) {
+      used.add(`${from} ${target}`);
+      continue;
+    }
+    problems.push(`src/${from}\n    imports ${i.to ? "src/" : ""}${target}: ${why}`);
+  }
+}
+const stale = [];
+for (const [from, [, targets]] of Object.entries(ALLOWED)) for (const t of targets) {
+  kept++;
+  if (!used.has(`${from} ${t}`)) stale.push(`src/${from} -> ${t}`);
+}
+
+for (const p of problems) console.error(`Import against the layers:\n  ${p}`);
+for (const s of stale) console.error(`Listed in ALLOWED but gone, remove it from scripts/check-layers.mjs:\n  ${s}`);
+if (problems.length > 0 || stale.length > 0) {
+  console.error(`\n${problems.length} import(s) against the layers; ${stale.length} stale ALLOWED line(s). See the top of scripts/check-layers.mjs and docs/ARCHITECTURE.md.`);
+  process.exit(1);
+}
+console.log(`Import directions hold in ${files.length} files (${kept} allowed exceptions, listed in scripts/check-layers.mjs).`);

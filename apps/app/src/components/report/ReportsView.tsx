@@ -4,10 +4,9 @@
 
 import { personLabel } from "@nextup/contracts";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
-import { isTicketStatus, ticketLabel } from "@/features/tickets";
+import { isTicketStatus, ticketLabel, type TicketListRow } from "@/features/tickets";
 import { useFormat, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
-import type { TicketListRow } from "@/lib/db/tickets";
 import styles from "./ReportsView.module.css";
 
 const KIND: Record<string, MessageKey> = { bug: "report.kindBugShort", idea: "report.kindIdeaShort", question: "report.kindQuestionShort" };

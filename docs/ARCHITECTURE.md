@@ -23,18 +23,22 @@ src/config/        roles, nav, site constants. Data, not code - most product rul
 src/styles/        design tokens (CSS variables).
 ```
 
-Dependency direction, strictly one way:
+Dependency direction, strictly one way; an arrow means "may import":
 
 ```
-app  ->  components  ->  (nothing)
-app  ->  features    ->  lib
-app  ->  server/actions -> features
-everything -> config, types, styles
+app            ->  everything below
+components     ->  server/actions, features   (types only from the rest of server/)
+server         ->  features, lib              (server/actions may use the rest of server/, and back)
+features       ->  lib outside lib/db         (no React, no Next)
+lib            ->  a feature file that brings no other code with it: a types.ts, constants, a small helper
+everything     ->  config, types, styles
 ```
 
-`components/` never imports `features/` (except pure helpers with no I/O). `features/` never
-imports `components/` or anything from `next/*`. That is what keeps the domain testable with
-plain vitest and portable if the framework ever changes.
+`npm run lint` runs `scripts/check-layers.mjs` and fails on an import against it, `import type` included. A read that
+needs feature logic goes to `server/read-models`; a shape that a feature shares with the database goes to the
+feature's `types.ts`. What still breaks a rule is listed in the script with the reason, by file; that list only gets shorter.
+
+This keeps the domain testable with plain vitest and portable if the framework ever changes.
 
 ## Routes = the user journey
 
