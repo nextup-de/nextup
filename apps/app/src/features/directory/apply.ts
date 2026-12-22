@@ -106,14 +106,10 @@ export function heldSentence(h: Held): string | null {
 
 const lower = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 
-export function planDirectoryDelta(input: {
-  source: DirectorySourceKind;
-  page: DirectoryPage;
-  users: PlanUser[];
-  units: PlanUnit[];
-  takenHandles: string[];
-}): DirectoryPlan {
-  const { source, page, users, units } = input;
+type Entry = DirectoryPage["entries"][number];
+
+/** How the page's entries find existing users: by source key, and where the source allows it by email. */
+function userIndex(source: DirectorySourceKind, users: readonly PlanUser[]) {
   const keyOf = (u: PlanUser) => (source === "successfactors" ? u.employeeId : source === "scim" ? (u.scimSubject ?? null) : u.entraOid);
   const byKey = new Map<string, PlanUser>();
   for (const u of users) {
@@ -133,115 +129,160 @@ export function planDirectoryDelta(input: {
       sfxByEmail.set(k, [...(sfxByEmail.get(k) ?? []), u]);
     }
   }
+  return { byKey, byEmail, sfxByEmail };
+}
 
-  const removed = new Set(page.removedExternalIds);
-  const plan: DirectoryPlan = { creates: [], updates: [], managers: [], leavers: [], skipped: [], links: [], seen: [], unknownManagers: 0 };
-  const emailsInUse = new Set(users.map((u) => lower(u.email)));
-  const handles = new Set(input.takenHandles);
+/** What planning one page keeps track of while it walks the entries. */
+type DeltaRun = ReturnType<typeof userIndex> & {
+  source: DirectorySourceKind;
+  users: readonly PlanUser[];
+  units: readonly PlanUnit[];
+  removed: Set<string>;
+  plan: DirectoryPlan;
+  emailsInUse: Set<string>;
+  handles: Set<string>;
+  /** The personnel number if no user holds it yet (then it is taken), else null. */
+  employeeIdFree: (v: string | null | undefined) => string | null;
+  /** User ids already matched by an earlier entry. */
+  claimed: Set<string>;
+  /** Entry externalId -> the user it became. */
+  refOf: Map<string, PlanRef>;
+  resolved: { entry: Entry; ref: PlanRef; current: PlanUser | null }[];
+};
+
+function deltaRun(input: { source: DirectorySourceKind; page: DirectoryPage; users: PlanUser[]; units: PlanUnit[]; takenHandles: string[] }): DeltaRun {
+  const { source, users } = input;
   // The personnel number is unique per company: one already held by another user is not written again.
   const employeeIds = new Set(users.flatMap((u) => (u.employeeId ? [u.employeeId] : [])));
-  const employeeIdFree = (v: string | null | undefined): string | null => {
-    const id = (v ?? "").trim();
-    if (!id || employeeIds.has(id)) return null;
-    employeeIds.add(id);
-    return id;
+  return {
+    ...userIndex(source, users), source, users, units: input.units,
+    removed: new Set(input.page.removedExternalIds),
+    plan: { creates: [], updates: [], managers: [], leavers: [], skipped: [], links: [], seen: [], unknownManagers: 0 },
+    emailsInUse: new Set(users.map((u) => lower(u.email))),
+    handles: new Set(input.takenHandles),
+    employeeIdFree: (v) => {
+      const id = (v ?? "").trim();
+      if (!id || employeeIds.has(id)) return null;
+      employeeIds.add(id);
+      return id;
+    },
+    claimed: new Set(), refOf: new Map(), resolved: [],
   };
-  const claimed = new Set<string>(); // user ids already matched by an earlier entry
-  const refOf = new Map<string, PlanRef>(); // entry externalId -> the user it became
-  const resolved: { entry: (typeof page.entries)[number]; ref: PlanRef; current: PlanUser | null }[] = [];
+}
 
-  for (const e of page.entries) {
-    if (refOf.has(e.externalId)) { plan.skipped.push({ externalId: e.externalId, reason: "duplicate" }); continue; }
-    let u = byKey.get(e.externalId);
-    let linking = false;
-    if (!u && (source === "graph" || source === "scim") && e.email) {
-      const byMail = byEmail.get(lower(e.email));
-      if (byMail && !claimed.has(byMail.id)) { u = byMail; linking = source === "scim"; }
-    }
-    if (!u && source === "successfactors" && e.email && e.active && !removed.has(e.externalId)) {
-      const cands = sfxByEmail.get(lower(e.email)) ?? [];
-      if (cands.length === 1 && !claimed.has(cands[0].id)) u = cands[0];
-    }
-    if (u && claimed.has(u.id)) { plan.skipped.push({ externalId: e.externalId, reason: "duplicate" }); continue; }
-    if (u?.pseudonymised) { plan.skipped.push({ externalId: e.externalId, reason: "inactive" }); continue; }
-    const leaving = !e.active || removed.has(e.externalId);
-    const unit = unitForDepartment(units, e.department);
-
-    if (!u) {
-      if (leaving) { plan.skipped.push({ externalId: e.externalId, reason: "inactive" }); continue; }
-      if (!unit) { plan.skipped.push({ externalId: e.externalId, reason: "no-unit" }); continue; }
-      const email = lower(e.email);
-      if (!email) { plan.skipped.push({ externalId: e.externalId, reason: "no-email" }); continue; }
-      if (emailsInUse.has(email)) { plan.skipped.push({ externalId: e.externalId, reason: "email-taken" }); continue; }
-      emailsInUse.add(email);
-      const handle = needsHandle("member") ? newHandle(handles) : "";
-      handles.add(handle);
-      plan.creates.push({
-        externalId: e.externalId, name: e.displayName, email, dept: unit.key, line: e.jobTitle ?? "", role: "member", handle,
-        ini: initialsOf(e.displayName),
-        entraOid: source === "graph" ? e.externalId : null,
-        employeeId: source === "successfactors" ? e.externalId : employeeIdFree(e.employeeId),
-      });
-      const ref: PlanRef = { create: plan.creates.length - 1 };
-      refOf.set(e.externalId, ref);
-      resolved.push({ entry: e, ref, current: null });
-      continue;
-    }
-
-    claimed.add(u.id);
-    plan.seen.push(u.id);
-    // A leaver found only by email stays unlinked: nothing to bind it for.
-    if (linking && !leaving) plan.links.push({ userId: u.id, subject: e.externalId });
-    const ref: PlanRef = { userId: u.id };
-    refOf.set(e.externalId, ref);
-    if (leaving) {
-      if (u.active) plan.leavers.push(u.id);
-      continue;
-    }
-    resolved.push({ entry: e, ref, current: u });
-
-    const fields: PlanUpdate["fields"] = {};
-    if (u.name !== undefined && u.name !== e.displayName) fields.name = e.displayName;
-    const email = lower(e.email);
-    if (email && email !== lower(u.email) && !emailsInUse.has(email)) { fields.email = email; emailsInUse.add(email); }
-    // SCIM sends partial documents: an unknown or missing department leaves the unit alone.
-    const dept = unit ? unit.key : source === "scim" ? u.dept : "";
-    if (dept !== u.dept) fields.dept = dept;
-    const line = e.jobTitle ?? "";
-    if (u.line !== undefined && u.line !== line) fields.line = line;
-    // A user found by email is bound to the source key now; a SuccessFactors one gets its personnel number.
-    if (source === "graph" && u.entraOid !== e.externalId) fields.entraOid = e.externalId;
-    if (source === "successfactors" && u.employeeId !== e.externalId) fields.employeeId = e.externalId;
-    if ((source === "graph" || source === "scim") && u.employeeId !== (e.employeeId ?? null)) {
-      const id = employeeIdFree(e.employeeId);
-      if (id) fields.employeeId = id;
-    }
-    if (!u.active) fields.active = true;
-    // Linking an existing member is a change even when no field differs.
-    if (Object.keys(fields).length > 0 || linking) plan.updates.push({ userId: u.id, fields });
+/** The existing user an entry names, and whether a SCIM match by email is to be linked. */
+function matchEntry(run: DeltaRun, e: Entry): { u: PlanUser | undefined; linking: boolean } {
+  const { source, claimed } = run;
+  let u = run.byKey.get(e.externalId);
+  let linking = false;
+  if (!u && (source === "graph" || source === "scim") && e.email) {
+    const byMail = run.byEmail.get(lower(e.email));
+    if (byMail && !claimed.has(byMail.id)) { u = byMail; linking = source === "scim"; }
   }
+  if (!u && source === "successfactors" && e.email && e.active && !run.removed.has(e.externalId)) {
+    const cands = run.sfxByEmail.get(lower(e.email)) ?? [];
+    if (cands.length === 1 && !claimed.has(cands[0].id)) u = cands[0];
+  }
+  return { u, linking };
+}
 
-  // An id that is only named in removedExternalIds (Graph sends no entry for a deleted user) is a leaver too.
-  for (const id of removed) {
-    if (refOf.has(id)) continue;
-    const u = byKey.get(id);
-    if (!u || claimed.has(u.id)) continue;
-    claimed.add(u.id);
-    plan.seen.push(u.id);
+/** An entry nobody matches: a new member, or why it is skipped. */
+function planCreate(run: DeltaRun, e: Entry, unit: PlanUnit | null, leaving: boolean) {
+  const { plan, source } = run;
+  if (leaving) { plan.skipped.push({ externalId: e.externalId, reason: "inactive" }); return; }
+  if (!unit) { plan.skipped.push({ externalId: e.externalId, reason: "no-unit" }); return; }
+  const email = lower(e.email);
+  if (!email) { plan.skipped.push({ externalId: e.externalId, reason: "no-email" }); return; }
+  if (run.emailsInUse.has(email)) { plan.skipped.push({ externalId: e.externalId, reason: "email-taken" }); return; }
+  run.emailsInUse.add(email);
+  const handle = needsHandle("member") ? newHandle(run.handles) : "";
+  run.handles.add(handle);
+  plan.creates.push({
+    externalId: e.externalId, name: e.displayName, email, dept: unit.key, line: e.jobTitle ?? "", role: "member", handle,
+    ini: initialsOf(e.displayName),
+    entraOid: source === "graph" ? e.externalId : null,
+    employeeId: source === "successfactors" ? e.externalId : run.employeeIdFree(e.employeeId),
+  });
+  const ref: PlanRef = { create: plan.creates.length - 1 };
+  run.refOf.set(e.externalId, ref);
+  run.resolved.push({ entry: e, ref, current: null });
+}
+
+/** What the entry changes on a matched, staying user. */
+function changedFields(run: DeltaRun, u: PlanUser, e: Entry, unit: PlanUnit | null): PlanUpdate["fields"] {
+  const { source } = run;
+  const fields: PlanUpdate["fields"] = {};
+  if (u.name !== undefined && u.name !== e.displayName) fields.name = e.displayName;
+  const email = lower(e.email);
+  if (email && email !== lower(u.email) && !run.emailsInUse.has(email)) { fields.email = email; run.emailsInUse.add(email); }
+  // SCIM sends partial documents: an unknown or missing department leaves the unit alone.
+  const dept = unit ? unit.key : source === "scim" ? u.dept : "";
+  if (dept !== u.dept) fields.dept = dept;
+  const line = e.jobTitle ?? "";
+  if (u.line !== undefined && u.line !== line) fields.line = line;
+  // A user found by email is bound to the source key now; a SuccessFactors one gets its personnel number.
+  if (source === "graph" && u.entraOid !== e.externalId) fields.entraOid = e.externalId;
+  if (source === "successfactors" && u.employeeId !== e.externalId) fields.employeeId = e.externalId;
+  if ((source === "graph" || source === "scim") && u.employeeId !== (e.employeeId ?? null)) {
+    const id = run.employeeIdFree(e.employeeId);
+    if (id) fields.employeeId = id;
+  }
+  if (!u.active) fields.active = true;
+  return fields;
+}
+
+/** One entry of the page: skipped, created, a leaver, or an update of the user it matches. */
+function planEntry(run: DeltaRun, e: Entry) {
+  const { plan } = run;
+  if (run.refOf.has(e.externalId)) { plan.skipped.push({ externalId: e.externalId, reason: "duplicate" }); return; }
+  const { u, linking } = matchEntry(run, e);
+  if (u && run.claimed.has(u.id)) { plan.skipped.push({ externalId: e.externalId, reason: "duplicate" }); return; }
+  if (u?.pseudonymised) { plan.skipped.push({ externalId: e.externalId, reason: "inactive" }); return; }
+  const leaving = !e.active || run.removed.has(e.externalId);
+  const unit = unitForDepartment(run.units, e.department);
+  if (!u) { planCreate(run, e, unit, leaving); return; }
+
+  run.claimed.add(u.id);
+  plan.seen.push(u.id);
+  // A leaver found only by email stays unlinked: nothing to bind it for.
+  if (linking && !leaving) plan.links.push({ userId: u.id, subject: e.externalId });
+  const ref: PlanRef = { userId: u.id };
+  run.refOf.set(e.externalId, ref);
+  if (leaving) {
     if (u.active) plan.leavers.push(u.id);
+    return;
   }
+  run.resolved.push({ entry: e, ref, current: u });
+  const fields = changedFields(run, u, e, unit);
+  // Linking an existing member is a change even when no field differs.
+  if (Object.keys(fields).length > 0 || linking) plan.updates.push({ userId: u.id, fields });
+}
 
-  // Managers after the whole page: the entry's manager is the user with that source key, else none.
+/** An id that is only named in removedExternalIds (Graph sends no entry for a deleted user) is a leaver too. */
+function planRemovedOnly(run: DeltaRun) {
+  for (const id of run.removed) {
+    if (run.refOf.has(id)) continue;
+    const u = run.byKey.get(id);
+    if (!u || run.claimed.has(u.id)) continue;
+    run.claimed.add(u.id);
+    run.plan.seen.push(u.id);
+    if (u.active) run.plan.leavers.push(u.id);
+  }
+}
+
+/** Managers after the whole page: the entry's manager is the user with that source key, else none. */
+function planManagers(run: DeltaRun) {
+  const { plan } = run;
   const resolveKey = (externalId: string): PlanRef | null => {
-    const r = refOf.get(externalId);
+    const r = run.refOf.get(externalId);
     if (r) return r;
     // SCIM: a manager without a SCIM link is named by the user id (the SCIM id).
-    const u = byKey.get(externalId) ?? (source === "scim" ? users.find((x) => x.id === externalId) : undefined);
+    const u = run.byKey.get(externalId) ?? (run.source === "scim" ? run.users.find((x) => x.id === externalId) : undefined);
     return u ? { userId: u.id } : null;
   };
   const same = (a: PlanRef | null, b: PlanRef | null) =>
     a === null || b === null ? a === b : "userId" in a ? "userId" in b && a.userId === b.userId : "create" in b && a.create === b.create;
-  for (const { entry, ref, current } of resolved) {
+  for (const { entry, ref, current } of run.resolved) {
     if (entry.managerUnchanged) continue;
     let manager = entry.managerExternalId ? resolveKey(entry.managerExternalId) : null;
     if (entry.managerExternalId && !manager) {
@@ -252,5 +293,18 @@ export function planDirectoryDelta(input: {
     const now: PlanRef | null = current?.managerId ? { userId: current.managerId } : null;
     if (current ? !same(manager, now) : manager !== null) plan.managers.push({ who: ref, manager });
   }
-  return plan;
+}
+
+export function planDirectoryDelta(input: {
+  source: DirectorySourceKind;
+  page: DirectoryPage;
+  users: PlanUser[];
+  units: PlanUnit[];
+  takenHandles: string[];
+}): DirectoryPlan {
+  const run = deltaRun(input);
+  for (const e of input.page.entries) planEntry(run, e);
+  planRemovedOnly(run);
+  planManagers(run);
+  return run.plan;
 }
