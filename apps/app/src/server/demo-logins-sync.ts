@@ -28,6 +28,7 @@ async function renewCodes(slug: string): Promise<{ stage: string; logins: DemoLo
     if (!company || !policyFor(company.stage).shareDemoCodes) return null;
     const plan = planDemoCodes(slug, company.users);
     for (const p of plan) {
+      // sequential: each person gets their own code
       await tx.user.update({ where: { id: p.userId, companyId: company.id }, data: { loginCodeHash: hashLoginCode(p.login.code), loginCodeAt: new Date() } });
     }
     return { stage: company.stage, logins: plan.map((p) => p.login) };
