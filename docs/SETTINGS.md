@@ -156,6 +156,13 @@ Tests: `apps/app/tests/unit/features/pilot/agreements.test.ts`, `apps/app/tests/
 - **Lost second factor.** Another manager resets it on Members, or a stack admin in `/admin` People. It clears the
   sealed secret, logs `[auth] totp reset <ISO time>` without personal data, and the person enrols again at their next
   login. Nobody resets their own.
+- **A console admin is not changed from the company settings** (`server/console-admin.ts`). A manager who could renew the
+  code and clear the second factor of a person with `isStackAdmin` could sign in to the console as them. Members refuses
+  a new code (also their own), a role, name or email change, a second-factor reset and deactivating; the CSV import
+  refuses a role change; SCIM refuses a new email and the directory sync leaves it as it is. A console admin renews
+  their code in the console under Access; one who lost it needs another console admin or a break-glass window. Still
+  allowed: a directory that reports a leaver switches them off, reactivating (it clears the code), and deleting or
+  pseudonymising someone inactive. To change anything else, take away the console access first.
 - **Stack admin (`/admin`).** Opens for a Microsoft sign-in with the `NextUp.Admin` role, or for a user with
   `isStackAdmin` who signs in with code and TOTP. **Break-glass** on a real stage is a window the host's operator opens
   with `stack/break-glass.sh` (its code works until the window closes); `ADMIN_ACCESS_CODE` opens it on a demo stage

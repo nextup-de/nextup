@@ -192,7 +192,7 @@ export async function applyDirectoryDelta(
   const [users, units, withHandle, scimLinks, pseudonyms, isFormer] = await Promise.all([
     readAll((page) => db.user.findMany({
       where: { companyId },
-      select: { id: true, entraOid: true, employeeId: true, email: true, active: true, managerId: true, dept: true, name: true, line: true },
+      select: { id: true, entraOid: true, employeeId: true, email: true, active: true, managerId: true, dept: true, name: true, line: true, isStackAdmin: true },
       orderBy: { id: "asc" },
       ...page,
     }), byId),
