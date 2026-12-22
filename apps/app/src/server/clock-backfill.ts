@@ -1,9 +1,9 @@
 // Gives the stored events of every real (non-demo) company working-day numbers: each
 // event's `day` becomes workdayOf(ts, calendar). Demo companies are never touched. Idempotent.
 import { workdayOf } from "@/features/clock/calendar";
-import { getDb } from "./client";
-import { loadCalendar } from "./calendar";
-import { byId, readAll } from "./paged";
+import { getDb } from "@/lib/db/client";
+import { loadCalendar } from "@/lib/db/calendar";
+import { byId, readAll } from "@/lib/db/paged";
 
 export type ClockBackfillLine = { slug: string; changed: number; line: string };
 

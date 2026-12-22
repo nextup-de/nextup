@@ -30,7 +30,7 @@ const { moveStage, openCompany } = await import("@/server/read-models/go-live");
 const { mailStatus } = await import("@/server/mail");
 const { readBackupStatus } = await import("@/server/backup-status");
 const { countHeldInvitations, entryFor, loadOpenedAt, sendHeldInvitations } = await import("@/server/setup-open");
-const { recordAgreement } = await import("@/lib/db/agreements");
+const { recordAgreement } = await import("@/server/settings/agreements");
 
 const db = getDb();
 const SLUG = "setup-open";

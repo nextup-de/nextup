@@ -12,7 +12,7 @@ import { workdayOf } from "@/features/clock/calendar";
 import { EMPTY_SEED } from "@/features/demo";
 import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
-import { saveBaseline } from "@/lib/db/baseline";
+import { saveBaseline } from "@/server/settings/baseline";
 import { appendEventRow } from "@/lib/db/events";
 import { dashboardData } from "@/server/read-models/metrics";
 import { pilotReport } from "@/server/read-models/pilot-report";

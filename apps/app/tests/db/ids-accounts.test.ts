@@ -3,7 +3,7 @@ import type { MicrosoftIdentity } from "@/features/auth/entra";
 import { SEED } from "@/features/demo/seed";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { rowsFromSeed } from "@/features/knowledge";
-import { createMicrosoftUser, linkJitSeat } from "@/lib/db/accounts";
+import { createMicrosoftUser, linkJitSeat } from "@/server/identity/accounts";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 

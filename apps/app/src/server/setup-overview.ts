@@ -12,7 +12,7 @@ import { companyPrefix, singleCompany } from "@/features/tenant/urls";
 import { loadConnectors } from "@/app/admin/connectors/load";
 import { lastAudit } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";
-import { loadDeclined } from "@/lib/db/declined";
+import { loadDeclined } from "@/server/settings/declined";
 import { loadGoLiveInput } from "@/server/read-models/go-live";
 import { getIntegration } from "@/lib/db/integrations";
 import { readBackupStatus } from "@/server/backup-status";

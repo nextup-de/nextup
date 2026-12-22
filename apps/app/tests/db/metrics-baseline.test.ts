@@ -4,7 +4,7 @@ import { SEED } from "@/features/demo/seed";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
 import type { Baseline } from "@/features/metrics/types";
 import { getDb } from "@/lib/db/client";
-import { loadBaseline, saveBaseline } from "@/lib/db/baseline";
+import { loadBaseline, saveBaseline } from "@/server/settings/baseline";
 import { loadCompanyRules, saveCompanyRules } from "@/lib/db/rules";
 import { recordAudit } from "@/server/audit/record";
 

@@ -6,8 +6,8 @@ import type { Role } from "@/config/roles";
 import { jitSeatRole, type MicrosoftIdentity } from "@/features/auth/entra";
 import { needsHandle, newHandle } from "@/features/auth/handle";
 import { initialsOf } from "@/features/tenant/create";
-import { getDb } from "./client";
-import { byId, readAll } from "./paged";
+import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 
 export type SeatOutcome = "created" | "kept" | "none";
 export type JitUser = { id: string; name: string; email: string; role: string };

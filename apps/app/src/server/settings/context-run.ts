@@ -3,8 +3,8 @@
 // as lib/db/clock-lease.ts. The draft is text that came from a file, so nothing here logs it.
 import { Prisma } from "@prisma/client";
 import { readDraft, type ContextDraft, type ContextError, type ContextRunStatus } from "@/features/settings/context-draft";
-import { getDb, type Db } from "./client";
-import type { Tx } from "./org-edit";
+import { getDb, type Db } from "@/lib/db/client";
+import type { Tx } from "@/lib/db/org-edit";
 
 export type ContextRunRow = {
   status: ContextRunStatus;
