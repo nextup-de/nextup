@@ -3,16 +3,16 @@
 import type { Prisma } from "@prisma/client";
 import { BASELINE_RULE_KEY, parseBaseline } from "@/features/metrics/baseline";
 import type { Baseline } from "@/features/metrics/types";
-import type { AuditClient } from "./audit";
-import { getDb } from "./client";
-import type { Tx } from "./org-edit";
+import type { AuditClient } from "@/lib/db/audit";
+import { getDb } from "@/lib/db/client";
+import type { Tx } from "@/lib/db/org-edit";
 
 export async function loadBaseline(companyId: string): Promise<Baseline | null> {
   const row = await getDb().companyRule.findFirst({ where: { companyId, key: BASELINE_RULE_KEY }, select: { value: true } });
   return row ? parseBaseline(row.value) : null;
 }
 
-/** The audit writer of the caller (GDP `recordAudit`), handed in so this module does not reach into server code. */
+/** The caller's audit writer (`recordAudit`), handed in. */
 export type BaselineAudit = (
   companyId: string,
   entry: {

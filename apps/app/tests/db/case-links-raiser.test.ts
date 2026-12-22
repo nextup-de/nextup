@@ -5,7 +5,7 @@ import { toSeedJson } from "@/features/demo/parse";
 import { getDb } from "@/lib/db/client";
 import { deactivateUser } from "@/server/directory/apply";
 import { appendEventRow } from "@/lib/db/events";
-import { raiserIsInactive } from "@/lib/db/raiser-active";
+import { raiserIsInactive } from "@/server/read-models/raiser-active";
 import { writeStructure } from "@/lib/db/structure-writes";
 
 const db = getDb();

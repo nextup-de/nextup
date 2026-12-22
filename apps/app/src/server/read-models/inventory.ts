@@ -1,7 +1,7 @@
 // The counts behind /admin/company-data: rows per source, never their content. Every query names the
 // company at the top level, so the tenant guard sees all of them (docs/INTEGRATIONS.md).
 import type { DocumentGroup, InventoryFacts } from "@/features/admin/data";
-import { getDb } from "./client";
+import { getDb } from "@/lib/db/client";
 
 type Counts = Pick<InventoryFacts, "updated" | "documents" | "n8n">;
 

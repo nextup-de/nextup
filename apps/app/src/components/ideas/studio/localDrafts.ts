@@ -2,9 +2,10 @@
 // Idea drafts for the demo without a database: the same shapes as lib/db/ideas.ts, kept in this
 // browser's localStorage per company and person. Nothing leaves the browser. With a session and Postgres
 // the page uses the server actions instead (server/actions/ideas.ts).
-import type { Snapshot, TurnRow } from "@/lib/db/ideas";
-import type { DraftSummary, DraftView } from "@/features/ideas/drafts";
-import { summaryOf } from "@/features/ideas/drafts";
+import { summaryOf, type DraftSummary, type DraftTurn, type DraftView } from "@/features/ideas/drafts";
+
+type NewTurn = Pick<DraftTurn, "role" | "text" | "reading"> & { overall?: number };
+type Snapshot = Pick<DraftView, "title" | "overall" | "scores">;
 
 const KEY = (slug: string) => "nextup.ideas." + slug + ".v1";
 // Whose drafts: one company's, one person's - every function below takes this as its `slug`.
@@ -52,7 +53,7 @@ export const localDrafts = {
     write(slug, [d, ...read(slug)]);
     return d.id;
   },
-  addTurns(slug: string, id: string, turns: readonly TurnRow[], snap: Snapshot): boolean {
+  addTurns(slug: string, id: string, turns: readonly NewTurn[], snap: Snapshot): boolean {
     const at = new Date().toISOString();
     return update(slug, id, (d) => ({
       ...d, title: snap.title, overall: snap.overall, scores: snap.scores,

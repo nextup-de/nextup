@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { FILES_UPLOAD_EVENT } from "@/features/files/upload";
-import { startUploads } from "@/features/files/upload-run";
+import { startUploads } from "@/components/projects/files/uploadRun";
 import { ut } from "@/features/files/upload";
 import { useLocale, useT } from "@/i18n/client";
 import { trailOf } from "./Breadcrumb";

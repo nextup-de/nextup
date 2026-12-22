@@ -18,7 +18,7 @@ import { reduce } from "@/features/cases/reducer";
 import { mayAppend } from "@/features/cases/permissions";
 import { seedFor } from "@/features/demo";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { acceptPlan, dismissPlan, nudgeCandidates, parseSuggestionText, type PlannedEvent } from "@/features/agent/accept";
 import { maySeeAgentTab, maySwitchAgent } from "@/features/agent/permissions";

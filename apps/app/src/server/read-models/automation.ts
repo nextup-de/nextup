@@ -6,7 +6,7 @@
 // caller passes the ids it already listed, and `companyId: { in: ids }` is what the guard checks.
 import type { CompanyAutomation } from "@/features/integrations/automation";
 import { NOTICE_SOURCES, noticeKey } from "@/features/cases/notice";
-import { getDb } from "./client";
+import { getDb } from "@/lib/db/client";
 
 /** A notice: the note written onto a case once its owner was emailed (features/cases/notice.ts). */
 const isNotice = { source: { in: [...NOTICE_SOURCES] }, idemKey: { startsWith: noticeKey("") } };

@@ -18,7 +18,7 @@ import { reduce } from "@/features/cases/reducer";
 import { berlinDate, isWorkday } from "@/features/clock/calendar";
 import { checkInDayOf } from "@/features/projects/rhythm";
 import type { ReducedProject } from "@/features/projects/types";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import { companyLocale } from "@/i18n/server";
 import { saveAgentText, newAgentTextId } from "@/lib/db/agent-text";
 import { loadCalendar } from "@/lib/db/calendar";

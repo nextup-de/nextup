@@ -9,7 +9,7 @@ import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { AI_SYSTEM } from "@/features/ai/settings";
-import { invalidateFlags } from "@/features/flags";
+import { invalidateFlags } from "@/server/flags";
 import type { AgentReply } from "@/features/agent/contract";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";

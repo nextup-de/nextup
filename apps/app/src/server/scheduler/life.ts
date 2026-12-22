@@ -9,7 +9,7 @@
 // Not a "use server" module.
 import { reduce } from "@/features/cases/reducer";
 import { berlinDate, isWorkday } from "@/features/clock/calendar";
-import { isEnabled } from "@/features/flags";
+import { isEnabled } from "@/server/flags";
 import { lifeDay, LIFE_SOURCE, type LifePerson, type LifeRoute } from "@/features/demo/life/plan";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";

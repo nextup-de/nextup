@@ -11,12 +11,14 @@ is relative to `apps/app/`. Root scripts (`npm run dev`, `npm test`, ...) run th
 
 ```
 src/app/           routes. Layouts + pages + route handlers. Thin: read params, call features, render components.
-src/components/    React. Props in, JSX out. No fetching, no business rules.
+src/components/    React. Props in, JSX out. No fetching, no business rules. Also the browser code of a screen, next to
+                   the components that use it: hooks and stores that call server actions or keep something in
+                   this browser (ideas/studio/, projects/files/uploadRun.ts, shell/navbarIndex.ts).
 src/features/      the domain, one folder per entity. Pure TypeScript: no React, no DOM, no Next imports.
 src/server/actions server actions: validate (zod) -> session + role -> features/*/actions.
 src/server/read-models  reads that combine queries with feature logic (dashboard, pilot report, ...).
 src/lib/           infrastructure: db client, utils. lib/db holds the queries; a read that needs feature logic
-                   goes to server/read-models.
+                   goes to server/read-models. Outside lib/db only small helpers: no server action, no feature flow.
 src/config/        roles, nav, site constants. Data, not code - most product rules live here as tables.
 src/styles/        design tokens (CSS variables).
 ```

@@ -1,5 +1,5 @@
 // The evaluation under the first message, as it really runs (components/ideas/Evaluating.tsx).
-// Its phases are the turn's own work (lib/use-idea-studio.ts, app/api/[company]/ideas/turn): the draft is
+// Its phases are the turn's own work (components/ideas/studio/useIdeaStudio.ts, app/api/[company]/ideas/turn): the draft is
 // started, the server scores the idea and looks for a similar one (event `scores`), then the coach
 // thinks (event `stage`) until its first words (event `text`). A phase ends only when its event arrives;
 // meanwhile its bar fills against how long that phase took the last times on this browser.

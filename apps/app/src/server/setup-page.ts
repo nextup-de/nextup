@@ -10,7 +10,7 @@ import { setupDoneFacts, type SetupDoneFacts } from "@/features/settings/setup-d
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
 import { loadCalendar } from "@/lib/db/calendar";
-import { consoleHrefFor } from "@/lib/db/people";
+import { consoleHrefFor } from "@/server/read-models/people";
 import { loadCompanyRules } from "@/lib/db/rules";
 import { appHost, companyPrefix } from "@/features/tenant/urls";
 import { getDb, hasDatabase } from "@/lib/db/client";

@@ -4,7 +4,7 @@
 // Open any page with ?tester=P01 to start; the code is kept for this tab only. ?tester=off stops it.
 import { useEffect } from "react";
 import { testerCode, type TestAnalytics as Config } from "@/features/testing/analytics";
-import { startTestAnalytics, stopTestAnalytics } from "@/lib/test-analytics";
+import { startTestAnalytics, stopTestAnalytics } from "@/components/testing/track";
 
 const KEY = "nextup.tester";
 

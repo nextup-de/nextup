@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import { startUploads } from "@/features/files/upload-run";
+import { startUploads } from "@/components/projects/files/uploadRun";
 import { useT } from "@/i18n/client";
 import { trailOf } from "./Breadcrumb";
 import { useFilesSource } from "./source";
