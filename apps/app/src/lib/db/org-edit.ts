@@ -1,10 +1,10 @@
-// The write functions of the org and routing editor (ADM D8). One statement or one transaction
+// The write functions of the org and routing editor. One statement or one transaction
 // each. The company id comes from the caller (the guard's viewer), every row is addressed with it,
 // `by` is the admin's display name. The pure rules in features/org-edit run first, in the action.
 import type { RoleInput, RouteInput, UnitInput, UnitPatch } from "@/features/org-edit/types";
 import { getDb, type Db } from "./client";
 
-/** The client of an enclosing `$transaction`, so a caller can commit the change with its audit row (GDP-C1). */
+/** The client of an enclosing `$transaction`, so a caller can commit the change with its audit row. */
 export type Tx = Omit<Db, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">;
 const inTx = <T>(tx: Tx | undefined, fn: (t: Tx) => Promise<T>): Promise<T> => (tx ? fn(tx) : getDb().$transaction(fn));
 

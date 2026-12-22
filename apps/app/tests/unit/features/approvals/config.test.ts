@@ -117,7 +117,7 @@ it("GAT config gives roles with title and spendLimitEur", () => {
 });
 
 it("GAT config carries the manager user ids", () => {
-  // companySeed sets managerUserIds from the people with the app role manager (tests/db/gat-seed.test.ts); structureSeed leaves them alone.
+  // companySeed sets managerUserIds from the people with the app role manager (tests/db/approvals-seed.test.ts); structureSeed leaves them alone.
   const config: ApprovalConfig = parseApprovalConfig(ROWS);
   const seed = structureSeed({ ...SEED, approvals: config, managerUserIds: ["u_boss", "u_chef"] }, KNOWLEDGE, DEFAULT_RULES);
   expect(seed.managerUserIds).toEqual(["u_boss", "u_chef"]);

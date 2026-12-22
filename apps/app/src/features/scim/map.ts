@@ -1,4 +1,4 @@
-// SCIM user <-> directory entry (D11). Pure. Only the allow-listed attributes are ever read; every other
+// SCIM user <-> directory entry. Pure. Only the allow-listed attributes are ever read; every other
 // attribute of a request is dropped here and never stored or logged.
 import type { DirectoryEntry } from "@nextup/contracts/public";
 import { ScimFailure } from "./errors";
@@ -42,7 +42,7 @@ export type ToEntryOptions = {
   subject?: string;
 };
 
-/** The directory entry for a SCIM user, D11's allow-list only. Throws ScimFailure 400 when it has no userName. */
+/** The directory entry for a SCIM user, the allow-listed fields only. Throws ScimFailure 400 when it has no userName. */
 export function toDirectoryEntry(input: unknown, opts: ToEntryOptions = {}): DirectoryEntry {
   if (!isRecord(input)) throw new ScimFailure(400, "invalidSyntax", "The body is not a SCIM user.");
   const userName = trimmedOrNull(docKey(input, "userName"));
@@ -76,7 +76,7 @@ export function toDirectoryEntry(input: unknown, opts: ToEntryOptions = {}): Dir
 
 export type ScimUserRow = { id: string; email: string; name: string; active: boolean; line: string; dept: string; managerId: string | null };
 
-/** What we return for a user. No personnel number, ever (D11). `link` is the SCIM link subject, if any. */
+/** What we return for a user. No personnel number, ever. `link` is the SCIM link subject, if any. */
 export function toScimUser(user: ScimUserRow, link: { subject: string } | null): ScimDoc {
   return {
     schemas: [SCIM_CORE_USER, SCIM_ENTERPRISE],

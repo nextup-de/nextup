@@ -1,4 +1,4 @@
-// Reads the current structure for the CSV check and applies a checked plan (API D13). Every write goes through
+// Reads the current structure for the CSV check and applies a checked plan. Every write goes through
 // the org-edit writers, so import and editor never disagree; a member is found by email. All of it runs in
 // one transaction: a failure anywhere leaves nothing behind. Never deletes.
 import type { Current, FileKind, Plan, RoleRef } from "@/features/api/structure-csv";

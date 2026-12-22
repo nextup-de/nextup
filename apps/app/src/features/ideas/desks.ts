@@ -1,4 +1,4 @@
-// Where an idea can be raised: a desk is a role that owns a route (D13), its holders second.
+// Where an idea can be raised: a desk is a role that owns a route, its holders second.
 // Suggestions and reasons are facts about the route and the role only - no score, no person. Pure.
 import type { RouteProposal } from "@/features/cases/events";
 import type { Route } from "@/features/demo/types";
@@ -17,7 +17,7 @@ export type Desk = {
   holders: string[]; // labels of the role's seats that have a user
   vacant: boolean;
   deputies: string[]; // on a vacant desk: who gets it instead, the holders of the route's deputy role (features/clock/due.ts)
-  answer: { why: "holder" | "away" | "overflow" | "vacant" | "above"; names: string[] } | null; // who really answers a raise now (plan OVL, D25); filled by the caller that has the state, null in the demo
+  answer: { why: "holder" | "away" | "overflow" | "vacant" | "above"; names: string[] } | null; // who really answers a raise now; filled by the caller that has the state, null in the demo
   proposedBy: "ai" | "keywords" | null;
   reasons: string[];
   recommended: boolean;

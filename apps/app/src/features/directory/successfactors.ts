@@ -1,11 +1,11 @@
-// SuccessFactors directory mapping (plan SFX, D3-D5). Pure: no network, no database. SAP's rows go in, one
+// SuccessFactors directory mapping. Pure: no network, no database. SAP's rows go in, one
 // DirectoryPage comes out. The personnel number (personIdExternal) is an id for matching only: it appears in
 // no message and no error here.
 import type { DirectoryEntry, DirectoryGroup, DirectoryPage } from "@nextup/contracts/public";
 
 export type SfEntity = "User" | "EmpEmployment" | "EmpJob" | "FODepartment";
 
-/** D3: the only entities and fields NextUp ever asks SAP for. The one place they are written. */
+/** The only entities and fields NextUp ever asks SAP for. The one place they are written. */
 export const SF_SELECT: Record<SfEntity, string[]> = {
   User: ["userId", "firstName", "lastName", "email", "lastModifiedDateTime"],
   EmpEmployment: ["personIdExternal", "userId", "startDate", "endDate", "lastModifiedDateTime"],
@@ -141,7 +141,7 @@ export function toDirectoryPage(input: SapRows & { today: Date }): { page: Direc
   return { page: { entries, groups, removedExternalIds: [], nextCursor: null }, skipped };
 }
 
-// ---- cursor (D5) ----
+// ---- cursor ----
 
 export type SfCursor = { watermark: string | null; fullDay: string | null };
 

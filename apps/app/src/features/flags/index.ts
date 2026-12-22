@@ -30,7 +30,7 @@ export async function flagsFor(slug: string): Promise<Flags> {
       // No such company: the strictest defaults, as for an unknown stage.
       if (!company) return resolveFlags(FLAGS, "live", {});
       const resolved = resolveFlags(FLAGS, company.stage, await flagOverrides(company.id));
-      // The company's own loop steps narrow the rollout flags: both must be on (LOOP D12).
+      // The company's own loop steps narrow the rollout flags: both must be on.
       const { steps } = await loadCompanyRules(company.id);
       return { ...resolved, discussion: resolved.discussion && steps.discussion, projects: resolved.projects && steps.projects };
     },

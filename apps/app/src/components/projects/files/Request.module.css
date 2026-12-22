@@ -1,4 +1,4 @@
-/* Request files (plan FIL-B3, frame 5.4). */
+/* Request files (frame 5.4). */
 .scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-24); background: rgb(0 0 0 / 32%); }
 .dialog { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 16px; background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 24px 64px -16px rgb(0 0 0 / 35%); font-size: var(--nh-fs-sm); }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--nh-sp-12); padding: var(--nh-sp-20) var(--nh-sp-24) var(--nh-sp-12); }

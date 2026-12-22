@@ -1,5 +1,5 @@
 "use server";
-// A person's mail choices on their own profile (plan NTF, D3: switches are rows). Only ever the signed-in
+// A person's mail choices on their own profile (switches are rows). Only ever the signed-in
 // viewer's own: the user id comes from the session, never from the arguments.
 import { getViewerFor } from "@/features/auth/session";
 import { prefChange } from "@/features/notify/digest";

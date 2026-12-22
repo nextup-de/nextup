@@ -1,4 +1,4 @@
-// The words of an agent suggestion or planning draft (plan AGT, decision D23). The event keeps the kind, its refs and the id of the
+// The words of an agent suggestion or planning draft. The event keeps the kind, its refs and the id of the
 // text; the text itself lives here, a company's table with no user id, so the company's AI-text retention (assist_turns) deletes it.
 // Every statement names the company: a text id of another company is no text, whoever asks. Who may read or accept a text is the
 // calling action's decision; this file only keeps it apart per company.

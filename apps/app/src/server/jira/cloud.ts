@@ -145,7 +145,7 @@ export function createCloudApi(
       return { browse: has(names[0]), create: has(names[1]), edit: has(names[2]), transition: has(names[3]), comment: has(names[4]), administer: has(names[5]) };
     },
 
-    // ---- Versions (plan JSY): writing needs the Administer Projects permission; a refusal is a JiraError with the status first ----
+    // ---- Versions: writing needs the Administer Projects permission; a refusal is a JiraError with the status first ----
     async versions(projectKey) {
       // Jira Cloud pages a project's versions; every page is read (archived versions included).
       const out: JiraVersion[] = [];

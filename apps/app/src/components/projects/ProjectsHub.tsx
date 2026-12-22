@@ -19,7 +19,7 @@ import styles from "./Projects.module.css";
 
 export type HubTab = "projects" | "ideas";
 
-/** `raiserInactive`: the open idea's raiser has left (D20); the server knows, the idea page passes it on. */
+/** `raiserInactive`: the open idea's raiser has left; the server knows, the idea page passes it on. */
 export function ProjectsHub({ tab, linkCases = false, raiserInactive = false }: { tab: HubTab; linkCases?: boolean; raiserInactive?: boolean }) {
   const ctx = useDemo();
   const t = useT();

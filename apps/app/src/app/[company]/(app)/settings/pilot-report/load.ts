@@ -1,4 +1,4 @@
-// Loads the pilot report for the page, the CSV and the print view (PIL D11). Server only. The caller has
+// Loads the pilot report for the page, the CSV and the print view. Server only. The caller has
 // already passed `companyAdminOf`; every query here names that company.
 import type { PilotReportView, WeekRow } from "@/components/settings/PilotReport";
 import { berlinDate } from "@/features/clock/calendar";

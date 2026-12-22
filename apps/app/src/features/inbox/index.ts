@@ -1,4 +1,4 @@
-// The one inbox (plan INB): every role's items in three asks and one order.
+// The one inbox: every role's items in three asks and one order.
 import { pinItems } from "@/features/overload/pinned";
 import { markDue, orderItems } from "./order";
 import { agentItems } from "./sources/agent";
@@ -19,7 +19,7 @@ export type { CommentsInboxInput } from "./sources/comments";
 
 /**
  * What is asked of this person, from the existing state (no new table): cases, projects, project drafts, stalled projects and the lead's open agent suggestions, each item
- * once, marked late or due soon, in the inbox's order. Unread comments are one item per case, only where the case has no other row for the person (plan REM, I1). `role` is only read for what a manager alone is asked.
+ * once, marked late or due soon, in the inbox's order. Unread comments are one item per case, only where the case has no other row for the person (I1). `role` is only read for what a manager alone is asked.
  */
 export function inboxItems(input: CommentsInboxInput): InboxItem[] {
   const rest = [...caseItems(input), ...projectItems(input), ...projectDraftItems(input), ...projectMoveItems(input), ...projectResultItems(input), ...approvalItems(input), ...stepItems(input), ...agentItems(input)];
@@ -35,7 +35,7 @@ export function inboxItems(input: CommentsInboxInput): InboxItem[] {
     seen.add(i.id);
     return i.caseId === undefined || !linked.has(i.caseId);
   });
-  // A case the seat above left alone is pinned for every holder of the desk it sits on (plan OVL, D20).
+  // A case the seat above left alone is pinned for every holder of the desk it sits on.
   return orderItems(pinItems(items, input).map((i) => markDue(i, input.today)), input.today);
 }
 

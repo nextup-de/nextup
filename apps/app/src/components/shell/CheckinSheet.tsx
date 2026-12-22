@@ -27,11 +27,11 @@ export function CheckinSheet({ c }: { c: ReducedCase }) {
     const versions = versionsOf(ctx, c);
     return checkinDraft(c, versions, commentsOn(log, c.id), versions[versions.length - 1].dials);
   });
-  // One more round past the last needs a manager; after the discussion's last day nothing is added to it (D19).
+  // One more round past the last needs a manager; after the discussion's last day nothing is added to it.
   const sheetFacts = checkinSheet(c, commentsOn(log, c.id), S.day);
   const lastDayPassed = !sheetFacts.roundAllowed;
   const blocked = (!!rs?.last && role !== "manager") || lastDayPassed;
-  // Who gave no view yet (D14): the role of their seat, else the name on it.
+  // Who gave no view yet: the role of their seat, else the name on it.
   const roleTitleOf = (roleId: string) => ctx.seed.roles?.find((r) => r.id === roleId)?.title;
   const noView = sheetFacts.noViewYet.map((u) => {
     const seat = ctx.seed.seats.find((x) => x.userId === u);

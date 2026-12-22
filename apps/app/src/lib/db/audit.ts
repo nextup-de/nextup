@@ -1,5 +1,5 @@
-// The audit trail's table (GDP D11). Append and read only: there is no update here and no delete either -
-// the retention run deletes with its own query (D16). `client` lets the caller put the audit row into the
+// The audit trail's table. Append and read only: there is no update here and no delete either -
+// the retention run deletes with its own query. `client` lets the caller put the audit row into the
 // transaction of the change it records.
 import { Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db/client";

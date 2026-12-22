@@ -1,6 +1,6 @@
 "use client";
-// The pilot report (PIL D11): one week's tiles, the other numbers, week by week, by unit, and the baseline line.
-// Props in, JSX out: the page loads the numbers. Units stay in tree order and nothing here sorts or ranks (D3).
+// The pilot report: one week's tiles, the other numbers, week by week, by unit, and the baseline line.
+// Props in, JSX out: the page loads the numbers. Units stay in tree order and nothing here sorts or ranks.
 // The header, the selected week, the tables and the baseline card are the Pilot* files next to this one.
 import Link from "next/link";
 import { Banner } from "@/components/ui/elements";
@@ -47,7 +47,7 @@ export type PilotReportView = {
   selected: SelectedWeek | null;
   rows: WeekRow[];
   baseline: { fromDate: string | null; toDate: string | null; source: "counted" | "imported" | "mixed" } | null;
-  /** The wait ledger's address, where the baseline is set (Q4). */
+  /** The wait ledger's address, where the baseline is set. */
   dashboardHref: string;
   goLiveHref: string;
   csvHref: string | null;

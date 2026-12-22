@@ -1,4 +1,4 @@
-// What a reporter without a name may read about the case behind their reference (plan FLR, D12).
+// What a reporter without a name may read about the case behind their reference.
 // Pure: a reduced case in, plain facts out. Never a person's name, handle, comment or the raiser.
 import { noCategoryLabel, noCategoryOf } from "@/features/cases/no";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -13,7 +13,7 @@ export type StatusView = {
   step: StatusStep;
   /** The title of the role that holds the case now. */
   roleTitle: string | null;
-  /** The answer and, for a no, the message key of its category label (D25): the desk's own text never leaves the server (D12). */
+  /** The answer and, for a no, the message key of its category label: the desk's own text never leaves the server. */
   decision: { answer: "yes" | "no"; reason: MessageKey | null } | null;
   /** The open question of the desk, with the id of the event a reply answers. */
   question: { eventId: string; text: string } | null;
@@ -58,7 +58,7 @@ export function statusView(kase: ReducedCase, ctx: StatusContext): StatusView {
   };
 }
 
-/** One reply, 1-1000 characters after trimming (D12). */
+/** One reply, 1-1000 characters after trimming. */
 export function checkReply(text: string): { ok: true; text: string } | { ok: false } {
   const trimmed = text.trim();
   return trimmed.length >= 1 && trimmed.length <= 1000 ? { ok: true, text: trimmed } : { ok: false };

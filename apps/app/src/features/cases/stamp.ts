@@ -1,4 +1,4 @@
-// What the server decides about a raise, whatever the client sent (IDN/D13). Pure: the seed or the
+// What the server decides about a raise, whatever the client sent. Pure: the seed or the
 // org in, the payload out.
 import { fallbackSeatFor, reviewApplies, reviewSeatFor, triageSeat } from "@/features/approvals/rules";
 import { appealSeatWithReview } from "@/features/approvals/rights";
@@ -30,7 +30,7 @@ const roleInfos = (roles: readonly SeedRole[] | undefined): ApprovalRoleInfo[] =
 const clockDayOf = (seed: Pick<StampSeed, "clock">): number => (seed.clock?.mode === "workdays" ? workdayOf(new Date(), seed.clock.calendar) : 0);
 
 /**
- * case.raised: the seat the raise lands on, whatever the client sent (plan GAT, D12, D16). A raise that review applies to goes to the review
+ * case.raised: the seat the raise lands on, whatever the client sent. A raise that review applies to goes to the review
  * seat that the raiser does not hold, with `review: true` and `reviewDueDay` = the raise day + the review's days; else a raise without a route
  * goes to the triage seat, a raise onto a route without an owner seat to the fallback seat (each the review seat while the company's review is on, else
  * the seat the setting names, else the first manager role's seat, else the head of the org chart), and a route with an owner seat keeps it. A seat
@@ -57,13 +57,13 @@ export function stampEvent(type: string, payload: EventPayload, seed: StampSeed,
   return seat ? { ...base, assignee: seat.label, assigneeRoleHolderId: seat.id } : { ...base, assigneeRoleHolderId: null };
 }
 
-// ── What the server decides about a pass and a second look (plan NOR, NOR-B1) ──────────────────────
+// ── What the server decides about a pass and a second look ──────────────────────
 
 /** The seat above a role, not counting the roles in `skip` (features/knowledge seatAbove); null when nobody is. */
 export type SeatAboveFn = (roleId: string, skip: readonly string[]) => { id: string; label: string } | null;
 
 /**
- * The desk a second look goes to (D18): the first occupied seat of the route's deputy role, unless the person who said no holds that role
+ * The desk a second look goes to: the first occupied seat of the route's deputy role, unless the person who said no holds that role
  * (by user id) or nobody sits there; then the seat above that role, never in a role the no-sayer holds. null when no one can take it: a
  * manager answers then. The client's idea of the desk is never read.
  */
@@ -87,7 +87,7 @@ export function appealDeskSeat(
 /**
  * The payload a person's event is written with, whatever the client sent. A pass: the destination of Not mine from the recorded pass
  * it answers, of Send up from the desk hierarchy; the flag that keeps a question only on an asked case; the new desk's date floor from
- * the rule, even when omitted or forged; the route of the seat it goes to when none came. A second look: the desk from D18, never the
+ * the rule, even when omitted or forged; the route of the seat it goes to when none came. A second look: the desk above, never the
  * client's seat. A second look's answer and a stopped project's reopen: no seat and no date of the client's. Every other type passes unchanged.
  * A send-up with nobody above comes back without a seat (the caller refuses it).
  */
@@ -131,7 +131,7 @@ export function stampNor(
   }
   if (type === "case.appealed") {
     const next: EventPayload = { ...payload };
-    // When review applies to the case's route the second look goes to the review seat (GAT D17); NOR's rule when that gives none, also when the no-sayer holds the review role.
+    // When review applies to the case's route the second look goes to the review seat; the reasoned no's own rule when that gives none, also when the no-sayer holds the review role.
     const reviewSeat = state.approvals ? appealSeatWithReview(kase, { seats: state.seats, approvals: state.approvals }, kase.decided?.answer === "no" ? kase.decided.byUserId ?? null : null) : null;
     const desk = reviewSeat ? { id: reviewSeat.id, label: reviewSeat.label } : appealDeskSeat(kase, state, above);
     if (desk) next.toRoleHolderId = desk.id;
@@ -150,7 +150,7 @@ export function stampNor(
 // ── The department on an anonymous raise ─────────────────────────────────────────────────────────
 // A handle next to a department of three people names the person. So a raise under a handle keeps its
 // department only when the raiser's own unit has at least MIN_GROUP active people (the limit the
-// metrics already hide below, MET D6). The unit is the server's: the label is never read or matched.
+// metrics already hide below). The unit is the server's: the label is never read or matched.
 
 /** The part of the org the rule counts on: ids only. */
 export type DeptOrg = {

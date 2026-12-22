@@ -121,5 +121,5 @@ platform pages, and the support session of this document.
 
 ## Proof
 
-`apps/app/tests/e2e/db/itc-console.spec.ts` ("ITC acceptance") covers the nav, the 404 platform paths,
+`apps/app/tests/e2e/db/console.spec.ts` ("ITC acceptance") covers the nav, the 404 platform paths,
 the refused manager, and the support code, banner, read-only Connectors page and revoke.

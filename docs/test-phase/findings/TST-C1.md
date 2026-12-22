@@ -1,6 +1,6 @@
 # TST-C1 findings
 
-Channel scenarios on a fresh Musterwerk (150 people, 2 weeks, seed 11), `apps/app/tests/db/tst-channels.test.ts`.
+Channel scenarios on a fresh Musterwerk (150 people, 2 weeks, seed 11), `apps/app/tests/db/test-phase-channels.test.ts`.
 
 ## Result
 

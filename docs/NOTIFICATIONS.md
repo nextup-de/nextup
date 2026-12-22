@@ -99,7 +99,7 @@ leases the row, so two instances never send one row twice), sends each through i
   The card is then `failed`, with "a mail was written instead" after its error, and is not tried again. A person
   without an address, or who is deactivated, gets no mail row: the card keeps the whole ladder. A retried card that
   fails again finds the key taken, so there is never a second mail. Pure part: `src/features/notify/fallback.ts`;
-  proof: `tests/unit/features/notify/fallback.test.ts` and `tests/db/tms-channel.test.ts`.
+  proof: `tests/unit/features/notify/fallback.test.ts` and `tests/db/teams-channel.test.ts`.
 
 Time is always passed in (`now`), so tests walk a schedule without waiting.
 
@@ -184,7 +184,7 @@ row per outside channel the company's rule chose, plus the in-app copy, and neve
 The new loop templates follow `loop.project.member` and the new reminders follow `reminder.start` in a person's switches, so an
 opt-out of the old ones covers them until the person chooses again (`PROJECT_FOLLOWS`). `reminder.lead`, `reminder.invite` and
 `reminder.draft` are duty notices (below). The public event `project.started` is emitted at the kickoff only, never at the
-yes, for drafts and legacy projects alike. A sandbox writes the outside rows `skipped` ("sandbox"); `set.spec.ts` asserts their
+yes, for drafts and legacy projects alike. A sandbox writes the outside rows `skipped` ("sandbox"); `project-draft.spec.ts` asserts their
 recipients and text and the sent in-app copies, not delivered mail.
 
 ## Duty notices

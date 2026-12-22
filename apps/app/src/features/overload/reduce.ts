@@ -1,5 +1,5 @@
-// The overload state as a reducer (plan OVL, D16): the six OVL events reduce into OverloadState; the case reducer calls applyOverload from one hook
-// before its switch and no other branch sees them. Pure. An away span carries no reason and no text (D3).
+// The overload state as a reducer: the six overload events reduce into OverloadState; the case reducer calls applyOverload from one hook
+// before its switch and no other branch sees them. Pure. An away span carries no reason and no text.
 import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { AwaySpan, DeskEpisode, OverloadState } from "./types";
@@ -10,7 +10,7 @@ export const emptyOverload = (): OverloadState => ({ away: [], desks: [] });
 /** The overload state of a State: absent means empty, so State literals in tests and fixtures stay valid. */
 export const overloadOf = (state: Pick<State, "overload">): OverloadState => state.overload ?? emptyOverload();
 
-/** Is the person away on `day`: a span with from <= day <= to that no person.back ended on or before that day (D19). */
+/** Is the person away on `day`: a span with from <= day <= to that no person.back ended on or before that day. */
 export function awayOn(state: Pick<State, "overload">, userId: string, day: number): boolean {
   return overloadOf(state).away.some((s) => s.userId === userId && s.from <= day && day <= s.to && (s.endedDay === null || s.endedDay > day));
 }
@@ -21,7 +21,7 @@ const whole = (v: unknown): v is number => typeof v === "number" && Number.isInt
 const openEpisode = (o: OverloadState, roleId: string): DeskEpisode | undefined => o.desks.find((d) => d.roleId === roleId && d.clearedDay === null);
 
 /**
- * Applies one event. True when it was one of OVL's six types (handled, whether or not it changed anything), so the caller does not look at it again.
+ * Applies one event. True when it was one of the six overload types (handled, whether or not it changed anything), so the caller does not look at it again.
  * - person.away appends a span; a second span of the same user that overlaps one still open replaces it.
  * - person.back sets the end day of the span with that awayId and that user; a pair that does not match changes nothing.
  * - desk.overloaded opens an episode for the role or raises the open one's level; desk.covered sets the cover seat of the open one (none open: nothing);

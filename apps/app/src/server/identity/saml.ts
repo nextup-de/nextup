@@ -1,4 +1,4 @@
-// SAML 2.0 sign-in (EID D9): the IdentityProvider adapter and the two steps the routes call.
+// SAML 2.0 sign-in: the IdentityProvider adapter and the two steps the routes call.
 // node-saml checks the signature, audience, InResponseTo and times; this file adds the issuer check,
 // the assertion replay check, the claim mapping and the refusal of encrypted assertions. RelayState is
 // a signed flow token, not a cookie: a sameSite lax cookie does not ride the identity provider's POST.
@@ -117,7 +117,7 @@ async function samlProvider(companyId: string, origin: string): Promise<SamlProv
       if (!raw || raw.length > MAX_RESPONSE_CHARS) throw new SsoError("invalid_response");
       const xml = Buffer.from(raw, "base64").toString("utf8");
       if (/<!DOCTYPE/i.test(xml)) throw new SsoError("invalid_response");
-      // No decryption key (Q2): an encrypted assertion is refused, never half-read.
+      // No decryption key: an encrypted assertion is refused, never half-read.
       if (/EncryptedAssertion/.test(xml)) throw new SsoError("invalid_response");
 
       let profile;

@@ -30,7 +30,7 @@ const ASK_SAVING = "Bitte noch eintragen, was das Ergebnis pro Jahr spart (Euro 
 /**
  * The day's second person for a project's results. A typed result a colleague typed is confirmed by someone who may confirm it. One typed
  * without what it saves (the generator's, and the simulation's before 17 Nov) is first sent back once with that question, and its lead
- * types it again the next working day with the same number and the yearly saving (plan RES, D14: one re-entry).
+ * types it again the next working day with the same number and the yearly saving (one re-entry).
  */
 export function resultDay(p: ReducedProject, idea: LifeIdea | null, state: State, ctx: DayCtx): void {
   if (p.stopped) return;

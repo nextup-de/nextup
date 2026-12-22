@@ -1,5 +1,5 @@
 "use server";
-// Settings -> Org and Routing (ADM D8). One action per change: companyAdminOf -> load the
+// Settings -> Org and Routing. One action per change: companyAdminOf -> load the
 // company's knowledge -> pure rule -> write + audit row in one transaction -> revalidate. The company
 // id is the guard's, never the form's; every id from the form is checked against the loaded knowledge
 // of that company.
@@ -168,7 +168,7 @@ export async function removeRoleAction(slug: string, id: string): Promise<OrgRes
   );
 }
 
-// A seat name can be a person's name, so a seat is recorded by ids only (D9).
+// A seat name can be a person's name, so a seat is recorded by ids only.
 export async function addSeatAction(slug: string, roleId: string, name: string, userId: string | null): Promise<OrgResult> {
   if (!parseInput(AddSeatInput, [slug, roleId, name, userId])) return badInput();
   return apply(

@@ -1,7 +1,7 @@
 // Brute-force brakes for the doors that take a secret or accept anonymous writes.
 //
 // With a database the windows live in the RateCounter table, so every instance counts against the
-// same limit (src/lib/db/rate-limit.ts, VIS/D11). Without one - the built-in demo, or Postgres
+// same limit (src/lib/db/rate-limit.ts). Without one - the built-in demo, or Postgres
 // gone away - they live in this process's memory, per instance. The pure rules in
 // src/features/security/rate-limit.ts are the same either way.
 //
@@ -66,7 +66,7 @@ export const RULES = {
   floorStatus: { limit: 20, windowMs: 10 * 60_000 },
   /** Shop floor, a pairing code tried, per address. Key clientKey(). */
   floorPair: { limit: 5, windowMs: 15 * 60_000 },
-  /** FX6: a browser without a paired device can drop its cookie, so these also count per address. Sized for a shift behind one address. */
+  /** A browser without a paired device can drop its cookie, so these also count per address. Sized for a shift behind one address. */
   floorCodeAddress: { limit: 30, windowMs: 15 * 60_000 },
   floorStatusAddress: { limit: 200, windowMs: 10 * 60_000 },
   /** Key `<address>|<area id>`: one address cannot use up an area's floorRaiseAll. */

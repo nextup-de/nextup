@@ -1,4 +1,4 @@
-/* The upload menu, the drop zone and the progress rows of the Files page (plan FIL-B1, frames 5.2, 3.3 and 3.4). */
+/* The upload menu, the drop zone and the progress rows of the Files page (frames 5.2, 3.3 and 3.4). */
 .scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: flex-end; padding: var(--nh-sp-96) var(--nh-sp-24) var(--nh-sp-24); background: rgb(0 0 0 / 8%); }
 .menu { display: flex; flex-direction: column; min-width: 240px; max-width: 100%; padding: var(--nh-sp-6); border: 1px solid var(--nh-line); border-radius: var(--radius-md); background: var(--nh-card); box-shadow: var(--nh-card-shadow); font-size: var(--nh-fs-sm); }
 .head { padding: var(--nh-sp-8) var(--nh-sp-12) var(--nh-sp-4); color: var(--nh-mute); font-size: var(--nh-fs-xs); }

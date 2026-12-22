@@ -1,4 +1,4 @@
-// Parsing and checking the company, rules and calendar forms of /settings (ADM-A1). Pure: form
+// Parsing and checking the company, rules and calendar forms of /settings. Pure: form
 // fields in, the values the stores take out, or the message key of the first thing wrong. The
 // server actions call these; nothing here touches the database or React.
 import { postAsOf } from "@/features/ideas/posting";
@@ -71,7 +71,7 @@ const REWARD_KINDS: readonly RewardKind[] = ["none", "thanks", "fixed", "share"]
 const OVERLOAD_FIELDS = [["triage", "overloadTriage"], ["up", "overloadUp"], ["overflow", "overloadOverflow"], ["late", "overloadLate"]] as const;
 
 /**
- * The overload thresholds of the four fields (plan REM, Q6.2; rule overload_at, plan OVL D17). All four empty stores no rule, so the default
+ * The overload thresholds of the four fields (rule overload_at). All four empty stores no rule, so the default
  * applies; a single empty one takes its default. Whether the numbers are valid is the rule parser's call (rulesFromRows), so the form never
  * accepts what the parser would ignore.
  */
@@ -107,7 +107,7 @@ export function parseRulesForm(f: FormFields): Parsed<RulesForm> {
   const startDaysText = text(f, "projectStartDays");
   const projectStartDays = startDaysText === "" ? undefined : wholeIn(startDaysText, 1, PROJECT_START_DAYS_MAX);
   if (projectStartDays === null) return fail("projectStartDays", "settingsCompany.errProjectStartDays");
-  // The reasoned no (plan NOR, D23): the shortest reason, the days to ask for a second look and the days a question waits. An empty
+  // The reasoned no: the shortest reason, the days to ask for a second look and the days a question waits. An empty
   // field stores no rule, so the default applies.
   const reasonText = text(f, "noReasonMin");
   const noReasonMin = reasonText === "" ? undefined : wholeIn(reasonText, 20, 400);
@@ -119,7 +119,7 @@ export function parseRulesForm(f: FormFields): Parsed<RulesForm> {
   const questionDays = questionText === "" ? undefined : wholeIn(questionText, 2, 30);
   if (questionDays === null) return fail("questionDays", "settingsCompany.errQuestionDays");
 
-  // The overload thresholds and the blocked-step days (plan REM): an empty field stores no rule, so the default applies.
+  // The overload thresholds and the blocked-step days: an empty field stores no rule, so the default applies.
   const overloadAt = overloadAtOfForm(f);
   if (overloadAt === null) return fail("overloadAt", "settingsCompany.errOverloadAt");
   const blockedDays = blockedDaysOfForm(text(f, "blockedDays"));
@@ -184,7 +184,7 @@ export function parseRulesForm(f: FormFields): Parsed<RulesForm> {
         ...(overloadAt === undefined ? {} : { overloadAt }),
         ...(blockedDays === undefined ? {} : { blockedDays }),
         ...(hourCostEur === undefined ? {} : { hourCostEur }),
-        // Who a member's raise is preselected as (decision Q1.7); anything but "name" keeps the handle.
+        // Who a member's raise is preselected as; anything but "name" keeps the handle.
         postAs: postAsOf(text(f, "postAs")),
         steps: { discussion: on(f, "stepDiscussion"), projects: on(f, "stepProjects"), measure: on(f, "stepMeasure"), recognition: on(f, "stepRecognition") },
       },

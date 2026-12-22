@@ -74,7 +74,7 @@ export async function discardDraft(companyId: string, userId: string, id: string
 }
 
 /** Only an open draft can be published, and only once. */
-/** `tx`: inside the transaction that appends the case.raised, so the draft is published only with its case (Q1.11). */
+/** `tx`: inside the transaction that appends the case.raised, so the draft is published only with its case. */
 export async function markPublished(companyId: string, userId: string, id: string, caseId: string, snap: Snapshot, tx?: Tx): Promise<boolean> {
   const r = await (tx ?? getDb()).ideaDraft.updateMany({
     where: { companyId, userId, id, status: "draft" },

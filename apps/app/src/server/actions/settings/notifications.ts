@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/notifications: the switch and Retry (ADM-N1). Each action starts with companyAdminOf
+// /<company>/settings/notifications: the switch and Retry. Each action starts with companyAdminOf
 // and names the company id from the guard, never one from the form.
 import { revalidatePath } from "next/cache";
 import { companyPrefix } from "@/features/tenant/urls";
@@ -54,7 +54,7 @@ export async function saveNotificationsSwitchAction(_prev: SettingsFormState, fo
   return ok();
 }
 
-/** How the company's notices travel (INB-C1, D6): one rule per notice group. Managers only; the company is the guard's, never the form's. */
+/** How the company's notices travel: one rule per notice group. Managers only; the company is the guard's, never the form's. */
 export async function saveNoticeChannelsAction(slug: string, _prev: SettingsFormState, form: FormData): Promise<SettingsResult> {
   if (!parseInput(ChannelsInput, [slug, _prev, form])) return badInput();
   const viewer = slug ? await companyAdminOf(slug) : null;
@@ -98,7 +98,7 @@ export async function companyTeamsOnAction(slug: string): Promise<boolean> {
   return !!integration?.on && !!tenant?.entraTenantId;
 }
 
-/** Whether Teams can reach the signed-in person: it is on for the company and they have a chat with the bot (D7). Their own, never anybody else's. */
+/** Whether Teams can reach the signed-in person: it is on for the company and they have a chat with the bot. Their own, never anybody else's. */
 export async function myTeamsReachableAction(slug: string): Promise<boolean> {
   if (!parseInput(SlugInput, [slug])) return false;
   const viewer = slug ? await getViewerFor(slug) : null;

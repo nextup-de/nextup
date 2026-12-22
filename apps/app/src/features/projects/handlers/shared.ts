@@ -5,7 +5,7 @@ import type { ReducedProject, Step } from "../types";
 
 /**
  * One project event as a handler gets it: the payload (never missing), the whole day, whether the project still runs (not stopped),
- * whether a system actor wrote it (only the Jira sync may link a milestone to a version or mark a write pending, plan JSY D9), and the
+ * whether a system actor wrote it (only the Jira sync may link a milestone to a version or mark a write pending), and the
  * company's loop rules. The caller adds the event to the project's history after the handler, whatever the handler did.
  */
 type ProjectEv = { ev: CaseEvent; pl: EventPayload; d: number; live: boolean; bySync: boolean; rules: LoopRules };
@@ -24,5 +24,5 @@ export const factsOf = (p: ReducedProject): DraftFacts => {
   if (!f) draftFacts.set(p, (f = { askId: null, takenDay: null, movedStart: null, movedAt: -1, reassignedAt: -1 }));
   return f;
 };
-/** Template steps nobody moved, edited or linked: the ones a changed template may swap (Q5.5). */
+/** Template steps nobody moved, edited or linked: the ones a changed template may swap. */
 export const touchedSteps = new WeakSet<Step>();

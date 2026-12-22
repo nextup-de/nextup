@@ -19,7 +19,7 @@ export function stepChoices(p: Pick<ReducedProject, "steps" | "links">, row: Pic
   return { suggested: open.filter(hit), others: open.filter((s) => !hit(s)) };
 }
 
-/** The one event that links a file to a step (D7): the file's address, system sharepoint, the step. */
+/** The one event that links a file to a step: the file's address, system sharepoint, the step. */
 export const linkEvent = (row: Pick<FileRow, "webUrl">, step: Step) => ({ url: row.webUrl, system: "sharepoint", key: stepKey(step), stepId: step.id });
 
 /** Link the file to the step: asks the rights, then appends project.linked through the project's link act. True when it went through. */

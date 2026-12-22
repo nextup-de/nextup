@@ -1,4 +1,4 @@
-/* The case page in the house look (plan UIP): a page header, then white section cards with the iOS greys
+/* The case page in the house look: a page header, then white section cards with the iOS greys
    of the settings pages. The elements (PageHeader, SectionCard, DeptChip) bring their own styles. */
 .page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; min-width: 0; }
 .back { align-self: flex-start; padding: 0; border: 0; background: none; font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-mute); cursor: pointer; }
@@ -101,7 +101,7 @@
   .noteRow { flex-wrap: wrap; }
 }
 
-/* The cases around a case (plan SEE, D15 to D17): links, 'maybe the same as', and the picker. Nothing is wider than the card. */
+/* The cases around a case: links, 'maybe the same as', and the picker. Nothing is wider than the card. */
 .relations { display: flex; flex-direction: column; gap: var(--nh-sp-8); min-width: 0; }
 .relation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--nh-sp-6) var(--nh-sp-10); min-width: 0; font-size: var(--nh-fs-sm); color: var(--nh-ink-2); overflow-wrap: anywhere; }
 .relation a { color: var(--nh-brand-ink); font-weight: 600; text-decoration: none; }

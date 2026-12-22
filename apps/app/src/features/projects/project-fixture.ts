@@ -1,4 +1,4 @@
-// RES-U1: a small company for the result view tests: three seats, one route, a project of the real reducer in workdays mode.
+// A small company for the result view tests: three seats, one route, a project of the real reducer in workdays mode.
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";

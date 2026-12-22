@@ -1,6 +1,6 @@
-// The agent area's events (plan REG D6, filled by plan AGT, D14): the project agent's six events. AGT writes here; the composer
-// (../events.ts) is closed. They are appended by AGT's own server actions (server/agent/*.ts) after AGT's own rights check, never through
-// appendEventAction. The words of a suggestion are never in an event, only in AgentText (D23); an id in an event is a reference, never a right to read.
+// The agent area's events: the project agent's six events. The agent work writes here; the composer
+// (../events.ts) is closed. They are appended by the agent's own server actions (server/agent/*.ts) after its own rights check, never through
+// appendEventAction. The words of a suggestion are never in an event, only in AgentText; an id in an event is a reference, never a right to read.
 import type { AgentProjectRun, AgentSuggestionKind } from "@/features/agent/types";
 
 /** The agent.* types the app may append, in the order of APP_EVENT_TYPES. */
@@ -21,7 +21,7 @@ export type AgentAreaEventType =
 /** The EventPayload fields only agent events carry. `on`, `stepId`, `week`, `text` and `why` are shared and reused (CorePayload, the project area). */
 export type AgentAreaPayload = {
   suggestionKind?: AgentSuggestionKind; // agent.suggested, agent.accepted
-  textId?: string; // agent.suggested, agent.planned: the AgentText row with the words (D23)
+  textId?: string; // agent.suggested, agent.planned: the AgentText row with the words
   ridesOn?: string; // agent.suggested: the clock fact id it was made on (quiet, stalled, late, blocked)
   refs?: string[]; // agent.suggested: at most 10 step or event ids it cites
   suggestionId?: string; // agent.accepted, agent.dismissed: the id of the agent.suggested event

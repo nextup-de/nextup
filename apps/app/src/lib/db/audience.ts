@@ -1,5 +1,5 @@
-// The server's side of a picked audience: names become ids, because the rule matches ids only (VIS/D10), and a
-// browser never chooses the ids itself. Also which cases and projects stay inside the app (FX4).
+// The server's side of a picked audience: names become ids, because the rule matches ids only, and a
+// browser never chooses the ids itself. Also which cases and projects stay inside the app.
 import type { EventPayload } from "@/features/cases/events";
 import { userByLabel } from "@/features/demo/identity";
 import { getDb } from "./client";

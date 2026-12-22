@@ -1,5 +1,5 @@
 "use server";
-// The planning run on a case (plan AGT, D15, D19, D21; review of 12 Nov): a desk holder or manager asks the agent for a planning draft on an idea,
+// The planning run on a case (review of 12 Nov): a desk holder or manager asks the agent for a planning draft on an idea,
 // the brain's /v1/plan v2 answers with the plan object, and the draft is stored once per run: its words in AgentText, `agent.planned` on the case
 // by the person who asked. Never on a page load. The decision never waits: no answer is "No draft this time" and nothing is written.
 //

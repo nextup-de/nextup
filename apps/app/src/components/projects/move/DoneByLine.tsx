@@ -1,6 +1,6 @@
 "use client";
 // "Done by 12 Nov", in the one red the board uses once it is late; for whoever may, a sheet (from the Manage menu) to move it: a new date and why
-// (D19: the lead once, then the sponsor and managers). One project.doneby.moved event.
+// (the lead once, then the sponsor and managers). One project.doneby.moved event.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";

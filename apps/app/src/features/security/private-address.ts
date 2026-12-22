@@ -1,6 +1,6 @@
 // Addresses an outbound request made for a company (its webhooks, its identity provider's metadata) must never reach:
 // this host, the private network it sits in, link-local and the cloud metadata service (169.254.169.254, fd00:ec2::254),
-// and the ranges that are not routed on the internet. Review of 18 Dec 2026, finding 7.
+// and the ranges that are not routed on the internet.
 //
 // Pure: node:net only.
 import { BlockList, isIP } from "node:net";

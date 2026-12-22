@@ -1,4 +1,4 @@
-// The Teams bot endpoint (TMS D14). The Bot Framework POSTs every activity here with a Bearer token;
+// The Teams bot endpoint. The Bot Framework POSTs every activity here with a Bearer token;
 // everything - token, tenant, Teams switch, dispatch - is server/teams/bot.ts's job.
 //
 //   POST /api/[company]/teams/messages

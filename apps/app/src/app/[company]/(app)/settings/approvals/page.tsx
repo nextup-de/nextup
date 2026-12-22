@@ -1,4 +1,4 @@
-// Settings -> Approvals (plan GAT, D27): the review of new ideas, the approval rules and the councils. Company admins only (companyAdminOf).
+// Settings -> Approvals: the review of new ideas, the approval rules and the councils. Company admins only (companyAdminOf).
 // Without a database it shows sample values and saving is off.
 import { notFound } from "next/navigation";
 import { ApprovalsSettings, type CouncilView } from "@/components/settings/ApprovalsSettings";

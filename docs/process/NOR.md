@@ -100,5 +100,5 @@ check-in is more than `escalation_days` late are handled like a late answer (dep
 nothing more can be added to a discussion past its last day; passes written from then on move the route; noes need a
 category and a reason of 40 or more characters.
 
-Acceptance: `apps/app/tests/e2e/db/nor.spec.ts` (one story on a sandbox company with the AI, Teams, Jira and Microsoft 365
+Acceptance: `apps/app/tests/e2e/db/case-no.spec.ts` (one story on a sandbox company with the AI, Teams, Jira and Microsoft 365
 off).

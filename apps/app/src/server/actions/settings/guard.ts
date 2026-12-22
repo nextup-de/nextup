@@ -1,4 +1,4 @@
-// The settings guard (ADM D6). Not a "use server" module: a helper every settings page and
+// The settings guard. Not a "use server" module: a helper every settings page and
 // settings action calls first, before it reads or writes anything.
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import { getDb } from "@/lib/db/client";

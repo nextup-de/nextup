@@ -108,7 +108,7 @@ export type AssistantView = {
   provider: AiSettings;
   stats: AssistStats;
   documents: Awaited<ReturnType<typeof listDocuments>>;
-  /** The month's budget for model calls and what is spent of it (decision Q7.3). */
+  /** The month's budget for model calls and what is spent of it. */
   budget: AiBudget;
 } | null;
 

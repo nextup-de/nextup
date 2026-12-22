@@ -1,4 +1,4 @@
-// How often people overrule the router (docs/plans AIP D10). Pure: events in, counts out.
+// How often people overrule the router. Pure: events in, counts out.
 // Per company only - never a number per person (PILOT/HD5).
 import type { CaseEvent } from "@/features/cases/events";
 

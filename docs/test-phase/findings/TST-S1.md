@@ -1,6 +1,6 @@
 # TST-S1 findings
 
-Core-loop scenarios on Musterwerk (`apps/app/tests/db/tst-core.test.ts`, `describe("TST core loop")`, 150 people, 2 weeks, AI and integrations off).
+Core-loop scenarios on Musterwerk (`apps/app/tests/db/test-phase-core.test.ts`, `describe("TST core loop")`, 150 people, 2 weeks, AI and integrations off).
 
 **Findings: none.** All 12 scenarios hold as normal `it`s; no `it.fails` was needed.
 

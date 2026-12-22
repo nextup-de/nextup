@@ -1,8 +1,8 @@
-// The signed cookies of the shop-floor pages (plan FLR, D8-D10): HMAC-SHA256 like signFlow in
+// The signed cookies of the shop-floor pages: HMAC-SHA256 like signFlow in
 // features/auth/entra.ts. Not a NextUp session: these open nothing outside /<slug>/floor.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** Names as FLR-D1's features/floor/codes.ts spells them. */
+/** Names as features/floor/codes.ts spells them. */
 export const FLOOR_USER_COOKIE = "nextup_floor_user";
 export const FLOOR_SENT_COOKIE = "nextup_floor_sent";
 export const FLOOR_DEVICE_COOKIE = "nextup_floor_device";

@@ -24,7 +24,7 @@ import { scopeViolation } from "./scope";
 const WRITES = new Set(["create", "createMany", "createManyAndReturn", "update", "updateMany", "updateManyAndReturn", "upsert", "delete", "deleteMany"]);
 const NOT_KEPT = new Set(["CaseEvent", "CaseView"]);
 
-/** Pool size and statement timeout (VIS/D12). Anything that is not a positive whole number falls back. */
+/** Pool size and statement timeout. Anything that is not a positive whole number falls back. */
 export function poolSettings(env: Record<string, string | undefined>): { max: number; statementTimeoutMs: number } {
   const positive = (v: string | undefined, fallback: number): number => {
     const n = v !== undefined && /^\s*\d+\s*$/.test(v) ? Number(v) : NaN;

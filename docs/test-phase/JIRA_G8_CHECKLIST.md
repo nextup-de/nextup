@@ -4,7 +4,7 @@ PILOT_CHECK G8 for Jira Cloud on the test site `nextup-test.atlassian.net`, proj
 stack (NextUp project P-5 ↔ epic KAN-12, steps KAN-14 to KAN-18). About 15 minutes. Fake data only.
 
 The same steps pass against the fake Jira in the tests: `tests/unit/server/jira/round.test.ts` ("G8: a revoked token …")
-and `tests/db/tst-integrations.test.ts` ("Jira G8: …"). This list checks the real site and the real screens.
+and `tests/db/test-phase-integrations.test.ts` ("Jira G8: …"). This list checks the real site and the real screens.
 
 Only a person creates and revokes Atlassian tokens. Note the times (UTC) as you go.
 

@@ -1,4 +1,4 @@
-// What the Files page knows about a file or folder, read from a Graph driveItem (plan FIL). Pure.
+// What the Files page knows about a file or folder, read from a Graph driveItem. Pure.
 import { isRecord, textOr } from "@/lib/utils/guards";
 export type FileKind = "sheet" | "pdf" | "doc" | "slides" | "image" | "folder" | "other";
 
@@ -20,7 +20,7 @@ export type FileRow = {
   parentPath: string;
 };
 
-/** D6: what reading a folder can answer. Reading never throws. */
+/** What reading a folder can answer. Reading never throws. */
 export type FolderAnswer =
   | { state: "ok"; rows: FileRow[]; next: string | null }
   | { state: "empty" }

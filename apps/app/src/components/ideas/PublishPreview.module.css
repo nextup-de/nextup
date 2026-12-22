@@ -71,7 +71,7 @@
 .sheetHint { padding: 0 var(--nh-sp-4); font-size: var(--nh-fs-sm); color: var(--nh-mute); }
 
 /* NextUp's analysis travels with it, but is not the author's to edit. */
-/* Who it is posted as (decision Q1.7): the member's handle or their name. */
+/* Who it is posted as: the member's handle or their name. */
 .posting { margin: 0; padding: var(--nh-sp-14) var(--nh-sp-16); border: 1px solid var(--nh-line); border-radius: var(--radius-md, 16px); display: flex; flex-direction: column; gap: var(--nh-sp-10); }
 .postingLegend { padding: 0 var(--nh-sp-6); font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); }
 .postingOptions { display: flex; flex-wrap: wrap; gap: var(--nh-sp-8) var(--nh-sp-20); }

@@ -1,5 +1,5 @@
 "use client";
-// The lead question of a draft (D11): the person asked to lead it takes it, or declines and says why. Everyone else
+// The lead question of a draft: the person asked to lead it takes it, or declines and says why. Everyone else
 // only sees who it waits for.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";

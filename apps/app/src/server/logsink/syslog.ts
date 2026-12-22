@@ -1,4 +1,4 @@
-// The syslog sink (EID D13): RFC 5424, one record per message. UDP is one datagram a record; TCP and TLS
+// The syslog sink: RFC 5424, one record per message. UDP is one datagram a record; TCP and TLS
 // frame with octet counting (RFC 6587), TLS needs 1.2 or newer and a verified server certificate (system
 // CAs plus `caPem`). One connection per batch, 10 s for all of it. A write resolves only after the bytes
 // left, so the exporter may move its cursor on it.

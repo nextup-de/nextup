@@ -1,5 +1,5 @@
 // The old address of an idea or problem. Each idea has one page, /idea?id=<id> (Kevin, 16 Nov 2026): a case the viewer may
-// open moves on there; one they may not open is a 404, whether or not it is in the shipped log (VIS/D9). Links in mails,
+// open moves on there; one they may not open is a 404, whether or not it is in the shipped log. Links in mails,
 // Teams and stored notices still point here, so this address stays.
 import { notFound, redirect } from "next/navigation";
 import { getViewerFor } from "@/features/auth/session";

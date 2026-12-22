@@ -37,7 +37,7 @@ import { DashboardMenus } from "./DashboardMenus";
 import { DashboardRow } from "./DashboardRow";
 
 // A person's card, pinned under whatever was pressed and kept inside the window: their name and the
-// seats they hold, and a link to their page when the viewer may open it (D15: no counts, no contact
+// seats they hold, and a link to their page when the viewer may open it (no counts, no contact
 // data; a handle has no page, so no link).
 type Profile = { userId: string; name: string; x: number; y: number };
 // On a phone it rises from the bottom as a sheet instead, like the inbox's person cards.

@@ -1,4 +1,4 @@
-// What Teams shows (TMS D11; page spec 06 § Teams). Adaptive Cards 1.5, built as plain data. Pure: no I/O.
+// What Teams shows (page spec 06 § Teams). Adaptive Cards 1.5, built as plain data. Pure: no I/O.
 // Every text comes from the `teams` namespace in the recipient's locale. The caller hands in dates and names
 // already formatted for the recipient; a card never looks anything up.
 import type { Actor } from "@/features/auth/identity";
@@ -79,7 +79,7 @@ export type CardInput = {
 
 /** The submits of a raised case's and a reminder's card: a decision and a hand-over. */
 export const SUBMIT_KINDS = ["answer", "handover"] as const;
-/** What a card sends back: those two, the answer to a question from the question's own card (REM-T1), and a reply in an idea's
+/** What a card sends back: those two, the answer to a question from the question's own card, and a reply in an idea's
  *  conversation from a message's card (Paper "via Teams"; Kevin, 4 Dec 2026). */
 type SubmitKind = (typeof SUBMIT_KINDS)[number] | "reply" | "message";
 const PARSED_KINDS: readonly SubmitKind[] = [...SUBMIT_KINDS, "reply", "message"];
@@ -88,11 +88,11 @@ export const MAX_CARD_BYTES = 28 * 1024;
 const MAX_SEATS = 150;
 const ANSWER_TEXT_MAX = 1000;
 const WHY_MAX = 500;
-/** What would make it a yes: up to this many characters (plan NOR, D17). */
+/** What would make it a yes: up to this many characters. */
 const CHANGE_IF_MAX = 400;
 /** The company rule's default, for a card built without it. */
 const NO_REASON_MIN_DEFAULT = 40;
-/** The categories the card offers for a no: Already solved or in work needs a link to the case or project, so it is in NextUp (D22). */
+/** The categories the card offers for a no: Already solved or in work needs a link to the case or project, so it is in NextUp. */
 const CARD_NO_CATEGORIES = ["not-now", "no-budget", "no-fit", "risk", "not-feasible"] as const satisfies readonly NoCategory[];
 type CardNoCategory = (typeof CARD_NO_CATEGORIES)[number];
 export const RAISE_TITLE_MAX = 120;
@@ -169,7 +169,7 @@ function answerForm(input: CardInput, t: Tr): CardNode {
     { type: "Input.Date", id: "revisitDay", label: t("teams.revisitLabel") },
   ];
   if (idea) body.push(tb(t("teams.ideaLine"), { size: "small", isSubtle: true }));
-  // Discuss first, Already solved or in work and Send up are not on the card (D22): one button leads to the case.
+  // Discuss first, Already solved or in work and Send up are not on the card: one button leads to the case.
   const actions: CardNode[] = [
     { type: "Action.Submit", title: t("teams.sendAnswer"), style: "positive", data: { kind: "answer", ...ids(input) } },
   ];
@@ -264,7 +264,7 @@ export function reminderCard(input: CardInput, locale: Locale): Card {
   return card(body, answerActions(input, t));
 }
 
-// ── loop notices as cards (REM-T1; INB D6 sent them as plain text) ─────────────────────────────────────────────────────
+// ── loop notices as cards (they used to go as plain text) ─────────────────────────────────────────────────────
 
 /** The loop templates that have a card, and what each is about: a case passed on, a question to the raiser, a yes or no, a step that asks for help. */
 const LOOP_CARDS = {

@@ -1,5 +1,5 @@
-// The view builders of the console's connectors page (ITC-A1). Pure: rows and counts in, plain props
-// out. A key or token never goes through here - only "set" or "not set" (ITC/D11).
+// The view builders of the console's connectors page. Pure: rows and counts in, plain props
+// out. A key or token never goes through here - only "set" or "not set".
 import { priceLines } from "@/features/ai/prices";
 import type { AiSettings, BrainState } from "@/features/ai/settings";
 import { formFromSettings } from "@/features/admin/jira-admin";
@@ -60,7 +60,7 @@ export type AiBlockView = {
   endpoint: string;
   model: string;
   deployment: string;
-  /** The brain's model; empty means the assistant's model (plan AIB D8). */
+  /** The brain's model; empty means the assistant's model. */
   brainModel: string;
   /** The company's own prices as the form's text, one model per line (features/ai/prices.ts). */
   prices: string;
@@ -87,10 +87,10 @@ export function aiBlockView(settings: AiSettings, hasKey: boolean, vault: boolea
   };
 }
 
-/** The non-secret half of the SuccessFactors credentials (D7); the private key is only "set" or "not set". */
+/** The non-secret half of the SuccessFactors credentials; the private key is only "set" or "not set". */
 type SuccessFactorsFormView = { apiHost: string; companyId: string; clientId: string; apiUserId: string };
 
-/** Counts and times only: never a personnel number, never the key (SFX/D3, D7). */
+/** Counts and times only: never a personnel number, never the key. */
 export type DirectoryBlockView = {
   on: boolean;
   source: DirectorySourceKind;

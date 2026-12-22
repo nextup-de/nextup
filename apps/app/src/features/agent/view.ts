@@ -1,6 +1,6 @@
-// What the project page's Agent tab shows (plan AGT, D12, D15, D18, D25). Pure: the person, the reduced project, the agent's state, the words
+// What the project page's Agent tab shows. Pure: the person, the reduced project, the agent's state, the words
 // that were read for them and the log (for the clock fact a nudge rides on and what came of an answer) in; the tab's content out, or null when
-// there is no tab. No tab: the flag is off, there is no database behind the page (the demo, D8), or the person may not see it (a team member, a raiser).
+// there is no tab. No tab: the flag is off, there is no database behind the page (the demo), or the person may not see it (a team member, a raiser).
 import type { EventLog } from "@/features/cases/events";
 import type { ReducedProject } from "@/features/projects/types";
 import { SUGGESTION_EXPIRE_DAYS, type RIDE_KINDS } from "./limits";
@@ -20,7 +20,7 @@ export type OpenCard = {
   id: string;
   kind: AgentSuggestionKind;
   day: number;
-  /** The last working day it waits (D17); after it the clock expires it. */
+  /** The last working day it waits; after it the clock expires it. */
   expiresDay: number;
   ride: RideView | null;
   /** unblock: the step it is about, as the board names it. */
@@ -48,7 +48,7 @@ export type AgentTab = {
   open: OpenCard[];
   /** Newest answer first, at most ANSWERED_SHOWN. */
   answered: AnsweredRow[];
-  /** Nothing open: `none` the plain case, `gate` the AI gate is closed (the tab says the same, D25: no error, no reason). Null while something is open. */
+  /** Nothing open: `none` the plain case, `gate` the AI gate is closed (the tab says the same: no error, no reason). Null while something is open. */
   empty: "none" | "gate" | null;
 };
 
@@ -62,7 +62,7 @@ export type AgentTabInput = {
   /** The words read for this person by suggestion id (null: a text that is gone); null until they were loaded. */
   texts: Readonly<Record<string, SuggestionText | null>> | null;
   flagOn: boolean;
-  /** A database and a session behind the page. The static demo has none and shows no tab (D8). */
+  /** A database and a session behind the page. The static demo has none and shows no tab. */
   serverMode: boolean;
   /** The AI gate is open. Closed: no new suggestion comes, and the tab says there are none. */
   gateOn: boolean;

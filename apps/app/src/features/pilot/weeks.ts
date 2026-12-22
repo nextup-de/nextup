@@ -1,4 +1,4 @@
-// Report weeks of the pilot (PIL D11). Pure: no database, no system clock. ISO weeks, Monday to Sunday, on the
+// Report weeks of the pilot. Pure: no database, no system clock. ISO weeks, Monday to Sunday, on the
 // Europe/Berlin calendar. A week's period is its working days; a pilot has no stored length, so no total.
 import type { CalendarSpec } from "@/features/clock";
 import { berlinDate, workdayOf } from "@/features/clock/calendar";

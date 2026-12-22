@@ -1,4 +1,4 @@
-// The MET baseline: one CompanyRule row, key `metrics_baseline` (MET D12). Every query names the company
+// The MET baseline: one CompanyRule row, key `metrics_baseline`. Every query names the company
 // at the top level, so the tenant guard sees it.
 import type { Prisma } from "@prisma/client";
 import { BASELINE_RULE_KEY, parseBaseline } from "@/features/metrics/baseline";

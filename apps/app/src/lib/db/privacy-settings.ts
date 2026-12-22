@@ -1,4 +1,4 @@
-// The company's privacy switches (GDP D17). No row means the defaults.
+// The company's privacy switches. No row means the defaults.
 import { getDb } from "./client";
 
 export type PrivacyPolicy = { reportScreenshots: boolean };

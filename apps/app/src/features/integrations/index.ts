@@ -31,7 +31,7 @@ export const SYSTEM_EVENT_TYPES = [
 export type SystemEventType = (typeof SYSTEM_EVENT_TYPES)[number];
 
 /**
- * What only the in-app Jira sync may append (plan JSY, D20): the milestone events, which carry the link to a Jira version
+ * What only the in-app Jira sync may append: the milestone events, which carry the link to a Jira version
  * and the pending write. The public API and n8n never reach them: `mayAppend` stays false, so a token cannot forge a link
  * or take a milestone over. `maySyncAppend` is the sync's own allow-list: the public one plus these two.
  */
@@ -45,7 +45,7 @@ const LINK_SYSTEMS = ["jira", "azure", "planner", "teams", "sharepoint", "polari
 export const OLD_SCOPES = ["events:read", "events:write", "knowledge:write"] as const;
 /** The scopes of the public API v1 (the scopes named by ApiV1.endpoints). */
 export const V1_SCOPES = ["cases:read", "cases:write", "decisions:read", "projects:read", "org:read"] as const;
-/** The scope of a SCIM token (EID D7): provisioning only, never offered on the API tokens page. */
+/** The scope of a SCIM token: provisioning only, never offered on the API tokens page. */
 export const SCIM_SCOPE = "scim" as const;
 export const SCOPES = [...OLD_SCOPES, ...V1_SCOPES, SCIM_SCOPE] as const;
 export type Scope = (typeof SCOPES)[number];
@@ -135,11 +135,11 @@ export function parseInbound(body: unknown, idempotencyKey?: string | null, opts
   if (b.type === "case.handed" && typeof (payload as EventPayload).to !== "string") {
     return { ok: false, error: "case.handed needs payload.to - who it moved to." };
   }
-  // FX8: the app's own clock hands a case over when its deadline passes. A connector never writes that reason.
+  // The app's own clock hands a case over when its deadline passes. A connector never writes that reason.
   if (b.type === "case.handed" && isClockReason((payload as EventPayload).why)) {
     return { ok: false, error: `case.handed payload.why may not be one of ${CLOCK_REASONS.join(", ")}: the app's clock sets those.` };
   }
-  // Plan NOR (D13): a connector's pass says why in at least PASS_REASON_MIN characters, and it never claims what only a person on the desk
+  // A connector's pass says why in at least PASS_REASON_MIN characters, and it never claims what only a person on the desk
   // can: Not mine and Send up need the app's rights and the question that stays open needs the case's state.
   if (b.type === "case.handed") {
     const pass = payload as EventPayload;
@@ -197,7 +197,7 @@ function projectPayloadProblem(type: string, p: Record<string, unknown>, via: "a
     case "project.step.edited": {
       if (!isStepRef(p.stepId)) return "project.step.edited needs payload.stepId.";
       // Text only. Owner, due day, details and removal are people's: a connector never reassigns or deletes.
-      // The Jira sync may also set the step's milestone (plan JSY D12): a fix version changed in Jira.
+      // The Jira sync may also set the step's milestone: a fix version changed in Jira.
       const allowed = via === "sync" ? ["stepId", "text", "milestoneId"] : ["stepId", "text"];
       const extra = Object.keys(p).filter((k) => !allowed.includes(k));
       if (extra.length) return `A system actor may only change a step's ${via === "sync" ? "text and milestone" : "text"}, not ${extra.join(", ")}.`;
@@ -225,7 +225,7 @@ function projectPayloadProblem(type: string, p: Record<string, unknown>, via: "a
 const FIELDS_ADDED = ["milestoneId", "title", "startDay", "dueDay", "note", "external", "sync"];
 const FIELDS_EDITED = ["milestoneId", "title", "startDay", "dueDay", "note", "shipped", "removed", "external", "sync"];
 
-/** What is wrong with a milestone event the sync sends (plan JSY D20), or null. Shape only; the state is checked in maySystemAppend. */
+/** What is wrong with a milestone event the sync sends, or null. Shape only; the state is checked in maySystemAppend. */
 function milestoneProblem(type: string, p: Record<string, unknown>): string | null {
   const added = type === "project.milestone.added";
   const extra = Object.keys(p).filter((k) => !(added ? FIELDS_ADDED : FIELDS_EDITED).includes(k));
@@ -254,7 +254,7 @@ function milestoneProblem(type: string, p: Record<string, unknown>): string | nu
 }
 
 /**
- * Deterministic ids of what the sync creates (plan JSY D22), so a retried or doubled round makes the same milestone and the
+ * Deterministic ids of what the sync creates, so a retried or doubled round makes the same milestone and the
  * same event, never a second one. Both fit the 64-character id limit: a long or odd part is cut and a short hash of the whole
  * input is added, so two long ids that share a start stay apart. Two projects with the same Jira version get two ids (the
  * project id is part of it).
@@ -306,12 +306,12 @@ export function maySystemAppend(ev: Pick<Inbound, "type" | "target" | "payload">
       return hasStep(pl.stepId) ? { ok: true } : { ok: false, error: "No such step." };
     case "project.step.edited":
       if (!hasStep(pl.stepId)) return { ok: false, error: "No such step." };
-      // The sync sets a step's milestone (plan JSY D12): an existing milestone of this project, or none.
+      // The sync sets a step's milestone: an existing milestone of this project, or none.
       if (pl.milestoneId !== undefined && pl.milestoneId !== null && !p.milestones.some((m) => m.id === pl.milestoneId)) return { ok: false, error: "No such milestone." };
       return { ok: true };
     case "project.milestone.added": {
       if (p.status === "stopped" || p.status === "recognised") return { ok: false, error: "This project is closed." };
-      // Never a used id, and never a removed one: a tombstone keeps the sync from bringing the version back (D22).
+      // Never a used id, and never a removed one: a tombstone keeps the sync from bringing the version back.
       if (p.milestones.some((m) => m.id === pl.milestoneId) || (p.milestoneTombstones ?? []).some((t) => t.id === pl.milestoneId)) return { ok: false, error: "That milestone id is already used." };
       return typeof pl.startDay === "number" && typeof pl.dueDay === "number" && pl.startDay > pl.dueDay ? { ok: false, error: "The start day is after the due day." } : { ok: true };
     }

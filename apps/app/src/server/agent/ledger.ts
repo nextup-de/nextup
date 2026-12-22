@@ -1,4 +1,4 @@
-// The usage ledger of every model call (plan AGT, D21 and the review of 12 Nov; plan REM: the brain's calls use it as the agent's do): what a model call costs is counted from AiCall rows, and a row of a finished
+// The usage ledger of every model call (the brain's calls use it as the agent's do): what a model call costs is counted from AiCall rows, and a row of a finished
 // call is written only after the answer. Calls that run side by side (the daily run, a planning run, a hint) would all pass the gate's check
 // of the rows written so far, so an agent call is RESERVED first: under a lock per company, the estimated maximum cost is added to the month's
 // spend; when it would use the cap up, no call is made (fail closed). The reservation is an AiCall row of its own purpose with the estimate,
@@ -8,7 +8,7 @@
 //   - kept: usage is unknown (timeout, disconnect, a failure without counts). The estimate stays as the month's cost and the call is logged as
 //     "usage unknown", never silently counted as free.
 // The cap is therefore a ceiling on what is reserved, not a hard monetary guarantee: a model that bills more than the estimate's maximum is not
-// capped by it. The proof is tests/db/agt-daily.test.ts, "reserves ..." (concurrent reservations against a nearly used up cap).
+// capped by it. The proof is tests/db/agent-daily.test.ts, "reserves ..." (concurrent reservations against a nearly used up cap).
 // Not a "use server" module.
 import { releaseAiCall, reserveAiCall, settleAiCall, type AiEstimate } from "@/lib/db/ai-usage";
 

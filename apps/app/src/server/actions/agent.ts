@@ -1,5 +1,5 @@
 "use server";
-// What a person does with the project agent (plan AGT, D11, D13, D14, D15): the lead's switch, accepting (with or without editing the words) and
+// What a person does with the project agent: the lead's switch, accepting (with or without editing the words) and
 // dismissing a suggestion, and reading the words of the project's suggestions. Agent events are appended here, never through appendEventAction.
 //
 // Every write is ONE transaction under a lock per company and project (the lock a project's stop takes too). Inside it the world is read again:
@@ -132,7 +132,7 @@ async function afterwards(slug: string, companyId: string, projectId: string, ev
   revalidatePath("/", "layout");
 }
 
-/** The lead or a manager switches the agent on or off for a project (D11, D15). Switching to what it already is writes nothing. */
+/** The lead or a manager switches the agent on or off for a project. Switching to what it already is writes nothing. */
 export async function switchAgentAction(slug: string, projectId: string, on: boolean): Promise<AgentOutcome> {
   if (!parseInput(SwitchInput, [slug, projectId, on])) return badShape();
   const entered = await enter(slug);

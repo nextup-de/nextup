@@ -1,4 +1,4 @@
-// A person answers or hands over a case from its card in Teams (TMS D12). The submit data is the card's
+// A person answers or hands over a case from its card in Teams. The submit data is the card's
 // (parseSubmit); the person is the active user behind the Entra object id. Everything goes through the
 // same checks as the app: mayAppend against the reduced log, then appendEventRow with source 'teams'.
 import { actorLabel, meFor } from "@/features/auth/identity";
@@ -26,7 +26,7 @@ const refusal = (text: string, locale: Locale): Card => textCard({ subject: "Nex
 type PassBuilt = { ok: true; payload: EventPayload } | { ok: false; error: MessageKey; params?: Record<string, number>; limit?: boolean };
 
 /**
- * The payload of a hand-over from the card (D13, D22), from fresh state and never from what the card showed: a why of
+ * The payload of a hand-over from the card, from fresh state and never from what the card showed: a why of
  * PASS_REASON_MIN characters, the pass limit (a non-manager is stopped; the card has no Send up, so it points to NextUp), the
  * route of the seat it goes to, the answer-date floor of the new desk and, on an asked case, the flag that keeps the question.
  */
@@ -52,7 +52,7 @@ export function passFromCard(
 }
 
 /**
- * The working-day number of the date a no comes back on (D17), or null when the card's date is no valid day for it: not a
+ * The working-day number of the date a no comes back on, or null when the card's date is no valid day for it: not a
  * working day of the company's calendar (a holiday is not moved to an earlier day), not after today, or more than
  * REVISIT_MAX_AHEAD working days ahead. `today` is the company's day the case state was reduced at; a demo company has no calendar
  * of its own, so its days are counted on the default one.
@@ -107,7 +107,7 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   };
 
   // The card stays in the chat after the case is decided elsewhere (the app, another card): say who answered and
-  // write nothing (K3). mayAppend refuses it too; this names the latest decision of the current cycle: a case that was
+  // write nothing. mayAppend refuses it too; this names the latest decision of the current cycle: a case that was
   // reopened (a no that came back, a second look) has none until it is decided again, and the card may decide it.
   const kase = state.cases.find((c) => c.id === submit.caseId);
   // A reply in an idea's conversation is not a decision: it goes on after the yes, like in the app.
@@ -130,14 +130,14 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   } else if (submit.kind === "answer") {
     if (submit.answer === "yes") {
       type = "case.decided";
-      // With projects on, a yes opens a draft like the app's: the person answering is the decider and sets it up (D19).
+      // With projects on, a yes opens a draft like the app's: the person answering is the decider and sets it up.
       if (kase && (await flagsFor(company.slug)).projects) {
         payload = acceptPayload({ caseTitle: kase.title, decider: { userId: person.id, name: person.name } });
         draftId = payload.projectId as string;
       } else payload = { answer: "yes" };
       outcome = "yes";
     } else if (submit.answer === "no") {
-      // The card refuses a no that the server would (D17, D22) before anything is written, so it does not depend on the server's checks.
+      // The card refuses a no that the server would before anything is written, so it does not depend on the server's checks.
       const category = submit.category;
       if (!category) return refused(t("teams.errorNoCategory"));
       const min = state.rules.noReasonMin;
@@ -162,7 +162,7 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
       outcome = "ask";
     }
   } else {
-    // A hand-over is a pass (D13): the card stamps what the app stamps, from the state it just reduced.
+    // A hand-over is a pass: the card stamps what the app stamps, from the state it just reduced.
     const pass = passFromCard(kase, state, seed, who.role, submit);
     if (!pass.ok) return pass.limit ? refusedOpen(t(pass.error, pass.params)) : refused(t(pass.error, pass.params));
     type = "case.handed";

@@ -1,6 +1,6 @@
-// The weekly pilot report mail (PIL D12). Pure: a week's report and the calendar in, a draft or a due week out.
+// The weekly pilot report mail. Pure: a week's report and the calendar in, a draft or a due week out.
 // The mail holds the four numbers with their baseline and a count of units shown and hidden; never a unit
-// number (D3). The server side (server/notify/pilot-report.ts) decides who and writes the rows.
+// number. The server side (server/notify/pilot-report.ts) decides who and writes the rows.
 import type { CalendarSpec } from "@/features/clock";
 import { berlinDate, isWorkday } from "@/features/clock/calendar";
 import type { PilotMetric, PilotMetricKey, PilotReport } from "@/features/metrics/types";

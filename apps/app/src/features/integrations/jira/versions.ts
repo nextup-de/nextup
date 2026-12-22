@@ -1,13 +1,13 @@
-// Milestones <-> Jira versions (plan JSY): what a round should push and pull. Pure, like plan.ts and pull.ts: the reduced
+// Milestones <-> Jira versions: what a round should push and pull. Pure, like plan.ts and pull.ts: the reduced
 // state, the versions and issues Jira returned, the events since the cursor and the settings in; jobs and events out.
 //
-// Ownership (D20): a version is written only for the one NextUp project and milestone named by its exact marker line AND by an
+// Ownership: a version is written only for the one NextUp project and milestone named by its exact marker line AND by an
 // `owned` link. An imported (unmarked) version is a read-only milestone: only its step links sync. A version marked for another
 // project is never adopted, imported or changed; the round warns and keeps the issue's other fix versions as they are.
-// Fields (D21): only what a person changed since the cursor goes to Jira; a later system event on the same field suppresses an
+// Fields: only what a person changed since the cursor goes to Jira; a later system event on the same field suppresses an
 // earlier person edit; everything Jira changed on its own pulls. Equality is normalized (title 80, note 1000, marker stripped,
 // day numbers in the company's clock mode), so a truncation or a weekend release date never echoes back.
-// Retry (D22): creates and adoptions come from the state, edits, archives and fix versions from the events and keep their seq;
+// Retry: creates and adoptions come from the state, edits, archives and fix versions from the events and keep their seq;
 // whatever cannot be done yet is reported so the runner holds the cursor before it (`deferredSeq`).
 import type { EventPayload } from "@/features/cases/events";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
@@ -21,7 +21,7 @@ import type { JiraDayClock, JiraIssue, JiraSettings, JiraVersion, JiraVersionPat
 
 type Projects = { projects: readonly ReducedProject[] };
 
-/** At most this many version creates, updates and archives per round (D11); fix-version jobs and adoptions do not count. */
+/** At most this many version creates, updates and archives per round; fix-version jobs and adoptions do not count. */
 export const MAX_VERSION_WRITES = 20;
 const MAX_TITLE = 80;
 const MAX_NOTE = 1000;

@@ -1,5 +1,5 @@
-// The case area of the notify registries (REG D10): the case events that mail, the case reminders with their text and
-// audience, and which of them are a duty. NOR and SEE add to this file, never to the composers (plan.ts, digest.ts,
+// The case area of the notify registries: the case events that mail, the case reminders with their text and
+// audience, and which of them are a duty. Case notices are added to this file, never to the composers (plan.ts, digest.ts,
 // templates.ts, channels.ts, server/loop-notice.ts).
 import type { CaseEventType } from "@/features/cases/events";
 import { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "@/features/clock/due";
@@ -33,7 +33,7 @@ export const CASE_FOLLOWS: Record<string, string> = {
   "reminder.appeal": "reminder.deadline", "reminder.view": "reminder.checkin",
 };
 
-// appeal and view: the second look and an invitee view (plan NOR, D14, D18). A revisit has no reminder: the clock writes case.reopened.
+// appeal and view: the second look and an invitee view. A revisit has no reminder: the clock writes case.reopened.
 export const CASE_REMINDER_KINDS = ["deadline", "checkin", "escalation", "question", "triage", "appeal", "view"] as const;
 type CaseReminderKind = (typeof CASE_REMINDER_KINDS)[number];
 
@@ -91,7 +91,7 @@ export const CASE_REMINDER_AUDIENCE: Record<CaseReminderKind, ReminderAudienceFn
   },
   appeal: (ev, { kase, caseLink, usersOfSeat }) => {
     if (!kase) return null;
-    // The deciding desk of a second look nobody has answered; on check 2 the seat above it. Never the person who said no (D18).
+    // The deciding desk of a second look nobody has answered; on check 2 the seat above it. Never the person who said no.
     const a = kase.appeal;
     if (!a || a.decided !== null) return { users: [], title: kase.title, link: caseLink(kase.id) };
     const noSayer = kase.decided?.answer === "no" ? kase.decided.byUserId ?? null : null;
@@ -101,7 +101,7 @@ export const CASE_REMINDER_AUDIENCE: Record<CaseReminderKind, ReminderAudienceFn
   },
   view: (_ev, { kase, caseLink }) => {
     if (!kase?.discussion) return null;
-    // Every invitee who has neither said it is not for them nor commented since the round began (D14, Q3.9).
+    // Every invitee who has neither said it is not for them nor commented since the round began.
     const talk = kase.discussion;
     const round = kase.history.findLastIndex((e) => e.type === "case.discussion" || e.type === "case.checkin");
     const heard = new Set(kase.history.slice(round + 1).filter((e) => e.type === "case.commented").map((e) => e.actorUserId ?? ""));
@@ -113,7 +113,7 @@ export const CASE_REMINDER_AUDIENCE: Record<CaseReminderKind, ReminderAudienceFn
     kase ? { users: usersOfSeat(kase.assigneeSeatId), title: kase.title, link: caseLink(kase.id), day: kase.dueDay } : null,
 };
 
-/** The case notices a person cannot switch off, only move between Teams and mail (INB D8). */
+/** The case notices a person cannot switch off, only move between Teams and mail. */
 export const CASE_DUTY_TEMPLATES = ["reminder.deadline", "reminder.escalation", "reminder.triage", "reminder.appeal"] as const;
 
 /** The case events server/loop-notice.ts mails. */

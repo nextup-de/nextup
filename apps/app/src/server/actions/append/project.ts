@@ -1,5 +1,5 @@
-// The project area's hook of the append action (plan REG, decision D18): MOV and RES write here; server/actions/events.ts is closed.
-// MOV-B1: whoever becomes the lead (a hand-over or a new lead after the leaver) must be an active person of this company,
+// The project area's hook of the append action: MOV and RES write here; server/actions/events.ts is closed.
+// Whoever becomes the lead (a hand-over or a new lead after the leaver) must be an active person of this company,
 // and the actor must hold the right to name them now: the state is the one this request reduced, not the one the sheet was
 // opened on.
 import { meFor, type Actor } from "@/features/auth/identity";

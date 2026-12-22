@@ -1,4 +1,4 @@
-// How a notice reaches a person (plan INB, decisions D6 to D8): the company's rule per notice group, the notices that
+// How a notice reaches a person: the company's rule per notice group, the notices that
 // are a duty and cannot be switched off, and the prefix of the per-person "add mail" preference.
 import { isRecord } from "@/lib/utils/guards";
 import { AGENT_DUTY_TEMPLATES } from "./areas/agent";
@@ -13,7 +13,7 @@ export type NoticeChannelRule = "teams-else-mail" | "mail" | "both";
 
 const RULES: readonly NoticeChannelRule[] = ["teams-else-mail", "mail", "both"];
 
-/** A group the company has not set: Teams else mail, loop included (D6). */
+/** A group the company has not set: Teams else mail, loop included. */
 export const NOTICE_RULE_DEFAULT: Record<NotifyGroup, NoticeChannelRule> = {
   raised: "teams-else-mail",
   loop: "teams-else-mail",
@@ -22,7 +22,7 @@ export const NOTICE_RULE_DEFAULT: Record<NotifyGroup, NoticeChannelRule> = {
 };
 
 /**
- * The notices a person cannot switch off, only move between Teams and mail (D8): the raised notice here, the rest from the
+ * The notices a person cannot switch off, only move between Teams and mail: the raised notice here, the rest from the
  * areas in their order. Composer (docs/process/README.md): a phase adds to its file under areas/, never here.
  */
 export const DUTY_TEMPLATES: readonly string[] = [
@@ -31,7 +31,7 @@ export const DUTY_TEMPLATES: readonly string[] = [
 
 export const isDuty = (template: string): boolean => DUTY_TEMPLATES.includes(template);
 
-/** A NotifyPreference row with template `+mail:<group>` and on = true adds mail where the rule chose Teams (D7). */
+/** A NotifyPreference row with template `+mail:<group>` and on = true adds mail where the rule chose Teams. */
 export const ADD_MAIL_PREFIX = "+mail:";
 
 /** The company's rule for a group: the stored one when it is valid, else today's default. */

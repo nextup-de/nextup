@@ -1,5 +1,5 @@
 "use client";
-// /settings/privacy: the four cards of the Data and privacy page (GDP D18, spec 05). Company totals only (D7).
+// /settings/privacy: the four cards of the Data and privacy page (spec 05). Company totals only.
 // Shortening a rule asks first and names how many rows the next run removes.
 // State lives in usePrivacySettings; the cards and dialogs are the Privacy* files next to this one.
 import { SectionCard } from "@/components/ui/elements";

@@ -1,7 +1,7 @@
 "use client";
 // Does the system move after a yes: how far each project's steps are, project movement since baseline and the wait
 // ledger after the yes (drawn once, by ProjectMovement: DESIGN_RULES §9). Projects only - no idea rows (Kevin and Sam, 16 Nov 2026). Counts and medians only; no funnel,
-// no ranking, nothing per person (MET/D2, D18).
+// no ranking, nothing per person.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { PageHeader, SectionCard } from "@/components/ui/elements";

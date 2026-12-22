@@ -1,5 +1,5 @@
 "use client";
-// Read an answer by reference (plan FLR, D8, D12): eight digits on the floor keypad, or the number the
+// Read an answer by reference: eight digits on the floor keypad, or the number the
 // slip's QR carries after the "#". The fragment is read here, posted, and wiped from the address bar.
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useFormat, useT } from "@/i18n/client";

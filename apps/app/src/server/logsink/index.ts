@@ -1,4 +1,4 @@
-// Which sink a company's log export uses (EID D13), from its `logsink` Integration row.
+// Which sink a company's log export uses, from its `logsink` Integration row.
 import { randomUUID } from "node:crypto";
 import type { LogRecord, LogSink } from "@nextup/contracts/public";
 import { parseLogExportSettings } from "@/features/identity/settings";

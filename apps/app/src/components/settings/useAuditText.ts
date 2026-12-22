@@ -1,6 +1,6 @@
 "use client";
 // The words of one audit row in the reader's language: who did it, what, to what, and a changed value.
-// Nothing here ranks, sorts or counts by person (GDP D2).
+// Nothing here ranks, sorts or counts by person.
 import { actionLabelKey, actorLabelKey, personName, targetLabel, valueText } from "@/features/audit/view";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
@@ -31,7 +31,7 @@ export function useAuditText(names: AuditPageData["names"]) {
     if (l.kind === "person") return l.name;
     return `${l.targetKind} ${l.id}`.trim();
   };
-  // A secret field is written as set / replaced / removed (D5); show it in the reader's language.
+  // A secret field is written as set / replaced / removed; show it in the reader's language.
   const value = (before: unknown, after: unknown, which: "before" | "after"): string => {
     const v = which === "before" ? before : after;
     if (which === "after" && before === null && typeof v === "string" && SECRET.includes(v)) return t(key(`secret_${v}`));

@@ -1,8 +1,8 @@
 "use client";
-// The bulk bar (plan OVL, D21, D28): the cases the person selected on one desk, passed on to one desk with one why, or asked of their authors in one question.
+// The bulk bar: the cases the person selected on one desk, passed on to one desk with one why, or asked of their authors in one question.
 // A holder's events are written one by one through the path a single pass or ask takes today (appendEventAction on a company, the demo's acts in the demo), so every
-// case keeps its own rights and NOR's rules; the seat above (`forDesk`) calls passForDesk once. Then the bar says how many went and lists each case that was
-// refused with its error. A no is never offered here: each needs its reason (NOR).
+// case keeps its own rights and the reasoned no's rules; the seat above (`forDesk`) calls passForDesk once. Then the bar says how many went and lists each case that was
+// refused with its error. A no is never offered here: each needs its reason.
 import { useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { handCandidates } from "@/components/shell/InputSheet";
@@ -17,7 +17,7 @@ import styles from "./BulkBar.module.css";
 type Props = {
   /** The cases the bar works on: the selected ones, or with `choose` the ones to choose from. */
   cases: readonly ReducedCase[];
-  /** The role of the desk the seat above passes cases of (D28): only passing, through passForDesk. */
+  /** The role of the desk the seat above passes cases of: only passing, through passForDesk. */
   forDesk?: string;
   /** The bar lists the cases itself with a checkbox each (the Dashboard card); else the page selects them (the inbox). */
   choose?: boolean;
@@ -50,7 +50,7 @@ export function BulkBar({ cases, forDesk, choose = false, onDone }: Props) {
     start(async () => {
       const out: Result = { done: [], refused: [] };
       if (forDesk !== undefined) {
-        // The seat above passes the desk's cases: one call, each case checked on the server by the rules of a pass (D28).
+        // The seat above passes the desk's cases: one call, each case checked on the server by the rules of a pass.
         const r = await passForDesk({ slug: tenant.slug, roleId: forDesk, caseIds: ids, toSeatId: seatId, why: text.trim() });
         out.done = r.done;
         out.refused = r.refused.map((x) => ({ caseId: x.caseId, error: x.error ?? t(x.key) }));

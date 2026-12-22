@@ -1,6 +1,6 @@
 "use server";
-// The shop-floor actions (plan FLR): raise from an area, sign in with a floor code, sign out.
-// No NextUp session is involved; the floor cookies open nothing outside /<slug>/floor (D8, D9).
+// The shop-floor actions: raise from an area, sign in with a floor code, sign out.
+// No NextUp session is involved; the floor cookies open nothing outside /<slug>/floor.
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -79,7 +79,7 @@ export async function floorSignInAction(slug: string, code: string): Promise<Flo
   const limited = (await throttle("floorCode", device.key)) ?? (await floorAddressLimit("floorCodeAddress", device.key));
   if (limited) return { ok: false, reason: "limited", message: limited };
 
-  // A wrong code and a deactivated member look the same (D9).
+  // A wrong code and a deactivated member look the same.
   if (!/^\d{6}$/.test(code)) return { ok: false, reason: "wrong" };
   // The company's budget of wrong codes, from every device and address: counted before the lookup, given back
   // for a right one, so a guess spread over many addresses still ends.

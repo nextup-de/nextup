@@ -1,4 +1,4 @@
-// What the project page reads off a running project that keeps moving (plan MOV, D13 to D22): the done-by date, a pause,
+// What the project page reads off a running project that keeps moving: the done-by date, a pause,
 // "No lead", how the team works and the weekly update that is due. Pure: the project, the reduced state and the viewer in,
 // plain facts out. Every `can*` is asked of the rules the server checks (./permissions); none is written down twice.
 import type { EventPayload } from "@/features/cases/events";
@@ -20,7 +20,7 @@ export type MoveView = {
   paused: { until: number; why: string } | null;
   canPause: boolean;
   canResume: boolean;
-  /** The lead left and nobody leads yet (D14). */
+  /** The lead left and nobody leads yet. */
   noLead: boolean;
   canNameLead: boolean;
   /** 1 = Monday ... 5 = Friday; null before the start. */

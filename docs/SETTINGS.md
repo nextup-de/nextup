@@ -116,7 +116,7 @@ status is one of done, your turn, waiting, problem or not used. `setupPhases(fac
 
 Tests: `apps/app/tests/unit/features/settings/setup-phases.test.ts`, `apps/app/tests/unit/features/settings/setup-declined.test.ts`,
 `apps/app/tests/db/setup-declined.test.ts`, `apps/app/tests/e2e/db/setup-overview.spec.ts`, and the stack admin and support
-session in `apps/app/tests/e2e/db/itc-console.spec.ts`.
+session in `apps/app/tests/e2e/db/console.spec.ts`.
 
 ### Go-live: agreements and the move to pilot
 
@@ -142,7 +142,7 @@ Settings → Data and privacy names the date stored with the AI settings "AI pro
 agreement, not the DPA with NextUp, which is on the Agreements card.
 
 Tests: `apps/app/tests/unit/features/pilot/agreements.test.ts`, `apps/app/tests/unit/features/pilot/open.test.ts`, `apps/app/tests/db/setup-open.test.ts`,
-`apps/app/tests/db/pil-stage.test.ts`, and the card in `apps/app/tests/e2e/db/admin-setup.spec.ts`.
+`apps/app/tests/db/pilot-stage.test.ts`, and the card in `apps/app/tests/e2e/db/admin-setup.spec.ts`.
 
 ## Second factor and break-glass
 

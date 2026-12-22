@@ -56,7 +56,7 @@ export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }
     setTimeout(() => { setPrepping(false); nav({ view: "preview" }); }, 1000);
   };
 
-  // Who really answers a raise to this desk (plan OVL, D25): known where the page holds the company's reduced state (server mode); the demo keeps today's line.
+  // Who really answers a raise to this desk: known where the page holds the company's reduced state (server mode); the demo keeps today's line.
   // The page never waits on it: where working it out fails, the desk is offered as it is, without an answer.
   const answerOf = (d: Desk) => {
     if (!serverMode) return undefined;
@@ -82,7 +82,7 @@ export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }
     await step(setPubStep, t("ideas.pageStepOrg"), "connecting", () => null, 500);
     const plan = await step(setPubStep, t("ideas.pageStepRanking"), "weaving", () => {
       const proposal = evaluate({ kind: "idea", text, affected, attachments: myFiles.length, who }, { ...seed, cases: S.cases }, brain).payload.proposal;
-      // The routing the author is about to see, with the fingerprint of the title and body it was made for: the raise sends both (plan REM, R1).
+      // The routing the author is about to see, with the fingerprint of the title and body it was made for: the raise sends both (R1).
       if (mine && !script) shownRouting.current = { proposal, hash: routingTextHash(mine.title.trim(), bodyOf(mine)) };
       const desks = desksFor({ text, routes: seed.routes, seats: seed.seats, proposal, myDept: who.line.split(",")[0].trim(), affected, spendLimitEur: seed.spend?.limitEur ?? null }, locale);
       return { desks: desks.map(withAnswer), aiOff: proposal.source === "keywords" };
@@ -110,10 +110,10 @@ export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }
     // The demo script's case carries its main points instead of the raw conversation.
     const made = scripted ? DEMO_CASE : { body: r.body, upside: e.payload.upside };
     const body = mine ? bodyOf(mine) : made.body;
-    // The routing the author saw goes with the raise, with the fingerprint of its text: the server keeps it when the text is the same, else it asks again (plan REM, R1).
+    // The routing the author saw goes with the raise, with the fingerprint of its text: the server keeps it when the text is the same, else it asks again (R1).
     const shown = shownRouting.current;
     const proposal: ShownProposal | CaseProposal | undefined = shown && shown.hash === routingTextHash(title, body) ? { ...shown.proposal, textHash: shown.hash } : e.payload.proposal;
-    // The raise publishes the draft with it, or neither (Q1.11): refused, the draft stays open and the toast says why.
+    // The raise publishes the draft with it, or neither: refused, the draft stays open and the toast says why.
     const raised = await step(setPubWork, t("ideas.pageStepRaising", { name: to.title }), "composing", () => act.raiseDraft({ ...e.payload, proposal, ...(choosesPosting({ role, name: who.name, handle: who.handle ?? null }) ? { asName: postsByName } : {}), title, body, upside: made.upside, assignee: seed.routes.find((r) => r.id === to.routeId)?.owner.name ?? e.payload.assignee, routeId: raiseTarget(to).routeId ?? e.payload.routeId, ...(follows ? { follows: follows.id } : {}) }, caseId, draft.id), 600);
     if (!raised.ok) { setBusy(false); setPubWork(null); setPubStep(null); return; }
     // Everything the raise page worked out goes with the case: the document, the dials, every file (not only the images).

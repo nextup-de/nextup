@@ -1,4 +1,4 @@
-// The forms of Settings -> Approvals, -> Routing and -> Rules (plan GAT, D12, D16, D27), checked and turned into the config. Pure: no database,
+// The forms of Settings -> Approvals, -> Routing and -> Rules, checked and turned into the config. Pure: no database,
 // no clock, no randomness; the ids of new rules and councils and the working day of a date come in through `ParseEnv`. A refusal names the form
 // field it is about (for the page to mark) and one message key; every bad value of the configuration says `approvals.permConfig`.
 import type { Knowledge } from "@/features/knowledge";
@@ -122,14 +122,14 @@ export function parseRoutingReviewForm(form: FormData, routeKeys: readonly strin
   return { ok: true, value: { triageRoleId: triage === "" ? null : triage, routes } };
 }
 
-/** The Rules page: the fallback desk role; empty = none = the first manager role (D16). */
+/** The Rules page: the fallback desk role; empty = none = the first manager role. */
 export function parseFallbackRoleForm(form: FormData, roleIds: readonly string[]): Checked<string | null> {
   const role = formTrimmed(form, "fallbackRole");
   if (role !== "" && !roleIds.includes(role)) return refuse("fallbackRole");
   return { ok: true, value: role === "" ? null : role };
 }
 
-/** The first meeting day of a council on or after `today`: firstDay + k * everyDays (D23). */
+/** The first meeting day of a council on or after `today`: firstDay + k * everyDays. */
 export function nextMeetingDay(c: Pick<Council, "firstDay" | "everyDays">, today: number): number {
   return today <= c.firstDay ? c.firstDay : c.firstDay + Math.ceil((today - c.firstDay) / c.everyDays) * c.everyDays;
 }

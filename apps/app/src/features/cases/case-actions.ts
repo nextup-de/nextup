@@ -1,4 +1,4 @@
-// What the case page offers the viewer of the reasoned no (plan NOR, D14, D18, D20, D21, D27): the raiser's second look, the
+// What the case page offers the viewer of the reasoned no: the raiser's second look, the
 // desk's answer to it, an invitee's "Not for me" and a manager's "Move to a desk". Pure: the reduced case, who is looking and
 // the state in, plain facts out. The rules are the ones the server checks (./no, ./discussion); none is written down twice.
 import type { Me } from "@/features/auth/identity";
@@ -13,37 +13,37 @@ import { appealOpen, mayAnswerAppeal } from "./no";
 import { onDeskOf } from "./selectors";
 
 export type CaseActions = {
-  /** The raiser may ask for a second look of the latest no, once, until this working day (D18); null otherwise. */
+  /** The raiser may ask for a second look of the latest no, once, until this working day; null otherwise. */
   appeal: { until: number } | null;
-  /** The viewer may answer the pending second look: its desk or a manager, never the person who said no (D18). */
+  /** The viewer may answer the pending second look: its desk or a manager, never the person who said no. */
   answerAppeal: boolean;
-  /** The viewer is invited to the running discussion and may say it is not for them (D14). */
+  /** The viewer is invited to the running discussion and may say it is not for them. */
   declineInvite: boolean;
-  /** A manager may move an open or asked case to another desk (D21). */
+  /** A manager may move an open or asked case to another desk. */
   moveToDesk: boolean;
-  // The raiser sees the whole way (plan SEE, D15 to D18). Whether a given target qualifies is the picker's and the server's call (mayMerge, mayLink).
-  /** The desk or a manager may close this case as a duplicate of another (D17). */
+  // The raiser sees the whole way. Whether a given target qualifies is the picker's and the server's call (mayMerge, mayLink).
+  /** The desk or a manager may close this case as a duplicate of another. */
   merge: boolean;
-  /** The desk or a manager may mark this case as related to another (D17). */
+  /** The desk or a manager may mark this case as related to another. */
   link: boolean;
-  /** The raiser may start a better idea from a no, any category, any time (D15). */
+  /** The raiser may start a better idea from a no, any category, any time. */
   betterIdea: boolean;
-  /** The raiser may write the next version of an undecided case that is not in a discussion (the discussion has its own); the Versions panel decides what to show (D18). */
+  /** The raiser may write the next version of an undecided case that is not in a discussion (the discussion has its own); the Versions panel decides what to show. */
   revise: boolean;
-  /** The case the raise looked like, when the viewer is on the desk or a manager and may open that case; null otherwise (D16). The raiser never gets it. */
+  /** The case the raise looked like, when the viewer is on the desk or a manager and may open that case; null otherwise. The raiser never gets it. */
   maybeSame: string | null;
-  // Review and approvals (plan GAT, GAT-U1, D12, D13, D18, D22). The rules are those of features/approvals/rights; none is written down twice.
-  /** The reviewer may send the raise on to its desk (D13): the routes to pick from, the one it was proposed for first; null for anyone else. */
+  // Review and approvals. The rules are those of features/approvals/rights; none is written down twice.
+  /** The reviewer may send the raise on to its desk: the routes to pick from, the one it was proposed for first; null for anyone else. */
   forward: { id: string; type: string; owner: string; proposed: boolean }[] | null;
-  /** The reviewer may send the raise back to the author: an ordinary question, the review stays pending (D13). */
+  /** The reviewer may send the raise back to the author: an ordinary question, the review stays pending. */
   back: boolean;
-  /** The reviewer may give a reasoned no (NOR's), the only decision the review has (D13). */
+  /** The reviewer may give a reasoned no, the only decision the review has. */
   no: boolean;
-  /** The viewer may say yes from here: on the desk, not while the review is pending and not while the case waits for approval (D13, D21). */
+  /** The viewer may say yes from here: on the desk, not while the review is pending and not while the case waits for approval. */
   yes: boolean;
-  /** The viewer may record the cost estimate (D18). */
+  /** The viewer may record the cost estimate. */
   cost: boolean;
-  /** The current step of the active run and the identity an answer to it must carry, when the viewer may answer it (D22); null otherwise. */
+  /** The current step of the active run and the identity an answer to it must carry, when the viewer may answer it; null otherwise. */
   answer: { runId: string; stepId: string; dueRev: number } | null;
   /** The four answers of that step: each is open to whoever holds `answer`. */
   approve: boolean;
@@ -62,7 +62,7 @@ const ANY: { id: string; status: "open"; withdrawn: null; merged: null } = { id:
 
 /**
  * What the viewer may do on this case page. `mayOpenCase` says whether the viewer may open another case (components/dashboard/derive canOpen):
- * the 'Maybe the same as' case is offered only when they may, so a hidden case's title never leaks (D16).
+ * the 'Maybe the same as' case is offered only when they may, so a hidden case's title never leaks.
  */
 export function caseActions(
   kase: ReducedCase, me: Me, role: Role, state: Pick<State, "day" | "rules" | "seats" | "routes" | "approvals" | "projects">, mayOpenCase: (caseId: string) => boolean = () => false,
@@ -73,7 +73,7 @@ export function caseActions(
   const raiser = me.userId !== null && kase.fromUserId === me.userId;
   const d = kase.decided;
   const actor = { role, name: "", handle: null, userId: me.userId, me };
-  // On their own idea nobody takes part in its review, a manager included (D13): merging and linking are review actions too.
+  // On their own idea nobody takes part in its review, a manager included: merging and linking are review actions too.
   const own = kase.review?.state === "pending" && isOwnIdea(actor, kase);
   const merge = !own && mayMerge(kase, ANY, me, isManager);
   const link = !own && mayLink(kase, ANY, me, isManager);
@@ -91,7 +91,7 @@ export function caseActions(
     answerAppeal: mayAnswerAppeal(kase, me, isManager, state.seats),
     declineInvite: invitedTo(kase, me) && !raiser && !onDeskOf(kase, me),
     moveToDesk: mayMoveToDesk(actor, kase, state),
-    // A pending review forwards a raise to a desk; the proposed route comes first (D13). The routes are the company's.
+    // A pending review forwards a raise to a desk; the proposed route comes first. The routes are the company's.
     forward: reviewing ? [...state.routes].sort((a, b) => Number(b.id === kase.routeId) - Number(a.id === kase.routeId)).map((r) => ({ id: r.id, type: r.type, owner: r.owner.name, proposed: r.id === kase.routeId })) : null,
     back: reviewing && kase.status === "open",
     no: reviewing && (kase.status === "open" || kase.status === "asked"),
@@ -113,7 +113,7 @@ export const questionOpen = (kase: Pick<ReducedCase, "status" | "question">): bo
 const refused = (r: unknown): boolean => typeof r === "object" && r !== null && "ok" in r && (r as { ok: unknown }).ok === false;
 
 /**
- * Revise the case and, when a question is open, also answer it with "See v<n>" (D20). The answer is written only after the revision
+ * Revise the case and, when a question is open, also answer it with "See v<n>". The answer is written only after the revision
  * went through: a refused or failed revision leaves the question open. Returns whether the revision went through.
  */
 export async function reviseThenAnswer(

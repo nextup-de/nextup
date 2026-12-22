@@ -10,7 +10,7 @@ import { NO_CATEGORIES, noCategoryLabel, type NoCategory } from "./no";
 export type TimelineFacts = {
   /** The company's pseudonyms for actors, as actorLabel reads them. */
   labels?: ActorLabels;
-  /** Another case as the viewer may see it: its title only when they may open it (plan SEE, D17). */
+  /** Another case as the viewer may see it: its title only when they may open it. */
   other: (id: string | undefined) => { title: string | null } | null;
   /** Whole euros in the reader's layout. */
   money: (eur: number) => string;
@@ -37,13 +37,13 @@ export function timelineSentence(e: CaseEvent, t: T, facts: TimelineFacts): stri
   const reason = (text: string | undefined) => (text ? " " + t("dashboard.evReasonSuffix", { reason: text }) : "");
   const quote = (text: string | undefined) => (text ? t("dashboard.evNoteSuffix", { note: text }) : "");
   const why = (text: string | undefined) => (text ? " " + t("dashboard.evHandedWhy", { why: text }) : "");
-  // The lead is named when it is someone else than the one who said yes; by user id, never by label (IDN/D2).
+  // The lead is named when it is someone else than the one who said yes; by user id, never by label.
   const otherLead = p.lead && !(p.leadUserId && p.leadUserId === e.actorUserId) ? p.lead : null;
   switch (e.type) {
     case "case.raised": return t("dashboard.evRaised", { actor });
     case "case.read": return t("dashboard.evRead", { actor });
     case "case.decided": {
-      // A reasoned no names its category before its reason (plan NOR, D17); an old no has none and reads as before.
+      // A reasoned no names its category before its reason; an old no has none and reads as before.
       const no = p.answer === "no" && isNewCategory(p.category) ? t(noCategoryLabel(p.category)) : null;
       const because = no ? (p.reason ? `${no}: ${p.reason}` : no) : p.reason;
       return t("dashboard.evDecided", { actor, answer: t(p.answer === "no" ? "common.no" : "common.yes").toLowerCase() }) + reason(because) + quote(p.note)
@@ -67,20 +67,20 @@ export function timelineSentence(e: CaseEvent, t: T, facts: TimelineFacts): stri
     case "case.commented": return t(p.rescore ? "dashboard.evCommentedNew" : "dashboard.evCommented", { actor, text: p.text ?? "" });
     case "case.affected": return t("dashboard.evAffected", { actor }) + why(p.why);
     case "case.unaffected": return t("dashboard.evUnaffected", { actor });
-    // The other case's title only when the viewer may open it; a stripped or hidden target reads as "another one" (plan SEE, D17).
+    // The other case's title only when the viewer may open it; a stripped or hidden target reads as "another one".
     case "case.merged": { const r = facts.other(p.into); return (r?.title ? t("loopCase.evMergedInto", { actor, title: r.title }) : t("loopCase.evMerged", { actor })) + quote(p.note); }
     case "case.linked": { const r = facts.other(p.to); return r?.title ? t("loopCase.evLinked", { actor, title: r.title }) : t("loopCase.evLinkedOther", { actor }); }
-    // The reasoned no's second look and the way back to a desk (plan NOR, D12, D18).
+    // The reasoned no's second look and the way back to a desk.
     case "case.appealed": return p.text ? t("dashboard.evAppealedText", { actor, text: p.text }) : t("dashboard.evAppealed", { actor });
     case "case.appeal.decided": return t(p.uphold ? "dashboard.evAppealKept" : "dashboard.evAppealReopened", { actor }) + reason(p.reason);
     case "case.reopened": return p.why === "resent" ? t("dashboard.evReopenedResent", { actor }) : t(p.why === "revisit" ? "dashboard.evReopenedRevisit" : p.why === "stopped" ? "dashboard.evReopenedStopped" : "dashboard.evReopened");
-    // Review, cost and approvals (plan GAT, D14, D18, D21, D22).
+    // Review, cost and approvals.
     case "case.reviewed":
       if (p.auto) return t("dashboard.evReviewedAuto");
       return p.to ? t("dashboard.evReviewedTo", { actor, to: p.to }) : t("dashboard.evReviewed", { actor });
     case "case.costed": return t("dashboard.evCosted", { actor, eur: facts.money(p.eur ?? 0) }) + (p.basis ? " " + t("dashboard.evParen", { note: p.basis }) : "");
     case "case.provisional": {
-      if (p.resend) return t("approvals.evResent", { actor }); // the raiser sent a returned idea again (decision B)
+      if (p.resend) return t("approvals.evResent", { actor }); // the raiser sent a returned idea again
       const approvers = (p.approvals ?? []).map(facts.approver).filter((n) => n !== "").join(", ");
       const head = p.supplement
         ? (approvers ? t("dashboard.evSupplement", { actor, approvers }) : t("dashboard.evSupplementNoNames", { actor }))

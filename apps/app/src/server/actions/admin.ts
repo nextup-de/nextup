@@ -71,7 +71,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
   const given = String(form.get("code") ?? "");
   const t = await getT();
 
-  // The stack's own company. Its stage decides which break-glass code works (SEC/D6): on demo the
+  // The stack's own company. Its stage decides which break-glass code works: on demo the
   // shared ADMIN_ACCESS_CODE, on any other stage only the customer's open window. A stack company
   // that cannot be read counts as not demo - fail closed.
   const own = singleCompany();
@@ -160,7 +160,7 @@ export async function adminSignOut(form?: FormData) {
   redirect(adminHome() + "/login");
 }
 
-/** This stack's own company, for the console (D4/D5): never a list, never another company. */
+/** This stack's own company, for the console: never a list, never another company. */
 export async function ownCompanyRow(): Promise<CompanyRow | null> {
   const slug = singleCompany();
   if (!slug || !(await isAdmin()) || !hasDatabase()) return null;

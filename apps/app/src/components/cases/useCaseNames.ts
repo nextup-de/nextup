@@ -1,5 +1,5 @@
 "use client";
-// Titles for the case panels, from the seed: role first, people second (D4). Labels only, never compared.
+// Titles for the case panels, from the seed: role first, people second. Labels only, never compared.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { seatsOfRole } from "@/features/auth/identity";
 

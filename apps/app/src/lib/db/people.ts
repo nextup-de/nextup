@@ -1,4 +1,4 @@
-// The minimal company directory behind the person page (MET D15): name, role and unit path of an
+// The minimal company directory behind the person page: name, role and unit path of an
 // active person who has a seat and no anonymous handle. Nothing else is selected.
 import { adminBase } from "@/features/admin/nav";
 import { singleCompany } from "@/features/tenant/urls";

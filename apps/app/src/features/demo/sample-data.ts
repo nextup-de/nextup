@@ -268,7 +268,7 @@ function sampleCases({ uid, me, raiser, desk, day, ev, onProject, folder }: Samp
     { id: "sample-c1", title: "Seam-sealing robot 14 drips after every nozzle change", from: "Anonymous #3187", fromDept: "Paint shop, shift B",
       routeId: "sample-r1", assignee: desk, assigneeRoleHolderId: onSeat("desk"), raisedDay: day(-6), reason: "no time", upside: "≈ 40 min rework per shift",
       body: "After each nozzle change the robot leaves a run of sealer on the rear wheel arch for the next three bodies. We wipe it by hand before the oven, off-plan." },
-    // Raised to Logistics, passed on to the desk with a reason (plan NOR: the inbox says who passed it and why).
+    // Raised to Logistics, passed on to the desk with a reason (the inbox says who passed it and why).
     { id: "sample-c2", title: "Wiring harness arrives out of sequence twice a week", from: "J. Fischer", fromDept: "Logistics, hall 5",
       routeId: "sample-r4", assignee: "N. Demir", assigneeRoleHolderId: onSeat("log"), raisedDay: day(-3), reason: "wrong department", upside: "≈ 45 min line stop a week",
       body: "The rack sequence and the build sequence drift apart when a body is pulled for rework. Station 31 finds out when the wrong harness is already in the car.",
@@ -318,7 +318,7 @@ function sampleCases({ uid, me, raiser, desk, day, ev, onProject, folder }: Samp
         ev("case.read", -38, "K. Yilmaz"),
         ev("case.decided", -36, "K. Yilmaz", { answer: "no", category: "no-fit", reason: "A gate finds the fault later, it does not stop it. We fix the sealing at the source instead.",
           changeIf: "If the sealing fix has not brought the audit findings down by the end of the quarter." }),
-        // The raiser asks for a second look (plan NOR, D18): it waits for whoever may answer it.
+        // The raiser asks for a second look: it waits for whoever may answer it.
         ev("case.appealed", -3, "T. Richter", { text: "The sealing fix moved the audit findings by 2 % in five weeks. Please look at the gate again." }),
       ] },
     { id: "sample-c9", kind: "idea", title: "Returnable trays for door-module deliveries", from: "J. Fischer", fromDept: "Logistics",
@@ -326,13 +326,13 @@ function sampleCases({ uid, me, raiser, desk, day, ev, onProject, folder }: Samp
       body: "Door modules arrive in cardboard we pay to dispose of, and our Tier-1 already runs returnable trays for another plant.",
       seedEvents: [
         ev("case.read", -11, "N. Demir"),
-        // A yes that opens a draft and asks the viewer to lead it (plan SET, D8 to D11).
+        // A yes that opens a draft and asks the viewer to lead it.
         ev("case.decided", -2, "N. Demir", { answer: "yes", note: "Yes. Agree the tray count with the supplier first.", projectId: "sample-pj2", lead: me, leadUserId: uid,
           title: "Returnable trays for door modules", draft: true, raiserNote: "Your tray idea is a go. The lead sets it up with the supplier now." }),
         onProject("sample-pj2", folder(-2)),
       ] },
 
-    // Raised by the viewer and answered with a reasoned no: not now, what would change it, and the day it comes back (plan NOR).
+    // Raised by the viewer and answered with a reasoned no: not now, what would change it, and the day it comes back.
     { id: "sample-c10", kind: "idea", title: "A heated rest area at the goods-in dock", from: raiser, fromUserId: uid, fromDept: "Body & Assembly",
       routeId: "sample-r4", assignee: "N. Demir", assigneeRoleHolderId: onSeat("log"), raisedDay: day(-30), reason: "no time", upside: "fewer sick days in winter",
       body: "The drivers and the goods-in team take their breaks in an unheated container. In January it is 6 °C in there.",
@@ -341,12 +341,12 @@ function sampleCases({ uid, me, raiser, desk, day, ev, onProject, folder }: Samp
         ev("case.decided", -26, "N. Demir", { answer: "no", category: "not-now", reason: "The dock is rebuilt next spring, and the rest area moves into the new building.",
           changeIf: "If the rebuild slips past April, we heat the current room this winter.", revisitDay: day(18) }),
       ] },
-    // Raised by the viewer while the same problem was already open: Logistics closed it into that case (plan SEE, D17).
+    // Raised by the viewer while the same problem was already open: Logistics closed it into that case.
     { id: "sample-c11", title: "Harness racks out of order after a rework pull", from: raiser, fromUserId: uid, fromDept: "Body & Assembly",
       routeId: "sample-r4", assignee: "N. Demir", assigneeRoleHolderId: onSeat("log"), raisedDay: day(-3), reason: "wrong department", upside: "line stops at station 31",
       body: "Whenever a body leaves the line for rework, the next harness rack no longer matches the car in front of station 31.",
       seedEvents: [ev("case.merged", -2, "N. Demir", { into: "sample-c2", note: "Same drift as the open case from J. Fischer: one answer for both." })] },
-    // A yes that waits for an approval: the cost is above Quality's limit, so final assembly's budget holder answers first (plan GAT, D21, D22).
+    // A yes that waits for an approval: the cost is above Quality's limit, so final assembly's budget holder answers first.
     { id: "sample-c12", kind: "idea", title: "Leak-test fixtures for the second pack line", from: "L. Becker", fromDept: "Battery pack line",
       routeId: "sample-r3", assignee: "K. Yilmaz", assigneeRoleHolderId: onSeat("qua"), raisedDay: day(-7), reason: "no time", upside: "≈ 6 retests a day on line 2",
       body: "Line 2 shares one leak-test fixture with line 1, so packs queue for it at every shift start. Two fixtures of its own end the queue.",
@@ -359,7 +359,7 @@ function sampleCases({ uid, me, raiser, desk, day, ev, onProject, folder }: Samp
         }),
         onProject("sample-pj7", folder(-3)),
       ] },
-    // A draft someone else leads and is setting up: template, goal and baseline are in, and the viewer is invited onto the team (plan SET, D12 to D17).
+    // A draft someone else leads and is setting up: template, goal and baseline are in, and the viewer is invited onto the team.
     { id: "sample-c13", kind: "idea", title: "A gauge check at the start of every paint-shop shift", from: "A. Schulz", fromDept: "Paint shop, shift B",
       routeId: "sample-r3", assignee: "K. Yilmaz", assigneeRoleHolderId: onSeat("qua"), raisedDay: day(-15), reason: "is it important", upside: "film-thickness faults found an hour earlier",
       body: "The film-thickness gauge drifts over a shift, and we only notice at the weekly audit. A two-minute check against the reference plate at shift start would catch it.",
@@ -434,11 +434,11 @@ function sampleProjects({ uid, me, raiser, day, ev }: Sample): SeedProject[] {
         ev("project.step.moved", -8, "C. Vogt", { stepId: "s2", to: "done" }),
         ev("project.step.moved", -5, "A. Schulz", { stepId: "s3", to: "blocked", why: "Waiting for the machine-safety review slot" }),
         ev("project.linked", -40, "C. Vogt", { system: "jira", key: "BS-41", url: "https://jira.example.com/browse/BS-41" }),
-        // How the team works and what it reports each week (plan MOV, D16 to D19).
+        // How the team works and what it reports each week.
         ev("project.howwework", -53, "A. Schulz", { checkInWeekday: 2, note: "Ten minutes at cell 12 after the morning start-up." }),
         ev("project.update", -9, "A. Schulz", { week: day(-9), text: "Standby routine written and tested on the bench. Next: the safety review of the restart." }),
         ev("project.commented", -5, "A. Schulz", { text: "The routine works on the bench: back at cycle time in 40 seconds. Only the safety review is left before the trial." }),
-        // The blocked step asks the desk above for help, and the done-by date moves once, with its reason (plan RES, D19; MOV, D15).
+        // The blocked step asks the desk above for help, and the done-by date moves once, with its reason.
         ev("project.help.asked", -4, "A. Schulz", { stepId: "s3", text: "Can you get us a machine-safety review slot this month? The next free one is in five weeks." }),
         ev("project.doneby.moved", -4, "A. Schulz", { doneBy: day(28), why: "The safety review slot moves the trial by two weeks." }),
         ev("project.update", -4, "A. Schulz", { week: day(-4), text: "Blocked on the safety review slot. Asked for help to get one sooner; done-by moved two weeks." }),
@@ -454,7 +454,7 @@ function sampleProjects({ uid, me, raiser, day, ev }: Sample): SeedProject[] {
         ev("project.started", -105, "M. Hoffmann"),
         ev("project.step.moved", -80, "C. Vogt", { stepId: "s1", to: "done" }),
         ev("project.step.moved", -40, "M. Hoffmann", { stepId: "s2", to: "done" }),
-        // Done with one step dropped, and why (plan RES, D13).
+        // Done with one step dropped, and why.
         ev("project.done", -34, "M. Hoffmann", { note: "Live on two stations of line 2",
           openSteps: [{ stepId: "s3", end: "dropped", why: "Station 3 is rebuilt in spring and gets the tablet then." }] }),
         ev("project.measured", -4, "M. Hoffmann", { check: 30, value: 5, source: "Line 2 start-of-shift timing, 18 shifts" }),
@@ -474,7 +474,7 @@ function sampleProjects({ uid, me, raiser, day, ev }: Sample): SeedProject[] {
         ev("project.measured", -60, "K. Yilmaz", { check: 90, value: 4, source: "Pack line rework log, 12 weeks" }),
         ev("project.rewarded", -55, BOSS, { rule: "thanks", note: "Thanked at the plant meeting" }),
       ] },
-    // Running and led by the viewer: today is the check-in, so this week's update is due (plan MOV, D18), and one step is late.
+    // Running and led by the viewer: today is the check-in, so this week's update is due, and one step is late.
     { id: "sample-pj6", title: "Pick-to-light at station 18", sources: ["sample-c14"], authors: ["L. Becker"], authorUserIds: [], routeId: "sample-r1",
       lead: me, members: ["C. Vogt", "L. Becker"], leadUserId: uid, memberUserIds: [], openedDay: day(-30), openedBy: BOSS,
       seedEvents: [
@@ -490,7 +490,7 @@ function sampleProjects({ uid, me, raiser, day, ev }: Sample): SeedProject[] {
         ev("project.update", -5, me, { week: day(-5), text: "Light bar is up. The sequence link needs a field from the MES that IT is adding." }),
         ev("project.commented", -3, "C. Vogt", { text: "The MES field is live in the test system. Production follows on Monday." }),
       ] },
-    // Paused until the oven is back from its service (plan MOV, D17).
+    // Paused until the oven is back from its service.
     { id: "sample-pj8", title: "Energy meter on the paint-shop ovens", sources: [], authors: ["A. Schulz"], authorUserIds: [], routeId: "sample-r1",
       lead: "A. Schulz", members: ["C. Vogt"], leadUserId: null, memberUserIds: [], openedDay: day(-45), openedBy: BOSS,
       seedEvents: [
@@ -502,7 +502,7 @@ function sampleProjects({ uid, me, raiser, day, ev }: Sample): SeedProject[] {
         ev("project.doneby.moved", -6, "A. Schulz", { doneBy: day(20), why: "The yearly service of oven 2 moves its meter by three weeks." }),
         ev("project.paused", -6, "A. Schulz", { why: "Oven 2 is down for its yearly service; the meter goes in when it is back.", untilDay: day(9) }),
       ] },
-    // Stopped, with the reason on the project (plan RES).
+    // Stopped, with the reason on the project.
     { id: "sample-pj9", title: "Driverless tugger for door modules", sources: [], authors: ["J. Fischer"], authorUserIds: [], routeId: "sample-r4",
       lead: "N. Demir", members: ["J. Fischer"], leadUserId: null, memberUserIds: [], openedDay: day(-70), openedBy: "N. Demir",
       seedEvents: [

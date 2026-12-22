@@ -1,4 +1,4 @@
-// The browser fallback of the Dashboard's input (MET D19): the ledger input from the reduced state, the log and the
+// The browser fallback of the Dashboard's input: the ledger input from the reduced state, the log and the
 // seed's structure, for the static demo and local dev. Pure. The server builds the same shape from the database.
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { CaseEvent, EventLog } from "@/features/cases/events";

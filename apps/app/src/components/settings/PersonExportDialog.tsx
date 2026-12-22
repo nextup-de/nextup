@@ -1,5 +1,5 @@
 "use client";
-// Export one person's data (GDP D19, spec 05). The choice of who gets the file comes from
+// Export one person's data (spec 05). The choice of who gets the file comes from
 // memberPrivacyActions; the export itself is server/actions/privacy-export.ts.
 import { useState, useTransition } from "react";
 import type { MemberPrivacyActions } from "@/features/privacy/member-menu";

@@ -1,6 +1,6 @@
-// API v1 mapping (API-A1, D8): the reduced state and the company's knowledge become the canonical model of
+// API v1 mapping: the reduced state and the company's knowledge become the canonical model of
 // @nextup/contracts/public. Pure: no database, no clock of its own. Ids only - never a name, handle or email
-// (D3); the one display field is RoleHolder.label, which the contract asks for.
+//; the one display field is RoleHolder.label, which the contract asks for.
 import type { ApiV1Org, CaseRef, Decision, ProjectRef } from "@nextup/contracts/public";
 import type { SeatRow } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -31,7 +31,7 @@ const iso = (ms: number): string => new Date(ms).toISOString();
 const roleOfUser = (ctx: MapCtx, userId: string | null | undefined): string | null =>
   userId ? ctx.seats.find((s) => s.userId === userId)?.roleId ?? null : null;
 
-/** Cases whose raiser chose who sees them, private or a custom audience, never leave through v1 (D3, FX4). */
+/** Cases whose raiser chose who sees them, private or a custom audience, never leave through v1. */
 export const isPrivate = (kase: ReducedCase): boolean => hasClosedAudience(kase);
 
 export function raisedAtMs(kase: ReducedCase, ctx: MapCtx): number {
@@ -39,7 +39,7 @@ export function raisedAtMs(kase: ReducedCase, ctx: MapCtx): number {
   return atOf(ev?.ts, kase.raisedDay, ctx);
 }
 
-/** The event of the latest decision of the case (D25): where the reducer put it, else the last case.decided of the history. */
+/** The event of the latest decision of the case: where the reducer put it, else the last case.decided of the history. */
 function latestDecidedEvent(kase: ReducedCase) {
   const at = kase.decidedSeq !== null ? kase.history[kase.decidedSeq] : undefined;
   return at?.type === "case.decided" ? at : [...kase.history].reverse().find((e) => e.type === "case.decided");
@@ -50,7 +50,7 @@ export function decidedAtMs(kase: ReducedCase, ctx: MapCtx): number | null {
   return atOf(latestDecidedEvent(kase)?.ts, kase.decided.day, ctx);
 }
 
-/** dec_<caseId> for the first decision of a case, dec_<caseId>_<n> for the n-th (D25). */
+/** dec_<caseId> for the first decision of a case, dec_<caseId>_<n> for the n-th. */
 export const decisionIdOf = (kase: Pick<ReducedCase, "id" | "decisions">): string => {
   const n = Math.max(1, kase.decisions.length);
   return n === 1 ? `dec_${kase.id}` : `dec_${kase.id}_${n}`;
@@ -73,7 +73,7 @@ export function caseRefOf(kase: ReducedCase, ctx: MapCtx): CaseRef {
   };
 }
 
-/** The latest decision on a case, or null while it has none; a reopened case has none. decidedByUserId is always null (D3). */
+/** The latest decision on a case, or null while it has none; a reopened case has none. decidedByUserId is always null. */
 export function decisionOf(kase: ReducedCase, ctx: MapCtx): Decision | null {
   const at = decidedAtMs(kase, ctx);
   if (!kase.decided || at === null) return null;
@@ -155,7 +155,7 @@ export function orgOf(k: Knowledge, companyId: string): ApiV1Org {
   };
 }
 
-// ---- paging (D8) ----
+// ---- paging ----
 
 export type Cursor = { at: number; id: string };
 

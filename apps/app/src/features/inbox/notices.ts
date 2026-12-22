@@ -1,4 +1,4 @@
-// The notices under the inbox list (plan INB, D5), as the page shows them (Kevin, 16 Nov 2026: a notice you can only mark
+// The notices under the inbox list, as the page shows them (Kevin, 16 Nov 2026: a notice you can only mark
 // as read is a dead end, and one that repeats a row of the list above makes you wonder which to act on).
 import { rowOf } from "@/features/notify/rows";
 import { ideaPath } from "@/features/ideas/page-path";

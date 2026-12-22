@@ -1,5 +1,5 @@
 "use client";
-// The Routing panel of a case page: what was proposed, where it was sent, where it was moved (LOOP/D15).
+// The Routing panel of a case page: what was proposed, where it was sent, where it was moved.
 import { useT } from "@/i18n/client";
 import { routingTrail } from "@/features/cases/routing-trail";
 import { routingText } from "@/features/cases/promise-text";

@@ -25,7 +25,7 @@ export function CheckDetails({ c, m, flags, mc }: { c: CheckDue; m: Measure; fla
           ? t("projects.srcTypedBy", { role: label(m.byUserId, m.by) })
           : measureSourceLine(m, { by: label(m.byUserId, m.by), confirmedBy: label(m.confirmedByUserId, ""), day: f }, t)}
       </span>
-      {/* A second person has CONFIRM_DAYS working days (decision Q6.15); a number from a system needs nobody. */}
+      {/* A second person has CONFIRM_DAYS working days; a number from a system needs nobody. */}
       {!m.confirmed && serverMode && m.sourceKind !== "system" && (
         <span className={styles.muted} data-testid={"measure-deadline-" + c.check}>
           {S.day > m.day + CONFIRM_DAYS ? t("projects.verdictWaitingLate", { day: f(m.day + CONFIRM_DAYS) }) : t("projects.verdictWaiting", { day: f(m.day + CONFIRM_DAYS) })}

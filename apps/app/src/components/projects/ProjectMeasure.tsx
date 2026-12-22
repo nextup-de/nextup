@@ -31,7 +31,7 @@ export function BaselinePanel({ p, hint }: { p: ReducedProject; hint: BaselineHi
   const send = useSend(p);
   const router = useRouter();
   const b = p.baseline;
-  // Where a reward is possible the number waits for a second person before the start (plan RES, D16).
+  // Where a reward is possible the number waits for a second person before the start.
   const bv = measureView(p, S, idViewerOf(ctx), S.day, locale).baseline;
   const confirmBaseline = () => {
     const payload: EventPayload = bv.revisionId ? { baselineEventId: bv.revisionId } : {};

@@ -1,4 +1,4 @@
-// Delivery (plan NTF, D9): take the due pending rows of the outbox, send each through its registered channel, and
+// Delivery: take the due pending rows of the outbox, send each through its registered channel, and
 // record the outcome. claimDue counts the attempt and leases the row, so two runs never send one row twice.
 import type { NotifyMessage, NotifyResult } from "@nextup/contracts/public";
 import { getDb } from "@/lib/db/client";
@@ -54,7 +54,7 @@ async function pilotReportBlock(row: OutboxRow): Promise<string | null> {
 }
 
 /**
- * A Teams card that could not be delivered: write the mail for the same notice (decision Q2.11). True when the
+ * A Teams card that could not be delivered: write the mail for the same notice. True when the
  * person has an address, so a mail row for this notice exists; its key stops a second one. Never throws: the
  * card is settled either way.
  */
