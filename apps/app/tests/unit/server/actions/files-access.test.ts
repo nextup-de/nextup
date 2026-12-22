@@ -10,7 +10,6 @@ const m = vi.hoisted(() => {
     db: true,
     viewer: null as unknown,
     seed: null as unknown,
-    log: null as unknown,
     state: { projects: [] as unknown[], cases: [] as unknown[] },
     scopes: null as string[] | null,
     loadLogFor: vi.fn(),
