@@ -12,6 +12,7 @@ import { aiUsage } from "@/lib/db/ai-usage";
 import { recordAiCall } from "@/server/ai/record-call";
 import { readingFrom, type Reading } from "@/features/ideas/reading";
 import { askBrain, askBrainCoach, askBrainRead } from "@/server/brain";
+import { loadIdeaCompany } from "@/server/ideas";
 
 const db = getDb();
 const from = new Date(Date.now() - 3_600_000);
@@ -56,8 +57,8 @@ afterAll(async () => {
 describe("AIB usage", () => {
   it("a brain answer writes one AiCall per purpose", async () => {
     await askBrain(gate("routing"), a.slug, { title: "Gauge reads off", body: "x" }, policy, { fetch: fakeFetch(ROUTE) });
-    await askBrainCoach(gate("brain"), a.slug, { idea: { title: "t", body: "b" }, turns: [], reading: READING, audience: null, locale: "en" }, policy, undefined, { fetch: fakeFetch(COACH) });
-    await askBrainRead(gate("brain"), a.slug, { idea: { title: "Gauge reads off", body: "x" }, affected: 0, attachments: 0, skip: [], previous: null, audience: null, locale: "en" }, policy, undefined, { fetch: fakeFetch(READ) });
+    await askBrainCoach(gate("brain"), a.slug, { idea: { title: "t", body: "b" }, turns: [], reading: READING, company: await loadIdeaCompany(a.slug, null), locale: "en" }, policy, undefined, { fetch: fakeFetch(COACH) });
+    await askBrainRead(gate("brain"), a.slug, { idea: { title: "Gauge reads off", body: "x" }, affected: 0, attachments: 0, skip: [], previous: null, company: await loadIdeaCompany(a.slug, null), locale: "en" }, policy, undefined, { fetch: fakeFetch(READ) });
     await until(async () => (await db.aiCall.count({ where: { companyId: a.id } })) >= 3);
     const rows = await db.aiCall.findMany({ where: { companyId: a.id }, orderBy: { purpose: "asc" } });
     expect(rows.map((r) => r.purpose)).toEqual(["coach", "read", "routing"]);

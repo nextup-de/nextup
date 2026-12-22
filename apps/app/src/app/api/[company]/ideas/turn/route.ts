@@ -35,7 +35,6 @@
 //          error  {message}
 import { z } from "zod";
 import { findTenant, type Tenant } from "@/features/tenant";
-import { seedFor } from "@/features/demo";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { Locale } from "@/i18n";
 import { getLocale } from "@/i18n/server";
@@ -59,7 +58,7 @@ import { recordAiCall } from "@/server/ai/record-call";
 import { addTurns, getDraft, loadPublishThreshold } from "@/lib/db/ideas";
 import { loadKnowledge, loadProfile } from "@/lib/db/knowledge";
 import { searchDocumentsFor } from "@/server/assist-search";
-import { serverIdeaContext } from "@/server/ideas";
+import { benchmarksOf, loadIdeaCompany, type IdeaCompany } from "@/server/ideas";
 import { clientKey, throttle } from "@/server/throttle";
 import { streamingFor } from "@/server/ai";
 import { DEFAULT_CEILING } from "@/features/assist/classify";
@@ -127,6 +126,7 @@ type TurnRun = Before & Awaited<ReturnType<typeof coaches>> & {
   viewer: Viewer | null;
   body: Input;
   locale: Locale;
+  company: IdeaCompany;
   ctx: BenchmarkContext;
   after: Turn[];
   prev: Benchmark | null;
@@ -140,7 +140,7 @@ type TurnRun = Before & Awaited<ReturnType<typeof coaches>> & {
 async function modelReply(t: TurnRun, viewer: Viewer, settings: AssistSettings, reading: Reading | null, send: Send, signal: AbortSignal): Promise<{ text: string; model: string } | null> {
   const { tenant, body } = t;
   try {
-    const seed = await seedFor(tenant.slug);
+    const { seed } = t.company;
     let knowledge: Knowledge = await loadKnowledge(viewer.companyId);
     if (!hasKnowledge(knowledge)) {
       let n = 0;
@@ -179,7 +179,7 @@ async function runTurn(t: TurnRun, send: Send, signal: AbortSignal) {
   // Nothing else reaches the page until the model has read the idea: tens of seconds on a CPU server.
   if (t.useBrain) send("status", { step: "reading" });
   const reading = t.useBrain
-    ? await askBrainRead(gate, tenant.slug, { idea, affected: affected.length, attachments, skip: body.skip, previous, audience: viewer, locale: t.locale }, policy, signal, { key: ai.key })
+    ? await askBrainRead(gate, tenant.slug, { idea, affected: affected.length, attachments, skip: body.skip, previous, company: t.company, locale: t.locale }, policy, signal, { key: ai.key })
     : null;
   const overall = reading?.overall ?? now.overall;
   const benchDelta = deltas(prev, now);
@@ -193,7 +193,7 @@ async function runTurn(t: TurnRun, send: Send, signal: AbortSignal) {
   if (ask) send("status", { step: "coaching" });
   send("stage", { by: ask ? "brain" : t.useModel ? "model" : "offline" });
   const coached = ask
-    ? await askBrainCoach(gate, tenant.slug, { idea, turns: after, reading, audience: viewer, locale: t.locale }, policy, signal, { key: ai.key })
+    ? await askBrainCoach(gate, tenant.slug, { idea, turns: after, reading, company: t.company, locale: t.locale }, policy, signal, { key: ai.key })
     : null;
   const coachedText = coached ? coachText(coached) : "";
   if (coached && coachedText) {
@@ -241,7 +241,9 @@ export async function POST(request: Request, { params }: Ctx) {
   const { before, affected, attachments, threshold } = was;
 
   const locale = await getLocale();
-  const ctx = await serverIdeaContext(tenant.slug, viewer);
+  // The log is read and reduced once per message; the benchmark, the brain's reading and its coach all work from it.
+  const ideaCompany = await loadIdeaCompany(tenant.slug, viewer);
+  const ctx = benchmarksOf(ideaCompany);
   const after: Turn[] = [...before, { role: "user", text: body.text }];
   const prev = before.some((t) => t.role === "user") ? scoreDraft({ turns: before, affected, attachments }, ctx, locale) : null;
   const now = scoreDraft({ turns: after, affected, attachments }, ctx, locale);
@@ -249,7 +251,7 @@ export async function POST(request: Request, { params }: Ctx) {
   const askNow = withoutSkipped(now, body.skip);
   const brief = coachBrief(askNow, threshold);
   const replies = suggestReplies({ text: ideaFromTurns(after).text, affected, attachments }, now, ctx, locale);
-  const run: TurnRun = { ...was, ...(await coaches(tenant, viewer)), tenant, viewer, body, locale, ctx, after, prev, now, askNow, brief, replies };
+  const run: TurnRun = { ...was, ...(await coaches(tenant, viewer)), tenant, viewer, body, locale, company: ideaCompany, ctx, after, prev, now, askNow, brief, replies };
 
   const encoder = new TextEncoder();
   const left = new AbortController(); // the author is gone: no more model calls and nothing more to send
