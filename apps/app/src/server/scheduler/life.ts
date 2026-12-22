@@ -16,6 +16,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
+import { byId as rowId, readAll } from "@/lib/db/paged";
 
 const LIFE_COMPANY_NAME = "Musterwerk GmbH";
 /**
@@ -55,7 +56,8 @@ async function runLifeDay(company: { id: string; slug: string; seedJson: unknown
   const log = await loadLog(company.id, now);
   const state = reduce(seed, log);
   const [users, acted] = await Promise.all([
-    db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, name: true, dept: true, role: true } }),
+    readAll((page) => db.user.findMany({ where: { companyId: company.id, active: true }, select: { id: true, name: true, dept: true, role: true }, orderBy: { id: "asc" }, ...page }), rowId),
+    // bounded: one row per person who ever acted
     db.caseEvent.findMany({
       where: { companyId: company.id, actorUserId: { not: null }, source: { notIn: NOT_A_PERSON }, NOT: { id: { startsWith: `${company.slug}-e` } } },
       distinct: ["actorUserId"],
@@ -88,6 +90,7 @@ async function runLifeDay(company: { id: string; slug: string; seedJson: unknown
 /** One pass over the generated demo companies. Never throws. */
 async function runLifeOnce(now: Date = new Date()): Promise<{ slug: string; written: number }[]> {
   const out: { slug: string; written: number }[] = [];
+  // small table: the generated demo companies of one stack
   const companies = await getDb().company.findMany({
     where: { name: LIFE_COMPANY_NAME, stage: { in: ["sandbox", "pilot"] } },
     select: { id: true, slug: true, seedJson: true, stage: true },

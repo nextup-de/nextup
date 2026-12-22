@@ -80,6 +80,7 @@ export async function loadDirectoryStatus(companyId: string): Promise<DirectoryS
 /** The companies with the sync switched on - what the loop walks. */
 export async function companiesWithDirectoryOn(): Promise<{ id: string; slug: string }[]> {
   // A relation filter from Company, which the tenant guard does not look into; the rows returned are companies.
+  // small table: the companies of one stack
   return getDb().company.findMany({
     where: { directoryRun: { is: { on: true } } },
     select: { id: true, slug: true },

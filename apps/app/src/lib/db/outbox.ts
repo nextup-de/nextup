@@ -62,6 +62,7 @@ const CLAIM_LEASE_MS = 5 * 60_000;
 export async function claimDue(now: Date, limit: number): Promise<OutboxRow[]> {
   const db = getDb();
   // Every company's queue: the tenant guard sees the companies named (lib/db/scope.ts).
+  // small table: the companies of one stack
   const ids = (await db.company.findMany({ select: { id: true } })).map((c) => c.id);
   if (ids.length === 0) return [];
   const due = await db.outboxMessage.findMany({
@@ -71,6 +72,7 @@ export async function claimDue(now: Date, limit: number): Promise<OutboxRow[]> {
   });
   const won: OutboxRow[] = [];
   for (const row of due) {
+    // sequential: a claim guarded on the attempt it read, so of two callers only one wins each row
     const r = await db.outboxMessage.updateMany({
       where: { id: row.id, companyId: row.companyId, status: "pending", attempt: row.attempt },
       data: { attempt: row.attempt + 1, nextAt: new Date(now.getTime() + CLAIM_LEASE_MS) },
