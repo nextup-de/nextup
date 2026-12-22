@@ -1,4 +1,4 @@
-// Feed covers while the AI generator is switched off (features/cases/cover.ts keeps it for later):
+// Feed covers while the AI generator is switched off (docs/AI_COVERS.md keeps it for later):
 // a fixed picture per sample idea, and for every other case one from a small library, picked by
 // its id so a card always gets the same one. Pure; the pictures live in public/feed/.
 
