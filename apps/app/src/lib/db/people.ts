@@ -5,6 +5,7 @@ import { singleCompany } from "@/features/tenant/urls";
 import type { PersonCandidate } from "@/features/people/resolve";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
+import { byId, readAll } from "./paged";
 
 export type PersonPage = { name: string; role: string; unitPath: string[] };
 
@@ -25,11 +26,12 @@ export async function personPage(companyId: string, userId: string): Promise<Per
     select: { role: { select: { title: true, orgUnitId: true } } },
   });
   if (!seat) return null;
+  // small table: one company's units
   const units = await db.orgUnit.findMany({ where: { companyId }, select: { id: true, name: true, parentId: true } });
-  const byId = new Map(units.map((u) => [u.id, u]));
+  const unitById = new Map(units.map((u) => [u.id, u]));
   const unitPath: string[] = [];
   const seen = new Set<string>();
-  for (let u = byId.get(seat.role.orgUnitId); u && !seen.has(u.id); u = u.parentId ? byId.get(u.parentId) : undefined) {
+  for (let u = unitById.get(seat.role.orgUnitId); u && !seen.has(u.id); u = u.parentId ? unitById.get(u.parentId) : undefined) {
     seen.add(u.id);
     unitPath.unshift(u.name);
   }
@@ -54,9 +56,9 @@ export function personLinksFor(companyId: string): Promise<Record<string, string
 
 async function readPersonLinks(companyId: string): Promise<Record<string, string>> {
   const db = getDb();
-  const seats = await db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { userId: true } });
+  const seats = await readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { id: true, userId: true }, orderBy: { id: "asc" }, ...page }), byId);
   const ids = [...new Set(seats.flatMap((s) => (s.userId === null ? [] : [s.userId])))];
   if (ids.length === 0) return {};
-  const users = await db.user.findMany({ where: { companyId, id: { in: ids }, active: true, handle: null }, select: { id: true, name: true } });
+  const users = await readAll((page) => db.user.findMany({ where: { companyId, id: { in: ids }, active: true, handle: null }, select: { id: true, name: true }, orderBy: { id: "asc" }, ...page }), byId);
   return Object.fromEntries(users.map((u) => [u.id, u.name]));
 }

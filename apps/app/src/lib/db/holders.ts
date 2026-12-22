@@ -3,6 +3,7 @@
 import type { SeatRow } from "@/features/auth/identity";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
+import { byId, readAll } from "./paged";
 
 const seat = { id: true, roleId: true, name: true, userId: true, sort: true } as const;
 
@@ -11,6 +12,7 @@ const toSeat = (h: HolderRow): SeatRow => ({ id: h.id, roleId: h.roleId, label: 
 
 /** The seats of one role, read fresh, in stored order: which of them a raise from the floor goes to. */
 export async function roleSeats(companyId: string, roleId: string): Promise<SeatRow[]> {
+  // bounded: one role's seats
   const rows = await getDb().orgRoleHolder.findMany({ where: { companyId, roleId }, select: seat });
   return rows.map(toSeat);
 }
@@ -18,7 +20,7 @@ export async function roleSeats(companyId: string, roleId: string): Promise<Seat
 /** Every seat of one company, by sort. */
 export function loadSeats(companyId: string): Promise<SeatRow[]> {
   return memo("seats", companyId, async () => {
-    const rows = await getDb().orgRoleHolder.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: seat });
+    const rows = await readAll((page) => getDb().orgRoleHolder.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: seat, ...page }), byId);
     return rows.map(toSeat);
   });
 }
