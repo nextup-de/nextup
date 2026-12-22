@@ -1,5 +1,5 @@
 # NextUp brain. Built from this folder: docker build -t nextup-brain:local services/brain
-FROM ghcr.io/astral-sh/uv:0.11-python3.12-trixie-slim AS build
+FROM ghcr.io/astral-sh/uv:0.14-python3.12-trixie-slim AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /srv
 COPY pyproject.toml uv.lock ./
