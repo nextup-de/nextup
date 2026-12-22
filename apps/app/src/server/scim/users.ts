@@ -4,6 +4,7 @@ import type { DirectoryEntry } from "@nextup/contracts/public";
 import { Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
+import { isConsoleAdmin } from "@/server/console-admin";
 import { applyDirectoryDelta, deactivateUser } from "@/server/directory/apply";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
 import type { DirectoryCounts } from "@/features/directory";
@@ -127,6 +128,10 @@ async function update(token: ResolvedToken, id: string, build: (current: ScimDoc
   const entry = toDirectoryEntry(build(docOf(f)), { managerSubject: await managerResolver(token.companyId), subject: f.subject ?? undefined });
   // An unlinked user is found again by its email, so a change of it cannot be applied until it is linked.
   if (!f.subject && entry.email?.toLowerCase() !== f.row.email.toLowerCase()) throw new ScimFailure(400, "mutability", "The email of a user without a SCIM link cannot be changed.");
+  // Said aloud here: the directory plan would leave the address as it is without a word.
+  if (entry.email && entry.email.toLowerCase() !== f.row.email.toLowerCase() && (await isConsoleAdmin(token.companyId, id))) {
+    throw new ScimFailure(400, "mutability", "The email of an IT console admin cannot be changed here. Take away their console access first.");
+  }
   await apply(token, entry);
   const after = await find(token.companyId, id);
   if (!after) throw notFound();

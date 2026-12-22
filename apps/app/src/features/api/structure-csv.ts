@@ -31,7 +31,7 @@ export type ImportMessage = Extract<MessageKey, `settingsImport.err${string}`>;
 /** `line` 0 and `column` "" for an error that belongs to the whole file. */
 export type CsvError = { file: FileKind; line: number; column: string; message: ImportMessage; values?: Record<string, string | number> };
 
-export type MemberRow = { id: string; name: string; email: string; dept: string; role: string; locale: string | null; active: boolean };
+export type MemberRow = { id: string; name: string; email: string; dept: string; role: string; locale: string | null; active: boolean; /** An IT console admin: an import never changes their role. */ isStackAdmin?: boolean };
 export type Current = Knowledge & { members: MemberRow[] };
 export type RoleRef = { unitKey: string; title: string };
 
@@ -294,6 +294,7 @@ function checkMembers(c: Check, table: Table | null, { roleRefs, curRoleRefById 
       if (!su !== !st) fail("members", r.line, su ? "seat_role_title" : "seat_unit_key", "settingsImport.errSeatPair");
       else if (su && !roleRefs.has(roleId({ unitKey: su, title: st }))) fail("members", r.line, "seat_role_title", "settingsImport.errSeatUnknown", { value: `${su} / ${st}` });
       else if (su && cur && !cur.active) fail("members", r.line, "email", "settingsImport.errInactive");
+      if (cur?.isStackAdmin && role !== "" && role !== cur.role) fail("members", r.line, "app_role", "settingsImport.errConsoleAdmin");
       if (errors.length > before) continue;
       const final = role || cur?.role || "member";
       const wasManager = Boolean(cur?.active && cur.role === "manager");

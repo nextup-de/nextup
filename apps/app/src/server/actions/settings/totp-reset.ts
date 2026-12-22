@@ -1,12 +1,13 @@
 "use server";
 // Reset a lost second factor. A manager of the company resets another manager; a stack
-// admin resets anyone of the company in /admin People. Both clear the sealed secret and the
+// admin resets anyone of the company in /admin People, and only there another console admin. Both clear the sealed secret and the
 // enrolment time, so the person enrols again at their next code login. Nothing else changes.
 import { revalidatePath } from "next/cache";
 import { companyPrefix, singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { isAdmin } from "@/server/admin-auth";
+import { isConsoleAdmin } from "@/server/console-admin";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { consoleActor, recordAudit, settingsActor } from "@/server/audit/record";
 import { z } from "zod";
@@ -15,7 +16,7 @@ import { type ActionResult, fail, ok } from "../result";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 
-export type TotpResetResult = ActionResult<null, "settings.totpResetForbidden" | "settings.totpResetSelf" | "settings.totpResetNone" | "settings.totpResetAudit"> | BadInput;
+export type TotpResetResult = ActionResult<null, "settings.totpResetForbidden" | "settings.totpResetSelf" | "settings.totpResetNone" | "settings.totpResetAudit" | "settings.memberConsoleAdmin"> | BadInput;
 
 export type AdminTotpResetState = { saved?: boolean; error?: string };
 
@@ -32,7 +33,7 @@ const logReset = () => console.info(`[auth] totp reset ${new Date().toISOString(
 /** Clears the second factor of `userId` inside `companyId`; false when no such enrolled person. */
 async function clear(companyId: string, userId: string, onlyManagers: boolean, client: Pick<Tx, "user"> = getDb()): Promise<boolean> {
   const { count } = await client.user.updateMany({
-    where: { id: userId, companyId, totpEnabledAt: { not: null }, ...(onlyManagers ? { role: "manager" } : {}) },
+    where: { id: userId, companyId, totpEnabledAt: { not: null }, ...(onlyManagers ? { role: "manager", isStackAdmin: false } : {}) },
     data: { totpSecretSealed: null, totpEnabledAt: null },
   });
   if (count === 0) return false;
@@ -59,6 +60,7 @@ export async function resetTotpAction(slug: string, userId: string): Promise<Tot
   const admin = await companyAdminOf(slug);
   if (!admin) return fail("settings.totpResetForbidden");
   if (userId === admin.userId) return fail("settings.totpResetSelf");
+  if (await isConsoleAdmin(admin.companyId, userId)) return fail("settings.memberConsoleAdmin");
   const reset = await audited(
     admin.companyId,
     (cleared: boolean) =>

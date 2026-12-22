@@ -17,6 +17,7 @@ import { companySeed } from "@/lib/db/companies";
 import type { Seed } from "@/features/demo/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
+import { isConsoleAdmin } from "@/server/console-admin";
 import { deactivateUser } from "@/server/directory/apply";
 import { pseudonymOf } from "@/lib/db/pseudonymise";
 import { hasVerifiedEmail } from "@/features/privacy/export";
@@ -153,6 +154,7 @@ export async function issueMemberCodeAction(_prev: CodeState | null, form: FormD
     select: { id: true, name: true },
   });
   if (!user) return fail(await say("settings.memberNoSuchPerson"));
+  if (await isConsoleAdmin(manager.companyId, user.id)) return fail(await say("settings.memberConsoleAdmin"));
 
   const code = generateLoginCode(manager.slug);
   const saved = await audited(
@@ -180,6 +182,7 @@ export async function setMemberRoleAction(_prev: RoleState | null, form: FormDat
   if (!manager) return fail(await say("settings.memberForbidden"));
   const userId = String(form.get("userId") ?? "");
   const role = String(form.get("role") ?? "");
+  if (await isConsoleAdmin(manager.companyId, userId)) return fail(await say("settings.memberConsoleAdmin"));
 
   const members = await membersOf(manager.companyId);
   const problem = roleChangeProblem(members, manager.userId, userId, role);
@@ -329,6 +332,7 @@ export async function deactivateMemberAction(_prev: RemoveState | null, form: Fo
   const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
   if (!user) return fail(await say("settings.memberNoSuchPerson"));
   if (!user.active) return fail(await say("settings.memberInactiveAlready", { name: user.name }));
+  if (await isConsoleAdmin(manager.companyId, userId)) return fail(await say("settings.memberConsoleAdmin"));
   // The user switch-off and the audit row commit together; the hand-over of open cases follows (idempotent events).
   let failed = false;
   await deactivateUser(manager.companyId, userId, new Date(), async (tx) => {
@@ -351,6 +355,7 @@ export async function deactivateMemberAction(_prev: RemoveState | null, form: Fo
 /**
  * Switches an inactive person on again. Their old login code is cleared, so a code that was lost is not
  * silently valid again: a manager issues a new one. Their seats stay vacant until someone links them.
+ * A console admin may come back this way too: with no code they cannot sign in until the console issues one.
  */
 export async function reactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
   if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
@@ -418,6 +423,7 @@ export async function saveMemberDetailsAction(_prev: EditState | null, form: For
     select: { name: true, email: true, entraOid: true, directorySyncedAt: true },
   });
   if (!user) return fail(await say("settings.memberNoSuchPerson"));
+  if (await isConsoleAdmin(admin.companyId, userId)) return fail(await say("settings.memberConsoleAdmin"));
   const pseudonymisedAt = (await pseudonymOf(admin.companyId, [userId])).get(userId)?.at ?? null;
   const email = input.email.trim().toLowerCase();
   const taken = email !== "" && (await getDb().user.findFirst({
