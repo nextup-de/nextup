@@ -68,6 +68,7 @@ export async function raisesFor(
   });
   if (raises.length === 0) return [];
 
+  // bounded: at most one notice per raise read above
   const notices = await getDb().caseEvent.findMany({
     where: {
       companyId: { in: ids },
