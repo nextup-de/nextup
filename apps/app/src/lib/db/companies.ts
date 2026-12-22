@@ -136,6 +136,7 @@ export async function companySeed(row: { id: string; seedJson: unknown; stage?: 
   const [knowledge, rules, loop, calendar, movSince, approvals, managers] = await Promise.all([
     loaded ?? loadKnowledge(row.id), loadCompanyRules(row.id), loadLoopRules(row.id), loadCalendar(row.id), loadMovSinceDay(row.id), loadApprovalConfig(row.id),
     // The people with the app role manager: the fallback seat of a company without a review or triage role is theirs.
+    // bounded: the company's admins (role manager), a handful
     getDb().user.findMany({ where: { companyId: row.id, role: "manager", active: true }, select: { id: true }, orderBy: { id: "asc" } }),
   ]);
   // A demo company runs on the simulated day; every other stage on the working-day calendar.

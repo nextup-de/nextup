@@ -12,6 +12,7 @@ const stageOf = (v: unknown): string | null => (typeof v === "string" ? v : null
 
 /** The company's stage moves, oldest first: `changes.stage.{before,after}` of each stage audit row. */
 export async function stageMoves(companyId: string): Promise<StageMove[]> {
+  // bounded: a company moves stage a few times in its life
   const rows = await getDb().auditEvent.findMany({
     where: { companyId, action: STAGE_ACTION },
     orderBy: [{ at: "asc" }, { id: "asc" }],
