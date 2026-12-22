@@ -10,9 +10,6 @@ import { isAboveCeiling, redact } from "@/features/assist/redact";
 import { maskAddressed } from "@/features/ai/names";
 import type { Level } from "@/features/assist/classify";
 import type { Turn } from "@/features/assist/draft";
-import { emptyLog } from "@/features/cases/events";
-import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
 import type { Locale } from "@/i18n";
 import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
@@ -21,10 +18,9 @@ import { brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/f
 import { findTenant } from "@/features/tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
-import { dbLedger, type Estimate, type Ledger, type Unknown } from "@/server/agent/ledger";
 import { brainTarget } from "@/server/brain-health";
-import { loadLogForSlug } from "@/lib/db/events";
-import { casesFor, type Audience } from "@/server/ideas";
+import { callBrain, type Counted } from "@/server/brain-transport";
+import { loadCompanyLog, type IdeaCompany } from "@/server/ideas";
 
 // On a CPU-only server the model takes tens of seconds; past this the person should not wait.
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -58,9 +54,9 @@ export function brainConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
 export type BrainPolicy = { patterns: readonly string[]; ceiling: Level };
 
 // Every failure is null, this one too: without the company there is no request to make.
-export async function companyFor(slug: string, policy: BrainPolicy, audience?: Audience) {
+export async function companyFor(slug: string, policy: BrainPolicy, idea?: IdeaCompany) {
   try {
-    return await loadCompany(slug, policy, audience);
+    return await loadCompany(slug, policy, idea);
   } catch (err) {
     console.error("[brain]", slug, "company not loaded", err instanceof Error ? err.name : "failed");
     return null;
@@ -69,16 +65,14 @@ export async function companyFor(slug: string, policy: BrainPolicy, audience?: A
 
 // What every call sends along: the company's name, its routing map, its goals and what was raised
 // before - newest cases first, then the known problems - with the redaction for that company. A goal
-// or an earlier item marked above the ceiling stays home. With an audience (the studio, where the
-// answer goes straight back to the author) only the cases they may open go out; without one (routing
-// at publish, a project's plan and check-in) the whole company's.
-async function loadCompany(slug: string, policy: BrainPolicy, audience?: Audience) {
+// or an earlier item marked above the ceiling stays home. With `idea` (the studio, where the
+// answer goes straight back to the author; the turn loaded it once) only the cases the author may open go out;
+// without it (routing at publish, a project's plan and check-in) the whole company's.
+async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany) {
   const tenant = await findTenant(slug);
   if (!tenant) return null;
-  const seed = await seedFor(slug);
-  const log = (hasDatabase() ? await loadLogForSlug(slug) : null) ?? emptyLog();
-  const state = reduce(seed, log);
-  const cases = [...(audience === undefined ? state.cases : await casesFor(state, audience))].sort((a, b) => b.raisedDay - a.raisedDay);
+  const { seed, log, state } = idea ?? (await loadCompanyLog(slug));
+  const cases = [...(idea ? idea.cases : state.cases)].sort((a, b) => b.raisedDay - a.raisedDay);
   const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" }))];
   // Directory names first ("Herr Thomas Becker" -> "Herr [role]"), then any surname after a form of address.
   const clean = (text: string) => {
@@ -149,101 +143,22 @@ export function withLlm(gate: AiGate, opts: BrainOptions, body: object): object 
   return llm === "none" ? body : { ...body, llm };
 }
 
-export type Counted = { model: string; tokens_in: number; tokens_out: number };
-
-/** The brain's own model, when the request names none (a `local` choice, a mock or a demo company): what the estimate is priced as. The agent's calls use the same word. */
-const STACK_MODEL = "brain-stack";
-
 /** The most a purpose's answer can run to, in tokens, for the estimate that is reserved before the call: generous, since the cap is a ceiling on what is reserved. */
-const MAX_OUT_TOKENS: Record<string, number> = { routing: 600, read: 1500, coach: 2500, plan: 1200, checkin: 1200 };
-const DEFAULT_MAX_OUT_TOKENS = 2000;
+const MAX_OUT_TOKENS = { routing: 600, read: 1500, coach: 2500, plan: 1200, checkin: 1200 } as const;
+type Purpose = keyof typeof MAX_OUT_TOKENS;
 
-/** The usage a failed or invalid answer may still carry: the counts the brain reported before it failed. */
-function countsOf(raw: unknown): { model: string; tokensIn: number; tokensOut: number } | null {
-  if (typeof raw !== "object" || raw === null) return null;
-  const r = raw as Record<string, unknown>;
-  const n = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
-  const tokensIn = n(r.tokens_in);
-  const tokensOut = n(r.tokens_out);
-  return tokensIn === null || tokensOut === null ? null : { model: typeof r.model === "string" ? r.model.slice(0, 200) : "", tokensIn, tokensOut };
-}
-
-/** What a call may cost at most: the model the request names (the company's own) or the brain's, the request's size in tokens and the purpose's longest answer. */
-function estimateOf(purpose: string, body: unknown): Estimate {
-  const llm = typeof body === "object" && body !== null ? (body as { llm?: { model?: unknown } }).llm : undefined;
-  return {
-    model: typeof llm?.model === "string" && llm.model !== "" ? llm.model : STACK_MODEL,
-    tokensIn: Math.ceil(JSON.stringify(body).length / 3),
-    tokensOut: MAX_OUT_TOKENS[purpose] ?? DEFAULT_MAX_OUT_TOKENS,
-  };
-}
-
-/**
- * `timeoutMs`: how long this call waits; left out, BRAIN_TIMEOUT_MS or the default (the agent's longer calls pass their own).
- *
- * No call without a reserved budget: on a database the estimate is reserved first under the company's lock, and a call that would use the
- * month's cap up is refused (null, nothing is sent). Afterwards the reservation is settled with what the brain reported, released when the brain refused
- * before any model ran (a 4xx without counts), or kept as the month's cost when the usage is unknown (a timeout, a 5xx, an unreadable answer). Without a
- * database nothing is counted anywhere, so nothing is reserved. `ledger`: for tests.
- */
-export async function post<T extends Counted>(slug: string, purpose: string, path: string, body: unknown, schema: z.ZodType<T>, signal?: AbortSignal, doFetch: typeof fetch = fetch, timeoutMs?: number, ledger: Ledger = dbLedger): Promise<T | null> {
-  const url = process.env.BRAIN_URL, key = process.env.BRAIN_API_KEY;
-  if (!url || !key) return null;
-  let reservation: Awaited<ReturnType<Ledger["reserve"]>> = null;
-  if (hasDatabase()) {
-    const company = await companyBySlug(slug, { id: true }).catch(() => null);
-    if (!company) return null; // without the company there is nothing to count the call against
-    reservation = await ledger.reserve(company.id, purpose, estimateOf(purpose, body));
-    if (!reservation) {
-      console.error("[brain]", slug, path, "no budget left for this call");
-      return null;
-    }
-  }
-  const started = Date.now();
-  const spent = () => Date.now() - started;
-  const keep = (why: Unknown) => reservation?.keep(spent(), why).catch(() => undefined);
-  const timeout = AbortSignal.timeout(timeoutMs ?? (Number(process.env.BRAIN_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS));
-  let res: Response;
-  try {
-    res = await doFetch(url.replace(/\/$/, "") + path, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key },
-      body: JSON.stringify(body),
-      cache: "no-store",
-      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-    });
-  } catch (err) {
-    const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
-    console.error("[brain]", slug, path, err instanceof Error ? err.name : "failed");
-    await keep(timedOut ? "timeout" : "disconnect");
-    return null;
-  }
-  let raw: unknown = null;
-  try {
-    raw = await res.json();
-  } catch {
-    raw = null;
-  }
-  if (!res.ok) {
-    console.error("[brain]", slug, path, "status", res.status);
-    const counts = countsOf(raw);
-    if (counts) await reservation?.settle({ ...counts, latencyMs: spent() }).catch(() => undefined);
-    else if (res.status >= 400 && res.status < 500) await reservation?.release().catch(() => undefined);
-    else await keep("server-error");
-    return null;
-  }
-  const answer = schema.safeParse(raw);
-  if (!answer.success) {
-    console.error("[brain]", slug, path, "unexpected answer");
-    const counts = countsOf(raw);
-    if (counts) await reservation?.settle({ ...counts, latencyMs: spent() }).catch(() => undefined);
-    else await keep("unreadable");
-    return null;
-  }
-  await reservation?.settle({ model: answer.data.model, tokensIn: answer.data.tokens_in, tokensOut: answer.data.tokens_out, latencyMs: spent() }).catch((err: unknown) => {
-    console.error("[brain]", slug, path, "usage not settled", err instanceof Error ? err.name : "failed");
+/** One call for the app's own purposes, counted against the company when there is a database (./brain-transport.ts). */
+export function post<T extends Counted>(slug: string, purpose: Purpose, path: string, body: object, schema: z.ZodType<T>, signal: AbortSignal | undefined, opts: BrainOptions = {}): Promise<T | null> {
+  return callBrain({
+    tag: "[brain]", slug, purpose, path, body, schema, signal, fetch: opts.fetch,
+    maxOutTokens: MAX_OUT_TOKENS[purpose],
+    timeoutMs: Number(process.env.BRAIN_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS,
+    account: async () => {
+      if (!hasDatabase()) return "uncounted";
+      const company = await companyBySlug(slug, { id: true }).catch(() => null);
+      return company && { companyId: company.id };
+    },
   });
-  return answer.data;
 }
 
 // At publish: the routing row that owns the idea and whether it was raised before.
@@ -255,18 +170,18 @@ export async function askBrain(gate: AiGate, slug: string, idea: { title: string
   const req = brainRequest(co.tenant.name, { title: text[0], body: text[1] }, co.seed.routes, co.seed.depts, co.known);
   const body = withLlm(gate, opts, req);
   if (!body) return null;
-  const answer = await post(slug, "routing", "/v1/route", body, RouteAnswer, undefined, opts.fetch);
+  const answer = await post(slug, "routing", "/v1/route", body, RouteAnswer, undefined, opts);
   return answer ? fromBrain(answer, req) : null;
 }
 
 // In the studio, on every message: the model's reading of the idea - what the raise page shows.
 export async function askBrainRead(
   gate: AiGate, slug: string,
-  input: { idea: { title: string; body: string }; affected: number; attachments: number; skip: readonly string[]; previous: Reading | null; audience: Audience; locale: Locale },
+  input: { idea: { title: string; body: string }; affected: number; attachments: number; skip: readonly string[]; previous: Reading | null; company: IdeaCompany; locale: Locale },
   policy: BrainPolicy, signal?: AbortSignal, opts: BrainOptions = {},
 ): Promise<Reading | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy, input.audience);
+  const co = await companyFor(slug, policy, input.company);
   const text = co?.cleanAll([input.idea.title, input.idea.body, ...input.skip]);
   if (!co || !text) return null;
   const req = readRequest(co.tenant.name, { title: text[0], body: text[1] }, co.seed.routes, co.seed.depts, co.known, {
@@ -276,7 +191,7 @@ export async function askBrainRead(
   });
   const body = withLlm(gate, opts, req);
   if (!body) return null;
-  const answer = await post(slug, "read", "/v1/read", body, ReadReply, signal, opts.fetch);
+  const answer = await post(slug, "read", "/v1/read", body, ReadReply, signal, opts);
   if (!answer) return null;
   const { tokens_in: _in, tokens_out: _out, ...reading } = answer;
   return readingFrom(reading, req);
@@ -284,11 +199,11 @@ export async function askBrainRead(
 
 // In the studio: one coach turn, working from the reading the page shows.
 export async function askBrainCoach(
-  gate: AiGate, slug: string, input: { idea: { title: string; body: string }; turns: readonly Turn[]; reading: Reading; audience: Audience; locale: Locale },
+  gate: AiGate, slug: string, input: { idea: { title: string; body: string }; turns: readonly Turn[]; reading: Reading; company: IdeaCompany; locale: Locale },
   policy: BrainPolicy, signal?: AbortSignal, opts: BrainOptions = {},
 ): Promise<CoachAnswer | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy, input.audience);
+  const co = await companyFor(slug, policy, input.company);
   const text = co?.cleanAll([input.idea.title, input.idea.body, ...input.turns.map((t) => t.text)]);
   const reading = co ? maskedReading(input.reading, co.cleanAll) : null;
   if (!co || !text || !reading) return null;
@@ -296,7 +211,7 @@ export async function askBrainCoach(
   const req = coachRequest(co.tenant.name, { title: text[0], body: text[1] }, turns, reading, co.known, co.seed.routes, co.seed.depts, co.goals, input.locale);
   const body = withLlm(gate, opts, req);
   if (!body) return null;
-  return post(slug, "coach", "/v1/coach", body, CoachReply, signal, opts.fetch);
+  return post(slug, "coach", "/v1/coach", body, CoachReply, signal, opts);
 }
 
 // In a discussion: the draft of the check-in that ends the round under way. `weak`: the dials the
@@ -314,6 +229,6 @@ export async function askBrainCheckin(gate: AiGate, slug: string, caseId: string
   const req = checkinRequest(co.tenant.name, clean, said.map((s, i) => ({ who: s.who, text: text[i + 3] })), weak);
   const body = withLlm(gate, opts, req);
   if (!body) return null;
-  const answer = await post(slug, "checkin", "/v1/checkin", body, CheckinReply, undefined, opts.fetch);
+  const answer = await post(slug, "checkin", "/v1/checkin", body, CheckinReply, undefined, opts);
   return answer ? { next: answer.next, open: answer.open, note: answer.note, version: answer.version } : null;
 }
