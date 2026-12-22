@@ -30,6 +30,7 @@ import { loadAiBudget } from "@/lib/db/ai-usage";
 import { recordAiCall } from "@/server/ai/record-call";
 import { loadAssistSettings, purgeAssistTurns, recordTurns, type AssistSettings } from "@/lib/db/assist";
 import { searchDocumentsFor } from "@/server/assist-search";
+import { BODY_MAX, readJson } from "@/server/request-body";
 import { clientKey, throttle } from "@/server/throttle";
 import { streamingFor } from "@/server/ai";
 import { brainTarget } from "@/server/brain-health";
@@ -81,7 +82,9 @@ export async function POST(request: Request, { params }: Ctx) {
   const slow = (await throttle("assistAsk", tenant.slug + ":" + who)) ?? (await throttle("assistAskAll", tenant.slug));
   if (slow) return json({ error: slow }, 429);
 
-  const parsed = Body.safeParse(await request.json().catch(() => null));
+  const sent = await readJson(request, BODY_MAX.assist);
+  if (!sent.ok && sent.reason === "too-large") return json({ error: "This question is too long." }, 413);
+  const parsed = Body.safeParse(sent.ok ? sent.value : null);
   if (!parsed.success) return json({ error: "Ask a question of a few words." }, 400);
   const { question, sessionId, history, caseId } = parsed.data;
   let idea: string | undefined;
