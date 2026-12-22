@@ -1,5 +1,5 @@
 "use client";
-// One message of the idea studio (lib/use-idea-studio.ts): make sure a draft exists, stream the score and the
+// One message of the idea studio (useIdeaStudio.ts): make sure a draft exists, stream the score and the
 // coach, then reload the draft. Also the messages on their way, which outlive the page that sent them, and the
 // one a reload lost.
 import type { Dispatch, RefObject, SetStateAction } from "react";
@@ -15,10 +15,10 @@ import { withoutSkipped } from "@/features/ideas/raise";
 import type { Reading } from "@/features/ideas/reading";
 import type { Coach, Phase, Progress, Timings } from "@/features/ideas/progress";
 import { DEFAULT_TIMINGS, finished, learn, startProgress } from "@/features/ideas/progress";
-import { localDrafts } from "@/lib/idea-drafts";
+import { localDrafts } from "@/components/ideas/studio/localDrafts";
 import { dataOrNull } from "@/server/actions/result";
 import { createIdeaDraftAction, discardIdeaDraftAction, saveIdeaDraftAction } from "@/server/actions/ideas";
-import type { EvalRun, Live, Recovered, Sending, Sent } from "@/lib/use-idea-studio";
+import type { EvalRun, Live, Recovered, Sending, Sent } from "@/components/ideas/studio/useIdeaStudio";
 
 // How long each phase took here before, so the orb's bars and "seconds left" follow this company's real waits.
 const TIMINGS_KEY = "nextup:eval-timings";
@@ -93,6 +93,7 @@ export async function sendTurn(c: TurnCtx, text: string, meta: TurnMeta): Promis
   let id = draft?.id ?? null;
   if (!id) {
     id = serverMode ? (dataOrNull(await createIdeaDraftAction({ slug }))?.id ?? null) : localDrafts.create(mine);
+    // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
     if (!id) { setEvalRun(null); setError("Could not start a draft. Sign in again and retry."); return "failed"; }
     if (serverMode && (meta.affected.length || meta.attachments)) await saveIdeaDraftAction({ slug, id, affected: meta.affected, attachments: meta.attachments });
     else if (!serverMode) localDrafts.saveMeta(mine, id, meta);
@@ -122,6 +123,7 @@ export async function sendTurn(c: TurnCtx, text: string, meta: TurnMeta): Promis
     if (!here()) return "failed";
     setEvalRun(null);
     setSending(null);
+    // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
     setError((e as Error).message || "The coach could not answer just now.");
     // A first message's draft stays open, so sending it again does not start another.
     if (!draft) setDraft(await load(draftId));

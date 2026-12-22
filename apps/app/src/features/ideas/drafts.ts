@@ -1,6 +1,6 @@
 // An idea draft as the studio shows it, and the one function that scores it - shared by the
 // server (lib/db/ideas.ts, the turn route, publishing) and the browser-only demo store
-// (lib/idea-drafts.ts), so both sides always agree on the number. Pure.
+// (components/ideas/studio/localDrafts.ts), so both sides always agree on the number. Pure.
 import type { Turn } from "@/features/assist/draft";
 import type { CaseProposal } from "@/features/cases/events/case";
 import type { SpendRule } from "@/features/demo/types";

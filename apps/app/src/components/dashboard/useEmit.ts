@@ -8,7 +8,7 @@ import { isSampleId } from "@/features/demo/sample-data";
 import type { Seed } from "@/features/demo/types";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { updateLog } from "@/lib/demo-log";
-import { trackCaseEvent } from "@/lib/test-analytics";
+import { trackCaseEvent } from "@/components/testing/track";
 import { appendEventAction, type AppendOutcome } from "@/server/actions/events";
 import type { DemoContext } from "./DemoProvider";
 
@@ -22,7 +22,7 @@ export function useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, 
   // optimistically (synchronously, so act.raise can return its id) and then persists it.
   // Resolves with the server's answer once it has one (at once in local mode); most callers do not wait for it.
   return useCallback((type: AppEventType, target: string | null, payload?: EventPayload, id?: string, draftId?: string): Promise<AppendOutcome> => {
-    trackCaseEvent(type, payload); // a user test's funnel step; a no-op outside one (lib/test-analytics.ts)
+    trackCaseEvent(type, payload); // a user test's funnel step; a no-op outside one (components/testing/track.ts)
     // The label this event goes out under, by the server's rule: a raise as the member chose, their
     // own case under the label it was raised with. In server mode the server decides again; this is the optimistic copy.
     const own = target ? S.cases.find((c) => c.id === target) : undefined;

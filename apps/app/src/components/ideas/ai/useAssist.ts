@@ -61,6 +61,7 @@ export function useAssist(slug: string, about?: { caseId: string; idea?: string 
       if (!res.ok || !res.body) {
         const err = (await res.json().catch(() => ({}))) as { error?: string; off?: boolean };
         if (err.off) { setV((s) => ({ ...s, status: "idle", available: false })); return "off"; }
+        // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
         setV((s) => ({ ...s, status: "error", note: err.error ?? "The assistant could not answer just now. You can still raise it." }));
         return "asked";
       }
@@ -89,6 +90,7 @@ export function useAssist(slug: string, about?: { caseId: string; idea?: string 
         }
       }
     } catch (e) {
+      // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
       if ((e as Error).name !== "AbortError") setV((s) => ({ ...s, status: "error", note: "The assistant could not answer just now. You can still raise it." }));
     }
     return "asked";

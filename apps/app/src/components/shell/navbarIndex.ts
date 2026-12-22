@@ -4,7 +4,7 @@ import type { DemoContext } from "@/components/dashboard/DemoProvider";
 import { canOpen, inboxIdeas } from "@/components/dashboard/derive";
 import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewStatus } from "@/features/cases/rows";
 import { onDeskOf } from "@/features/cases/selectors";
-import { caseHay, ideaHay, type SearchItem } from ".";
+import { caseHay, ideaHay, type SearchItem } from "@/features/search";
 
 type NavCase = { status: OverviewStatus; step: number; open: boolean; late: boolean; yourMove: boolean; desk: string; days: number };
 export type NavHit = SearchItem & { href: string; case: NavCase | null };
@@ -28,6 +28,7 @@ export function navbarIndex(ctx: DemoContext): NavHit[] {
   }
   // A manager's decisions owed (the Inbox's ideas): open there, at the Decision step.
   for (const i of inboxIdeas(ctx)) {
+    // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
     index.push({ kind: "Idea", group: 1, title: i.title, sub: [i.proposedBy, "Waiting for your decision"].filter(Boolean).join(" · "),
       hay: ideaHay(i, ctx.S.problems, seed.depts), right: me, go: { view: "leader", id: i.id }, href: ctx.href("/inbox?id=" + encodeURIComponent(i.id)),
       case: { status: "move", step: 3, open: true, late: false, yourMove: true, desk: me, days: i.wait } });
