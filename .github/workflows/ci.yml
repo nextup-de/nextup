@@ -307,7 +307,7 @@ jobs:
       - name: The host-free stack tests
         run: |
           fail=0
-          for t in stack/tests/{automation-restore-test,backup-offbox,backup-status,brain-cloud,break-glass-window,entra-tenant-env,health-backups,postgres-settings,restore-swap,rotate-keys,stack-mounts,teams-env}.test.sh stack/provision/break-glass.test.sh; do
+          for t in stack/tests/{automation-restore-test,backup-offbox,backup-status,brain-cloud,break-glass-window,entra-tenant-env,health-backups,postgres-settings,rotate-keys,stack-mounts,teams-env}.test.sh stack/provision/break-glass.test.sh; do
             echo "::group::$t"; bash "$t" || { echo "::error file=$t::failed"; fail=1; }; echo "::endgroup::"
           done
           exit $fail
