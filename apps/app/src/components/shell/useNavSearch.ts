@@ -2,8 +2,8 @@
 // The state of the simple shell's search (NavSearch): the filter, the cursor and what was opened last; what the card
 // lists for the text typed, or the suggestions; and the keys. ↑↓ move, ↵ opens, esc clears the text, then closes.
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDemo, useSearchText, useShellState } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { runSearch, tokens } from "@/features/search";
@@ -16,8 +16,9 @@ type Section = { label: string; items: NavHit[] };
 
 export function useNavSearch() {
   const ctx = useDemo(), router = useRouter();
+  const q = useSearchText();
   const t = useT();
-  const open = ctx.pop === "search";
+  const open = useShellState().pop === "search";
   const input = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<Filter>("all"), [cursor, setCursor] = useState(0);
   const [recent, setRecent] = useState<string[]>([]); // hrefs, newest first
@@ -25,8 +26,8 @@ export function useNavSearch() {
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) { setWasOpen(open); if (!open) { setFilter("all"); setCursor(0); } }
 
-  const index = navbarIndex(ctx);
-  const query = ctx.q.trim();
+  const index = useMemo(() => navbarIndex(ctx), [ctx]);
+  const query = q.trim();
   const toks = tokens(query);
   const matches = runSearch(index, query, { perGroup: Infinity, total: Infinity });
   const count = (f: Filter) => (f === "all" ? matches.length : matches.filter((r) => r.kind === f).length);
@@ -64,7 +65,7 @@ export function useNavSearch() {
     if (e.nativeEvent.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault(); e.nativeEvent.stopImmediatePropagation(); // the provider's Escape would close everything at once
-      if (ctx.q) { ctx.setQ(""); setCursor(0); } else close();
+      if (q) { ctx.setQ(""); setCursor(0); } else close();
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (items.length) setCursor((active + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length);
@@ -73,5 +74,5 @@ export function useNavSearch() {
     }
   };
 
-  return { open, input, list, filter, setCursor, query, toks, matches, count, sections, items, active, close, pick, choose, onKey };
+  return { q, open, input, list, filter, setCursor, query, toks, matches, count, sections, items, active, close, pick, choose, onKey };
 }

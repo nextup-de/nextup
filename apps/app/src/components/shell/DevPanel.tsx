@@ -7,7 +7,7 @@
 // On the static demo the demo controls sit right under it (DemoControls.tsx).
 // Its state in useDevPanel.ts; the "Inbox of" seats in deskPicks.ts.
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
 import { meOfSeat } from "@/features/auth/identity";
 import { inboxOf } from "@/features/cases/selectors";
 import { DOTS_RANGE } from "@/features/design/dots";
@@ -21,7 +21,8 @@ import styles from "./DevPanel.module.css";
 
 export function DevPanel() {
   const ctx = useDemo();
-  const { seed, S, role, persona, demo, dev, setDev, leadAs, motion, setMotion, roundCorners, setRoundCorners, blackAccent, setBlackAccent, dots, dotsCustom, setDots, resetDots } = ctx;
+  const { seed, S, role, persona, demo, setDev, leadAs, motion, setMotion, roundCorners, setRoundCorners, blackAccent, setBlackAccent, dots, dotsCustom, setDots, resetDots } = ctx;
+  const { dev } = useShellState();
   const { page, setPage, saved, setSaved, canSave, isDefault, box, canFill } = useDevPanel();
   const router = useRouter();
   // A running project led by whoever is looking, kept in this browser; it opens right away.

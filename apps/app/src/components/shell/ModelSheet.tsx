@@ -1,5 +1,5 @@
 "use client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemo, useSheet } from "@/components/dashboard/DemoProvider";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { useT } from "@/i18n/client";
 import { PersonFace } from "@/components/ui/elements";
@@ -20,7 +20,8 @@ export type Model = {
 /** The shared sheet drawn from its model: the move as heading, then options, people or a line of text, and the actions. */
 export function ModelSheet({ m }: { m: Model }) {
   const t = useT();
-  const { sheet, patchSheet, closeSheet } = useDemo();
+  const { patchSheet, closeSheet } = useDemo();
+  const sheet = useSheet();
   if (!sheet) return null;
 
   return (

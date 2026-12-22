@@ -35,7 +35,7 @@ export function navLabel(t: (key: MessageKey) => string, label: string): string 
 export function NavSearch({ children }: { children: (open: boolean) => React.ReactNode }) {
   const ctx = useDemo();
   const t = useT();
-  const { open, input, list, filter, setCursor, query, toks, matches, count, sections, items, active, close, pick, choose, onKey } = useNavSearch();
+  const { q, open, input, list, filter, setCursor, query, toks, matches, count, sections, items, active, close, pick, choose, onKey } = useNavSearch();
 
   const row = (r: NavHit, i: number) => {
     const c = r.case;
@@ -83,7 +83,7 @@ export function NavSearch({ children }: { children: (open: boolean) => React.Rea
         <div className={styles.searchSlot} aria-hidden={!open}>
           <input ref={input} id="nh-search" className={styles.searchInput} type="text" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="nav-search-list"
             aria-activedescendant={open && items[active] ? "nav-search-" + active : undefined} placeholder={t("shell.searchPlaceholder")} aria-label={t("shell.search")}
-            tabIndex={open ? 0 : -1} value={ctx.q} autoComplete="off" spellCheck={false} onChange={(e) => { ctx.setQ(e.target.value); setCursor(0); }} onKeyDown={onKey} />
+            tabIndex={open ? 0 : -1} value={q} autoComplete="off" spellCheck={false} onChange={(e) => { ctx.setQ(e.target.value); setCursor(0); }} onKeyDown={onKey} />
           {query && <button type="button" className={styles.searchClear} aria-label={t("shell.searchClear")} tabIndex={open ? 0 : -1} onClick={() => { ctx.setQ(""); setCursor(0); input.current?.focus(); }}>×</button>}
         </div>
       </div>
