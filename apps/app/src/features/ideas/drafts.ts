@@ -8,11 +8,11 @@ import type { Locale } from "@/i18n";
 import { benchmark, type Benchmark, type BenchmarkContext, type BenchmarkPart } from "./benchmarks";
 import { ideaFromTurns } from "./coach";
 import type { Reading } from "./reading";
+import type { DraftSummary } from "./types";
 import { cyrb53 } from "@/lib/utils/hash";
 
-export type DraftStatus = "draft" | "published" | "discarded";
+export type { DraftSummary } from "./types";
 export type DraftTurn = Turn & { id: string; overall: number | null; at: string; reading?: Reading | null };
-export type DraftSummary = { id: string; title: string; status: DraftStatus; overall: number; updatedAt: string; caseId: string | null };
 export type DraftView = DraftSummary & { scores: BenchmarkPart[]; affected: string[]; attachments: number; turns: DraftTurn[] };
 
 export const MAX_TURN = 2000; // characters in one message

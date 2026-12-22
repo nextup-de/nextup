@@ -1,6 +1,7 @@
 // Parse and check a company's Jira settings (Integration.settings, system "jira"). Pure: the stored
 // JSON or an admin's form in, a JiraSettings or a list of what is wrong out. The admin page shows
 // the errors as they are, so each one names its field.
+import { auditChanges, type AuditChanges } from "@/features/audit";
 import { STEP_COLUMNS } from "@/features/projects/types";
 import type { JiraFlavor, JiraSettings } from "./types";
 
@@ -102,3 +103,23 @@ export const isIssueKey = (v: unknown): v is string => typeof v === "string" && 
 export const epicLabel = (projectId: string): string => `nextup-${projectId}`;
 export const stepLabel = (stepId: string): string => `nextup-step-${stepId}`;
 export const REMOVED_LABEL = "nextup-removed";
+
+/**
+ * What a Jira save changed, for the audit row. The token and the integration account's email are
+ * secret fields: they show only as set, replaced or removed. `newSealed` is the sealed token of this
+ * save, or undefined when the token was left alone.
+ */
+export function jiraSaveChanges(
+  existing: { settings: unknown; hasSecret: boolean } | null,
+  settings: Record<string, unknown>,
+  newSealed: string | undefined,
+): AuditChanges {
+  const old = existing ? parseJiraSettings(existing.settings) : null;
+  const before = old?.ok ? { ...old.settings } : {};
+  const had = existing?.hasSecret ? "sealed" : null;
+  return auditChanges(
+    existing ? { ...before, token: had } : null,
+    { ...settings, token: newSealed !== undefined ? `new:${newSealed}` : had },
+    ["token", "email"],
+  );
+}
