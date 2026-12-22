@@ -42,7 +42,7 @@ function luhn(num: string): boolean {
 }
 
 // A date or a date range is not a phone number: "07.12. - 03.01.2027" was masked as one, and the
-// assistant then lost the start of the plant shutdown (TST-M365-LIVE F4).
+// assistant then lost the start of the plant shutdown.
 const DATE = String.raw`(?:\d{1,2}[./-]\d{1,2}(?:[./-](?:\d{4}|\d{2}))?\.?|\d{4}-\d{2}-\d{2})`;
 const DATES = new RegExp(String.raw`^${DATE}(?:\s*(?:-|/|bis|to)\s*${DATE})?$`);
 

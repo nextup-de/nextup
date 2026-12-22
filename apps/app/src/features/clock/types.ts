@@ -1,4 +1,4 @@
-// The company clock's types and constants (docs/plans CLK, D6/D8). Import-free, so lib/db can read them
+// The company clock's types and constants. Import-free, so lib/db can read them
 // without pulling in feature code; index.ts re-exports them with the calendar row parser.
 export const REGIONS = [
   "DE", "DE-BW", "DE-BY", "DE-BE", "DE-BB", "DE-HB", "DE-HH", "DE-HE", "DE-MV", "DE-NI", "DE-NW", "DE-RP", "DE-SL", "DE-SN", "DE-ST", "DE-SH", "DE-TH",

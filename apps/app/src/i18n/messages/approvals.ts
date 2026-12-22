@@ -1,12 +1,12 @@
-// Phase GAT, "Review and approvals" (plan REG, decision D13; plan GAT, D5, D31): every string of the review, the cost estimate, the approval
-// steps, the inbox items, the notices and the settings. GAT adds its keys to this file only; its mail and notice texts live here too,
+// Review and approvals: every string of the review, the cost estimate, the approval
+// steps, the inbox items, the notices and the settings. The mail and notice texts live here too,
 // never in `mail`. A notice has two keys, `<name>Subject` and `<name>Body`, the way caseNo's mails do.
 import { defineMessages } from "../define";
 
 export const approvals = defineMessages({
   en: {
     title: "Review and approvals",
-    // The review of a new idea (D12, D13, D14)
+    // The review of a new idea
     reviewStage: "With {role}",
     reviewPromise: "With {role} · answer by {date}",
     forward: "Forward",
@@ -16,19 +16,19 @@ export const approvals = defineMessages({
     reviewNoYes: "The review forwards; the desk says yes",
     reviewAuto: "Forwarded unreviewed after {days} working days",
     flagApprovals: "Approvals are likely after a yes ({eur} above the fast lane)",
-    // The cost estimate (D18)
+    // The cost estimate
     cost: "Cost estimate",
     costEur: "Euros",
     costBasis: "How it was estimated",
     costSave: "Save estimate",
     noBudgetCheck: "No budget check: no cost estimate",
-    // The yes sheet (D21)
+    // The yes sheet
     yesIfApproved: "Yes, if approved",
     approversNeeded: "Needs approval by: {list}",
     addApprover: "Add a role that must approve",
     onlyIfApproved: "This idea needs approval, so the yes waits for it",
     joinWaits: "Joins {project} once approved",
-    // The draft and the case page (D21, D22, D23, D33)
+    // The draft and the case page
     waitsForApproval: "Waits for approval",
     stepBudget: "Budget: {role}",
     stepCouncil: "Council: {name}",
@@ -51,10 +51,10 @@ export const approvals = defineMessages({
     needsNewApproval: "Needs a new approval: {list}",
     askMissingApproval: "Ask for the missing approval",
     approverMissing: "An approval rule names a role or council that no longer exists: {rule}",
-    // The inbox (D25)
+    // The inbox
     itemApprove: "Approve: {title}",
     itemCouncil: "Council {name}: {title}",
-    // The notices (D26)
+    // The notices
     mailForwardedSubject: "Your idea is now with {desk}",
     mailForwardedBody: "{desk} has your idea now and will answer it.",
     mailProvisionalSubject: "Yes, if approved: {title}",
@@ -69,7 +69,7 @@ export const approvals = defineMessages({
     reminderApprovalBody: "Your approval of this idea is due {when}.",
     reminderCouncilSubject: "Moved to the next council meeting: {title}",
     reminderCouncilBody: "The council did not answer on its meeting day. This idea is on the agenda of the next meeting, {when}.",
-    // Settings (D27)
+    // Settings
     navApprovals: "Approvals",
     approvalsLede: "Who looks at a new idea first, and who must approve a yes before the project can start.",
     reviewOn: "Review new ideas before the desk",
@@ -97,7 +97,7 @@ export const approvals = defineMessages({
     routeReviewNever: "Never",
     saved: "Saved",
     demoOff: "Saving is off in the demo",
-    // Why an action is refused (D31)
+    // Why an action is refused
     permReviewOnly: "Only the review seat can forward or send back a new idea.",
     permReviewNoYes: "A new idea in review cannot be decided yet: forward it to its desk first.",
     permSelfReview: "Nobody reviews their own idea.",

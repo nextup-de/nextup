@@ -1,5 +1,5 @@
 "use client";
-// The two-row panel at the top of a case: by when the answer is due, who has it now (HD19).
+// The two-row panel at the top of a case: by when the answer is due, who has it now.
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { useT } from "@/i18n/client";
 import { answerPromise } from "@/features/cases/promise";

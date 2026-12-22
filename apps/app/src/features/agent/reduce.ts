@@ -75,7 +75,7 @@ export function agentStateOf(log: EventLog, state: State, templates: TemplateMap
       case "agent.ran": {
         const runDay = typeof pl.runDay === "number" ? pl.runDay : ev.day;
         out.lastRunDay = out.lastRunDay === null ? runDay : Math.max(out.lastRunDay, runDay);
-        // The counts are a summary. Only a project's own entry, and only one that finished, moves that project's watermark (RES review).
+        // The counts are a summary. Only a project's own entry, and only one that finished, moves that project's watermark.
         for (const r of Array.isArray(pl.projectRuns) ? pl.projectRuns : []) {
           const run = projects[r.projectId];
           if (run && FINISHED_OUTCOMES.includes(r.outcome)) run.lastRun = { runDay, inputMark: r.inputMark, outcome: r.outcome };

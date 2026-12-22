@@ -1,6 +1,6 @@
 "use client";
 // A keypad of its own for codes (the phone keyboard is too small for gloves): 3 x 4 keys of 72 px,
-// the digits, backspace, 0 and the page's action key. The digits show in boxes above (plan FLR, 07-shop-floor).
+// the digits, backspace, 0 and the page's action key. The digits show in boxes above.
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import styles from "./Floor.module.css";

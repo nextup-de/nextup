@@ -45,22 +45,22 @@ export const TENANT_MODELS = new Set([
   "AiCall",
   // The words of an agent suggestion or planning draft, no person
   "AgentText",
-  // Company rules and the calendar (structure, clock) - docs/plans CLK
+  // Company rules and the calendar (structure, clock)
   "CompanyRule",
   "CompanyCalendar",
   "ClockLease",
   // Who may open which case: the read model of the event log
   "CaseView",
-  // Identity: SSO links, replay keys, the directory sync's run - plan EID, DIR
+  // Identity: SSO links, replay keys, the directory sync's run
   "ExternalIdentity",
   "SsoReplay",
   "DirectoryRun",
-  // Notices out and webhooks - plan NTF, API
+  // Notices out and webhooks
   "OutboxMessage",
   "NotifyCursor",
   "NotifyPreference",
   "WebhookSubscription",
-  // Privacy, audit and retention - plan GDP, REM
+  // Privacy, audit and retention
   "AuditEvent",
   "AuditExportRun",
   "DataExport",

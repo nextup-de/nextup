@@ -1,4 +1,4 @@
-// The project area of the loop mails: one builder per project.* event type. MOV and RES add theirs here, never in notice.ts.
+// The project area of the loop mails: one builder per project.* event type. New ones go here, never in notice.ts.
 import { usersOfRole } from "@/features/auth/identity";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { closingEvent } from "@/features/projects/close";
@@ -222,7 +222,7 @@ const projectStepNotice: NoticeBuilder = ({ ev, state, pl, project, send, projec
     for (const who of [...project.memberUserIds, project.sponsorUserId, ...project.followerUserIds]) {
       send(who, (t) => t("mail.kickoffSubject", { label: projectLabel(project), title: project.title }), (t) => [
         t("mail.kickoffIntro", { actor: ev.actor }), "", `  ${project.title}`,
-        // The weekday the team agreed to check in on (project.howwework), when one was set (REM, P5.4).
+        // The weekday the team agreed to check in on (project.howwework), when one was set.
         ...(project.checkInWeekday !== null && WEEKDAYS[project.checkInWeekday] ? [t("mail.kickoffRhythm", { weekday: t(WEEKDAYS[project.checkInWeekday]) })] : []),
         ...(g ? ["", t("mail.kickoffGoal", { goal: g.goal }), t("mail.kickoffDoneWhen", { doneWhen: g.doneWhen })] : []),
         ...(first.length ? ["", t("mail.kickoffSteps"), ...first.map((s) => t("mail.kickoffStep", { text: s.text, owner: s.owner ?? t("mail.kickoffNoOwner") }))] : []),

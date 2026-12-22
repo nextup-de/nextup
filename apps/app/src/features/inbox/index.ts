@@ -14,12 +14,11 @@ import type { InboxItem } from "./types";
 
 export type { InboxAsk, InboxInput, InboxItem, InboxKind } from "./types";
 export type { InboxSourceInput } from "./sources/cases";
-;
 export type { CommentsInboxInput } from "./sources/comments";
 
 /**
  * What is asked of this person, from the existing state (no new table): cases, projects, project drafts, stalled projects and the lead's open agent suggestions, each item
- * once, marked late or due soon, in the inbox's order. Unread comments are one item per case, only where the case has no other row for the person (I1). `role` is only read for what a manager alone is asked.
+ * once, marked late or due soon, in the inbox's order. Unread comments are one item per case, only where the case has no other row for the person. `role` is only read for what a manager alone is asked.
  */
 export function inboxItems(input: CommentsInboxInput): InboxItem[] {
   const rest = [...caseItems(input), ...projectItems(input), ...projectDraftItems(input), ...projectMoveItems(input), ...projectResultItems(input), ...approvalItems(input), ...stepItems(input), ...agentItems(input)];

@@ -1,4 +1,4 @@
-// Second factor, company login and /admin login (ADM-E1 adds its keys here).
+// Second factor, company login and /admin login.
 import { defineMessages } from "../define";
 
 export const adminAccess = defineMessages({

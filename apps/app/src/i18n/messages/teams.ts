@@ -1,4 +1,4 @@
-// Microsoft Teams: cards and bot replies (TMS D3). Grows with TMS-A1 ... -F1.
+// Microsoft Teams: cards and bot replies.
 // The cards are built in features/teams/cards.ts; the bot reply texts are used by the endpoint tasks.
 import { defineMessages } from "../define";
 
@@ -6,7 +6,7 @@ export const teams = defineMessages({
   en: {
     notSetUp: "Microsoft Teams is not set up for this company.",
 
-    // ── bot replies (TMS-A1, -C1, -D1)
+    // ── bot replies
     welcome: "Hello. I am NextUp. I tell you when a case lands on your desk, and you can answer or hand it over right here. To raise a case, use ⋯ › NextUp › Raise a case.",
     howToRaise: "I cannot read free text. To raise a case, use ⋯ › NextUp › Raise a case in the compose box, or ⋯ › More actions › Raise as a case in NextUp on a message.",
     refused: "That did not go through: {reason}",
@@ -23,7 +23,7 @@ export const teams = defineMessages({
     kindConfirmed: "Raised",
     kindDone: "Done",
     kindNotSetUp: "Not set up",
-    // loop notices as cards (REM-T1)
+    // loop notices as cards
     kindLoopPassed: "Case passed on",
     kindLoopAsked: "A question about your case",
     kindLoopMessage: "{name} wrote to you",
@@ -144,7 +144,7 @@ export const teams = defineMessages({
     kindConfirmed: "Eingereicht",
     kindDone: "Erledigt",
     kindNotSetUp: "Nicht eingerichtet",
-    // Notizen der Schleife als Karten (REM-T1)
+    // Notizen der Schleife als Karten
     kindLoopPassed: "Fall weitergegeben",
     kindLoopAsked: "Eine Frage zu Ihrem Fall",
     kindLoopMessage: "{name} hat Ihnen geschrieben",

@@ -1,4 +1,4 @@
-// Data exports (GDP D3): the mail "your export is ready" and the page a person downloads from (spec 05).
+// Data exports: the mail "your export is ready" and the page a person downloads from (spec 05).
 import { defineMessages } from "../define";
 
 export const privacyExport = defineMessages({

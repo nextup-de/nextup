@@ -1,7 +1,5 @@
-// Phase RES, "A result that closes properly" (plan REG, decision D13): the namespace is registered here.
-// RES adds its keys to this file only; its mail and notice texts live here too, never in `mail`.
-// RES-G1 holds the keys more than one task shows and the ones RES-U2 shows; RES-E1 adds the mail, reminder and inbox texts
-// and RES-U1 its own page texts below.
+// A result that closes properly: every string of it. Its mail and notice texts live here too, never in `mail`.
+// First the keys more than one place shows, then the page texts, then the mail, reminder and inbox texts.
 import { defineMessages } from "../define";
 
 export const projectResult = defineMessages({
@@ -19,7 +17,7 @@ export const projectResult = defineMessages({
     stopNotReturned: "{label} was decided again meanwhile and was not returned.",
     stopFailed: "Nothing was stopped: {error}",
     dropped: "Dropped: {why}",
-    // The reasons the server gives when it refuses a RES event.
+    // The reasons the server gives when it refuses one of these events.
     permDoneOpenSteps: "Finish or drop each open step first.",
     permDropWhy: "Say why a step is dropped, in a few words (up to 400 characters).",
     permQuestionWho: "Only someone who may confirm this result can send it back; the lead and who typed it cannot.",
@@ -35,7 +33,7 @@ export const projectResult = defineMessages({
     permHelpStep: "Pick a step that is not done or dropped.",
     permHelpText: "Say what you need, in a few words (up to 1000 characters).",
     permRunningOnly: "This works on a running project only.",
-    // The result part of the project page (RES-U2).
+    // The result part of the project page.
     measureSendBack: "Send it back",
     measureSendBackWhy: "What looks wrong?",
     measureSentBack: "Sent back on {date}: {why}",
@@ -49,7 +47,7 @@ export const projectResult = defineMessages({
     baselineConfirm: "Confirm the baseline",
     baselineConfirmed: "Confirmed by {name} on {date}",
     baselineWaits: "A second person confirms the baseline before the start, because a reward is possible.",
-    // The Done sheet, the stop choice and the raiser's panel (RES-U1).
+    // The Done sheet, the stop choice and the raiser's panel.
     doneSheetLabel: "Mark the project done",
     doneWhenLabel: "Done when",
     noDoneWhen: "No done-when was set",
@@ -72,7 +70,7 @@ export const projectResult = defineMessages({
     raiserConfirmed: "Confirmed by a second person",
     raiserUnconfirmed: "Not confirmed yet",
     raiserStopped: "Stopped: {why}",
-    // The mails and the reminder of the result (RES-E1, D17, D18).
+    // The mails and the reminder of the result.
     mailConfirmedSubject: "{label}: result confirmed - {title}",
     mailConfirmedIntro: "A second person confirmed the result of {label}, which {what}",
     mailClaimedSubject: "Reward claimed on {label}: {title}",

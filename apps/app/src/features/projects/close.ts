@@ -21,7 +21,7 @@ export function closingEvent(p: Closing, rules: Pick<LoopRules, "measure" | "rec
   // The events the reducer counted: a result recorded twice, or refused, is in the history but in no measure.
   const at = (e: CaseEvent | null) => (e === null ? -1 : p.history.indexOf(e));
   // A result is the event that wrote its revision (Measure.eventId): a number entered again after a send-back is the re-entry event, never the
-  // first one, even when both carry the same value on the same day. A measure without an id (a seed, a log from before RES) is matched by value and day.
+  // first one, even when both carry the same value on the same day. A measure without an id (a seed, a log from before results had ids) is matched by value and day.
   const resultOf = (check: number) => {
     const m = p.measures.find((x) => x.check === check);
     if (!m) return null;
@@ -35,7 +35,7 @@ export function closingEvent(p: Closing, rules: Pick<LoopRules, "measure" | "rec
   // A reward was possible, so it closed only once the latest result was confirmed and was not better.
   const last = p.measures[p.measures.length - 1];
   const typed = last ? at(resultOf(last.check)) : -1;
-  // Only a confirmation of that revision, after it, closed the project: one for a replaced number never did (RES review, 12 Nov).
+  // Only a confirmation of that revision, after it, closed the project: one for a replaced number never did.
   const confirmed = last
     ? p.history.find((e, i) => e.type === "project.measure.confirmed" && e.payload.check === last.check && i > typed && revisionMatches(e.payload.measureEventId, last.eventId)) ?? null
     : null;

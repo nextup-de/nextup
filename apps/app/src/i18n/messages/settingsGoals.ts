@@ -1,4 +1,4 @@
-// Settings: the goals editor on the Rules page (ADM-H1).
+// Settings: the goals editor on the Rules page.
 import { defineMessages } from "../define";
 
 export const settingsGoals = defineMessages({

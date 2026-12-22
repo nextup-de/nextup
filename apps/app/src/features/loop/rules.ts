@@ -46,7 +46,7 @@ export type LoopRules = {
   questionDays: number;
   /** The thresholds of an overloaded desk (company rule overload_at). Optional, so LoopRules literals stay valid: read it through overloadAtOf(rules). */
   overloadAt?: { triage: number; up: number; overflow: number; late: number };
-  /** The working day MOV went live for the company; projects older than it are not judged by MOV's rules (not a company rule: lib/db/rules.ts loadMovSinceDay). */
+  /** The working day the movement checks (late, quiet, stalled) went live for the company; older projects are not judged by them (not a company rule: lib/db/rules.ts loadMovSinceDay). */
   movSinceDay: number;
   /** The measure step is on (company rule loop_steps). */
   measure: boolean;

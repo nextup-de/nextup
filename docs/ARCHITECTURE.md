@@ -73,6 +73,8 @@ api/                   route handlers (health; auth in Phase 2)
 - **No import cycles:** `npm run lint` runs `scripts/check-cycles.mjs` and fails when files import each other round a
   loop (value imports, re-exports and `import()`; `import type` does not count). Break one by moving the shared piece
   down into its own file. The few that stay, in files the check may not change alone, are listed in the script.
+- **Comments say it in words:** `npm run lint` runs `scripts/check-comments.mjs` and fails on a broken comment sentence, a
+  line holding only `;`, and, in `src/`, a plan code (the name of a plan, a task or a numbered decision) in a comment.
 - **Queries:** no query inside a loop or `map`: read the whole batch once (`where: { id: { in } }`, then a Map) and
   write with `createMany` or one transaction. A query that must stay in its loop (a lease, a retry, a send to the
   outside, rows that each need their own values) says why on the line above: `// sequential: why`. A `findMany` on a

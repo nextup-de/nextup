@@ -13,7 +13,7 @@ import type { AgentProject, AgentState, AgentSuggestion, AgentSuggestionKind } f
 export type Ride = { id: string; kind: (typeof RIDE_KINDS)[number]; stepId: string | null; dueDay: number | null; day: number; index: number };
 
 /**
- * A step still to do. A step dropped on the Done sheet (`Step.dropped`) is no longer one; the field is read without importing RES's type, so
+ * A step still to do. A step dropped on the Done sheet (`Step.dropped`) is no longer one; the field is read without importing the type, so
  * this file stands on a base with and without it.
  */
 export const stepIsOpen = (s: Step): boolean => s.column !== "done" && !(s as { dropped?: unknown }).dropped;

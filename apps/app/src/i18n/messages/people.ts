@@ -1,4 +1,4 @@
-// People pages (MET-G1 adds its keys here).
+// People pages.
 import { defineMessages } from "../define";
 
 export const people = defineMessages({

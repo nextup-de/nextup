@@ -1,4 +1,4 @@
-// Settings: Support access (SEC-S1). The grant, the log and the break-glass line.
+// Settings: Support access. The grant, the log and the break-glass line.
 import { defineMessages } from "../define";
 
 export const settingsSupport = defineMessages({

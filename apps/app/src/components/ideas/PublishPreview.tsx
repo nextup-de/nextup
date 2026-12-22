@@ -16,7 +16,7 @@ export function PublishPreview(p: {
   look: Look; onLook: (l: Look) => void;
   affected: string[]; depts: readonly string[]; onAffected: (names: string[]) => void;
   files: readonly { id: string; name: string }[]; onAddFiles: (list: FileList | null) => void; onRemoveFile: (id: string) => void;
-  /** What the rail still had open when the draft reached its turn limit (R1); empty otherwise. */
+  /** What the rail still had open when the draft reached its turn limit; empty otherwise. */
   stillOpen?: readonly string[];
   onClose: () => void; onConfirm: () => void;
   onBack: () => void; // "Back": to the chat, the field open to keep editing

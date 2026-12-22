@@ -1,4 +1,4 @@
-// KPI reports: the idea-management figures per unit (MET D13, D20).
+// KPI reports: the idea-management figures per unit.
 import { defineMessages } from "../define";
 
 export const kpis = defineMessages({

@@ -1,4 +1,4 @@
-// Where a case's route came from, read from its own history (HD16: a model proposes, a person or a
+// Where a case's route came from, read from its own history (a model proposes, a person or a
 // rule decides). Pure.
 import type { CaseEvent } from "@/features/cases/events";
 

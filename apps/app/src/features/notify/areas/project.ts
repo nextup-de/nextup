@@ -1,5 +1,5 @@
-// The project area of the notify registries: the project events that mail, the project reminders (SET's lead,
-// invite and draft included) with their text and audience, and which of them are a duty. MOV and RES add to this file,
+// The project area of the notify registries: the project events that mail, the project reminders (lead, invite
+// and draft of a project draft included) with their text and audience, and which of them are a duty. New ones go in this file,
 // never to the composers (plan.ts, digest.ts, templates.ts, channels.ts, server/loop-notice.ts).
 import type { CaseEventType } from "@/features/cases/events";
 import { DRAFT_UP_DAYS } from "@/features/clock/due";
@@ -13,7 +13,7 @@ export const PROJECT_LOOP_TYPES = [
   "project.lead.answered", "project.invited", "project.invite.answered", "project.start.moved",
   // A project that keeps moving.
   "project.doneby.moved", "project.paused", "project.resumed", "project.howwework", "project.update", "project.lead.vacated", "project.lead.changed",
-  // A result that closes properly: a claim told nobody before. RES-E1 adds the recipients and the render entries.
+  // A result that closes properly: a claim told nobody before.
   "project.measure.questioned", "project.baseline.confirmed", "project.help.asked", "project.claimed",
 ] as const satisfies readonly CaseEventType[];
 
@@ -28,7 +28,7 @@ export const PROJECT_FOLLOWS: Record<string, string> = {
   "loop.project.lead.answered": "loop.project.member", "loop.project.invited": "loop.project.member",
   "loop.project.invite.answered": "loop.project.member", "loop.project.start.moved": "loop.project.member",
   "reminder.lead": "reminder.start", "reminder.invite": "reminder.start", "reminder.draft": "reminder.start",
-  // A project that keeps moving: the same opt-out covers the new loop notices and reminders (MOV-E1 adds the reminder kinds).
+  // A project that keeps moving: the same opt-out covers the new loop notices and reminders.
   "loop.project.doneby.moved": "loop.project.member", "loop.project.paused": "loop.project.member", "loop.project.resumed": "loop.project.member",
   "loop.project.howwework": "loop.project.member", "loop.project.update": "loop.project.member", "loop.project.lead.vacated": "loop.project.member",
   "loop.project.lead.changed": "loop.project.member",
@@ -78,7 +78,7 @@ export const PROJECT_REMINDER_TEXTS: Record<`reminder.${ProjectReminderKind}`, R
     compose(t("projectResult.reminderRewardSubject", { title }), t("projectResult.reminderRewardIntro", { project: title, when }), t("mail.reminderOpenProject", { url }), false),
 };
 
-/** The people a MOV fact names: its user and the users of its seat, once each. */
+/** The people a movement fact names: its user and the users of its seat, once each. */
 const factPeople = (ev: PlanEvent, { usersOfSeat, uniq }: ReminderCtx): string[] =>
   uniq([...(ev.payload.userId ? [ev.payload.userId] : []), ...usersOfSeat(ev.payload.toRoleHolderId)]);
 

@@ -1,7 +1,7 @@
 // The agent area of the loop mails: an accepted Unblock is one notice, to the step's owner or the people of its
 // role, with the nudge as the lead sent it and the line that says it was drafted with AI. Nothing else the agent writes sends a notice: a
 // suggestion, a dismissal and a switch are the lead's and no one else's business, and an accepted Report or Plan notifies through the update
-// and the step it writes (MOV's notices). The recipients are in the event (the server read them from the current project), never the client's.
+// and the step it writes (the project's own notices). The recipients are in the event (the server read them from the current project), never the client's.
 import { projectLabel } from "@/features/projects/selectors";
 import type { NoticeBuilder, NoticeBuilders } from "./shared";
 
