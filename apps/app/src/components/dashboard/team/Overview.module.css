@@ -525,7 +525,7 @@ button.onProfile2, button.onProfile3, button.onProfile4, button.onProfile5, butt
 .initials2, .ini, .deskProfile2, .onProfile2 { min-width: 22px; min-height: 22px; letter-spacing: -0.02em; }
 .onProfile4 { min-width: 20px; min-height: 20px; }
 
-/* ── phone: the case as a full-screen layer over the table (like the inbox's IdeaDetailPhone) ── */
+/* ── phone: the case as a full-screen layer over the table (like the inbox's InboxPhone) ── */
 .layer { display: none; }
 .rings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--nh-sp-6); padding: var(--nh-sp-12) var(--nh-sp-6) var(--nh-sp-10); background: #fff; border-radius: var(--radius-md, 18px); box-shadow: 0 6px 20px rgba(40,60,100,0.06); }
 .ringBtn { display: flex; flex-direction: column; align-items: center; gap: var(--nh-sp-4); min-width: 0; padding: var(--nh-sp-4) 0; border: 0; border-radius: var(--radius-sm, 12px); background: transparent; font: inherit; color: inherit; cursor: pointer; transition: background 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }

@@ -3,7 +3,7 @@
 // date, the holder and the routing, the desk says yes, the project is measured with a typed result and a
 // CO₂ figure, a second person confirms it, the reward falls due and is recorded, the decision log lists
 // the yes, and switching projects off on the Rules page takes Projects out of the member's nav.
-// Own company, made straight in the database and deleted at the end, like flr.spec.ts.
+// Own company, made straight in the database and deleted at the end, like shop-floor.spec.ts.
 import type { Browser, Page } from "@playwright/test";
 import { addPages, answerCoach, answerRail, DEVELOP, DEVELOP_MORE, expect, passSecondFactor, projectPages, raiseLine, setupStep, test, vis, openIdeaDetails } from "../helpers";
 import { getDb } from "../../../src/lib/db/client";

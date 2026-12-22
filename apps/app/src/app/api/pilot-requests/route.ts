@@ -2,7 +2,7 @@
 //
 // The site (nextup-landing, its own container on the box) has no database, so it forwards each request with
 // `Authorization: Bearer <PILOT_INTAKE_TOKEN>` and the visitor's address in `x-visitor-address`.
-// Same checks as the in-app form (src/server/actions/pilot.ts): validate again, throttle per
+// The form's own checks (src/features/pilot/request.ts), validated again here, throttle per
 // visitor, save one PilotRequest row, which shows up in /admin -> Requests.
 //
 // The proxy's matcher excludes /api, so this is never host-rewritten and never uses a cookie.
