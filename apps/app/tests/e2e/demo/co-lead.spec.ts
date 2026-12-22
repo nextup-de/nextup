@@ -1,4 +1,4 @@
-// Co-leads on the team list: the lead asks, and only an asked person who took it has the role (tests/unit/mov/co-leads).
+// Co-leads on the team list: the lead asks, and only an asked person who took it has the role (tests/unit/features/cases/permissions-co-leads).
 // Someone who may not change the team sees no button. Demo mode.
 import type { Page } from "@playwright/test";
 import { addPages, expect, test } from "../helpers";

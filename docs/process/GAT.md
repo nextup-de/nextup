@@ -66,7 +66,7 @@ The configuration is stored as CompanyRule rows under keys outside `COMPANY_RULE
 
 ### State, status and clock
 
-- `ReducedCase`: `review` (state, seat, since, due day, `forwardFrom`, `waitsOn`, `auto`; D14), `cost` (D18), `approvals`, `approvalRuns`, `openingRunId`. All null, null, null, `[]` and null for every case until GAT's events are reduced; an old log reduces as before (`tests/unit/gat/replay.test.ts`).
+- `ReducedCase`: `review` (state, seat, since, due day, `forwardFrom`, `waitsOn`, `auto`; D14), `cost` (D18), `approvals`, `approvalRuns`, `openingRunId`. All null, null, null, `[]` and null for every case until GAT's events are reduced; an old log reduces as before (`tests/unit/features/cases/replay-approvals.test.ts`).
 - Status `approval` ("Waits for approval"): the case is off the desk and its promise clock stops (no deadline, escalation or handover Dues), not archived, not yet in the decision log (D21).
 - `ReducedProject.waitsForApproval?` (read as `?? false`): the draft waits for an approval run (D21).
 - Clock kinds `review`, `approval` and `council` (`features/clock/kinds/approval.ts`); `approvalDues` still gives nothing (GAT-C1). `REVIEW_REMIND_DAYS = 1`.
