@@ -9,7 +9,7 @@ import { adminMenuLinks, bringsOwnSideView, hasSideView, sectionTabAt, visibleSi
 import { ProjectsFrame } from "@/components/projects/ProjectsFrame";
 import { caseIdAt, projectIdAt } from "@/features/projects/sidebar";
 import { SITE } from "@/config/site";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
 import { followingTotal, ideaHomeOf, inboxTotal, mineRows } from "@/components/dashboard/derive";
 import { useT } from "@/i18n/client";
 import { AreaFrame } from "./AreaFrame";
@@ -32,7 +32,8 @@ const MINE_AREA = { section: "ideas", tab: "mine" } as const;
 export function SimpleShell({ children, notices }: { children: React.ReactNode; notices?: NoticeView[] }) {
   const ctx = useDemo();
   const t = useT();
-  const { tenant, role, persona, actor, email, pop, setPop, togglePop, sheet, toast, logout, D } = ctx;
+  const { tenant, role, persona, actor, email, setPop, togglePop, logout, D } = ctx;
+  const { pop, sheetOpen, toast } = useShellState();
   const pathname = usePathname();
   const who = persona.who;
   // On a page of a section with several pages, the strip of its tabs hangs under the bar.
@@ -164,7 +165,7 @@ export function SimpleShell({ children, notices }: { children: React.ReactNode; 
       </main>
 
       {pop && <div className={styles.backdrop} onClick={() => setPop(null)} />}
-      {sheet && <InputSheet />}
+      {sheetOpen && <InputSheet />}
       {toast && <div className={styles.toast} role="status">{toast}</div>}
       <DevPanel />
     </div>

@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
 import { avatarTone } from "@/lib/avatar";
 import { needsYou, type NoticeView } from "@/features/inbox/notices";
 import { useT } from "@/i18n/client";
@@ -17,9 +17,10 @@ import { faceInitials } from "@/lib/utils/format";
 const SHOWN = 8;
 
 export function NoticeBell({ notices }: { notices: NoticeView[] }) {
-  const { tenant, href, pop, setPop, togglePop, log } = useDemo();
+  const { tenant, href, setPop, togglePop, log } = useDemo();
   // Who it came from (Paper "Notifications · interactions" 2): the actor of the event a notice was about, as the log has it.
   const senderOf = (n: NoticeView): string | null => { const e = n.eventId ? log.events.find((x) => x.id === n.eventId) : undefined; return e && !e.actor.startsWith("system:") ? e.actor : null; };
+  const { pop } = useShellState();
   const t = useT();
   const router = useRouter();
   const [readIds, setReadIds] = useState<ReadonlySet<string>>(new Set());
