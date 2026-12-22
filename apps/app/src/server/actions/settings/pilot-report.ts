@@ -30,6 +30,7 @@ export async function savePilotReportRecipientsAction(_prev: SettingsFormState, 
   const viewer = slug ? await companyAdminOf(slug) : null;
   if (!viewer) return fail("settingsCompany.forbidden");
   const wanted = [...new Set(form.getAll("userId").filter((v): v is string => typeof v === "string" && v !== ""))].sort();
+  // bounded: the ids the form sent
   const managers = await getDb().user.findMany({
     where: { companyId: viewer.companyId, id: { in: wanted }, active: true, role: "manager" },
     select: { id: true },
@@ -44,13 +45,18 @@ export async function savePilotReportRecipientsAction(_prev: SettingsFormState, 
       return { actor: settingsActor(viewer), action: "audit.settings.notifications", target: { kind: "company", id: viewer.companyId }, changes, source: "settings" };
     },
     async (tx) => {
+      // bounded: one template's choices, one row per admin at most
       const rows = await tx.notifyPreference.findMany({ where: { companyId: viewer.companyId, template: PILOT_REPORT_TEMPLATE }, select: { userId: true, on: true } });
       const was = rows.filter((r) => r.on).map((r) => r.userId).sort();
-      for (const userId of wanted) {
-        await tx.notifyPreference.upsert({
-          where: { companyId_userId_template: { companyId: viewer.companyId, userId, template: PILOT_REPORT_TEMPLATE } },
-          create: { companyId: viewer.companyId, userId, template: PILOT_REPORT_TEMPLATE, on: true },
-          update: { on: true },
+      // Every wanted manager on: a row for those without one, then one switch for those whose row was off.
+      if (wanted.length > 0) {
+        await tx.notifyPreference.createMany({
+          data: wanted.map((userId) => ({ companyId: viewer.companyId, userId, template: PILOT_REPORT_TEMPLATE, on: true })),
+          skipDuplicates: true,
+        });
+        await tx.notifyPreference.updateMany({
+          where: { companyId: viewer.companyId, template: PILOT_REPORT_TEMPLATE, on: false, userId: { in: wanted } },
+          data: { on: true },
         });
       }
       await tx.notifyPreference.updateMany({

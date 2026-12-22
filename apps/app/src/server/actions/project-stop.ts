@@ -73,6 +73,7 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
     const prior = await db.caseEvent.findFirst({ where: { companyId, id: stopId }, select: { type: true, targetId: true, actorUserId: true, payload: true } });
     if (!prior) return null;
     const sameBody = prior.type === "project.stopped" && prior.targetId === projectId && prior.actorUserId === viewer.userId && (prior.payload as EventPayload | null)?.why === why;
+    // bounded: the reopens one stop wrote
     const rows = await db.caseEvent.findMany({ where: { companyId, id: { startsWith: stopId + "-r" } }, select: { targetId: true }, orderBy: { id: "asc" } });
     // A request id that was used for another body is not a retry of this one.
     if (!sameBody || (pick === "keep" && rows.length > 0)) return failed(t("cases.actionBadEvent"));
@@ -143,6 +144,7 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
         if (changed > 0) throw new Error(t("cases.actionBadEvent"));
         const day = companyDay(company, calendar, now);
         for (const r of reopens) {
+          // sequential: each event gets its seq in this order
           await tx.caseEvent.create({ data: { id: r.id, companyId, day, type: "case.reopened", actor: r.actor, actorUserId: viewer.userId, targetId: r.target, payload: r.payload as object, source: "app" } });
         }
       },

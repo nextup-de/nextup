@@ -15,6 +15,7 @@ import { entraApp, isTenantId, tokenUrl } from "@/features/auth/entra";
 import { folderOf } from "@/features/files/link";
 import { FOLDER_ACTOR, folderName, folderTasks, type FolderTask } from "@/features/files/auto-folder";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
@@ -109,11 +110,12 @@ async function newFolderIn(token: string, parent: Item, name: string): Promise<I
 
 /** Ideas raised and projects opened by people in the window: the candidates. The state decides which still need a folder. */
 async function candidates(companyId: string, since: Date): Promise<{ raised: string[]; decided: string[] }> {
-  const rows = await getDb().caseEvent.findMany({
+  const rows = await readAll((page) => getDb().caseEvent.findMany({
     where: { companyId, type: { in: ["case.raised", "case.decided"] }, ts: { gte: since }, source: { notIn: NOT_A_PERSON }, targetId: { not: null } },
     orderBy: { seq: "asc" },
-    select: { type: true, targetId: true, actorUserId: true },
-  });
+    select: { id: true, type: true, targetId: true, actorUserId: true },
+    ...page,
+  }), byId);
   // A raise is a person's; a decision may be the approvals' settle (no user id), which still opens the project.
   const raised = rows.filter((r) => r.type === "case.raised" && r.actorUserId !== null).map((r) => r.targetId!);
   const decided = rows.filter((r) => r.type === "case.decided").map((r) => r.targetId!);
@@ -184,12 +186,14 @@ async function record(companyId: string, task: FolderTask, url: string): Promise
 
 /** Every company with a person's raise or decision in the window. */
 async function companiesToVisit(now: Date): Promise<Company[]> {
+  // bounded: one row per company (distinct)
   const rows = await getDb().caseEvent.findMany({
     where: { type: { in: ["case.raised", "case.decided"] }, ts: { gte: new Date(now.getTime() - WINDOW_MS) }, source: { notIn: NOT_A_PERSON } },
     distinct: ["companyId"],
     select: { companyId: true },
   });
   if (rows.length === 0) return [];
+  // small table: the companies of a stack
   return getDb().company.findMany({ where: { id: { in: rows.map((r) => r.companyId) } }, select: { id: true, slug: true, name: true } });
 }
 
@@ -206,6 +210,7 @@ export function kickFolders(slug: string): void {
       const slugs = [...pending];
       pending.clear();
       void (async () => {
+        // small table: the companies of a stack
         const companies = await getDb().company.findMany({ where: { slug: { in: slugs } }, select: { id: true, slug: true, name: true } });
         for (const c of companies) await folderRound(c);
       })().catch(() => undefined);
