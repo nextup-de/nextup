@@ -93,7 +93,7 @@ Not moved to ids in IDN (D14): they show org data, they do not decide who someon
 ## SCIM
 
 Base `/api/scim/<company>/v2` (route files under `src/app/api/scim/[company]/v2/`; `api/` bypasses the proxy, so each handler
-checks itself). Bearer token with scope `scim` for that company, rate limited, and the `scim` Integration row must be on.
+checks itself). Bearer token with scope `scim` for that company, rate limited, a body of at most 1 MB, and the `scim` Integration row must be on.
 Writes go through `applyDirectoryDelta(companyId, 'scim', …)`. DELETE and `active: false` deactivate. Only these attributes
 are stored: userName, externalId, name parts, displayName, work email, active, title, and from the enterprise extension
 department, manager (a SCIM id mapped to the manager's link subject) and employeeNumber (kept as the personnel number, never

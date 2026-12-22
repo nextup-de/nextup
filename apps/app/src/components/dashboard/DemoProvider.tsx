@@ -83,12 +83,10 @@ export type DemoContext = {
   blackAccent: boolean; setBlackAccent: (on: boolean) => void; // the old black accent instead of blue, from the dev panel (html[data-accent])
   dots: Dots; dotsCustom: boolean; setDots: (patch: Partial<Dots>) => void; resetDots: () => void; // the Ground's dot grid, from the dev panel
   dept: string; setDept: (id: string) => void; matches: (depts: readonly string[]) => boolean; deptName: (id: string) => string;
-  q: string; setQ: (q: string) => void;
-  pop: Pop | null; setPop: (p: Pop | null) => void; togglePop: (p: Pop) => void;
-  sheet: Sheet | null; openSheet: (kind: SheetKind, id: string, init?: Partial<Sheet>) => void; closeSheet: () => void; patchSheet: (p: Partial<Sheet>) => void;
-  toast: string | null; showToast: (msg: string) => void;
-  menu: boolean; setMenu: (b: boolean) => void;
-  dev: boolean; setDev: (b: boolean) => void;
+  // What these change is read through useShellState(), useSheet() and useSearchText().
+  setQ: (q: string) => void; setPop: (p: Pop | null) => void; togglePop: (p: Pop) => void;
+  openSheet: (kind: SheetKind, id: string, init?: Partial<Sheet>) => void; closeSheet: () => void; patchSheet: (p: Partial<Sheet>) => void;
+  showToast: (msg: string) => void; setDev: (b: boolean) => void;
   act: Act;
   /** Server mode: fetch a case outside the shipped window and merge it into the log; false when the viewer may not open it. */
   loadCase: (id: string) => Promise<boolean>;
@@ -102,13 +100,26 @@ export type DemoContext = {
   href: (path: string) => string; // "/ideas?id=i1" -> "/acme/ideas?id=i1"
 };
 
+/** The shell's passing state: the open popover, whether the input sheet is open, the toast, the dev panel. */
+export type ShellState = { pop: Pop | null; sheetOpen: boolean; toast: string | null; dev: boolean };
+
 const Ctx = createContext<DemoContext | null>(null);
+const ShellCtx = createContext<ShellState>({ pop: null, sheetOpen: false, toast: null, dev: false });
+const SheetCtx = createContext<Sheet | null>(null);
+const SearchCtx = createContext("");
 
 export function useDemo(): DemoContext {
   const c = useContext(Ctx);
   if (!c) throw new Error("useDemo() outside <DemoProvider>");
   return c;
 }
+
+// What changes while somebody types or a popover opens has contexts of its own, so useDemo()'s many readers do not render with it.
+export const useShellState = (): ShellState => useContext(ShellCtx);
+/** The open input sheet with its text; null when none is open. */
+export const useSheet = (): Sheet | null => useContext(SheetCtx);
+/** The text in the shell's search box. */
+export const useSearchText = (): string => useContext(SearchCtx);
 
 // What the shell knows about the company: slug + name for chrome, and the people - used for the
 // email in the profile menu, and (in server mode) to switch person from the dev panel.
@@ -188,7 +199,7 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
 
   const [today] = useState(() => new Date()); // views render dates only once `ready`, so server/client never disagree on screen
   const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, serverMode });
-  const { q, setQ, pop, setPop, sheet, setSheet, toast, menu, setMenu, dev, setDev, showToast, closeAll } = useShellUi();
+  const { q, sheet, shell, setQ, setPop, togglePop, setSheet, openSheet, closeSheet, patchSheet, setDev, showToast, closeAll } = useShellUi();
 
   const S = useMemo(() => reduce(seed, log), [seed, log]);
   // A sample project opened in this browser (a yes, the dev panel's Add sample project) gets its folder, as a real one does
@@ -231,21 +242,39 @@ export function DemoProvider({ tenant, seed: shippedSeed, initialLog, viewer, ch
 
   const f = useMemo<DayFmt>(() => rememberDays(dayFormatter(today, S.day, locale, seed.clock)), [today, S.day, locale, seed.clock]);
 
-  const value: DemoContext = {
+  const matches = useCallback((depts: readonly string[]) => dept === "All" || depts.includes(dept), [dept]);
+  const prefActs = useMemo(() => ({
+    toggleDemo: () => setPrefs(slug, { demo: !demo }),
+    setMotion: (on: boolean) => setPrefs(slug, { motion: on }),
+    setRoundCorners: (on: boolean) => setPrefs(slug, { roundCorners: on }),
+    setBlackAccent: (on: boolean) => setPrefs(slug, { blackAccent: on }),
+    setDots: (patch: Partial<Dots>) => setPrefs(slug, normalizeDots({ ...dots, ...patch })),
+    resetDots: () => setPrefs(slug, { dotsStrength: undefined, dotSpacing: undefined }),
+    setDept: (id: string) => setPrefs(slug, { dept: id }),
+  }), [slug, demo, dots]);
+
+  // One object for as long as nothing in it changes: every reader of useDemo() renders when it is a new one.
+  const value = useMemo<DemoContext>(() => ({
     tenant, seed, ready, serverMode, S, D, N, log,
     role, setRole, leadAs, setLeadAs, persona, actor, actorUserId, me, email,
-    demo, toggleDemo: () => setPrefs(slug, { demo: !demo }), sampleData,
-    motion, setMotion: (on) => setPrefs(slug, { motion: on }),
-    roundCorners, setRoundCorners: (on) => setPrefs(slug, { roundCorners: on }),
-    blackAccent, setBlackAccent: (on) => setPrefs(slug, { blackAccent: on }),
-    dots, dotsCustom, setDots: (patch) => setPrefs(slug, normalizeDots({ ...dots, ...patch })), resetDots: () => setPrefs(slug, { dotsStrength: undefined, dotSpacing: undefined }),
-    dept, setDept: (id) => { setPrefs(slug, { dept: id }); setMenu(false); }, matches: (depts) => dept === "All" || depts.includes(dept), deptName,
-    q, setQ, pop, setPop, togglePop: (p) => setPop((cur) => (cur === p ? null : p)),
-    sheet, openSheet: (kind, id, init) => { setSheet({ kind, id, text: "", picked: null, people: [], ...init }); setPop(null); },
-    closeSheet: () => setSheet(null), patchSheet: (p) => setSheet((s) => (s ? { ...s, ...p } : s)),
-    toast, showToast, menu, setMenu, dev, setDev, act, loadCase, flag, resetDemo, deleteAdded, copySnippet, logout, addSampleProject,
-    locale, f, href,
-  };
+    demo, sampleData, motion, roundCorners, blackAccent, dots, dotsCustom, dept, matches, deptName, ...prefActs,
+    setQ, setPop, togglePop, openSheet, closeSheet, patchSheet, showToast, setDev,
+    act, loadCase, flag, resetDemo, deleteAdded, copySnippet, logout, addSampleProject, locale, f, href,
+  }), [
+    tenant, seed, ready, serverMode, S, D, N, log,
+    role, setRole, leadAs, setLeadAs, persona, actor, actorUserId, me, email,
+    demo, sampleData, motion, roundCorners, blackAccent, dots, dotsCustom, dept, matches, deptName, prefActs,
+    setQ, setPop, togglePop, openSheet, closeSheet, patchSheet, showToast, setDev,
+    act, loadCase, flag, resetDemo, deleteAdded, copySnippet, logout, addSampleProject, locale, f, href,
+  ]);
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <ShellCtx.Provider value={shell}>
+        <SheetCtx.Provider value={sheet}>
+          <SearchCtx.Provider value={q}>{children}</SearchCtx.Provider>
+        </SheetCtx.Provider>
+      </ShellCtx.Provider>
+    </Ctx.Provider>
+  );
 }

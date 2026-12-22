@@ -4,6 +4,7 @@
 import type { CaseEvent, CaseEventType } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
+import { dateOfWorkday } from "@/features/clock/calendar";
 import type { T } from "@/i18n";
 import type { NoticePerson } from "../notice";
 
@@ -39,3 +40,16 @@ export type NoticeBuilders = Partial<Record<CaseEventType, NoticeBuilder>>;
 
 /** "today", "tomorrow" or "in n days". */
 export const inDays = (t: T, n: number) => (n <= 0 ? t("mail.inToday") : n === 1 ? t("mail.inTomorrow") : t("mail.inDays", { n }));
+
+/** A working-day number as the company's date, in the reader's numeric layout; "day N" where the company has no calendar (the demo). */
+export function dateOf(t: T, state: Pick<State, "clock">, day: number): string {
+  if (state.clock.mode === "workdays") {
+    try {
+      const [y, m, d] = dateOfWorkday(day, state.clock.calendar).split("-");
+      return t("caseNo.dateNumeric", { y, m, d });
+    } catch {
+      // A calendar without working days has no date to name.
+    }
+  }
+  return t("mail.dayNumber", { day });
+}

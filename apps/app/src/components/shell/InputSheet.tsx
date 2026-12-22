@@ -2,7 +2,7 @@
 // The one input sheet. One modal serves every action that needs input: a reason (pick one), a
 // line of text, or a set of people. `kind` decides which parts show and what confirming does.
 // Port of sheetVals() in legacy/demo/js/dashboard.js. Views open it via ctx.openSheet(kind, id).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemo, useSheet } from "@/components/dashboard/DemoProvider";
 import type { Me, SeatRow } from "@/features/auth/identity";
 import { askSheet, passSheet } from "@/features/cases/sheets";
 import type { Route } from "@/features/demo/types";
@@ -39,8 +39,9 @@ const UP = "__up__"; // the hand sheet's Send up option
 
 export function InputSheet() {
   const ctx = useDemo();
+  const sheet = useSheet();
   const t = useT();
-  const { sheet, seed, S, act, closeSheet, showToast, deptName } = ctx;
+  const { seed, S, act, closeSheet, showToast, deptName } = ctx;
   if (!sheet) return null;
   // The discussion stage and the yes that opens a project have sheets of their own.
   if ((LOOP_SHEETS as readonly string[]).includes(sheet.kind)) return <LoopSheet />;

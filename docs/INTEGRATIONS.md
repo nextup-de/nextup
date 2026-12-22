@@ -62,6 +62,8 @@ POST /api/[company]/events                    n8n appends; actor = "system:n8n"
   baseline, measure, reward, stop, team, lead or sync. They need the company's `projects` flag (403 without it) and a project, and a move or a
   step link needs its step (409 otherwise: `maySystemAppend`). Links and `external.url` must be
   http(s).
+- **Limits.** 600 requests a minute per token (429 with `retry-after`, one count for these, the documents endpoint and
+  API v1); an event body of at most 128 KB, a documents body of at most 8 MB (413; `src/server/request-body.ts`).
 - Validation lives in `src/features/integrations/` (pure, tested): which actor may append
   which type, payload shape (zod), cursor encoding.
 

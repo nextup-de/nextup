@@ -172,7 +172,7 @@ static files by their extension, not every path with a dot, so a person's page
     2026 there were none. The old findings in Prisma's CLI tooling (`mysql2`, `deepmerge-ts`) are
     pinned away by `overrides` in the root `package.json`.
   - Dependabot opens weekly update PRs.
-  - Trivy scans the app image before it's pushed. A fixable HIGH/CRITICAL finding stops the
+  - Trivy scans the app image and the brain image before they are pushed. A fixable HIGH/CRITICAL finding stops the
     release.
 - **Demo shortcuts:** `LOGIN_DEMO_FILL` only on demo stages, `ADMIN_DEMO_FILL` only on demo boxes,
   demo login codes to admin.sellux.ch only from a demo-stage company (`policyFor(stage).shareDemoCodes`;

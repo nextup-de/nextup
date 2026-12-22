@@ -5,26 +5,12 @@
 // matter hear of them through the events below.
 import { seatsOfRole, usersOfRole, type SeatRow } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
-import { dateOfWorkday } from "@/features/clock/calendar";
 import type { SeatAbove } from "@/features/clock/due";
 import { awayCoverSeat, overflowSeat } from "@/features/overload/away";
 import { deskLoads } from "@/features/overload/load";
 import { overloadOf } from "@/features/overload/reduce";
 import type { T } from "@/i18n";
-import type { NoticeBuilder, NoticeBuilders, NoticeCtx } from "./shared";
-
-/** A working-day number as the company's date, in the layout the reader's language writes; "day N" where the company has no calendar (the demo). */
-function dateOf(t: T, state: Pick<State, "clock">, day: number): string {
-  if (state.clock.mode === "workdays") {
-    try {
-      const [y, m, d] = dateOfWorkday(day, state.clock.calendar).split("-");
-      return t("caseNo.dateNumeric", { y, m, d });
-    } catch {
-      // A calendar without working days has no date to name.
-    }
-  }
-  return t("mail.dayNumber", { day });
-}
+import { dateOf, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
 
 /** The title of a role, else the label of one of its seats: what a mail calls a desk. */
 const roleName = (state: State, roleId: string | null | undefined): string => {
