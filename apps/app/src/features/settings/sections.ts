@@ -1,4 +1,4 @@
-// The settings frame: which sections /<company>/settings has, and how far setup is (ADM D7, D14).
+// The settings frame: which sections /<company>/settings has, and how far setup is.
 // Pure: the layout and the index page fetch the counts and hand them in.
 import type { MessageKey } from "@/i18n";
 import type { SetupCounts } from "./types";

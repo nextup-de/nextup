@@ -1,4 +1,4 @@
-// The rules of the API token form (API-E1, D12). Pure: no database, no next/*.
+// The rules of the API token form. Pure: no database, no next/*.
 import { OLD_SCOPES, SCIM_SCOPE, SCOPES } from "@/features/integrations";
 import type { MessageKey } from "@/i18n";
 
@@ -39,7 +39,7 @@ export function expiryOf(choice: ExpiryChoice, now: Date): Date | null {
   return d;
 }
 
-/** A token with old scopes only works on the events API, not on v1 (D12). */
+/** A token with old scopes only works on the events API, not on v1. */
 export function isOldApiToken(scopes: readonly string[]): boolean {
   const old = OLD_SCOPES as readonly string[];
   return scopes.length > 0 && scopes.every((s) => old.includes(s));

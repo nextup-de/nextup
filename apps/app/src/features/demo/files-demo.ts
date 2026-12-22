@@ -1,4 +1,4 @@
-// The static demo's SharePoint folder (plan FIL, D11): no database, no Graph. A tree shaped like the Paper frames
+// The static demo's SharePoint folder: no database, no Graph. A tree shaped like the Paper frames
 // (Shared documents › Supplier data, with the subfolder Delivery reports Q3 and seven files) answering with the
 // same shapes as server/files. Uploads, deletes and requests change it in memory only; a reload starts again.
 import { extOf, kindOf, type FileRow, type FolderAnswer, type VersionsAnswer } from "@/features/files/items";
@@ -6,7 +6,7 @@ import { extOf, kindOf, type FileRow, type FolderAnswer, type VersionsAnswer } f
 const BASE = "https://acme.sharepoint.com/sites/purchasing/Shared%20Documents/Supplier%20data";
 
 /**
- * The demo folder as a project's own (the payload of project.linked, D4). The folder job links every real project to its
+ * The demo folder as a project's own (the payload of project.linked). The folder job links every real project to its
  * idea's folder at the yes (server/files/auto-folder.ts); it never sees a project that lives in the browser, so the sample
  * data links this one instead.
  */

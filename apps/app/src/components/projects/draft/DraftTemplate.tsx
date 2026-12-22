@@ -1,6 +1,6 @@
 "use client";
-// The template picker of a draft (D16): the three templates with their steps and the title. One template is in use at
-// a time; "Change template" is possible until the start, and steps nobody touched swap with it (Q5.5).
+// The template picker of a draft: the three templates with their steps and the title. One template is in use at
+// a time; "Change template" is possible until the start, and steps nobody touched swap with it.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import type { DraftView } from "@/features/projects/draft";

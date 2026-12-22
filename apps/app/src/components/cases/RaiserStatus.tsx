@@ -21,7 +21,7 @@ export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
   // A yes opens a draft first (DESIGN_RULES §8.4): it is a project once it started, not before (Kevin, 7 Dec 2026).
   const project = box.kind === "project" ? S.projects.find((x) => x.id === box.projectId) : undefined;
   const started = (project?.startedDay ?? null) !== null;
-  // The way to the project only where it opens: a draft the raiser is not on is "No such project" for them (D13).
+  // The way to the project only where it opens: a draft the raiser is not on is "No such project" for them.
   const opens = project !== undefined && (!isOpenDraft(project) || mayReadDraft(project, { role, userId: actorUserId }, isPrivateIdea(c)));
   const head = box.kind === "back" ? t("inbox.raiserBack") : box.kind === "no" ? t("inbox.raiserNo") : started ? t("inbox.raiserProject") : t("inbox.raiserSettingUp");
   return (

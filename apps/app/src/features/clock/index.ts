@@ -1,5 +1,5 @@
-// The company clock's types and the working calendar spec (docs/plans CLK, D6/D8). Pure: no date
-// arithmetic yet (CLK-A1), no database. A company without a CompanyCalendar row has DEFAULT_CALENDAR.
+// The company clock's types and the working calendar spec (docs/plans CLK). Pure: no date
+// arithmetic yet, no database. A company without a CompanyCalendar row has DEFAULT_CALENDAR.
 // The types live in the import-free ./types.ts, which lib/db reads directly.
 import { asObjectLike } from "@/lib/utils/guards";
 import { DEFAULT_CALENDAR, REGIONS, type CalendarSpec, type Region } from "./types";

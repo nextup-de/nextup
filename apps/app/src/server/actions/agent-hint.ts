@@ -1,5 +1,5 @@
 "use server";
-// The hint on a no's reason (plan AGT, D24, D25): under the No sheet's reason field a quiet link checks the reason with the brain's /v1/hint. Only for
+// The hint on a no's reason: under the No sheet's reason field a quiet link checks the reason with the brain's /v1/hint. Only for
 // the desk of the case or a manager, with the flag `agent` on and the AI gate open for purpose `brain`. The category and the reason go out redacted with
 // the idea's title; nothing is stored, nothing blocks or changes the no, and any failure is null, which the sheet shows as nothing. Never throws.
 import { onDeskOf } from "@/features/cases/selectors";

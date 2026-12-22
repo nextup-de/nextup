@@ -1,4 +1,4 @@
-// Reading a project's SharePoint folder as the person who looks (plan FIL, D6): their Graph token, one call, at most
+// Reading a project's SharePoint folder as the person who looks: their Graph token, one call, at most
 // 5 seconds. Reading never throws: no token is not-connected, 401 is not-connected too (the token was refused), 403 and
 // 404 are no-access, a timeout, a network error, 429 or a 5xx is offline, an empty folder is empty.
 //

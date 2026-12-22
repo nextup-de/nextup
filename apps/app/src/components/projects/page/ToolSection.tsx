@@ -19,7 +19,7 @@ export type ToolSectionProps = ToolProps & {
 
 const MIME = "application/x-nextup-tool";
 
-/** One section of a page: its head (grip, name, Jira line, count line, Collapse, ⋯) and the tool's body (D8). */
+/** One section of a page: its head (grip, name, Jira line, count line, Collapse, ⋯) and the tool's body. */
 export function ToolSection({ p, page, tool, jira, editor, hints, index }: ToolSectionProps) {
   const t = useT();
   const acts = usePageActs(p);

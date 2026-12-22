@@ -1,7 +1,7 @@
-// The people side of a loaded desk (plan OVL, D3, D20, D21, D28). Pure. `triageFor` says which of a person's desks are at triage or above, so the inbox
-// shows its banner; `bulkEvents` builds the events of a bulk pass or ask, one per case, each the event a single pass or ask writes (no new event, D21);
-// `deskRows` is what the Dashboard card shows: one row per desk the viewer may see, never a user id or a name (D3). A no is never an action in bulk (each
-// needs its reason, NOR).
+// The people side of a loaded desk. Pure. `triageFor` says which of a person's desks are at triage or above, so the inbox
+// shows its banner; `bulkEvents` builds the events of a bulk pass or ask, one per case, each the event a single pass or ask writes (no new event);
+// `deskRows` is what the Dashboard card shows: one row per desk the viewer may see, never a user id or a name. A no is never an action in bulk (each
+// needs its reason).
 import type { Me } from "@/features/auth/identity";
 import type { EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
@@ -13,7 +13,7 @@ import type { DeskLevel, DeskLoad } from "./types";
 /** What the inbox offers in bulk: pass cases on to one desk, or ask the authors one question. */
 export type BulkAction = "pass" | "ask";
 
-/** One desk of the viewer's that is at triage or above (D18), with the lines the banner says. */
+/** One desk of the viewer's that is at triage or above, with the lines the banner says. */
 export type TriageDesk = { roleId: string; open: number; late: number; level: Exclude<DeskLevel, "normal">; key: MessageKey; lateKey: MessageKey | null };
 
 /**
@@ -36,7 +36,7 @@ const unique = (ids: readonly string[]): string[] => [...new Set(ids.filter((id)
 
 /**
  * The events of a bulk pass or ask: one per case, each with the one why (a hand-over to the picked seat) or the one question. An empty why, no target
- * seat or an empty question is refused with the sentence to show; anything but pass and ask - a no above all - is refused too. NOR's own rules (the
+ * seat or an empty question is refused with the sentence to show; anything but pass and ask - a no above all - is refused too. The reasoned no's own rules (the
  * why's length, the pass limit, the seat) still apply to each case on the server, which reports the refused ones.
  */
 export function bulkEvents(action: BulkAction | string, caseIds: readonly string[], input: BulkInput): BulkEvent[] | BulkRefusal {
@@ -56,14 +56,14 @@ export function bulkEvents(action: BulkAction | string, caseIds: readonly string
   return { error: "overload.inbox.refused" };
 }
 
-/** One desk as the Dashboard card shows it: counts and the level of a role, and whether the viewer may share its load (D28). No user id, no name. */
+/** One desk as the Dashboard card shows it: counts and the level of a role, and whether the viewer may share its load. No user id, no name. */
 export type DeskRow = { roleId: string; title: string; open: number; perHolder: number; late: number; pinned: number; level: DeskLevel; canShare: boolean };
 
 type RowState = Pick<State, "cases" | "projects" | "seats" | "routes" | "rules" | "approvals" | "overload" | "day">;
 
 /**
- * The desks this viewer may see (D3): the holders of the desk, the holder of the seat above it and the company's admins (app role manager); nobody else, so
- * a member who is none of these gets nothing. Sorted by the desk's title, never by a count. `canShare` is the rule of D28, asked of the same function the
+ * The desks this viewer may see: the holders of the desk, the holder of the seat above it and the company's admins (app role manager); nobody else, so
+ * a member who is none of these gets nothing. Sorted by the desk's title, never by a count. `canShare` is the sharing rule, asked of the same function the
  * server asks.
  */
 export function deskRows(loads: readonly DeskLoad[], viewer: { userId: string | null; role: string }, state: RowState, above: SeatAbove): DeskRow[] {

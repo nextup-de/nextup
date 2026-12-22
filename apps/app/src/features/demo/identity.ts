@@ -1,7 +1,7 @@
-// Demo binding: the ONE place a display label meets an id (IDN/D9, docs/IDENTITY.md).
+// Demo binding: the ONE place a display label meets an id (docs/IDENTITY.md).
 // Demo content (the built-in seed, the static demo, a demo company's stored seed) names people by
 // label in its cases, history, projects and personas. bindDemoIds() fills the optional id fields
-// next to those labels, so every domain function after it compares ids only (IDN/D2).
+// next to those labels, so every domain function after it compares ids only.
 //
 // Who may call this file: itself, src/server/demo-identity.ts and src/server/identity-backfill.ts.
 // Nothing else matches a label to an id - not a page, not a reducer, not a selector.
@@ -30,7 +30,7 @@ export function seatByLabel(seats: readonly SeatRow[], label: string): string | 
   return [...seats].sort((a, b) => a.sort - b.sort).find((s) => s.label === l)?.id ?? null;
 }
 
-/** Fills only the optional id fields of IDN/D5 and D7. Labels stay; a set id stays. */
+/** Fills only the optional id fields. Labels stay; a set id stays. */
 export function bindDemoIds(seed: Seed, seats: readonly SeatRow[], users: readonly DemoUser[]): Seed {
   const user = (label: string) => userByLabel(users, label);
   const userIds = (labels: readonly string[]) => labels.flatMap((l) => { const id = user(l); return id === null ? [] : [id]; });
@@ -73,7 +73,7 @@ export function bindDemoIds(seed: Seed, seats: readonly SeatRow[], users: readon
 }
 
 /**
- * The seed for a build with no database (IDN/D10): its structure as rows with ids "local-1", ...,
+ * The seed for a build with no database: its structure as rows with ids "local-1", ...,
  * one user per distinct holder label (`demo-u-<n>`) and per persona who holds no seat, every holder
  * linked to its label's user, then the content bound to those ids. Deterministic.
  */

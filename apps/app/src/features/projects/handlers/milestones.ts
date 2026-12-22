@@ -2,7 +2,7 @@
 import type { Milestone, MilestoneExternal, MilestoneSync } from "../types";
 import type { ProjectHandler } from "./shared";
 
-/** The Jira link of a milestone event, or null when it is not a well-formed one (plan JSY D9). */
+/** The Jira link of a milestone event, or null when it is not a well-formed one. */
 function milestoneExternal(v: unknown): MilestoneExternal | null {
   if (typeof v !== "object" || v === null) return null;
   const x = v as Record<string, unknown>;
@@ -12,7 +12,7 @@ function milestoneExternal(v: unknown): MilestoneExternal | null {
 }
 
 const SYNC_OPS: readonly string[] = ["create", "update", "archive", "fixVersion"];
-/** A pending or failed write to Jira of a milestone event, or null (plan JSY D22). */
+/** A pending or failed write to Jira of a milestone event, or null. */
 function milestoneSync(v: unknown): MilestoneSync | null {
   if (typeof v !== "object" || v === null) return null;
   const x = v as Record<string, unknown>;
@@ -27,7 +27,7 @@ const added: ProjectHandler = (p, { pl, bySync }) => {
   if (!id || !title || typeof pl.dueDay !== "number" || p.milestones.some((m) => m.id === id)) return;
   const startDay = typeof pl.startDay === "number" ? pl.startDay : null;
   const m: Milestone = { id, title, startDay, dueDay: pl.dueDay, note: pl.note?.trim() ?? "", shipped: false, shippedDay: null };
-  // The Jira link and the pending write are the sync's alone (plan JSY D9, D20): from a person they are ignored.
+  // The Jira link and the pending write are the sync's alone: from a person they are ignored.
   if (bySync) {
     const external = milestoneExternal(pl.external);
     if (external) m.external = external;
@@ -41,14 +41,14 @@ const edited: ProjectHandler = (p, { pl, d, bySync }) => {
   const m = p.milestones.find((x) => x.id === pl.milestoneId);
   if (!m) return;
   if (pl.removed) {
-    // A removed milestone leaves a tombstone: the sync archives an owned version from it and never imports it again (D22).
+    // A removed milestone leaves a tombstone: the sync archives an owned version from it and never imports it again.
     p.milestoneTombstones = [...(p.milestoneTombstones ?? []), { id: m.id, title: m.title, external: m.external ?? null, day: d }];
     p.milestones = p.milestones.filter((x) => x !== m);
     p.steps.forEach((s) => { if (s.milestoneId === m.id) s.milestoneId = null; });
     return;
   }
   if (bySync) {
-    // The link is set once and never replaced by another version or another mode (D20: lost ownership is never claimed back).
+    // The link is set once and never replaced by another version or another mode (lost ownership is never claimed back).
     const external = milestoneExternal(pl.external);
     if (external && !m.external) m.external = external;
     if (pl.sync === null) m.sync = null;

@@ -8,7 +8,7 @@ import { hasDatabase } from "@/lib/db/client";
 import { personCandidates, personPage } from "@/lib/db/people";
 import { guardPage } from "@/server/page-guard";
 
-// The minimal directory entry (MET D15): an opaque user id of an active person in this company.
+// The minimal directory entry: an opaque user id of an active person in this company.
 // It needs a database and a session; names and handles are never looked up.
 export default async function PersonPage({ params }: { params: Promise<{ company: string; userId: string }> }) {
   const { company, userId } = await params;

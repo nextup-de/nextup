@@ -1,4 +1,4 @@
-// A hand-over names a seat (IDN/D5, D13): the seat id decides where the case goes, the seat's label rides along as `to`.
+// A hand-over names a seat: the seat id decides where the case goes, the seat's label rides along as `to`.
 import type { SeatRow } from "@/features/auth/identity";
 import type { Route } from "@/features/demo/types";
 import type { EventPayload } from "./events";
@@ -7,7 +7,7 @@ export function handPayload(seats: readonly SeatRow[], seatId: string, why?: str
   return { to: seats.find((s) => s.id === seatId)?.label ?? "", toRoleHolderId: seatId, why };
 }
 
-/** What a pass may carry besides the seat and the reason (plan NOR, D13). */
+/** What a pass may carry besides the seat and the reason. */
 export type PassOptions = { back?: boolean; up?: boolean; routeId?: string; dueDay?: number; keepsQuestion?: boolean };
 
 /** A pass: the hand-over of a seat with the optional fields, each only when set (an old reader sees the same payload as before). */

@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/pilot-report, the Weekly email card (PIL D12, Q1): who gets the mail, and a mail to
+// /<company>/settings/pilot-report, the Weekly email card: who gets the mail, and a mail to
 // yourself. Each action starts with companyAdminOf and names the company id from the guard, never one from the
 // form. Recipients are user ids of active managers of this company and nobody else.
 import { revalidatePath } from "next/cache";

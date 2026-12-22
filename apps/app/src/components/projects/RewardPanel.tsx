@@ -34,7 +34,7 @@ export function RewardPanel({ p }: { p: ReducedProject }) {
   const shownAmount = takesAmount ? num(shown) : null;
   const handle = persona.who.handle;
   const anon = handle !== null && actorUserId !== null && p.authorUserIds.includes(actorUserId);
-  // While a reward is due, recognition is due by a date (D17): the one due line.
+  // While a reward is due, recognition is due by a date: the one due line.
   const recognitionDay = measureView(p, S, idViewerOf(ctx), S.day).recognitionDueDay;
   const record = (e: React.FormEvent) => {
     e.preventDefault();

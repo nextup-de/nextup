@@ -1,7 +1,7 @@
-// What an export file holds (GDP D14). Pure: rows in, a JSON-ready object out. No database, no React.
-// Two rules decide everything here: nothing of D5 (personnel number, login code hashes, TOTP secrets,
+// What an export file holds. Pure: rows in, a JSON-ready object out. No database, no React.
+// Two rules decide everything here: nothing private (personnel number, login code hashes, TOTP secrets,
 // Entra object ids, API token hashes, sealed values, session data) reaches the file at any depth, and
-// a person is named by their user id, with the label they have now (D9), never by a stored display string.
+// a person is named by their user id, with the label they have now, never by a stored display string.
 import { formatDate } from "@/i18n/format";
 import { translate, type Locale, type MessageKey } from "@/i18n";
 import { textOrNull } from "@/lib/utils/guards";
@@ -110,7 +110,7 @@ const withShot = (t: Row): Row => {
   return { ...rest, screenshotBase64: screenshot instanceof Uint8Array ? Buffer.from(screenshot).toString("base64") : null };
 };
 
-// AiCall (plan AIB D9) holds tokens and timings, no user id and no text: a company-level table like
+// AiCall holds tokens and timings, no user id and no text: a company-level table like
 // integrations, so it is in no person's export (buildPersonExport lists only what names the person).
 
 /** Tables a company export carries as the database gave them; the ones in buildCompanyExport are filtered or rewritten. */
@@ -121,7 +121,7 @@ const COMPANY_PLAIN = [
 ] as const;
 
 /**
- * Everything of the company an admin may hold: structure, rules, calendar, people (without D5 fields), every
+ * Everything of the company an admin may hold: structure, rules, calendar, people (without their private fields), every
  * event, assistant turns as stored (masked), published ideas only, tickets without screenshot bytes,
  * integrations without sealed values, the audit log, retention and privacy settings. No idea drafts that are
  * drafts or discarded, no idea turns.
@@ -192,7 +192,7 @@ export function cleanDeliveryNote(note: unknown): string | null {
 }
 
 /**
- * Whether a company admin can mark an export as handed over (Q10.13): one person's admin-only copy that an admin
+ * Whether a company admin can mark an export as handed over: one person's admin-only copy that an admin
  * has downloaded, not marked yet. The company hands it over through its own channel; NextUp never sends it.
  */
 export function canMarkDelivered(e: { kind: string; deliverTo: string; deliveredAt: Date | string | null; downloaded: boolean }): boolean {

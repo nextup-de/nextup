@@ -1,5 +1,5 @@
-// The audit view's reads (GDP D13). Not a "use server" module: the page and the export route call it, and
-// each call starts with the company-admin guard. Names are resolved here, at read time, from user ids (D9).
+// The audit view's reads. Not a "use server" module: the page and the export route call it, and
+// each call starts with the company-admin guard. Names are resolved here, at read time, from user ids.
 import { cursorOf, auditQuery, showTotal, AUDIT_EXPORT_MAX, type AuditFilter, type AuditViewRow } from "@/features/audit/view";
 import { countAudit, listAudit, type AuditRow } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";

@@ -102,7 +102,7 @@ export function deptChips(seed: { depts: readonly UnitNode[] }, countOf: (name: 
   return { chips, more: ranked.map((x) => x.name).filter((n) => !chips.includes(n)) };
 }
 
-// The case's newest visible event, for the line on the card (D16). `role` is the actor's role id when
+// The case's newest visible event, for the line on the card. `role` is the actor's role id when
 // they held the case's desk at that moment (by seat and role id), else null and `label` is the event's
 // own label (a raiser's handle stays a handle). For handed and escalated, `role` is where it went.
 export type Activity = {

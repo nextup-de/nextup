@@ -1,4 +1,4 @@
-// Raise from an area (plan FLR, D7): the page that the area's QR code opens.
+// Raise from an area: the page that the area's QR code opens.
 import { notFound, redirect } from "next/navigation";
 import { RaiseForm } from "@/components/floor/RaiseForm";
 import styles from "@/components/floor/Floor.module.css";

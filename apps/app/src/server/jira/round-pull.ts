@@ -35,7 +35,7 @@ async function readIssues(r: Round, state1: State, events: readonly SeqEvent[]):
 
   const seen = new Map<string, JiraIssue>();
   const take = (list: readonly JiraIssue[]) => list.forEach((i) => seen.set(i.key, i));
-  // eslint-disable-next-line -- JQL, Jira-side comment and developer error (D9)
+  // eslint-disable-next-line -- JQL, Jira-side comment and developer error
   take(await api.search(`project = ${settings.projectKey} AND updated >= "-${minutes}m" ORDER BY updated ASC`, { changelog: true }));
   const everyKey = input.reconcile || input.pulledAt === null ? linked : fresh.filter((k) => linked.includes(k));
   for (const batch of chunks(everyKey, BATCH)) take(await api.search(`key in (${batch.join(",")})`, { changelog: true }));

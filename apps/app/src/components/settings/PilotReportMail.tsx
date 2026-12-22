@@ -1,5 +1,5 @@
 "use client";
-// The Weekly email card on the pilot report page (PIL D12): which active managers get the Monday mail, and a
+// The Weekly email card on the pilot report page: which active managers get the Monday mail, and a
 // mail to yourself. Props in, JSX out. Recipients are chosen by user id; the names are only labels.
 import { useActionState } from "react";
 import { SectionCard } from "@/components/ui/elements";

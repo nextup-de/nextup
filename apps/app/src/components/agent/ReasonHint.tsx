@@ -1,5 +1,5 @@
 "use client";
-// The hint under the No sheet's reason field (plan AGT, D24, D25): a quiet link that checks the reason with AI. It shows only when the server says the
+// The hint under the No sheet's reason field: a quiet link that checks the reason with AI. It shows only when the server says the
 // hint is there for this person and case (flag, gate, desk or manager), answers below the field - "Looks clear" or one sentence - and shows nothing when
 // the call fails. It never disables Send, never changes the reason and stores nothing; what the brain wrote is text, never markup.
 import { useEffect, useState } from "react";

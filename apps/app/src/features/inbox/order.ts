@@ -1,4 +1,4 @@
-// The order of the one inbox (plan INB, decision D4). Pure: items in, items out.
+// The order of the one inbox. Pure: items in, items out.
 import type { InboxItem } from "./types";
 
 /** Is `dueDay` exactly one working day after `today`? The state's days are working-day numbers in workdays mode (a weekend or holiday has no number of its own), plain days in the demo, so one apart is one working day. */

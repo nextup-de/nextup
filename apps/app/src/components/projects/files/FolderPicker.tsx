@@ -9,7 +9,7 @@ import { useSend } from "../parts";
 import type { FilesPartProps } from "./types";
 import styles from "./States.module.css";
 
-/** The event that makes a folder the project's (D4): the folder's address, system sharepoint, no step. */
+/** The event that makes a folder the project's: the folder's address, system sharepoint, no step. */
 export const folderEvent = (url: string) => ({ url: url.trim(), system: "sharepoint", key: "" });
 
 /** The picker of 6.4: paste a folder link, or search by name and walk down, then use the folder. Saves one project.linked. */

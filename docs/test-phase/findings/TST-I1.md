@@ -1,6 +1,6 @@
 # TST-I1 findings
 
-Integration scenarios on a fresh Musterwerk (150 people, 2 weeks, seed 11), `apps/app/tests/db/tst-integrations.test.ts`.
+Integration scenarios on a fresh Musterwerk (150 people, 2 weeks, seed 11), `apps/app/tests/db/test-phase-integrations.test.ts`.
 
 ## Result
 

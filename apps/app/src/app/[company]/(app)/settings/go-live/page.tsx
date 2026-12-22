@@ -1,4 +1,4 @@
-// Go-live (PIL-B1): the stage, the checklist and the switch. Company admins only; the checks run on load.
+// Go-live: the stage, the checklist and the switch. Company admins only; the checks run on load.
 import { notFound } from "next/navigation";
 import { GoLive, type GoLiveHistoryRow } from "@/components/settings/GoLive";
 import { SETTINGS_SECTIONS } from "@/features/settings/sections";

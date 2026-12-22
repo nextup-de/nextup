@@ -1,4 +1,4 @@
-// Settings -> Audit log: every change made to the company's setup, newest first, company admins only (GDP D13).
+// Settings -> Audit log: every change made to the company's setup, newest first, company admins only.
 import { notFound } from "next/navigation";
 import { AuditLog } from "@/components/settings/AuditLog";
 import { parseAuditFilter } from "@/features/audit/view";

@@ -1,4 +1,4 @@
-// The company's working calendar (one row per company, CLK/D6). No row = DEFAULT_CALENDAR.
+// The company's working calendar (one row per company). No row = DEFAULT_CALENDAR.
 import { calendarSpec, DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock";
 import { getDb } from "./client";
 import { memo } from "./company-memo";

@@ -1,5 +1,5 @@
 // "Closed" is derived, never an event (features/projects/reduce.ts finishProjects). This names the one event that
-// closed a project, so its summary is sent once, with that event (decision Q6.20). Pure: the reduced project and
+// closed a project, so its summary is sent once, with that event. Pure: the reduced project and
 // the company's rules in, the event out.
 import type { CaseEvent } from "@/features/cases/events";
 import type { LoopRules } from "@/features/loop/rules";

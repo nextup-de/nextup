@@ -1,4 +1,4 @@
-/* stylelint-disable scale-unlimited/declaration-strict-value -- a printed poster is sized in pt and mm (FLR D13), not on the screen type scale */
+/* stylelint-disable scale-unlimited/declaration-strict-value -- a printed poster is sized in pt and mm, not on the screen type scale */
 .toolbar { display: flex; gap: var(--nh-sp-16); align-items: center; flex-wrap: wrap; margin-bottom: var(--nh-sp-16); font-size: var(--nh-fs-sm); color: var(--nh-mute); }
 .group { display: inline-flex; align-items: center; gap: var(--nh-sp-6); }
 .choice { display: inline-flex; align-items: center; height: 32px; padding-inline: var(--nh-sp-12); border-radius: 8px; background: var(--nh-fill); color: var(--nh-ink); font-weight: 600; text-decoration: none; }

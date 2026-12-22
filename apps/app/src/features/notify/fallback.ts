@@ -1,4 +1,4 @@
-// A Teams card that cannot be delivered goes out as mail for the same notice (decision Q2.11). Pure: the failed
+// A Teams card that cannot be delivered goes out as mail for the same notice. Pure: the failed
 // row and the person's address in, the mail draft out. The delivery (server/notify/deliver.ts) writes it.
 import type { Prisma } from "@prisma/client";
 import type { OutboxDraft } from "@/lib/db/outbox";

@@ -1,5 +1,5 @@
 "use client";
-// Correct the name and the email of a member who does not come from the directory (RES-M1, D23). The action
+// Correct the name and the email of a member who does not come from the directory. The action
 // repeats every check; this dialog only shows its error and says that earlier events keep the old name.
 import { useActionState, useEffect } from "react";
 import { useT } from "@/i18n/client";

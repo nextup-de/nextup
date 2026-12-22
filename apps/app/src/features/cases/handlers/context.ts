@@ -63,7 +63,7 @@ export const freshCase = (ctx: ReduceCtx, id: string, row: CaseRow, isSeed: bool
 };
 
 /**
- * The case is open on a desk again, in a new cycle from today (D12). The event is already in the history: its place is the
+ * The case is open on a desk again, in a new cycle from today. The event is already in the history: its place is the
  * boundary every later reader uses, so two events of one day stay in order. The seat: the one the event named when it is
  * occupied, else the route owner's, else the fallback desk (features/cases/stamp.ts) - never an empty seat.
  */
@@ -89,7 +89,7 @@ export const reopen = (ctx: ReduceCtx, c: ReducedCase, ev: CaseEvent, why: Reope
   }
 };
 
-// The review of a raise ends when the case leaves the review seat's hands for another reason than the forward (plan GAT, D13).
+// The review of a raise ends when the case leaves the review seat's hands for another reason than the forward.
 export const endReview = (c: ReducedCase) => { if (c.review !== null && c.review.state === "pending") c.review = { ...c.review, state: "ended" }; };
 
 /** A paused clock runs again: the days it stood still so far are added to the paused days. */

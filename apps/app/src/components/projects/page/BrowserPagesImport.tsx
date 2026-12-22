@@ -22,7 +22,7 @@ function writeDone(key: string, ids: string[]) {
   try { window.localStorage.setItem(key, JSON.stringify(ids)); } catch { /* storage off: the banner offers the page again */ }
 }
 
-/** Offers a team member the pages this browser kept (PGB D10). Copies them one by one; the browser's own pages stay. */
+/** Offers a team member the pages this browser kept. Copies them one by one; the browser's own pages stay. */
 export function BrowserPagesImport({ p, editor }: BrowserPagesImportProps) {
   const t = useT();
   const { tenant } = useDemo();

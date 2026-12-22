@@ -1,5 +1,5 @@
-// The steps of an approval run as pure functions (plan GAT, GAT-B1, D23): which step is current, its revision id, when it is due, where it goes
-// when it is late, what to call it. No state is changed here; the reducer (A1) and the clock (C1) call these.
+// The steps of an approval run as pure functions: which step is current, its revision id, when it is due, where it goes
+// when it is late, what to call it. No state is changed here; the reducer (A1) and the clock call these.
 import type { SeatRow } from "@/features/auth/identity";
 import { firstManagerSeat } from "./rules";
 import type { ApprovalConfig, ApprovalRoleInfo, ApprovalStep, CaseApprovals, Council } from "./types";
@@ -13,7 +13,7 @@ export function currentStep(approvals: CaseApprovals | null): ApprovalStep | nul
 }
 
 /**
- * The steps that wait for an answer now: every pending step of a parallel run (decision D: the approvers vote at once), the current step of an old
+ * The steps that wait for an answer now: every pending step of a parallel run (the approvers vote at once), the current step of an old
  * sequential run. Empty when there is no active run or it is done.
  */
 export function openSteps(approvals: CaseApprovals | null): ApprovalStep[] {
@@ -23,14 +23,14 @@ export function openSteps(approvals: CaseApprovals | null): ApprovalStep[] {
   return step === null ? [] : [step];
 }
 
-/** The last finished run, when its no returned the idea to the raiser and nothing started since (decision B): the case waits for the raiser to send it again. */
+/** The last finished run, when its no returned the idea to the raiser and nothing started since: the case waits for the raiser to send it again. */
 export function returnedRun(kase: Pick<StepCase, "approvals" | "approvalRuns"> & { status: string }): CaseApprovals | null {
   if (kase.status !== "approval" || kase.approvals !== null) return null;
   const last = kase.approvalRuns[kase.approvalRuns.length - 1];
   return last !== undefined && last.parallel === true && last.outcome === "no" && last.returned ? last : null;
 }
 
-/** The identity a due fact and an answer carry for a step: '<step id>@<dueRev>', so a send-back starts a new reminder and a new escalation (D23). */
+/** The identity a due fact and an answer carry for a step: '<step id>@<dueRev>', so a send-back starts a new reminder and a new escalation. */
 export const dueStepId = (step: Pick<ApprovalStep, "id" | "dueRev">): string => `${step.id}@${step.dueRev}`;
 
 /** The first meeting day of the council on or after `from`: firstDay + k·everyDays, k from 0. */
@@ -40,7 +40,7 @@ export function nextMeetingDay(council: Pick<Council, "firstDay" | "everyDays">,
 }
 
 /**
- * The day a step is due once it becomes current on day `from` (D23): a budget or role step approval_days later; a council step the council's next
+ * The day a step is due once it becomes current on day `from`: a budget or role step approval_days later; a council step the council's next
  * meeting on or after `from`. A council that no longer exists has no meeting: the step is due like a role step.
  */
 export function stepDueDay(step: Pick<ApprovalStep, "kind" | "councilId">, from: number, config: Pick<ApprovalConfig, "approvalDays" | "councils">): number {
@@ -49,7 +49,7 @@ export function stepDueDay(step: Pick<ApprovalStep, "kind" | "councilId">, from:
 }
 
 /**
- * The seat a late step goes to (D23): the first occupied seat of the role the step's role reports to (a council's role is its secretary's); for a
+ * The seat a late step goes to: the first occupied seat of the role the step's role reports to (a council's role is its secretary's); for a
  * role or council that no longer exists, the first manager role's seat. null when nobody sits there.
  */
 export function lateSeat(
@@ -75,7 +75,7 @@ export function stepLabel(step: Pick<ApprovalStep, "kind" | "roleId" | "councilI
   return { kind: step.kind, name: name ?? "" };
 }
 
-/** The runs to show for a case: the active one first, then the finished ones, newest first; `opening` marks the run whose yes decided the case (N5, D33). */
+/** The runs to show for a case: the active one first, then the finished ones, newest first; `opening` marks the run whose yes decided the case (N5). */
 export function runsOf(kase: StepCase): { run: CaseApprovals; active: boolean; opening: boolean }[] {
   const active = kase.approvals;
   const finished = [...kase.approvalRuns].reverse().filter((r) => r.runId !== active?.runId);

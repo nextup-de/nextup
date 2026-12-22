@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/webhooks (API-D1, D11). Each action starts with companyAdminOf and names the company
+// /<company>/settings/webhooks. Each action starts with companyAdminOf and names the company
 // id from the guard, never one from the caller. A change and its audit row share one transaction. The audit
 // row holds the host and event names, never a secret and never the full address (it may carry a token).
 import { revalidatePath } from "next/cache";

@@ -1,6 +1,6 @@
 // A fake OpenID Connect issuer for tests (EID D18): node:http on 127.0.0.1, a random port and an RS256
 // key made at start. Discovery, jwks, authorize (302 back with a code), token endpoint, and a switch for
-// each attack. Used by tests/unit/features/identity/oidc.test.ts and tests/db/eid-oidc.test.ts.
+// each attack. Used by tests/unit/features/identity/oidc.test.ts and tests/db/identity-oidc.test.ts.
 import { createHash, createHmac, createSign, generateKeyPairSync, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";

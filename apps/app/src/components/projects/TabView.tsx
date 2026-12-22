@@ -34,7 +34,7 @@ export function TabView({ p, jira: row, asked }: { p: ReducedProject; jira: Jira
   const r = useRights(p);
   const planning = p.status === "planning";
   const { stepHints, baseHint } = useProjectHints(p);
-  // The Agent tab is there for who may see it; a ?tab=agent that is not theirs opens the Overview (plan AGT, D15).
+  // The Agent tab is there for who may see it; a ?tab=agent that is not theirs opens the Overview.
   const agent = useAgentTab(p, asked === "agent");
   const tab: ProjectTab = asked === "agent" && agent.view === null ? "overview" : asked;
   const move = nextMove(p, S.day);

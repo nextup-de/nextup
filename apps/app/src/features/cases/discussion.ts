@@ -185,7 +185,7 @@ export const invitedTo = (c: Pick<ReducedCase, "status" | "discussion">, me: Me)
   me.userId !== null && c.status === "discussion" && !!c.discussion && c.discussion.invitedUserIds.includes(me.userId) && !c.discussion.declinedUserIds.includes(me.userId);
 
 /**
- * The invitees (user ids) who have not given their view yet (D14): neither a comment since the round began - the last check-in,
+ * The invitees (user ids) who have not given their view yet: neither a comment since the round began - the last check-in,
  * else the start of the discussion - nor a "not for me". The check-in lists them; nobody is escalated.
  */
 export function noViewYet(c: Pick<ReducedCase, "discussion">, comments: readonly Pick<Comment, "byUserId" | "day">[]): string[] {

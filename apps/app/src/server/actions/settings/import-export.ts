@@ -1,5 +1,5 @@
 "use server";
-// Settings -> Import and export (API D13): check the uploaded files, then apply them all or nothing.
+// Settings -> Import and export: check the uploaded files, then apply them all or nothing.
 // companyAdminOf first; the company is the guard's. The apply checks again against the structure as it is
 // now, writes in one transaction with its audit row, and refuses a set with any error.
 import { revalidatePath } from "next/cache";

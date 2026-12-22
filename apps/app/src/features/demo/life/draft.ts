@@ -1,4 +1,4 @@
-// A project draft in Musterwerk's day (plan SET; the way from idea to project of 16 Nov 2026, docs/DESIGN_RULES.md §8): the draft the last
+// A project draft in Musterwerk's day (the way from idea to project of 16 Nov 2026, docs/DESIGN_RULES.md §8): the draft the last
 // approval opened is set up over the next working days, one thing a day, as its lead would - the lead takes it, invites colleagues and the
 // desk as sponsor and writes the goal, the invited answer, the lead takes the baseline, a second person confirms it where a reward is
 // possible, and then the lead plans the steps and starts it. From there the running project is plan.ts's. Pure.

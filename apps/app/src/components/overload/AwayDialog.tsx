@@ -1,6 +1,6 @@
 "use client";
-// The two dates of an absence and Save (plan OVL, D19, D31): for the viewer themselves, or for someone else (`forName`). The picked dates are turned into the
-// working-day numbers of the company's calendar here (D9); the server checks the days and the rights again. No reason is asked and none is kept (D3).
+// The two dates of an absence and Save: for the viewer themselves, or for someone else (`forName`). The picked dates are turned into the
+// working-day numbers of the company's calendar here; the server checks the days and the rights again. No reason is asked and none is kept.
 import { useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";

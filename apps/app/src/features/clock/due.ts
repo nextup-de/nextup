@@ -1,7 +1,7 @@
-// What has fallen due, as facts still to be stored (CLK/D12). Pure: state and today in, a list out.
-// The scheduler (CLK-D1) appends one clock.due event per Due; the reducer reads those events (D11).
+// What has fallen due, as facts still to be stored. Pure: state and today in, a list out.
+// The scheduler appends one clock.due event per Due; the reducer reads those events.
 // Demo companies get nothing: their reducer escalates at render time.
-// One file per area under kinds/ holds the kinds and loops (REG/D9); this file composes them.
+// One file per area under kinds/ holds the kinds and loops; this file composes them.
 import type { State } from "@/features/cases/reducer";
 import { AGENT_DUE_KINDS, agentAfterFacts, agentDues, type AgentDueKind } from "./kinds/agent";
 import { APPROVAL_DUE_KINDS, approvalAfterFacts, approvalDues, type ApprovalDueKind } from "./kinds/approval";

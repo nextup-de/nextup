@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/api-tokens (API-E1). Each action starts with companyAdminOf; the company id is the guard's,
+// /<company>/settings/api-tokens. Each action starts with companyAdminOf; the company id is the guard's,
 // never the form's. The raw token is returned once, by createTokenAction, and stored nowhere.
 import { revalidatePath } from "next/cache";
 import { checkToken, expiryOf, isExpiryChoice } from "@/features/api/token-form";

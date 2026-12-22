@@ -1,7 +1,7 @@
 "use server";
-// Absence and the seat above's share of a loaded desk (plan OVL, D13, D15, D19, D28, D31). Every action loads the viewer, the company's seed, the log and the
+// Absence and the seat above's share of a loaded desk. Every action loads the viewer, the company's seed, the log and the
 // reduced state the way appendEventAction does, resolves its target on the server (a user by id among the company's active members, a span by its awayId in the
-// company's own state), checks the rights of features/overload/rights.ts against what it resolved, and appends with appendEventRow. The six OVL events do not come
+// company's own state), checks the rights of features/overload/rights.ts against what it resolved, and appends with appendEventRow. The six overload events do not come
 // through appendEventAction (server/actions/append/overload.ts), so these actions, the clock and the directory are their only writers.
 import { revalidatePath } from "next/cache";
 import { meFor, type Actor } from "@/features/auth/identity";
@@ -53,7 +53,7 @@ const refresh = (slug: string): void => {
 const sentence = (t: T, v: Verdict): string => (v.ok ? "" : t(v.key));
 export type AwayOutcome = ActionResult<null, string>;
 
-/** A person of this company by id, as the server resolves them: never an id from the client alone (D19). */
+/** A person of this company by id, as the server resolves them: never an id from the client alone. */
 async function memberOf(companyId: string, userId: unknown): Promise<{ userId: string; active: boolean } | null> {
   if (typeof userId !== "string" || userId === "" || userId.length > 64) return null;
   const row = await getDb().user.findFirst({ where: { id: userId, companyId }, select: { id: true, active: true } });
@@ -70,7 +70,7 @@ const ListInput = z.tuple([z.object({ slug: z.string() })]);
 const PassInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), caseIds: z.array(z.string()), toSeatId: z.string(), why: z.string() })]);
 const CoverInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), seatId: z.string() })]);
 
-/** Sets an absence of a person: themselves, a company admin, or the holder of the seat directly above them (D31). No reason is asked and none is kept (D3). */
+/** Sets an absence of a person: themselves, a company admin, or the holder of the seat directly above them. No reason is asked and none is kept. */
 export async function setAway(input: { slug: string; userId: string; from: number; to: number }): Promise<AwayOutcome> {
   if (!parseInput(SetAwayInput, [input])) return fail(await badInputSentence());
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
@@ -92,7 +92,7 @@ export async function setAway(input: { slug: string; userId: string; from: numbe
   return ok();
 }
 
-/** Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as setting it (D19, D31). */
+/** Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as setting it. */
 export async function endAway(input: { slug: string; awayId: string }): Promise<AwayOutcome> {
   if (!parseInput(EndAwayInput, [input])) return fail(await badInputSentence());
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
@@ -116,8 +116,8 @@ type Refused = { caseId: string; key: MessageKey; error?: string };
 export type ShareOutcome = { done: string[]; refused: Refused[]; error?: string };
 
 /**
- * Takes back the cases the clock handed away from the viewer's seat while they were away and nobody has touched since (D19). One case.handed per case to the
- * seat it was handed away from, why 'takeback', written as system:cover with the person in `takenBy`, so it is no pass of anybody (NOR counts people's only).
+ * Takes back the cases the clock handed away from the viewer's seat while they were away and nobody has touched since. One case.handed per case to the
+ * seat it was handed away from, why 'takeback', written as system:cover with the person in `takenBy`, so it is no pass of anybody (the reasoned no counts people's only).
  */
 export async function takeBack(input: { slug: string; caseIds: string[] }): Promise<ShareOutcome> {
   if (!parseInput(TakeBackInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
@@ -151,7 +151,7 @@ export async function takeBack(input: { slug: string; caseIds: string[] }): Prom
 
 export type AwayTarget = { userId: string; name: string; span: { awayId: string; from: number; to: number } | null };
 
-/** The people the viewer may set away, each with the current or next span and nothing else about them (D31): a company admin sees every active member, a seat holder the people directly below. */
+/** The people the viewer may set away, each with the current or next span and nothing else about them: a company admin sees every active member, a seat holder the people directly below. */
 export async function listAwayTargets(input: { slug: string }): Promise<AwayTarget[]> {
   if (!parseInput(ListInput, [input])) return [];
   const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
@@ -163,9 +163,9 @@ export async function listAwayTargets(input: { slug: string }): Promise<AwayTarg
 }
 
 /**
- * The seat above an overloaded desk (or a company admin) passes some of its cases on (D28): one case.handed per case under the viewer's name, only for cases that are
+ * The seat above an overloaded desk (or a company admin) passes some of its cases on: one case.handed per case under the viewer's name, only for cases that are
  * on this desk and open or in a discussion; each runs through the existing mayAppend with the viewer treated as the manager for that one hand-over (so the seat, status,
- * clock-reason and NOR's pass rules apply unchanged) and through the case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
+ * clock-reason and the reasoned no's pass rules apply unchanged) and through the case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
  */
 export async function passForDesk(input: { slug: string; roleId: string; caseIds: string[]; toSeatId: string; why: string }): Promise<ShareOutcome> {
   if (!parseInput(PassInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
@@ -200,7 +200,7 @@ export async function passForDesk(input: { slug: string; roleId: string; caseIds
 }
 
 /**
- * The seat above an overloaded desk (or a company admin) appoints a cover seat for it (D28): a seat of another role whose person is active and present. The
+ * The seat above an overloaded desk (or a company admin) appoints a cover seat for it: a seat of another role whose person is active and present. The
  * result names the seat in `done`; a refusal names it in `refused` (the field is called caseId for both actions). Adding a holder stays in Settings, Org.
  */
 export async function appointCover(input: { slug: string; roleId: string; seatId: string }): Promise<ShareOutcome> {

@@ -1,4 +1,4 @@
-// The retention rules and the nightly run (GDP D16). Every delete names the company.
+// The retention rules and the nightly run. Every delete names the company.
 import type { Prisma } from "@prisma/client";
 import { AUDIT_KEEP_DAYS, AUDIT_KEPT_ACTIONS, OUTBOX_KEEP_DAYS, checkRule, cutoff, effectiveRules, type RetentionKind } from "@/features/privacy/retention";
 import { SYSTEM_ACTOR, recordAudit } from "@/server/audit/record";
@@ -65,7 +65,7 @@ export async function countRemovable(companyId: string, kind: RetentionKind, kee
   if (keepDays === null) return 0;
   const db = getDb();
   const before = cutoff(keepDays, now);
-  // The AI-text rule covers the assistant's turns and the agent's words (plan AGT, D23).
+  // The AI-text rule covers the assistant's turns and the agent's words.
   if (kind === "assist_turns") return (await db.assistTurn.count({ where: { companyId, createdAt: { lt: before } } })) + (await countAgentTextsBefore(companyId, before));
   if (kind === "idea_drafts") return db.ideaDraft.count({ where: { companyId, status: "draft", updatedAt: { lt: before } } });
   return (await closedCasesBefore(companyId, before)).length;

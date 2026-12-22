@@ -1,5 +1,5 @@
 "use client";
-// Settings -> Approvals (plan GAT, D27): who looks at a new idea first (the review), who must approve a yes (the rules) and the councils.
+// Settings -> Approvals: who looks at a new idea first (the review), who must approve a yes (the rules) and the councils.
 // One form in three cards; any Save sends all of it. Props in, JSX out: the page loads the config, the roles and the calendar.
 import { useActionState, useState } from "react";
 import type { ApprovalConfig } from "@/features/approvals/types";

@@ -3,7 +3,7 @@
 import type { Role } from "@/config/roles";
 import type { DayFmt } from "@/features/cases/rows";
 
-// First visit: the URL says which role the visitor meant (/dashboard, /manager or /settings -> manager, /inbox or /leader -> leader: the one inbox is the leader's home, plan INB D3).
+// First visit: the URL says which role the visitor meant (/dashboard, /manager or /settings -> manager, /inbox or /leader -> leader: the one inbox is the leader's home).
 // Everything else - the front door /[company] included - starts as the employee: the login sends
 // people in there, and the employee's Raise page is where every case begins.
 export function roleFromPath(path: string): Role {

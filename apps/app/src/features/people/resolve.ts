@@ -1,4 +1,4 @@
-// Which person page a URL segment opens (MET D15). The segment is an opaque user id and nothing
+// Which person page a URL segment opens. The segment is an opaque user id and nothing
 // else: a display name, a handle or a legacy name URL is never looked up, so it is not found.
 
 export type PersonCandidate = { id: string; handle: string | null; active: boolean };

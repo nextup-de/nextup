@@ -173,7 +173,7 @@ export function createDcApi(
       return { browse: has(names[0]), create: has(names[1]), edit: has(names[2]), transition: has(names[3]), comment: has(names[4]), administer: has(names[5]) };
     },
 
-    // ---- Versions (plan JSY): writing needs the Administer Projects permission; a refusal is a JiraError with the status first ----
+    // ---- Versions: writing needs the Administer Projects permission; a refusal is a JiraError with the status first ----
     async versions(projectKey) {
       // Data Center answers the project's versions as one array (archived ones included).
       const r = await call("GET", `/project/${enc(projectKey)}/versions`);

@@ -1,4 +1,4 @@
-// Gives the stored events of every real (non-demo) company working-day numbers (CLK-B1, D9): each
+// Gives the stored events of every real (non-demo) company working-day numbers: each
 // event's `day` becomes workdayOf(ts, calendar). Demo companies are never touched. Idempotent.
 import { workdayOf } from "@/features/clock/calendar";
 import { getDb } from "./client";

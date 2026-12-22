@@ -1,6 +1,6 @@
 "use client";
 // Settings -> Areas: the list of shop-floor areas, a drawer to add or edit one, and links to the QR poster and
-// the devices page. Every change calls an action from server/actions/settings/areas.ts. No counts (FLR D2).
+// the devices page. Every change calls an action from server/actions/settings/areas.ts. No counts.
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { Banner, DataTable, DeptChip, EditDrawer, SectionCard, type Column } from "@/components/ui/elements";

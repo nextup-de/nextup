@@ -48,7 +48,7 @@ export function AnswerPage({ formId, initial, requests, send }: { formId: string
       if (result.ok) { setSent(true); setAnswers({}); setChanged(false); return; }
       setError(result.error);
       if (result.changed) {
-        // The form changed: keep what still fits, mark what is new or gone (D8).
+        // The form changed: keep what still fits, mark what is new or gone.
         const next = result.changed;
         const kept = new Set(next.form.fields.map((field) => field.id));
         const before = new Set(form.fields.map((field) => field.id));

@@ -1,5 +1,5 @@
 "use client";
-// "No lead": the lead left and nobody leads yet (D14). Whoever may name a new lead (the sponsor, the desk that said yes, the
+// "No lead": the lead left and nobody leads yet. Whoever may name a new lead (the sponsor, the desk that said yes, the
 // decider, a manager) picks a person from the team or the company's people; one project.lead.changed event.
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";

@@ -1,5 +1,5 @@
 "use client";
-// The KPI report (MET D20): company tiles, one row per unit, a period picker and a CSV export. Named once, "KPIs"
+// The KPI report: company tiles, one row per unit, a period picker and a CSV export. Named once, "KPIs"
 // (DESIGN_RULES §9). Props in, JSX out; the numbers come from the server actions. A unit under 5 raisers is left out
 // and only counted on the line "How this is counted", which holds the baseline and the counting rules folded; a
 // figure that is empty or zero everywhere is left out too. Each figure keeps its colour.

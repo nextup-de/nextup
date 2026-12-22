@@ -1,4 +1,4 @@
-// The reference, once (plan FLR, D8). Read from the signed cookie of the raise action and never from
+// The reference, once. Read from the signed cookie of the raise action and never from
 // the URL. The client deletes the cookie through ./clear as soon as the page is on screen.
 import { cookies } from "next/headers";
 import QRCode from "qrcode";

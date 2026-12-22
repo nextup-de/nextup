@@ -10,7 +10,7 @@ export function deriveCase(ctx: ReduceCtx, c: ReducedCase, promise: number): voi
   c.age = day - c.raisedDay;
   const stopDay = c.decided ? c.decided.day : c.withdrawn ? c.withdrawn.day : c.merged ? c.merged.day : c.building ? c.building.day : c.shipped ? c.shipped.day : null;
   const paused = c.pausedDays + (c.pausedSince !== null ? day - c.pausedSince : 0);
-  // The answer date and the clock count from the cycle's start: the raise day, until the case is reopened (D12).
+  // The answer date and the clock count from the cycle's start: the raise day, until the case is reopened.
   c.clock = Math.max(0, (stopDay !== null ? stopDay : day) - c.cycleStartDay - paused);
   c.open = c.status === "open" || c.status === "discussion";
   c.archived = c.status === "decided" || c.status === "withdrawn" || c.status === "merged";
@@ -29,7 +29,7 @@ export function deriveCase(ctx: ReduceCtx, c: ReducedCase, promise: number): voi
   }
   // The route's owner takes it if the case sat with someone else, otherwise the owner's deputy.
   // The original owner keeps it too - both can act.
-  // By role (D8): a case on the owner's role goes to the deputy, anything else to the owner.
+  // By role: a case on the owner's role goes to the deputy, anything else to the owner.
   const atOwner = route !== null && c.assigneeRoleId !== null && c.assigneeRoleId === (route.ownerRoleId ?? null);
   const to = route ? (atOwner ? route.deputy : route.owner.name) : null;
   const toSeatId = route ? (atOwner ? route.deputySeatId ?? null : route.ownerSeatId ?? null) : null;
@@ -37,12 +37,12 @@ export function deriveCase(ctx: ReduceCtx, c: ReducedCase, promise: number): voi
   if (!ctx.workdays) {
     c.escalated = c.overdue && to ? { to, from: c.assignee, day: c.dueDay + 1, live: c.dueDay + 1 >= 0, toSeatId, toRoleId } : null;
   } else {
-    // Workdays (D11): only the latest stored deadline fact escalates, and only while the case is open.
-    // Per cycle (D24): only the facts after the case's last reopen count.
+    // Workdays: only the latest stored deadline fact escalates, and only while the case is open.
+    // Per cycle: only the facts after the case's last reopen count.
     const cycle = cycleEvents(c);
     const fact = c.open ? [...cycle].reverse().find((e) => e.type === "clock.due" && e.payload.kind === "deadline") : undefined;
     const seat = fact ? seats.find((s) => s.id === fact.payload.toRoleHolderId) : undefined;
-    // LOOP-R1 (D17): a deadline hand-over after the latest fact ends the escalation; the seat now holds the case.
+    // LOOP-R1: a deadline hand-over after the latest fact ends the escalation; the seat now holds the case.
     const handedAfter = fact !== undefined && cycle.indexOf(fact) < cycle.findLastIndex((e) => e.type === "case.handed" && e.payload.why === "deadline");
     c.escalated = fact && seat && !handedAfter
       ? { to: seat.label, from: c.assignee, day: (fact.payload.dueDay ?? c.dueDay) + 1, live: true, toSeatId: seat.id, toRoleId: seat.roleId }

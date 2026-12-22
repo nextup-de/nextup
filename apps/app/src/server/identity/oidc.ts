@@ -1,4 +1,4 @@
-// Generic OpenID Connect sign-in (EID D8): the IdentityProvider adapter and the two steps the routes
+// Generic OpenID Connect sign-in: the IdentityProvider adapter and the two steps the routes
 // call. Authorization code + PKCE S256; state, nonce, verifier, next and the test flag travel in the
 // signed flow cookie `nextup_oidc_flow`. Pure parts: src/features/identity/oidc.ts. Not "use server".
 import { cookies } from "next/headers";

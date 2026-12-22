@@ -1,6 +1,6 @@
 "use client";
-// The away card on the profile (plan OVL, D19): the person's own current or next absence with End, the dialog to set one, and - after a return - the cases the
-// clock handed on while they were away that nobody has touched since, each with Take back. Hidden in the demo: the clock does not fire there (D8).
+// The away card on the profile: the person's own current or next absence with End, the dialog to set one, and - after a return - the cases the
+// clock handed on while they were away that nobody has touched since, each with Take back. Hidden in the demo: the clock does not fire there.
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
@@ -21,7 +21,7 @@ export function AwayCard() {
   const [pending, start] = useTransition();
   if (!serverMode || actorUserId === null) return null;
   const span = currentOrNextSpan(S, actorUserId, S.day);
-  // The reduced state keeps what changes a case; the log knows about a comment too, so both decide (D19).
+  // The reduced state keeps what changes a case; the log knows about a comment too, so both decide.
   const back = takeBackable(S, actorUserId, S.day).filter((c) => mayTakeBack({ userId: actorUserId }, c.id, S, S.day, log.events).ok);
   const act = (run: () => Promise<AwayOutcome>) =>
     start(async () => {

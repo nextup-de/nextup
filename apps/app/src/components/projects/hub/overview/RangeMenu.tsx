@@ -9,7 +9,7 @@ const LABEL: Record<OverviewRange, Key> = {
   "7d": "projectHub.overviewRange7Days", "14d": "projectHub.overviewRange14Days", "30d": "projectHub.overviewRange30Days", start: "projectHub.overviewRangeSinceStart",
 };
 
-/** The range button and its menu (D6). Opens and moves with the keyboard: Arrow keys, Home, End, Enter or Space picks, Escape closes. */
+/** The range button and its menu. Opens and moves with the keyboard: Arrow keys, Home, End, Enter or Space picks, Escape closes. */
 export function RangeMenu({ value, onChange }: { value: OverviewRange; onChange: (next: OverviewRange) => void }) {
   const t = useT();
   const id = useId();

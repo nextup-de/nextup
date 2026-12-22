@@ -714,5 +714,5 @@ a.quickBtn { text-decoration: none; }
   .dlg .pickInput { font-size: var(--nh-fs-input); }
 }
 
-/* "Follows up on “{title}”" above the start composer (plan SEE, D15). */
+/* "Follows up on “{title}”" above the start composer. */
 .follows { margin: 0 0 var(--nh-sp-10); font-size: var(--nh-fs-sm); color: var(--nh-ink-2); line-height: 1.4; text-align: center; }

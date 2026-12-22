@@ -1,6 +1,6 @@
 "use server";
-// Deleting a file of a project's SharePoint folder (plan FIL-B2, D5, D8): as the signed-in person, through their own
-// Microsoft token. The viewer must belong to the company, read the project, may append project.linked (D8) and hold a
+// Deleting a file of a project's SharePoint folder: as the signed-in person, through their own
+// Microsoft token. The viewer must belong to the company, read the project, may append project.linked and hold a
 // grant that can write. Never throws.
 import { canWriteFiles } from "@/features/auth/entra";
 import { meFor, type Actor } from "@/features/auth/identity";

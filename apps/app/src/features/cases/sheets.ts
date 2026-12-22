@@ -1,7 +1,7 @@
-// What the desk's sheets show and send for the reasoned no (plan NOR, decisions D13, D14, D17, D19, D20): the No sheet's
+// What the desk's sheets show and send for the reasoned no: the No sheet's
 // categories and what each needs, the Pass sheet's modes (pass, Not mine, Send up), the Ask sheet's "Discuss first" and the
 // check-in's "No view yet". Pure: the reduced case, the rules and plain values in, plain facts and the event payload out.
-// The sheets (components/shell) only draw it; the server checks the same rules (NOR-B1).
+// The sheets (components/shell) only draw it; the server checks the same rules.
 import type { Me, SeatRow } from "@/features/auth/identity";
 import type { EventPayload } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -24,7 +24,7 @@ export type NoInput = { category?: NoCategory | null; reason?: string; changeIf?
 
 type NoCategoryChoice = {
   id: NoCategory;
-  /** Not now is hidden once the case was answered with it twice in a row (D17). */
+  /** Not now is hidden once the case was answered with it twice in a row. */
   hidden: boolean;
   /** Which fields the category needs besides the reason: a date (required, optional or not allowed) and a case or project it duplicates. */
   date: "required" | "optional" | "none";
@@ -39,13 +39,13 @@ export type NoSheet = {
   /** Why the sheet cannot be sent yet, in order; empty when it can. */
   problems: NoProblem[];
   ok: boolean;
-  /** The `case.decided` payload of D17; only while ok. */
+  /** The `case.decided` payload; only while ok. */
   payload: () => EventPayload | null;
 };
 export type NoProblem = "category" | "reason" | "reasonLong" | "changeIfMissing" | "changeIf" | "revisit" | "revisitUnneeded" | "ref";
 
 /**
- * The No sheet of a case (D17): the categories with what they need, whether what was typed can be sent, and the payload.
+ * The No sheet of a case: the categories with what they need, whether what was typed can be sent, and the payload.
  * `refs` are the ids of the cases and projects the desk can see, for Already solved or in work (never the case itself).
  */
 export function noSheet(
@@ -138,7 +138,7 @@ export function seatAboveRole(seats: readonly SeatRow[], roles: readonly Pick<Se
 }
 
 /**
- * The Pass sheet of a case (D13). Every pass needs a why of PASS_REASON_MIN characters. After PASS_LIMIT passes by people a
+ * The Pass sheet of a case. Every pass needs a why of PASS_REASON_MIN characters. After PASS_LIMIT passes by people a
  * non-manager can only send up; a manager passes freely. Not mine goes back to the seat the case came from, once, and only for
  * a holder of the seat the last pass reached. The payload carries the route of the seat it goes to, the new desk's two-day floor
  * on the answer date and, on an asked case, the flag that keeps the question.
@@ -181,7 +181,7 @@ export function passSheet(
 // ── the Ask sheet ─────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The Ask sheet (D20): from the second question on a case it offers "Discuss first instead", only with the discussion step on and
+ * The Ask sheet: from the second question on a case it offers "Discuss first instead", only with the discussion step on and
  * while the case is open (the Discuss sheet starts only on an open case).
  */
 export function askSheet(kase: Pick<ReducedCase, "history" | "status">, flags: { discussion: boolean }): { discussFirst: boolean } {
@@ -192,7 +192,7 @@ export function askSheet(kase: Pick<ReducedCase, "history" | "status">, flags: {
 // ── the check-in ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The check-in sheet (D14, D19): the invitees (user ids) who gave no view yet, and whether "Another round" may still be added:
+ * The check-in sheet: the invitees (user ids) who gave no view yet, and whether "Another round" may still be added:
  * not after the discussion's last day.
  */
 export function checkinSheet(kase: Pick<ReducedCase, "discussion">, comments: readonly Pick<Comment, "byUserId" | "day">[], today: number): { noViewYet: string[]; roundAllowed: boolean } {

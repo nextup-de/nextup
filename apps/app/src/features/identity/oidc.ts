@@ -1,4 +1,4 @@
-// Generic OpenID Connect sign-in (EID D8), the pure part: discovery, the authorize URL, the token
+// Generic OpenID Connect sign-in, the pure part: discovery, the authorize URL, the token
 // request and the id_token checks. No fetch, no cookies, no database. The glue is
 // src/server/identity/oidc.ts. The RS256 signature check is entra.ts's verifyIdTokenSignature.
 import type { IdentityClaims } from "@nextup/contracts/public";

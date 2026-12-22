@@ -22,7 +22,7 @@ export type ContextStatus = "notUsed" | "idle" | "running" | "ready" | "failed";
 export type SetupViewer = "manager" | "stackAdmin" | "both" | "console";
 
 /**
- * "We do not use this" on an optional line (Q9.1): `declined` false offers it, true offers "Use it after all".
+ * "We do not use this" on an optional line: `declined` false offers it, true offers "Use it after all".
  * Only a stack admin acts on it (the phase's canAct); the console shows the line and no button.
  */
 export type LineDecline = { system: Declinable; declined: boolean };
@@ -60,7 +60,7 @@ export type SetupFacts = {
   counts: SetupCounts;
   openedAt: Date | null;
   context: ContextStatus;
-  /** The customer's IT confirmed the hand-over on /admin/setup (Q8.6); absent or null while it has not. */
+  /** The customer's IT confirmed the hand-over on /admin/setup; absent or null while it has not. */
   handedOver?: HandOver | null;
 };
 
@@ -136,7 +136,7 @@ function signInLines(input: GoLiveInput, it: ItFacts, checks: readonly GoLiveChe
 
 /**
  * Phase 3. Each connector is optional, and off is a choice. Something still has to be decided while nothing is
- * on and a system that is off has no decision yet (Q9.1).
+ * on and a system that is off has no decision yet.
  */
 function connectorLines(input: GoLiveInput, it: ItFacts, checks: readonly GoLiveCheck[]): PhaseLine[] {
   const { m365, jira, ai, teams } = it.connectors;

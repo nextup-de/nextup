@@ -1,5 +1,5 @@
 "use server";
-// /<company>/settings/privacy: the page's data and its writes (GDP-S1, D16, D17, D18). Every action starts with
+// /<company>/settings/privacy: the page's data and its writes. Every action starts with
 // companyAdminOf and writes the guard's company id, never one from the caller. Each save and its audit row
 // commit together.
 import { revalidatePath } from "next/cache";
@@ -24,7 +24,7 @@ export type PrivacyPageData = {
   rules: RuleInput;
   /** Date and company totals of the last retention run; null before the first run. */
   lastRun: { at: string | null; removed: Partial<RetentionTotals> } | null;
-  /** The last run failed (plan REM, Q10.15): when and why, and whether it has failed two nights in a row; null when it did not. */
+  /** The last run failed: when and why, and whether it has failed two nights in a row; null when it did not. */
   lastFailure: { at: string | null; error: string; warn: boolean } | null;
   dpaSignedAt: string | null;
   reportScreenshots: boolean;

@@ -1,4 +1,4 @@
-// The breakdown as a CSV (MET D19): `;` separated, the same suppression as the screen. Pure.
+// The breakdown as a CSV: `;` separated, the same suppression as the screen. Pure.
 import type { Locale, T } from "@/i18n";
 import type { BreakdownRow } from "./types";
 
