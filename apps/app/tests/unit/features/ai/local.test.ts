@@ -7,7 +7,7 @@ import { aiSettings, type AiSettings } from "@/features/ai/settings";
 import { aiStatus } from "@/features/connectors/status";
 import { goLiveChecks, type GoLiveInput } from "@/features/pilot/go-live";
 import { setupPhases, type SetupFacts } from "@/features/settings/setup-phases";
-import { aiBlockView } from "@/components/admin/connectors/views";
+import { aiBlockView } from "@/features/admin/connector-views";
 import { adminConnectors } from "@/i18n/messages/adminConnectors";
 import { settingsGoLive } from "@/i18n/messages/settingsGoLive";
 import { aiProviderFor, streamingFor } from "@/server/ai";

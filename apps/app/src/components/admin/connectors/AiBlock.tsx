@@ -9,7 +9,7 @@ import { saveConsoleAi, type ConsoleConnectorState } from "@/server/actions/cons
 import { CODE_KEY } from "./codes";
 import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
 import { Row } from "./Row";
-import type { AiBlockView } from "./views";
+import type { AiBlockView } from "@/features/admin/connector-views";
 import c from "./Connectors.module.css";
 
 const SparkIcon = () => (

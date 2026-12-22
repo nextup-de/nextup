@@ -11,7 +11,7 @@ import { microsoftEnabledFor } from "@/server/microsoft-login";
 import {
   aiBlockView, directoryBlockView, jiraBlockView, m365BlockView,
   type AiBlockView, type DirectoryBlockView, type JiraBlockView, type M365BlockView,
-} from "@/components/admin/connectors/views";
+} from "@/features/admin/connector-views";
 
 export type ConnectorsData = { jira: JiraBlockView; m365: M365BlockView; ai: AiBlockView; directory: DirectoryBlockView };
 

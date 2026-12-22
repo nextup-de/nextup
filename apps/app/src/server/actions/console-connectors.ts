@@ -9,7 +9,7 @@ import { adminBase } from "@/features/admin/nav";
 import { auditChanges } from "@/features/audit";
 import { readJiraForm, settingsFromForm } from "@/features/admin/jira-admin";
 import { vaultKey } from "@/features/connectors/vault";
-import { cleanBrainModel } from "@/components/admin/connectors/views";
+import { cleanBrainModel } from "@/features/admin/connector-views";
 import { parsePriceLines } from "@/features/ai/prices";
 import { AI_SYSTEM, DEFAULT_REGION, needsKey, type AiSettings } from "@/features/ai/settings";
 import { normalizeSiteUrl, parseJiraSettings } from "@/features/integrations/jira/settings";

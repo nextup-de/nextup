@@ -9,7 +9,7 @@ import { handOverOf, type HandOver } from "@/features/settings/hand-over";
 import { setupIsWaiting, setupPhases, type ContextStatus, type ItFacts, type SetupPhase, type SetupViewer } from "@/features/settings/setup-phases";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { companyPrefix, singleCompany } from "@/features/tenant/urls";
-import { loadConnectors } from "@/app/admin/connectors/load";
+import { loadConnectors } from "@/server/read-models/console-connectors";
 import { lastAudit } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";
 import { loadDeclined } from "@/lib/db/declined";

@@ -1,7 +1,7 @@
 // SFX-C1: the Directory block's view holds plain facts, offers the credentials form for SuccessFactors only,
 // and never carries the private key or a personnel number.
 import { describe, expect, it } from "vitest";
-import { directoryBlockView } from "@/components/admin/connectors/views";
+import { directoryBlockView } from "@/features/admin/connector-views";
 
 const PEM = "-----BEGIN PRIVATE KEY-----\nTOPSECRETKEYBYTES\n-----END PRIVATE KEY-----";
 const run = {
