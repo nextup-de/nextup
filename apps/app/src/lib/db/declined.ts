@@ -1,7 +1,7 @@
 // "We do not use this", read from and written as audit rows: there is no table of its own. The retention
 // run keeps these rows (features/privacy/retention.ts, AUDIT_KEPT_ACTIONS), since they are state.
 import { DECLINED_ACTION, REOPENED_ACTION, declinedFrom, type Declinable, type Declined } from "@/features/settings/declined";
-import { recordAudit, settingsActor } from "@/server/audit/record";
+import { recordAudit, settingsActor } from "./audit-write";
 import { listAudit } from "./audit";
 
 export async function loadDeclined(companyId: string): Promise<Declined> {

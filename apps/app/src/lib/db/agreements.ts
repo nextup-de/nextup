@@ -1,7 +1,7 @@
 // The agreements of Go-live, read from and written as audit rows: there is no table of their own. The
 // retention run keeps these rows (features/privacy/retention.ts, AUDIT_KEPT_ACTIONS), since they are state.
 import { AGREEMENT_ACTION, agreementsFrom, type AgreementFields, type Agreements } from "@/features/pilot/agreements";
-import { recordAudit, settingsActor } from "@/server/audit/record";
+import { recordAudit, settingsActor } from "./audit-write";
 import { listAudit } from "./audit";
 
 /** Five kinds, each recorded a few times at most: 200 rows reach far back enough. */
