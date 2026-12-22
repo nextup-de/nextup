@@ -77,6 +77,8 @@ beforeAll(async () => {
     await send(slug, "case.decided", `${slug}-twice`, { answer: "no", reason: "Not now", category: "not-now" });
     await send(slug, "case.raised", `${slug}-draft`, { title: "Draft" });
     await send(slug, "case.provisional", `${slug}-draft`, { approvals: [{ kind: "role", roleId: "r1" }], stepDueDay: 9, lead: "Lee", title: "Waits" });
+    // A project only the seed's history names; its case is closed once it stops.
+    if (slug === DEMO) await send(slug, "project.stopped", "pj4", { why: "No budget" });
     if (open[0]) await send(slug, "case.decided", open[0], { ...lead, projectId: `${slug}-p3`, title: "Shared" });
     if (open[1]) await send(slug, "case.decided", open[1], { ...lead, projectId: `${slug}-p3` });
     await send(slug, "project.step.added", `${slug}-p3`, { stepId: "st1", text: "First step" });

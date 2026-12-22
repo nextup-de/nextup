@@ -3,9 +3,9 @@
 //
 // The reducer changes only an event's own target, with one exception: a yes on a case opens or joins the project it
 // names, and so does a provisional yes (the draft that waits for approval; without a name its project is p_<event id>,
-// features/cases/handlers/approvals.ts). So the projects come along: the ones named, and the ones a case here is a seed
-// source of, with the events on them, every yes and provisional yes that names them, and so their other source cases, so
-// a join is reduced in the order it happened. Links are followed until nothing new turns up.
+// features/cases/handlers/approvals.ts). So the projects come along: the ones named, and the ones the seed links a case
+// here to, with the events on them, every yes and provisional yes that names them, and so their other source cases, so a
+// join is reduced in the order it happened. Links are followed until nothing new turns up.
 import type { Prisma } from "@prisma/client";
 import { projectIdOf, type EventRow } from "@/features/cases/persist";
 import type { Seed } from "@/features/demo/types";
@@ -33,19 +33,32 @@ const yesFor = (p: string): Prisma.CaseEventWhereInput[] => [
   ...(p.startsWith("p_") ? [{ type: "case.provisional", id: p.slice(2) }] : []),
 ];
 
+/** The part of the seed that links cases to projects. */
+export type WalkSeed = Pick<Seed, "projects"> & Partial<Pick<Seed, "cases">>;
+
+/** The projects of the seed with the cases they came from: the ones it lists, and the ones a yes in a case's seed history names. */
+const seedLinks = (seed: WalkSeed): { id: string; sources: string[] }[] => [
+  ...(seed.projects ?? []).map((p) => ({ id: p.id, sources: p.sources ?? [] })),
+  ...(seed.cases ?? []).flatMap((c) => (c.seedEvents ?? []).flatMap((e) => {
+    const id = YES_TYPES.includes(e.type) ? projectIdOf(e.payload) : null;
+    return id ? [{ id, sources: [c.id] }] : [];
+  })),
+];
+
 /** The events that decide these targets, plus every event with no target, in log order. The whole log when the chain does not end. */
 export async function walkLog(
-  db: Tx | ReturnType<typeof getDb>, companyId: string, seed: Pick<Seed, "projects">, targets: readonly (string | null | undefined)[],
+  db: Tx | ReturnType<typeof getDb>, companyId: string, seed: WalkSeed, targets: readonly (string | null | undefined)[],
 ): Promise<EventRow[]> {
   const ids = new Set(targets.filter((t): t is string => typeof t === "string" && t.length > 0));
   // A target may be a project: the yes that opened it names it, so look every target up as one (a case id names none).
   const projects = new Set(ids);
+  const links = seedLinks(seed);
   const doneIds = new Set<string>();
   const doneProjects = new Set<string>();
   const rows = new Map<string, EventRow>();
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    for (const p of seed.projects ?? []) if (ids.has(p.id) || (p.sources ?? []).some((s) => ids.has(s))) projects.add(p.id);
+    for (const p of links) if (ids.has(p.id) || p.sources.some((s) => ids.has(s))) projects.add(p.id);
     for (const p of projects) ids.add(p);
     const newIds = [...ids].filter((id) => !doneIds.has(id));
     const newProjects = [...projects].filter((p) => !doneProjects.has(p));

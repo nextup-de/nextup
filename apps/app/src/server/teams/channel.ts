@@ -11,7 +11,7 @@ import { attachment, loopCard, loopCardKind, loopRights, NO_LOOP_RIGHTS, raisedC
 import { teamsApp } from "@/features/teams/config";
 import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
-import { appendEventRow, loadLog } from "@/lib/db/events";
+import { appendEventRow, loadLogAround } from "@/lib/db/events";
 import { conversationOf } from "@/lib/db/teams";
 import { companyUrl } from "@/features/tenant/urls";
 import { retryableStatus, sendActivity } from "./connector";
@@ -19,11 +19,12 @@ import { textOrNull } from "@/lib/utils/guards";
 
 const fail = (error: string, retryable: boolean): NotifyResult => ({ ok: false, error: error.slice(0, 500), retryable });
 
-/** The state after the company's log: the case's kind and the seats a case can be handed to. */
-async function stateOf(companyId: string): Promise<State | null> {
+/** The state from the case's part of the log: its kind and the seats it can be handed to. */
+async function stateOf(companyId: string, caseId: string): Promise<State | null> {
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { id: true, seedJson: true, stage: true } });
   if (!company) return null;
-  return reduce(await companySeed(company), await loadLog(companyId));
+  const seed = await companySeed(company);
+  return reduce(seed, await loadLogAround(companyId, seed, [caseId]));
 }
 
 /**
@@ -38,9 +39,11 @@ async function loopCardFor(message: NotifyMessage, kind: LoopCardKind): Promise<
   const db = getDb();
   const company = await db.company.findUnique({ where: { id: message.companyId }, select: { id: true, slug: true, seedJson: true, stage: true } });
   const person = await db.user.findFirst({ where: { id: userId, companyId: message.companyId }, select: { role: true, name: true, handle: true } });
-  if (!company || !person) return null;
-  const log = await loadLog(message.companyId);
-  const state = reduce(await companySeed(company), log);
+  const about = await db.caseEvent.findFirst({ where: { id: eventId, companyId: message.companyId }, select: { targetId: true } });
+  if (!company || !person || !about) return null;
+  const seed = await companySeed(company);
+  const log = await loadLogAround(message.companyId, seed, [subjectId, about.targetId]);
+  const state = reduce(seed, log);
   const ev = log.events.find((e) => e.id === eventId);
   if (!ev) return null;
   const pl: EventPayload = ev.payload;
@@ -90,7 +93,7 @@ async function cardFor(message: NotifyMessage): Promise<Card> {
   const isDeadline = message.template === "reminder.deadline";
   if (!(isRaised || isDeadline) || !caseId) return textCard(base, message.locale);
 
-  const state = await stateOf(message.companyId);
+  const state = await stateOf(message.companyId, caseId);
   const kase = state?.cases.find((c) => c.id === caseId);
   if (!state || !kase) return textCard(base, message.locale);
 

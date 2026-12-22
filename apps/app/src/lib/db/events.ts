@@ -1,14 +1,13 @@
 // Reading and appending the event log. The only place the app writes history.
 import type { EventLog } from "@/features/cases/events";
 import { logFromRows, type NewEventRow } from "@/features/cases/persist";
-import type { Seed } from "@/features/demo/types";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { companyBySlug } from "./companies";
 import type { Tx } from "./integrations";
-import { EVENT_SELECT, walkLog } from "./log-walk";
+import { EVENT_SELECT, walkLog, type WalkSeed } from "./log-walk";
 import { projectCases } from "./projections/case-view";
 import { relabelRows } from "./pseudonymise";
 
@@ -30,17 +29,21 @@ export function dateOfCompanyDay(company: { stage: string }, cal: CalendarSpec, 
   }
 }
 
+/** The company's day now, read fresh. */
+export async function dayOfCompany(companyId: string, now: Date = new Date()): Promise<number> {
+  const company = await getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
+  return company.stage === "demo" ? company.demoDay : companyDay(company, await loadCalendar(companyId), now);
+}
+
 /** Every event for one company, plus its clock (demoDay, or today's working-day number). */
 export async function loadLog(companyId: string, now: Date = new Date()): Promise<EventLog> {
-  const db = getDb();
-  const company = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
-  const cal = company.stage === "demo" ? null : await loadCalendar(companyId);
-  const rows = await db.caseEvent.findMany({
+  const day = await dayOfCompany(companyId, now);
+  const rows = await getDb().caseEvent.findMany({
     where: { companyId },
     orderBy: { seq: "asc" },
     select: EVENT_SELECT,
   });
-  return logFromRows(await relabelRows(companyId, rows), cal ? companyDay(company, cal, now) : company.demoDay);
+  return logFromRows(await relabelRows(companyId, rows), day);
 }
 
 /**
@@ -53,16 +56,13 @@ export async function loadLog(companyId: string, now: Date = new Date()): Promis
  */
 export async function loadLogAround(
   companyId: string,
-  seed: Pick<Seed, "projects">,
+  seed: WalkSeed,
   targets: readonly (string | null | undefined)[],
   now: Date = new Date(),
 ): Promise<EventLog> {
-  const db = getDb();
-  const company = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
-  const cal = company.stage === "demo" ? null : await loadCalendar(companyId);
-
-  const rows = await walkLog(db, companyId, seed, targets);
-  return logFromRows(await relabelRows(companyId, rows), cal ? companyDay(company, cal, now) : company.demoDay);
+  const day = await dayOfCompany(companyId, now);
+  const rows = await walkLog(getDb(), companyId, seed, targets);
+  return logFromRows(await relabelRows(companyId, rows), day);
 }
 
 /** Load a company's log by slug, resolving its clock in the same trip. */
