@@ -6,7 +6,7 @@ import { newId } from "@/features/cases/events";
 import { benchmark } from "@/features/ideas/benchmarks";
 import { promptContext, segsContext, EMPTY_BODY } from "@/features/ideas/prompts";
 import { answeredOf, ideaUpdateMarker, isUnsure, MAX_TOPICS, topicIn, topicsOf, type Topic } from "@/features/ideas/raise";
-import { track } from "@/lib/test-analytics";
+import { track } from "@/components/testing/track";
 import type { MenuView } from "./RaiseMenu";
 import type { Look } from "./PublishPreview";
 import type { FileItem } from "./raisePreview";

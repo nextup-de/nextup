@@ -14,7 +14,7 @@ import { SimpleShell } from "@/components/shell/SimpleShell";
 import { staticDemoDrafts } from "@/features/demo/static-demo";
 import type { Seed } from "@/features/demo/types";
 import { clearPrefs, resetLog } from "@/lib/demo-log";
-import { draftScope, localDrafts } from "@/lib/idea-drafts";
+import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { clearShots } from "@/lib/shots";
 
 const SLUG = "demo";

@@ -21,7 +21,7 @@ vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: str
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { getDb } from "@/lib/db/client";
-import { recordAgreement } from "@/lib/db/agreements";
+import { recordAgreement } from "@/server/settings/agreements";
 import { stageMoves } from "@/server/read-models/go-live";
 import { checkGoLiveAction, moveStageAction } from "@/server/actions/settings/go-live";
 import { pullPlatformJobs } from "@/server/platform-jobs-sync";

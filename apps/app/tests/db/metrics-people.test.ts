@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NO_KNOWLEDGE, type Knowledge } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";
-import { personCandidates, personLinksFor, personPage } from "@/lib/db/people";
+import { personCandidates, personLinksFor, personPage } from "@/server/read-models/people";
 
 const db = getDb();
 const id = () => crypto.randomUUID();

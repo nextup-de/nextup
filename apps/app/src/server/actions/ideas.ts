@@ -1,7 +1,7 @@
 "use server";
 // The idea studio's drafts (docs/IDEAS.md). Every action works on the viewer's own drafts only;
 // without a database and a session there is nothing server-side, and the page keeps its drafts
-// in the browser instead (lib/idea-drafts.ts) - these return { ok: false } in that case.
+// in the browser instead (components/ideas/studio/localDrafts.ts) - these return { ok: false } in that case.
 //
 // Publishing is checked here, not in the browser: the draft must still be open and the score is
 // recomputed from the stored turns; only then may the page append case.raised. The draft is marked

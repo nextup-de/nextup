@@ -7,7 +7,7 @@
 // changes nothing. Not a "use server" module.
 import { FLAGS_CONTRACT_VERSION, FlagsResponse } from "@nextup/contracts";
 import { FLAGS } from "@/config/flags";
-import { invalidateFlags } from "@/features/flags";
+import { invalidateFlags } from "@/server/flags";
 import { toFlagSettings } from "@/features/flags/resolve";
 import { singleCompany } from "@/features/tenant/urls";
 import { companyForFlags, replaceFlagOverrides } from "@/lib/db/flags";

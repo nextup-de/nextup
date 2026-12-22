@@ -1,0 +1,43 @@
+// "Is there anything newer for this person?", answered without their log: a mark that differs once something they
+// already receive has changed. The shell's layout sends it along with the log, and an open tab asks for it again every
+// few seconds (app/api/[company]/changes) and refreshes only when it is another one.
+//
+// It covers what loadLogFor sends (viewer-log.ts) and nothing else: the cases the viewer may open (their CaseView rows,
+// written anew after each event on the case or on its project), the events of drafts a provisional yes opened on them,
+// the events everybody gets (idea.* and those without a target), and the viewer's own notices. Roles, settings and
+// what only time changes are not in it; the tab's slow full refresh brings those (useAccessAndRefresh.ts).
+import { createHmac } from "node:crypto";
+import { getDb } from "./client";
+import { visibleTo } from "./projections/visible";
+
+type Tally = { n: number; mark: string | null };
+
+/**
+ * The viewer's mark. Counts and sums, never just a newest one: a row whose write began earlier may be committed later.
+ * Keyed with the server's secret, so the text says nothing but "the same" or "another", not how much there is.
+ */
+export async function changeMarkFor(companyId: string, userId: string): Promise<string> {
+  const db = getDb();
+  const [keys, shipped] = await Promise.all([visibleTo(companyId, userId), db.caseView.count({ where: { companyId } })]);
+  const [cases, drafts, shared, notices] = await Promise.all([
+    db.$queryRaw<Tally[]>`
+      SELECT count(*)::int AS n, sum(extract(epoch FROM "updatedAt") * 1000)::bigint::text AS mark FROM "CaseView"
+      WHERE "companyId" = ${companyId} AND "accessKeys" && ${keys}::text[]`,
+    db.$queryRaw<Tally[]>`
+      SELECT count(*)::int AS n, max(e."seq")::text AS mark FROM "CaseEvent" e
+      WHERE e."companyId" = ${companyId} AND e."targetId" IN (
+        SELECT coalesce(y."payload"->>'projectId', 'p_' || y."id") FROM "CaseEvent" y
+        JOIN "CaseView" v ON v."companyId" = y."companyId" AND v."caseId" = y."targetId"
+        WHERE y."companyId" = ${companyId} AND y."type" = 'case.provisional' AND v."accessKeys" && ${keys}::text[])`,
+    // Before the first projection everybody gets the whole log (loadLogFor), so the mark covers all of it too.
+    shipped === 0
+      ? db.$queryRaw<Tally[]>`SELECT count(*)::int AS n, max("seq")::text AS mark FROM "CaseEvent" WHERE "companyId" = ${companyId}`
+      : db.$queryRaw<Tally[]>`
+          SELECT count(*)::int AS n, max("seq")::text AS mark FROM "CaseEvent"
+          WHERE "companyId" = ${companyId} AND ("targetId" IS NULL OR "type" LIKE 'idea.%')`,
+    db.$queryRaw<Tally[]>`
+      SELECT count(*)::int AS n, count("readAt")::text AS mark FROM "OutboxMessage"
+      WHERE "companyId" = ${companyId} AND "recipientUserId" = ${userId} AND "channel" = 'inapp'`,
+  ]);
+  return createHmac("sha256", process.env.AUTH_SECRET ?? "").update(JSON.stringify([companyId, userId, [...keys].sort(), cases, drafts, shared, notices])).digest("base64url");
+}

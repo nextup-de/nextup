@@ -10,7 +10,7 @@ import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewStatus } from "@/features/cases/rows";
 import { highlight } from "@/features/search";
-import type { NavHit } from "@/features/search/navbar";
+import type { NavHit } from "@/components/shell/navbarIndex";
 import styles from "./SimpleShell.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { faceInitials } from "@/lib/utils/format";

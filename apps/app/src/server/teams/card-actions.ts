@@ -11,7 +11,7 @@ import type { Seed } from "@/features/demo/types";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { isWorkday, workdayOf } from "@/features/clock/calendar";
 import { seedFor } from "@/features/demo";
-import { flagsFor } from "@/features/flags";
+import { flagsFor } from "@/server/flags";
 import { acceptPayload } from "@/features/projects/accept";
 import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit } from "@/features/teams/cards";
 import { createT, INTL_LOCALE, type Locale, type MessageKey } from "@/i18n";

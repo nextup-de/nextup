@@ -28,8 +28,8 @@ vi.mock("@/features/auth/session", async () => {
   hooks.als = new AsyncLocalStorage<Viewer>();
   return { getViewerFor: vi.fn(async (slug: string) => { const v = hooks.als?.getStore() ?? viewer; return v && v.companySlug === slug ? v : null; }) };
 });
-vi.mock("@/features/flags", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@/features/flags")>();
+vi.mock("@/server/flags", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/server/flags")>();
   return { ...real, isEnabled: async (slug: string, key: Parameters<typeof real.isEnabled>[1]) => (key === "agent" ? hooks.agentOn : real.isEnabled(slug, key)) };
 });
 

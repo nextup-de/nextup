@@ -1,6 +1,6 @@
 "use client";
 // What fills the raise page (Raise.tsx) from outside: the follow-up's start, the dev panel's sample idea
-// (lib/dev-fill.ts) and the demo controls (lib/demo-controls.ts), which make the click the script needs next.
+// (shell/devFill.ts) and the demo controls (lib/demo-controls.ts), which make the click the script needs next.
 import { useEffect, useRef } from "react";
 import { newId } from "@/features/cases/events";
 import { followDraft } from "@/features/cases/links";
@@ -8,7 +8,7 @@ import { segsContext, splitSegs } from "@/features/ideas/prompts";
 import { DEMO_SCRIPT, FILLED_ANSWERS } from "@/features/ideas/demo-script";
 import type { Desk } from "@/features/ideas/desks";
 import { registerRaiseHooks } from "@/lib/demo-controls";
-import { DEV_SAMPLES, registerDevFill } from "@/lib/dev-fill";
+import { DEV_SAMPLES, registerDevFill } from "@/components/shell/devFill";
 import type { RaiseState } from "./useRaiseState";
 import type { RaiseDerived } from "./useRaisePage";
 
@@ -28,7 +28,7 @@ export function useRaiseDemo(st: RaiseState, d: RaiseDerived) {
     setSegs(splitSegs(start.context));
   }, [follows, stage, startText, segs, t, setStartText, setSegs]);
 
-  // The dev panel's "Fill a sample idea", offered while the start view is open (lib/dev-fill.ts).
+  // The dev panel's "Fill a sample idea", offered while the start view is open (shell/devFill.ts).
   useEffect(() => (stage === "start" ? registerDevFill(() => fillRef.current()) : undefined), [stage, fillRef]);
   // `fixed`: the demo controls' fill - the same sample every time.
   useEffect(() => {

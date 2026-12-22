@@ -14,7 +14,7 @@ import type { DashboardData, LedgerCase, LedgerFacts, LedgerInput, MetricsOrg, P
 import type { ReducedProject } from "@/features/projects/types";
 import { overrideRate } from "@/features/routing/override";
 import { loadAiSettings } from "@/lib/db/ai";
-import { loadBaseline } from "@/lib/db/baseline";
+import { loadBaseline } from "@/server/settings/baseline";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";

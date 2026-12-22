@@ -2,8 +2,8 @@
 // browser never chooses the ids itself. Also which cases and projects stay inside the app.
 import type { EventPayload } from "@/features/cases/events";
 import { userByLabel } from "@/features/demo/identity";
-import { getDb } from "./client";
-import { byId, readAll } from "./paged";
+import { getDb } from "@/lib/db/client";
+import { byId, readAll } from "@/lib/db/paged";
 
 /**
  * case.raised with visibility "custom": seenByUserIds and seenByUnitIds from the names in seenBy, whatever the

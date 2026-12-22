@@ -10,7 +10,7 @@ import { relabelRows } from "@/lib/db/pseudonymise";
 import { reduce } from "@/features/cases/reducer";
 import { berlinDate, isWorkday, workdayOf } from "@/features/clock/calendar";
 import { ROLES, type Role } from "@/config/roles";
-import { flagsFor } from "@/features/flags";
+import { flagsFor } from "@/server/flags";
 import { ADD_MAIL_PREFIX, noticeChannelFor } from "@/features/notify/channels";
 import { digestFor, DIGEST_TEMPLATE } from "@/features/notify/digest";
 import { gateOf, prefOf } from "@/features/notify/gate";

@@ -23,7 +23,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import {
   claimContextRun, companiesWithContextMailDue, companiesWithRunningContext, expireContextDrafts, finishContextRun, loadContextRun, markContextMailed,
-} from "@/lib/db/context-run";
+} from "@/server/settings/context-run";
 import { aiProviderFor } from "@/server/ai";
 import { audited } from "@/server/actions/settings/audited";
 import { SYSTEM_ACTOR } from "@/server/audit/record";

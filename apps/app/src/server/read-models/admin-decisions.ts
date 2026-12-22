@@ -3,8 +3,8 @@
 // which is what the tenant guard checks - "all companies" is the admin's intention, not the query's.
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import type { DecisionInput } from "@/features/admin/decisions";
-import { raisesFor } from "./automation";
-import { getDb } from "./client";
+import { raisesFor } from "@/server/read-models/automation";
+import { getDb } from "@/lib/db/client";
 
 /** The events that settle a proposal: overruled, handed on, answered. */
 const SETTLING: CaseEventType[] = ["case.override", "case.handed", "case.decided"];

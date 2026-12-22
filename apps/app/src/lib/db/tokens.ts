@@ -2,7 +2,7 @@
 // stored - only sha256(raw), so a database dump does not hand anyone the keys.
 import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "./client";
-import { recordAudit, type AuditActor } from "@/server/audit/record";
+import { recordAudit, type AuditActor } from "./audit-write";
 
 const TOKEN_PREFIX = "nxt_";
 

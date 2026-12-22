@@ -43,7 +43,7 @@ import {
   type Jwk,
   type MicrosoftError,
 } from "@/features/auth/entra";
-import { createMicrosoftUser, linkJitSeat } from "@/lib/db/accounts";
+import { createMicrosoftUser, linkJitSeat } from "@/server/identity/accounts";
 import { getDb, hasDatabase, orDemo } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { m365SearchOn, saveConnection } from "@/lib/db/connections";

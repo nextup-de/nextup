@@ -44,6 +44,13 @@ describe("DIR plan a directory page", () => {
     expect(plan.updates).toEqual([{ userId: "u1", fields: { entraOid: "o1" } }]);
   });
 
+  it("leaves the email of an IT console admin alone and applies the rest", () => {
+    const moved = page([entry({ externalId: "o1", email: "new@x.example", department: "Quality" })]);
+    const at = { id: "u1", entraOid: "o1", email: "old@x.example" };
+    expect(run(moved, [user({ ...at, isStackAdmin: true })]).updates).toEqual([{ userId: "u1", fields: { dept: "QUA" } }]);
+    expect(run(moved, [user(at)]).updates).toEqual([{ userId: "u1", fields: { email: "new@x.example", dept: "QUA" } }]);
+  });
+
   it("keeps two users of the same display name apart when their object ids differ", () => {
     const plan = run(
       page([entry({ externalId: "o1", displayName: "Sam Same" }), entry({ externalId: "o2", displayName: "Sam Same" })]),

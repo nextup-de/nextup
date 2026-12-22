@@ -9,7 +9,7 @@ import type { CaseProposal } from "@/features/cases/events/case";
 import { EMPTY_BODY, type Caret, type Seg } from "@/features/ideas/prompts";
 import { useCatalogs, useLocale, useT } from "@/i18n/client";
 import { LOCALES } from "@/i18n";
-import { useIdeaStudio } from "@/lib/use-idea-studio";
+import { useIdeaStudio } from "@/components/ideas/studio/useIdeaStudio";
 import { useKept } from "@/lib/use-kept";
 import type { BodyFocus } from "./RaisePrompts";
 import type { Sent, Work } from "./RaisePublish";

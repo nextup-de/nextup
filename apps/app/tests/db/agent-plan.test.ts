@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { Viewer } from "@/features/auth/session";
 import { PLAN_RUNS_MAX } from "@/features/agent/limits";
 import { AI_SYSTEM } from "@/features/ai/settings";
-import { invalidateFlags } from "@/features/flags";
+import { invalidateFlags } from "@/server/flags";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/demo/parse";
 import { loadAgentTexts } from "@/lib/db/agent-text";

@@ -5,7 +5,7 @@ import { resolvePersonParam } from "@/features/people/resolve";
 import { findTenant } from "@/features/tenant";
 import { companyPrefix } from "@/features/tenant/urls";
 import { hasDatabase } from "@/lib/db/client";
-import { personCandidates, personPage } from "@/lib/db/people";
+import { personCandidates, personPage } from "@/server/read-models/people";
 import { guardPage } from "@/server/page-guard";
 
 // The minimal directory entry: an opaque user id of an active person in this company.

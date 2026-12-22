@@ -1,5 +1,5 @@
 // The demo controls (components/shell/DemoControls.tsx) and the raise page, without importing each other:
-// the raise page registers what it can do for the script right now (lib/dev-fill.ts does the same for the
+// the raise page registers what it can do for the script right now (components/shell/devFill.ts does the same for the
 // dev panel's one row), and the controls remember whether the demo was started and which step was taken last.
 
 // What the raise page offers the controls; null where that step cannot be taken right now. Each one is a

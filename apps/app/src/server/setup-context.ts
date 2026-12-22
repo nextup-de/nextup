@@ -10,7 +10,7 @@ import { loadAiBudget } from "@/lib/db/ai-usage";
 import { loadAiRouting, loadAssistSettings, type AssistSettings } from "@/lib/db/assist";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { connectionStatus } from "@/lib/db/connections";
-import { loadContextRun } from "@/lib/db/context-run";
+import { loadContextRun } from "@/server/settings/context-run";
 import { brainTarget } from "@/server/brain-health";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
 

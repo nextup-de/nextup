@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { personHref, personHrefByName } from "@/features/people/links";
 import { resolvePersonParam, type PersonCandidate } from "@/features/people/resolve";
-import { navbarIndex } from "@/features/search/navbar";
+import { navbarIndex } from "@/components/shell/navbarIndex";
 import { meFor } from "@/features/auth/identity";
 import { LOCAL_SEED } from "@/features/demo";
 import { reduce } from "@/features/cases/reducer";

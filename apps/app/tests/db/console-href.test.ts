@@ -1,7 +1,7 @@
 // Who gets the IT console in their account menu: an active console admin of this one-company stack.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
-import { consoleHrefFor } from "@/lib/db/people";
+import { consoleHrefFor } from "@/server/read-models/people";
 
 const db = getDb();
 const SLUG = "console-href-co";

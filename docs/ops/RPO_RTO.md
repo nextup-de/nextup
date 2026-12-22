@@ -50,5 +50,18 @@ stack/backup.sh <slug> restore <id>         # REPLACES the live database; type t
 curl -fs https://<host>/api/health          # done when this answers 200
 ```
 
+`restore` loads the snapshot into a second database, checks it, and only then swaps the names, so a snapshot that
+does not load changes nothing. The app is down only for the swap. The disk needs room for both databases. The old data stays in the same Postgres as
+`nextup_before_<utc time>`; the last lines of the output name it and the command that deletes it. To go back to it:
+
+```bash
+stack/ctl.sh <slug> stop app
+stack/ctl.sh <slug> exec db psql -U nextup -d postgres -c 'ALTER DATABASE nextup RENAME TO nextup_wrong'
+stack/ctl.sh <slug> exec db psql -U nextup -d postgres -c 'ALTER DATABASE nextup_before_<utc time> RENAME TO nextup'
+stack/ctl.sh <slug> up -d --no-deps app
+```
+
+Delete the kept database once the restored data is right: it is a full copy of the customer's data.
+
 On a new host, put the stack's `.env` back first (`instance.env` in the snapshot), start the stack,
 then run `restore`.

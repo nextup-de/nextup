@@ -5,7 +5,7 @@ import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { pilotMetrics } from "@/features/metrics/pilot";
 import { ziKpis } from "@/features/metrics/zi";
 import { PILOT_METRIC_KEYS, type Baseline, type KpiPeriodKind, type KpisData, type PilotReport, type Period } from "@/features/metrics/types";
-import { loadBaseline } from "@/lib/db/baseline";
+import { loadBaseline } from "@/server/settings/baseline";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { companyDay } from "@/lib/db/events";

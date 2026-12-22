@@ -13,12 +13,13 @@ import { companyPrefix } from "@/features/tenant/urls";
 import { findTenant } from "@/features/tenant";
 import { seedFor } from "@/features/demo";
 import { getViewerFor } from "@/features/auth/session";
+import { changeMarkFor } from "@/lib/db/viewer-changes";
 import { loadLogFor, membersOfViewer, seedForViewer } from "@/lib/db/viewer-log";
 import { hasDatabase, orDemo } from "@/lib/db/client";
-import { consoleHrefFor, personLinksFor } from "@/lib/db/people";
+import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
 import { policyFor } from "@/features/admin/stages";
-import { flagsFor } from "@/features/flags";
+import { flagsFor } from "@/server/flags";
 import { DemoProvider, type ViewerInfo } from "@/components/dashboard/DemoProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { noticeView } from "@/features/inbox/notices";
@@ -51,6 +52,8 @@ export default async function AppLayout({
   // Server mode ships only what this viewer may open inside the window; the rest of a case
   // loads on its own page. No CaseView rows yet = the full log and the full seed.
   const who = viewer;
+  // Read before the log, never with it: what is written in between must look new to the tab's first poll.
+  const changeMark = who ? await orDemo(() => changeMarkFor(who.companyId, who.userId), () => undefined) : undefined;
   const [shipped, members] = who
     ? await Promise.all([
         orDemo(() => loadLogFor(who.companyId, { userId: who.userId, role: who.role }, new Date(), fullSeed), () => null),
@@ -106,6 +109,7 @@ export default async function AppLayout({
       seed={seed}
       initialLog={initialLog ?? undefined}
       viewer={viewerInfo}
+      changeMark={changeMark}
     >
       <SimpleShell notices={notices}>{children}</SimpleShell>
       {/* The bug icon (docs/plans/2026-09-27_platform.md, "Tickets"): only where a report can be stored. */}

@@ -22,7 +22,7 @@ OLD_PW=oldresticpw00000000000000000000000000000000000000000000000000cc
 export ROTATE_STUB_OLDPW="$OLD_PW"
 
 fresh() {
-  mkdir -p "$inst"
+  mkdir -p "$inst"; rm -f "$inst"/.env.*
   (umask 077; printf 'COMPANY_SLUG=acme\nAUTH_SECRET=%s\nCONNECTOR_VAULT_KEY=%s\nRESTIC_REPOSITORY=/srv/backups/acme\nRESTIC_PASSWORD=%s\nOTHER=keep-me\n' \
     "$OLD_AUTH" "$OLD_VAULT" "$OLD_PW" > "$inst/.env")
   chmod 0600 "$inst/.env"
@@ -99,13 +99,13 @@ t_eq "vault refuses while a previous key is set" 1 "$rc"
 fresh
 run bash $script acme restic --yes
 t_eq "restic exits 0" 0 "$rc"
-t_eq "restic order and passwords" "restic key list pw=old|restic key add pw=old|restic snapshots pw=new|restic key remove pw=new|" \
+t_eq "restic order and passwords" "restic key list pw=old|restic key add pw=old|restic snapshots pw=new|restic snapshots pw=new|restic key remove pw=new|" \
   "$(calls | tr '\n' '|')"
 t_ok "restic puts a new password in .env" bash -c "[ -n '$(val RESTIC_PASSWORD)' ] && [ '$(val RESTIC_PASSWORD)' != '$OLD_PW' ]"
 t_eq ".env stays 0600 after restic" "$want_mode" "$(mode)"
 t_ok "restic leaks no value" leaks
 
-for f in key-add snapshots key-remove; do
+for f in key-add snapshots; do
   fresh; export ROTATE_STUB_FAIL=$f
   run bash $script acme restic --yes
   t_eq "restic $f failure exits 1" 1 "$rc"
@@ -119,5 +119,35 @@ unset ROTATE_STUB_FAIL
 fresh; export ROTATE_STUB_FAIL=snapshots
 run bash $script acme restic --yes
 t_eq "failed snapshots never removes the old key" 0 "$(calls | grep -c 'key remove')"
+
+# The old key goes last: when it cannot be removed, the new password is already saved and in use.
+fresh; export ROTATE_STUB_FAIL=key-remove
+run bash $script acme restic --yes
+t_eq "restic key-remove failure exits 1" 1 "$rc"
+t_ok "restic key-remove failure keeps the saved new password" bash -c "[[ '$(val RESTIC_PASSWORD)' =~ ^[0-9a-f]{64}\$ ]]"
+t_ok "restic key-remove failure names the key left behind" grep -q a1b2c3d4 "$inst/rotations.log"
+t_ok "restic key-remove failure leaks no value" leaks
+
+# A failing write of .env (full disk, read-only folder): `mv` is a stub that fails, or that claims success and
+# writes nothing. Either way the old key must still be in the repository, and the old password in .env.
+mkdir "$tmp/bin"
+for how in fails lies; do
+  fresh
+  if [ "$how" = fails ]; then printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/mv"; else printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/mv"; fi
+  chmod +x "$tmp/bin/mv"
+  run env PATH="$tmp/bin:$PATH" bash $script acme restic --yes
+  t_eq "restic, write $how: exits 1" 1 "$rc"
+  t_eq "restic, write $how: the old key is never removed" 0 "$(calls | grep -c 'key remove')"
+  t_eq "restic, write $how: .env keeps the old password" "$OLD_PW" "$(val RESTIC_PASSWORD)"
+  t_eq "restic, write $how: other lines stay" keep-me "$(val OTHER)"
+  t_ok "restic, write $how: leaks no value" leaks
+done
+for k in auth vault; do
+  fresh; printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/mv"
+  run env PATH="$tmp/bin:$PATH" bash $script acme $k --yes
+  t_eq "$k, write fails: exits 1" 1 "$rc"
+  t_eq "$k, write fails: the app is not recreated" 0 "$(calls | grep -c '^compose up')"
+  t_eq "$k, write fails: no copy of .env is left behind" 0 "$(find "$inst" -name '.env.*' | wc -l | tr -d ' ')"
+done
 
 t_done
