@@ -20,7 +20,8 @@ type TestViewer = { userId: string; companyId: string; companySlug: string; name
 const mocks = vi.hoisted(() => ({
   viewer: null as TestViewer | null,
   assist: null as ((a: AssistArgs) => Promise<AssistOutcome>) | null,
-  logCalls: null as number | null, // counting: the route's own read of the log works, the brain's next one fails
+  logCalls: 0, // how often the company's log was read
+  tenantCalls: null as number | null, // counting: the route's own look-up of the company works, the brain's next one fails
   locale: "en" as Locale,
 }));
 
@@ -33,8 +34,15 @@ vi.mock("@/features/assist", async (orig) => {
 vi.mock("@/lib/db/events", async (orig) => {
   const real = await orig<typeof import("@/lib/db/events")>();
   return { ...real, loadLogForSlug: async (slug: string) => {
-    if (mocks.logCalls !== null && ++mocks.logCalls > 1) throw new Error("db down");
+    mocks.logCalls++;
     return real.loadLogForSlug(slug);
+  } };
+});
+vi.mock("@/features/tenant", async (orig) => {
+  const real = await orig<typeof import("@/features/tenant")>();
+  return { ...real, findTenant: async (slug: string) => {
+    if (mocks.tenantCalls !== null && ++mocks.tenantCalls > 1) throw new Error("db down");
+    return real.findTenant(slug);
   } };
 });
 
@@ -128,7 +136,8 @@ beforeEach(() => {
   vi.stubEnv("BRAIN_URL", "http://brain:8000");
   vi.stubEnv("BRAIN_API_KEY", "k");
   mocks.assist = null;
-  mocks.logCalls = null;
+  mocks.logCalls = 0;
+  mocks.tenantCalls = null;
   mocks.locale = "en";
 });
 
@@ -231,11 +240,21 @@ describe("the read fails", () => {
     const { userId, draftId } = await author();
     const b = fakeBrain({ read: [READ(64)], coach: [COACH] });
     silenced();
-    mocks.logCalls = 0;
+    mocks.tenantCalls = 0;
     const evs = await turn(FIRST, draftId);
     expect(evs.map((e) => e.event)).not.toContain("error");
     expect(b.calls).toHaveLength(0);
     expect((await stored(userId, draftId)).turns).toHaveLength(2);
+  });
+});
+
+describe("the company's log", () => {
+  it("is read once per message, also when the brain reads and coaches from it", async () => {
+    const { draftId } = await author();
+    const b = fakeBrain({ read: [READ(64)], coach: [COACH] });
+    await turn(FIRST, draftId);
+    expect(b.calls.map((c) => c.path)).toEqual(["/v1/read", "/v1/coach"]);
+    expect(mocks.logCalls).toBe(1);
   });
 });
 

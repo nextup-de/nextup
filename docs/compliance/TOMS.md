@@ -85,6 +85,6 @@ stack. Demo companies hold made-up data and are out of scope.
 
 | Control | How NextUp does it | Proof |
 |---|---|---|
-| CI suites | Lint, typecheck, unit tests, database tests, build and end-to-end tests run on every pull request; `npm audit` fails on high findings; Trivy scans the app image | `apps/app/tests/unit/docs/ci-jobs.test.ts` · "has a db-tests job that runs ops/test-db.sh against a postgres:17 service" |
+| CI suites | Lint, typecheck, unit tests, database tests, build and end-to-end tests run on every pull request; `npm audit` fails on high findings; Trivy scans the app and brain images | `apps/app/tests/unit/docs/ci-jobs.test.ts` · "has a db-tests job that runs ops/test-db.sh against a postgres:17 service" |
 | Web scan | A ZAP baseline scan of the demo app runs in CI; a High alert not in `.zap/ignore.json` fails the job | `apps/app/tests/unit/docs/zap.test.ts` · "fails on a High alert and names plugin id, name and URL" |
 | Outside penetration test | **Not done yet.** `docs/SECURITY.md` lists it before `live` | organisational · Kevin (head engineer) |

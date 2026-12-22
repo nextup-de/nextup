@@ -469,7 +469,7 @@ recipient; one failing never stops the others. Subscribe to the topics in the nt
 | web | a stack's `APP_ORIGIN/api/health`, automation's login page or a `HEALTH_URLS` entry isn't 200 |
 | cert | an https certificate has 14 days or less left (checked hourly) |
 | backup | no `<name>: backup done` in `backup.log` for 26 h, for each stack, automation and `BACKUP_NAMES` |
-| restore-test | the latest weekly restore test of a name logged a failure |
+| restore-test | the latest restore test of a name did not end with `restore-test OK`, is older than 9 days, or never ran |
 | disk / memory | `/` is 85% full or more / less than 400 MB available |
 
 - A check must fail **twice in a row** before it alerts, so a deploy doesn't page anyone.

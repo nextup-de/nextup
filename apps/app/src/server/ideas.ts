@@ -1,9 +1,10 @@
 // What the idea benchmarks compare with, loaded on the server for one company: its routing map,
 // its goals and the cases already raised that the person asking may open. Used by the turn route and
 // by publishing, so the number the server gates on is computed from the same facts the page was shown.
-import { emptyLog } from "@/features/cases/events";
-import { reduce, type ReducedCase } from "@/features/cases/reducer";
+import { emptyLog, type EventLog } from "@/features/cases/events";
+import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
+import type { Seed } from "@/features/demo/types";
 import type { BenchmarkContext, BenchmarkPart } from "@/features/ideas/benchmarks";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";
 import { ideaFromTurns } from "@/features/ideas/coach";
@@ -23,11 +24,25 @@ export async function casesFor(state: { cases: ReducedCase[]; projects: ReducedP
   return state.cases.filter(await caseFilterFor(audience.companyId, audience, state.projects));
 }
 
-export async function serverIdeaContext(slug: string, audience: Audience): Promise<BenchmarkContext> {
+/** The company's seed, its whole log and the state it reduces to. */
+export async function loadCompanyLog(slug: string): Promise<{ seed: Seed; log: EventLog; state: State }> {
   const seed = await seedFor(slug);
   const log = (hasDatabase() ? await loadLogForSlug(slug) : null) ?? emptyLog();
-  const state = reduce(seed, log);
-  return ideaContext(seed.routes, seed.goals, await casesFor(state, audience), seed.spend);
+  return { seed, log, state: reduce(seed, log) };
+}
+
+/** The company as one author's idea is compared with it: `cases` are the ones they may open. Loaded once per request and passed on. */
+export type IdeaCompany = Awaited<ReturnType<typeof loadCompanyLog>> & { cases: ReducedCase[] };
+
+export async function loadIdeaCompany(slug: string, audience: Audience): Promise<IdeaCompany> {
+  const company = await loadCompanyLog(slug);
+  return { ...company, cases: await casesFor(company.state, audience) };
+}
+
+export const benchmarksOf = ({ seed, cases }: IdeaCompany): BenchmarkContext => ideaContext(seed.routes, seed.goals, cases, seed.spend);
+
+export async function serverIdeaContext(slug: string, audience: Audience): Promise<BenchmarkContext> {
+  return benchmarksOf(await loadIdeaCompany(slug, audience));
 }
 
 /** What a published draft becomes: the case's title and body, and the snapshot the draft keeps. */

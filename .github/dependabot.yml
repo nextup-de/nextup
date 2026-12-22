@@ -26,6 +26,27 @@ updates:
       - dependency-name: node
         update-types: ["version-update:semver-major"]
 
+  # The brain is locked with uv (services/brain/uv.lock), so `uv`, not `pip`: the pip updater would leave the lock behind.
+  - package-ecosystem: uv
+    directory: /services/brain
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      brain-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /services/brain
+    schedule: { interval: weekly, day: monday }
+    # Python 3.12 is named in both FROM lines (the uv image and the runtime) and the virtualenv is copied from one to
+    # the other: a bump of only one of them breaks the image, so Python moves by hand.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly, day: monday }
