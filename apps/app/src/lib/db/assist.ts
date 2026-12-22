@@ -88,6 +88,7 @@ export type DocumentInput = { source: string; externalId: string; title: string;
 /** Insert or update by (company, source, externalId). Returns how many rows were written. */
 export async function upsertDocuments(companyId: string, docs: readonly DocumentInput[]): Promise<number> {
   const db = getDb();
+  // sequential: an upsert has no batch form; the array runs as one transaction
   await db.$transaction(docs.map((d) => db.document.upsert({
     where: { companyId_source_externalId: { companyId, source: d.source, externalId: d.externalId } },
     create: { companyId, ...d },
@@ -129,16 +130,19 @@ export type TurnInput = {
 
 /** Stores the turns and returns the id of the last one (the answer the employee rates). */
 export async function recordTurns(companyId: string, turns: readonly TurnInput[]): Promise<string | null> {
-  const db = getDb();
-  const rows = await db.$transaction(turns.map((t) => db.assistTurn.create({
-    data: {
-      companyId, userId: t.userId, sessionId: t.sessionId, role: t.role, text: t.text,
+  // One insert. Each turn is a millisecond after the one before, so the order they were spoken in stays the order of
+  // createdAt, and the last turn is the one with the latest.
+  if (turns.length === 0) return null;
+  const at = Date.now();
+  const rows = await getDb().assistTurn.createManyAndReturn({
+    data: turns.map((t, i) => ({
+      createdAt: new Date(at + i), companyId, userId: t.userId, sessionId: t.sessionId, role: t.role, text: t.text,
       sources: t.sources ?? [], redactions: t.redactions ?? {}, blocked: t.blocked ?? false, unsourced: t.unsourced ?? false,
       model: t.model ?? "", promptVersion: t.promptVersion ?? "", latencyMs: t.latencyMs ?? 0, tokensIn: t.tokensIn ?? 0, tokensOut: t.tokensOut ?? 0,
-    },
-    select: { id: true },
-  })));
-  return rows.at(-1)?.id ?? null;
+    })),
+    select: { id: true, createdAt: true },
+  });
+  return [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).at(-1)?.id ?? null;
 }
 
 /** Deletes turns older than the company's retention. Returns how many went. */
