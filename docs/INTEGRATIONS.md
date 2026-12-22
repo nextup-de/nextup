@@ -329,7 +329,7 @@ What Phase 2 adds so many companies can share one deployment:
   each a boolean, changed only through an event (`company.flag { key, value, by }`).
   `CompanyConfig` holds what a **company** decides for itself. NextUp's own rollout switches -
   a half-finished feature on for staging and one customer, off for the rest - are feature flags:
-  `src/config/flags.ts` (the list, with owner and remove-by date), `src/features/flags` (stage
+  `src/config/flags.ts` (the list, with owner and remove-by date), `src/server/flags.ts` (stage
   default unless admin.sellux.ch set it for the company). Every flag is on for `demo` companies,
   our test stacks; a unit test refuses one that isn't. The company never sees those.
 - **One codebase, one stack per legal entity.** Each customer legal entity or data boundary gets its own stack (app, database, brain,

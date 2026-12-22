@@ -3,7 +3,7 @@
 // so the address moves on to the Inbox. Without projects it is still the Overview in the bar.
 import { redirect } from "next/navigation";
 import { ProjectsHub } from "@/components/projects/ProjectsHub";
-import { flagsFor } from "@/features/flags";
+import { flagsFor } from "@/server/flags";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 export async function generateMetadata() {

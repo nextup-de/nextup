@@ -1,5 +1,5 @@
 // Feature flags for one company: src/config/flags.ts is the list, admin.sellux.ch's settings (the
-// FeatureFlag table) win over the stage default (./resolve.ts).
+// FeatureFlag table) win over the stage default (features/flags/resolve.ts).
 //
 // How to use one: a page asks once - `const flags = await flagsFor(company)` - and hands plain
 // booleans to its components. A server action behind a flag checks it again itself; hiding the
@@ -12,7 +12,7 @@ import { FLAGS, type FlagKey } from "@/config/flags";
 import { orDemo } from "@/lib/db/client";
 import { companyForFlags, flagOverrides } from "@/lib/db/flags";
 import { loadCompanyRules } from "@/lib/db/rules";
-import { flagStates, resolveFlags } from "./resolve";
+import { flagStates, resolveFlags } from "@/features/flags/resolve";
 
 export type Flags = Record<FlagKey, boolean>;
 
