@@ -8,13 +8,8 @@
 // ALLOWED lists the cycles that stay for now, each in files this check may not change on its own. Remove a line once
 // its cycle is gone; the check then holds it too. A listed cycle that no longer exists fails the check as well, so the
 // list cannot go stale.
-import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import ts from "typescript";
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = path.join(ROOT, "src");
+import { ROOT, files, importsOf } from "./import-graph.mjs";
 
 const ALLOWED = [
   // Rights code (CLAUDE.md › Rights, Kevin's): the agent tab's rights read the project's sponsor, the project's
@@ -22,56 +17,8 @@ const ALLOWED = [
   ["src/features/agent/permissions.ts", "src/features/projects/permissions.ts"],
 ];
 
-function walk(dir, out) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) walk(p, out);
-    else if (/\.(ts|tsx|mts|mjs)$/.test(e.name) && !e.name.endsWith(".d.ts") && !/\.test\.tsx?$/.test(e.name)) out.push(p);
-  }
-  return out;
-}
-
-const files = walk(SRC, []);
-const known = new Set(files);
-const EXTS = ["", ".ts", ".tsx", ".mts", ".mjs", "/index.ts", "/index.tsx"];
-
-function resolve(from, spec) {
-  let base;
-  if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
-  else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  else return null;
-  for (const e of EXTS) if (known.has(base + e)) return base + e;
-  return null;
-}
-
-/** The files `file` needs at run time. */
-function valueImports(file) {
-  const text = readFileSync(file, "utf8");
-  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  const out = new Set();
-  const add = (spec) => {
-    const to = resolve(file, spec);
-    if (to) out.add(to);
-  };
-  const visit = (n) => {
-    if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
-      const c = n.importClause;
-      const typeOnly =
-        c && (c.isTypeOnly || (!c.name && c.namedBindings && ts.isNamedImports(c.namedBindings) && c.namedBindings.elements.length > 0 && c.namedBindings.elements.every((el) => el.isTypeOnly)));
-      if (!typeOnly) add(n.moduleSpecifier.text);
-    } else if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) {
-      const typeOnly = n.isTypeOnly || (n.exportClause && ts.isNamedExports(n.exportClause) && n.exportClause.elements.length > 0 && n.exportClause.elements.every((el) => el.isTypeOnly));
-      if (!typeOnly) add(n.moduleSpecifier.text);
-    } else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) {
-      add(n.arguments[0].text);
-    }
-    ts.forEachChild(n, visit);
-  };
-  visit(sf);
-  return [...out];
-}
-
-const graph = new Map(files.map((f) => [f, valueImports(f)]));
+/** The files each file needs at run time. */
+const graph = new Map(files.map((f) => [f, [...new Set(importsOf(f).filter((i) => i.to && !i.typeOnly).map((i) => i.to))]]));
 
 // Tarjan: every strongly connected group of more than one file is a cycle (or several sharing files).
 let next = 0;

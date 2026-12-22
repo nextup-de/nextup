@@ -146,3 +146,25 @@ export function replyMail(label: string, status: TicketStatus, body: string, rep
 
 const isOpener = (s: string): s is (typeof OPENER_NAMES)[number] => (OPENER_NAMES as readonly string[]).includes(s);
 const isTeam = (s: string): s is (typeof TEAM_NAMES)[number] => (TEAM_NAMES as readonly string[]).includes(s);
+
+/** One line of "My reports" (lib/db/tickets.ts reads it). */
+export type TicketListRow = {
+  id: string;
+  number: number;
+  kind: string;
+  impact: string;
+  status: string;
+  description: string;
+  expected: string;
+  reporterRole: string;
+  /** Who filed it: their name; null when filed from /admin or the person was deleted. */
+  reporterName: string | null;
+  /** Who of the NextUp team is on it ("" = nobody yet). */
+  assignee: string;
+  /** Demo stacks: who of the team (or Marc) opened it; "" = not said. */
+  openedBy: string;
+  hasScreenshot: boolean;
+  forwarded: boolean;
+  createdAt: Date;
+  replies: { id: string; body: string; status: string; createdAt: Date }[];
+};
