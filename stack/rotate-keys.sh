@@ -119,7 +119,7 @@ vault)
 restic)
   old_pw="$(get RESTIC_PASSWORD)"; repo="$(get RESTIC_REPOSITORY)"
   [ -n "$old_pw" ] && [ -n "$repo" ] || stop "$slug has no RESTIC_REPOSITORY / RESTIC_PASSWORD (run stack/backup.sh $slug backup first)"
-  confirm "Rotating RESTIC_PASSWORD of '$slug': a new repository key is added, saved and checked, then the old one is removed."
+  confirm "Rotating RESTIC_PASSWORD of '$slug': a new repository key is added and checked, then the old one is removed."
   s3_env=()
   if [ -n "$(get BACKUP_S3_ACCESS_KEY_ID)" ] && [ -n "$(get BACKUP_S3_SECRET_ACCESS_KEY)" ]; then
     export AWS_ACCESS_KEY_ID="$(get BACKUP_S3_ACCESS_KEY_ID)" AWS_SECRET_ACCESS_KEY="$(get BACKUP_S3_SECRET_ACCESS_KEY)"
