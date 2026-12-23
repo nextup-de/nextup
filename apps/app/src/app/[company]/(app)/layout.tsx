@@ -3,7 +3,7 @@
 //
 // With a session and a database this loads the company's event log from Postgres, so everyone
 // looking at the company sees the same cases. Without one it falls back to the built-in demo
-// seed and DemoProvider keeps the log in localStorage - which is what makes `npm run dev` and
+// seed and WorkspaceProvider keeps the log in localStorage - which is what makes `npm run dev` and
 // the CI build work with no Postgres anywhere.
 //
 // The proxy already redirects an unauthenticated visitor, but the check is repeated here: a proxy
@@ -20,7 +20,8 @@ import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
 import { policyFor } from "@/features/admin/stages";
 import { flagsFor } from "@/server/flags";
-import { DemoProvider, type ViewerInfo } from "@/components/dashboard/DemoProvider";
+import type { ViewerInfo } from "@/components/workspace/types";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { noticeView } from "@/features/inbox/notices";
 import { listNotices } from "@/lib/db/notices";
@@ -93,7 +94,7 @@ export default async function AppLayout({
   const notices = who && viewerCompanyId ? await orDemo(async () => (await listNotices(viewerCompanyId, who.userId, { limit: 30 })).map(noticeView), () => undefined) : undefined;
 
   return (
-    <DemoProvider
+    <WorkspaceProvider
       tenant={{
         slug: tenant.slug,
         prefix: prefixFor(tenant.slug),
@@ -117,7 +118,7 @@ export default async function AppLayout({
         <ReportButton submit={reportTicket.bind(null, tenant.slug)} reportsHref={prefixFor(tenant.slug) + "/reports"} team={demoTools}
           screenshotsAllowed={reportScreenshotsAllowed.bind(null, tenant.slug)} />
       ) : null}
-    </DemoProvider>
+    </WorkspaceProvider>
   );
 }
 

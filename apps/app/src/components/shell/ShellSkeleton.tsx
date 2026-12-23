@@ -1,6 +1,6 @@
 "use client";
 // The chrome as grey boxes: what /[company]/* shows while the app layout is still reading the
-// company and its log out of Postgres - before DemoProvider exists, so nothing here may use it.
+// company and its log out of Postgres - before WorkspaceProvider exists, so nothing here may use it.
 // Same bar and content frame as SimpleShell, so the real shell lands on top without a jump.
 import Image from "next/image";
 import { usePathname } from "next/navigation";

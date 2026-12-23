@@ -2,7 +2,7 @@
 // that changes the reducer after this one cannot change the golden (REG/D5). Only the fields the notice builders read are set.
 import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
-import type { Person } from "@/features/loop/notice";
+import type { Person } from "../../../../helpers/loop-mails";
 
 export const BASE_URL = "https://acme.sellux.ch";
 

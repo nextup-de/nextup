@@ -8,7 +8,7 @@ import type { Seed } from "@/features/demo/types";
 import { clearPrefs, setPrefs } from "@/lib/demo-log";
 import { signOut } from "@/server/actions/auth";
 import { switchUserAction } from "@/server/actions/events";
-import type { Sheet, TenantInfo } from "./DemoProvider";
+import type { Sheet, TenantInfo } from "./types";
 
 type Args = {
   seed: Seed; slug: string; dept: string; serverMode: boolean; tenant: TenantInfo; router: ReturnType<typeof useRouter>; href: (path: string) => string;

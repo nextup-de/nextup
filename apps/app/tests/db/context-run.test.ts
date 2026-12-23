@@ -16,6 +16,7 @@ import { saveAiSettings } from "@/lib/db/ai";
 import { discardContextDraftAction, saveContextReviewAction, startContextRunAction } from "@/server/actions/settings/setup-context";
 import { runContextOnce, type ContextRunDeps } from "@/server/scheduler/context-run";
 import { loadContextPanel, loadContextStatus } from "@/server/setup-context";
+import { loadConsoleSetupOverview } from "@/server/setup-overview";
 
 const db = getDb();
 const STAMP = Date.now().toString(36);
@@ -115,6 +116,25 @@ describe("with the mock provider", () => {
     // Not twice.
     await runContextOnce(new Date(), deps);
     expect(mails).toHaveLength(1);
+  });
+
+  it("shows where the run stands on the setup overview", async () => {
+    const c = await company("overview");
+    signIn(c);
+    const overview = async () => {
+      const data = await loadConsoleSetupOverview({ companyId: c.id, slug: c.slug });
+      const phase = data.phases?.find((p) => p.key === "context");
+      return { status: phase?.status, line: phase?.lines[0]?.line, poll: data.poll };
+    };
+    expect(await overview()).toEqual({ status: "yourTurn", line: "settingsSetupPhases.lineContextIdle", poll: false });
+    await startContextRunAction(c.slug);
+    expect(await overview()).toEqual({ status: "waiting", line: "settingsSetupPhases.lineContextRunning", poll: true });
+    await runContextOnce(new Date(), stubs({ providerFor: answering(GOOD) }).deps);
+    expect(await overview()).toEqual({ status: "done", line: "settingsSetupPhases.lineContextReady", poll: false });
+
+    const without = await company("overviewoff", { source: false });
+    const off = await loadConsoleSetupOverview({ companyId: without.id, slug: without.slug });
+    expect(off.phases?.find((p) => p.key === "context")?.status).toBe("notUsed");
   });
 
   it("records the use and an audit row with counts only", async () => {

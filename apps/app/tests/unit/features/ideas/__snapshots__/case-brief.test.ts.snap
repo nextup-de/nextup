@@ -1,0 +1,828 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the advice of a case > speaks to the desk 1`] = `
+{
+  "ask": {
+    "by": "Within 3 days, to keep the 5-day promise",
+    "next": "Ask H. Sander what it is worth.",
+    "rec": "ask",
+    "recText": "The case does not say what it is worth yet. One question gets that before you decide, and pauses the clock while H. Sander answers.",
+  },
+  "closed": {
+    "by": null,
+    "next": null,
+    "rec": "",
+    "recText": "Nothing left to decide on this case.",
+  },
+  "decide": {
+    "by": "Within 3 days, to keep the 5-day promise",
+    "next": "Say yes; H. Sander hears it today.",
+    "rec": "yes",
+    "recText": "It is on your desk, the upside is stated, and it is described well enough to act on.",
+  },
+  "dueToday": {
+    "by": "Within 0 days, to keep the 5-day promise",
+    "next": "Say yes; H. Sander hears it today.",
+    "rec": "yes",
+    "recText": "It is on your desk, the upside is stated, and it is described well enough to act on.",
+  },
+  "handOn": {
+    "by": "Within 3 days, to keep the 5-day promise",
+    "next": "Pass it to M. Roth.",
+    "rec": "hand",
+    "recText": "T. Vogel owns “Fixture, tooling or line layout” on the routing map, so the decision is theirs. Passing it keeps the clock running for them, not for you.",
+  },
+  "late": {
+    "by": "Now: 2 days past the 5-day promise",
+    "next": "Say yes; H. Sander hears it today.",
+    "rec": "yes",
+    "recText": "It is on your desk, the upside is stated, and it is described well enough to act on.",
+  },
+  "waiting": {
+    "by": null,
+    "next": null,
+    "rec": "",
+    "recText": "Waiting for the answer to your question.",
+  },
+}
+`;
+
+exports[`the advice of a case > speaks to the raiser, and of the raiser to a lead who follows the case 1`] = `
+{
+  "answered": {
+    "by": null,
+    "next": null,
+    "rec": "",
+    "recText": "T. Vogel answered “no”.",
+  },
+  "answeredWithReason": {
+    "by": null,
+    "next": null,
+    "rec": "",
+    "recText": "T. Vogel answered “no” — No budget.",
+  },
+  "asked": {
+    "by": "An answer is due within 3 days",
+    "next": "Answer T. Vogel.",
+    "rec": "",
+    "recText": "T. Vogel asked you a question. The clock is paused until you answer.",
+  },
+  "askedFollowed": {
+    "by": "An answer is due within 3 days",
+    "next": null,
+    "rec": "",
+    "recText": "T. Vogel asked H. Sander a question. The clock is paused until they answer.",
+  },
+  "escalated": {
+    "by": "An answer is due within 3 days",
+    "next": null,
+    "rec": "",
+    "recText": "It is with K. Head, who owes you a yes, a no or a question.",
+  },
+  "late": {
+    "by": "2 days past the 5-day promise",
+    "next": null,
+    "rec": "",
+    "recText": "It is with M. Roth, who owes you a yes, a no or a question.",
+  },
+  "noWorth": {
+    "by": "An answer is due within 3 days",
+    "next": "Add what it is worth as a detail.",
+    "rec": "",
+    "recText": "The case does not say what it is worth yet. Adding that helps M. Roth decide.",
+  },
+  "noWorthFollowed": {
+    "by": "An answer is due within 3 days",
+    "next": null,
+    "rec": "",
+    "recText": "The case does not say what it is worth yet. Adding that helps M. Roth decide.",
+  },
+  "waiting": {
+    "by": "An answer is due within 3 days",
+    "next": null,
+    "rec": "",
+    "recText": "It is with M. Roth, who owes you a yes, a no or a question.",
+  },
+}
+`;
+
+exports[`the brief of a case, whole > names the linked idea, and the desk nobody has for the raiser 1`] = `
+{
+  "pattern": "Linked to the idea “Team-level spend authority up to €5k”.",
+  "prompts": [
+    {
+      "label": "Worth",
+      "text": "€20k",
+    },
+    {
+      "label": "Goal",
+      "text": "Half the time",
+    },
+    {
+      "label": "Flagged as",
+      "text": "Safety",
+    },
+    {
+      "label": "Owner on the map",
+      "text": "Nobody yet - the triage desk",
+    },
+    {
+      "label": "Open for",
+      "text": "2 days",
+    },
+  ],
+}
+`;
+
+exports[`the brief of a case, whole > on the owner's desk, with evidence, updates, supporters and a history 1`] = `
+{
+  "actions": [
+    {
+      "key": "yes",
+      "label": "Yes, do it",
+      "live": true,
+    },
+    {
+      "key": "no",
+      "label": "No, and why",
+      "live": true,
+    },
+    {
+      "key": "hand",
+      "label": "Pass to M. Roth",
+      "live": true,
+    },
+    {
+      "key": "ask",
+      "label": "Ask a question",
+      "live": true,
+    },
+  ],
+  "after": null,
+  "author": {
+    "dept": "Quality",
+    "email": "h.sander@example.com",
+    "location": "Ravensburg plant",
+    "name": "H. Sander",
+    "role": "Quality lead",
+  },
+  "bars": null,
+  "by": "Within 3 days, to keep the 5-day promise",
+  "categories": [
+    "Problem",
+    "Quality",
+    "Fixture, tooling or line layout",
+  ],
+  "cites": {
+    "after": [],
+    "bars": [],
+    "lead": [],
+    "pattern": [],
+    "rec": [
+      1,
+    ],
+    "similar": [],
+    "summary": [
+      1,
+    ],
+  },
+  "context": "Every Monday.",
+  "depts": [
+    {
+      "ai": false,
+      "id": "PRD",
+      "members": [
+        {
+          "dept": "Production",
+          "email": "b.hartmann@example.com",
+          "location": "Ulm plant",
+          "name": "B. Hartmann",
+          "role": "Head of Production",
+        },
+        {
+          "dept": "Production",
+          "email": "t.vogel@example.com",
+          "location": "Ulm plant",
+          "name": "T. Vogel",
+          "role": "Team lead, 4-series",
+        },
+        {
+          "dept": "Production",
+          "email": "j.klein@example.com",
+          "location": "Ulm plant",
+          "name": "J. Klein",
+          "role": "Line 2",
+        },
+        {
+          "dept": "Production",
+          "email": "s.dahl@example.com",
+          "location": "Ulm plant",
+          "name": "S. Dahl",
+          "role": "Line 3",
+        },
+        {
+          "dept": "Production",
+          "email": "j.schmidt@example.com",
+          "location": "Ulm plant",
+          "name": "J. Schmidt",
+          "role": "Line 3",
+        },
+      ],
+      "name": "Production",
+      "why": null,
+    },
+  ],
+  "description": "The press waits for tools.",
+  "feed": {
+    "comments": [],
+    "sentiment": "5 people stand behind it.",
+    "supporters": 5,
+  },
+  "files": [],
+  "lead": null,
+  "next": "Say yes; H. Sander hears it today.",
+  "pattern": "No clear pattern with other cases yet.",
+  "people": [
+    {
+      "ai": false,
+      "dept": "Production",
+      "email": "s.dahl@example.com",
+      "location": "Ulm plant",
+      "name": "S. Dahl",
+      "role": "Line 3",
+      "why": null,
+    },
+    {
+      "ai": false,
+      "dept": "Production",
+      "email": "j.klein@example.com",
+      "location": "Ulm plant",
+      "name": "J. Klein",
+      "role": "Line 2",
+      "why": null,
+    },
+    {
+      "ai": false,
+      "dept": "Production",
+      "email": "j.schmidt@example.com",
+      "location": "Ulm plant",
+      "name": "J. Schmidt",
+      "role": "Line 3",
+      "why": null,
+    },
+    {
+      "ai": false,
+      "dept": "Engineering",
+      "email": "m.roth@example.com",
+      "location": "Ravensburg plant",
+      "name": "M. Roth",
+      "role": "Engineering lead",
+      "why": null,
+    },
+  ],
+  "prompts": [
+    {
+      "label": "Worth",
+      "text": "€20k",
+    },
+    {
+      "label": "Goal",
+      "text": "Half the time",
+    },
+    {
+      "label": "Flagged as",
+      "text": "Safety",
+    },
+    {
+      "label": "Owner on the map",
+      "text": "You · Fixture, tooling or line layout",
+    },
+    {
+      "label": "Open for",
+      "text": "2 days",
+    },
+    {
+      "label": "History",
+      "text": "From M. Roth",
+    },
+  ],
+  "questions": [],
+  "rec": "yes",
+  "recText": "It is on your desk, the upside is stated, and it is described well enough to act on.",
+  "routing": [
+    {
+      "name": "T. Vogel",
+      "role": "Team lead, 4-series",
+      "why": "Owns “Fixture, tooling or line layout” on the routing map.",
+    },
+    {
+      "name": "M. Roth",
+      "role": "Engineering lead",
+      "why": "Deputy on the map: the case moves to them if the promise is missed.",
+    },
+  ],
+  "score": 96,
+  "scores": [
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Worth",
+              "v": "€20k",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Flagged as",
+              "v": "Safety",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Value",
+      "note": "Worth €20k, in the raiser's words.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by H. Sander",
+        },
+      ],
+      "value": 80,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Decision type",
+              "v": "Fixture, tooling or line layout",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Owner",
+              "v": "T. Vogel · Team lead, 4-series",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Deputy",
+              "v": "M. Roth",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Usual wait",
+              "v": "2 d",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Fit",
+      "note": "Fits “Fixture, tooling or line layout” on the routing map.",
+      "sources": [
+        {
+          "ext": "DATA",
+          "n": 1,
+          "name": "Routing map",
+          "where": "Settings · Routing",
+        },
+      ],
+      "value": 85,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Description",
+              "v": "11 words",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Evidence",
+              "v": "2 attached",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "New information",
+              "v": "1 update since",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Detail",
+      "note": "11 words, 2 attached.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by H. Sander",
+        },
+      ],
+      "value": 70,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Open for",
+              "v": "2 days",
+            },
+            {
+              "cites": [
+                2,
+              ],
+              "k": "Promise",
+              "v": "5 days",
+            },
+            {
+              "cites": [
+                2,
+              ],
+              "k": "Now",
+              "v": "3 days left",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Urgency",
+      "note": "2 days open against the 5-day promise.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by H. Sander",
+        },
+        {
+          "ext": "DATA",
+          "n": 2,
+          "name": "The 5-day promise",
+          "where": "Company rules",
+        },
+      ],
+      "value": 50,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Stand behind it",
+              "v": "S. Dahl, J. Klein, J. Schmidt, M. Roth +1",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Support",
+      "note": "5 people say it affects them too.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by H. Sander",
+        },
+      ],
+      "value": 95,
+    },
+  ],
+  "similar": [],
+  "sources": [
+    {
+      "ext": "IDEA",
+      "n": 1,
+      "name": "Shorter changeover",
+      "where": "This case · raised by H. Sander",
+    },
+    {
+      "ext": "DATA",
+      "n": 2,
+      "name": "Routing map",
+      "where": "Settings · Routing",
+    },
+    {
+      "ext": "DATA",
+      "n": 3,
+      "name": "The 5-day promise",
+      "where": "Company rules",
+    },
+  ],
+  "summary": "A problem from Quality, flagged “Safety”. The case score is 96 / 100: Fits a decision type on the map · Upside stated · Described in detail · Waiting 2 d · Affects 5 more · Evidence attached · New information.",
+  "timeline": null,
+  "written": false,
+}
+`;
+
+exports[`the brief of a case, whole > without a route, a worth, a reason or a text, past its answer date, from somebody not on the org chart 1`] = `
+{
+  "actions": [
+    {
+      "key": "yes",
+      "label": "Yes, do it",
+      "live": true,
+    },
+    {
+      "key": "no",
+      "label": "No, and why",
+      "live": true,
+    },
+    {
+      "key": "hand",
+      "label": "Pass to M. Roth",
+      "live": true,
+    },
+    {
+      "key": "ask",
+      "label": "Ask a question",
+      "live": true,
+    },
+  ],
+  "after": null,
+  "author": {
+    "dept": "Quality",
+    "email": "new.person@example.com",
+    "location": "Ulm HQ",
+    "name": "New Person",
+    "role": "Quality",
+  },
+  "bars": null,
+  "by": "Now: 4 days past the 5-day promise",
+  "categories": [
+    "Idea",
+    "Quality",
+  ],
+  "cites": {
+    "after": [],
+    "bars": [],
+    "lead": [],
+    "pattern": [],
+    "rec": [
+      1,
+    ],
+    "similar": [],
+    "summary": [
+      1,
+    ],
+  },
+  "context": null,
+  "depts": [],
+  "description": "Shorter changeover",
+  "feed": {
+    "comments": [],
+    "sentiment": "Nobody else has added their name yet.",
+    "supporters": 0,
+  },
+  "files": [],
+  "lead": null,
+  "next": "Ask New Person what it is worth.",
+  "pattern": "No clear pattern with other cases yet.",
+  "people": [],
+  "prompts": [
+    {
+      "label": "Worth",
+      "text": "Not estimated yet",
+    },
+    {
+      "label": "Owner on the map",
+      "text": "Nobody yet - you triage it",
+    },
+    {
+      "label": "Open for",
+      "text": "9 days",
+    },
+  ],
+  "questions": [
+    "What would it be worth if it were fixed?",
+  ],
+  "rec": "ask",
+  "recText": "The case does not say what it is worth yet. One question gets that before you decide, and pauses the clock while New Person answers.",
+  "routing": [],
+  "score": 49,
+  "scores": [
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Worth",
+              "v": "Not stated",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Value",
+      "note": "Nobody has said what it is worth yet.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by New Person",
+        },
+      ],
+      "value": 40,
+    },
+    {
+      "blocks": [
+        {
+          "cites": [
+            1,
+          ],
+          "h": "No match on the map",
+          "p": "No decision type on the routing map fits this case, so it lands on the triage desk and whoever holds it decides where it goes.",
+          "t": "text",
+        },
+      ],
+      "label": "Fit",
+      "note": "No decision type on the map fits it.",
+      "sources": [
+        {
+          "ext": "DATA",
+          "n": 1,
+          "name": "Routing map",
+          "where": "Settings · Routing",
+        },
+      ],
+      "value": 35,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Description",
+              "v": "0 words",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Evidence",
+              "v": "None attached",
+            },
+            {
+              "cites": [
+                1,
+              ],
+              "k": "New information",
+              "v": "None since it was raised",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Detail",
+      "note": "0 words, no evidence attached.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by New Person",
+        },
+      ],
+      "value": 35,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Open for",
+              "v": "9 days",
+            },
+            {
+              "cites": [
+                2,
+              ],
+              "k": "Promise",
+              "v": "5 days",
+            },
+            {
+              "cites": [
+                2,
+              ],
+              "k": "Now",
+              "v": "4 days past the promise",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Urgency",
+      "note": "9 days open against the 5-day promise.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by New Person",
+        },
+        {
+          "ext": "DATA",
+          "n": 2,
+          "name": "The 5-day promise",
+          "where": "Company rules",
+        },
+      ],
+      "value": 95,
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "cites": [
+                1,
+              ],
+              "k": "Stand behind it",
+              "v": "Nobody yet",
+            },
+          ],
+          "t": "facts",
+        },
+      ],
+      "label": "Support",
+      "note": "Nobody else has added their name yet.",
+      "sources": [
+        {
+          "ext": "IDEA",
+          "n": 1,
+          "name": "Shorter changeover",
+          "where": "This case · raised by New Person",
+        },
+      ],
+      "value": 35,
+    },
+  ],
+  "similar": [],
+  "sources": [
+    {
+      "ext": "IDEA",
+      "n": 1,
+      "name": "Shorter changeover",
+      "where": "This case · raised by New Person",
+    },
+    {
+      "ext": "DATA",
+      "n": 2,
+      "name": "Routing map",
+      "where": "Settings · Routing",
+    },
+    {
+      "ext": "DATA",
+      "n": 3,
+      "name": "The 5-day promise",
+      "where": "Company rules",
+    },
+  ],
+  "summary": "An idea from Quality. The case score is 49 / 100: Waiting 9 d · Past the promise.",
+  "timeline": null,
+  "written": false,
+}
+`;

@@ -1,5 +1,5 @@
 "use client";
-// STAND-IN (IDEA-EDIT-FOR-KEVIN.txt): what someone changed in an idea's Affects and Context lives in this
+// Stand-in: what someone changed in an idea's Affects and Context lives in this
 // browser's localStorage until an event can record it. The title and the text are real (case.revised).
 // The overlay itself is pure (features/ideas/edits.ts).
 import { useCallback, useSyncExternalStore } from "react";

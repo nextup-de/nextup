@@ -2,13 +2,13 @@
 // /<company>/settings/areas/devices: shared shop-floor devices and floor codes. Every action starts
 // with companyAdminOf and names the company from the guard. The pairing code and the floor code are returned
 // once, for the page to show; the database only holds a hash, and the audit row only "set" or "replaced".
-import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { auditChanges } from "@/features/audit";
 import { PAIR_CODE_MINUTES, newFloorCode, newPairCode } from "@/features/floor/codes";
 import { companyPrefix } from "@/features/tenant/urls";
 import type { MessageKey } from "@/i18n";
 import { hashFloor } from "@/lib/db/floor";
+import { isUniqueClash } from "@/lib/db/unique";
 import { settingsActor } from "@/server/audit/record";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
@@ -27,7 +27,6 @@ const IdInput = z.tuple([z.string(), z.string()]);
 
 const FORBIDDEN: MessageKey = "settingsCompany.forbidden";
 const AUDIT_FAILED: MessageKey = "settingsCompany.auditFailed";
-const clash = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
 class Refused extends Error {
   constructor(readonly key: MessageKey) {
@@ -54,7 +53,7 @@ async function withFreshCode<T>(
       return r.ok ? { ok: true, code, value: r.value } : { ok: false, error: AUDIT_FAILED };
     } catch (e) {
       if (e instanceof Refused) return fail(e.key);
-      if (!clash(e)) throw e;
+      if (!isUniqueClash(e)) throw e;
     }
   }
   return fail("floorDevices.errCode");

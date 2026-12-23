@@ -1,6 +1,7 @@
 // The decision log: every yes and no on a case the viewer may open, newest first, paged.
 // Built on CaseView (who may open) and CaseEvent (the decisions); no table of its own. Every query
 // names the companyId, and the key overlap goes through $queryRaw with parameters only.
+import { Prisma } from "@prisma/client";
 import { getDb } from "../client";
 
 export const DECISION_PAGE_SIZE = 50;
@@ -38,47 +39,36 @@ export async function decisionLog(
   const offset = (Math.max(1, Math.floor(page) || 1) - 1) * DECISION_PAGE_SIZE;
   const db = getDb();
 
+  // The decisions that match, shared by the page and the count. `r` is the event that raised the case, for its title.
+  const matching = Prisma.sql`
+    FROM "CaseEvent" e
+    JOIN "CaseView" v ON v."companyId" = e."companyId" AND v."caseId" = e."targetId"
+    LEFT JOIN LATERAL (
+      SELECT x."payload" FROM "CaseEvent" x
+      WHERE x."companyId" = e."companyId" AND x."targetId" = e."targetId" AND x."type" = 'case.raised'
+      ORDER BY x."seq" ASC LIMIT 1
+    ) r ON true
+    WHERE e."companyId" = ${companyId} AND e."type" = 'case.decided' AND v."accessKeys" && ${viewerKeys}::text[]
+      AND (${from}::int IS NULL OR e."day" >= ${from}::int)
+      AND (${answer}::text IS NULL OR e."payload"->>'answer' = ${answer}::text)
+      AND (${project}::text IS NULL
+           OR (${project}::text = 'with' AND COALESCE(e."payload"->>'projectId', '') <> '')
+           OR (${project}::text = 'without' AND COALESCE(e."payload"->>'projectId', '') = ''))
+      AND (${q}::text IS NULL
+           OR COALESCE(r."payload"->>'title', '') ILIKE ${q}::text OR e."targetId" ILIKE ${q}::text
+           OR COALESCE(e."payload"->>'reason', '') ILIKE ${q}::text OR COALESCE(e."payload"->>'note', '') ILIKE ${q}::text)`;
+
   const [rows, count] = await Promise.all([
     db.$queryRaw<Raw[]>`
       SELECT e."targetId" AS "caseId", r."payload"->>'title' AS "title", v."kind" AS "kind", e."day" AS "day",
              e."payload"->>'answer' AS "answer", e."payload"->>'reason' AS "reason", e."payload"->>'note' AS "note",
              e."actorUserId" AS "actorUserId", v."assigneeRoleId" AS "roleId", NULLIF(e."payload"->>'projectId', '') AS "projectId"
-      FROM "CaseEvent" e
-      JOIN "CaseView" v ON v."companyId" = e."companyId" AND v."caseId" = e."targetId"
-      LEFT JOIN LATERAL (
-        SELECT x."payload" FROM "CaseEvent" x
-        WHERE x."companyId" = e."companyId" AND x."targetId" = e."targetId" AND x."type" = 'case.raised'
-        ORDER BY x."seq" ASC LIMIT 1
-      ) r ON true
-      WHERE e."companyId" = ${companyId} AND e."type" = 'case.decided' AND v."accessKeys" && ${viewerKeys}::text[]
-        AND (${from}::int IS NULL OR e."day" >= ${from}::int)
-        AND (${answer}::text IS NULL OR e."payload"->>'answer' = ${answer}::text)
-        AND (${project}::text IS NULL
-             OR (${project}::text = 'with' AND COALESCE(e."payload"->>'projectId', '') <> '')
-             OR (${project}::text = 'without' AND COALESCE(e."payload"->>'projectId', '') = ''))
-        AND (${q}::text IS NULL
-             OR COALESCE(r."payload"->>'title', '') ILIKE ${q}::text OR e."targetId" ILIKE ${q}::text
-             OR COALESCE(e."payload"->>'reason', '') ILIKE ${q}::text OR COALESCE(e."payload"->>'note', '') ILIKE ${q}::text)
+      ${matching}
       ORDER BY e."day" DESC, e."seq" DESC
       LIMIT ${DECISION_PAGE_SIZE} OFFSET ${offset}`,
     db.$queryRaw<{ n: bigint }[]>`
       SELECT count(*) AS "n"
-      FROM "CaseEvent" e
-      JOIN "CaseView" v ON v."companyId" = e."companyId" AND v."caseId" = e."targetId"
-      LEFT JOIN LATERAL (
-        SELECT x."payload" FROM "CaseEvent" x
-        WHERE x."companyId" = e."companyId" AND x."targetId" = e."targetId" AND x."type" = 'case.raised'
-        ORDER BY x."seq" ASC LIMIT 1
-      ) r ON true
-      WHERE e."companyId" = ${companyId} AND e."type" = 'case.decided' AND v."accessKeys" && ${viewerKeys}::text[]
-        AND (${from}::int IS NULL OR e."day" >= ${from}::int)
-        AND (${answer}::text IS NULL OR e."payload"->>'answer' = ${answer}::text)
-        AND (${project}::text IS NULL
-             OR (${project}::text = 'with' AND COALESCE(e."payload"->>'projectId', '') <> '')
-             OR (${project}::text = 'without' AND COALESCE(e."payload"->>'projectId', '') = ''))
-        AND (${q}::text IS NULL
-             OR COALESCE(r."payload"->>'title', '') ILIKE ${q}::text OR e."targetId" ILIKE ${q}::text
-             OR COALESCE(e."payload"->>'reason', '') ILIKE ${q}::text OR COALESCE(e."payload"->>'note', '') ILIKE ${q}::text)`,
+      ${matching}`,
   ]);
 
   return {

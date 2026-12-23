@@ -1,6 +1,7 @@
 // The KPI report as display text. Pure: a ZI result and a translator in, strings out. A hidden row
 // carries the "too few" text in every cell and no value; with projects off, savings, energy, CO2 and premiums
 // are replaced by the projects-off line.
+import { csvField } from "@/features/metrics/csv";
 import type { ZiRow } from "@/features/metrics/types";
 import type { Locale, MessageKey, T } from "@/i18n";
 import { formatEuro, formatNumber } from "@/i18n/format";
@@ -77,12 +78,6 @@ export function kpiView(zi: Zi, t: T, projectsOn: boolean, locale: Locale): KpiV
   };
 }
 
-/** A field with `;`, `"` or a line break gets quotes; a leading = + - @ is defused so a sheet does not run it. */
-function field(raw: string): string {
-  const safe = /^[=+\-@]/.test(raw) ? "'" + raw : raw;
-  return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
-}
-
 /** `;` separated, the same suppression as the screen: a hidden row reads "too few" in every figure column. */
 export function kpisCsv(zi: Zi, locale: Locale, t: T, projectsOn: boolean): string {
   const num = (v: number | null, hidden: boolean) => {
@@ -99,5 +94,5 @@ export function kpisCsv(zi: Zi, locale: Locale, t: T, projectsOn: boolean): stri
     ...(projectsOn ? [num(r.savingsEur, r.hidden), num(r.energyKwh, r.hidden), num(r.co2Kg, r.hidden), num(r.premiumsEur, r.hidden)] : []),
   ];
   const lines = [head.map((k) => t(k)), line(zi.company, t("kpis.company")), ...zi.units.map((u) => line(u, u.label))];
-  return lines.map((l) => l.map(field).join(";")).join("\n") + "\n";
+  return lines.map((l) => l.map(csvField).join(";")).join("\n") + "\n";
 }

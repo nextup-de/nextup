@@ -68,7 +68,7 @@ fills it with 50,000 events (`fixtures/bulk-events.ts`, 5,000 cases of 10 events
   Timing, after one warm-up visit).
 
 Where the time went: the server reads are fast (`loadLogFor` 100 to 270 ms, `loadCaseFor` 20 ms, the reducer on the
-shipped log under 15 ms). The browser was slow because `DemoProvider`'s day formatter (`f`) walked the calendar and
+shipped log under 15 ms). The browser was slow because `WorkspaceProvider`'s day formatter (`f`) walked the calendar and
 built an `Intl.DateTimeFormat` on every call, thousands of times per page. It now remembers each day it has formatted;
 a case page went from about 7 s of script to under half a second.
 

@@ -1,3 +1,3 @@
 # db
 
-Prisma client singleton and tenant-scoped query helpers (every query filtered by companyId). Arrives with the schema in Phase 2.
+The Prisma client (`client.ts`) and the queries of the app. Every query on a tenant table names its `companyId`; `scope.ts` refuses one that does not. A read that needs feature logic goes to `server/read-models` (docs/ARCHITECTURE.md).
