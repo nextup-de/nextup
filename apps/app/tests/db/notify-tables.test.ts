@@ -4,7 +4,8 @@ import { getDb } from "@/lib/db/client";
 import { claimDue, enqueue, listOutbox } from "@/lib/db/outbox";
 import type { OutboxDraft } from "@/features/notify/types";
 import { prefsOf, setPref } from "@/lib/db/notify-prefs";
-import { saveSubscription, subscriptionsOf } from "@/lib/db/webhooks";
+import { subscriptionsOf } from "@/lib/db/webhooks";
+import { addSubscription } from "../helpers/db-rows";
 import { everyCompany } from "./tenant-wide";
 
 const db = getDb();
@@ -59,11 +60,8 @@ describe("NTF outbox tables", () => {
     expect([...x, ...y].every((r) => r.attempt === 1)).toBe(true);
   });
 
-  it("a saved subscription's stored secret is not the plain secret and subscriptionsOf gives the plain one back", async () => {
-    const id = await saveSubscription(a, { url: "https://hook.example/in", secrets: ["s3cret-one", "s3cret-two"], events: ["case.raised"], on: true }, "u1");
-    const row = await db.webhookSubscription.findUniqueOrThrow({ where: { id, companyId: a } });
-    expect(row.secrets.length).toBe(2);
-    expect(row.secrets.join("")).not.toContain("s3cret");
+  it("subscriptionsOf opens the sealed secrets, and one of another company does not open", async () => {
+    const id = await addSubscription(a, "https://hook.example/in", ["s3cret-one", "s3cret-two"], "u1");
     const subs = await subscriptionsOf(a);
     expect(subs).toHaveLength(1);
     expect(subs[0]).toMatchObject({ id, url: "https://hook.example/in", secrets: ["s3cret-one", "s3cret-two"], on: true, updatedBy: "u1" });

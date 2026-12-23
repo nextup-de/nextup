@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { loopMails, loopNotices, type Person } from "@/features/loop/notice";
+import { loopNotices } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../../helpers/loop-mails";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: ROUTES, promiseDays: PROMISE_DAYS };
 // Mail goes to user ids (IDN/D2); names and handles only greet.
@@ -39,19 +40,17 @@ describe("loopNotices", () => {
   const noticesFor = (list: Parameters<typeof loopNotices>[0]["people"], last: CaseEvent) =>
     loopNotices({ ev: last, state: reduce(SEED, { events: [raised, last], day: last.day }), people: list, baseUrl: "https://acme.sellux.ch" });
 
-  it("keeps a person without an address, by user id, where loopMails has nobody to write to", () => {
+  it("keeps a person without an address, by user id", () => {
     const last = asked();
     const list = people.map((p) => (p.id === "u_js" ? { ...p, email: null } : p));
     expect(noticesFor(list, last).map((x) => [x.userId, x.to])).toEqual([["u_js", null]]);
-    expect(loopMails({ ev: last, state: reduce(SEED, { events: [raised, last], day: 0 }), people: people.map((p) => (p.id === "u_js" ? { ...p, email: "" } : p)), baseUrl: "https://acme.sellux.ch" })).toEqual([]);
   });
 
-  it("two people sharing an address each get a notice; the mail goes to the address once", () => {
+  it("two people sharing an address each get a notice", () => {
     const last = ev("case.discussion", "T. Vogel", "c_m", { invited: ["H. Sander", "L. Brandt"], invitedUserIds: ["u_hs", "u_lb"] });
     const shared = people.map((p) => (p.id === "u_lb" ? { ...p, email: "hs@acme.test" } : p));
     const state = reduce(SEED, { events: [raised, last], day: 0 });
     expect(loopNotices({ ev: last, state, people: shared, baseUrl: "x" }).map((x) => x.userId)).toEqual(["u_hs", "u_lb", "u_js"]);
-    expect(loopMails({ ev: last, state, people: shared, baseUrl: "x" }).map((m) => m.to)).toEqual(["hs@acme.test", "js@acme.test"]);
   });
 
   it("every notice opens something: the case for an invitee and the raiser (Kevin, 16 Nov 2026)", () => {

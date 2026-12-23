@@ -7,7 +7,7 @@ import { EMPTY_APPROVAL_CONFIG, type ApprovalStep, type CaseApprovals } from "@/
 import type { State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { dateOfWorkday } from "@/features/clock/calendar";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../../helpers/loop-mails";
 import { planNotices, type PlanCtx, type PlanEvent, type PlannedDraft } from "@/features/notify/plan";
 
 const SEATS: SeatRow[] = [
