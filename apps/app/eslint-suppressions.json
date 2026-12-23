@@ -1525,14 +1525,6 @@
       "count": 5
     }
   },
-  "src/components/projects/draft/DraftView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 15
-    }
-  },
   "src/components/projects/draft/InviteRow.tsx": {
     "max-len": {
       "count": 2
