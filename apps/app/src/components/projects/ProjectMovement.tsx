@@ -4,7 +4,7 @@
 // Wait ledger past the decision: late starts, measures owed, projects without a number, and how long
 // a yes waits for its start and a done project for its first measure. Counts and medians only.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { SectionCard } from "@/components/ui/elements";
 import { projectLabel } from "@/features/projects/selectors";
 import { betterText, changeText, fmtNumber, measuredProjects, movement, projectWaits, visibleProjectsFor, type WaitStat } from "@/features/projects/views";
@@ -20,11 +20,11 @@ const waitStill = (w: WaitStat, still: string) => (w.waiting ? " · " + w.waitin
 const waitHow = (w: WaitStat, t: T) => (w.n ? t("projects.waitMedian", { count: w.n }) : t("projects.waitNothing"));
 
 export function ProjectMovement() {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S, demo, href } = useWorkspace();
   const t = useT();
   const locale = useLocale();
-  const { S, demo, href } = ctx;
-  const list = visibleProjectsFor(S, idViewerOf(ctx), demo);
+  const list = visibleProjectsFor(S, idViewerOf(viewer), demo);
   const measured = measuredProjects(list);
   const waits = projectWaits(list);
   const L = S.ledger;

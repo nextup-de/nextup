@@ -1,7 +1,7 @@
 "use client";
 // The facts of a step in its panel: status, owner, due day and who it waits on. Each is a control for whoever may change it.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { statusOptions } from "@/features/projects/step-panel";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import { columnLabel, type JiraRow } from "@/features/projects/views";
@@ -44,7 +44,7 @@ function StatusField({ p, step, jira, panel }: Props) {
 }
 
 function OwnerField({ p, step, panel }: Props) {
-  const { seed } = useDemo();
+  const { seed } = useWorkspace();
   const t = useT();
   const team = withIds(teamOf(p, seed.seats));
   const id = `panel-owner-${step.id}`;
@@ -67,7 +67,7 @@ function OwnerField({ p, step, panel }: Props) {
 
 /** Today, in a week, no day, or in so many working days (0 to 365). */
 function DueControls({ step, panel }: Props) {
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   const t = useT();
   const [inDays, setInDays] = useState("");
   const submit = (e: React.FormEvent) => {
@@ -95,14 +95,14 @@ function DueControls({ step, panel }: Props) {
 
 /** The person as the org chart names them now, else the name written with the step. */
 function useWaitingName({ waitingOn }: Step): string | null | undefined {
-  const people = panelPeople(useDemo());
+  const people = panelPeople(useWorkspace());
   if (waitingOn?.kind !== "person") return waitingOn?.name;
   return people.find((x) => x.userId === waitingOn.userId)?.name ?? waitingOn.name;
 }
 
 export function PanelFields(props: Props) {
   const { step, panel } = props;
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   const waitingName = useWaitingName(step);
   return (

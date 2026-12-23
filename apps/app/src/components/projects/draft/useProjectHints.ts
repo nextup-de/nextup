@@ -4,7 +4,7 @@
 // button on the case (server/actions/agent-plan.ts), never on a page load. People pick, nobody is told.
 // Shared by the planning board and the draft page, so both read the same hints.
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { PlanDraft } from "@/features/agent/types";
 import { withBrainSteps } from "@/features/projects/brain";
 import type { ReducedProject } from "@/features/projects/types";
@@ -31,15 +31,14 @@ function useStoredPlan(slug: string, caseId: string | null, on: boolean): PlanDr
 }
 
 export function useProjectHints(p: ReducedProject): { stepHints: StepHint[]; baseHint: BaselineHint | null } {
-  const ctx = useDemo();
+  const { S, tenant, serverMode } = useWorkspace();
   const locale = useLocale();
-  const { S } = ctx;
   // The brief the yes came from: the first source that is a case. An idea gives its KPI instead.
   const source = S.cases.find((c) => p.sources.includes(c.id));
   const idea = S.ideas.find((i) => p.sources.includes(i.id));
   const planning = p.status === "planning";
   // The stored plan's steps and metric join the brief's own (server mode only); people pick, as with the brief's.
-  const plan = planHints(useStoredPlan(ctx.tenant.slug, source?.id ?? null, planning && ctx.serverMode));
+  const plan = planHints(useStoredPlan(tenant.slug, source?.id ?? null, planning && serverMode));
   const stepHints = planning && source ? withBrainSteps(suggestedSteps(source.body, p.steps, locale), plan.steps, p.steps) : [];
   const baseHint = planning
     ? suggestedBaseline(source?.body ?? "", idea?.criteria.kpi, locale) ?? (plan.metric ? { metric: plan.metric.name, unit: plan.metric.unit, better: plan.metric.better, goal: "" } : null)

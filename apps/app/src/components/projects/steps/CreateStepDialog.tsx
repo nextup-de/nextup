@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
 import { toStepAdded, validStep, type CreateStepInput } from "@/features/projects/create-step";
 import { newId } from "@/features/cases/events";
@@ -21,7 +21,9 @@ export function CreateStepDialog(props: Props) {
 }
 
 function CreateStepForm({ p, onClose, preset }: Props) {
-  const { act, S, seed, actorUserId, persona } = useDemo();
+  const { S, seed } = useWorkspace();
+  const { actorUserId, persona } = useViewer();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const rights = useRights(p);

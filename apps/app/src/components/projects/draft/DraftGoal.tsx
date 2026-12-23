@@ -1,7 +1,7 @@
 "use client";
 // Goal, done-when, an optional done-by and an optional brief. The sponsor may set the goal too; everyone else reads it.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { DraftView } from "@/features/projects/draft";
 import type { ReducedProject } from "@/features/projects/types";
@@ -32,7 +32,8 @@ export function initialBrief(p: Pick<ReducedProject, "id" | "goal">, cases: read
 
 /** `onSaved`: the setup moves on to its next open step once the goal is saved. */
 export function DraftGoal({ p, view, onSaved }: { p: ReducedProject; view: DraftView; onSaved?: () => void }) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const g = p.goal;

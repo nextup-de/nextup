@@ -1,7 +1,7 @@
 "use client";
 // One step as a row of the List: owner, status and due day are buttons that open a small menu in their cell.
 import type { MouseEvent, ReactNode } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { stepKey, type ListColumn } from "@/features/projects/list-view";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import { columnLabel } from "@/features/projects/views";
@@ -30,7 +30,7 @@ type Props = {
 };
 
 export function ListRow({ p, step, rights, openColumn, menu, onCell, onTake, onOpen }: Props) {
-  const { actorUserId } = useDemo();
+  const { actorUserId } = useViewer();
   const t = useT();
   const mayEdit = !step.dropped && rights.editStep(step);
   const mayTake = !step.owner && !step.dropped && step.column !== "done" && actorUserId && rights.editStep(step);
@@ -64,7 +64,7 @@ export function ListRow({ p, step, rights, openColumn, menu, onCell, onTake, onO
 }
 
 function OwnerText({ step }: { step: Step }) {
-  const { actorUserId } = useDemo();
+  const { actorUserId } = useViewer();
   const t = useT();
   if (actorUserId && step.ownerUserId === actorUserId) return t("projectSteps.you");
   return step.owner || t("projectSteps.noOwner");
@@ -84,7 +84,7 @@ function StatusButton({ step, button, disabled }: CellButton) {
 
 /** Late in words, the days left for a step in work, else the plain date. */
 function DueButton({ step, button, disabled }: CellButton) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const { dueDay } = step;
   const show = (tone: "none" | "late" | "soon" | "date", text: string) => (
@@ -99,7 +99,7 @@ function DueButton({ step, button, disabled }: CellButton) {
 
 /** Who the step waits on and for how long, else the lead's open asks for help with it. */
 function WaitingText({ p, step }: { p: ReducedProject; step: Step }) {
-  const { S, seed } = useDemo();
+  const { S, seed } = useWorkspace();
   const t = useT();
   const { waitingOn } = step;
   const seat = waitingOn?.kind === "person" ? seed.seats.find((s) => s.userId === waitingOn.userId) : undefined;

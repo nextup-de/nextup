@@ -1,14 +1,15 @@
 "use client";
 // A draft past its start day went to the seat above: keep it with a new date, hand the lead on, or stop it with a reason.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { peopleOf, useSend } from "../parts";
 import styles from "./Draft.module.css";
 
 export function DraftLate({ p, startDay }: { p: ReducedProject; startDay: number }) {
-  const { act, S, f, seed } = useDemo();
+  const { S, f, seed } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [days, setDays] = useState("");

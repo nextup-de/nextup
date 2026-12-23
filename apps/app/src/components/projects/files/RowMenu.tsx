@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell } from "@/components/workspace/contexts";
 import { rowMenuItems, rx, type MenuItem } from "@/features/files/remove";
 import { useLocale, useT } from "@/i18n/client";
 import { useRights } from "../parts";
@@ -15,7 +15,7 @@ export function RowMenu({ state, actions }: FilesPartProps) {
 function Menu({ state, actions, row }: FilesPartProps & { row: import("@/features/files/items").FileRow }) {
   const t = useT();
   const locale = useLocale();
-  const { showToast } = useDemo();
+  const { showToast } = useShell();
   const rights = useRights(state.p);
   const panel = useRef<HTMLDivElement>(null);
   const editor = rights.check("project.linked", { system: "sharepoint", url: state.folder?.url ?? "https://t.sharepoint.com" }).ok;

@@ -2,7 +2,7 @@
 // The head's Manage button, right of the title: the moves that change the project's state (move the done-by date, pause,
 // mark it done, stop) behind one button instead of a row of loose links. A pick opens its sheet under the title.
 import { useRef } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { resultView } from "@/features/projects/result-view";
 import type { ReducedProject } from "@/features/projects/types";
 import { useLocale, useT } from "@/i18n/client";
@@ -20,11 +20,12 @@ export type HeadSheet = "doneBy" | "pause" | "done" | "stop";
 
 /** What the viewer may do from the menu; an empty list draws no button. */
 function useMenuItems(p: ReducedProject): HeadSheet[] {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S } = useWorkspace();
   const locale = useLocale();
   const v = useMoveView(p);
   const canMove = useCanMoveDoneBy(p);
-  const view = resultView(p, ctx.S, idViewerOf(ctx), ctx.S.day, locale);
+  const view = resultView(p, S, idViewerOf(viewer), S.day, locale);
   const items: HeadSheet[] = [];
   if (canMove) items.push("doneBy");
   if (!v.paused && v.canPause) items.push("pause");
@@ -68,9 +69,10 @@ export function ProjectMenu({ p, onPick }: { p: ReducedProject; onPick: (s: Head
 
 /** The sheet a pick opened, under the title. */
 export function ProjectSheet({ p, sheet, onClose }: { p: ReducedProject; sheet: HeadSheet; onClose: () => void }) {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S } = useWorkspace();
   const locale = useLocale();
-  const view = resultView(p, ctx.S, idViewerOf(ctx), ctx.S.day, locale);
+  const view = resultView(p, S, idViewerOf(viewer), S.day, locale);
   if (sheet === "doneBy") return <DoneByForm p={p} onClose={onClose} />;
   if (sheet === "pause") return <PauseForm p={p} onClose={onClose} />;
   if (sheet === "done") return view.done ? <DoneSheet p={p} done={view.done} onClose={onClose} /> : null;

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { useSend } from "../parts";
@@ -8,7 +8,8 @@ import styles from "./Move.module.css";
 
 /** The sheet to move the date: a new date and why. Opened from the head's Manage menu. */
 export function DoneByForm({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [inDays, setInDays] = useState("");

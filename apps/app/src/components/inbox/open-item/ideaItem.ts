@@ -7,8 +7,8 @@ import { adviceOf, briefContextOf, dateIn, feedEntry, headOf, isViewer, type Ope
 type InboxIdea = ReturnType<typeof inboxIdeas>[number];
 
 export function ideaItem(o: OpenItemContext, idea: InboxIdea, onClose: () => void): IdeaProps {
-  const { t, now, ctx } = o;
-  const { f, openSheet, seed } = ctx;
+  const { t, now, look, openSheet } = o;
+  const { f, seed } = look;
   const people = briefContextOf(o);
   const brief = briefFor(idea, people);
   const asked = idea.thread.filter((m) => isViewer(o, m.byUserId));

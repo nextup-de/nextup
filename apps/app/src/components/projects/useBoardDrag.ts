@@ -2,7 +2,7 @@
 // Moving cards on the board: the card in hand, where it would land, and a drop on Blocked waiting for its reason.
 // Mouse and keyboard drag the HTML5 way; touch drags by a grip with pointer events (the `grip` handlers).
 import { useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { board } from "@/features/projects/selectors";
 import type { ReducedProject, Step, StepColumn } from "@/features/projects/types";
 import { useRights, useSend } from "./parts";
@@ -14,7 +14,7 @@ export type Spot = { col: StepColumn; before: string | null };
 export type Grip = { down: (e: React.PointerEvent, s: Step) => void; move: (e: React.PointerEvent) => void; up: () => void; cancel: () => void };
 
 export function useBoardDrag(p: ReducedProject, cols: ReturnType<typeof board>) {
-  const { act } = useDemo();
+  const act = useAct();
   const r = useRights(p);
   const send = useSend(p);
   // Drag and drop: the card in hand, where it would land, and a drop on Blocked waiting for its reason.

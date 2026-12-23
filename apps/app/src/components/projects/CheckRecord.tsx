@@ -1,7 +1,7 @@
 "use client";
 // Recording a check's number: the number, what it reads as, a note and the impact figures behind a fold, and on the
 // server a CSV file instead.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Fold } from "@/components/ui/elements";
 import type { CheckDue } from "@/features/projects/types";
 import { changeText } from "@/features/projects/views";
@@ -12,7 +12,7 @@ import type { MeasureCheckState } from "./useMeasureCheck";
 import styles from "./Projects.module.css";
 
 export function CheckRecord({ c, mc }: { c: CheckDue; mc: MeasureCheckState }) {
-  const { serverMode } = useDemo();
+  const { serverMode } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const { value, setValue, note, setNote, impact, setImpact, importing, setImporting, importMsg, unit, v, preview, submit, importFile } = mc;

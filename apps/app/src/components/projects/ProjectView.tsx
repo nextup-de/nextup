@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { PageHeader } from "@/components/ui/elements";
 import type { JiraStatusView } from "@/features/integrations/jira/types";
@@ -22,13 +22,13 @@ import styles from "./Projects.module.css";
 
 /** `jira`: the company's Jira as the server read it (null: static demo, or no database). `tab`: from ?tab=. */
 export function ProjectView({ projectId, jira, tab }: { projectId: string; jira: JiraStatusView | null; tab: ProjectTab }) {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S, ready, demo, flag, href } = useWorkspace();
   const t = useT();
-  const { S, ready, demo, flag, href } = ctx;
   const page = useSearchParams().get("page");
   if (!ready) return <PageSkeleton kind="list" />;
   if (!flag("projects")) return <ProjectsOff />;
-  const p = visibleProjectsFor(S, idViewerOf(ctx), demo).find((x) => x.id === projectId);
+  const p = visibleProjectsFor(S, idViewerOf(viewer), demo).find((x) => x.id === projectId);
   if (!p) {
     return (
       <div className={styles.off}>
@@ -43,15 +43,15 @@ export function ProjectView({ projectId, jira, tab }: { projectId: string; jira:
 }
 
 function Project({ p, jira, tab: asked }: { p: ReducedProject; jira: JiraStatusView | null; tab: ProjectTab }) {
-  const ctx = useDemo();
+  const { serverMode, flag } = useWorkspace();
   const locale = useLocale();
   const [now] = useState(() => Date.now());
-  const row = jiraRowOf(p, jira ?? (ctx.serverMode ? null : demoJiraView(now)), now, locale);
+  const row = jiraRowOf(p, jira ?? (serverMode ? null : demoJiraView(now)), now, locale);
   // Whoever raised the idea works on its project like the team (an idea and its project are one thing), so the
   // narrowed view for a raiser who is not on the team is no longer shown.
   return (
     <div className={styles.projectPage} data-wide="true">
-      {ctx.flag("projectPages") ? <ProjectPageView p={p} jira={row} /> : <TabView p={p} jira={row} asked={asked} />}
+      {flag("projectPages") ? <ProjectPageView p={p} jira={row} /> : <TabView p={p} jira={row} asked={asked} />}
     </div>
   );
 }

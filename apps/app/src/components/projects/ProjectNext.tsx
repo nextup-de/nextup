@@ -3,7 +3,7 @@
 // each with its column, what holds it or how long it has waited, its owner and its due day. The board
 // itself is one tab away. A step unmoved for two weeks or more (isStuck) shows its wait in the late colour.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { isStuck } from "@/features/projects/overview-view";
 import { nextSteps, tabQuery } from "@/features/projects/tabs";
@@ -14,7 +14,7 @@ import styles from "./Projects.module.css";
 
 /** `bare`: inside the Overview's card, which hands in its one "Open the board" link as `action`. */
 export function NextPanel({ p, bare = false, action }: { p: ReducedProject; bare?: boolean; action?: React.ReactNode }) {
-  const { S, href, f } = useDemo();
+  const { S, href, f } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const fmt = useFormat();

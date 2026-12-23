@@ -1,6 +1,6 @@
 "use client";
 // The measure checks 30 and 90 days after done: each with its number, its verdict and who confirmed it.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { measureShown } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
@@ -10,11 +10,11 @@ import { MeasureCheck } from "./MeasureCheck";
 import styles from "./Projects.module.css";
 
 export function MeasurePanel({ p }: { p: ReducedProject }) {
-  const ctx = useDemo();
-  const { S } = ctx;
+  const { S } = useWorkspace();
+  const viewer = useViewer();
   const t = useT();
   const r = useRights(p);
-  const view = measureView(p, S, idViewerOf(ctx), S.day);
+  const view = measureView(p, S, idViewerOf(viewer), S.day);
   if (!measureShown(S.rules)) return null;
   const noNumber = p.baseline?.none === true && p.doneDay !== null;
   const stoppedFirst = p.checks.length === 0 && !noNumber && p.stopped !== null;

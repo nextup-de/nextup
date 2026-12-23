@@ -5,7 +5,7 @@ import type { FileRow } from "@/features/files/items";
 import { linkedSteps } from "@/features/files/view";
 import { useLocale, useT } from "@/i18n/client";
 import { teamOf } from "../parts";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { FileIcon } from "./FileIcon";
 import { useFilesSource } from "./source";
 import type { FilesPartProps } from "./types";
@@ -48,7 +48,7 @@ export function InsideStrip({ rows, more, onSelect, onMore }: { rows: FileRow[];
 export function FolderPanel({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();
-  const { seed } = useDemo();
+  const { seed } = useWorkspace();
   const { p, folder, selected, loaded, path, editor } = state;
   const { list } = useFilesSource(p.id);
   const folderRow: FileRow | null = selected?.isFolder ? selected : null;

@@ -16,7 +16,7 @@ export function roundTag({ t }: OpenItemContext, round: RoundState, viewing: boo
 }
 
 /** Null when no discussion runs. */
-export function discussionStatus({ ctx: { f }, t }: OpenItemContext, c: ReducedCase, round: RoundState, viewing: boolean): Status | null {
+export function discussionStatus({ look: { f }, t }: OpenItemContext, c: ReducedCase, round: RoundState, viewing: boolean): Status | null {
   const d = c.discussion;
   if (!d || !round) return null;
   const invited = d.invited.length ? d.invited.join(", ") : t("leader.nobodyYet");
@@ -42,7 +42,7 @@ export function discussionStatus({ ctx: { f }, t }: OpenItemContext, c: ReducedC
  * The question the desk asked and what became of it; null when none was. `backShown`: "Back from …" above the steps
  * (components/cases/IdeaSteps) already shows the answer, so "Your move" keeps only its moves.
  */
-export function questionStatus({ ctx: { f }, t }: OpenItemContext, c: ReducedCase, { backShown }: { backShown: boolean }): Status | null {
+export function questionStatus({ look: { f }, t }: OpenItemContext, c: ReducedCase, { backShown }: { backShown: boolean }): Status | null {
   const q = c.question;
   if (!q) return null;
   const back = cameBack(c);

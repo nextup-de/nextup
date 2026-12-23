@@ -3,7 +3,7 @@
 // grid (always a list on a phone), the keys ("/" finds, Escape closes), and what the rows share (RowCtx).
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import {
   deskItems, isShow, searchItems, showCounts, showItems, sortItems,
   type OverviewItem, type Show,
@@ -19,7 +19,7 @@ type View = "list" | "grid";
 export function useOverviewList(items: OverviewItem[]) {
   const t = useT();
   const locale = useLocale();
-  const { S, f, href, tenant } = useDemo();
+  const { S, f, href, tenant } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();

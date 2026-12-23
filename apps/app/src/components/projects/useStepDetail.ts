@@ -3,7 +3,7 @@
 // days, the ask to the sponsor, the ticket link, and its history. Escape closes the sheet; it takes the focus on open.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useCaseNames } from "@/components/cases/useCaseNames";
 import { newId } from "@/features/cases/events";
 import { helpView } from "@/features/projects/measure-view";
@@ -16,8 +16,11 @@ import { idViewerOf, teamOf, useRights, useSend, withIds } from "./parts";
 export type StepDetailState = ReturnType<typeof useStepDetail>;
 
 export function useStepDetail(p: ReducedProject, s: Step, onClose: () => void) {
-  const ctx = useDemo();
-  const { act, S, seed, actorUserId, serverMode, tenant, showToast } = ctx;
+  const viewer = useViewer();
+  const { actorUserId } = viewer;
+  const { S, seed, serverMode, tenant } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const router = useRouter();
   const names = useCaseNames();
   const locale = useLocale();
@@ -59,7 +62,7 @@ export function useStepDetail(p: ReducedProject, s: Step, onClose: () => void) {
   const href = safeUrl(s.external?.url);
   const badUrl = linkUrl.trim() !== "" && !safeUrl(linkUrl);
   // Ask the sponsor: the team asks for help on a step that is still open; every ask of this step and whether it was answered.
-  const help = helpView(p, s, S, idViewerOf(ctx), names.roleTitle);
+  const help = helpView(p, s, S, idViewerOf(viewer), names.roleTitle);
   const askSponsor = () => {
     const body = askText.trim();
     if (!body) return;

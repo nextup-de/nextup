@@ -1,7 +1,7 @@
 "use client";
 // What an opened step keeps behind "More": the ticket it lives in (and linking one), the asks to the sponsor, its
 // facts and its history (DESIGN_RULES §9).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { Fold } from "@/components/ui/elements";
 import { HELP_TEXT_MAX } from "@/features/projects/result";
 import type { ReducedProject, Step } from "@/features/projects/types";
@@ -11,7 +11,8 @@ import type { StepDetailState } from "./useStepDetail";
 import styles from "./Projects.module.css";
 
 export function StepMore({ p, s, jira, sd }: { p: ReducedProject; s: Step; jira: JiraRow; sd: StepDetailState }) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const fmt = useFormat();

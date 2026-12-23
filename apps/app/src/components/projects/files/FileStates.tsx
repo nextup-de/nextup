@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useLocale, useT } from "@/i18n/client";
 import { FileList } from "./FileList";
 import type { FilesPartProps } from "./types";
@@ -24,7 +24,7 @@ export const lastReadOf = (projectId: string, path: readonly string[]): Date | n
 export function FileStates({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const { answer, folder, p, path, loaded, editor } = state;
   const key = p.id + "/" + path.join("/");
   useEffect(() => {

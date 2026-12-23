@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { raisedWith } from "@/features/cases/rows";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -10,7 +10,7 @@ import { ideaPath } from "@/features/ideas/page-path";
 // Where to find the rest: the source cases and ideas with the files raised alongside, and a way back
 // to the full list. The tickets and folders the work lives in are under Connected tools.
 export function FilesPanel({ p }: { p: ReducedProject }) {
-  const { S, href } = useDemo();
+  const { S, href } = useWorkspace();
   const t = useT();
   const rows = p.sources.map((id) => {
     const c = S.cases.find((x) => x.id === id);

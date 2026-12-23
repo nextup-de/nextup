@@ -3,7 +3,7 @@
 // mean (the goal's done-when) and may say what is done. One event, project.done with the list. The head's Manage menu opens the sheet.
 // Shown only when the rights would let it through (features/projects/result-view.ts).
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ResultView } from "@/features/projects/result-view";
 import { DROP_WHY_MAX } from "@/features/projects/result";
 import type { ReducedProject } from "@/features/projects/types";
@@ -14,7 +14,7 @@ import styles from "./Result.module.css";
 type End = "done" | "dropped";
 
 export function DoneSheet({ p, done, onClose }: { p: ReducedProject; done: NonNullable<ResultView["done"]>; onClose: () => void }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [note, setNote] = useState("");

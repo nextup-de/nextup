@@ -1,6 +1,6 @@
 "use client";
 // The left side of the Timeline: the groups and the steps by name, with the "Dates…" button for whoever may change them.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { TimelineGroup } from "@/features/projects/timeline-view";
 import type { Step } from "@/features/projects/types";
 import type { MessageKey } from "@/i18n";
@@ -49,7 +49,7 @@ function GroupName({ group }: Pick<GroupLine, "group">) {
 }
 
 function useGroupTitle(group: TimelineGroup): string {
-  const { seed } = useDemo();
+  const { seed } = useWorkspace();
   const t = useT();
   if (group.by === "milestone") return group.title ?? t("projectPlan.timelineNoMilestone");
   if (group.by === "status") return group.column ? t(COLUMN_LABEL[group.column]) : "";

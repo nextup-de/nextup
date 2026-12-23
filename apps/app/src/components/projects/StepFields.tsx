@@ -1,6 +1,6 @@
 "use client";
 // An opened step's own fields: its owner and due day, its details, and Save or Undo for what was written.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import type { Step } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -12,7 +12,7 @@ const DUE_QUICK = [
 ] as const;
 
 export function StepFields({ s, sd }: { s: Step; sd: StepDetailState }) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const { team, edit, text, setText, note, setNote, inDays, setInDays, meOnTeam, dirty, change, save, late } = sd;
   return (

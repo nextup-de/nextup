@@ -5,7 +5,7 @@
 // only chooses where the move is shown, never who may make it.
 import { useState } from "react";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { pagesOf } from "@/features/projects/pages";
 import { measureView } from "@/features/projects/measure-view";
 import { resultView } from "@/features/projects/result-view";
@@ -23,11 +23,11 @@ export type MoveKind = "measure" | "baseline" | "start" | "steps" | "done" | "re
 
 /** Which move the card shows for this viewer, or null: the rest of the Overview leaves that panel out so it is not drawn twice. */
 export function useNextMove(p: ReducedProject): MoveKind | null {
-  const ctx = useDemo();
-  const { S } = ctx;
+  const viewer = useViewer();
+  const { S } = useWorkspace();
   const locale = useLocale();
   const r = useRights(p);
-  const view = measureView(p, S, idViewerOf(ctx), S.day, locale);
+  const view = measureView(p, S, idViewerOf(viewer), S.day, locale);
   const move = nextMove(p, S.day);
   if (view.measures.some((m) => m.canConfirm || m.canReenter)) return "measure";
   if (view.baseline.needsConfirm && view.baseline.canConfirm) return "baseline";
@@ -35,7 +35,7 @@ export function useNextMove(p: ReducedProject): MoveKind | null {
     case "baseline": return r.baseline ? "baseline" : null;
     case "start": return r.start ? "start" : null;
     case "steps": return p.steps.length === 0 && r.addStep ? "steps" : null;
-    case "done": return resultView(p, S, idViewerOf(ctx), S.day, locale).done?.can ? "done" : null;
+    case "done": return resultView(p, S, idViewerOf(viewer), S.day, locale).done?.can ? "done" : null;
     case "measure": return p.checks.some((c) => !c.measured && S.day >= c.opensDay && r.measure(c.check)) ? "measure" : null;
     case "reward": return r.reward ? "reward" : null;
     default: return null;
@@ -64,7 +64,8 @@ function BaselineMove({ p }: { p: ReducedProject }) {
 
 /** Start, once the baseline stands: the one filled button. Without steps yet, adding the first one is a quiet link beside it. */
 function StartMove({ p }: { p: ReducedProject }) {
-  const { act, href, flag } = useDemo();
+  const { href, flag } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const r = useRights(p);
@@ -79,11 +80,12 @@ function StartMove({ p }: { p: ReducedProject }) {
 
 /** Every step is done while the project runs: the same sheet as Manage › Mark it done. */
 function DoneMove({ p }: { p: ReducedProject }) {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const [marking, setMarking] = useState(false);
-  const done = resultView(p, ctx.S, idViewerOf(ctx), ctx.S.day, locale).done;
+  const done = resultView(p, S, idViewerOf(viewer), S.day, locale).done;
   if (!done?.can) return null;
   return marking ? <DoneSheet p={p} done={done} onClose={() => setMarking(false)} />
     : <div className={styles.moveRow}><button type="button" className="nh-btn nh-btn-primary nh-btn-sm" onClick={() => setMarking(true)}>{t("projects.markDoneEllipsis")}</button></div>;

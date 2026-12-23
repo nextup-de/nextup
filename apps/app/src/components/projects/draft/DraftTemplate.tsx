@@ -2,7 +2,7 @@
 // The template picker of a draft: the three templates with their steps and the title. One template is in use at
 // a time; "Change template" is possible until the start, and steps nobody touched swap with it.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { DraftView } from "@/features/projects/draft";
 import type { ReducedProject } from "@/features/projects/types";
 import { latestTemplate, type TemplateKey } from "@/features/templates/library";
@@ -20,7 +20,7 @@ const KEYS: readonly { key: TemplateKey; name: MessageKey; desc: MessageKey }[] 
 const PREVIEW = 4;
 
 export function DraftTemplate({ p, view }: { p: ReducedProject; view: DraftView }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [changing, setChanging] = useState(false);

@@ -1,5 +1,5 @@
 "use client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
@@ -8,7 +8,7 @@ import styles from "./Projects.module.css";
 
 /** Under Jira's name: what the sync is doing for this project, and the lead's way to start or stop it. */
 export function JiraControls({ p, jira, mayShare }: { p: ReducedProject; jira: JiraRow; mayShare: boolean }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const share = (on: boolean) => send("project.sync", { system: "jira", on }, () => act.project.sync(p.id, on));

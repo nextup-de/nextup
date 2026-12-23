@@ -2,7 +2,7 @@
 // The requests people outside a team sent to your projects or your unit's, open ones first: who asked, from which
 // project, by when, and to which project.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ShowAll, useCapped } from "@/components/ui/elements";
 import type { IncomingRequest } from "@/features/projects/collab-view";
 import { useT } from "@/i18n/client";
@@ -15,7 +15,7 @@ const STATE_KEY = {
 } as const;
 
 export function CollabRequests({ rows }: { rows: IncomingRequest[] }) {
-  const { href, f, seed } = useDemo();
+  const { href, f, seed } = useWorkspace();
   const t = useT();
   const people = peopleOf(seed.seats);
   const capped = useCapped(rows);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { Banner, PageHeader } from "@/components/ui/elements";
 import { holdsRole } from "@/features/auth/identity";
 import { nextMove } from "@/features/projects/selectors";
@@ -22,7 +22,8 @@ import styles from "./Projects.module.css";
 /** The project head (title, (i), start/stop) sits only on the page that carries the overview or the idea;
  *  every other page has its own title, so it keeps a link back to all projects. */
 export function ProjectPageView({ p, jira }: { p: ReducedProject; jira: JiraRow }) {
-  const { href, actorUserId } = useDemo();
+  const { href } = useWorkspace();
+  const { actorUserId } = useViewer();
   const t = useT();
   const query = useSearchParams();
   const agent = useAgentTab(p, false);
@@ -58,17 +59,18 @@ export function ProjectPageView({ p, jira }: { p: ReducedProject; jira: JiraRow 
 
 /** On the Idea page, the viewer's next move as one line that leads to the Overview, where its button is. */
 function PageMove({ p, overviewId }: { p: ReducedProject; overviewId: string | null }) {
-  const ctx = useDemo();
+  const { S, href } = useWorkspace();
+  const { actorUserId, me } = useViewer();
   const r = useRights(p);
   const t = useT();
   const locale = useLocale();
-  const move = nextMove(p, ctx.S.day);
-  const mine = move !== null && (move === "reward" ? r.reward : ctx.actorUserId !== null && p.leadUserId === ctx.actorUserId);
-  const escalatedToMe = holdsRole(ctx.me, p.escalated?.toRoleId ?? null);
+  const move = nextMove(p, S.day);
+  const mine = move !== null && (move === "reward" ? r.reward : actorUserId !== null && p.leadUserId === actorUserId);
+  const escalatedToMe = holdsRole(me, p.escalated?.toRoleId ?? null);
   if ((!mine && !escalatedToMe) || !move) return null;
   return <div role="status"><Banner tone="info">
     <span className={styles.yourMoveLabel}>{escalatedToMe && !mine ? t("projects.movedToYou") : t("projects.yourMove")}</span>{" "}
     {escalatedToMe && !mine ? (p.escalated?.what === "start" ? t("projects.lateStartOnDesk") : t("projects.lateMeasureOnDesk"))
-      : overviewId ? <Link href={ctx.href(`/projects/${p.id}?page=${overviewId}`)} className={styles.link}>{moveLabel(move, locale)} →</Link> : moveLabel(move, locale)}
+      : overviewId ? <Link href={href(`/projects/${p.id}?page=${overviewId}`)} className={styles.link}>{moveLabel(move, locale)} →</Link> : moveLabel(move, locale)}
   </Banner></div>;
 }

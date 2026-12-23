@@ -1,7 +1,7 @@
 "use client";
 // Sending a step's new dates from the Timeline, and the note that says what moved and takes it back.
 import { useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { DateEdit } from "@/features/projects/timeline-view";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -10,7 +10,8 @@ import { useSend } from "../../parts";
 const TOAST_MS = 8000;
 
 export function useDateEdits(p: ReducedProject) {
-  const { f, act } = useDemo();
+  const { f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [toast, setToast] = useState<{ text: string; undo: () => void } | null>(null);
