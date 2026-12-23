@@ -283,7 +283,7 @@ Settings come from the environment or a `.env` in this folder (never committed):
 | `LLM_BASE_URL` | `http://localhost:11434/v1` | any OpenAI-compatible server |
 | `LLM_MODEL` | `mistral-nemo` | |
 | `LLM_TIMEOUT` / `LLM_MAX_RETRIES` | `120` / `2` | retries are for invalid JSON |
-| `LLM_MAX_CONCURRENT` | `16` | requests that may call a model at the same time; the others wait, at most until their deadline |
+| `LLM_MAX_CONCURRENT` | `16` | requests that may call a model at the same time; the others wait, at most until their deadline. In a company stack: `BRAIN_LLM_MAX_CONCURRENT` in its `.env` (`stack/compose.yml`) |
 | `API_KEY` | empty | when set, everything but `/health` needs header `X-API-Key`; when empty, the brain warns at the start |
 | `LOG_CONTENT` | `false` | `true` logs idea titles — laptop only |
 
