@@ -4471,14 +4471,6 @@
       "count": 2
     }
   },
-  "src/server/approvals-settle.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-len": {
-      "count": 14
-    }
-  },
   "src/server/assist-search.ts": {
     "max-len": {
       "count": 1
