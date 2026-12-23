@@ -1,7 +1,7 @@
 // The opened item in German (DESIGN_RULES §5, quiet screens): the raised date and the AI summary come out German, with the
 // summary's parts as they are written (German nouns keep their capital) and days as "T", not "d".
 import { describe, expect, it } from "vitest";
-import { briefForCase } from "@/features/ideas/brief";
+import { briefForCase } from "@/features/ideas/case-brief";
 import { raisedPhrase } from "@/features/inbox/raised";
 import { SEED } from "@/features/demo/seed";
 import { emptyLog } from "@/features/cases/events";
