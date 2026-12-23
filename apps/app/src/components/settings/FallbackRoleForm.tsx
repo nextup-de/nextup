@@ -6,7 +6,7 @@ import { refusalOf } from "@/server/actions/result";
 import { useT } from "@/i18n/client";
 import { saveFallbackRoleAction } from "@/server/actions/settings/approvals";
 import type { SettingsFormState } from "@/server/actions/settings/company";
-import type { RoleOption } from "./ApprovalsSettings";
+import type { RoleOption } from "./ApprovalsField";
 import { Card, Foot, Row } from "./SettingsParts";
 import s from "./settings.module.css";
 
