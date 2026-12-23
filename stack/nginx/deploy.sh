@@ -14,7 +14,8 @@
 # And the PR previews (RUNBOOK "PR previews"; .github/workflows/preview.yml, with its own key that
 # may run only these two and status - authorized_keys: command="~/nextup/stack/nginx/deploy.sh --previews-only"):
 #
-#   preview <pr> <sha>   a fresh demo stack of that PR's commit in a preview slot (previewN.sellux.ch)
+#   preview <pr> <sha>   a fresh demo stack with that PR's images in a preview slot (previewN.sellux.ch); the
+#                        scripts and compose file are those of the commit last staged, never the PR's
 #   unpreview <pr>       the PR's slot emptied
 #
 # CI runs:        ssh hetzner stage <sha>, later ssh hetzner release <sha>, ssh hetzner status
@@ -425,6 +426,10 @@ case "$action" in
     [ -n "${slot:-}" ] || { echo "!! no preview slots (rows with stage preview in ports.md)"; exit 1; }
     echo "$(date -u +%FT%TZ) preview #$pr $tag in $slot${evicted:+ (was #$evicted)} by ${by%% *}" >> "$log"
     bail() { echo "!! $1"; echo "$(date -u +%FT%TZ) preview #$pr $tag failed: $1" >> "$log"; exit 1; }
+    # The PR's images, but never its scripts: stack/ runs here as the user who owns every other stack. It comes from the
+    # commit last staged, which is on main. A PR that changes stack/ shows that change on staging, not in its preview.
+    scripts="$(last_in "$staged_list")"
+    [[ "$scripts" =~ ^[0-9a-f]{7}$ ]] || bail "nothing was staged yet, so there is no stack/ to run a preview with"
     disk="$(free_disk_mb)"
     if [ "${disk:-0}" -lt "$preview_min_disk_mb" ]; then
       prune_images; disk="$(free_disk_mb)"
@@ -432,7 +437,7 @@ case "$action" in
     fi
     pull_images "sha-$tag" || bail "no images for $tag (does the PR carry the label preview?)"
     preview_wipe "$slot"
-    own_copy "$slot" "$tag" || bail "stack/ at $tag not fetched"
+    own_copy "$slot" "$scripts" || bail "stack/ at $scripts not fetched"
     set_conf "$slot" "$port" demo PREVIEW_PR "$pr"
     set_conf "$slot" "$port" demo PREVIEW_SHA "$tag"
     set_conf "$slot" "$port" demo PREVIEW_AT "$(date +%s)"
