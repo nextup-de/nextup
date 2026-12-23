@@ -4,14 +4,14 @@
 // reads the viewer's rights each time); this component holds no rule. A closed gate, the flag off or the demo show nothing, never an error. Everything the
 // brain wrote is shown as text, never as markup.
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import { loadPlanAction, requestPlanAction, type PlanData } from "@/server/actions/agent-plan";
 import { CasePlanDraft } from "./CasePlanDraft";
 import styles from "./CasePlanPanel.module.css";
 
 export function CasePlanPanel({ caseId }: { caseId: string }) {
-  const { tenant, serverMode, flag } = useDemo();
+  const { tenant, serverMode, flag } = useWorkspace();
   const t = useT();
   const slug = tenant.slug;
   const on = serverMode && flag("agent");

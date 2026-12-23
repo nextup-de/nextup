@@ -10,7 +10,7 @@ import { I18nProvider } from "@/i18n/client";
 import { read } from "./guard";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/acme/dashboard", useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ href: (p: string) => "/acme" + p, role: "manager", serverMode: true }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../helpers/workspace")).partsFrom(await load(), () => ({ href: (p: string) => "/acme" + p, role: "manager", serverMode: true })));
 
 const render = (node: React.ReactNode) => renderToStaticMarkup(h(I18nProvider, { locale: "en", children: node }));
 

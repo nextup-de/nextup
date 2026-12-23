@@ -2,7 +2,7 @@
 // The approvals of a case on its page: every run with its steps in order, what each step said (conditions, the reason of a
 // send-back or a no, how many were present at a council) and the day it is due. A step never shows who answered and a council never how it voted.
 // The answer to the current step is "Your move" on the idea's page (ApproverMove), not here.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { caseApprovalView, type RunView, type StepView } from "@/features/approvals/case-view";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { MessageKey } from "@/i18n";
@@ -13,7 +13,8 @@ const STEP_KEY = { budget: "approvals.stepBudget", council: "approvals.stepCounc
 const STATE_KEY: Record<StepView["state"], MessageKey> = { pending: "approvals.stepPending", yes: "approvals.stepYes", conditions: "approvals.stepConditions", no: "approvals.stepNo" };
 
 export function ApprovalsBlock({ c }: { c: ReducedCase }) {
-  const { S, me, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const { me } = useViewer();
   const t = useT();
   const view = caseApprovalView(c, S, me);
   if (view.runs.length === 0) return null;

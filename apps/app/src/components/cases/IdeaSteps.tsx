@@ -4,7 +4,7 @@
 // a step from a short menu (approval or funding, a check with someone, a question to the raiser, a trial, its own step), and the approvals
 // the company's rules ask for are offered until they are steps. Who may do what is asked of the rights code (features/cases/permissions.ts).
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { actorOf, peopleOf } from "@/components/projects/parts";
 import { backFrom } from "@/features/cases/back";
 import type { EventPayload } from "@/features/cases/events";
@@ -24,15 +24,18 @@ import styles from "./IdeaSteps.module.css";
 
 /** `inHead`: inside the idea's head card, under its stage line (components/dashboard/team/OverviewIdea `below`): no card and no stage line of its own. */
 export function IdeaSteps({ c, inHead = false }: { c: ReducedCase; inHead?: boolean }) {
-  const ctx = useDemo();
-  const { S, seed, act, showToast, log, f, actorUserId } = ctx;
+  const viewer = useViewer();
+  const { actorUserId } = viewer;
+  const { S, seed, log, f } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
   const [chat, setChat] = useState<string | null>(null);
   const [adding, setAdding] = useState<StepKind | "menu" | null>(null);
   if (!onStepsWay(c) || c.decided !== null || c.withdrawn !== null) return null;
 
-  const check = (type: string, payload: EventPayload) => mayAppend(actorOf(ctx), { type, target: c.id, payload }, S, locale);
+  const check = (type: string, payload: EventPayload) => mayAppend(actorOf(viewer), { type, target: c.id, payload }, S, locale);
   const may = (type: string, payload: EventPayload) => check(type, payload).ok;
   /** Send one event after the rules said yes; a refusal is shown, never sent. */
   const send = (type: string, payload: EventPayload, go: () => void): boolean => {

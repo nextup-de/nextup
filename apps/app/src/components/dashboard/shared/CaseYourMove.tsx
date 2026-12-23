@@ -2,7 +2,7 @@
 // The right-hand card of a case's page: its score, the corrections, who else it hits and why, the comments and
 // the box to add one (or, once it is a project, the link there).
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { affectedOn, commentsOn, rescoresOn } from "@/features/cases/selectors";
@@ -17,7 +17,8 @@ export function CaseYourMove({ c, embedded, mine, score, updates, standing, reas
   reasons: ReturnType<typeof affectedOn>; comments: ReturnType<typeof commentsOn>; project: ReducedProject | undefined; hiddenDraft: boolean;
   note: string; setNote: (s: string) => void; sendNote: () => void;
 }) {
-  const { href, f, me } = useDemo();
+  const { href, f } = useWorkspace();
+  const { me } = useViewer();
   const t = useT();
   const isMe = (userId: string | null | undefined) => me.userId !== null && userId === me.userId;
   return (

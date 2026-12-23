@@ -3,7 +3,7 @@
 // lists for the text typed, or the suggestions; and the keys. ↑↓ move, ↵ opens, esc clears the text, then closes.
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useDemo, useSearchText, useShellState } from "@/components/dashboard/DemoProvider";
+import { useLook, useSearchText, useShell, useShellState } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { runSearch, tokens } from "@/features/search";
@@ -15,7 +15,8 @@ const GROUP_LABEL: Record<NavHit["kind"], MessageKey> = { Problem: "shell.search
 type Section = { label: string; items: NavHit[] };
 
 export function useNavSearch() {
-  const ctx = useDemo(), router = useRouter();
+  const look = useLook(), router = useRouter();
+  const { setPop, setQ } = useShell();
   const q = useSearchText();
   const t = useT();
   const open = useShellState().pop === "search";
@@ -26,7 +27,7 @@ export function useNavSearch() {
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) { setWasOpen(open); if (!open) { setFilter("all"); setCursor(0); } }
 
-  const index = useMemo(() => navbarIndex(ctx), [ctx]);
+  const index = useMemo(() => navbarIndex(look), [look]);
   const query = q.trim();
   const toks = tokens(query);
   const matches = runSearch(index, query, { perGroup: Infinity, total: Infinity });
@@ -50,7 +51,7 @@ export function useNavSearch() {
   const items = sections.flatMap((x) => x.items);
   const active = Math.min(cursor, Math.max(0, items.length - 1));
 
-  const close = () => { ctx.setPop(null); ctx.setQ(""); };
+  const close = () => { setPop(null); setQ(""); };
   const pick = (r: NavHit) => {
     setRecent((hs) => [r.href, ...hs.filter((h) => h !== r.href)].slice(0, 3));
     close();
@@ -65,7 +66,7 @@ export function useNavSearch() {
     if (e.nativeEvent.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault(); e.nativeEvent.stopImmediatePropagation(); // the provider's Escape would close everything at once
-      if (q) { ctx.setQ(""); setCursor(0); } else close();
+      if (q) { setQ(""); setCursor(0); } else close();
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (items.length) setCursor((active + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length);

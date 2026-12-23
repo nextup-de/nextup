@@ -3,13 +3,13 @@
 // hint is there for this person and case (flag, gate, desk or manager), answers below the field - "Looks clear" or one sentence - and shows nothing when
 // the call fails. It never disables Send, never changes the reason and stores nothing; what the brain wrote is text, never markup.
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import { reasonHintAction, reasonHintAvailableAction } from "@/server/actions/agent-hint";
 import styles from "./ReasonHint.module.css";
 
 export function ReasonHint({ caseId, category, reason }: { caseId: string; category: string | null; reason: string }) {
-  const { tenant, serverMode, flag } = useDemo();
+  const { tenant, serverMode, flag } = useWorkspace();
   const t = useT();
   const slug = tenant.slug;
   const on = serverMode && flag("agent");

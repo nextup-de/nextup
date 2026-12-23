@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { useAct, useDemoTools, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { Act, DemoTools, Shell, Viewer, Workspace } from "@/components/workspace/types";
 
-export { useSearchText, useSheet, useShellState } from "@/components/workspace/contexts";
+export { useShellState } from "@/components/workspace/contexts";
 
 export type DemoContext = Workspace & Viewer & Shell & DemoTools & { act: Act };
 

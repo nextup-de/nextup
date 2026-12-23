@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { actorOf } from "@/components/projects/parts";
 import { actorLabel } from "@/features/cases/actor-label";
 import { mayAppend } from "@/features/cases/permissions";
@@ -11,8 +11,9 @@ import styles from "./IdeaSide.module.css";
 
 /** `flat`: inside another card (the phone's Feed tab, Paper "Phone · Inbox idea"): no card of its own. */
 export function FeedCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }) {
-  const ctx = useDemo();
-  const { log, act, S } = ctx;
+  const viewer = useViewer();
+  const { log, S, tenant } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const [text, setText] = useState("");
@@ -20,7 +21,7 @@ export function FeedCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }
   // The idea's own comments, not a step's chat (those stay with their step).
   const comments = log.events.filter((e) => e.target === c.id && e.type === "case.commented" && e.payload.stepId === undefined && (e.payload.text ?? "").trim() !== "");
   const last = comments[comments.length - 1];
-  const may = mayAppend(actorOf(ctx), { type: "case.commented", target: c.id, payload: { text: "-" } }, S, locale).ok;
+  const may = mayAppend(actorOf(viewer), { type: "case.commented", target: c.id, payload: { text: "-" } }, S, locale).ok;
   const names = backers.map((b) => b.name);
   const who = names.length === 0 ? null : names.length <= 2 ? t("inbox.sideSupportTwo", { names: names.join(t("inbox.sideAnd")) }) : t("inbox.sideSupportMore", { names: names.slice(0, 2).join(", "), n: names.length - 2 });
   const post = () => { const s = text.trim(); if (!s) return; act.comment(c.id, s); setText(""); };
@@ -33,7 +34,7 @@ export function FeedCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }
         <div className={styles.stat}><span className={styles.statN}>{comments.length}</span><span className={styles.statL}>{t("inbox.sideComments", { n: comments.length })}</span></div>
       </div>}
       {who && <p className={styles.line}>{who}</p>}
-      {last && <p className={styles.quote}>{actorLabel(last, ctx.tenant.actorLabels)}: “{last.payload.text}”</p>}
+      {last && <p className={styles.quote}>{actorLabel(last, tenant.actorLabels)}: “{last.payload.text}”</p>}
       {may && (
         <form className={styles.post} onSubmit={(e) => { e.preventDefault(); post(); }}>
           <input className={styles.input} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("inbox.sideAddComment")} aria-label={t("inbox.sideAddComment")} />

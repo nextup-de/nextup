@@ -1,7 +1,7 @@
 "use client";
 // The people window of the collaboration page: the people linked to the pick or everyone, search, sort and
 // filter, the picked person, then the list in pages.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { DataTable, DeptChip, PersonFace, SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
 import ui from "@/components/dashboard/shared/ui.module.css";
@@ -11,7 +11,7 @@ import type { CollabModel } from "./collabModel";
 import type { CollabState } from "./useCollaboration";
 
 export function CollabPeopleCard({ m, s }: { m: CollabModel; s: CollabState }) {
-  const { D, deptName } = useDemo();
+  const { D, deptName } = useWorkspace();
   const t = useT();
   const { st, sp, spProjects, stuckHere, reportsCount, scope, deptsInList, hBase, hSorted, hRows, hCur, hPages, hSize, paging, pickProject, pickPerson } = m;
   const { hq, setHq, hSort, setHSort, hDept, setHDept, setHScope, setHPage } = s;

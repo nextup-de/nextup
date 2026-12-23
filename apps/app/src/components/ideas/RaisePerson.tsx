@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { Dept, OrgPerson } from "@/features/demo/types";
 import { personFor, type Person } from "@/features/ideas/brief";
 import { initials } from "@/features/ideas/raise";
@@ -67,7 +67,7 @@ export function PersonButton({ name, className, children, label }: { name: strin
 
 function MiniProfile({ p }: { p: Person }) {
   const t = useT();
-  const { href, tenant, seed } = useDemo();
+  const { href, tenant, seed } = useWorkspace();
   const profileHref = personHrefByName(tenant, seed.seats, p.name);
   return (
     <>

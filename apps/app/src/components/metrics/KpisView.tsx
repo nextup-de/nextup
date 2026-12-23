@@ -5,7 +5,7 @@
 // figure that is empty or zero everywhere is left out too. Each figure keeps its colour.
 import { useState, useTransition } from "react";
 import { Banner, DeptChip, Fold, PageHeader, SectionCard } from "@/components/ui/elements";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useWorkspace } from "@/components/workspace/contexts";
 import { SAMPLE_KPIS } from "@/features/demo/sample-data";
 import { useLocale, useT } from "@/i18n/client";
 import type { KpisData, KpiPeriodKind } from "@/features/metrics/types";
@@ -31,7 +31,8 @@ function download(name: string, body: string) {
 export function KpisView({ slug, initial }: { slug: string; initial: KpisData }) {
   const t = useT();
   const locale = useLocale();
-  const { sampleData, showToast, serverMode } = useDemo();
+  const { sampleData, serverMode } = useWorkspace();
+  const { showToast } = useShell();
   const [served, setData] = useState<KpisData>(initial);
   // The Demo data switch: sample figures, in this browser only.
   const data: KpisData = sampleData ? { ...served, available: true, zi: SAMPLE_KPIS, projectsOn: true, baselineSource: "counted", fromDate: null, toDate: null } : served;

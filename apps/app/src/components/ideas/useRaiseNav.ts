@@ -3,11 +3,11 @@
 // new one follows up, and `nav` to go to another. Used by useRaiseState.ts.
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Workspace } from "@/components/workspace/types";
 import { mayFollow } from "@/features/cases/links";
 import { VIEWS, type View } from "./raisePage";
 
-export function useRaiseNav(keptStage: "start" | "chat", cases: DemoContext["S"]["cases"], userId: string | null) {
+export function useRaiseNav(keptStage: "start" | "chat", cases: Workspace["S"]["cases"], userId: string | null) {
   const pathname = usePathname(), params = useSearchParams();
   const urlIdea = params.get("idea");
   // "Start a better idea from it": /raise?follows=<case>. Only the raiser of a no may follow it up; any other value is ignored and the page works as without it.

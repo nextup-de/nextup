@@ -8,7 +8,7 @@ import { TimelineTool } from "@/components/projects/tools/TimelineTool";
 
 const mocks = vi.hoisted(() => ({ editor: true }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ S: { day: 10 }, f: (d: number) => `d${d}`, seed: { clock: { mode: "demo" }, seats: [] }, act: { project: { editStep: vi.fn() } } }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ S: { day: 10 }, f: (d: number) => `d${d}`, seed: { clock: { mode: "demo" }, seats: [] }, act: { project: { editStep: vi.fn() } } })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: mocks.editor, editStep: () => mocks.editor }), useSend: () => () => true }));
 vi.mock("@/components/projects/steps/StepPanel", () => ({ StepPanel: () => null }));
 vi.mock("@/components/projects/steps/CreateStepDialog", () => ({ CreateStepDialog: () => null }));

@@ -14,7 +14,7 @@ import { I18nProvider } from "@/i18n/client";
 import { DraftView } from "@/components/projects/draft/DraftView";
 
 const mocks = vi.hoisted(() => ({ ctx: {} as Record<string, unknown> }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => mocks.ctx }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => mocks.ctx));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/demo/projects/p_one", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/projects/draft/useProjectHints", () => ({ useProjectHints: () => ({ stepHints: [], baseHint: null }) }));
 vi.mock("@/components/projects/ProjectMeasure", () => ({ BaselinePanel: () => h("div", null, "Baseline body") }));

@@ -3,7 +3,7 @@
 // said (approved, waiting, no) and "n of m approved". When one no returned the idea, its reason, for everyone but the raiser: the raiser reads it in
 // "Your move", with the button that sends it again (IdeaMove), and so does the line that the last yes opened the draft. Old sequential runs stay in
 // ApprovalsBlock. The facts come from features/approvals/status.ts; this only renders them.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { mayResendApproval } from "@/features/approvals/rights";
 import { approvalLine, ideaApprovalStatus, type ApproverAnswer } from "@/features/approvals/status";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -14,7 +14,8 @@ import styles from "./ApproverLine.module.css";
 const ANSWER_KEY: Record<ApproverAnswer, MessageKey> = { approved: "approvals.stepYes", pending: "approvals.stepPending", no: "approvals.stepNo" };
 
 export function ApproverLine({ c }: { c: ReducedCase }) {
-  const { S, me } = useDemo();
+  const { S } = useWorkspace();
+  const { me } = useViewer();
   const t = useT();
   const status = ideaApprovalStatus(c, S);
   if (!status.parallel || status.total === 0) return null;

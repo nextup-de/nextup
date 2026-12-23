@@ -2,13 +2,14 @@
 // The dashboard's message platforms (DashboardView): whether Teams is on for the company, and how far the viewer's
 // messages sent by Teams or mail got, for the chats beside an open idea.
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { companyTeamsOnAction } from "@/server/actions/settings/notifications";
 import { messageDeliveryAction, retryMessageAction } from "@/server/actions/message-delivery";
 import type { Delivery } from "@/features/notify/delivery";
 
 export function useMessageDelivery() {
-  const { log, tenant, me } = useDemo();
+  const { log, tenant } = useWorkspace();
+  const { me } = useViewer();
   // Teams connected for the company: the message platform button may offer it (Paper "Messages · interactions" 3). Asked once per company.
   const [teamsOn, setTeamsOn] = useState(false);
   // How far my messages sent by Teams or mail got (Paper "Messages · interactions" 6): asked for the open idea, again while one is still sending.

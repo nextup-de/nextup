@@ -2,7 +2,7 @@
 // Why a no was given: the category, the reason, what would make it a yes, the day it comes back, the case or
 // project it duplicates, and - for the raiser - a way to start a better idea from it. The second look follows it as it works today.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useRelatedCase } from "@/components/cases/useRelatedCase";
 import { caseActions } from "@/features/cases/case-actions";
 import { followHref } from "@/features/cases/links";
@@ -12,7 +12,8 @@ import { useT } from "@/i18n/client";
 import styles from "@/components/dashboard/shared/CaseLoop.module.css";
 
 export function NoBlock({ c, block }: { c: ReducedCase; block: NoBlockData }) {
-  const { S, f, href, me, role } = useDemo();
+  const { S, f, href } = useWorkspace();
+  const { me, role } = useViewer();
   const t = useT();
   const related = useRelatedCase();
   const can = caseActions(c, me, role, S);

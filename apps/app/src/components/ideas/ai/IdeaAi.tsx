@@ -4,7 +4,7 @@
 // the page; the server reads the idea for the viewer and redacts it, the gate decides who answers (docs/ASSISTANT.md). It only
 // reads: nothing in it changes the idea. Flag ideaAi.
 import { useSearchParams } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useLook } from "@/components/workspace/contexts";
 import { visibleTo } from "@/components/dashboard/derive";
 import { AreaEndSlot } from "@/components/shell/AreaFrame";
 import { ProjectAi } from "@/components/projects/ai/ProjectAi";
@@ -15,18 +15,18 @@ import s from "./IdeaAi.module.css";
 
 /** The tab, or the open chat, for the idea in the address (/idea?id=). Nothing without the flag or an idea the viewer may open. */
 export function IdeaAiSide() {
-  const ctx = useDemo();
+  const look = useLook();
   const id = useSearchParams().get("id");
   const [open, setOpen] = useProjectAiOpen("nh.ideaAi");
-  const c = id && ctx.ready && ctx.flag("projects") && ctx.flag("ideaAi") ? ctx.S.cases.find((x) => x.id === id && visibleTo(ctx, x)) : undefined;
+  const c = id && look.ready && look.flag("projects") && look.flag("ideaAi") ? look.S.cases.find((x) => x.id === id && visibleTo(look, x)) : undefined;
   if (!c) return null;
   // The local demo has no log on the server: the browser sends the idea's text. With a server, the server reads it itself.
-  const idea = ctx.serverMode ? undefined : ideaBrief(c);
+  const idea = look.serverMode ? undefined : ideaBrief(c);
   return (
     <AreaEndSlot>
       {/* A laptop or monitor only: a phone's open idea is its own full screen with its own AI tab (Paper's phone frames). */}
       <div className={s.desk}>
-        <ProjectAi open={open} setOpen={setOpen} panel={<IdeaAiPanel key={c.id} slug={ctx.tenant.slug} caseId={c.id} idea={idea} />} />
+        <ProjectAi open={open} setOpen={setOpen} panel={<IdeaAiPanel key={c.id} slug={look.tenant.slug} caseId={c.id} idea={idea} />} />
       </div>
     </AreaEndSlot>
   );

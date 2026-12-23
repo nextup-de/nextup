@@ -1,7 +1,7 @@
 "use client";
 // What the collaboration page draws, worked out on each render from the demo state and the page's own
 // state (useCollaboration): the project window, the people window, the picks, and the map.
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import { Pill } from "@/components/dashboard/shared/primitives";
 import { DeptChip } from "@/components/ui/elements";
 import type { Initiative, OrgPerson } from "@/features/demo/types";
@@ -16,17 +16,17 @@ import type { CollabState } from "./useCollaboration";
 export type CollabModel = ReturnType<typeof collabModel>;
 type Row = { name: string; role: string; dept: string; right: React.ReactNode; click: boolean };
 
-export function collabModel(ctx: DemoContext, t: T, s: CollabState) {
-  const { D, deptName } = ctx;
+export function collabModel(look: Look, t: T, s: CollabState) {
+  const { D, deptName } = look;
   const { sel, setSel, pq, pSort, pFilter, pPage, setPPage, setHPage } = s;
   const pSize = PROJECT_PAGE, hSize = PEOPLE_PAGE;
 
   // With projects on, the project window lists the real projects (features/projects), not the
   // made-up initiatives of the seed; stopped ones wait nowhere and are left out.
-  const projectMode = ctx.flag("projects");
+  const projectMode = look.flag("projects");
   const initiatives: Initiative[] = projectMode
-    ? asInitiatives(visibleProjectsFor(ctx.S, idViewerOf(ctx), ctx.demo),
-      (name) => ctx.seed.people.find((x) => x.name === name)?.dept ?? null, deptName, (p) => whyOf(ctx.S, p))
+    ? asInitiatives(visibleProjectsFor(look.S, idViewerOf(look), look.demo),
+      (name) => look.seed.people.find((x) => x.name === name)?.dept ?? null, deptName, (p) => whyOf(look.S, p))
     : D.initiatives;
 
   const byName = new Map(D.people.map((p) => [p.name, p]));
@@ -62,7 +62,7 @@ export function collabModel(ctx: DemoContext, t: T, s: CollabState) {
   const spWaiting = stuckHere.filter((t) => !spProjects.includes(t));
   const stMembers = st ? namedMembers(st) : [];
   const stuck = st?.stuckOn ?? null;
-  const people = peopleWindow(ctx, t, s, { st, sp, stuck, spCoworkers, byName, personOf });
+  const people = peopleWindow(look, t, s, { st, sp, stuck, spCoworkers, byName, personOf });
 
   const paging = (cur: number, pages: number, from: number, to: number, total: number, go: (p: number) => void) => ({
     line: t("dashboard.collabPager", { from, to, total }),
@@ -87,7 +87,7 @@ export function collabModel(ctx: DemoContext, t: T, s: CollabState) {
     setHPage(0);
   };
 
-  const map = mapOf(ctx, t, s, { st, sp, stuck, stMembers, spProjects, spCoworkers, spWaiting, stuckHere, personOf, pickProject, pickPerson });
+  const map = mapOf(look, t, s, { st, sp, stuck, stMembers, spProjects, spCoworkers, spWaiting, stuckHere, personOf, pickProject, pickPerson });
   const emptyProjects = initiatives.length === 0;
   const reportsCount = sp ? D.people.filter((p) => p.reportsTo === sp.name).length : 0;
 
@@ -98,11 +98,11 @@ export function collabModel(ctx: DemoContext, t: T, s: CollabState) {
 }
 
 // The people window: the people linked to the pick, or everyone; then search, filter, sort and pages.
-function peopleWindow(ctx: DemoContext, t: T, s: CollabState, x: {
+function peopleWindow(look: Look, t: T, s: CollabState, x: {
   st: Initiative | null; sp: OrgPerson | null; stuck: Initiative["stuckOn"] | null; spCoworkers: ReturnType<typeof coworkersOf>;
   byName: Map<string, OrgPerson>; personOf: (name: string) => OrgPerson | null;
 }) {
-  const { D, deptName } = ctx;
+  const { D, deptName } = look;
   const { hq, hSort, hDept, hScope, hPage } = s;
   const { st, sp, stuck, spCoworkers, byName, personOf } = x;
   const hSize = PEOPLE_PAGE;

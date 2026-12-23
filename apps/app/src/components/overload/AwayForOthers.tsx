@@ -4,7 +4,7 @@
 // carries a name and a span, nothing else. Hidden in the demo and while nobody is listed.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
 import { endAway, listAwayTargets, type AwayTarget } from "@/server/actions/overload";
@@ -17,7 +17,7 @@ const FILTER_FROM = 10;
 export function AwayForOthers() {
   const t = useT();
   const router = useRouter();
-  const { serverMode, tenant, f } = useDemo();
+  const { serverMode, tenant, f } = useWorkspace();
   const slug = tenant.slug;
   const [targets, setTargets] = useState<AwayTarget[]>([]);
   const [filter, setFilter] = useState("");

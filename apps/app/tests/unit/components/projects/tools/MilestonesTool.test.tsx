@@ -7,7 +7,7 @@ import type { ReducedProject, Step } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
 import { I18nProvider } from "@/i18n/client";
 
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ act: { project: {} }, S: { day: 5 }, f: (d: number) => "day " + d, seed: { clock: { mode: "demo" } } }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ act: { project: {} }, S: { day: 5 }, f: (d: number) => "day " + d, seed: { clock: { mode: "demo" } } })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: true }), useSend: () => () => true }));
 vi.mock("@/components/projects/steps/StepPanel", () => ({ StepPanel: () => null }));
 

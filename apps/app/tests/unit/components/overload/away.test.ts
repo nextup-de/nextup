@@ -9,7 +9,7 @@ import { dateOfWorkday } from "@/features/clock/calendar";
 import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 
 const ctx = vi.hoisted(() => ({ value: null as unknown }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ctx.value }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../helpers/workspace")).partsFrom(await load(), () => ctx.value as Record<string, unknown>));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("@/server/actions/overload", () => ({ setAway: vi.fn(), endAway: vi.fn(), takeBack: vi.fn(), listAwayTargets: vi.fn(async () => []) }));
 

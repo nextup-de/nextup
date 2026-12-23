@@ -3,7 +3,7 @@
 // open here - the conversation, the view, unsent text - is kept per company and person (lib/use-kept.ts).
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { ideaContext } from "@/features/ideas/drafts";
 import type { CaseProposal } from "@/features/cases/events/case";
 import { EMPTY_BODY, type Caret, type Seg } from "@/features/ideas/prompts";
@@ -22,7 +22,10 @@ export function useRaiseState(script: boolean) {
   useCatalogs(LOCALES); // isExtraLine reads the old lines in every language
   const t = useT();
   const locale = useLocale();
-  const { seed, S, persona, role, act, ready, href, tenant, showToast, serverMode, f, me, sampleData } = useDemo();
+  const { seed, S, ready, href, tenant, serverMode, f, sampleData } = useWorkspace();
+  const { persona, role, me } = useViewer();
+  const act = useAct();
+  const { showToast } = useShell();
   const router = useRouter();
   const story = script && role === "member"; // the demo script is the employee's story; others raise their own
   // The static demo scores and answers in this browser, against the seed it shows.

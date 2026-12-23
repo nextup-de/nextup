@@ -26,7 +26,7 @@
 // Static demo only.
 // The card's place, fold and menu live in useDemoCard.ts.
 import { useEffect, useSyncExternalStore } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useDemoTools, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { usePathname, useRouter } from "next/navigation";
 import { DEMO_IDEA, FILLED_ANSWERS } from "@/features/ideas/demo-script";
 import { projectOfCase } from "@/features/projects/selectors";
@@ -42,8 +42,11 @@ type Step = { label: string; where: string; verb: string; sub: string; can: bool
 const ORDINAL = ["First", "Second", "Third", "Fourth"];
 
 export function DemoControls() {
-  const ctx = useDemo();
-  const { S, href } = ctx;
+  const { S, href, flag, seed } = useWorkspace();
+  const { role } = useViewer();
+  const act = useAct();
+  const { showToast } = useShell();
+  const { setRole, setLeadAs } = useDemoTools();
   const router = useRouter();
   const hooks = useSyncExternalStore(subscribeRaiseHooks, getRaiseHooks, noRaiseHooks);
   const run = useSyncExternalStore(subscribeRun, getRun, getServerRun); // this page load's run
@@ -61,25 +64,25 @@ export function DemoControls() {
   // added), and the run there begins at Fill sample idea (lib/demo-controls.ts RUN_PARAM).
   const start = () => window.location.assign(href("/raise") + "?" + RUN_PARAM);
 
-  const raise = () => ctx.setRole("member"); // back on Jonas's raise page, the conversation as it was
+  const raise = () => setRole("member"); // back on Jonas's raise page, the conversation as it was
   const history = () => router.back(); // the screen before, from the browser's history (the raise page's URL names its screens)
-  const inbox = () => { if (published?.assigneeSeatId) ctx.setLeadAs(published.assigneeSeatId); };
+  const inbox = () => { if (published?.assigneeSeatId) setLeadAs(published.assigneeSeatId); };
   const openCase = () => { if (published) router.push(href("/inbox?id=" + encodeURIComponent(published.id))); };
   // "Yes, do it": with projects on, the yes opens a draft the receiver sets up, as the yes sheet does.
   const accept = () => {
     if (!published) return;
-    if (ctx.flag("projects")) ctx.act.accept(published.id, { lead: { userId: ctx.seed.seats.find((s) => s.id === published.assigneeSeatId)?.userId ?? null, name: published.assignee } });
-    else ctx.act.decide(published.id, "yes");
-    ctx.showToast("Yes. " + published.from + " has been told" + (ctx.flag("projects") ? "; the draft is open." : "."));
+    if (flag("projects")) act.accept(published.id, { lead: { userId: seed.seats.find((s) => s.id === published.assigneeSeatId)?.userId ?? null, name: published.assignee } });
+    else act.decide(published.id, "yes");
+    showToast("Yes. " + published.from + " has been told" + (flag("projects") ? "; the draft is open." : "."));
   };
   // The project that yes opened, on the team leader's screen; the manager's view comes only after it.
   const project = published?.decided?.answer === "yes" ? projectOfCase(S, published) : undefined;
   const projectHref = project ? href("/projects/" + encodeURIComponent(project.id)) : null;
   const openProject = () => { if (projectHref) router.push(projectHref); };
-  const leading = ctx.role === "leader";
+  const leading = role === "leader";
   // The same clicks made on the page itself pass the steps over, so the button always offers what is still to do.
   const decided = !!published?.decided;
-  const managing = ctx.role === "manager" && decided; // the manager's screens once the yes is in: the end of the story
+  const managing = role === "manager" && decided; // the manager's screens once the yes is in: the end of the story
   const caseOpen = !!published && leading && (inboxCase === published.id || pathname === href("/cases/" + encodeURIComponent(published.id)));
   const onProject = !!projectHref && pathname === projectHref;
   const reached = Math.max(run.reached, hooks.at); // how far the conversation got in the script this run
@@ -100,8 +103,8 @@ export function DemoControls() {
     { label: "Accept it", where: "Inbox", verb: "Accept", sub: "Yes, do it", can: !!published && leading && !decided, run: accept,
       past: decided },
     { label: "Open the project", where: "Projects", verb: "Open", sub: project ? project.title : "Accept the idea first", can: !!project, run: openProject, undo: openCase,
-      past: !ctx.flag("projects") || onProject || managing || (decided && !project) },
-    { label: "Manager view", where: "Dashboard", verb: "Open", sub: "The Dashboard", can: true, run: () => ctx.setRole("manager"), undo: inbox,
+      past: !flag("projects") || onProject || managing || (decided && !project) },
+    { label: "Manager view", where: "Dashboard", verb: "Open", sub: "The Dashboard", can: true, run: () => setRole("manager"), undo: inbox,
       past: managing },
   ];
   // The step the button takes; steps.length once all are taken.

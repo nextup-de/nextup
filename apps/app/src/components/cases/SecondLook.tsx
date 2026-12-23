@@ -3,7 +3,7 @@
 // and the desk that may answer it keeps the no or reopens the case, with a reason. Once asked, the page says when, and what was
 // answered. The smallest UI that reaches the events.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { caseActions } from "@/features/cases/case-actions";
 import { APPEAL_TEXT_MAX, APPEAL_TEXT_MIN } from "@/features/cases/no";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -11,7 +11,9 @@ import { useT } from "@/i18n/client";
 import styles from "@/components/dashboard/shared/CaseLoop.module.css";
 
 export function SecondLook({ c }: { c: ReducedCase }) {
-  const { S, f, me, role, act } = useDemo();
+  const { S, f } = useWorkspace();
+  const { me, role } = useViewer();
+  const act = useAct();
   const t = useT();
   const can = caseActions(c, me, role, S);
   const [asking, setAsking] = useState(false);

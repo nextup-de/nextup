@@ -5,7 +5,7 @@
 // in bulk; none of these opens the away dialog, and all three sit in the row's "···" menu. The actions are for a company with a database; the demo shows the
 // rows only. Quiet (DESIGN_RULES §2, §9): no 0 in a cell, a level only when the desk is loaded, and on the Dashboard one line that opens, drawn only while a desk is loaded.
 import { Fold } from "@/components/ui/elements";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { seatAboveRole } from "@/features/cases/sheets";
 import { deskRows } from "@/features/overload/bulk";
 import { deskLoads } from "@/features/overload/load";
@@ -25,7 +25,9 @@ const count = (n: number) => (shows(n) ? n : null);
  */
 export function DeskLoadCard({ shareOnly = false }: { shareOnly?: boolean }) {
   const t = useT();
-  const { S, seed, role, actorUserId, serverMode, href, showToast } = useDemo();
+  const { S, seed, serverMode, href } = useWorkspace();
+  const { role, actorUserId } = useViewer();
+  const { showToast } = useShell();
   const all = deskRows(deskLoads(S, S.day), { userId: actorUserId, role }, S, (roleId) => seatAboveRole(seed.seats, seed.roles ?? [], roleId)?.id ?? null);
   const rows = shareOnly ? (serverMode ? all.filter((r) => r.canShare) : []) : all;
   const loaded = rows.filter((r) => r.level !== "normal").length;

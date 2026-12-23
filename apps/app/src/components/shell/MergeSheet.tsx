@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { useRelatedCase } from "@/components/cases/useRelatedCase";
 import { caseActions } from "@/features/cases/case-actions";
@@ -15,7 +15,10 @@ import styles from "./LoopSheets.module.css";
 
 /** This idea joins another open one the desk can see: the AI's suggestion first, then a search; one note for both raisers. A merge is final. */
 export function MergeSheet({ c }: { c: ReducedCase }) {
-  const { S, me, role, act, closeSheet, showToast } = useDemo();
+  const { S } = useWorkspace();
+  const { me, role } = useViewer();
+  const act = useAct();
+  const { closeSheet, showToast } = useShell();
   const t = useT();
   const related = useRelatedCase();
   const [query, setQuery] = useState("");
