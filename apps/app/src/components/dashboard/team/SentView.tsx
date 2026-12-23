@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useLook, useShell } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
-import type { MessageKey } from "@/i18n";
+import type { MessageKey, T } from "@/i18n";
 import { askedForView, mineRows } from "@/components/dashboard/derive";
 import { statusTone, type Tone } from "@/components/dashboard/shared/primitives";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
@@ -18,6 +18,7 @@ import { journeyOf } from "@/features/cases/journey";
 import { journeySteps } from "@/features/cases/mine/journey-steps";
 import { projectOfCase } from "@/features/projects/selectors";
 import { roundState } from "@/features/cases/discussion";
+import type { ReducedCase } from "@/features/cases/reducer";
 import type { MineRow, MineStatus } from "@/features/cases/mine/row";
 import styles from "./SentView.module.css";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
@@ -52,6 +53,15 @@ const CHIP_TONE: Record<Tone, "amber" | "green" | "grey"> = {
 const WAITING: Partial<Record<MineStatus, true>> = { Sent: true, "Question for you": true, "Awaiting decision": true, "In discussion": true };
 const TRIAL: Partial<Record<MineStatus, true>> = { "In trial": true };
 const TALK: Partial<Record<MineStatus, true>> = { "In discussion": true };
+
+/** The cases this one follows up on and those that follow it, by title; one whose title the viewer cannot read is left out. */
+function linkedCases(c: ReducedCase, titleOf: (id: string) => string | null, t: T): { id: string; text: string }[] {
+  const link = (id: string, key: "caseSee.followsUp" | "caseSee.followedBy") => {
+    const title = titleOf(id);
+    return title === null ? [] : [{ id, text: t(key, { title }) }];
+  };
+  return [...(c.follows !== null ? link(c.follows, "caseSee.followsUp") : []), ...c.followedBy.flatMap((id) => link(id, "caseSee.followedBy"))];
+}
 
 export function SentView() {
   const t = useT();
@@ -127,11 +137,7 @@ export function SentView() {
             : m.steps;
           const merged = c?.merged ? titleOf(c.merged.into) : null;
           const clock = c?.merged ? t("caseSee.mergedInto", { title: merged ?? c.merged.into }) : m.clock;
-          const followed = c && c.follows !== null ? titleOf(c.follows) : null;
-          const linked = c ? [
-            ...(c.follows !== null && followed !== null ? [{ id: c.follows, text: t("caseSee.followsUp", { title: followed }) }] : []),
-            ...c.followedBy.flatMap((id) => (titleOf(id) !== null ? [{ id, text: t("caseSee.followedBy", { title: titleOf(id) ?? "" }) }] : [])),
-          ] : [];
+          const linked = c ? linkedCases(c, titleOf, t) : [];
           return (
           <article key={m.kind + m.id} aria-label={m.title}>
           <SectionCard title={m.title} hint={m.submitted} name={m.id}
