@@ -4,6 +4,7 @@
 // If the assistant is off for the company (403 {off}), `available` turns false and the page
 // raises directly, as it did before there was an assistant.
 import { useCallback, useRef, useState } from "react";
+import { readEvents } from "@/components/ideas/readEvents";
 import type { Turn } from "@/features/assist/draft";
 
 type ShownSource = { tag: string; kind: string; label: string; level: string; url?: string };
@@ -65,30 +66,17 @@ export function useAssist(slug: string, about?: { caseId: string; idea?: string 
         setV((s) => ({ ...s, status: "error", note: err.error ?? "The assistant could not answer just now. You can still raise it." }));
         return "asked";
       }
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += value;
-        let cut: number;
-        while ((cut = buf.indexOf("\n\n")) >= 0) {
-          const block = buf.slice(0, cut);
-          buf = buf.slice(cut + 2);
-          const event = block.match(/^event: (.+)$/m)?.[1];
-          const raw = block.match(/^data: (.+)$/m)?.[1];
-          if (!event || !raw) continue;
-          const data = JSON.parse(raw) as Partial<Done> & { message?: string };
-          if (event === "text") setV((s) => ({ ...s, text: data.text ?? "", sources: data.sources ?? [] }));
-          else if (event === "error") setV((s) => ({ ...s, status: "error", note: data.message ?? "" }));
-          else if (event === "done") {
-            const d = data as Done;
-            setV((s) => d.blocked
-              ? { ...s, status: "blocked", note: d.reason ?? "", text: "", retentionDays: d.retentionDays }
-              : { ...s, status: "answered", text: d.text, sources: d.sources, unsourced: d.unsourced, turnId: d.turnId, retentionDays: d.retentionDays, turns: [...s.turns, { role: "user", text: question }, { role: "assistant", text: d.text }] });
-          }
+      await readEvents(res.body, (event, raw) => {
+        const data = raw as Partial<Done> & { message?: string };
+        if (event === "text") setV((s) => ({ ...s, text: data.text ?? "", sources: data.sources ?? [] }));
+        else if (event === "error") setV((s) => ({ ...s, status: "error", note: data.message ?? "" }));
+        else if (event === "done") {
+          const d = data as Done;
+          setV((s) => d.blocked
+            ? { ...s, status: "blocked", note: d.reason ?? "", text: "", retentionDays: d.retentionDays }
+            : { ...s, status: "answered", text: d.text, sources: d.sources, unsourced: d.unsourced, turnId: d.turnId, retentionDays: d.retentionDays, turns: [...s.turns, { role: "user", text: question }, { role: "assistant", text: d.text }] });
         }
-      }
+      });
     } catch (e) {
       // eslint-disable-next-line nextup/no-inline-strings -- English only since before it moved here; belongs in the catalog
       if ((e as Error).name !== "AbortError") setV((s) => ({ ...s, status: "error", note: "The assistant could not answer just now. You can still raise it." }));

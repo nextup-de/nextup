@@ -4,7 +4,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { BaselinePanel, MeasurePanel, RewardPanel } from "@/components/projects/ProjectMeasure";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
@@ -23,7 +23,7 @@ const measure = (patch: Partial<Measure> = {}): Measure => ({
   confirmedByUserId: null, confirmedDay: null, verdict: "better", changePct: -40, eventId: null,
   sentBack: false, reentered: false, managerOnly: false, questions: [], previous: [], ...patch,
 });
-const render = (node: ReturnType<typeof h>, locale: "en" | "de" = "en") => html(h(I18nProvider, { locale, children: h(DemoProvider, {
+const render = (node: ReturnType<typeof h>, locale: "en" | "de" = "en") => html(h(I18nProvider, { locale, children: h(WorkspaceProvider, {
   tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children: node,
 }) }));
 const count = (text: string, part: string) => text.split(part).length - 1;

@@ -1,5 +1,5 @@
 // Typing in the shell's search box renders the search and nothing else: its text has a context of its own
-// (DemoProvider useSearchText), so the page's many readers of useDemo() are left alone. Counted on React's own
+// (WorkspaceProvider useSearchText), so the page's many readers of useDemo() are left alone. Counted on React's own
 // commits, through the hook its developer tools use, which a production build calls too.
 import { expect, test } from "../helpers";
 

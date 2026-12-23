@@ -31,9 +31,5 @@ describe("INB channel settings", () => {
       expect(en.settingsNotifications[key]).toBeTruthy();
       expect(de.settingsNotifications[key]).toBeTruthy();
     }
-    for (const key of ["mailsAlways", "mailsAlsoByMail"] as const) {
-      expect(en.profile[key]).toBeTruthy();
-      expect(de.profile[key]).toBeTruthy();
-    }
   });
 });

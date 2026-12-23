@@ -17,7 +17,7 @@ import { DEFAULT_CALENDAR } from "@/features/clock";
 import { approvalDues } from "@/features/clock/kinds/approval";
 import type { Route, Seed, SeedRole } from "@/features/demo/types";
 import { inboxItems } from "@/features/inbox";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../helpers/loop-mails";
 import { createT, translate } from "@/i18n";
 import { prepareApprovalAppend } from "@/server/actions/append/approval";
 import type { AppendCtx } from "@/server/actions/append/shared";

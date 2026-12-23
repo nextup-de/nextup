@@ -16,6 +16,7 @@ import { acceptPayload } from "@/features/projects/accept";
 import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit } from "@/features/teams/cards";
 import { createT, INTL_LOCALE, type Locale, type MessageKey } from "@/i18n";
 import { loadCalendar } from "@/lib/db/calendar";
+import { recheckLocked } from "@/lib/db/case-lock";
 import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { companyBaseUrl } from "@/server/case-notice";
 import { kickJira } from "@/server/jira-sync";
@@ -97,7 +98,8 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   const seed = await seedFor(company.slug);
   // The case's part of the log: the same state for it as the whole log, the rule the app's appendEventAction checks against
   // (lib/db/events.ts loadLogAround). A yes names a new draft project, which has no events yet.
-  const state = reduce(seed, await loadLogAround(company.id, seed, [submit.caseId]));
+  const log = await loadLogAround(company.id, seed, [submit.caseId]);
+  const state = reduce(seed, log);
   const who = {
     role: person.role as "manager" | "leader" | "member",
     userId: person.id,
@@ -173,10 +175,18 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   const verdict = mayAppend(who, { type, target: submit.caseId, payload }, state, locale);
   if (!verdict.ok) return refused(verdict.error);
 
+  const id = crypto.randomUUID();
   const result = await appendEventRow(
     company.id,
-    { id: crypto.randomUUID(), day: 0, type, actor: actorLabel(who), targetId: submit.caseId, payload },
-    { actorUserId: person.id, source: "teams", idemKey },
+    { id, day: 0, type, actor: actorLabel(who), targetId: submit.caseId, payload },
+    {
+      actorUserId: person.id, source: "teams", idemKey,
+      // Somebody may have answered in the app since: checked again under the case's lock, like the app's own events.
+      along: (tx) => recheckLocked(tx, company.id, seed, { id, targets: [submit.caseId] }, log, (now) => {
+        const again = mayAppend(who, { type, target: submit.caseId, payload }, reduce(seed, now), locale);
+        return again.ok ? null : again.error;
+      }),
+    },
   );
   if (!result.ok) return refused(result.error);
   if (result.duplicate) return null;

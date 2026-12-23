@@ -60,6 +60,7 @@ import { getDraft } from "@/server/read-models/idea-draft";
 import { loadKnowledge, loadProfile } from "@/lib/db/knowledge";
 import { searchDocumentsFor } from "@/server/assist-search";
 import { benchmarksOf, loadIdeaCompany, type IdeaCompany } from "@/server/ideas";
+import { BODY_MAX, readJson } from "@/server/request-body";
 import { clientKey, throttle } from "@/server/throttle";
 import { streamingFor } from "@/server/ai";
 import { DEFAULT_CEILING } from "@/features/assist/classify";
@@ -233,7 +234,9 @@ export async function POST(request: Request, { params }: Ctx) {
   const slow = (await throttle("ideaTurn", tenant.slug + ":" + who)) ?? (await throttle("ideaTurnAll", tenant.slug));
   if (slow) return json({ error: slow }, 429);
 
-  const parsed = Body.safeParse(await request.json().catch(() => null));
+  const sent = await readJson(request, BODY_MAX.ideaTurn);
+  if (!sent.ok && sent.reason === "too-large") return json({ error: "This message is too long." }, 413);
+  const parsed = Body.safeParse(sent.ok ? sent.value : null);
   if (!parsed.success) return json({ error: "Write a few words about the idea." }, 400);
   const body = parsed.data;
 

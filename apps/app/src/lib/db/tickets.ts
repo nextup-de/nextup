@@ -1,9 +1,10 @@
 // Bug reports in this stack's database. Every query names its company (the tenant guard in
 // client.ts refuses anything else). Pure rules live in features/tickets.
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type { TicketReplyMessage, TicketState, TicketStatus } from "@nextup/contracts";
 import type { ReportInput, Screenshot, TicketListRow } from "@/features/tickets";
 import { getDb } from "@/lib/db/client";
+import { isUniqueClash } from "@/lib/db/unique";
 
 export type NewTicket = {
   companyId: string;
@@ -51,8 +52,7 @@ export async function createTicket(t: NewTicket): Promise<{ id: string; number: 
         select: { id: true, number: true },
       });
     } catch (e) {
-      const clash = e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
-      if (!clash) throw e;
+      if (!isUniqueClash(e)) throw e;
     }
   }
   throw new Error("Could not allocate a ticket number.");

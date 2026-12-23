@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { badgeTone, briefFor, briefForCase, numberBlocks, personFor, SCORE_LABELS, shortFileName, tagTone, type Block, type Source } from "@/features/ideas/brief";
+import { badgeTone, briefFor, numberBlocks, personFor, SCORE_LABELS, shortFileName, tagTone, type Block, type Source } from "@/features/ideas/brief";
+import { briefForCase } from "@/features/ideas/case-brief";
 import { BRIEFS } from "@/features/ideas/brief-demo";
 import { SEED } from "@/features/demo/seed";
 import { appendEvent, emptyLog } from "@/features/cases/events";

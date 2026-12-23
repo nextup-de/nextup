@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { composeNoticeMail, type RaisedNotice } from "@/features/cases/notice";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../helpers/loop-mails";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
@@ -15,7 +15,6 @@ const OWNED = [
   "src/features/cases/discussion.ts",
   "src/features/loop/notice.ts",
   "src/server/case-notice.ts",
-  "src/server/loop-notice.ts",
   "src/server/actions/events.ts",
 ];
 

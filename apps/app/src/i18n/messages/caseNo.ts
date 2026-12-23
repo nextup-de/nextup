@@ -3,7 +3,6 @@ import { defineMessages } from "../define";
 
 export const caseNo = defineMessages({
   en: {
-    title: "The reasoned no",
     catNotNow: "Not now",
     catNotNowSub: "A real no for this quarter: say when it should come back",
     catNoBudget: "No budget this year",
@@ -18,13 +17,9 @@ export const caseNo = defineMessages({
     catNotFeasibleSub: "It cannot be done the way it is written",
     catOther: "Other reason",
     changeIfLabel: "What would make it a yes",
-    revisitLabel: "Comes back on",
-    duplicateLabel: "Already covered by",
     secondLook: "Second look",
     cameBack: "Came back",
     passedToYou: "Passed to you",
-    notMine: "Not mine",
-    sendUp: "Send up",
     movedToYou: "Moved to you",
     // The mails and reminders: who hears what after a reasoned no.
     dateNumeric: "{d}/{m}/{y}",
@@ -70,7 +65,6 @@ export const caseNo = defineMessages({
     reminderViewIntro: "The next check-in is close and your view on this idea is not in yet. Add a comment, or say it is not for you:",
   },
   de: {
-    title: "Das begründete Nein",
     catNotNow: "Nicht jetzt",
     catNotNowSub: "Ein echtes Nein für dieses Quartal: sagen Sie, wann es wiederkommen soll",
     catNoBudget: "Kein Budget in diesem Jahr",
@@ -85,13 +79,9 @@ export const caseNo = defineMessages({
     catNotFeasibleSub: "So, wie es beschrieben ist, lässt es sich nicht umsetzen",
     catOther: "Anderer Grund",
     changeIfLabel: "Was daraus ein Ja machen würde",
-    revisitLabel: "Kommt wieder am",
-    duplicateLabel: "Schon abgedeckt durch",
     secondLook: "Zweiter Blick",
     cameBack: "Wieder da",
     passedToYou: "An Sie weitergegeben",
-    notMine: "Nicht meins",
-    sendUp: "Nach oben geben",
     movedToYou: "Zu Ihnen verschoben",
     dateNumeric: "{d}.{m}.{y}",
     noChangeIf: "Was daraus ein Ja machen würde: {text}",

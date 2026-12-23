@@ -12,7 +12,7 @@ import { emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { SEED } from "@/features/demo/seed";
-import { briefForCase } from "@/features/ideas/brief";
+import { briefForCase } from "@/features/ideas/case-brief";
 import { DEFAULT_PAGES } from "@/features/projects/pages";
 import { I18nProvider } from "@/i18n/client";
 

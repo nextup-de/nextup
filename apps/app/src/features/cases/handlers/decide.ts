@@ -1,7 +1,8 @@
 // The desk's answer and what can follow it: case.decided, case.reopened, case.appealed, case.appeal.decided, case.withdrawn.
 import { byClock } from "@/features/clock/actor";
 import { returnedRun } from "@/features/approvals/steps";
-import { addCondition, approvalGiven, openOrJoin, setWaitingForApproval } from "@/features/projects/reduce";
+import { addCondition } from "@/features/projects/conditions";
+import { approvalGiven, openOrJoin, setWaitingForApproval } from "@/features/projects/reduce";
 import { noCategoryOf } from "../no";
 import type { Decision } from "../reducer";
 import { yesBlockedBy } from "../steps";

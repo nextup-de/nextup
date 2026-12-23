@@ -21,8 +21,6 @@ export const adminConsole = defineMessages({
     sectionData: "Company data",
     sectionRouting: "Routing review",
     sectionSupport: "Support access",
-    navLabel: "Console",
-    overviewTitle: "IT and privacy console",
     overviewLead: "Who can get in, what is connected, and what the assistant may see.",
     admins: "{count} console admins",
     adminsOne: "{count} console admin",
@@ -111,7 +109,6 @@ export const adminConsole = defineMessages({
     tableNext: "Next page",
     moreNames: "+{n} more",
     none: "-",
-    notConnected: "-",
   },
   de: {
     frameLanding: "Startseite",
@@ -132,8 +129,6 @@ export const adminConsole = defineMessages({
     sectionData: "Firmendaten",
     sectionRouting: "Routing-Prüfung",
     sectionSupport: "Support-Zugang",
-    navLabel: "Konsole",
-    overviewTitle: "IT- und Datenschutz-Konsole",
     overviewLead: "Wer hineinkommt, was angebunden ist und was der Assistent sehen darf.",
     admins: "{count} Konsolen-Admins",
     adminsOne: "{count} Konsolen-Admin",
@@ -222,6 +217,5 @@ export const adminConsole = defineMessages({
     tableNext: "Nächste Seite",
     moreNames: "+{n} weitere",
     none: "-",
-    notConnected: "-",
   },
 });

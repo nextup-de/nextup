@@ -1,5 +1,5 @@
 // The demo's case acts: each one event as the current persona. A phase that adds a case act
-// adds it here, never to DemoProvider.tsx.
+// adds it here, never to WorkspaceProvider.tsx.
 import { appendEvent, newId, type EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
 import { affectedOn, followedBy } from "@/features/cases/selectors";

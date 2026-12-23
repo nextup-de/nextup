@@ -1,6 +1,6 @@
 "use client";
 import { useDemo } from "@/components/dashboard/DemoProvider";
-import type { PageChange, PageInput, ToolChange } from "@/components/dashboard/demo/project-acts";
+import type { PageChange, PageInput, ToolChange } from "@/components/workspace/acts/project-acts";
 import { newId, type EventPayload } from "@/features/cases/events";
 import type { ReducedProject, ToolKind } from "@/features/projects/types";
 import { useRights } from "../parts";

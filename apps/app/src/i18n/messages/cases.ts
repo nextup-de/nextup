@@ -183,8 +183,6 @@ export const cases = defineMessages({
     progressSteps: ": {done} of {total} steps done.",
     progressNone: ".",
     clockTalkReady: "In discussion · ready to decide. {who} owes you a yes or a no.",
-    clockTalk: "In discussion · {round} · next check-in {date}.",
-    clockTalkLate: "In discussion · {round} · next check-in {date}, {late} late.",
     roundOf: "round {round} of {max}",
 
     // ── the reply of a row
@@ -470,8 +468,6 @@ export const cases = defineMessages({
     progressSteps: ": {done} von {total} Schritten erledigt.",
     progressNone: ".",
     clockTalkReady: "In Diskussion · bereit zur Entscheidung. {who} schuldet Ihnen ein Ja oder ein Nein.",
-    clockTalk: "In Diskussion · {round} · nächster Check-in {date}.",
-    clockTalkLate: "In Diskussion · {round} · nächster Check-in {date}, {late} überfällig.",
     roundOf: "Runde {round} von {max}",
 
     replyYes: "Ja — wir machen das.",
