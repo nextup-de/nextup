@@ -1,6 +1,6 @@
 // The project area of the notify registries: the project events that mail, the project reminders (lead, invite
 // and draft of a project draft included) with their text and audience, and which of them are a duty. New ones go in this file,
-// never to the composers (plan.ts, digest.ts, templates.ts, channels.ts, server/loop-notice.ts).
+// never to the composers (plan.ts, digest.ts, templates.ts, channels.ts).
 import type { CaseEventType } from "@/features/cases/events";
 import { DRAFT_UP_DAYS } from "@/features/clock/due";
 import { rewardEpisodeOf } from "@/features/clock/kinds/project";
@@ -168,6 +168,3 @@ export const PROJECT_REMINDER_AUDIENCE: Record<ProjectReminderKind, ReminderAudi
 
 /** The project notices a person cannot switch off, only move between Teams and mail (a person waited for, or a start that is late; a project that stalled or has no lead). */
 export const PROJECT_DUTY_TEMPLATES = ["reminder.confirm", "reminder.start", "reminder.measure", "reminder.lead", "reminder.invite", "reminder.draft", "reminder.stalled", "reminder.vacant"] as const;
-
-/** The project events server/loop-notice.ts mails. */
-export const PROJECT_LOOP_MAIL_TYPES: readonly CaseEventType[] = PROJECT_LOOP_TYPES;

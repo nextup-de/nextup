@@ -1,12 +1,12 @@
 "use client";
-// Who is looking and acting in DemoProvider: the effective role and person, the name acts go out under,
+// Who is looking and acting in WorkspaceProvider: the effective role and person, the name acts go out under,
 // the viewer's seats and their email.
 import { useMemo } from "react";
 import type { Role } from "@/config/roles";
 import { meFor, meOfSeat } from "@/features/auth/identity";
 import type { Seed } from "@/features/demo/types";
 import type { T } from "@/i18n";
-import type { TenantInfo, ViewerInfo } from "./DemoProvider";
+import type { TenantInfo, ViewerInfo } from "./types";
 import { iniOf } from "./providerHelpers";
 
 type Args = { seed: Seed; role: Role; leadAs: string | null; deptName: (id: string) => string; viewer?: ViewerInfo | null; t: T; tenant: TenantInfo };

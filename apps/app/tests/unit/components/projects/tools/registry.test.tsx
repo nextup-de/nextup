@@ -2,7 +2,7 @@ import { createElement as h, Suspense } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { I18nProvider } from "@/i18n/client";
 import { LOCAL_SEED } from "@/features/demo";
 import { reduce } from "@/features/cases/reducer";
@@ -30,7 +30,7 @@ const propsFor = (kind: ToolKind, content: unknown = null): ToolProps => ({
   tool: { id: `test.${kind}`, kind, title: null, content: content === null ? null : JSON.stringify(content), collapsed: false, rev: 0 },
 });
 const render = (child: React.ReactNode) => html(h(I18nProvider, { locale: "en", children:
-  h(DemoProvider, { tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children: child }),
+  h(WorkspaceProvider, { tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children: child }),
 }));
 
 it("PGE registry: provides exactly one entry per tool kind", () => {

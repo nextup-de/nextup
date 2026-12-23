@@ -72,7 +72,7 @@ describe("Q8.4 every call goes to the stack's brain", () => {
     const r = await p.complete({ companyId: "c1", purpose: "brain", system: "s", messages: [{ role: "user", text: "hi" }], maxTokens: 50 });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("http://brain:8000/v1/chat/completions");
-    expect(init.headers).toEqual({ "content-type": "application/json", "x-api-key": "bk" });
+    expect(init.headers).toEqual({ "content-type": "application/json", "x-api-key": "bk", "x-timeout-ms": "30000" });
     expect(JSON.parse(init.body as string).model).toBe("stack");
     expect(r).toEqual({ text: "draft", model: "mistral-nemo", tokensIn: 4, tokensOut: 2 });
   });

@@ -36,24 +36,6 @@ export async function loadRetention(companyId: string): Promise<RetentionState> 
   };
 }
 
-/** Stores a rule. Throws on a value `checkRule` refuses. Returns the effective days before and after, for the audit row. */
-export async function saveRetentionRule(
-  companyId: string,
-  kind: RetentionKind,
-  keepDays: number | null,
-  userId: string | null,
-): Promise<{ before: number | null; after: number | null }> {
-  const check = checkRule(kind, keepDays);
-  if (!check.ok) throw new Error(`retention: ${check.key}`);
-  const before = (await loadRetention(companyId)).rules[kind];
-  await getDb().retentionRule.upsert({
-    where: { companyId_kind: { companyId, kind } },
-    create: { companyId, kind, keepDays, updatedById: userId },
-    update: { keepDays, updatedById: userId },
-  });
-  return { before, after: keepDays };
-}
-
 /** Closed cases (CaseView open = false) whose newest event is older than the cutoff. */
 async function closedCasesBefore(companyId: string, before: Date): Promise<string[]> {
   const rows = await getDb().$queryRaw<{ caseId: string }[]>`

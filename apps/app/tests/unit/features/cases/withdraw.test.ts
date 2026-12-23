@@ -11,7 +11,7 @@ import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { dueNow } from "@/features/clock/due";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../helpers/loop-mails";
 import { followsTemplate, NOTIFY_GROUPS } from "@/features/notify/digest";
 
 const seats: SeatRow[] = [

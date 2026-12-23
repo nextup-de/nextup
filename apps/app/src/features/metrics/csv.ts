@@ -3,7 +3,7 @@ import type { Locale, T } from "@/i18n";
 import type { BreakdownRow } from "./types";
 
 /** A field with `;`, `"` or a line break gets quotes; a leading = + - @ is defused so a sheet does not run it as a formula. */
-function field(raw: string): string {
+export function csvField(raw: string): string {
   const safe = /^[=+\-@]/.test(raw) ? "'" + raw : raw;
   return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
 }
@@ -28,7 +28,7 @@ export function breakdownCsv(rows: BreakdownRow[], locale: Locale, t: T): string
       num(r.escalated, locale, tooFew, r.hidden),
     ]),
   ];
-  return lines.map((l) => l.map(field).join(";")).join("\n") + "\n";
+  return lines.map((l) => l.map(csvField).join(";")).join("\n") + "\n";
 }
 
 const slugPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

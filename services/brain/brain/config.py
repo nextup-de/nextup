@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     llm_api_key: str = "not-needed"
     llm_timeout: float = 120
     llm_max_retries: int = 2
+    llm_max_concurrent: int = 16  # model calls at the same time; further requests wait their turn
 
     api_key: str = ""         # if set, every request except /health needs header X-API-Key
     log_content: bool = False  # never log idea text unless this is true

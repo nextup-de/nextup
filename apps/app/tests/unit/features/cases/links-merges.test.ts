@@ -2,8 +2,8 @@
 // into another and links two cases both ways, and ignores what breaks D17 (plan SEE, D15 to D17, D21). Literal seat, route and
 // events; the reducer is the only code under test.
 import { describe, expect, it } from "vitest";
-import { caseActs } from "@/components/dashboard/demo/case-acts";
-import type { ActDeps } from "@/components/dashboard/demo/act-deps";
+import { caseActs } from "@/components/workspace/acts/case-acts";
+import type { ActDeps } from "@/components/workspace/acts/act-deps";
 import type { SeatRow } from "@/features/auth/identity";
 import { emptyLog, type CaseEvent, type CaseEventType, type EventPayload } from "@/features/cases/events";
 import { CASE_EVENT_TYPES, type CaseProposal } from "@/features/cases/events/case";

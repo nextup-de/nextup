@@ -1,5 +1,5 @@
 "use client";
-// DemoProvider's one append: every act.* ends here.
+// WorkspaceProvider's one append: every act.* ends here.
 import { useCallback, type Dispatch, type SetStateAction, type TransitionStartFunction } from "react";
 import { appendEvent, newId, type CaseEvent, type EventLog, type EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
@@ -10,10 +10,10 @@ import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { updateLog } from "@/lib/demo-log";
 import { trackCaseEvent } from "@/components/testing/track";
 import { appendEventAction, type AppendOutcome } from "@/server/actions/events";
-import type { DemoContext } from "./DemoProvider";
+import type { Viewer } from "./types";
 
 type Args = {
-  serverMode: boolean; slug: string; S: State; persona: DemoContext["persona"]; seed: Seed; actorUserId: string | null; log: EventLog;
+  serverMode: boolean; slug: string; S: State; persona: Viewer["persona"]; seed: Seed; actorUserId: string | null; log: EventLog;
   showToast: (msg: string) => void; setPending: Dispatch<SetStateAction<CaseEvent[]>>; startTransition: TransitionStartFunction;
 };
 

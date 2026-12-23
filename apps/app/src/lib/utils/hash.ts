@@ -11,3 +11,13 @@ export function cyrb53(text: string): number {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
+
+/** A 32-bit string hash (FNV-1a). Not a secret and not a signature. */
+export function fnv1a(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
+/** fnv1a in base 36: a short suffix for an id or a name. */
+export const hash36 = (text: string): string => fnv1a(text).toString(36);
