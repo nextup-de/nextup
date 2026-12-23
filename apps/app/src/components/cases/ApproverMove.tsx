@@ -5,7 +5,7 @@
 // refused by the server. Keyed by the step and its revision, so it starts empty again when either changes, and it sends once: the moves are off
 // while the answer is on its way. Answering needs the server (answerApprovalAction), so the demo without one never draws it.
 import { useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useWorkspace } from "@/components/workspace/contexts";
 import { YourMove, type Move } from "@/components/inbox/YourMove";
 import { BACK_REASON_MIN, CONDITIONS_MAX, PRESENT_MAX } from "@/features/approvals/types";
 import { answerApprovalAction, type ApprovalAnswerInput } from "@/server/actions/approvals";
@@ -18,7 +18,8 @@ import styles from "@/components/inbox/YourMove.module.css";
 type Mode = "conditions" | "back" | "refuse" | null;
 
 export function ApproverMove({ c, mine, council }: { c: ReducedCase; mine: { runId: string; stepId: string; dueRev: number; parallel: boolean }; council: boolean }) {
-  const { S, showToast, f, tenant } = useDemo();
+  const { S, f, tenant } = useWorkspace();
+  const { showToast } = useShell();
   const t = useT();
   // One id for this form's submit: a double click and a retry after a lost answer are one answer, the second one read back by the server.
   const requestId = useRef<string | null>(null);

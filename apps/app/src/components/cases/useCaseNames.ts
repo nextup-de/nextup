@@ -1,10 +1,10 @@
 "use client";
 // Titles for the case panels, from the seed: role first, people second. Labels only, never compared.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { seatsOfRole } from "@/features/auth/identity";
 
 export function useCaseNames() {
-  const { seed, f } = useDemo();
+  const { seed, f } = useWorkspace();
   const roleTitle = (roleId: string | null): string => {
     if (roleId === null) return "";
     const owned = seed.routes.find((r) => r.ownerRoleId === roleId);

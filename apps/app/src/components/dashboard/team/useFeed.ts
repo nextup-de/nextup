@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useCaseNames } from "@/components/cases/useCaseNames";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useLook } from "@/components/workspace/contexts";
 import { canOpen, visibleTo } from "@/components/dashboard/derive";
 import { useCapped } from "@/components/ui/elements";
 import { archiveOf, inView, type ListView } from "@/features/cases/discussion";
@@ -16,8 +16,10 @@ import { ago, ALL_SITES, ALL_UNITS, feedItems, type FeedItem } from "./feedItems
 export function useFeed(initialId: string | undefined) {
   const t = useT();
   const names = useCaseNames();
-  const ctx = useDemo();
-  const { seed, D, log, ready, act, actor, me, flag, href } = ctx; // actor is the label I post under: shown, never compared
+  const look = useLook();
+  const { seed, D, log, ready, actor, me, flag, href } = look;
+  const act = useAct();
+   // actor is the label I post under: shown, never compared
   const [view, setView] = useState<ListView>("open");
   const [dept, setDept] = useState("All");
   const [site, setSite] = useState(ALL_SITES);
@@ -26,10 +28,10 @@ export function useFeed(initialId: string | undefined) {
   const [menu, setMenu] = useState<"dept" | "filter" | null>(null);
   const router = useRouter();
 
-  const { itemOf, unitIdOf } = feedItems(ctx);
+  const { itemOf, unitIdOf } = feedItems(look);
   // With projects on, the feed shows what is still moving; what was decided sits in the Archive.
   const split = flag("projects");
-  const everything = D.cases.filter((c) => visibleTo(ctx, c)).map(itemOf);
+  const everything = D.cases.filter((c) => visibleTo(look, c)).map(itemOf);
   const visible = split ? everything.filter((x) => inView(archiveOf(x.c), view)) : everything;
   const otherView: ListView = view === "open" ? "archive" : "open";
   const sites = siteFilters(seed), units = site === ALL_SITES ? [] : unitFilters(seed, site);
@@ -58,7 +60,7 @@ export function useFeed(initialId: string | undefined) {
   const avatars = (x: FeedItem) => (x.supported ? [{ name: actor, me: true }, ...x.backing.filter((b) => !isBacker(b, me)).map((b) => ({ name: b.name, me: false }))] : x.backing.map((b) => ({ name: b.name, me: false }))).slice(0, 3);
 
   // An old address with ?id= (a notice, a shared link) goes on to the idea page, when the viewer may open that case.
-  const forward = ready && initialId ? D.cases.find((k) => k.id === initialId && canOpen(ctx, k))?.id ?? null : null;
+  const forward = ready && initialId ? D.cases.find((k) => k.id === initialId && canOpen(look, k))?.id ?? null : null;
   useEffect(() => { if (forward) router.replace(href(ideaPath(forward))); }, [forward, router, href]);
 
   // Escape closes the open menu.

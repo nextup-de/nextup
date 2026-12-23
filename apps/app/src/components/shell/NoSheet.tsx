@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { noCategoryLabel, noCategorySub, type NoCategory } from "@/features/cases/no";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dayOfDate, noSheet, type NoProblem } from "@/features/cases/sheets";
@@ -29,9 +29,10 @@ function noPrompt(t: T, problems: readonly NoProblem[], min: number): string {
  * it. "The wrong desk" is no no: its answer closes the sheet and opens Pass.
  */
 export function NoSheet({ c }: { c: ReducedCase }) {
-  const ctx = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
+  const { closeSheet, openSheet, showToast } = useShell();
   const t = useT();
-  const { S, act, closeSheet, openSheet, showToast, f } = ctx;
   const [category, setCategory] = useState<NoCategory | null>(null);
   const [reason, setReason] = useState("");
   const [changeIf, setChangeIf] = useState("");

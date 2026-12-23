@@ -2,7 +2,7 @@
 // The two dates of an absence and Save: for the viewer themselves, or for someone else (`forName`). The picked dates are turned into the
 // working-day numbers of the company's calendar here; the server checks the days and the rights again. No reason is asked and none is kept.
 import { useState, useTransition } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import type { ClockSpec } from "@/features/clock";
 import { useT } from "@/i18n/client";
@@ -34,7 +34,7 @@ type Props = { forUserId: string; forName?: string; onDone: () => void };
 
 export function AwayDialog({ forUserId, forName, onDone }: Props) {
   const t = useT();
-  const { seed, S, tenant } = useDemo();
+  const { seed, S, tenant } = useWorkspace();
   const today = isoOfDay(seed.clock, S.day);
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);

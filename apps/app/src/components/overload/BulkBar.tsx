@@ -4,7 +4,7 @@
 // case keeps its own rights and the reasoned no's rules; the seat above (`forDesk`) calls passForDesk once. Then the bar says how many went and lists each case that was
 // refused with its error. A no is never offered here: each needs its reason.
 import { useState, useTransition } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { handCandidates } from "@/components/shell/InputSheet";
 import { newId } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -29,7 +29,9 @@ type Result = { done: string[]; refused: { caseId: string; error: string }[] };
 
 export function BulkBar({ cases, forDesk, choose = false, onDone }: Props) {
   const t = useT();
-  const { act, seed, me, deptName, serverMode, tenant } = useDemo();
+  const { seed, deptName, serverMode, tenant } = useWorkspace();
+  const { me } = useViewer();
+  const act = useAct();
   const [mode, setMode] = useState<BulkAction>("pass");
   const [seatId, setSeatId] = useState("");
   const [text, setText] = useState("");

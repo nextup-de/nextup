@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ serverMode: true, asked: [] as unknown[][] }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ serverMode: mocks.serverMode }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: mocks.serverMode })));
 vi.mock("@/server/actions/project-files", () => ({
   projectFolderAction: async (...args: unknown[]) => { mocks.asked.push(["folder", ...args]); return { state: "no-access" }; },
   fileVersionsAction: async (...args: unknown[]) => { mocks.asked.push(["versions", ...args]); return { state: "no-access" }; },

@@ -1,7 +1,7 @@
 "use client";
 // The map of the collaboration page, worked out on each render: who is lit, the lines between them, the
 // org tree laid out in pixels, and the satellites of the mind map around the pick.
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import type { Initiative, OrgPerson } from "@/features/demo/types";
 import { chainEdges, type coworkersOf, layoutTree, namedMembers, pairs, visiblePeople } from "@/features/org";
 import type { T } from "@/i18n";
@@ -10,12 +10,12 @@ import type { CollabState } from "./useCollaboration";
 
 type Satellite = { key: string; label: string; sub: string; stroke: string; dash: string; kind: "person" | "project"; hot: boolean; tag?: string; onClick: () => void };
 
-export function mapOf(ctx: DemoContext, t: T, s: CollabState, x: {
+export function mapOf(look: Look, t: T, s: CollabState, x: {
   st: Initiative | null; sp: OrgPerson | null; stuck: Initiative["stuckOn"] | null; stMembers: ReturnType<typeof namedMembers>;
   spProjects: Initiative[]; spCoworkers: ReturnType<typeof coworkersOf>; spWaiting: Initiative[]; stuckHere: Initiative[];
   personOf: (name: string) => OrgPerson | null; pickProject: (id: string) => void; pickPerson: (name: string) => void;
 }) {
-  const { D } = ctx;
+  const { D } = look;
   const { treeMode, collapsed, setCollapsed, fit, setFit, canvas: { fitBox } } = s;
   const { st, sp, stuck, stMembers, spProjects, spCoworkers, spWaiting, stuckHere, personOf, pickProject, pickPerson } = x;
   const litNames = new Set<string>(st ? stMembers.map((m) => m.name) : sp ? [sp.name, ...spCoworkers.map((c) => c.name)] : []);

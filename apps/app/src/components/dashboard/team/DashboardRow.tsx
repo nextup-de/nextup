@@ -1,6 +1,6 @@
 "use client";
 // One row of the dashboard table (DashboardView): what it is, how long open, which step, whose desk, its status.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
 import { overviewStepLabels, type DashRow, type OverviewStatus } from "@/features/cases/rows";
@@ -15,8 +15,7 @@ type Props = { r: DashRow; i: number; st: OverviewStatus; phone: boolean; pick: 
 
 export function DashboardRow({ r, i, st, phone, pick }: Props) {
   const t = useT();
-  const ctx = useDemo();
-  const { seed, D, log } = ctx;
+  const { seed, D, log, locale } = useWorkspace();
   const P = seed.promiseDays;
   const cs = D.cases.find((k) => k.id === r.id) ?? null;
   const desk = cs ? deskLabel(cs, seed.seats, seed.roles ?? []) : { role: null, names: [], more: 0, escalation: null };
@@ -31,7 +30,7 @@ export function DashboardRow({ r, i, st, phone, pick }: Props) {
   const whenSub = !running(r) ? t("team.dashAnswered")
     : late ? null
     : r.paused ? t("team.dashClockPaused")
-    : os.date ? t("overview.sinceDate", { date: formatDate(ctx.locale, new Date(os.date + "T12:00:00Z"), "dayMonth") })
+    : os.date ? t("overview.sinceDate", { date: formatDate(locale, new Date(os.date + "T12:00:00Z"), "dayMonth") })
     : t("team.dashDaysLeft", { n: P - r.clock });
   // A phone gets the inbox's list row: the desk's role as the avatar, the title and two quiet lines,
   // days open and the status on the right. The steps and roles live in the opened case.

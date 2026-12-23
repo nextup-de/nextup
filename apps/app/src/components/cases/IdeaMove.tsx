@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { deskMoves, type IdeaProps } from "@/components/dashboard/leader/IdeaParts";
 import { sortMoves, YourMove, type Move } from "@/components/inbox/YourMove";
 import { caseApprovalView } from "@/features/approvals/case-view";
@@ -27,7 +27,10 @@ type Form = "withdraw" | "why" | "desk" | null;
 
 /** `desk`: the item as the inbox opens it, when the idea is on the viewer's desk or their view is asked (useOpenItem); null otherwise. */
 export function IdeaMove({ c, desk }: { c: ReducedCase; desk: IdeaProps | null }) {
-  const { S, me, role, act, showToast, href, serverMode, seed, log, actorUserId } = useDemo();
+  const { S, href, serverMode, seed, log } = useWorkspace();
+  const { me, role, actorUserId } = useViewer();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const router = useRouter();
   const [form, setForm] = useState<Form>(null);

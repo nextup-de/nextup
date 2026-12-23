@@ -17,7 +17,7 @@ import { DEFAULT_PAGES } from "@/features/projects/pages";
 import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ ctx: {} as Record<string, unknown>, query: "", card: [] as Record<string, unknown>[] }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => mocks.ctx }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../helpers/workspace")).partsFrom(await load(), () => mocks.ctx));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(mocks.query), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/demo/projects" }));
 vi.mock("@/components/projects/agent/useAgentTab", () => ({ useAgentTab: () => ({ view: null, failed: false }) }));
 vi.mock("@/components/projects/page/PageView", () => ({ PageView: () => h("div", null, "PAGE-VIEW") }));

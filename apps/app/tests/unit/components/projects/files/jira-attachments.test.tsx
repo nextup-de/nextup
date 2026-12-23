@@ -8,7 +8,7 @@ import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ serverMode: false }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ serverMode: mocks.serverMode }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: mocks.serverMode })));
 vi.mock("@/server/actions/project-attachments", () => ({ projectAttachmentsAction: async () => ({ state: "empty" }) }));
 
 const { AttachmentsGroup, JiraAttachments, syncsWithJira } = await import("@/components/projects/files/JiraAttachments");

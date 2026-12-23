@@ -2,7 +2,7 @@
 // The one input sheet. One modal serves every action that needs input: a reason (pick one), a
 // line of text, or a set of people. `kind` decides which parts show and what confirming does.
 // Port of sheetVals() in legacy/demo/js/dashboard.js. Views open it via ctx.openSheet(kind, id).
-import { useDemo, useSheet } from "@/components/dashboard/DemoProvider";
+import { useAct, useSheet, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { Me, SeatRow } from "@/features/auth/identity";
 import { askSheet, passSheet } from "@/features/cases/sheets";
 import type { Route } from "@/features/demo/types";
@@ -38,10 +38,12 @@ const BACK = "back";
 const UP = "__up__"; // the hand sheet's Send up option
 
 export function InputSheet() {
-  const ctx = useDemo();
+  const { seed, S, deptName, flag } = useWorkspace();
+  const { me, role } = useViewer();
+  const act = useAct();
+  const { closeSheet, showToast, openSheet } = useShell();
   const sheet = useSheet();
   const t = useT();
-  const { seed, S, act, closeSheet, showToast, deptName } = ctx;
   if (!sheet) return null;
   // The discussion stage and the yes that opens a project have sheets of their own.
   if ((LOOP_SHEETS as readonly string[]).includes(sheet.kind)) return <LoopSheet />;
@@ -55,14 +57,14 @@ export function InputSheet() {
   } else if (sheet.kind === "ask" && c) {
     const ok = text.length >= 4;
     // From the second question on: several questions are a discussion.
-    const discuss = askSheet(c, { discussion: ctx.flag("discussion") }).discussFirst;
+    const discuss = askSheet(c, { discussion: flag("discussion") }).discussFirst;
     m = {
       // Send back (Paper "KEEP · Inbox idea · send back"): the raiser gets the reason, may change the idea and send it again; done steps stay.
       eyebrow: t("shell.askEyebrow", { from: c.from }), title: "", sub: t("shell.askSub"),
       extra: discuss ? (
         <div className={styles.discussLine} data-testid="ask-discuss-first">
           <span>{t("shell.askDiscussLine")}</span>
-          <button type="button" className={styles.discussBtn} onClick={() => ctx.openSheet("discuss", c.id)}>{t("shell.askDiscussButton")}</button>
+          <button type="button" className={styles.discussBtn} onClick={() => openSheet("discuss", c.id)}>{t("shell.askDiscussButton")}</button>
         </div>
       ) : undefined,
       textLabel: t("shell.yourQuestion"), placeholder: t("shell.askPlaceholder"),
@@ -79,9 +81,9 @@ export function InputSheet() {
     };
   } else if (sheet.kind === "hand" && c) {
     const route = c.route;
-    const cands = handCandidates(route, seed.routes, seed.seats, ctx.me, t, deptName);
+    const cands = handCandidates(route, seed.routes, seed.seats, me, t, deptName);
     const input = { seatId: sheet.picked === BACK || sheet.picked === UP ? null : sheet.picked, back: sheet.picked === BACK, up: sheet.picked === UP, why: text };
-    const pass = passSheet(c, ctx.me, ctx.role === "manager", S.day, { seats: seed.seats, routes: seed.routes, roles: seed.roles }, input);
+    const pass = passSheet(c, me, role === "manager", S.day, { seats: seed.seats, routes: seed.routes, roles: seed.roles }, input);
     const notMine = pass.notMine ? { id: BACK, label: t("shell.handNotMine"), sub: t("shell.handNotMineSub", { from: pass.notMine.from }) } : null;
     // Send up (Paper "Inbox · Pass on dialog"): to the seat above the desk, for when it is bigger than the team.
     const upOption = pass.upChoice ? { id: UP, label: t("shell.handUpOption", { name: pass.upChoice.label }), sub: t("shell.handUpOptionSub") } : null;

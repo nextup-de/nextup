@@ -1,6 +1,6 @@
 "use client";
 // The dashboard table's three menus (DashboardView): status (with projects on), filter and sort.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import { archiveLabel, LIST_STATUSES, type ListStatus } from "@/features/cases/discussion";
 import s from "./Overview.module.css";
@@ -18,9 +18,9 @@ type Props = {
 
 export function DashboardMenus({ list, menu, setMenu, status, setStatus, filter, setFilter, sort, setSort }: Props) {
   const t = useT();
-  const ctx = useDemo();
+  const { locale } = useWorkspace();
   const { split, statusCount, filters, rows, test } = list;
-  const statusLabelOf = (k: ListStatus) => (k === "open" ? t("dashboard.archiveOpen") : archiveLabel(k, ctx.locale));
+  const statusLabelOf = (k: ListStatus) => (k === "open" ? t("dashboard.archiveOpen") : archiveLabel(k, locale));
   return (
     <div className={s.div10}>
       {menu && <div className={s.closeMenu} onClick={() => setMenu(null)} aria-hidden="true" />}

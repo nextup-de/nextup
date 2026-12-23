@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import { canOpen } from "@/components/dashboard/derive";
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import type { Route, SeedRole } from "@/features/demo/types";
@@ -41,7 +41,7 @@ const LOG = [
 /** The browser's view of the company as the viewer's page holds it: only what visCtx reads. */
 function pageOf(userId: string) {
   const S = reduce(SEED, { events: LOG, day: 2 });
-  return { ctx: { me: meFor(userId, SEATS), role: "leader", seed: { seats: SEATS, roles: ROLES, members: [] }, S } as unknown as DemoContext, S };
+  return { ctx: { me: meFor(userId, SEATS), role: "leader", seed: { seats: SEATS, roles: ROLES, members: [] }, S } as unknown as Look, S };
 }
 
 it("GAT derive lets a council's secretary and members open the case in the browser", () => {

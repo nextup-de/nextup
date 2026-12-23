@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { EventPayload } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { stepAnswerer, type CaseStep } from "@/features/cases/steps";
@@ -14,7 +14,9 @@ type RowProps = {
 };
 
 export function IdeaStepRow({ c, st, open, onChat, said, may, send }: RowProps) {
-  const { act, f, actorUserId } = useDemo();
+  const { f } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const fmt = useFormat();
   const [answering, setAnswering] = useState<"yes" | "no" | "done" | null>(null);

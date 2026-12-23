@@ -1,6 +1,6 @@
 // The dashboard's table as facts (DashboardView): which rows this viewer sees under the status, filter and sort
 // picked, the page they are on, and the words for a row's status, step and desk. No React.
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import type { MessageKey, T } from "@/i18n";
 import { visibleTo } from "@/components/dashboard/derive";
 import { inStatus, type ListStatus } from "@/features/cases/discussion";
@@ -29,13 +29,13 @@ export const deskSubOf = (t: T, d: DeskLabel) => d.names.join(", ") + (d.more > 
 type Picked = { status: ListStatus; filter: Filter; sort: Sort; sel: string | null; pg: { key: string; n: number } };
 
 /** The table's rows for this viewer, filtered, sorted and cut to the page it is on. */
-export function dashboardList(ctx: DemoContext, { status, filter, sort, sel, pg }: Picked) {
-  const { seed, D, log, role, me, flag } = ctx;
+export function dashboardList(look: Look, { status, filter, sort, sel, pg }: Picked) {
+  const { seed, D, log, role, me, flag } = look;
   const P = seed.promiseDays;
   // With projects on, the table shows what is still moving; what was decided is one pick away in the
   // status menu: became a project, or declined.
   const split = flag("projects");
-  const everyRow = D.cases.filter((c) => visibleTo(ctx, c)).map((c) => dashboardRow(c, P, me, log));
+  const everyRow = D.cases.filter((c) => visibleTo(look, c)).map((c) => dashboardRow(c, P, me, log));
   const rows = split ? everyRow.filter((r) => inStatus(r.archive, status) || r.id === sel) : everyRow;
   const statusCount = (k: ListStatus) => everyRow.filter((r) => inStatus(r.archive, k)).length;
   const filters: Filter[] = role === "member" ? ["all", "move", "problem", "idea"] : ["all", "move", "problem", "idea", "mine"]; // every row is the employee's own

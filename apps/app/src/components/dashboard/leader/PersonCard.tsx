@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { personHref } from "@/features/people/links";
 import type { Person } from "@/features/ideas/brief";
 import styles from "./IdeaDetail.module.css";
@@ -13,7 +13,7 @@ import { Chevron, Sparkle } from "./ideaIcons";
 // The small profile: who, where, how to reach them. The profile page does not exist yet, so the
 // button says so instead of going nowhere.
 export function PersonCard({ p, why, userId }: { p: Person; why?: string | null; userId?: string | null }) {
-  const { href, tenant } = useDemo();
+  const { href, tenant } = useWorkspace();
   const profile = userId ? personHref(tenant, userId) : null;
   const t = useT();
   if (p.anonymous) return (

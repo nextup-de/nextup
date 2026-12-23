@@ -10,13 +10,14 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ROLE_HOME, ROLES, type Role } from "@/config/roles";
 import { setPrefs } from "@/lib/demo-log";
-import { useDemo } from "./DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "./shared/PageSkeleton";
 
 const isRole = (s: string | null): s is Role => ROLES.includes(s as Role);
 
 export function RoleRouter() {
-  const { ready, role, href, seed, tenant, serverMode } = useDemo();
+  const { ready, href, seed, tenant, serverMode } = useWorkspace();
+  const { role } = useViewer();
   const router = useRouter();
   const as = useSearchParams().get("as");
   useEffect(() => {

@@ -1,5 +1,5 @@
 "use client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { EventPayload } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { missingRuleApprovals } from "@/features/cases/rule-steps";
@@ -14,7 +14,7 @@ type Props = {
 
 /** An approval the company's rules ask for, offered as a step until it is one. */
 export function IdeaStepRule({ c, a, send }: Props) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const fmt = useFormat();
   return (

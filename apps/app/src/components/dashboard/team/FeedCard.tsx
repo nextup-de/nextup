@@ -1,7 +1,7 @@
 "use client";
 // One card of the Feed (FeedView): who raised it, where and when, a cover with the case's key number, the title, the
 // latest event, and Support with its count. The card opens the idea page.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { DeptChip, PersonFace } from "@/components/ui/elements";
 import { feedCover, feedStage } from "@/features/cases/feed";
 import { useT } from "@/i18n/client";
@@ -14,7 +14,7 @@ type Props = { x: FeedItem; k: number; latest: string | null; avatars: { name: s
 
 export function FeedCard({ x, k, latest, avatars, open, support }: Props) {
   const t = useT();
-  const { log, locale } = useDemo();
+  const { log, locale } = useWorkspace();
   const { c } = x, st = feedStage(c, locale);
   // Until covers are generated per idea (docs/AI_COVERS.md): the sample idea's own picture and
   // text, else a library picture with its text (features/cases/thumbs.ts).

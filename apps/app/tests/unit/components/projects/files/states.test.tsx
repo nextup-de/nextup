@@ -7,9 +7,7 @@ import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ sent: [] as unknown[], linked: [] as unknown[][], fetched: [] as string[], token: "tok" as string | null, user: true }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({
-  useDemo: () => ({ f: (d: number) => "day" + d, href: (path: string) => "/acme" + path, act: { project: { link: (...args: unknown[]) => mocks.linked.push(args) } } }),
-}));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ f: (d: number) => "day" + d, href: (path: string) => "/acme" + path, act: { project: { link: (...args: unknown[]) => mocks.linked.push(args) } } })));
 vi.mock("@/components/projects/parts", () => ({ useSend: () => (type: string, payload: unknown, go: () => void) => { mocks.sent.push([type, payload]); go(); return true; } }));
 vi.mock("@/components/projects/files/FileList", () => ({ FileList: () => h("div", { "data-testid": "stale-list" }, "LIST") }));
 const viewerOf = async () => (mocks.user ? { companyId: "c1", userId: "u1" } : null);

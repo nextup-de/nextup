@@ -7,7 +7,7 @@ import { ACTION_BODY_LIMIT, CHUNK_SIZE, SMALL } from "@/features/files/upload-li
 import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
 
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ serverMode: false, persona: { who: { name: "L. Brandt" } }, href: (p: string) => "/acme" + p }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: false, persona: { who: { name: "L. Brandt" } }, href: (p: string) => "/acme" + p })));
 vi.mock("@/server/actions/project-files-upload", () => ({ uploadAccessAction: async () => ({ state: "ok" }), uploadSmallAction: async () => ({ state: "ok" }), startUploadAction: async () => ({ state: "ok" }), uploadChunkAction: async () => ({ state: "ok" }), cancelUploadAction: async () => undefined }));
 
 import { startUploads } from "@/components/projects/files/uploadRun";

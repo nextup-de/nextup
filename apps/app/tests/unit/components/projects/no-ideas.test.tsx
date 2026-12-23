@@ -19,7 +19,7 @@ import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ ctx: {} as Record<string, unknown> }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/projects" }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => mocks.ctx }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../helpers/workspace")).partsFrom(await load(), () => mocks.ctx));
 // The ideas table: drawn anywhere under Projects, it leaves this marker.
 vi.mock("@/components/dashboard/team/DashboardView", () => ({ DashboardView: () => "IDEAS-TABLE" }));
 

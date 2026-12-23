@@ -1,7 +1,7 @@
 "use client";
 // What happened to a case: one line that opens (DESIGN_RULES §9), its last day beside it, then the timeline built from
 // the event log.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Fold, SectionCard } from "@/components/ui/elements";
 import { useRelatedCase } from "@/components/cases/useRelatedCase";
 import { approverName } from "@/features/approvals/approvers";
@@ -13,18 +13,17 @@ import { formatEuro } from "@/i18n/format";
 import styles from "./CaseDetailView.module.css";
 
 export function CaseHistory({ c }: { c: ReducedCase }) {
-  const ctx = useDemo();
+  const { S, f, tenant, seed, locale } = useWorkspace();
   const related = useRelatedCase();
-  const { S, f, tenant } = ctx;
   const t = useT();
-  const P = ctx.seed.promiseDays;
+  const P = seed.promiseDays;
   // What the timeline's sentences name beyond the event itself: another case's title, euros, and approvers by their role or council.
   // A named approver (decisions A to D) by their name.
   const approver: TimelineFacts["approver"] = (step) => (step.userId !== undefined ? approverName(S.seats, step.userId) : "") || stepLabel(step, S.approvals, S.approvals.roles).name;
   const facts: TimelineFacts = {
     labels: tenant.actorLabels,
     other: (id) => (id ? related.ofCase(id) : null),
-    money: (eur) => formatEuro(ctx.locale, eur),
+    money: (eur) => formatEuro(locale, eur),
     approver,
     answeredStep: (runId, stepId) => {
       const step = [c.approvals, ...c.approvalRuns].find((r) => r !== null && r.runId === runId)?.steps.find((s) => s.id === stepId);

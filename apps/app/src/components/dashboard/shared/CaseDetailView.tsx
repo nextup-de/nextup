@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useLook, useShell } from "@/components/workspace/contexts";
 import { canOpen } from "@/components/dashboard/derive";
 import { useT } from "@/i18n/client";
 import { translate } from "@/i18n";
@@ -48,8 +48,10 @@ import { CaseYourMove } from "./CaseYourMove";
  * this view has: the approval line, the moves, the routing, cost and the history.
  */
 export function CaseDetailView({ caseId, raiserInactive = false, embedded = false }: { caseId: string; raiserInactive?: boolean; embedded?: boolean }) {
-  const ctx = useDemo();
-  const { S, log, href, ready, f, me, role, act, showToast, tenant, flag } = ctx;
+  const look = useLook();
+  const { S, log, href, ready, f, me, role, tenant, flag } = look;
+  const act = useAct();
+  const { showToast } = useShell();
   const router = useRouter();
   const t = useT();
   const [note, setNote] = useState("");
@@ -57,7 +59,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
   if (!ready) return embedded ? null : <PageSkeleton kind="detail" />;
   const c = S.cases.find((x) => x.id === caseId);
   // Someone else's case reads exactly like a missing one - the title is not leaked either way.
-  if (!c || !canOpen(ctx, c)) {
+  if (!c || !canOpen(look, c)) {
     if (embedded) return null;
     return (
       <div className={styles.page}>
@@ -68,7 +70,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
       </div>
     );
   }
-  const P = ctx.seed.promiseDays;
+  const P = look.seed.promiseDays;
   const extra = raisedWith(c);
   const shots = loadShots(tenant.slug, c.id); // whatever this browser kept when the case was raised
   const mine = me.userId !== null && c.fromUserId === me.userId;
@@ -77,7 +79,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
   const reasons = affected.filter((a) => a.why); // leads say why it hits their team
   // The score as the dashboard scores it, re-evaluated with every piece of new information posted since.
   const updates = rescoresOn(log, c.id);
-  const score = scoreCase({ ...c, affected: standing.length, evidence: extra.attachments, updates: updates.length }, ctx.seed.promiseDays, t);
+  const score = scoreCase({ ...c, affected: standing.length, evidence: extra.attachments, updates: updates.length }, look.seed.promiseDays, t);
   // Every desk it has been on, in order; the last one is where it is now.
   const chain = [c.handed.length ? c.handed[0].from : c.assignee, ...c.handed.map((h) => h.to)];
   if (c.escalated) chain.push(c.escalated.to);
@@ -97,7 +99,7 @@ export function CaseDetailView({ caseId, raiserInactive = false, embedded = fals
   // A draft is for the people on it, the holder of its escalated seat and (unless the idea is private) managers: anyone else gets the
   // banner's "being set up" line and no link here, and no comment box either, since the conversation goes on at the draft.
   const hiddenDraft = accepted !== undefined && isOpenDraft(accepted)
-    && !mayReadDraft(accepted, { role, userId: ctx.actorUserId }, S.cases.some((x) => accepted.sources.includes(x.id) && isPrivateIdea(x)));
+    && !mayReadDraft(accepted, { role, userId: look.actorUserId }, S.cases.some((x) => accepted.sources.includes(x.id) && isPrivateIdea(x)));
   const project = hiddenDraft ? undefined : accepted;
   const talk = flag("discussion");
 

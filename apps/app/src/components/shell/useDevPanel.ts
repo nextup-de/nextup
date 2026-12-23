@@ -2,12 +2,13 @@
 // The dev panel's own state (DevPanel.tsx): which of its two pages is open, the "Set as default" outcome, whether
 // the raise page can be filled, and the click outside that closes it.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
+import { useDemoTools, useShell, useShellState } from "@/components/workspace/contexts";
 import { DOTS_DEFAULT } from "@/features/design/dots";
 import { hasDevFill, subscribeDevFill } from "@/components/shell/devFill";
 
 export function useDevPanel() {
-  const { setDev, dots } = useDemo();
+  const { setDev } = useShell();
+  const { dots } = useDemoTools();
   const { dev } = useShellState();
   const [page, setPage] = useState<"demo" | "design">("demo");
   const [saved, setSaved] = useState<string | null>(null); // the "Set as default" outcome

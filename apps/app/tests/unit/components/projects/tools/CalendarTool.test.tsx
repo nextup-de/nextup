@@ -8,7 +8,7 @@ import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 import { CalendarTool } from "@/components/projects/tools/CalendarTool";
 
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ act: { project: {} }, S: { day: 10 }, seed: { clock: { mode: "demo" }, seats: [] }, actorUserId: "u1" }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ act: { project: {} }, S: { day: 10 }, seed: { clock: { mode: "demo" }, seats: [] }, actorUserId: "u1" })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: true }), useSend: () => () => true, teamOf: () => [], withIds: () => [] }));
 vi.mock("@/components/projects/steps/StepPanel", () => ({ StepPanel: () => null }));
 vi.mock("@/components/projects/steps/CreateStepDialog", () => ({ CreateStepDialog: () => null }));
