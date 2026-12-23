@@ -66,13 +66,14 @@ export async function companyFor(slug: string, policy: BrainPolicy, idea?: IdeaC
 // What every call sends along: the company's name, its routing map, its goals and what was raised
 // before - newest cases first, then the known problems - with the redaction for that company. A goal
 // or an earlier item marked above the ceiling stays home. With `idea` (the studio, where the
-// answer goes straight back to the author; the turn loaded it once) only the cases the author may open go out;
+// answer goes straight back to the author; the turn loaded it once) only the cases the author may open go out, and there is no state or log;
 // without it (routing at publish, a project's plan and check-in) the whole company's.
 async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany) {
   const tenant = await findTenant(slug);
   if (!tenant) return null;
-  const { seed, log, state } = idea ?? (await loadCompanyLog(slug));
-  const cases = [...(idea ? idea.cases : state.cases)].sort((a, b) => b.raisedDay - a.raisedDay);
+  const whole = idea ? null : await loadCompanyLog(slug);
+  const { seed, cases: raised } = whole ? { seed: whole.seed, cases: whole.state.cases } : idea!;
+  const cases = [...raised].sort((a, b) => b.raisedDay - a.raisedDay);
   const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" }))];
   // Directory names first ("Herr Thomas Becker" -> "Herr [role]"), then any surname after a form of address.
   const clean = (text: string) => {
@@ -99,7 +100,7 @@ async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany
     const r = texts.map(clean);
     return r.some((x) => isAboveCeiling(x, policy.ceiling)) ? null : r.map((x) => x.text);
   };
-  return { tenant, seed, known, goals, cleanAll, clean, state, log };
+  return { tenant, seed, known, goals, cleanAll, clean, state: whole?.state ?? null, log: whole?.log ?? null };
 }
 
 // What a call needs besides the gate: the company's API key (azure-openai, openai-compatible, anthropic) and,
@@ -219,8 +220,8 @@ export async function askBrainCoach(
 export async function askBrainCheckin(gate: AiGate, slug: string, caseId: string, weak: readonly string[], policy: BrainPolicy, opts: BrainOptions = {}): Promise<CheckinProposal | null> {
   if (!gate.on || !brainConfigured()) return null;
   const co = await companyFor(slug, policy);
-  const c = co?.state.cases.find((x) => x.id === caseId);
-  if (!co || !c?.discussion) return null;
+  const c = co?.state?.cases.find((x) => x.id === caseId);
+  if (!co?.log || !c?.discussion) return null;
   const roleOf = (name: string) => co.seed.people.find((p) => p.name === name)?.role ?? null;
   const said = roundSaid(c, co.log, roleOf);
   const text = co.cleanAll([c.title, c.body, c.discussion.missing, ...said.map((s) => s.text)]);

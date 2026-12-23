@@ -16,7 +16,7 @@ import { folderOf } from "@/features/files/link";
 import { FOLDER_ACTOR, folderName, folderTasks, type FolderTask } from "@/features/files/auto-folder";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
-import { appendEventRow, loadLog } from "@/lib/db/events";
+import { appendEventRow, loadLogAround } from "@/lib/db/events";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 15_000;
@@ -136,7 +136,9 @@ async function folderRound(company: Company, now = new Date()): Promise<number> 
     try {
       const { raised, decided } = await candidates(company.id, new Date(now.getTime() - WINDOW_MS));
       if (raised.length === 0 && decided.length === 0) return 0;
-      const state = reduce(await seedFor(company.slug), await loadLog(company.id));
+      // The candidates and the projects their yes opened: the same state for them as the whole log gives.
+      const seed = await seedFor(company.slug);
+      const state = reduce(seed, await loadLogAround(company.id, seed, [...raised, ...decided]));
       const decidedSet = new Set(decided);
       const opened = state.cases.flatMap((c) => (decidedSet.has(c.id) && c.decided?.answer === "yes" && c.decided.projectId ? [c.decided.projectId] : []));
       const tasks = folderTasks(state, raised, opened).slice(0, PER_ROUND);

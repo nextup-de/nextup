@@ -14,7 +14,7 @@ import type { AgentReply } from "@/features/agent/contract";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/server/demo-identity";
-import { appendEventRow } from "@/lib/db/events";
+import { appendEventRow, loadLog } from "@/lib/db/events";
 import { saveIntegration, setIntegrationOn } from "@/lib/db/integrations";
 import { ensureMovSinceDay } from "@/lib/db/rules";
 import { writeStructure } from "@/lib/db/structure-writes";
@@ -25,6 +25,12 @@ import { dispatchOnce } from "@/server/notify/dispatch";
 import { runClockOnce } from "@/server/scheduler/clock";
 import { recordedBrainFetch } from "../helpers/recorded-brain";
 import { peopleForSeats } from "./test-company";
+
+// The real loader, counted: a run that needs no log must not read it.
+vi.mock("@/lib/db/events", async (actual) => {
+  const real = await actual<typeof import("@/lib/db/events")>();
+  return { ...real, loadLog: vi.fn(real.loadLog) };
+});
 
 const db = getDb();
 const asked = new Date("2026-05-04T09:00:00Z"); // a Monday
@@ -208,6 +214,19 @@ describe("AGT daily", () => {
       expect(await events(c, "agent.ran")).toHaveLength(0);
       expect(await db.aiCall.count({ where: { companyId: c.id } })).toBe(0);
     }
+  });
+
+  it("answers from single rows, without the log, when today's run is done or the agent may not run and has no suggestion", async () => {
+    const done = await company(`${TAG}-done`, [RECORDED]);
+    const f = recordedBrainFetch("agent");
+    expect(await runAgentForCompany(done, on(QUIET_DAY), { fetch: f })).toMatchObject({ projectsRun: 1 });
+    const off = await company(`${TAG}-none`, [RECORDED], { ai: false });
+    vi.mocked(loadLog).mockClear();
+    expect(await runAgentForCompany(done, on(QUIET_DAY), { fetch: f })).toEqual({ expired: 0, projectsRun: 0, suggestionsMade: 0, skipped: "done" });
+    expect(await runAgentForCompany(off, on(QUIET_DAY), { fetch: f })).toMatchObject({ expired: 0, projectsRun: 0, suggestionsMade: 0, refused: expect.any(String) });
+    expect(loadLog).not.toHaveBeenCalled();
+    await runAgentForCompany(done, on(QUIET_DAY + 1), { fetch: f });
+    expect(loadLog).toHaveBeenCalled();
   });
 
   it("two workers at once make one model call and one suggestion per input", async () => {
