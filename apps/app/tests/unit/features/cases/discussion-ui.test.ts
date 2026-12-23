@@ -7,7 +7,8 @@ import {
   scoreVersions, versionReader, weakDials, withDiscussion,
 } from "@/features/cases/discussion";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
-import { lifeSteps, measuredLabel, mineRow } from "@/features/cases/rows";
+import { lifeSteps, measuredLabel } from "@/features/cases/mine/life-steps";
+import { mineRow } from "@/features/cases/mine/mine-row";
 import { meFor } from "@/features/auth/identity";
 import { LOCAL_SEED } from "@/features/demo";
 import { PEOPLE, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";

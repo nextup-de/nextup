@@ -15,7 +15,8 @@ import { caseActions, questionOpen, reviseThenAnswer } from "@/features/cases/ca
 import { noBlockOf } from "@/features/cases/raiser-view";
 import { roundState, scoreVersions, versionReader } from "@/features/cases/discussion";
 import type { ReducedCase } from "@/features/cases/reducer";
-import { projectStatus, raisedWith } from "@/features/cases/rows";
+import { projectStatus } from "@/features/cases/mine/life-steps";
+import { raisedWith } from "@/features/cases/rows";
 import { onDeskOf } from "@/features/cases/selectors";
 import { ideaContext } from "@/features/ideas/drafts";
 import { projectLabel, projectOfCase } from "@/features/projects/selectors";
@@ -46,7 +47,9 @@ export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: bo
     return (
       <div className={styles.banner} data-tone="no" role="note" aria-label={t("caseSee.statusMerged")} data-testid="merged-into">
         <span className={styles.bannerTag}>{t("caseSee.statusMerged")}</span>
-        <span>{into.to ? <Link href={into.to} className={styles.bannerLink}>{t("caseSee.mergedInto", { title: into.title ?? "" })}</Link> : t("caseSee.mergedInto", { title: t("loopCase.aCase") })}{c.merged.note ? " — " + c.merged.note : ""}</span>
+        <span>{into.to
+          ? <Link href={into.to} className={styles.bannerLink}>{t("caseSee.mergedInto", { title: into.title ?? "" })}</Link>
+          : t("caseSee.mergedInto", { title: t("loopCase.aCase") })}{c.merged.note ? " — " + c.merged.note : ""}</span>
       </div>
     );
   }
@@ -76,18 +79,29 @@ export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: bo
   const line = draft && hidden ? beingSetUpLine(draft, seed.seats, names.roleTitle) : null;
   const panel = draft ? raiserDraftPanel(draft, actorUserId, c.fromUserId) : null;
   if (quiet && dec.answer === "yes" && c.fromUserId !== null && c.fromUserId === actorUserId) {
-    return draft && panel?.show ? <Fold summary={t("loopCase.draftPanel")} name="draft-raiser"><RaiserDraftPanel projectId={draft.id} panel={panel} comment={act.project.comment} /></Fold> : null;
+    return draft && panel?.show ? (
+      <Fold summary={t("loopCase.draftPanel")} name="draft-raiser">
+        <RaiserDraftPanel projectId={draft.id} panel={panel} comment={act.project.comment} />
+      </Fold>
+    ) : null;
   }
   return (
     <>
     <div className={styles.banner} data-tone={dec.answer === "yes" ? "yes" : "no"} role="note" aria-label={t("dashboard.loopArchived")}>
       <span className={styles.bannerTag}>{t("dashboard.loopArchived")}</span>
       {line && draft ? (
-        <span data-testid="draft-being-set-up">{t("projectDraft.beingSetUp", { role: line.role || draft.lead, date: line.startDay === null ? t("loopCase.draftNoStart") : f(line.startDay) })}</span>
+        <span data-testid="draft-being-set-up">
+          {t("projectDraft.beingSetUp", {
+            role: line.role || draft.lead, date: line.startDay === null ? t("loopCase.draftNoStart") : f(line.startDay),
+          })}
+        </span>
       ) : dec.answer === "yes" ? (
         <span>
           {draft ? t("projectDraft.title") : t("dashboard.loopAccepted", { when, by: dec.by })}
-          {p ? <> → <Link href={href("/projects/" + p.id)} className={styles.bannerLink}>{projectLabel(p)} {p.title}</Link> · {projectStatus(p.status, locale)}</> : null}
+          {p ? <>
+            {" → "}<Link href={href("/projects/" + p.id)} className={styles.bannerLink}>{projectLabel(p)} {p.title}</Link>
+            {" · "}{projectStatus(p.status, locale)}
+          </> : null}
         </span>
       ) : null}
     </div>
@@ -97,17 +111,22 @@ export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: bo
 }
 
 // The raiser of the case, not on the draft: what the lead wrote down of the goal, and one comment box.
-function RaiserDraftPanel({ projectId, panel, comment }: { projectId: string; panel: RaiserDraftPanelData; comment: (projectId: string, text: string) => void }) {
+type RaiserDraftPanelProps = { projectId: string; panel: RaiserDraftPanelData; comment: (projectId: string, text: string) => void };
+function RaiserDraftPanel({ projectId, panel, comment }: RaiserDraftPanelProps) {
   const t = useT();
   const [text, setText] = useState("");
-  const rows = ([[t("loopCase.draftGoal"), panel.goal], [t("loopCase.draftDoneWhen"), panel.doneWhen], [t("loopCase.draftBrief"), panel.brief]] as [string, string | null][]).filter(([, v]) => v);
+  const facts: [string, string | null][] = [
+    [t("loopCase.draftGoal"), panel.goal], [t("loopCase.draftDoneWhen"), panel.doneWhen], [t("loopCase.draftBrief"), panel.brief],
+  ];
+  const rows = facts.filter(([, v]) => v);
   return (
     <section aria-label={t("loopCase.draftPanel")} data-testid="draft-raiser-panel">
       {rows.map(([k, v]) => <p key={k} className={styles.missing}><span className={styles.k}>{k}</span>{v}</p>)}
       {panel.canComment && (
         <form onSubmit={(e) => { e.preventDefault(); const v = text.trim(); if (!v) return; comment(projectId, v); setText(""); }}>
           <label htmlFor={"draft-comment-" + projectId} className={styles.k}>{t("loopCase.draftComment")}</label>
-          <textarea id={"draft-comment-" + projectId} className={`${styles.field} ${styles.area}`} value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+          <textarea id={"draft-comment-" + projectId} className={`${styles.field} ${styles.area}`} value={text} rows={3}
+            onChange={(e) => setText(e.target.value)} />
           <button type="submit" className="nh-btn nh-btn-secondary nh-btn-sm" disabled={!text.trim()}>{t("loopCase.draftSend")}</button>
         </form>
       )}
@@ -130,15 +149,18 @@ export function DiscussionPanel({ c }: { c: ReducedCase }) {
   const live = c.status === "discussion";
   const holder = live && (role === "manager" || onDeskOf(c, me));
   const people = [c.from, ...d.invited];
+  const tail = rs.late ? t("dashboard.loopCheckinLate", { n: -rs.left }) : t("dashboard.loopNextCheckin", { date: f(rs.dueDay) });
   return (
     <section aria-label={t("dashboard.loopDiscussion")}>
     <SectionCard title={t("dashboard.loopDiscussion")} name="discussion" action={live ? (rs.ready
       ? <span className={styles.round}>{t("dashboard.loopReadyToDecide")}</span>
-      : <span className={styles.round} data-late={rs.late ? "true" : undefined}>{t("dashboard.loopRound", { round: rs.round, of: rs.of, tail: rs.late ? t("dashboard.loopCheckinLate", { n: -rs.left }) : t("dashboard.loopNextCheckin", { date: f(rs.dueDay) }) })}</span>) : undefined}>
+      : <span className={styles.round} data-late={rs.late ? "true" : undefined}>{t("dashboard.loopRound", { round: rs.round, of: rs.of, tail })}</span>) : undefined}>
       {d.missing && <p className={styles.missing}><span className={styles.k}>{t("dashboard.loopMissing")}</span>{d.missing}</p>}
       <div className={styles.people}>
         {people.map((n, i) => (
-          <span key={n} className={styles.who}><PersonFace name={n} size="sm" />{n}{i === 0 && <span className={styles.whoNote}>{t("dashboard.loopRaisedIt")}</span>}</span>
+          <span key={n} className={styles.who}>
+            <PersonFace name={n} size="sm" />{n}{i === 0 && <span className={styles.whoNote}>{t("dashboard.loopRaisedIt")}</span>}
+          </span>
         ))}
       </div>
       <span className={styles.small}>{t("dashboard.loopStartedBy", { by: d.by, date: f(d.startedDay), n: S.rules.discussEveryDays, rounds: rs.of })}</span>
@@ -147,7 +169,11 @@ export function DiscussionPanel({ c }: { c: ReducedCase }) {
           {d.rounds.map((r) => (
             <li key={r.round} className={styles.checkin}>
               <div className={styles.checkinHead}>
-                <span className={styles.checkinTitle}>{t("dashboard.loopCheckinTitle", { round: r.round, next: r.next === "decide" ? t("dashboard.loopReadyLc") : t("dashboard.loopAnotherRound") })}</span>
+                <span className={styles.checkinTitle}>
+                  {t("dashboard.loopCheckinTitle", {
+                    round: r.round, next: r.next === "decide" ? t("dashboard.loopReadyLc") : t("dashboard.loopAnotherRound"),
+                  })}
+                </span>
                 <span className={styles.small}>{r.by} · {f(r.day)}</span>
               </div>
               {r.open.length > 0 && <div className={styles.open}>{r.open.map((o) => <span key={o} className={styles.openTag}>{o}</span>)}</div>}
@@ -158,10 +184,18 @@ export function DiscussionPanel({ c }: { c: ReducedCase }) {
       )}
       {live && caseActions(c, me, role, S).declineInvite && (
         <div className={styles.actions}>
-          {!leaving ? <button type="button" className={styles.soft} data-testid="discussion-not-for-me" onClick={() => setLeaving(true)}>{t("loopCase.notForMe")}</button> : (
+          {!leaving ? (
+            <button type="button" className={styles.soft} data-testid="discussion-not-for-me" onClick={() => setLeaving(true)}>
+              {t("loopCase.notForMe")}
+            </button>
+          ) : (
             <>
-              <input className={styles.field} value={leaveWhy} onChange={(e) => setLeaveWhy(e.target.value)} maxLength={300} aria-label={t("loopCase.notForMeWhy")} placeholder={t("loopCase.notForMeWhy")} autoFocus />
-              <button type="button" className={styles.primary} data-testid="discussion-not-for-me-send" onClick={() => { act.declineInvite(c.id, leaveWhy.trim() || undefined); setLeaving(false); setLeaveWhy(""); }}>{t("loopCase.notForMeSend")}</button>
+              <input className={styles.field} value={leaveWhy} onChange={(e) => setLeaveWhy(e.target.value)} maxLength={300}
+                aria-label={t("loopCase.notForMeWhy")} placeholder={t("loopCase.notForMeWhy")} autoFocus />
+              <button type="button" className={styles.primary} data-testid="discussion-not-for-me-send"
+                onClick={() => { act.declineInvite(c.id, leaveWhy.trim() || undefined); setLeaving(false); setLeaveWhy(""); }}>
+                {t("loopCase.notForMeSend")}
+              </button>
               <button type="button" className={styles.soft} onClick={() => setLeaving(false)}>{t("common.cancel")}</button>
             </>
           )}
@@ -190,18 +224,23 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
   const [body, setBody] = useState(c.body);
   const versions = versionsOf(look, c);
   // The raiser of an undecided case that is neither withdrawn nor merged; a discussion has the same Revise here.
-  const canRevise = (caseActions(c, look.me, look.role, look.S).revise || (mine && c.status === "discussion" && !c.decided && c.withdrawn === null && c.merged === null));
+  const ownInTalk = mine && c.status === "discussion" && !c.decided && c.withdrawn === null && c.merged === null;
+  const canRevise = caseActions(c, look.me, look.role, look.S).revise || ownInTalk;
   if (versions.length < 2 && !canRevise) return null;
   const now = versions[versions.length - 1];
   // The draft scored live, against the version it would follow.
-  const read = versionReader(ideaContext(look.seed.routes, look.seed.goals, look.S.cases, look.seed.spend), c.id, { affected: standingOn(look, c), attachments: raisedWith(c).attachments });
+  const context = ideaContext(look.seed.routes, look.seed.goals, look.S.cases, look.seed.spend);
+  const read = versionReader(context, c.id, { affected: standingOn(look, c), attachments: raisedWith(c).attachments });
   const draft = editing ? scoreVersions([now, { ...now, version: now.version + 1, title, body, overall: null }], read)[1] : null;
   const changed = body.trim() !== c.body.trim() || title.trim() !== c.title.trim();
   const post = async () => {
     if (!draft || !changed || !body.trim()) return;
     // A new version while a question is open also answers it, once the revision went through.
     const ok = await reviseThenAnswer(
-      { revise: () => act.revise(c.id, body.trim(), title.trim() !== c.title ? title.trim() : undefined, draft.score), answer: (text) => act.answer(c.id, text) },
+      {
+        revise: () => act.revise(c.id, body.trim(), title.trim() !== c.title ? title.trim() : undefined, draft.score),
+        answer: (text) => act.answer(c.id, text),
+      },
       draft.version, questionOpen(c),
     );
     if (!ok) return;
@@ -211,7 +250,8 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
   const open = () => { setTitle(c.title); setBody(c.body); setEditing(true); };
   return (
     <section aria-label={t("dashboard.loopVersions")}>
-    <SectionCard title={t("dashboard.loopVersions")} name="versions" action={canRevise && !editing ? <button type="button" className={styles.soft} onClick={open}>{t("dashboard.loopRevise")}</button> : undefined}>
+    <SectionCard title={t("dashboard.loopVersions")} name="versions"
+      action={canRevise && !editing ? <button type="button" className={styles.soft} onClick={open}>{t("dashboard.loopRevise")}</button> : undefined}>
       <ol className={styles.versions}>
         {versions.map((v, i) => {
           const before = versions[i - 1];
@@ -225,7 +265,9 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
               </span>
               <span className={styles.vScore}>
                 {v.score}
-                {before && delta !== 0 && <span className={styles.delta} data-down={delta < 0 ? "true" : undefined}>{delta > 0 ? "▲" : "▼"} {Math.abs(delta)}</span>}
+                {before && delta !== 0 && (
+                  <span className={styles.delta} data-down={delta < 0 ? "true" : undefined}>{delta > 0 ? "▲" : "▼"} {Math.abs(delta)}</span>
+                )}
               </span>
             </li>
           );
@@ -246,12 +288,15 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
           <div className={styles.dials}>
             {draft.dials.map((d) => {
               const was = now.dials.find((x) => x.key === d.key)?.value ?? d.value;
-              return <span key={d.key} className={styles.dial} data-up={d.value > was ? "true" : undefined}>{d.label} {d.value}{d.value > was ? " ▲" : d.value < was ? " ▼" : ""}</span>;
+              const way = d.value > was ? " ▲" : d.value < was ? " ▼" : "";
+              return <span key={d.key} className={styles.dial} data-up={d.value > was ? "true" : undefined}>{d.label} {d.value}{way}</span>;
             })}
           </div>
           <span className={styles.small}>{t("dashboard.loopScoreLine", { from: now.score, to: draft.score })}</span>
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={post} disabled={!changed || !body.trim()}>{t("dashboard.loopPostV", { version: draft.version })}</button>
+            <button type="button" className={styles.primary} onClick={post} disabled={!changed || !body.trim()}>
+              {t("dashboard.loopPostV", { version: draft.version })}
+            </button>
             <button type="button" className={styles.soft} onClick={() => setEditing(false)}>{t("common.cancel")}</button>
           </div>
         </div>

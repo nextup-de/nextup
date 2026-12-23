@@ -6,7 +6,7 @@ import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/feature
 import { APP_EVENT_TYPES } from "@/features/cases/persist";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
-import { mineRow } from "@/features/cases/rows";
+import { mineRow } from "@/features/cases/mine/mine-row";
 import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { dueNow } from "@/features/clock/due";
 import { LOCAL_SEED } from "@/features/demo";
