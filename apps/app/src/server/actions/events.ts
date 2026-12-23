@@ -152,7 +152,8 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   const pub = draftId ? await draftToPublish(slug, viewer, draftId) : null;
   if (draftId && !pub) return { ok: false, error: t("cases.actionDraftClosed") };
   // The check above read the log before this transaction. Two people deciding at the same moment both pass it, so it is made
-  // again under the case's lock (both cases' for a merge or a link), as an approval's answer is; what the server stamped rests on the same facts it asks for.
+  // again under the case's lock (both cases' for a merge or a link), as an approval's answer is; what the server stamped
+  // rests on the same facts it asks for.
   const asked = payload;
   const along = async (tx: Tx) => {
     if (target !== null) {
