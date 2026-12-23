@@ -6,7 +6,7 @@ import { toolIcon } from "@/features/projects/page-wizard";
 import type { ProjectPage } from "@/features/projects/types";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
-import { Glyph } from "../page/AddPageDialog";
+import { Glyph } from "../page/Glyph";
 import { toolKey, type SetupPage } from "./setupWindow";
 import styles from "./SetupDialog.module.css";
 import type { SetupState } from "./useSetupDialog";
