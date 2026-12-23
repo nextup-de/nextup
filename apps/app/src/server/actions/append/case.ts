@@ -124,7 +124,8 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
     if (!other || !c.target) return { ok: true, payload };
     // Somebody may merge or withdraw either case before this event is written, so both are locked and asked again then.
     const own = c.target;
-    const refusal = async (tx: Tx) => (c.type === "case.merged" && (await deps.mergedInto(c.companyId, own, tx)) ? translate(c.locale, "cases.permMerge") : null);
+    const refusal = async (tx: Tx) =>
+      c.type === "case.merged" && (await deps.mergedInto(c.companyId, own, tx)) ? translate(c.locale, "cases.permMerge") : null;
     return { ok: true, payload, second: { id: other.id, refusal } };
   }
 
