@@ -8,7 +8,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/server/actions/settings/approvals", () => ({ saveApprovalsAction: vi.fn(), saveRoutingReviewAction: vi.fn(), saveFallbackRoleAction: vi.fn() }));
 vi.mock("@/server/actions/settings/org", () => ({ moveRouteAction: vi.fn(), removeRouteAction: vi.fn(), saveRouteAction: vi.fn() }));
 
-import { ApprovalsSettings, type CouncilView } from "@/components/settings/ApprovalsSettings";
+import { ApprovalsSettings } from "@/components/settings/ApprovalsSettings";
+import type { CouncilView } from "@/components/settings/useApprovalsForm";
 import { FallbackRoleForm } from "@/components/settings/FallbackRoleForm";
 import { RoutingEditor } from "@/components/settings/RoutingEditor";
 import { roleOptionsOf, SAMPLE_APPROVAL_CONFIG } from "@/features/approvals/settings-form";
