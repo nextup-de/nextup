@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { importPlan, importedPageId } from "@/features/projects/page-undo";
-import type { PageInput, ToolChange } from "@/components/dashboard/demo/project-acts";
+import type { PageInput, ToolChange } from "@/components/workspace/acts/project-acts";
 import type { PageIconKey, ReducedProject, ToolKind } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { ideaPagesId, useProjectPages } from "../projectPagesPreview";

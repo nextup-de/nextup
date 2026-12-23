@@ -1,7 +1,7 @@
 // The SCIM user operations. Every write goes through applyDirectoryDelta(companyId, "scim", page, now)
 // with a page of one entry, or removedExternalIds for a delete. No name, email or personnel number is logged.
 import type { DirectoryEntry } from "@nextup/contracts/public";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import { isConsoleAdmin } from "@/server/console-admin";
@@ -15,6 +15,7 @@ import {
 import { recordAudit, tokenActor } from "@/server/audit/record";
 import type { ResolvedToken } from "@/lib/db/tokens";
 import { sameText } from "@/lib/db/exact-match";
+import { isUniqueClash } from "@/lib/db/unique";
 
 const USER_SELECT = { id: true, email: true, name: true, active: true, line: true, dept: true, managerId: true } as const;
 const LINKS = { where: { provider: "scim", issuer: SCIM_LINK_ISSUER }, select: { subject: true } } as const;
@@ -66,7 +67,7 @@ async function apply(token: ResolvedToken, entry: DirectoryEntry | null, removed
     await audit(token, counts);
     return counts;
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") throw new ScimFailure(409, "uniqueness", "Another request created this user first.");
+    if (isUniqueClash(err)) throw new ScimFailure(409, "uniqueness", "Another request created this user first.");
     throw err;
   }
 }

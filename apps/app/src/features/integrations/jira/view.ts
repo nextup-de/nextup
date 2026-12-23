@@ -1,5 +1,5 @@
 // The Integration row as the screens need it (JiraStatusView). Pure: the row's facts in, plain values out.
-import { parseJiraSettings } from "./settings";
+import { jiraAccountOf, parseJiraSettings } from "./settings";
 import type { JiraAccount, JiraStatusView } from "./types";
 
 /** The non-secret facts of an Integration row for system "jira" (lib/db/integrations IntegrationInfo fits). */
@@ -16,12 +16,6 @@ export type IntegrationFacts = {
 };
 
 const iso = (d: Date | null): string | null => (d ? d.toISOString() : null);
-
-const accountOf = (v: unknown): JiraAccount | null => {
-  if (typeof v !== "object" || v === null) return null;
-  const a = v as Record<string, unknown>;
-  return typeof a.id === "string" && typeof a.name === "string" ? { id: a.id, name: a.name } : null;
-};
 
 /** Did Jira refuse the token? The sync stores a failed call as "<http status> <reason>". */
 export const isTokenError = (lastError: string | null): boolean => lastError !== null && /^(401|403)\b/.test(lastError);
@@ -45,7 +39,7 @@ export function jiraStatusView(row: IntegrationFacts | null): JiraStatusView {
     projectKey: settings?.projectKey ?? null,
     hasToken: row.hasSecret,
     hasWebhookSecret: row.hasWebhookSecret,
-    account: accountOf(row.account),
+    account: jiraAccountOf(row.account),
     lastRunAt: iso(row.lastRunAt),
     lastOkAt: iso(row.lastOkAt),
     lastError: row.lastError,

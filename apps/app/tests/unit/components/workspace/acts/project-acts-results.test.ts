@@ -1,8 +1,8 @@
 // RES-P1 (B2): the demo's project acts for "A result that closes properly" emit exactly the decided events (plan RES, D13, D14, D16, D19, D24).
 // Fixed literals, a recording emit; never reduce().
 import { describe, expect, it } from "vitest";
-import type { ActDeps, Emit } from "@/components/dashboard/demo/act-deps";
-import { projectActs } from "@/components/dashboard/demo/project-acts";
+import type { ActDeps, Emit } from "@/components/workspace/acts/act-deps";
+import { projectActs } from "@/components/workspace/acts/project-acts";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { Seed } from "@/features/demo/types";

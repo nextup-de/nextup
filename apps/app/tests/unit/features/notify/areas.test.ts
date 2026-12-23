@@ -9,7 +9,6 @@ import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";
 import { LOOP_TYPES, planNotices } from "@/features/notify/plan";
 import { REMINDER_KINDS } from "@/features/notify/templates";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import snapshot from "../../helpers/registry-snapshots/notices.json";
 import { FIXTURE_EVENTS, fixtureCtx } from "./areas-fixture";
 
@@ -31,13 +30,12 @@ describe("REG notices split", () => {
     expect(FOLLOWS).toEqual(snapshot.follows);
     expect(sorted(REMINDER_KINDS)).toEqual(snapshot.reminderKinds);
     expect(sorted(DUTY_TEMPLATES)).toEqual(snapshot.dutyTemplates);
-    expect(sorted(LOOP_MAIL_TYPES)).toEqual(snapshot.loopMailTypes);
   });
 
   it("each area file exports the names of D10, and the overload area declares OVL's lists and nothing else", () => {
     const areas = { CASE: kase, PROJECT: project, AGENT: agent, APPROVAL: approval, OVERLOAD: overload } as Record<string, Record<string, unknown>>;
     for (const [name, mod] of Object.entries(areas)) {
-      for (const part of ["LOOP_TYPES", "LOOP_TEMPLATES", "FOLLOWS", "REMINDER_KINDS", "REMINDER_TEXTS", "REMINDER_AUDIENCE", "DUTY_TEMPLATES", "LOOP_MAIL_TYPES"]) {
+      for (const part of ["LOOP_TYPES", "LOOP_TEMPLATES", "FOLLOWS", "REMINDER_KINDS", "REMINDER_TEXTS", "REMINDER_AUDIENCE", "DUTY_TEMPLATES"]) {
         expect(mod, `${name}_${part}`).toHaveProperty(`${name}_${part}`);
       }
     }
@@ -45,7 +43,6 @@ describe("REG notices split", () => {
     // texts or audiences until OVL-N1.
     expect(overload.OVERLOAD_LOOP_TYPES).toEqual(["person.away", "desk.overloaded", "desk.covered", "desk.cleared", "org.seat.vacant"]);
     expect(overload.OVERLOAD_LOOP_TEMPLATES).toEqual(["loop.person.away", "loop.desk.overloaded", "loop.desk.covered", "loop.desk.cleared"]);
-    expect(overload.OVERLOAD_LOOP_MAIL_TYPES).toEqual(["person.away", "desk.overloaded", "desk.covered", "desk.cleared", "org.seat.vacant"]);
     expect(overload.OVERLOAD_DUTY_TEMPLATES).toEqual(["loop.org.seat.vacant"]);
     expect(Object.keys(overload.OVERLOAD_FOLLOWS).sort()).toEqual(overload.OVERLOAD_LOOP_TEMPLATES.slice().sort());
     expect(Object.values(overload.OVERLOAD_FOLLOWS)).toEqual(overload.OVERLOAD_LOOP_TEMPLATES.map(() => "loop.case.decided"));
@@ -54,13 +51,11 @@ describe("REG notices split", () => {
     // The approval area (plan GAT): three loop notices, three duty reminders; their texts and audiences exist for every kind, the real audiences come with GAT-C1.
     expect(approval.APPROVAL_LOOP_TYPES).toEqual(["case.reviewed", "case.provisional", "case.approval"]);
     expect(approval.APPROVAL_LOOP_TEMPLATES).toEqual(["loop.case.reviewed", "loop.case.provisional", "loop.case.approval"]);
-    expect(approval.APPROVAL_LOOP_MAIL_TYPES).toEqual(["case.reviewed", "case.provisional", "case.approval"]);
     expect(approval.APPROVAL_REMINDER_KINDS).toEqual(["review", "approval", "council", "step"]); // step: a step before the yes (30 Nov 2026)
     expect(approval.APPROVAL_DUTY_TEMPLATES).toEqual(["reminder.review", "reminder.approval", "reminder.council", "reminder.step"]);
     // The agent area (plan AGT): one loop notice, an accepted Unblock; no reminders, no duty notices.
     expect(agent.AGENT_LOOP_TYPES).toEqual(["agent.accepted"]);
     expect(agent.AGENT_LOOP_TEMPLATES).toEqual(["loop.agent.accepted"]);
-    expect(agent.AGENT_LOOP_MAIL_TYPES).toEqual(["agent.accepted"]);
     expect(agent.AGENT_FOLLOWS).toEqual({ "loop.agent.accepted": "loop.project.member" });
     for (const none of [agent.AGENT_REMINDER_KINDS, agent.AGENT_DUTY_TEMPLATES]) expect(none).toEqual([]);
     for (const none of [agent.AGENT_REMINDER_TEXTS, agent.AGENT_REMINDER_AUDIENCE]) expect(Object.keys(none)).toEqual([]);

@@ -1,6 +1,7 @@
 // The setup overview: every phase, who owns it, how far it is. Pure: server/setup-overview.ts reads the
 // facts on every load, this file decides. Nothing here is stored. Each line names a message and its
 // values, and the sentence is built at render. Times are ISO strings; the component formats them.
+import type { ContextStatus } from "@/features/settings/context-draft";
 import type { MessageKey } from "@/i18n";
 import type { ConnectorStatus } from "@/features/connectors/status";
 import { blockers, goLiveChecks, type CheckKey, type GoLiveCheck, type GoLiveInput, type LineValues } from "@/features/pilot/go-live";
@@ -11,9 +12,6 @@ import { setupStep, type SetupCounts, type SetupStep } from "./sections";
 export type PhaseKey = "server" | "signIn" | "connectors" | "context" | "company" | "open";
 export type PhaseStatus = "done" | "yourTurn" | "waiting" | "problem" | "notUsed";
 export type PhaseOwner = "nextupAndIt" | "customerIt" | "system" | "pilotLead" | "customerAdmin";
-
-/** The context run's state, as server/setup-context.ts reports it. */
-export type ContextStatus = "notUsed" | "idle" | "running" | "ready" | "failed";
 
 /**
  * Who is looking. A manager works the company phases, a stack admin the IT phases, someone who is both

@@ -16,7 +16,6 @@ import { LOOP_TYPES } from "@/features/notify/plan";
 import { baselineNeedsConfirm, DROP_WHY_MAX, HELP_TEXT_MAX, openStepsOf, QUESTION_WHY_MAX, recognitionDueDay, revisionMatches, rewardPossible } from "@/features/projects/result";
 import type { Baseline, ReducedProject, Step } from "@/features/projects/types";
 import { createT } from "@/i18n";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: LOCAL_SEED.routes, promiseDays: PROMISE_DAYS, seats: LOCAL_SEED.seats };
 let n = 0;
@@ -33,7 +32,6 @@ describe("RES scaffold", () => {
       expect(NOTIFY_GROUPS.loop, template).toContain(template);
       expect(followsTemplate(template), template).toBe("loop.project.measured");
       expect(LOOP_TYPES.has(template.slice("loop.".length) as CaseEventType), template).toBe(true);
-      expect(LOOP_MAIL_TYPES.has(template.slice("loop.".length) as CaseEventType), template).toBe(true);
     }
     expect(followsTemplate("reminder.reward")).toBe("reminder.confirm");
   });
@@ -127,7 +125,7 @@ describe("RES scaffold", () => {
   it("the projectResult keys are in both languages", () => {
     const en = createT("en");
     const de = createT("de");
-    for (const key of ["recognitionDue", "stalledColumn", "permDoneOpenSteps", "permStartNeedsConfirm", "measureSendBack", "askSponsor", "baselineWaits", "dropped"] as const) {
+    for (const key of ["recognitionDue", "stalledColumn", "permDoneOpenSteps", "permStartNeedsConfirm", "measureSendBack", "askSponsor", "dropped"] as const) {
       expect(en(`projectResult.${key}`, { date: "d", label: "l", why: "w" }), key).not.toBe("");
       expect(de(`projectResult.${key}`, { date: "d", label: "l", why: "w" }), key).not.toBe("");
     }

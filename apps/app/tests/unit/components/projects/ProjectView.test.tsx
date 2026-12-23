@@ -72,7 +72,7 @@ it("PGB page shell: flag on removes tabs, resolves the page and never reads brow
   expect(render("board")).toContain('data-page="steps"');
 });
 
-// The demo has no runtime flag switch (DemoProvider reads tenant.flags); this is the task's component-test fallback.
+// The demo has no runtime flag switch (WorkspaceProvider reads tenant.flags); this is the task's component-test fallback.
 it("PGB legacy tabs: flag off preserves overview, board, team, results, activity and files", () => {
   mocks.ctx.flag = (key: string) => key !== "projectPages";
   for (const [tab, contents] of [

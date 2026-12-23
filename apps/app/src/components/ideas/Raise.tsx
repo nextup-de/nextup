@@ -11,7 +11,7 @@
 //
 // The conversation, the drafts, the benchmark and publishing are the idea studio's (studio/useIdeaStudio.ts).
 // Kept per page, not in the draft: who sees it, pins, "not sure" answers and idea edits are stand-ins
-// (raisePreview.ts, RAISE-FOR-KEVIN.txt). The receiver is a desk chosen in the publish window (RaisePublish.tsx). What is open here - the conversation, the view, unsent text -
+// (raisePreview.ts). The receiver is a desk chosen in the publish window (RaisePublish.tsx). What is open here - the conversation, the view, unsent text -
 // is kept per company and person (lib/use-kept.ts): a visit to the dashboard and back finds it as it was.
 //
 // `script`: the static demo (app/demo, no company behind it) - the demo controls fill the demo script's

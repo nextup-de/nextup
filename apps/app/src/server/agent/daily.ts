@@ -15,7 +15,7 @@ import { AGENT_HOUR, AGENT_INTERVAL_MS, AGENT_TIMEOUT_MS, SUGGESTION_EXPIRE_DAYS
 import type { AgentProjectRun, AgentRunOutcome, AgentSuggestionKind, SuggestionText } from "@/features/agent/types";
 import type { CaseEventType } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
-import { berlinDate, isWorkday } from "@/features/clock/calendar";
+import { berlinDate, berlinHour, isWorkday } from "@/features/clock/calendar";
 import { checkInDayOf } from "@/features/projects/rhythm";
 import type { ReducedProject } from "@/features/projects/types";
 import { isEnabled } from "@/server/flags";
@@ -34,10 +34,6 @@ import { intervalOf } from "@/lib/utils/interval";
 const AGENT_ACTOR = "system:agent";
 const AGENT_SOURCE = "agent";
 const LOCK_NAME = "agt";
-
-/** The hour (Europe/Berlin) of `now`. */
-const berlinHour = (now: Date): number =>
-  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(now));
 
 export type AgentCompanyRow = { id: string; slug: string; stage: string; seedJson: unknown };
 export type AgentRunOptions = {

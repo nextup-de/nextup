@@ -21,6 +21,11 @@ export function berlinDate(date: Date): string {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
+const berlinHourFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" });
+
+/** The hour (0 to 23, Europe/Berlin) of an instant. */
+export const berlinHour = (date: Date): number => Number(berlinHourFormat.format(date));
+
 const holidayCache = new Map<string, Set<string>>();
 
 function holidaySet(year: number, region: Region): Set<string> {

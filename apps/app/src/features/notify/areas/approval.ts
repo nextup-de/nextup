@@ -1,6 +1,6 @@
 // The approval area of the notify registries: the review and approval events that mail, the three duty reminders
 // with their audiences and texts, and which template a person's existing switch covers. Review and approvals add to this file, never to the composers (plan.ts, digest.ts,
-// templates.ts, channels.ts, server/loop-notice.ts). The loop notices themselves are built in features/loop/notice/approval.ts. The final yes and an
+// templates.ts, channels.ts). The loop notices themselves are built in features/loop/notice/approval.ts. The final yes and an
 // approval's no are told by the existing case.decided notices. Roles, not people: a reminder goes to the holders of a seat's role, the lead and the
 // decider by user id; no notice names who voted how.
 import { usersOfRole } from "@/features/auth/identity";
@@ -83,4 +83,3 @@ export const APPROVAL_REMINDER_AUDIENCE: Record<ApprovalReminderKind, ReminderAu
 
 /** The reminders nobody can switch off. */
 export const APPROVAL_DUTY_TEMPLATES = ["reminder.review", "reminder.approval", "reminder.council", "reminder.step"] as const;
-export const APPROVAL_LOOP_MAIL_TYPES = ["case.reviewed", "case.provisional", "case.approval"] as const;

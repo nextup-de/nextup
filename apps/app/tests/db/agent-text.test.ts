@@ -7,7 +7,7 @@ import { SEED } from "@/features/demo/seed";
 import { AGENT_TEXT_MAX, deleteAgentTextsBefore, loadAgentTexts, newAgentTextId, saveAgentText } from "@/lib/db/agent-text";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
-import { countRemovable, runRetention, saveRetentionRule } from "@/lib/db/retention";
+import { countRemovable, runRetention } from "@/lib/db/retention";
 
 const db = getDb();
 const DAY = 86_400_000;
@@ -66,8 +66,7 @@ describe("AGT text", () => {
   });
 
   it("the nightly retention deletes texts older than the assist_turns rule and counts them, in this company only", async () => {
-    await saveRetentionRule(acme, "assist_turns", 30, null);
-    await saveRetentionRule(globex, "assist_turns", 700, null);
+    for (const [companyId, keepDays] of [[acme, 30], [globex, 700]] as const) await db.retentionRule.create({ data: { companyId, kind: "assist_turns", keepDays } });
     const old = await textAged(acme, "suggestion", "Old suggestion", 31);
     const older = await textAged(acme, "plan", "Old plan", 400);
     const kept = await textAged(acme, "suggestion", "Recent suggestion", 29);

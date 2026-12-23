@@ -2,7 +2,7 @@
 // The mail holds the four numbers with their baseline and a count of units shown and hidden; never a unit
 // number. The server side (server/notify/pilot-report.ts) decides who and writes the rows.
 import type { CalendarSpec } from "@/features/clock";
-import { berlinDate, isWorkday } from "@/features/clock/calendar";
+import { berlinDate, berlinHour, isWorkday } from "@/features/clock/calendar";
 import type { PilotMetric, PilotMetricKey, PilotReport } from "@/features/metrics/types";
 import { addDays, isoWeekNumber, mondayOf, type PilotWeek } from "@/features/pilot/weeks";
 import { formatDate, formatNumber } from "@/i18n/format";
@@ -17,9 +17,6 @@ export const isoWeekLabel = (monday: string): string =>
 
 /** The key of one person's mail for one report week: a second run writes nothing new. */
 export const pilotReportKey = (monday: string, userId: string): string => `pilot:${isoWeekLabel(monday)}:${userId}`;
-
-const berlinHour = (now: Date): number =>
-  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(now));
 
 /**
  * The Monday of the week to report on, or null when the mail is not due. Due from `fromHour` (Europe/Berlin) on

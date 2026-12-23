@@ -1,5 +1,5 @@
-// What the demo's acts close over: DemoProvider builds one ActDeps and hands it to every area's
-// acts, so a phase that adds an act in demo/<area>-acts.ts needs nothing new from the provider.
+// What the demo's acts close over: WorkspaceProvider builds one ActDeps and hands it to every area's
+// acts, so a phase that adds an act in acts/<area>-acts.ts needs nothing new from the provider.
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
@@ -7,7 +7,7 @@ import type { Seed } from "@/features/demo/types";
 import type { AppendOutcome } from "@/server/actions/events";
 
 /**
- * One append (DemoProvider's emit). Local mode writes straight to localStorage; server mode renders the event
+ * One append (WorkspaceProvider's emit). Local mode writes straight to localStorage; server mode renders the event
  * optimistically and persists it. `id` is the event's own id, `draftId` the idea-studio draft a raise publishes.
  * Resolves with the server's answer once it has one (at once in local mode); most acts do not wait for it.
  */

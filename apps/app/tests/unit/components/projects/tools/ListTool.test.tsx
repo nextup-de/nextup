@@ -1,7 +1,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { CellMenu } from "@/components/projects/steps/list/CellMenu";
 import { listDueDate, listDueOffset } from "@/components/projects/steps/list/dates";
 import { ListTool } from "@/components/projects/tools/ListTool";
@@ -28,7 +28,7 @@ const step = (id: string, patch: Partial<Step> = {}): Step => ({
 const project = (steps: Step[]) => ({ ...reduce(LOCAL_SEED, { events: [], day: 20 }).projects[0], steps });
 const jira = jiraRowOf(project([]), demoJiraView(20), 20, "en");
 function render(children: ReactNode, locale: "en" | "de" = "en") {
-  return html(h(I18nProvider, { locale, children: h(DemoProvider, {
+  return html(h(I18nProvider, { locale, children: h(WorkspaceProvider, {
     tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children,
   }) }));
 }

@@ -3,7 +3,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { Overview } from "@/components/projects/hub/overview/Overview";
 import { NextPanel } from "@/components/projects/ProjectNext";
 import { reduce } from "@/features/cases/reducer";
@@ -19,7 +19,7 @@ const [lead] = LOCAL_SEED.seats;
 const project = (patch: Partial<ReducedProject> = {}): ReducedProject => ({ ...reduce(LOCAL_SEED, { events: [], day: 20 }).projects[0],
   lead: lead.label, leadUserId: lead.userId, members: [], memberUserIds: [], status: "running", ...patch });
 const page = DEFAULT_PAGES[0];
-const wrap = (children: ReturnType<typeof h>) => html(h(I18nProvider, { locale: "en", children: h(DemoProvider, {
+const wrap = (children: ReturnType<typeof h>) => html(h(I18nProvider, { locale: "en", children: h(WorkspaceProvider, {
   tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children,
 }) }));
 const render = (p: ReducedProject) => wrap(h(Overview, { p, page, tool: page.tools[0] }));

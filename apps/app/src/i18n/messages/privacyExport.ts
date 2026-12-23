@@ -21,7 +21,6 @@ export const privacyExport = defineMessages({
     errorInactiveDelivery: "This person cannot sign in, so the export cannot be delivered to them. This version has no secure delivery to former members.",
     errorNoVerifiedEmail: "This person has no verified email address, so the export cannot be delivered to them.",
     errorReasonNeeded: "An export held only by the admin needs a reason.",
-    errorAuditFailed: "The export was not stored because the audit log could not be written.",
     errorFailed: "The export stopped: {reason}. Start it again.",
   },
   de: {
@@ -43,7 +42,6 @@ export const privacyExport = defineMessages({
     errorInactiveDelivery: "Diese Person kann sich nicht anmelden, der Export kann ihr also nicht zugestellt werden. Diese Version hat keine sichere Zustellung an ehemalige Mitglieder.",
     errorNoVerifiedEmail: "Diese Person hat keine bestätigte E-Mail-Adresse, der Export kann ihr also nicht zugestellt werden.",
     errorReasonNeeded: "Ein Export, den nur die Admin-Person behält, braucht eine Begründung.",
-    errorAuditFailed: "Der Export wurde nicht gespeichert, weil das Audit-Log nicht geschrieben werden konnte.",
     errorFailed: "Der Export ist gescheitert: {reason}. Starten Sie ihn neu.",
   },
 });
