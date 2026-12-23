@@ -1,6 +1,6 @@
 // The case area of the notify registries: the case events that mail, the case reminders with their text and
 // audience, and which of them are a duty. Case notices are added to this file, never to the composers (plan.ts, digest.ts,
-// templates.ts, channels.ts, server/loop-notice.ts).
+// templates.ts, channels.ts).
 import type { CaseEventType } from "@/features/cases/events";
 import { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "@/features/clock/due";
 import type { ReminderAudienceFn, ReminderTextFn } from "./shared";
@@ -115,6 +115,3 @@ export const CASE_REMINDER_AUDIENCE: Record<CaseReminderKind, ReminderAudienceFn
 
 /** The case notices a person cannot switch off, only move between Teams and mail. */
 export const CASE_DUTY_TEMPLATES = ["reminder.deadline", "reminder.escalation", "reminder.triage", "reminder.appeal"] as const;
-
-/** The case events server/loop-notice.ts mails. */
-export const CASE_LOOP_MAIL_TYPES: readonly CaseEventType[] = CASE_LOOP_TYPES;

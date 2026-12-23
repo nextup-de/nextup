@@ -1,7 +1,8 @@
 // Review, cost and approval runs: case.provisional, case.approval, case.reviewed, case.costed, and the clock's clock.due facts.
 import { COST_BASIS_MAX, COST_EUR_MAX } from "@/features/approvals/types";
 import { returnedRun } from "@/features/approvals/steps";
-import { addCondition, approvalGiven, openOrJoin, setWaitingForApproval } from "@/features/projects/reduce";
+import { addCondition } from "@/features/projects/conditions";
+import { approvalGiven, openOrJoin, setWaitingForApproval } from "@/features/projects/reduce";
 import { approverOf, currentOf, finishRun, runSteps } from "./approval-runs";
 import { roleOfSeat, routeOf, type Handler } from "./context";
 

@@ -5,29 +5,8 @@ import { rowsFromSeed } from "@/features/knowledge";
 import type { Knowledge } from "@/features/knowledge/types";
 import type { CompanyRules } from "@/features/knowledge/rules";
 import { getDb } from "./client";
+import { replaceKnowledge } from "./knowledge";
 import { saveCompanyRules } from "./rules";
-
-/**
- * replaceKnowledge, except that a table with no rows is not inserted into: the tenant guard rejects
- * an empty createMany, and a backfill has no goals. (lib/db/knowledge.ts could take the same check.)
- */
-async function replaceStructure(companyId: string, k: Knowledge, by: string | null): Promise<void> {
-  const db = getDb();
-  const where = { companyId };
-  const stamp = <T extends object>(rows: T[]) => rows.map((r) => ({ ...r, companyId, updatedBy: by }));
-  await db.$transaction([
-    db.goal.deleteMany({ where }),
-    db.routingRule.deleteMany({ where }),
-    db.orgRoleHolder.deleteMany({ where }),
-    db.orgRole.deleteMany({ where }),
-    db.orgUnit.deleteMany({ where }),
-    ...(k.units.length ? [db.orgUnit.createMany({ data: stamp(k.units) })] : []),
-    ...(k.roles.length ? [db.orgRole.createMany({ data: stamp(k.roles) })] : []),
-    ...(k.holders.length ? [db.orgRoleHolder.createMany({ data: k.holders.map((h) => ({ ...h, companyId })) })] : []),
-    ...(k.rules.length ? [db.routingRule.createMany({ data: stamp(k.rules) })] : []),
-    ...(k.goals.length ? [db.goal.createMany({ data: stamp(k.goals) })] : []),
-  ]);
-}
 
 /** Knowledge always; rules only when given (an empty company keeps the defaults by having no rows). */
 export async function writeStructure(
@@ -35,7 +14,7 @@ export async function writeStructure(
   input: { knowledge: Knowledge; rules: CompanyRules | null },
   by: string | null,
 ): Promise<void> {
-  await replaceStructure(companyId, input.knowledge, by);
+  await replaceKnowledge(companyId, input.knowledge, by);
   if (input.rules) await saveCompanyRules(companyId, input.rules, by);
 }
 
@@ -57,7 +36,7 @@ export async function backfillStructure(): Promise<{ slug: string; line: string 
     if (!isSeed(c.seedJson) || c.seedJson.depts.length === 0) { out.push(skip); continue; }
     if (withUnits.has(c.id)) { out.push(skip); continue; }
     const k = rowsFromSeed(c.seedJson, [], () => crypto.randomUUID());
-    await replaceStructure(c.id, k, "backfill");
+    await replaceKnowledge(c.id, k, "backfill");
     out.push({ slug: c.slug, line: `${c.slug}: wrote ${k.units.length} units, ${k.roles.length} roles, ${k.rules.length} rules` });
   }
   return out;

@@ -1,6 +1,6 @@
 // REG-C2: the loop mail builders split into one file per area change no mail (REG/D5).
 import { describe, expect, it } from "vitest";
-import { loopMails } from "@/features/loop/notice";
+import { loopMails } from "../../../../helpers/loop-mails";
 import { AGENT_NOTICES } from "@/features/loop/notice/agent";
 import { APPROVAL_NOTICES } from "@/features/loop/notice/approval";
 import { CASE_NOTICES } from "@/features/loop/notice/case";

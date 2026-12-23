@@ -1,7 +1,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { I18nProvider } from "@/i18n/client";
 import { LOCAL_SEED } from "@/features/demo";
 import { reduce } from "@/features/cases/reducer";
@@ -23,7 +23,7 @@ const step = (id: string, patch: Partial<Step> = {}): Step => ({
 });
 function render(locale: "en" | "de", steps: Step[]) {
   const p = { ...reduce(LOCAL_SEED, { events: [], day: 20 }).projects[0], steps };
-  return html(h(I18nProvider, { locale, children: h(DemoProvider, {
+  return html(h(I18nProvider, { locale, children: h(WorkspaceProvider, {
     tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED,
     children: h(BoardTool, { p, hints: [], jira: jiraRowOf(p, demoJiraView(20), 20, locale),
       page: READY_PAGES[0], tool: { id: "board", kind: "board", title: null, content: null, collapsed: false, rev: 0 }, editor: true }),

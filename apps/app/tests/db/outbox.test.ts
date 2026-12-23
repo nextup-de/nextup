@@ -19,7 +19,7 @@ import { writeStructure } from "@/lib/db/structure-writes";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
 import { enqueue } from "@/lib/db/outbox";
-import { saveSubscription } from "@/lib/db/webhooks";
+import { addSubscription } from "../helpers/db-rows";
 import { startFakeSmtp } from "../fixtures/smtp/fake-smtp";
 
 const db = getDb();
@@ -68,7 +68,7 @@ async function company(slug: string, stage: string): Promise<Box> {
   const hook = `/${slug}`;
   answers[hook] = 200;
   hits[hook] = 0;
-  await saveSubscription(c.id, { url: base + hook, secrets: ["s1"], events: ["case.raised"], on: true }, null);
+  await addSubscription(c.id, base + hook, ["s1"]);
 
   const raiserId = (await db.user.findFirstOrThrow({ where: { companyId: c.id, name: "J. Schmidt" } })).id;
   const seed = await companySeed({ id: c.id, seedJson: c.seedJson, stage });

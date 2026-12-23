@@ -1,6 +1,6 @@
 // What stopping a project may do to the ideas behind it: the stopper keeps them archived (the default) or sends them back
 // to their desk. Pure: a project and the reduced state in, plain facts and the events to write out. The server (server/actions/project-stop.ts)
-// and the demo (components/dashboard/demo/project-acts.ts stopAndReturn) both ask here, so the two never disagree on which cases qualify.
+// and the demo (components/workspace/acts/project-acts.ts stopAndReturn) both ask here, so the two never disagree on which cases qualify.
 import type { EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { ReducedProject } from "./types";
