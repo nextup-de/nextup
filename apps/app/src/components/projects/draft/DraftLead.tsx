@@ -2,7 +2,7 @@
 // The lead question of a draft: the person asked to lead it takes it, or declines and says why. Everyone else
 // only sees who it waits for.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { DraftView } from "@/features/projects/draft";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -10,7 +10,7 @@ import { useSend } from "../parts";
 import styles from "./Draft.module.css";
 
 export function DraftLead({ p, view }: { p: ReducedProject; view: DraftView }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [declining, setDeclining] = useState(false);

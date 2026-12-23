@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject, ToolInstance } from "@/features/projects/types";
 import { readContent, roomLeft, saveState, writeContent, type ContentKind, type SaveState, type ToolContent } from "@/features/projects/tool-content";
 import { useT } from "@/i18n/client";
@@ -31,7 +31,7 @@ function beforeNavigate(event: MouseEvent) {
 
 /** The draft and its base revision stay together until the server acknowledges that exact draft. */
 export function useToolContent<K extends ContentKind>(p: ReducedProject, tool: ToolInstance, kind: K = tool.kind as K) {
-  const { act } = useDemo();
+  const act = useAct();
   const editor = useRights(p).addStep;
   const router = useRouter();
   const t = useT();

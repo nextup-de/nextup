@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { undoOf, type RequestRow } from "@/features/projects/requests-view";
 import type { ReducedProject } from "@/features/projects/types";
@@ -13,7 +13,8 @@ import styles from "./Inbox.module.css";
 type Props = { p: ReducedProject; row: RequestRow; mayAct: boolean; onOutcome: (message: string) => void; onReopen: () => void };
 
 export function RequestCard({ p, row, mayAct, onOutcome, onReopen }: Props) {
-  const { act, f, seed } = useDemo();
+  const { f, seed } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const { text } = useText();
   const send = useSend(p);

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer } from "@/components/workspace/contexts";
 import { startUploads } from "@/components/projects/files/uploadRun";
 import { useT } from "@/i18n/client";
 import { trailOf } from "./Breadcrumb";
@@ -13,7 +13,7 @@ const hasFiles = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types]
 /** Dropping files on the page (3.3): the card says where they will land; the drop starts the uploads into the open folder. */
 export function DropZone({ state, actions }: FilesPartProps) {
   const t = useT();
-  const { persona } = useDemo();
+  const { persona } = useViewer();
   const { demo } = useFilesSource(state.p.id);
   const [count, setCount] = useState<number | null>(null);
   const depth = useRef(0);

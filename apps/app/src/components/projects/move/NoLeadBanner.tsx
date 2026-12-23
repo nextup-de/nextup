@@ -2,7 +2,7 @@
 // "No lead": the lead left and nobody leads yet. Whoever may name a new lead (the sponsor, the desk that said yes, the
 // decider, a manager) picks a person from the team or the company's people; one project.lead.changed event.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { Banner } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -11,7 +11,8 @@ import styles from "./Move.module.css";
 import { useMoveView } from "./useMoveView";
 
 export function NoLeadBanner({ p }: { p: ReducedProject }) {
-  const { act, seed } = useDemo();
+  const { seed } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const v = useMoveView(p);
   const send = useSend(p);

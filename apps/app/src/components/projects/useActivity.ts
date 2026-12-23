@@ -2,7 +2,7 @@
 // What the two Activity views of a project share (ActivityPanel.tsx, hub/team/Activity.tsx): what was said and what happened in one feed, newest
 // first, its count, and the comment being written. Each view keeps its own markup and styles.
 import { useState, type FormEvent } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { timelineOf } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
@@ -14,7 +14,7 @@ export type FeedItem = { kind: "comment" | "event"; id: string; by: string; text
 const FIRST = 8;
 
 export function useActivity(p: ReducedProject) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const send = useSend(p);

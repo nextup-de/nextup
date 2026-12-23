@@ -1,7 +1,7 @@
 "use client";
 // One measure check as one row: the check, its number or its one date, one chip, and for who may confirm one filled
 // button; below it the form to record the number, or the details of the number that stands.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Pill } from "@/components/dashboard/shared/primitives";
 import type { CheckDue, ReducedProject } from "@/features/projects/types";
 import { changeText, movement } from "@/features/projects/views";
@@ -14,7 +14,7 @@ import { useMeasureCheck } from "./useMeasureCheck";
 import styles from "./Projects.module.css";
 
 export function MeasureCheck({ p, c, flags, primary }: { p: ReducedProject; c: CheckDue; flags: MeasureFlags | undefined; primary: boolean }) {
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const mc = useMeasureCheck(p, c);

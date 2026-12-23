@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { folderOf } from "@/features/files/link";
 import { useT } from "@/i18n/client";
 import type { PickerAnswer, PickerFolder } from "@/features/files/picker";
@@ -15,7 +15,7 @@ export const folderEvent = (url: string) => ({ url: url.trim(), system: "sharepo
 /** The picker of 6.4: paste a folder link, or search by name and walk down, then use the folder. Saves one project.linked. */
 export function FolderPicker({ state, actions }: FilesPartProps) {
   const t = useT();
-  const { act } = useDemo();
+  const act = useAct();
   const { p, dialog, editor } = state;
   const send = useSend(p);
   const [link, setLink] = useState("");

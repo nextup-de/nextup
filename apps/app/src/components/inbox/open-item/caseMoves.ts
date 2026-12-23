@@ -11,9 +11,9 @@ import { printIdea } from "./printIdea";
 
 /** `push` opens a page of the app. */
 export function caseMoves(o: OpenItemContext, c: ReducedCase, brief: IdeaBrief, push: (path: string) => void): (key: string) => void {
-  const { ctx, t } = o;
-  const { S, act, openSheet, showToast, f, actor, actorUserId } = ctx;
-  const projects = ctx.flag("projects");
+  const { look, act, openSheet, showToast, t } = o;
+  const { S, f, actor, actorUserId } = look;
+  const projects = look.flag("projects");
 
   // One step from the Inbox (Paper "Set up · 1", Kevin 4 Dec 2026): on the steps way, once nothing holds the yes back, Set up project
   // says yes with the desk as lead and opens the draft with its Set up window. Another lead, an open project to add it to, or a note
@@ -23,7 +23,7 @@ export function caseMoves(o: OpenItemContext, c: ReducedCase, brief: IdeaBrief, 
     const id = act.accept(c.id, { lead: { userId, name: actor } });
     showToast(t("shell.acceptDoneSetup", { from: c.from }));
     markSetupIntent(id);
-    push(ctx.href("/projects/" + encodeURIComponent(id) + "?setup=1"));
+    push(look.href("/projects/" + encodeURIComponent(id) + "?setup=1"));
   };
   const sayYes = () => {
     if (isOneStep && actorUserId !== null) setUpAsLead(actorUserId);
@@ -34,7 +34,7 @@ export function caseMoves(o: OpenItemContext, c: ReducedCase, brief: IdeaBrief, 
     }
   };
   const copyLink = () => {
-    const link = window.location.origin + ctx.href(ideaPath(c.id));
+    const link = window.location.origin + look.href(ideaPath(c.id));
     void navigator.clipboard?.writeText(link).then(() => showToast(t("inbox.decideCopied")), () => undefined);
   };
 

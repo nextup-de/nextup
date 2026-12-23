@@ -3,13 +3,13 @@
 // the requests shown are the current person's own. The server path (page.tsx, server/forms.ts) is untouched.
 import { useSyncExternalStore } from "react";
 import { notFound } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { AnswerForm, MyRequest } from "@/server/forms";
 import { useRights } from "../../parts";
 import { AnswerPage, type AnswerSender } from "./AnswerPage";
 
 export function DemoAnswer({ formId }: { formId: string }) {
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   // The demo's log lives in this browser: until it has loaded, the server render has nothing to show and must not decide "not found".
   const loaded = useSyncExternalStore(() => () => {}, () => true, () => false);
   if (!loaded) return null;
@@ -20,7 +20,9 @@ export function DemoAnswer({ formId }: { formId: string }) {
 }
 
 function Inner({ formId }: { formId: string }) {
-  const { S, act, actorUserId } = useDemo();
+  const { S } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const project = S.projects.find((p) => p.forms.some((f) => f.id === formId));
   const form = project?.forms.find((f) => f.id === formId);
   const rights = useRights(project as NonNullable<typeof project>);

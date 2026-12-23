@@ -2,7 +2,7 @@
 // Everything the project grew from, on the project's own page: the idea as raised (and its versions),
 // the discussion and the archive line from the case, and a list of the files and links that belong to
 // it. All of it is read from the events that already exist; nothing here is stored twice.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ArchiveBanner, DiscussionPanel } from "@/components/dashboard/shared/CaseLoop";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
@@ -12,7 +12,7 @@ import styles from "./Projects.module.css";
 export { FilesPanel } from "./FilesPanel";
 
 export function OriginPanel({ p }: { p: ReducedProject }) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const cases = p.sources.map((id) => S.cases.find((c) => c.id === id)).filter((c): c is ReducedCase => !!c);
   const ideas = p.sources.map((id) => S.ideas.find((i) => i.id === id)).filter((i) => !!i);

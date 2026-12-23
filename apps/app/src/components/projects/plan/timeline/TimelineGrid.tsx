@@ -1,7 +1,7 @@
 "use client";
 // The right side of the Timeline: the columns of days, today's line, and a bar per step under the span of its group.
 import type { ReactNode, RefObject } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { TimelineGroup, TimelineView } from "@/features/projects/timeline-view";
 import { useT } from "@/i18n/client";
 import { useDayMap } from "../calendar/days";
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function TimelineGrid({ view, lines, days, columnPx, scroller, renderBar }: Props) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const map = useDayMap();
   const todayNumber = Number((map.dateOf(S.day) ?? "").slice(8)) || "";

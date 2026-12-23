@@ -1,7 +1,7 @@
 "use client";
 // A page the people of a project or an idea added from the sidebar (?page=): notes, a checklist, a table or
 // a link. They edit it in place; viewers read it. Stand-in storage (projectPagesPreview.ts).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { updatePage, type CustomPage } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
 import { PageGlyph } from "./sidebarIcons";
@@ -14,7 +14,7 @@ const webUrl = (v: string) => /^https?:\/\/\S+$/i.test(v.trim());
 
 /** `storeId`/`from`: whose pages (projectPagesPreview.ts); `editor`: added and not only a viewer. */
 export function CustomPageView({ storeId, from = null, page, editor }: { storeId: string; from?: string | null; page: CustomPage; editor: boolean }) {
-  const { tenant } = useDemo();
+  const { tenant } = useWorkspace();
   const t = useT();
   const [, setPages] = useProjectPages(tenant.slug, storeId, from);
   const save = (patch: Partial<Omit<CustomPage, "id" | "kind">>) => setPages((st) => updatePage(st, page.id, patch));

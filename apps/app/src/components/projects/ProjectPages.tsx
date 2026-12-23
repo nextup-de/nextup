@@ -1,7 +1,7 @@
 "use client";
 // Layer 2 of the Projects sidebar for an open project: the event-backed pages (flag projectPages) or the older page layer.
 import { useSearchParams } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PROJECT_TABS, projectTabOf, tabQuery, type ProjectTab } from "@/features/projects/tabs";
 import { daysLate, ringOf } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
@@ -15,7 +15,7 @@ import { SidebarHead } from "./SidebarHead";
 import { RingMark, TabIcon } from "./sidebarIcons";
 
 export function ProjectPages({ p, onBack }: { p: ReducedProject; onBack: () => void }) {
-  const { S, href, flag } = useDemo();
+  const { S, href, flag } = useWorkspace();
   const t = useT();
   const params = useSearchParams();
   const editor = useRights(p).addStep; // the project's team (lead, members, a manager); viewers only read

@@ -2,7 +2,7 @@
 // The approvals of a project draft: every run of the case that opened it - the active one first, then the finished ones - with its
 // steps: who approves, by when, and what they answered. A step that went late shows the seat it was handed to. Nothing here is a right or a rule; it reads the
 // case's runs (features/approvals/steps.ts runsOf), and words come from the catalog. Roles and councils are named, never people.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { runsOf, stepLabel } from "@/features/approvals/steps";
 import type { ApprovalStep } from "@/features/approvals/types";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -11,7 +11,7 @@ import { approverName } from "@/features/approvals/approvers";
 import styles from "./ApprovalSteps.module.css";
 
 export function ApprovalSteps({ kase }: { kase: Pick<ReducedCase, "approvals" | "approvalRuns" | "openingRunId"> }) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const runs = runsOf(kase);
   if (runs.length === 0) return null;

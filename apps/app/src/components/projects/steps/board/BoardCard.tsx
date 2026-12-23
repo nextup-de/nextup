@@ -1,6 +1,6 @@
 "use client";
 // One step as a card on the Board: its key and owner, the text, what it waits on, and its due day or the day it was done.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import type { Step } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -92,7 +92,7 @@ function WaitingNote({ step }: { step: Step }) {
 
 /** The lead's asks for help with this step that nobody answered yet. */
 function OpenAsks({ step, board: { p, nameOf } }: CardProps) {
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   const t = useT();
   return p.helpAsks.filter((ask) => ask.stepId === step.id && ask.answeredDay === null).map((ask) => {
     const by = nameOf(ask.byUserId);
@@ -114,7 +114,7 @@ function CardFoot({ step, board }: CardProps) {
 
 /** The day it was done, and how many days before or after its due day that was. */
 function DoneLine({ step }: { step: Step }) {
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   const doneDay = step.doneDay ?? step.movedDay;
   const early = step.dueDay === null ? 0 : step.dueDay - doneDay;
@@ -135,7 +135,7 @@ function OwnedFoot({ step }: { step: Step }) {
 
 /** A step somebody works on counts down to its day; one nobody owns shows the plain date (UnownedFoot). */
 function OwnedDue({ step, dueDay }: { step: Step; dueDay: number }) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   if (dueDay < S.day) return <span className={styles.due} data-tone="late">{`${t("projects.lateShort")} · ${f(dueDay)}`}</span>;
   if (step.column !== "doing") return <span className={styles.due}>{f(dueDay)}</span>;
@@ -143,7 +143,8 @@ function OwnedDue({ step, dueDay }: { step: Step; dueDay: number }) {
 }
 
 function UnownedFoot({ step, board }: CardProps) {
-  const { S, f, actorUserId } = useDemo();
+  const { S, f } = useWorkspace();
+  const { actorUserId } = useViewer();
   const t = useT();
   const mayTake = actorUserId && board.rights.editStep(step);
   return (

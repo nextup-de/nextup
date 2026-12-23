@@ -6,7 +6,7 @@
 // shown only when the server's rules would let it through (features/projects/draft).
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageHeader } from "@/components/ui/elements";
 import { stepLabel } from "@/features/approvals/steps";
 import { unmetApprovals } from "@/features/approvals/rights";
@@ -40,13 +40,14 @@ const NEEDED = [
 const onHash = (fn: () => void) => { window.addEventListener("hashchange", fn); return () => window.removeEventListener("hashchange", fn); };
 
 export function DraftView({ p }: { p: ReducedProject }) {
-  const ctx = useDemo();
-  const { act, S, href } = ctx;
+  const viewer = useViewer();
+  const { S, href } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const r = useRights(p);
   const send = useSend(p);
-  const view = draftView(p, actorOf(ctx), S);
+  const view = draftView(p, actorOf(viewer), S);
   const { stepHints, baseHint } = useProjectHints(p);
   // The approvals of the yes that opened this draft: the case with its runs, whether the draft waits for them and what Start still lacks.
   const kase = S.cases.find((c) => p.sources.includes(c.id) && (c.approvals !== null || c.approvalRuns.length > 0)) ?? null;
@@ -54,7 +55,7 @@ export function DraftView({ p }: { p: ReducedProject }) {
   const unmet = kase ? unmetApprovals(kase, S) : { missing: [] as ApprovalStepInput[], broken: [] as ApprovalRule[] };
   const lacks = !waits && unmet.missing.length > 0;
   const broken = !waits && unmet.broken.length > 0;
-  const mayAsk = kase !== null && (r.lead || (kase.decided?.byUserId ?? null) === ctx.actorUserId);
+  const mayAsk = kase !== null && (r.lead || (kase.decided?.byUserId ?? null) === viewer.actorUserId);
   const missingList = unmet.missing.map((m) => stepLabel(m, S.approvals, S.approvals.roles).name).filter(Boolean).join(", ");
   const ruleText = (rule: ApprovalRule) => [rule.kind, rule.roleId ?? rule.councilId, rule.minEur !== null ? `≥ ${rule.minEur}` : ""].filter(Boolean).join(" ");
   const askMissing = () => {

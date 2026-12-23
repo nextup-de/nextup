@@ -2,7 +2,7 @@
 // One card on the board: its ticket key and age, the text that opens it, the touch grip, its role, owner and due
 // day; and, after a drop on Blocked, the box that asks what blocks it.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import { columnLabel, safeUrl, toolName, toolOf } from "@/features/projects/views";
@@ -23,7 +23,8 @@ type CardProps = {
 };
 
 export function StepCard({ p, s, dragging, mine, onDragStart, onDragEnd, onDragOver, onOpen, ask, onAsked, grip, waiting }: CardProps) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const fmt = useFormat();

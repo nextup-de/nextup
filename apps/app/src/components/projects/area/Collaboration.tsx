@@ -3,7 +3,7 @@
 // requests people outside a team sent to your projects or your unit's (help, resources, a handoff), open ones first;
 // and the projects run across units, with the units as a column. A list with nothing in it is one quiet line, not an
 // empty card; with nothing in any of them the page says so in one sentence (docs/DESIGN_RULES.md §1).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { SectionCard } from "@/components/ui/elements";
 import { crossUnitProjects, incomingRequests, worksOn, type TeamPerson } from "@/features/projects/collab-view";
@@ -17,11 +17,12 @@ import ui from "@/components/dashboard/shared/ui.module.css";
 import styles from "./Area.module.css";
 
 export function Collaboration() {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { persona, actorUserId } = viewer;
+  const { S, demo, ready, seed } = useWorkspace();
   const t = useT();
-  const { S, demo, ready, seed, persona, actorUserId } = ctx;
   if (!ready) return <PageSkeleton kind="list" />;
-  const list = visibleProjectsFor(S, idViewerOf(ctx), demo);
+  const list = visibleProjectsFor(S, idViewerOf(viewer), demo);
   // A unit is a department. The org rows know people by their label; a seat links the label to a user id.
   const people = peopleOf(seed.seats);
   const unitOfName = (name: string) => seed.people.find((x) => x.name === name)?.dept ?? null;

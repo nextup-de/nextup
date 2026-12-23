@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { commentThreads, type CommentThread } from "@/features/projects/step-panel";
 import type { ReducedProject, Step } from "@/features/projects/types";
@@ -11,7 +11,8 @@ import { CommentComposer } from "./CommentComposer";
 import styles from "./Panel.module.css";
 
 export function Comments({ p, step, draftComment }: { p: ReducedProject; step: Step; draftComment?: string }) {
-  const { act, f } = useDemo();
+  const { f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const rights = useRights(p);
   const send = useSend(p);

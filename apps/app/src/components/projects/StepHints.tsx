@@ -1,6 +1,6 @@
 "use client";
 // While the project is planned, the idea's own brief offers its first steps - each added only with a click.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import type { StepHint } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
@@ -8,7 +8,7 @@ import { useSend } from "./parts";
 import styles from "./Projects.module.css";
 
 export function StepHints({ p, hints }: { p: ReducedProject; hints: StepHint[] }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   return (

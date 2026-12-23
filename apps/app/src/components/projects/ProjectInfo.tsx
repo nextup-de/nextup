@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { projectLabel } from "@/features/projects/selectors";
 import type { ReducedProject } from "@/features/projects/types";
@@ -15,7 +15,7 @@ import { ideaPath } from "@/features/ideas/page-path";
 
 /** The details behind the (i): asked for, not on the page. Closes on Escape and on a click outside. */
 export function ProjectInfo({ p, jira }: { p: ReducedProject; jira: JiraRow }) {
-  const { S, href, f } = useDemo();
+  const { S, href, f } = useWorkspace();
   const t = useT();
   const box = useRef<HTMLDetailsElement>(null);
   useDismiss(box);

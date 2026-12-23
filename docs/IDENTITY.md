@@ -65,7 +65,7 @@ Not moved to ids in IDN (D14): they show org data, they do not decide who someon
 | `features/org/index.ts` | MET |
 | `features/knowledge/index.ts` (`deptKeyByName`) | MET |
 | `server/brain.ts` (`roleOf`) | MET |
-| `components/dashboard/**` (`derive.ts`, `DemoProvider.tsx`, `leader/*`, `shared/*`, `team/*`) | MET |
+| `components/dashboard/**` (`derive.ts`, `leader/*`, `shared/*`, `team/*`) | MET |
 | `app/[company]/(app)/people/[name]/page.tsx`, `app/demo/(app)/people/[name]/page.tsx` | ADM |
 | `components/profile/ProfileView.tsx` | ADM |
 | `components/shell/LoopSheets.tsx`, `SimpleShell.tsx`, `TopBar.tsx` (role beside a name; "am I the author" for the handle) | open: D14 names no phase |

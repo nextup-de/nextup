@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { PAUSE_MAX_DAYS } from "@/features/clock/kinds/project";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -9,7 +9,8 @@ import styles from "./Move.module.css";
 
 /** The sheet to pause: for how many days (at most PAUSE_MAX_DAYS) and why. Opened from the head's Manage menu. */
 export function PauseForm({ p, onClose }: { p: ReducedProject; onClose: () => void }) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [inDays, setInDays] = useState("");

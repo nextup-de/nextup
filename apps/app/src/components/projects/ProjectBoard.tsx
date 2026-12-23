@@ -6,7 +6,7 @@
 // project.* event, asked of the server's rules first, so a card only drags for someone who may move it.
 // While the project is planned, the idea's own brief offers its first steps - each added only with a click.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { board } from "@/features/projects/selectors";
 import { STEP_COLUMNS, type ReducedProject, type Step, type StepColumn } from "@/features/projects/types";
 import { columnLabel, type JiraRow, type StepHint } from "@/features/projects/views";
@@ -22,7 +22,8 @@ import styles from "./Projects.module.css";
 import { useIdInUrl, useUrlId } from "@/lib/use-url-id";
 
 export function ProjectBoard({ p, hints, jira }: { p: ReducedProject; hints: StepHint[]; jira: JiraRow }) {
-  const { seed, actorUserId } = useDemo();
+  const { seed } = useWorkspace();
+  const { actorUserId } = useViewer();
   const t = useT();
   const locale = useLocale();
   const r = useRights(p);

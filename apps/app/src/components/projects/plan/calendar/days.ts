@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
 
 /** The day number <-> ISO date mapping of the company's clock (the same one CreateStepDialog uses). */
 export function useDayMap() {
-  const { S, seed } = useDemo();
+  const { S, seed } = useWorkspace();
   return useMemo(() => {
     const calendar = seed.clock.mode === "workdays" ? seed.clock.calendar : null;
     const today = new Date();

@@ -2,7 +2,7 @@
 // What the baseline form holds while it is filled in: the number and what it measures, or "no number is possible"
 // and why. It lives with the panel, so taking the baseline again starts from what was typed last.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { EventPayload } from "@/features/cases/events";
 import type { ReducedProject } from "@/features/projects/types";
 import type { BaselineHint } from "@/features/projects/views";
@@ -12,7 +12,7 @@ import { num } from "./measureInput";
 export type BaselineFormState = ReturnType<typeof useBaselineForm>;
 
 export function useBaselineForm(p: ReducedProject, hint: BaselineHint | null, onSaved: () => void) {
-  const { act } = useDemo();
+  const act = useAct();
   const send = useSend(p);
   const [none, setNone] = useState(false);
   const [metric, setMetric] = useState("");

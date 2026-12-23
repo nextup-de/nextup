@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useLocale, useT } from "@/i18n/client";
 import { byFolderJob } from "@/features/files/folder-actor";
 import { lastReadOf } from "./FileStates";
@@ -32,7 +32,7 @@ export function SourcePopover(props: FilesPartProps) {
 function Open({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const { folder, loaded, editor, answer, p } = state;
   // The moment the popover opened stands for the last read.
   const [seen] = useState(() => new Date());

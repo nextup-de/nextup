@@ -2,7 +2,7 @@
 // Dragging a card on the Board, with the mouse or by its handle on a touch screen: which card moves, where it would land,
 // whether that is allowed, and what a drop sends.
 import { useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { dropOutcome, type BoardTarget } from "@/features/projects/board-view";
 import type { ReducedProject, Step, StepColumn } from "@/features/projects/types";
 import type { useRights, useSend } from "../../parts";
@@ -29,7 +29,7 @@ type Options = {
 };
 
 export function useBoardDrag(p: ReducedProject, { rights, send, byPerson, ownerName }: Options) {
-  const { act } = useDemo();
+  const act = useAct();
   // The refs are what the drag events read between two renders; the states draw the card, the drop line and the ghost.
   const dragRef = useRef<string | null>(null);
   const spotRef = useRef<BoardTarget | null>(null);

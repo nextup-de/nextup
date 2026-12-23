@@ -1,6 +1,6 @@
 "use client";
 // The head of the step panel: the key, the project, the link to Jira, the ⋯ menu and Close.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell } from "@/components/workspace/contexts";
 import { menuItems } from "@/features/projects/step-panel";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import { safeUrl, type JiraRow } from "@/features/projects/views";
@@ -18,7 +18,7 @@ function linkTo(step: Step): string {
 }
 
 function ActionsMenu({ p, step, jira, panel }: Omit<Props, "onClose">) {
-  const { showToast } = useDemo();
+  const { showToast } = useShell();
   const t = useT();
   const open = panel.openMenu === "actions";
   const pick = (item: ReturnType<typeof menuItems>[number]) => {

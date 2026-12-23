@@ -1,7 +1,7 @@
 "use client";
 // What the viewer may do with one person on the team: ask them to co-lead, end that role, take them off.
 // Each button asks the server's own rules about this person, so nobody sees one that would be refused.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { useRights, useSend, type Person } from "./parts";
@@ -12,7 +12,7 @@ export const isCoLead = (p: ReducedProject, userId: string | null): boolean =>
   userId !== null && p.memberUserIds.includes(userId) && (p.coLeadUserIds ?? []).includes(userId);
 
 export function MemberActions({ p, who, className, below = false }: { p: ReducedProject; who: Person; className: string; below?: boolean }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const { check } = useRights(p);
   const send = useSend(p);

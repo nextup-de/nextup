@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PersonFace } from "@/components/ui/elements";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { OverviewRange, overviewFacts, overviewHealth } from "@/features/projects/overview-view";
 import type { ProjectPage, ReducedProject, StepColumn } from "@/features/projects/types";
 import { euros, fmtNumber, movement, verdictWord } from "@/features/projects/views";
@@ -24,7 +24,7 @@ export function OverviewPulse({ p, facts, health, range, moveKind, stepsPage, no
   p: ReducedProject; facts: ReturnType<typeof overviewFacts>; health: ReturnType<typeof overviewHealth>; range: OverviewRange;
   moveKind: MoveKind | null; stepsPage: ProjectPage | null; noSteps: boolean; allDone: boolean; boardLink: ReactNode;
 }) {
-  const { S, f, href } = useDemo();
+  const { S, f, href } = useWorkspace();
   const rights = useRights(p);
   const pageActs = usePageActs(p);
   const t = useT();

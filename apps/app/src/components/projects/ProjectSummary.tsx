@@ -3,7 +3,7 @@
 // started, done, measured, recognised - each with its day) and the numbers a lead checks every morning:
 // how far the board is, what is blocked or late, how long a step takes, how long it has run, and the
 // baseline against the latest measure. Read from the reduced project; nothing here is stored.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ProgressBar } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import { betterText, boardStats, changeText, columnLabel, fmtNumber, lifecycle, verdictWord } from "@/features/projects/views";
@@ -11,7 +11,7 @@ import { useFormat, useLocale, useT } from "@/i18n/client";
 import styles from "./Projects.module.css";
 
 export function ProjectSummary({ p }: { p: ReducedProject }) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const fmt = useFormat();

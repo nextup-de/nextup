@@ -4,7 +4,8 @@
 // state chips and the card the list and the desk use.
 import Link from "next/link";
 import type { SeatRow } from "@/features/auth/identity";
-import { useDemo, type DemoContext } from "@/components/dashboard/DemoProvider";
+import { useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
+import type { Viewer } from "@/components/workspace/types";
 import { PageHeader } from "@/components/ui/elements";
 import type { EventPayload } from "@/features/cases/events";
 import type { Actor } from "@/features/cases/permissions";
@@ -23,12 +24,12 @@ export { nextLine } from "./nextLine";
 export { ProjectCard } from "./ProjectCard";
 
 /** Who is looking, by id: the role, the user id and the seats (never the name). */
-export const idViewerOf = (ctx: Pick<DemoContext, "role" | "actorUserId" | "me">): IdViewer =>
-  ({ role: ctx.role, userId: ctx.actorUserId, me: ctx.me });
+export const idViewerOf = (viewer: Pick<Viewer, "role" | "actorUserId" | "me">): IdViewer =>
+  ({ role: viewer.role, userId: viewer.actorUserId, me: viewer.me });
 
 /** The Actor the server rules are asked with: ids decide, name and handle only label. */
-export const actorOf = (ctx: Pick<DemoContext, "role" | "persona" | "actorUserId" | "me">): Actor =>
-  ({ role: ctx.role, userId: ctx.actorUserId, me: ctx.me, name: ctx.persona.who.name, handle: ctx.persona.who.handle });
+export const actorOf = (viewer: Pick<Viewer, "role" | "persona" | "actorUserId" | "me">): Actor =>
+  ({ role: viewer.role, userId: viewer.actorUserId, me: viewer.me, name: viewer.persona.who.name, handle: viewer.persona.who.handle });
 
 /** A person a project can name: a user id and the label to show. */
 export type Person = { userId: string; name: string };
@@ -60,10 +61,11 @@ export function teamOf(p: ReducedProject, seats: readonly SeatRow[]): { userId: 
 
 /** What this person may do on `p`, asked of the same rules the server checks before it writes. */
 export function useRights(p: ReducedProject) {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S } = useWorkspace();
   const locale = useLocale();
-  const actor = actorOf(ctx);
-  const check = (type: string, payload: EventPayload = {}) => mayAppendProject(actor, { type, target: p.id, payload }, ctx.S, locale);
+  const actor = actorOf(viewer);
+  const check = (type: string, payload: EventPayload = {}) => mayAppendProject(actor, { type, target: p.id, payload }, S, locale);
   const can = (type: string, payload: EventPayload = {}) => check(type, payload).ok;
   return {
     check,
@@ -79,18 +81,18 @@ export function useRights(p: ReducedProject) {
     done: can("project.done", openStepsOf(p).length > 0 ? { openSteps: openStepsOf(p).map((s) => ({ stepId: s.id, end: "done" as const })) } : {}),
     stop: can("project.stopped", { why: "-" }),
     // Stopping may send the idea back to its desk: the stopper reopens their own stop's source cases, so it is offered when there are any.
-    stopReturn: can("project.stopped", { why: "-" }) && stopChoice(p, ctx.S).cases.length > 0,
+    stopReturn: can("project.stopped", { why: "-" }) && stopChoice(p, S).cases.length > 0,
     link: can("project.linked", { key: "-" }), // a key, not an address: the rules accept only real http(s) addresses
     measure: (check: number) => can("project.measured", { check, value: 0 }),
     confirm: (check: number) => can("project.measure.confirmed", { check }),
     reward: can("project.rewarded"),
     claim: can("project.claimed"),
     // A project that keeps moving: asked of the same rules, with a probe payload that is valid but sends nothing.
-    moveDoneBy: can("project.doneby.moved", { doneBy: ctx.S.day + 1, why: "-" }),
-    pause: can("project.paused", { why: "-", untilDay: ctx.S.day + 1 }),
+    moveDoneBy: can("project.doneby.moved", { doneBy: S.day + 1, why: "-" }),
+    pause: can("project.paused", { why: "-", untilDay: S.day + 1 }),
     resume: can("project.resumed"),
     howWeWork: can("project.howwework", { checkInWeekday: 1 }),
-    update: updateWeekOf(p, ctx.S, can) !== null,
+    update: updateWeekOf(p, S, can) !== null,
     nameLead: can("project.lead.changed", { toUserId: "-", to: "-" }),
   };
 }
@@ -100,7 +102,7 @@ export function useRights(p: ReducedProject) {
  * event the server would turn down. Returns whether it went.
  */
 export function useSend(p: ReducedProject) {
-  const { showToast } = useDemo();
+  const { showToast } = useShell();
   const { check } = useRights(p);
   return (type: string, payload: EventPayload, go: () => void): boolean => {
     const v = check(type, payload);
@@ -112,7 +114,7 @@ export function useSend(p: ReducedProject) {
 
 /** Shown instead of a project page while the company does not have projects yet. */
 export function ProjectsOff() {
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const t = useT();
   return (
     <div className={styles.off}>

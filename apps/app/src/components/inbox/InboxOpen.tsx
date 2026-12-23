@@ -6,7 +6,7 @@
 // in, JSX out: the page decides what is listed and what is open.
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { IdeaDetail } from "@/components/dashboard/leader/IdeaDetail";
 import { FeedCard } from "@/components/cases/FeedCard";
 import { HistoryCard } from "@/components/cases/HistoryCard";
@@ -22,7 +22,7 @@ export function InboxOpen({ items, openId, counts, detail, onPick, onClose, shee
   items: WalkItem[]; openId: string; counts: Partial<Record<IdeaPageKey, number>>; detail: IdeaProps;
   onPick: (id: string) => void; onClose: () => void; sheetOpen: boolean;
 }) {
-  const { href, S } = useDemo();
+  const { href, S } = useWorkspace();
   const kase = detail.idea.kind === "case" ? S.cases.find((c) => c.id === detail.idea.id) : undefined;
   const router = useRouter();
   const go = (r: WalkItem) => (r.inPlace ? onPick(r.id) : router.push(href(r.href)));

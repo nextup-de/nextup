@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { FileRow } from "@/features/files/items";
 import { linkedSteps } from "@/features/files/view";
 import { stepKey } from "@/features/projects/list-view";
@@ -35,7 +35,7 @@ export function appendLink(
 /** The dialog of 3.2: pick a step and link the file to it. The link lives in NextUp only; SharePoint is not changed. */
 export function LinkStepDialog({ state, actions }: FilesPartProps) {
   const t = useT();
-  const { act } = useDemo();
+  const act = useAct();
   const { p, dialog, editor } = state;
   const send = useSend(p);
   const [query, setQuery] = useState("");

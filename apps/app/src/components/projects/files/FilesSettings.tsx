@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { toolsBehindGear, type FilesSheet } from "@/features/files/settings";
 import { toolCount } from "@/features/projects/page-view";
 import type { ProjectPage, ReducedProject, ToolInstance } from "@/features/projects/types";
@@ -41,7 +41,7 @@ export function useFilesSyncedAgo(projectId: string): string | undefined {
 
 export function FilesSettings({ p, page, jira, editor, hints, onAddTool }: FilesSettingsProps) {
   const t = useT();
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState<FilesSheet | null>(null);
   const wrap = useRef<HTMLDivElement>(null);

@@ -2,7 +2,7 @@
 // The Calendar tool: the project's steps on the days they are due. A day is in DayCell, the steps without a day in
 // UnscheduledDrawer, dragging and the date menu in useSchedule.
 import { useState, type ComponentProps } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { newId } from "@/features/cases/events";
 import { calendarWeeks, quickAdd, unscheduled, type CalendarScale } from "@/features/projects/calendar-view";
 import type { StepColumn } from "@/features/projects/types";
@@ -25,7 +25,9 @@ import styles from "./Calendar.module.css";
 type QuickStep = Parameters<ComponentProps<typeof QuickAdd>["onAdd"]>[0];
 
 export function Calendar({ p, jira, page, tool }: ToolProps) {
-  const { act, S, seed, actorUserId } = useDemo();
+  const { S, seed } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const rights = useRights(p);

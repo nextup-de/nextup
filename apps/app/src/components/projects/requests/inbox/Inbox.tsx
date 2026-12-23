@@ -1,7 +1,7 @@
 "use client";
 // The Requests tool: what people answered on the project's forms, turned into steps or reasoned noes.
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { formSummaries, REQUEST_FILTERS, requestCounts, requestList, undoOf, type RequestFilter } from "@/features/projects/requests-view";
 import type { ProjectPage, ReducedProject, ToolInstance } from "@/features/projects/types";
 import { HeadSlot } from "../../tools/HeadSlot";
@@ -17,7 +17,7 @@ const FILTER_LABEL: Record<RequestFilter, "projectRequests.requestStateNew" | "p
 };
 
 export function Inbox({ p, page, tool }: { p: ReducedProject; page: ProjectPage; tool: ToolInstance }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const { text, empty } = useText();
   const rights = useRights(p);
