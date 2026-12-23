@@ -4,7 +4,7 @@
 // themselves, built here from the browser's own log when there is no server copy.
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { dashboardFromInput, tileViews } from "@/features/metrics/dashboard";
 import { ledgerInputFromState } from "@/features/metrics/from-state";
 import type { DashboardData, TileId } from "@/features/metrics/types";
@@ -12,7 +12,7 @@ import { useT } from "@/i18n/client";
 import type { Kind, Menu } from "./boardKeys";
 
 export function useDashboardBoard(fromServer: DashboardData | null, servedKind: Kind, servedUnit: string | null) {
-  const { S, log, seed, ready, sampleData } = useDemo();
+  const { S, log, seed, ready, sampleData } = useWorkspace();
   // The sample data exists only in this browser, so its numbers are built here too.
   const served = sampleData ? null : fromServer;
   const t = useT();

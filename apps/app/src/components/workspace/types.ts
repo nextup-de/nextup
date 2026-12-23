@@ -74,6 +74,9 @@ export type Viewer = {
   logout: () => void;
 };
 
+/** useLook(): the company as this viewer sees it, for the readers that need both (who may open what, whose desk it is). Read only. */
+export type Look = Workspace & Viewer;
+
 /** The acts that are no case's and no project's: the idea's co-sign, its approval and funding, the clock. */
 export type CoreActs = {
   cosign: (ideaId: string) => boolean; // true when the co-sign was added, false when withdrawn

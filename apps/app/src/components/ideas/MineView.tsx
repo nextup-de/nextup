@@ -5,7 +5,7 @@
 // project links to the project. With nothing raised, one sentence and the way to raise the first one.
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { PersonFace, ShowAll, useCapped } from "@/components/ui/elements";
 import { libraryCoverFor, sampleCoverFor } from "@/features/cases/thumbs";
@@ -23,8 +23,8 @@ const STAGE: Record<Progress["stage"], MessageKey> = {
 
 export function MineView() {
   const t = useT();
-  const ctx = useDemo();
-  const { S, seed, me, href, ready, flag, f } = ctx;
+  const { S, seed, href, ready, flag, f } = useWorkspace();
+  const { me } = useViewer();
   const [only, setOnly] = useState(false);
   const [grid, setGrid] = useState(false);
   const [q, setQ] = useState("");

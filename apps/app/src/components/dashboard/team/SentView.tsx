@@ -4,7 +4,7 @@
 // they said, and what it changed once it went live. Every sentence is built from the case by
 // mineRow() / cosignRow() - nothing here is estimated or stored.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useLook, useShell } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { askedForView, mineRows } from "@/components/dashboard/derive";
@@ -47,15 +47,16 @@ const TALK: Partial<Record<MineStatus, true>> = { "In discussion": true };
 
 export function SentView() {
   const t = useT();
-  const ctx = useDemo();
+  const look = useLook();
+  const { seed, S, ready, href, f, flag, me, locale } = look;
+  const { openSheet } = useShell();
   const label = (map: Partial<Record<string, MessageKey>>, k: string) => { const key = map[k]; return key ? t(key) : k; };
-  const { seed, S, ready, href, openSheet, f, flag, me, locale } = ctx;
   const names = useCaseNames();
   if (!ready) return <PageSkeleton kind="list" />;
 
   const P = seed.promiseDays;
-  const mine = mineRows(ctx);
-  const asked = askedForView(ctx);
+  const mine = mineRows(look);
+  const asked = askedForView(look);
   const waiting = mine.filter((m) => WAITING[m.status]).length;
   const live = mine.filter((m) => m.status === "Shipped").length;
   const answered = mine.length - waiting;

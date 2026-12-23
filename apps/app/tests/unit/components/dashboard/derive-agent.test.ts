@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { meFor } from "@/features/auth/identity";
 import { agentStateOf } from "@/features/agent/reduce";
 import { inboxCounts, inboxItems } from "@/features/inbox";
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import { inboxInputOf, inboxTotal } from "@/components/dashboard/derive";
 import { ev, project, SEATS, startedLog, stateOf } from "../../features/agent/fixture";
 
@@ -61,14 +61,14 @@ describe("AGT inbox", () => {
 
   // The callers (the Inbox page and the badge) build their input with inboxInputOf's rule: the row reaches the list and the badge counts it once.
   describe("in the page and the badge", () => {
-    const ctxOf = (events: ReturnType<typeof ev>[], userId: string, over: { flagOn?: boolean; serverMode?: boolean; demo?: boolean } = {}): DemoContext => {
+    const ctxOf = (events: ReturnType<typeof ev>[], userId: string, over: { flagOn?: boolean; serverMode?: boolean; demo?: boolean } = {}): Look => {
       const state = stateOf(events, 34);
       project(state).sponsorUserId = "u_hs";
       const on = over.flagOn ?? true;
       return {
         S: state, log: { events, day: 34 }, me: meFor(userId, SEATS), seed: { seats: SEATS }, demo: over.demo ?? false, role: "leader", serverMode: over.serverMode ?? true,
         flag: (k: string) => (k === "agent" ? on : true),
-      } as unknown as DemoContext;
+      } as unknown as Look;
     };
 
     it("lists the row for the lead and counts it once in the badge", () => {

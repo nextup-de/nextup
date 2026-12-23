@@ -8,7 +8,7 @@ import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
 
 const rights = vi.hoisted(() => ({ linked: true }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ showToast: () => {}, serverMode: false }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ showToast: () => {}, serverMode: false })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ check: () => ({ ok: rights.linked }) }) }));
 vi.mock("@/server/actions/project-files-remove", () => ({ deleteFileAction: async () => ({ state: "ok" }) }));
 vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => "tok-SECRET") }));

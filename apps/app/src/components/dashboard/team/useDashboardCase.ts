@@ -3,7 +3,7 @@
 // its project once it grew into one, and the pane rising in when it opens.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useDemoTools, useLook } from "@/components/workspace/contexts";
 import { useIdInUrl, useUrlId } from "@/lib/use-url-id";
 import { ideaPagesId, useProjectPages } from "@/components/projects/projectPagesPreview";
 import { isOpenDraft, onDraft, visibleProjectsFor } from "@/features/projects/views";
@@ -21,8 +21,9 @@ const EASE = "cubic-bezier(.2,.8,.2,1)";
 type Opts = { caseId?: string; linkCases: boolean; inPage: boolean; menu: Menu; setMenu: (m: Menu) => void };
 
 export function useDashboardCase({ caseId, linkCases, inPage, menu, setMenu }: Opts) {
-  const ctx = useDemo();
-  const { D, href, tenant, motion, flag } = ctx;
+  const look = useLook();
+  const { D, href, tenant, flag } = look;
+  const { motion } = useDemoTools();
   const router = useRouter();
   // The open case: from /cases/<id> (linkCases) or from ?id=, which keeps it in the address after that.
   const urlId = useUrlId();
@@ -68,8 +69,8 @@ export function useDashboardCase({ caseId, linkCases, inPage, menu, setMenu }: O
     if (inPage || !flag("projects") || !sel) return null;
     const id = D.cases.find((x) => x.id === sel)?.decided?.projectId ?? null;
     // While its project is still being set up, the idea stays where the raiser and readers outside the draft follow it.
-    const viewer = idViewerOf(ctx);
-    const p = id ? visibleProjectsFor(ctx.S, viewer, ctx.demo).find((x) => x.id === id) : undefined;
+    const viewer = idViewerOf(look);
+    const p = id ? visibleProjectsFor(look.S, viewer, look.demo).find((x) => x.id === id) : undefined;
     return p && (!isOpenDraft(p) || onDraft(p, viewer.userId)) ? p.id : null;
   })();
   // Right after this tab's own "Set up project" the move keeps the Set up window open (lib/setup-intent).

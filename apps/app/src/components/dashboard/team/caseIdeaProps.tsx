@@ -1,7 +1,7 @@
 "use client";
 // The open case's idea half on the dashboard (DashboardView -> OverviewIdea): its brief, steps, wait, files and
 // versions as props, and its edits going out as the next version.
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Act, Look, Shell } from "@/components/workspace/types";
 import type { T } from "@/i18n";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { overviewSteps, raisedWith, type DashRow } from "@/features/cases/rows";
@@ -23,14 +23,14 @@ import { running } from "./dashboardList";
 
 type Edits = ReturnType<typeof useIdeaEdits>;
 type Args = {
-  ctx: DemoContext; t: T; c: ReducedCase; row: DashRow; desk: DeskLabel; inPage: boolean;
+  look: Look; act: Act; showToast: Shell["showToast"]; t: T; c: ReducedCase; row: DashRow; desk: DeskLabel; inPage: boolean;
   mode: IdeaMode; setMode: (m: IdeaMode) => void; closeCase: () => void;
   ideaEdits: Edits[0]; addIdeaEdits: Edits[1];
 };
 
 /** The idea card's props for the open case, and the brief they were built from (its feed goes to the chats). */
-export function caseIdeaProps({ ctx, t, c, row, desk, inPage, mode, setMode, closeCase, ideaEdits, addIdeaEdits }: Args) {
-  const { seed, log, tenant, act, me, f, flag } = ctx;
+export function caseIdeaProps({ look, act, showToast, t, c, row, desk, inPage, mode, setMode, closeCase, ideaEdits, addIdeaEdits }: Args) {
+  const { seed, log, tenant, me, f, flag } = look;
   const isMe = (userId: string | null | undefined) => me.userId !== null && userId === me.userId;
   const P = seed.promiseDays;
   const briefCtx = { people: seed.people, depts: seed.depts, ideas: seed.ideas, t };
@@ -48,12 +48,12 @@ export function caseIdeaProps({ ctx, t, c, row, desk, inPage, mode, setMode, clo
     const version = c.versions.length + 1;
     const answers = body !== undefined && questionOpen(c);
     const ok = await reviseThenAnswer({ revise: () => act.revise(c.id, body ?? c.body, title), answer: (text) => act.answer(c.id, text) }, version, answers);
-    if (ok) ctx.showToast(answers ? t("team.ideaEditAnswered", { version, name: c.question?.by ?? "" }) : t("team.ideaEditSaved", { version }));
+    if (ok) showToast(answers ? t("team.ideaEditAnswered", { version, name: c.question?.by ?? "" }) : t("team.ideaEditSaved", { version }));
   };
   const ideaProps: OverviewIdeaProps = {
     // A problem says so where the idea says who raised it (DESIGN_RULES §2: told apart by a label); the band of old is gone.
     id: c.id, title: c.title, raised: f(c.raisedDay), dept: (c.kind === "problem" ? t("team.ideaKindProblem") + " · " : "") + (row.mine ? "" : c.from + " · ") + c.fromDept,
-    steps: overviewSteps(c, f, row.mine, ctx.locale, ctx.S.projects.find((x) => x.id === c.decided?.projectId)?.startedDay ?? null), desk, deskBelow: !inPage && onDeskOf(c, me) && !row.mine,
+    steps: overviewSteps(c, f, row.mine, look.locale, look.S.projects.find((x) => x.id === c.decided?.projectId)?.startedDay ?? null), desk, deskBelow: !inPage && onDeskOf(c, me) && !row.mine,
     // One card from the title to what happens next (Paper "KEEP · Inbox idea · steps open"): the steps before the yes sit under the stage line.
     below: inPage ? undefined : <IdeaSteps key={"steps-" + c.id} c={c} inHead />,
     // What came back to the raiser, with its moves (Paper "KEEP · Progress · sent back / not taken on / now a project").
@@ -70,7 +70,7 @@ export function caseIdeaProps({ ctx, t, c, row, desk, inPage, mode, setMode, clo
     mode, onMode: setMode, onClose: inPage ? undefined : closeCase, inProject: inPage,
     // The raiser edits it while open, the project lead after its yes (features/cases/permissions.ts, case.revised): the
     // title and text go out as the next version; Affects and Context stay in this browser for now.
-    edit: mayReviseIdea(c, me.userId, ctx.S.projects) ? {
+    edit: mayReviseIdea(c, me.userId, look.S.projects) ? {
       onSave: (ch) => {
         if (ch.affects || ch.context !== undefined || ch.prompts) addIdeaEdits({ ...(ch.affects ? { affects: ch.affects } : {}), ...(ch.context !== undefined ? { context: ch.context } : {}), ...(ch.prompts ? { prompts: ch.prompts } : {}) });
         if (ch.title !== undefined || ch.body !== undefined) {

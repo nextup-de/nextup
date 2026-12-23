@@ -2,7 +2,7 @@
 // The cost estimate of a case: the desk, the review seat, the draft's lead and managers write whole euros and how they got there; the
 // desk and the review seat are told when it is above the fast lane that approvals are likely after a yes. Everyone else sees nothing of it.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { caseApprovalView } from "@/features/approvals/case-view";
 import { validCost } from "@/features/approvals/rights";
 import { COST_BASIS_MAX } from "@/features/approvals/types";
@@ -13,7 +13,10 @@ import dash from "@/components/dashboard/shared/CaseDetailView.module.css";
 import styles from "./Panel.module.css";
 
 export function CostField({ c }: { c: ReducedCase }) {
-  const { S, me, role, act, showToast, locale } = useDemo();
+  const { S, locale } = useWorkspace();
+  const { me, role } = useViewer();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const can = caseActions(c, me, role, S);
   const view = caseApprovalView(c, S, me);

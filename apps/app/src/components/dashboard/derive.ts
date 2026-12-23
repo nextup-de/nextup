@@ -7,7 +7,7 @@ import { ideaContext } from "@/features/ideas/drafts";
 import { followingOf } from "@/features/inbox/following";
 import { projectOfCase } from "@/features/projects/selectors";
 import { canOpen as canOpenCase, unitsOf } from "@/features/cases/visibility";
-import type { DemoContext } from "./DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { decisionsWaiting } from "@/features/metrics";
 import { inboxCounts, inboxItems, type CommentsInboxInput } from "@/features/inbox";
@@ -16,65 +16,65 @@ import { visibleSimpleNav } from "@/config/nav";
 
 // Live cases on someone's desk (open) - the number the rail shows as "Inbox" and the dev panel
 // shows next to each leader; the desk including those paused on a question.
-export const deskCases = (ctx: DemoContext) => ctx.D.cases.filter((c) => onDeskOf(c, ctx.me) && (c.open || c.status === "asked"));
+export const deskCases = (look: Look) => look.D.cases.filter((c) => onDeskOf(c, look.me) && (c.open || c.status === "asked"));
 
 // A manager's inbox also holds the ideas waiting on their decision (the Overview's "Waiting on
 // you"): oldest wait on top. Leaders and members decide no ideas, so they get none.
-export const inboxIdeas = (ctx: DemoContext) => (ctx.role === "manager" ? decisionsWaiting(ctx.D) : []);
+export const inboxIdeas = (look: Look) => (look.role === "manager" ? decisionsWaiting(look.D) : []);
 // What the one inbox lists for the person looking: the input of `inboxItems`, built the way components/inbox/InboxPage builds it.
-export const inboxInputOf = (ctx: DemoContext): CommentsInboxInput => ({
-  state: ctx.S, me: ctx.me, seats: ctx.seed.seats ?? [], today: ctx.S.day, demo: ctx.demo, role: ctx.role,
-  flags: { projects: ctx.flag("projects"), discussion: ctx.flag("discussion") },
+export const inboxInputOf = (look: Look): CommentsInboxInput => ({
+  state: look.S, me: look.me, seats: look.seed.seats ?? [], today: look.S.day, demo: look.demo, role: look.role,
+  flags: { projects: look.flag("projects"), discussion: look.flag("discussion") },
   // The lead's open agent suggestions: only where the agent exists, so the list and this badge count the same rows.
-  agent: agentForInbox(ctx.log, ctx.S, { flagOn: ctx.flag("agent"), serverMode: ctx.serverMode, demo: ctx.demo }),
+  agent: agentForInbox(look.log, look.S, { flagOn: look.flag("agent"), serverMode: look.serverMode, demo: look.demo }),
   // The log, which unread comments are read from: the badge and the list count the same rows.
-  events: ctx.log.events,
+  events: look.log.events,
 });
 // What the Inbox badge counts: every item in the one inbox (features/inbox inboxCounts total, never a sum of the overlapping counts).
-export const inboxTotal = (ctx: DemoContext): number => inboxCounts(inboxItems(inboxInputOf(ctx))).total;
+export const inboxTotal = (look: Look): number => inboxCounts(inboxItems(inboxInputOf(look))).total;
 // How many ideas the Inbox's Following tab holds: it keeps a member's Inbox in the bar, never in its badge (Kevin, 1 Dec 2026).
-export const followingTotal = (ctx: DemoContext): number => followingOf(ctx.S, ctx.me.userId, ctx.log.events).length;
+export const followingTotal = (look: Look): number => followingOf(look.S, look.me.userId, look.log.events).length;
 /**
  * Where an opened idea sits for the person looking: in the Inbox's side view while the bar shows an Inbox, else (a raiser
  * with nothing in their inbox, whose bar has no Inbox) in the Ideas side view under Mine, beside their own ideas.
  */
-export const ideaHomeOf = (ctx: DemoContext): "inbox" | "mine" =>
-  visibleSimpleNav(ctx.role, ctx.flag, { inbox: inboxTotal(ctx), decisions: 0, following: followingTotal(ctx) }).some((n) => n.href === "/inbox") ? "inbox" : "mine";
+export const ideaHomeOf = (look: Look): "inbox" | "mine" =>
+  visibleSimpleNav(look.role, look.flag, { inbox: inboxTotal(look), decisions: 0, following: followingTotal(look) }).some((n) => n.href === "/inbox") ? "inbox" : "mine";
 
-// My cases: what I raised plus the ideas I co-signed, newest first. "I" is my user id (ctx.me): the
+// My cases: what I raised plus the ideas I co-signed, newest first. "I" is my user id (look.me): the
 // cases whose raiser it is, the ideas it co-signed. The names on the rows are labels, only shown.
-export function mineRows(ctx: DemoContext): MineRow[] {
-  const { me } = ctx;
-  const { promiseDays, outcomeDays } = ctx.seed;
+export function mineRows(look: Look): MineRow[] {
+  const { me } = look;
+  const { promiseDays, outcomeDays } = look.seed;
   // With the loop on, each row follows the case past the decision: the discussion, the project it became.
-  const loop = ctx.flag("discussion") || ctx.flag("projects");
-  return ctx.D.cases.filter((c) => me.userId !== null && c.fromUserId === me.userId)
-    .map((c) => mineRow(c, ctx.S.day, ctx.f, promiseDays, outcomeDays, loop ? { rules: ctx.S.rules, project: projectOfCase(ctx.S, c) ?? null } : undefined, ctx.locale))
-    .concat(ctx.D.ideas.filter((i) => me.userId !== null && i.cosigners.some((x) => x.userId === me.userId)).map((i) => cosignRow(i, ctx.S.day, ctx.f, me, promiseDays, ctx.locale)))
+  const loop = look.flag("discussion") || look.flag("projects");
+  return look.D.cases.filter((c) => me.userId !== null && c.fromUserId === me.userId)
+    .map((c) => mineRow(c, look.S.day, look.f, promiseDays, outcomeDays, loop ? { rules: look.S.rules, project: projectOfCase(look.S, c) ?? null } : undefined, look.locale))
+    .concat(look.D.ideas.filter((i) => me.userId !== null && i.cosigners.some((x) => x.userId === me.userId)).map((i) => cosignRow(i, look.S.day, look.f, me, promiseDays, look.locale)))
     .sort((a, b) => b.sortDay - a.sortDay);
 }
 
 // Who sees which case in the lists, and who may open one by its link: one rule, by ids
 // (features/cases/visibility). The lists show exactly the cases a viewer may open.
-const visCtx = (ctx: DemoContext) => ({ seats: ctx.seed.seats, roles: ctx.seed.roles ?? [], projects: ctx.S.projects, members: ctx.seed.members, approvals: ctx.S.approvals });
-export const canOpen = (ctx: DemoContext, c: ReducedCase) =>
-  canOpenCase(c, { me: ctx.me, role: ctx.role, unitIds: unitsOf(ctx.me, visCtx(ctx)) }, visCtx(ctx));
-export const visibleTo = (ctx: DemoContext, c: ReducedCase): boolean => canOpen(ctx, c);
+const visCtx = (look: Look) => ({ seats: look.seed.seats, roles: look.seed.roles ?? [], projects: look.S.projects, members: look.seed.members, approvals: look.S.approvals });
+export const canOpen = (look: Look, c: ReducedCase) =>
+  canOpenCase(c, { me: look.me, role: look.role, unitIds: unitsOf(look.me, visCtx(look)) }, visCtx(look));
+export const visibleTo = (look: Look, c: ReducedCase): boolean => canOpen(look, c);
 
 // Everyone who stands behind a case: named when it was raised, plus everyone who said it affects them too.
-export function standingOn(ctx: DemoContext, c: ReducedCase): string[] {
+export function standingOn(look: Look, c: ReducedCase): string[] {
   const raised = raisedWith(c).affected;
-  return [...raised, ...affectedOn(ctx.log, c.id).map((a) => a.name).filter((n) => !raised.includes(n))];
+  return [...raised, ...affectedOn(look.log, c.id).map((a) => a.name).filter((n) => !raised.includes(n))];
 }
 
 // Every version of a case, scored by the idea benchmarks (v1 as raised, then each revision), with the ▲.
-export function versionsOf(ctx: DemoContext, c: ReducedCase): VersionScore[] {
-  const read = versionReader(ideaContext(ctx.seed.routes, ctx.seed.goals, ctx.S.cases, ctx.seed.spend), c.id, { affected: standingOn(ctx, c), attachments: raisedWith(c).attachments });
+export function versionsOf(look: Look, c: ReducedCase): VersionScore[] {
+  const read = versionReader(ideaContext(look.seed.routes, look.seed.goals, look.S.cases, look.seed.spend), c.id, { affected: standingOn(look, c), attachments: raisedWith(c).attachments });
   return scoreVersions(c.versions, read);
 }
 
 // Discussions this person was asked into ("Asked for your view"), not on their own desk and not their own.
-export const askedForView = (ctx: DemoContext) => {
-  const { me } = ctx;
-  return ctx.D.cases.filter((c) => invitedTo(c, me) && !onDeskOf(c, me) && c.fromUserId !== me.userId);
+export const askedForView = (look: Look) => {
+  const { me } = look;
+  return look.D.cases.filter((c) => invitedTo(c, me) && !onDeskOf(c, me) && c.fromUserId !== me.userId);
 };

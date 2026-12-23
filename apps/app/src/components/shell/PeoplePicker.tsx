@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { InviteSuggestion } from "@/features/cases/discussion";
 import { useT } from "@/i18n/client";
 import { PersonFace } from "@/components/ui/elements";
@@ -10,7 +10,7 @@ import styles from "./LoopSheets.module.css";
 // Suggested people as toggles (with why each is suggested), then anyone else from the directory.
 // People are user ids; the names are only what the rows show. Only a seat with a user can be asked.
 export function PeoplePicker({ suggested, picked, onToggle, skip }: { suggested: InviteSuggestion[]; picked: string[]; onToggle: (userId: string) => void; skip: readonly (string | null)[] }) {
-  const { seed } = useDemo();
+  const { seed } = useWorkspace();
   const t = useT();
   const [q, setQ] = useState("");
   const shown = new Set<string | null>([...suggested.map((s) => s.userId), ...skip]);

@@ -3,7 +3,7 @@
 // author, No, and Merge and Link from the relations above; for the desk a line when the clock forwarded it unreviewed. The reviewer never sees a Yes:
 // the review forwards, the desk says yes. Nothing here is the viewer's own idea: caseActions hides it all from the raiser.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { caseApprovalView } from "@/features/approvals/case-view";
 import { caseActions } from "@/features/cases/case-actions";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -12,7 +12,10 @@ import dash from "@/components/dashboard/shared/CaseDetailView.module.css";
 import styles from "./Panel.module.css";
 
 export function ReviewBlock({ c }: { c: ReducedCase }) {
-  const { S, me, role, act, showToast, openSheet, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const { me, role } = useViewer();
+  const act = useAct();
+  const { showToast, openSheet } = useShell();
   const t = useT();
   const can = caseActions(c, me, role, S);
   const view = caseApprovalView(c, S, me);

@@ -5,7 +5,7 @@
 // is built here from the reduced case at render time.
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useLook, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { standingOn, versionsOf } from "@/components/dashboard/derive";
 import { useLocale, useT } from "@/i18n/client";
 import { NoBlock } from "@/components/cases/NoBlock";
@@ -32,7 +32,9 @@ import styles from "./CaseLoop.module.css";
 /** `quiet`: under the raiser's own idea, whose box says the yes already (components/cases/RaiserStatus): no second line for it, and the
  *  comment to the draft folded (DESIGN_RULES §9, Kevin 7 Dec 2026). */
 export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: boolean }) {
-  const { S, f, href, role, actorUserId, seed, act } = useDemo();
+  const { S, f, href, seed } = useWorkspace();
+  const { role, actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const names = useCaseNames();
@@ -115,7 +117,10 @@ function RaiserDraftPanel({ projectId, panel, comment }: { projectId: string; pa
 
 // Who is in, where the rounds stand, and every check-in with what it left open.
 export function DiscussionPanel({ c }: { c: ReducedCase }) {
-  const { S, f, role, me, openSheet, act } = useDemo();
+  const { S, f } = useWorkspace();
+  const { role, me } = useViewer();
+  const act = useAct();
+  const { openSheet } = useShell();
   const t = useT();
   const [leaving, setLeaving] = useState(false);
   const [leaveWhy, setLeaveWhy] = useState("");
@@ -175,19 +180,21 @@ export function DiscussionPanel({ c }: { c: ReducedCase }) {
 
 // v1 → v2 → ... with the score of each and ▲ on the dials that got better. The raiser writes the next one.
 export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
-  const ctx = useDemo();
-  const { act, f, showToast } = ctx;
+  const look = useLook();
+  const { f } = look;
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(c.title);
   const [body, setBody] = useState(c.body);
-  const versions = versionsOf(ctx, c);
+  const versions = versionsOf(look, c);
   // The raiser of an undecided case that is neither withdrawn nor merged; a discussion has the same Revise here.
-  const canRevise = (caseActions(c, ctx.me, ctx.role, ctx.S).revise || (mine && c.status === "discussion" && !c.decided && c.withdrawn === null && c.merged === null));
+  const canRevise = (caseActions(c, look.me, look.role, look.S).revise || (mine && c.status === "discussion" && !c.decided && c.withdrawn === null && c.merged === null));
   if (versions.length < 2 && !canRevise) return null;
   const now = versions[versions.length - 1];
   // The draft scored live, against the version it would follow.
-  const read = versionReader(ideaContext(ctx.seed.routes, ctx.seed.goals, ctx.S.cases, ctx.seed.spend), c.id, { affected: standingOn(ctx, c), attachments: raisedWith(c).attachments });
+  const read = versionReader(ideaContext(look.seed.routes, look.seed.goals, look.S.cases, look.seed.spend), c.id, { affected: standingOn(look, c), attachments: raisedWith(c).attachments });
   const draft = editing ? scoreVersions([now, { ...now, version: now.version + 1, title, body, overall: null }], read)[1] : null;
   const changed = body.trim() !== c.body.trim() || title.trim() !== c.title.trim();
   const post = async () => {

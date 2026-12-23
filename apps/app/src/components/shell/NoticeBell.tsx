@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
+import { useShell, useShellState, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { avatarTone } from "@/lib/avatar";
 import { needsYou, type NoticeView } from "@/features/inbox/notices";
 import { useT } from "@/i18n/client";
@@ -17,7 +17,8 @@ import { faceInitials } from "@/lib/utils/format";
 const SHOWN = 8;
 
 export function NoticeBell({ notices }: { notices: NoticeView[] }) {
-  const { tenant, href, setPop, togglePop, log } = useDemo();
+  const { tenant, href, log } = useWorkspace();
+  const { setPop, togglePop } = useShell();
   // Who it came from (Paper "Notifications · interactions" 2): the actor of the event a notice was about, as the log has it.
   const senderOf = (n: NoticeView): string | null => { const e = n.eventId ? log.events.find((x) => x.id === n.eventId) : undefined; return e && !e.actor.startsWith("system:") ? e.actor : null; };
   const { pop } = useShellState();
@@ -28,7 +29,8 @@ export function NoticeBell({ notices }: { notices: NoticeView[] }) {
   const box = useRef<HTMLDivElement>(null);
   const open = pop === "bell";
   const isRead = (n: NoticeView) => n.read || readIds.has(n.id);
-  const { S, me } = useDemo();
+  const { S } = useWorkspace();
+  const { me } = useViewer();
   // A pass to another desk asks the new desk, not the raiser: the raiser's copy sits under "Earlier" (Paper "Notifications · from idea to project").
   const raisersPass = (n: NoticeView) => n.template === "loop.case.handed" && me.userId !== null && S.cases.some((c) => c.id === n.subjectId && c.fromUserId === me.userId);
   const needs = notices.filter((n) => needsYou(n.template) && !raisersPass(n) && !isRead(n));

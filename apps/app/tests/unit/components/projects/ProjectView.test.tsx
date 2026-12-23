@@ -10,7 +10,7 @@ import type { ProjectPage } from "@/features/projects/types";
 import { ProjectView } from "@/components/projects/ProjectView";
 
 const mocks = vi.hoisted(() => ({ ctx: {} as Record<string, unknown>, query: "", panel: false, browserReads: vi.fn() }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => mocks.ctx }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../helpers/workspace")).partsFrom(await load(), () => mocks.ctx));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(mocks.query), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/demo/projects" }));
 vi.mock("@/components/projects/agent/useAgentTab", () => ({ useAgentTab: () => ({ view: null, failed: false }) }));
 vi.mock("@/components/projects/page/PageView", () => ({ PageView: ({ page }: { page: ProjectPage }) => h("div", { "data-page": page.id }, page.title) }));

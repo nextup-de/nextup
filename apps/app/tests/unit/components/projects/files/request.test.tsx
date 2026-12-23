@@ -6,7 +6,7 @@ import { folderLink, requestIssue, requestable, requestSteps, rt } from "@/featu
 import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
 
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ act: { project: {} }, seed: { seats: [] }, showToast: () => {}, S: { day: 0 } }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ act: { project: {} }, seed: { seats: [] }, showToast: () => {}, S: { day: 0 } })));
 vi.mock("@/components/projects/parts", () => ({
   useSend: () => () => true,
   teamOf: () => [{ userId: "u1", name: "L. Brandt" }, { userId: "u2", name: "K. Schmid" }, { userId: "u9", name: "Outsider" }],

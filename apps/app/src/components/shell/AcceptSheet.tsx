@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { peopleOf } from "@/components/projects/parts";
 import { yesSheetModel } from "@/features/approvals/yes-sheet";
@@ -19,7 +19,10 @@ import styles from "./LoopSheets.module.css";
 // ── Yes, do it ──
 
 export function AcceptSheet({ c }: { c: ReducedCase }) {
-  const { S, seed, actor, actorUserId, demo, act, href, closeSheet, showToast } = useDemo();
+  const { S, seed, demo, href } = useWorkspace();
+  const { actor, actorUserId } = useViewer();
+  const act = useAct();
+  const { closeSheet, showToast } = useShell();
   const t = useT();
   const fmt = useFormat();
   const locale = useLocale();

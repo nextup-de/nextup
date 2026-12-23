@@ -4,7 +4,7 @@
 // with the way to the project. The moves are the ones "Your move" had for the raiser; they live here now.
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { EDIT_IDEA_EVENT, type RaiserBox } from "@/features/cases/raiser-box";
 import { isPrivateIdea } from "@/features/cases/visibility";
@@ -15,7 +15,10 @@ import styles from "./RaiserStatus.module.css";
 import { faceInitials } from "@/lib/utils/format";
 
 export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
-  const { f, act, openSheet, showToast, href, S, role, actorUserId } = useDemo();
+  const { f, href, S } = useWorkspace();
+  const { role, actorUserId } = useViewer();
+  const act = useAct();
+  const { openSheet, showToast } = useShell();
   const t = useT();
   const [sent, setSent] = useState(false);
   // A yes opens a draft first (DESIGN_RULES §8.4): it is a project once it started, not before (Kevin, 7 Dec 2026).

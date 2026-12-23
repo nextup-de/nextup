@@ -1,5 +1,5 @@
 "use client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { CaseStep } from "@/features/cases/steps";
 import { useT } from "@/i18n/client";
@@ -7,7 +7,7 @@ import { KIND_KEY } from "./stepKinds";
 import styles from "./IdeaSteps.module.css";
 
 export function IdeaStepStages({ c, steps, done }: { c: ReducedCase; steps: CaseStep[]; done: number }) {
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   // The idea's way as one line (Paper 38LY-0): raised, the steps as one stage, the decision with its date.
   const waitingOn = steps.find((s) => s.answer === null || s.answer.answer === "no");

@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { sectionTabsFor, type SectionKey } from "@/config/nav";
 import { useT } from "@/i18n/client";
 import { PageIcon, PanelIcon } from "./AreaIcons";
@@ -35,7 +35,8 @@ const SlotContext = createContext<HTMLElement | null>(null);
 const EndContext = createContext<HTMLElement | null>(null);
 
 export function AreaFrame({ section, active, children }: { section: SectionKey; active: string; children: React.ReactNode }) {
-  const { href, role, serverMode } = useDemo();
+  const { href, serverMode } = useWorkspace();
+  const { role } = useViewer();
   const t = useT();
   const sb = useSyncExternalStore(subscribeSb, () => readSb(section), () => startOf(section));
   // The side view slides only when its button is pressed: a page load draws it where the viewer left it, without motion.

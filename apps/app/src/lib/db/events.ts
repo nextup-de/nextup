@@ -1,5 +1,5 @@
 // Reading and appending the event log. The only place the app writes history.
-import type { EventLog } from "@/features/cases/events";
+import type { CaseEventType, EventLog } from "@/features/cases/events";
 import { logFromRows, type NewEventRow } from "@/features/cases/persist";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock/types";
@@ -35,11 +35,11 @@ export async function dayOfCompany(companyId: string, now: Date = new Date()): P
   return company.stage === "demo" ? company.demoDay : companyDay(company, await loadCalendar(companyId), now);
 }
 
-/** Every event for one company, plus its clock (demoDay, or today's working-day number). */
-export async function loadLog(companyId: string, now: Date = new Date()): Promise<EventLog> {
+/** Every event for one company, plus its clock (demoDay, or today's working-day number). `unread`: types the caller does without. */
+export async function loadLog(companyId: string, now: Date = new Date(), unread: readonly CaseEventType[] = []): Promise<EventLog> {
   const day = await dayOfCompany(companyId, now);
   const rows = await getDb().caseEvent.findMany({
-    where: { companyId },
+    where: { companyId, ...(unread.length > 0 ? { type: { notIn: [...unread] } } : {}) },
     orderBy: { seq: "asc" },
     select: EVENT_SELECT,
   });
@@ -66,10 +66,10 @@ export async function loadLogAround(
 }
 
 /** Load a company's log by slug, resolving its clock in the same trip. */
-export async function loadLogForSlug(slug: string, now: Date = new Date()): Promise<EventLog | null> {
+export async function loadLogForSlug(slug: string, now: Date = new Date(), unread: readonly CaseEventType[] = []): Promise<EventLog | null> {
   const company = await companyBySlug(slug, { id: true });
   if (!company) return null;
-  return loadLog(company.id, now);
+  return loadLog(company.id, now, unread);
 }
 
 /** Up to `limit` events of the company after the sequence number `since`, oldest first: the public events API. */

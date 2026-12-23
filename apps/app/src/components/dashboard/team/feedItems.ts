@@ -1,6 +1,6 @@
 // One case as the Feed needs it (FeedView): facts from the log, nothing invented - who backs it, which units it
 // touches, where it was raised, its latest event, its counts.
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import { latestActivity, isMe as isBacker, type Activity, type Backer } from "@/features/cases/feed";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dashboardRow, raisedWith } from "@/features/cases/rows";
@@ -19,8 +19,8 @@ export type FeedItem = {
 };
 
 /** The Feed's item for a case, and the unit a case was raised in, for this viewer. */
-export function feedItems(ctx: DemoContext) {
-  const { seed, tenant, log, me } = ctx;
+export function feedItems(look: Look) {
+  const { seed, tenant, log, me } = look;
   const P = seed.promiseDays;
   const deptNames = seed.depts.map((d) => d.name);
   const personOf = (name: string) => seed.people.find((p) => p.name === name);
@@ -28,7 +28,7 @@ export function feedItems(ctx: DemoContext) {
   const unitIdOf = (c: ReducedCase) => seed.depts.find((d) => d.name === c.fromDept)?.id ?? null;
   const siteOf = (name: string) => (isHandle(name) ? null : profileOf(name).location);
 
-  const myDept = deptNameOf(ctx.persona.who.name); // the reader's own unit: its ideas weigh a little more (feedRelevance)
+  const myDept = deptNameOf(look.persona.who.name); // the reader's own unit: its ideas weigh a little more (feedRelevance)
   const itemOf = (c: ReducedCase): FeedItem => {
     const row = dashboardRow(c, P, me, log);
     const activity = latestActivity(c.id, log, seed.seats, tenant.actorLabels);

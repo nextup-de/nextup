@@ -5,7 +5,7 @@
 // below one line each that opens - Trend, Answers, By unit and role, Load per desk. The baseline and where it comes
 // from live in a tile's overlay. A section with nothing to say is not drawn; no person row, list or link.
 // State in useDashboardBoard; the controls, the tile overlay and the two folds in their own files next to it.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useWorkspace } from "@/components/workspace/contexts";
 import { BaselineDialog } from "@/components/dashboard/shared/BaselineDialog";
 import { BreakdownCard } from "@/components/dashboard/shared/BreakdownCard";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
@@ -31,7 +31,8 @@ import s from "./DashboardBoard.module.css";
 export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitId: servedUnit }: {
   data: DashboardData | null; slug: string | null; kind: Kind; unitId: string | null;
 }) {
-  const { S, flag, showToast, tenant } = useDemo();
+  const { S, flag, tenant } = useWorkspace();
+  const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
   const { served, data, tiles, kind, unitId, open, setOpen, menu, setMenu, view, setView, dialog, setDialog, go } = useDashboardBoard(fromServer, servedKind, servedUnit);

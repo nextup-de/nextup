@@ -4,7 +4,7 @@
 // project window and the people window. Each window has its own search / sort / filter and pages. Click a project or a person; the
 // window you clicked in grows to show the detail, like the ideas page.
 // State in useCollaboration, what to draw in collabModel / collabMap, the windows in Collab*Card.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useLook } from "@/components/workspace/contexts";
 import { PageHeader } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
 import styles from "./CollaborationView.module.css";
@@ -16,11 +16,11 @@ import { CollabProjectsCard } from "./CollabProjectsCard";
 import { useCollaboration } from "./useCollaboration";
 
 export function CollaborationView({ initialId }: { initialId?: string }) {
-  const ctx = useDemo();
+  const look = useLook();
   const t = useT();
   const s = useCollaboration(initialId);
-  if (!ctx.ready) return <PageSkeleton kind="list" />;
-  const m = collabModel(ctx, t, s);
+  if (!look.ready) return <PageSkeleton kind="list" />;
+  const m = collabModel(look, t, s);
 
   return (
     <div className={`${styles.page} ${styles.enter}`}>

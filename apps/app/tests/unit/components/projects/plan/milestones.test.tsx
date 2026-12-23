@@ -9,7 +9,7 @@ import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 import { headOf, type HeadProps } from "@/components/projects/tools/heads";
 
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ act: {}, S: { day: 0 }, f: (n: number) => `day ${n}`, serverMode: false }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ act: {}, S: { day: 0 }, f: (n: number) => `day ${n}`, serverMode: false })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: true }), useSend: () => vi.fn() }));
 vi.mock("@/components/projects/steps/StepPanel", () => ({ StepPanel: () => null }));
 

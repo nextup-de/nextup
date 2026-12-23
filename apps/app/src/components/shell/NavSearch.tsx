@@ -4,7 +4,7 @@
 // and the five steps, as on the Overview) and people. With nothing typed it offers what waits on you,
 // what you opened last and the places. ↑↓ move, ↵ opens, esc clears the text, then closes.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { simpleNavFor } from "@/config/nav";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
@@ -33,7 +33,9 @@ export function navLabel(t: (key: MessageKey) => string, label: string): string 
 }
 
 export function NavSearch({ children }: { children: (open: boolean) => React.ReactNode }) {
-  const ctx = useDemo();
+  const { flag, href } = useWorkspace();
+  const { role } = useViewer();
+  const { setPop, setQ } = useShell();
   const t = useT();
   const { q, open, input, list, filter, setCursor, query, toks, matches, count, sections, items, active, close, pick, choose, onKey } = useNavSearch();
 
@@ -77,14 +79,14 @@ export function NavSearch({ children }: { children: (open: boolean) => React.Rea
     <div className={styles.navGroup} data-search={open ? "true" : undefined}>
       <span className={styles.searchSpacer} aria-hidden="true" />
       <div className={styles.searchControl}>
-        <button type="button" className={styles.searchButton} aria-label={open ? t("shell.searchClose") : t("shell.searchOpen")} aria-expanded={open} aria-controls="nh-search" onClick={() => (open ? close() : ctx.setPop("search"))}>
+        <button type="button" className={styles.searchButton} aria-label={open ? t("shell.searchClose") : t("shell.searchOpen")} aria-expanded={open} aria-controls="nh-search" onClick={() => (open ? close() : setPop("search"))}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
         </button>
         <div className={styles.searchSlot} aria-hidden={!open}>
           <input ref={input} id="nh-search" className={styles.searchInput} type="text" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="nav-search-list"
             aria-activedescendant={open && items[active] ? "nav-search-" + active : undefined} placeholder={t("shell.searchPlaceholder")} aria-label={t("shell.search")}
-            tabIndex={open ? 0 : -1} value={q} autoComplete="off" spellCheck={false} onChange={(e) => { ctx.setQ(e.target.value); setCursor(0); }} onKeyDown={onKey} />
-          {query && <button type="button" className={styles.searchClear} aria-label={t("shell.searchClear")} tabIndex={open ? 0 : -1} onClick={() => { ctx.setQ(""); setCursor(0); input.current?.focus(); }}>×</button>}
+            tabIndex={open ? 0 : -1} value={q} autoComplete="off" spellCheck={false} onChange={(e) => { setQ(e.target.value); setCursor(0); }} onKeyDown={onKey} />
+          {query && <button type="button" className={styles.searchClear} aria-label={t("shell.searchClear")} tabIndex={open ? 0 : -1} onClick={() => { setQ(""); setCursor(0); input.current?.focus(); }}>×</button>}
         </div>
       </div>
       {children(open)}
@@ -118,8 +120,8 @@ export function NavSearch({ children }: { children: (open: boolean) => React.Rea
             <div className={styles.sPlaces}>
               <p className={styles.sHeading}>{t("shell.searchGoTo")}</p>
               <div className={styles.sPlaceRow}>
-                {simpleNavFor(ctx.role, ctx.flag).map((p) => <Link key={p.href} className={styles.sPill} href={ctx.href(p.href)} onClick={close}>{navLabel(t, p.label)}</Link>)}
-                <Link className={styles.sPill} href={ctx.href("/profile")} onClick={close}>{t("shell.myProfile")}</Link>
+                {simpleNavFor(role, flag).map((p) => <Link key={p.href} className={styles.sPill} href={href(p.href)} onClick={close}>{navLabel(t, p.label)}</Link>)}
+                <Link className={styles.sPill} href={href("/profile")} onClick={close}>{t("shell.myProfile")}</Link>
               </div>
             </div>
           )}

@@ -3,7 +3,7 @@
 // clock handed on while they were away that nobody has touched since, each with Take back. Hidden in the demo: the clock does not fire there.
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { SectionCard } from "@/components/ui/elements";
 import { takeBackable } from "@/features/overload/away";
 import { currentOrNextSpan, mayTakeBack } from "@/features/overload/rights";
@@ -15,7 +15,8 @@ import { AwayDialog } from "./AwayDialog";
 export function AwayCard() {
   const t = useT();
   const router = useRouter();
-  const { serverMode, actorUserId, S, log, f, tenant } = useDemo();
+  const { serverMode, S, log, f, tenant } = useWorkspace();
+  const { actorUserId } = useViewer();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
