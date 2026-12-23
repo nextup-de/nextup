@@ -1,67 +1,101 @@
 // The desk's answer and what can follow it: case.decided, case.reopened, case.appealed, case.appeal.decided, case.withdrawn.
 import { byClock } from "@/features/clock/actor";
 import { returnedRun } from "@/features/approvals/steps";
+import type { CaseApprovals } from "@/features/approvals/types";
 import { addCondition } from "@/features/projects/conditions";
 import { approvalGiven, openOrJoin, setWaitingForApproval } from "@/features/projects/reduce";
+import type { ReducedProject } from "@/features/projects/types";
 import { noCategoryOf } from "../no";
-import type { Decision } from "../reducer";
+import type { Decision, ReducedCase } from "../reducer";
 import { yesBlockedBy } from "../steps";
 import { approverOf, finishRun, openFromYes, stepDone } from "./approval-runs";
-import { endReview, reopen, unpause, type Handler } from "./context";
+import { endReview, reopen, unpause, type Ev, type Handler, type ReduceCtx } from "./context";
 
-const decided: Handler = (ctx, { ev, pl, d, target, uid }) => {
-  const { book } = ctx;
-  const c = ctx.cases[target];
-  if (!c || c.status === "merged") return; // a merged case is closed
-  // A case waiting for approval is decided only by the settle operation, once, from its run; nobody else's decision counts,
-  // and the settle operation decides nothing else. A supplement run decides nothing: its last yes ends the run in case.approval.
-  const run = c.approvals;
-  const bySettle = uid === null && ev.actor.startsWith("system:approvals");
-  const settling = c.status === "approval" && run !== null && !run.supplement && bySettle;
-  if ((c.status === "approval" || bySettle) && !settling) return;
-  if (settling && run !== null && pl.answer !== "no" && !run.steps.every(stepDone)) return;
+type Source = Parameters<typeof openOrJoin>[2];
+
+/**
+ * Does this decision count? A case waiting for approval is decided only by the settle operation, once, from its run; nobody else's decision
+ * counts, and the settle operation decides nothing else. A supplement run decides nothing: its last yes ends the run in case.approval.
+ * `run`: the run it settles, null for a person's own decision; `refused`: it changes nothing.
+ */
+function settledRun(c: ReducedCase, bySettle: boolean, yes: boolean): { refused: boolean; run: CaseApprovals | null } {
+  const waiting = c.status === "approval";
+  const run = waiting && bySettle && c.approvals !== null && !c.approvals.supplement ? c.approvals : null;
+  if (run !== null) return { refused: yes && !run.steps.every(stepDone), run };
   // The desk's yes comes last: not while a step of this round is open or an approval said no (30 Nov 2026).
-  if (!settling && pl.answer !== "no" && c.decided === null && yesBlockedBy(c) !== null) return;
-  if (c.read === null) c.read = d;
-  unpause(c, d);
-  const answer = pl.answer === "no" ? "no" : "yes";
+  const blocked = yes && c.decided === null && yesBlockedBy(c) !== null;
+  return { refused: waiting || bySettle || blocked, run };
+}
+
+/** The project a run's final yes opens or decides onto: a parallel run's draft opens now, any other run's is open already, a join links it now. */
+function projectOfRun(ctx: ReduceCtx, c: ReducedCase, run: CaseApprovals, { ev, pl }: Ev, source: Source): ReducedProject | null {
+  if (run.parallel === true) return openFromYes(ctx, c, run, ev, source);
+  if (run.opened) return ctx.book.byId[run.projectId ?? ""] ?? null;
+  return openOrJoin(ctx.book, { ...ev, payload: { ...pl, projectId: run.projectId ?? undefined } }, source);
+}
+
+/** The project a yes opens or joins; null when it opens none. */
+function projectOfYes(ctx: ReduceCtx, c: ReducedCase, run: CaseApprovals | null, x: Ev): ReducedProject | null {
+  const { book } = ctx;
+  const source: Source = { id: c.id, from: c.from, fromUserId: c.fromUserId, routeId: c.routeId, title: c.title };
+  if (run !== null) return projectOfRun(ctx, c, run, x, source);
   // Only the first yes opens a project: a decision cannot fork an idea into two projects. After a reopen the case may
   // open a new one, unless an earlier decision's project is still open (not stopped).
-  const stillOpen = c.decisions.some((x) => x.projectId != null && book.byId[x.projectId] !== undefined && !book.byId[x.projectId].stopped);
-  const first = settling || (c.decided === null && !stillOpen);
-  const source = { id: c.id, from: c.from, fromUserId: c.fromUserId, routeId: c.routeId, title: c.title };
-  // The run's draft is already open: the yes decides onto it, no second project. A join links the case to the project now.
-  const project = !first || answer !== "yes" ? null
-    : settling && run !== null ? (run.parallel === true ? openFromYes(ctx, c, run, ev, source) : run.opened ? book.byId[run.projectId ?? ""] ?? null : openOrJoin(book, { ...ev, payload: { ...pl, projectId: run.projectId ?? undefined } }, source))
-    : openOrJoin(book, ev, source);
-  const category = noCategoryOf({ answer, reason: pl.reason ?? "", category: pl.category });
-  const decision: Decision = {
-    answer, reason: pl.reason ?? "", note: pl.note ?? "", by: ev.actor, byUserId: uid, day: d,
-    // A decision of this cycle keeps what an earlier decision of the same cycle had; a new cycle starts from nothing.
-    projectId: project ? project.id : c.decided?.projectId ?? null, lead: project ? project.lead : c.decided?.lead ?? null,
-    category, changeIf: (pl.changeIf ?? "").trim(), revisitDay: Number.isInteger(pl.revisitDay) ? (pl.revisitDay as number) : null,
+  const stillOpen = c.decisions.some((y) => y.projectId != null && book.byId[y.projectId] !== undefined && !book.byId[y.projectId].stopped);
+  return c.decided === null && !stillOpen ? openOrJoin(book, x.ev, source) : null;
+}
+
+function decisionFrom({ ev, pl, d, uid }: Ev, answer: Decision["answer"], project: ReducedProject | null, before: Decision | null): Decision {
+  // A decision of this cycle keeps what an earlier decision of the same cycle had; a new cycle starts from nothing.
+  const { projectId = null, lead = null } = project ? { projectId: project.id, lead: project.lead } : before ?? {};
+  return {
+    answer, reason: pl.reason ?? "", note: pl.note ?? "", by: ev.actor, byUserId: uid, day: d, projectId, lead,
+    category: noCategoryOf({ answer, reason: pl.reason ?? "", category: pl.category }), changeIf: (pl.changeIf ?? "").trim(),
+    revisitDay: Number.isInteger(pl.revisitDay) ? (pl.revisitDay as number) : null,
     duplicateOf: typeof pl.duplicateOf === "string" && pl.duplicateOf !== "" ? pl.duplicateOf : null,
     ...(answer === "no" && pl.thank === true ? { thanked: true } : {}),
   };
-  c.notNowInRow = category === "not-now" ? c.notNowInRow + 1 : 0;
+}
+
+/** A join takes the conditions its approvers named into the brief of the project it joined, now that the case is linked to it. */
+function addRunConditions(ctx: ReduceCtx, run: CaseApprovals, project: ReducedProject): void {
+  for (const st of run.steps) {
+    const said = st.answers.at(-1);
+    if (st.state === "conditions" && said?.conditions) addCondition(project, `Conditions (${approverOf(ctx, st, said.by)}): ${said.conditions}`);
+  }
+}
+
+/** The run is over with this decision, and the project it was about hears it. */
+function settleRun(ctx: ReduceCtx, c: ReducedCase, run: CaseApprovals, answer: Decision["answer"], day: number): void {
+  const project = run.projectId === null ? undefined : ctx.book.byId[run.projectId];
+  if (answer === "yes") c.openingRunId = run.runId;
+  if (project && answer === "no" && run.opened) setWaitingForApproval(project, false);
+  if (project && answer === "yes") {
+    if (run.opened) approvalGiven(project, day);
+    else addRunConditions(ctx, run, project);
+  }
+  finishRun(c, run, answer);
+}
+
+const decided: Handler = (ctx, x) => {
+  const { ev, pl, d, target, uid } = x;
+  const c = ctx.cases[target];
+  if (!c || c.status === "merged") return; // a merged case is closed
+  const answer = pl.answer === "no" ? "no" : "yes";
+  const { refused, run } = settledRun(c, uid === null && ev.actor.startsWith("system:approvals"), answer === "yes");
+  if (refused) return;
+  if (c.read === null) c.read = d;
+  unpause(c, d);
+  const project = answer === "yes" ? projectOfYes(ctx, c, run, x) : null;
+  const decision = decisionFrom(x, answer, project, c.decided);
+  c.notNowInRow = decision.category === "not-now" ? c.notNowInRow + 1 : 0;
   endReview(c);
   c.decisions.push(decision);
   c.decided = decision;
   c.status = "decided";
   c.history.push(ev);
   c.decidedSeq = c.history.length - 1;
-  if (settling && run !== null) {
-    const onProject = run.projectId === null ? undefined : book.byId[run.projectId];
-    if (answer === "yes") {
-      c.openingRunId = run.runId;
-      if (onProject) {
-        if (run.opened) approvalGiven(onProject, d);
-        // A join takes the conditions its approvers named into the brief of the project it joined, now that the case is linked to it.
-        else run.steps.forEach((st) => { const said = st.answers.at(-1); if (st.state === "conditions" && said?.conditions) addCondition(onProject, `Conditions (${approverOf(ctx, st, said.by)}): ${said.conditions}`); });
-      }
-    } else if (onProject && run.opened) setWaitingForApproval(onProject, false);
-    finishRun(c, run, answer);
-  }
+  if (run !== null) settleRun(ctx, c, run, answer, d);
 };
 
 const reopened: Handler = (ctx, { ev, pl, target, uid }) => {

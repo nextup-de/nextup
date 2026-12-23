@@ -30,6 +30,7 @@ import { prepareApprovalAppend } from "./append/approval";
 import { prepareCaseAppend } from "./append/case";
 import { prepareOverloadAppend } from "./append/overload";
 import { prepareProjectAppend } from "./append/project";
+import type { SecondCase } from "./append/shared";
 import { entryFor } from "@/server/setup-open";
 import { policyFor } from "@/features/admin/stages";
 import { stampDept, stampEvent, underHandle } from "@/features/cases/stamp";
@@ -110,11 +111,13 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   const who: Actor = { role: viewer.role, userId: viewer.userId, me: meFor(viewer.userId, seed.seats), name: viewer.name, handle: viewer.handle };
   const access = needsCaseAccess(type) ? { roles: seed.roles ?? [], members: await loadMembers(viewer.companyId) } : undefined;
   const state = reduce(seed, log);
+  let second: SecondCase | undefined;
   // Composer (docs/process/README.md): a phase checks or stamps its events in append/<area>.ts, never here.
   for (const prepare of [prepareCaseAppend, prepareProjectAppend, prepareAgentAppend, prepareApprovalAppend, prepareOverloadAppend]) {
     const hook = await prepare({ companyId: viewer.companyId, viewer: { userId: viewer.userId, role: viewer.role }, type, target, payload, state, seed, locale });
     if (!hook.ok) return { ok: false, error: hook.error };
     payload = hook.payload;
+    second ??= hook.second;
   }
   const verdict = mayAppend(who, { type, target, payload }, state, locale, access);
   if (!verdict.ok) return verdict;
@@ -149,14 +152,17 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   const pub = draftId ? await draftToPublish(slug, viewer, draftId) : null;
   if (draftId && !pub) return { ok: false, error: t("cases.actionDraftClosed") };
   // The check above read the log before this transaction. Two people deciding at the same moment both pass it, so it is made
-  // again under the case's lock, as an approval's answer is; what the server stamped rests on the same facts it asks for.
+  // again under the case's lock (both cases' for a merge or a link), as an approval's answer is; what the server stamped
+  // rests on the same facts it asks for.
   const asked = payload;
   const along = async (tx: Tx) => {
     if (target !== null) {
-      await recheckLocked(tx, viewer.companyId, seed, { id, targets }, log, (now) => {
+      await recheckLocked(tx, viewer.companyId, seed, { id, targets: [...targets, second?.id] }, log, (now) => {
         const again = mayAppend(who, { type, target, payload: asked }, reduce(seed, now), locale, access);
         return again.ok ? null : again.error;
       });
+      const why = await second?.refusal(tx);
+      if (why) throw new Error(why);
     }
     if (draftId && pub && target && !(await markPublished(viewer.companyId, viewer.userId, draftId, target, pub, tx))) throw new Error(t("cases.actionDraftClosed"));
   };

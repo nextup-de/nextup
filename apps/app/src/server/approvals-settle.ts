@@ -1,44 +1,34 @@
-// The settle operation of review and approvals: the only writer of `case.approval` and of the system:approvals decision and stop. One answer of an approval step
-// and, when it finishes the run, the decision it leads to are inserted in one database transaction under a per-case lock (lib/db/case-lock.ts), or not at all.
-// The answer's event id is derived from the request id, so a retried request returns what it committed, even after the step's revision has moved on.
+// The settle operation of review and approvals: the only writer of `case.approval` and of the system:approvals decision and stop. One answer
+// of an approval step and, when it finishes the run, the decision it leads to are inserted in one database transaction under a per-case lock
+// (lib/db/case-lock.ts), or not at all. The answer's event id is derived from the request id, so a retried request returns what it
+// committed, even after the step's revision has moved on. What an answer may say is in approvals-settle/answer.ts, the rows it writes in
+// approvals-settle/rows.ts.
 //
 // Not a "use server" module (review of 18 Dec 2026): settleApproval takes the company and the actor from its caller, so it must never be
 // callable from a browser. The page's action is answerApprovalAction (server/actions/approvals.ts), which resolves both from the session.
 import { meFor, type Actor } from "@/features/auth/identity";
 import { mayAnswerStep } from "@/features/approvals/rights";
-import { currentStep, openSteps, stepDueDay } from "@/features/approvals/steps";
-import { BACK_REASON_MIN, CONDITIONS_MAX, PRESENT_MAX } from "@/features/approvals/types";
-import type { EventPayload } from "@/features/cases/events";
-import { CHANGE_IF_MAX, NO_CATEGORIES, NOT_NOW_MAX_IN_ROW, REASON_MAX, REVISIT_MAX_AHEAD, revisitAllowed, revisitRequired } from "@/features/cases/no";
+import { currentStep, openSteps } from "@/features/approvals/steps";
+import type { ApprovalStep, CaseApprovals } from "@/features/approvals/types";
+import type { EventLog } from "@/features/cases/events";
 import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
 import { createT, DEFAULT_LOCALE, type Locale, type T } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
-import { insertEventRows, withCaseLock, type NewRow } from "@/lib/db/case-lock";
+import { insertEventRows, withCaseLock } from "@/lib/db/case-lock";
 import type { Tx } from "@/lib/db/integrations";
 import { isUniqueClash } from "@/lib/db/unique";
+import { checkAnswer, type ApprovalAnswerInput } from "./approvals-settle/answer";
+import { answerPayload, settledBy, settleRows, type Settled } from "./approvals-settle/rows";
 
-/** What a person sends when they answer an approval step. `runId`, `stepId` and `dueRev` are the ones the form was opened for; `requestId` is minted once per submit. */
-export type ApprovalAnswerInput = {
-  runId: string;
-  stepId: string;
-  dueRev: number;
-  approvalAnswer: "yes" | "conditions" | "back" | "no";
-  reason?: string;
-  conditions?: string;
-  /** A council's answer: how many were present, 0 to 200; never who voted how. */
-  present?: number;
-  /** A no's fields, as the reasoned no has them. */
-  category?: (typeof NO_CATEGORIES)[number];
-  changeIf?: string;
-  revisitDay?: number;
-  duplicateOf?: string;
-  requestId: string;
-};
+export type { ApprovalAnswerInput } from "./approvals-settle/answer";
 
-/** `settled`: what the answer decided the case as (the final yes, or the no); null while the run goes on. `duplicate`: a retry, read back from the log. */
+/**
+ * `settled`: what the answer decided the case as (the final yes, or the no); null while the run goes on. `duplicate`: a retry, read back from
+ * the log.
+ */
 export type SettleResult =
-  | { ok: true; duplicate: boolean; answer: ApprovalAnswerInput["approvalAnswer"]; settled: "yes" | "no" | null }
+  | { ok: true; duplicate: boolean; answer: ApprovalAnswerInput["approvalAnswer"]; settled: Settled }
   | { ok: false; error: string };
 
 /** Who answers: the signed-in person, as the viewer resolves them. */
@@ -48,133 +38,83 @@ export type SettleActor = { userId: string; role: Actor["role"]; name: string; h
 export type SettleHooks = { afterAnswer?: (tx: Tx) => Promise<void>; locale?: Locale };
 
 export const REQUEST_ID = /^[A-Za-z0-9_-]{1,100}$/;
-const SYSTEM_ACTOR = "system:approvals";
-const SOURCE = "approvals";
+const answerIdOf = (input: ApprovalAnswerInput) => `approval-answer:${input.requestId}`;
 
-/** The first refusal of an answer that is not about the run: the form's fields, in the order a person fills them. */
-function checkAnswer(input: ApprovalAnswerInput, step: { kind: string }, kase: ReducedCase, state: State, t: T): string | null {
-  const answer = input.approvalAnswer;
-  if (input.present !== undefined) {
-    if (step.kind !== "council" || !Number.isInteger(input.present) || input.present < 0 || input.present > PRESENT_MAX) return t("approvals.permPresent");
-  }
-  if (answer === "conditions") {
-    const text = (input.conditions ?? "").trim();
-    if (text.length < 1 || text.length > CONDITIONS_MAX) return t("approvals.permConditionsText");
-  }
-  if (answer === "back" && (input.reason ?? "").trim().length < BACK_REASON_MIN) return t("approvals.permBackReason");
-  if (answer !== "no") return null;
-  // The no is a reasoned no: a category, a reason of the company's fewest characters, what would make it a yes, the day it comes back.
-  const category = input.category;
-  if (category === undefined || !(NO_CATEGORIES as readonly string[]).includes(category)) return t("cases.permNoCategory");
-  const min = state.rules.noReasonMin;
-  const reason = (input.reason ?? "").trim();
-  if (reason.length < min) return t("cases.permNoReasonShort", { n: min });
-  if ((input.reason ?? "").length > REASON_MAX) return t("cases.permNoReasonLong", { n: REASON_MAX });
-  if (input.changeIf !== undefined && input.changeIf.length > CHANGE_IF_MAX) return t("cases.permChangeIf", { n: CHANGE_IF_MAX });
-  const day = input.revisitDay;
-  if (day !== undefined) {
-    if (!revisitAllowed(category)) return t("cases.permRevisitNotAllowed");
-    if (!(Number.isInteger(day) && day > state.day && day <= state.day + REVISIT_MAX_AHEAD)) return t("cases.permRevisitRange", { n: REVISIT_MAX_AHEAD });
-  } else if (revisitRequired(category)) return t("cases.permRevisitNeeded");
-  if (category === "not-now" && kase.notNowInRow >= NOT_NOW_MAX_IN_ROW) return t("cases.permNotNowLimit", { n: NOT_NOW_MAX_IN_ROW });
-  if (category === "duplicate") {
-    if (!(typeof input.duplicateOf === "string" && input.duplicateOf.length >= 1 && input.duplicateOf.length <= 64) || input.duplicateOf === kase.id) return t("cases.permDuplicateTarget");
-  } else if (input.duplicateOf !== undefined) return t("cases.permDuplicateNotAllowed");
-  return null;
+type Settling = { caseId: string; input: ApprovalAnswerInput; actor: SettleActor; t: T };
+type OpenStep = { kase: ReducedCase; run: CaseApprovals; step: ApprovalStep };
+
+const refuse = (error: string) => ({ ok: false, error }) as const;
+
+/** A retry: the answer is in the log already. Its result is read back from there, never decided again. */
+function committedAnswer(log: EventLog, state: State, { caseId, input }: Settling): SettleResult | null {
+  const done = log.events.find((e) => e.id === answerIdOf(input));
+  if (!done) return null;
+  const kase = state.cases.find((c) => c.id === caseId);
+  const run = [kase?.approvals, ...(kase?.approvalRuns ?? [])].find((r) => r != null && r.runId === done.payload.runId);
+  const decided = run?.done && !run.supplement && !(run.parallel === true && run.outcome === "no");
+  return { ok: true, duplicate: true, answer: done.payload.approvalAnswer ?? input.approvalAnswer, settled: decided ? run.outcome : null };
 }
 
-/** A parallel run's no: only the reason the raiser gets back, of the company's fewest characters; no category, revisit day or duplicate. */
-function checkReturn(input: ApprovalAnswerInput, t: T): string | null {
-  if (input.present !== undefined && !(Number.isInteger(input.present) && input.present >= 0 && input.present <= PRESENT_MAX)) return t("approvals.permPresent");
-  if (input.approvalAnswer === "conditions") {
-    const text = (input.conditions ?? "").trim();
-    if (text.length < 1 || text.length > CONDITIONS_MAX) return t("approvals.permConditionsText");
+/** The step the answer is for: the one of the run and revision the form was opened for, still waiting; null when it moved on. */
+function askedStep(run: CaseApprovals | null, input: ApprovalAnswerInput): { run: CaseApprovals; step: ApprovalStep } | null {
+  if (run === null || run.done || run.runId !== input.runId) return null;
+  // A parallel run takes the answer of any step still waiting; an old run only its current step's.
+  const step = run.parallel === true ? openSteps(run).find((s) => s.id === input.stepId) : currentStep(run);
+  return step && step.id === input.stepId && step.dueRev === input.dueRev ? { run, step } : null;
+}
+
+/** The step this person may answer now, or why they may not: the case, the step, the right to it, then the answer's own checks. */
+function answerableStep(state: State, { caseId, input, actor, t }: Settling): OpenStep | { ok: false; error: string } {
+  const kase = state.cases.find((c) => c.id === caseId);
+  if (!kase) return refuse(t("cases.permNoCase"));
+  const asked = askedStep(kase.approvals, input);
+  if (asked === null) return refuse(t("approvals.permStaleStep"));
+  const { run, step } = asked;
+  const who: Actor = { role: actor.role, userId: actor.userId, me: meFor(actor.userId, state.seats), name: actor.name, handle: actor.handle ?? null };
+  if (!mayAnswerStep(who, kase, state, { runId: input.runId, stepId: input.stepId, dueRev: input.dueRev })) {
+    if (actor.userId === run.deciderUserId) return refuse(t("approvals.permDeciderNoApprove"));
+    return refuse(t(run.parallel === true ? "approvals.permNotYourStep" : "approvals.permStepHolder"));
   }
-  if (input.approvalAnswer !== "no") return null;
-  const reason = (input.reason ?? "").trim();
-  if (reason.length < BACK_REASON_MIN) return t("approvals.permReturnReason", { n: BACK_REASON_MIN });
-  if (reason.length > REASON_MAX) return t("cases.permNoReasonLong", { n: REASON_MAX });
-  return null;
+  const bad = checkAnswer(input, run, step, kase, state, t);
+  return bad !== null ? refuse(bad) : { kase, run, step };
 }
 
 /**
- * Answers one step of the case's active approval run and settles what the answer decides, in one transaction under the case's lock. The page calls
- * answerApprovalAction; the database tests call this directly.
+ * Answers one step of the case's active approval run and settles what the answer decides, in one transaction under the case's lock. The page
+ * calls answerApprovalAction; the database tests call this directly.
  *
- * First the request is looked up (`approval-answer:<requestId>`): a retry returns what was committed, whatever the step's revision is now. Otherwise the log is
- * reduced and the answer refused unless it is for the run and step revision the form was opened for (permStaleStep) and the actor may answer that step
- * (mayAnswerStep); then the answer's own checks. The answer is inserted; a yes that finishes the run adds `case.decided` yes, a no `case.decided` no and, for a
- * run that opened a new draft, `project.stopped`, as system:approvals with a key of their own run. A supplement run decides nothing: the reducer ends it.
+ * First the request is looked up (`approval-answer:<requestId>`): a retry returns what was committed, whatever the step's revision is now.
+ * Otherwise the log is reduced and the answer refused unless it is for the run and step revision the form was opened for (permStaleStep) and
+ * the actor may answer that step (mayAnswerStep); then the answer's own checks. The answer is inserted; a yes that finishes the run adds
+ * `case.decided` yes, a no `case.decided` no and, for a run that opened a new draft, `project.stopped`, as system:approvals with a key of
+ * their own run. A supplement run decides nothing: the reducer ends it.
  */
-export async function settleApproval(companyId: string, caseId: string, input: ApprovalAnswerInput, actor: SettleActor, hooks: SettleHooks = {}): Promise<SettleResult> {
+export async function settleApproval(companyId: string, caseId: string, input: ApprovalAnswerInput, actor: SettleActor,
+  hooks: SettleHooks = {}): Promise<SettleResult> {
   const t = createT(hooks.locale ?? DEFAULT_LOCALE);
-  const refuse = (error: string): SettleResult => ({ ok: false, error });
   if (!REQUEST_ID.test(input.requestId)) return refuse(t("cases.actionBadEvent"));
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { id: true, seedJson: true, stage: true } });
   if (!company) return refuse(t("cases.permNoCase"));
   const seed = await companySeed(company);
-  const answerId = `approval-answer:${input.requestId}`;
+  const settling: Settling = { caseId, input, actor, t };
   try {
     return await withCaseLock(companyId, seed, caseId, async (tx, log): Promise<SettleResult> => {
       const state = reduce(seed, log);
-      const kase = state.cases.find((c) => c.id === caseId);
-      // A retry: the answer is there already. Its result is read back from the log, never decided again.
-      const done = log.events.find((e) => e.id === answerId);
-      if (done) {
-        const run = [kase?.approvals, ...(kase?.approvalRuns ?? [])].find((r) => r != null && r.runId === done.payload.runId);
-        return { ok: true, duplicate: true, answer: done.payload.approvalAnswer ?? input.approvalAnswer, settled: run?.done && !run.supplement && !(run.parallel === true && run.outcome === "no") ? run.outcome : null };
-      }
-      if (!kase) return refuse(t("cases.permNoCase"));
-      const run = kase.approvals;
-      // A parallel run takes the answer of any step still waiting; an old run only its current step's.
-      const step = run === null ? null : run.parallel === true ? openSteps(run).find((s) => s.id === input.stepId) ?? null : currentStep(run);
-      if (run === null || run.done || step === null || run.runId !== input.runId || step.id !== input.stepId || step.dueRev !== input.dueRev) return refuse(t("approvals.permStaleStep"));
-      const who: Actor = { role: actor.role, userId: actor.userId, me: meFor(actor.userId, state.seats), name: actor.name, handle: actor.handle ?? null };
-      if (!mayAnswerStep(who, kase, state, { runId: input.runId, stepId: input.stepId, dueRev: input.dueRev })) {
-        return refuse(t(actor.userId === run.deciderUserId ? "approvals.permDeciderNoApprove" : run.parallel === true ? "approvals.permNotYourStep" : "approvals.permStepHolder"));
-      }
-      const parallel = run.parallel === true;
-      // A parallel run has no send-back: one no returns the idea to its raiser instead.
-      if (parallel && input.approvalAnswer === "back") return refuse(t("approvals.permNoSendBack"));
-      const bad = parallel ? checkReturn(input, t) : checkAnswer(input, step, kase, state, t);
-      if (bad !== null) return refuse(bad);
+      const committed = committedAnswer(log, state, settling);
+      if (committed) return committed;
+      const open = answerableStep(state, settling);
+      if ("error" in open) return open;
+      const { run, step } = open;
 
-      const answer = input.approvalAnswer;
-      const index = run.steps.indexOf(step);
-      const next = parallel ? undefined : run.steps[index + 1];
-      // A parallel run finishes with the yes of the last approver still waiting: every other step said yes already (decision P5 as changed on 16 Nov 2026).
-      const finishes = (answer === "yes" || answer === "conditions") && (parallel ? run.steps.every((s) => s === step || s.state === "yes" || s.state === "conditions") : next === undefined);
-      // The due day of the step that waits next: the next step's, the same step's again after a send-back; none after the last yes or a no.
-      const nextStepDueDay = answer === "back" ? stepDueDay(step, state.day, state.approvals) : (answer === "yes" || answer === "conditions") && next ? stepDueDay(next, state.day, state.approvals) : null;
-      const payload: EventPayload = {
-        runId: run.runId, stepId: step.id, dueRev: step.dueRev, step: index, approvalAnswer: answer, nextStepDueDay,
-        ...(input.reason !== undefined ? { reason: input.reason.trim() } : {}),
-        ...(answer === "conditions" ? { conditions: (input.conditions ?? "").trim() } : {}),
-        ...(input.present !== undefined ? { present: input.present } : {}),
-        ...(answer === "no" && !parallel ? { category: input.category, ...(input.changeIf !== undefined ? { changeIf: input.changeIf } : {}), ...(input.revisitDay !== undefined ? { revisitDay: input.revisitDay } : {}), ...(input.duplicateOf !== undefined ? { duplicateOf: input.duplicateOf } : {}) } : {}),
-      };
-      await insertEventRows(tx, companyId, [{ id: answerId, type: "case.approval", actor: actor.name, actorUserId: actor.userId, targetId: caseId, payload }]);
+      const payload = answerPayload(input, run, step, state);
+      const row = { id: answerIdOf(input), type: "case.approval", actor: actor.name, actorUserId: actor.userId, targetId: caseId, payload } as const;
+      await insertEventRows(tx, companyId, [row]);
       await hooks.afterAnswer?.(tx);
 
-      // The decision, for the run that decides the case: one key per run, so a second write of it cannot happen. A supplement decides nothing.
-      const system: NewRow[] = [];
-      if (!run.supplement && finishes) {
-        system.push({ id: `e_approvals_${run.runId}`, type: "case.decided", actor: SYSTEM_ACTOR, targetId: caseId, payload: { answer: "yes", ...(run.projectId !== null ? { projectId: run.projectId } : {}) }, source: SOURCE, idemKey: `approvals:${run.runId}` });
-      }
-      // A parallel run's no decides nothing: the reducer returns the idea to its raiser, who may change it and send it again.
-      if (!run.supplement && answer === "no" && !parallel) {
-        system.push({
-          id: `e_approvals_no_${run.runId}`, type: "case.decided", actor: SYSTEM_ACTOR, targetId: caseId, source: SOURCE, idemKey: `approvals-no:${run.runId}`,
-          payload: { answer: "no", category: input.category, reason: (input.reason ?? "").trim(), ...(input.changeIf !== undefined ? { changeIf: input.changeIf } : {}), ...(input.revisitDay !== undefined ? { revisitDay: input.revisitDay } : {}), ...(input.duplicateOf !== undefined ? { duplicateOf: input.duplicateOf } : {}) },
-        });
-        // A refused new draft is stopped and stays archived; a join touches nothing of the project it asked to join.
-        if (run.opened && run.projectId !== null) {
-          system.push({ id: `e_approvals_stop_${run.runId}`, type: "project.stopped", actor: SYSTEM_ACTOR, targetId: run.projectId, payload: { why: (input.reason ?? "").trim() }, source: SOURCE, idemKey: `approvals-stop:${run.runId}` });
-        }
-      }
+      const settled = settledBy(input.approvalAnswer, run, step);
+      const system = settleRows(caseId, input, run, settled);
       if (system.length > 0) await insertEventRows(tx, companyId, system);
-      const settled = answer === "no" && !parallel ? "no" : finishes ? "yes" : null;
-      return { ok: true, duplicate: false, answer, settled };
+      return { ok: true, duplicate: false, answer: input.approvalAnswer, settled };
     });
   } catch (err) {
     // The same request id under another case, or a decision written twice: the primary key or the run's key says no.
