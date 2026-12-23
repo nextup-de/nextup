@@ -43,7 +43,7 @@ export async function companyOf(slug: string, policy: BrainPolicy): Promise<Agen
   if (!co) return null;
   return {
     name: co.tenant.name, cleanAll: co.cleanAll, goals: co.goals,
-    caseOf: (id) => { const c = co.state.cases.find((x) => x.id === id); return c ? { title: c.title, body: c.body } : null; },
+    caseOf: (id) => { const c = co.state?.cases.find((x) => x.id === id); return c ? { title: c.title, body: c.body } : null; },
   };
 }
 
