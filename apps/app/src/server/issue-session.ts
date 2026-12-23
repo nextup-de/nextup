@@ -9,7 +9,7 @@ import { servedOverHttps } from "@/features/tenant/urls";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { getViewer } from "@/features/auth/session";
 import { getDb, hasDatabase } from "@/lib/db/client";
-import { saveSessionEnded } from "@/lib/db/ended-sessions";
+import { saveSessionEnded } from "@/lib/db/sessions";
 
 /**
  * Send login cookies over https only. COOKIE_SECURE=true forces it; a public https scheme turns it
@@ -62,7 +62,7 @@ export async function clearSession(): Promise<void> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   if (raw && hasDatabase() && (await getViewer())) {
     // The cookie goes either way; a failed write leaves a copy its 8 h expiry.
-    await saveSessionEnded(raw).catch((err) => console.warn("[auth] sign-out not stored -", err instanceof Error ? err.message : err));
+    await saveSessionEnded(raw, SESSION_TTL_SECONDS).catch((err) => console.warn("[auth] sign-out not stored -", err instanceof Error ? err.message : err));
   }
   (await cookies()).delete(SESSION_COOKIE);
 }

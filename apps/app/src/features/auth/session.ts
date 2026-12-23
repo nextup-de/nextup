@@ -12,8 +12,7 @@ import type { Role } from "@/config/roles";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, verifySession, type SessionClaims } from "./cookie";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { hasDatabase } from "@/lib/db/mode";
-import { sessionEnded } from "@/lib/db/ended-sessions";
-import { sessionStillValid } from "@/lib/db/sessions";
+import { sessionEnded, sessionStillValid } from "@/lib/db/sessions";
 
 export type Session = { userId: string; companySlug: string; role: Role };
 
