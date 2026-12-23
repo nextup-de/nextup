@@ -10,7 +10,8 @@ import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/se
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import { loopMails, type Person } from "../../../helpers/loop-mails";
 import { mayAppendProject } from "@/features/projects/permissions";
-import { applyProjectEvent, finishProjects, newBook, openOrJoin } from "@/features/projects/reduce";
+import { finishProjects } from "@/features/projects/finish";
+import { applyProjectEvent, newBook, openOrJoin } from "@/features/projects/reduce";
 
 let n = 0;
 const ev = (type: CaseEventType, actor: string, actorUserId: string | null, target: string | null, payload: EventPayload = {}, day = 0): CaseEvent =>
