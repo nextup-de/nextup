@@ -3,7 +3,7 @@
 // by Next's loading.tsx while the route streams in, and by each view while it waits for `ready`
 // (the browser's persisted state), so a page never sits empty or half-rendered.
 //
-// No data, no context: this has to render outside DemoProvider (src/app/[company]/loading.tsx).
+// No data, no context: this has to render outside WorkspaceProvider (src/app/[company]/loading.tsx).
 // One shape per view family in Skeleton*.tsx next to it, built from SkeletonCard, SkeletonRows and SkeletonLines.
 import { usePathname } from "next/navigation";
 import { useT } from "@/i18n/client";

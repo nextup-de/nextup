@@ -1,4 +1,4 @@
-// Pure helpers of DemoProvider: the role a first visit guesses from its address, a day formatter that
+// Pure helpers of WorkspaceProvider: the role a first visit guesses from its address, a day formatter that
 // remembers, and a name's initials.
 import type { Role } from "@/config/roles";
 import type { DayFmt } from "@/features/cases/rows";

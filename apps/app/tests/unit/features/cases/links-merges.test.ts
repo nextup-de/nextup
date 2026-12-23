@@ -2,8 +2,8 @@
 // into another and links two cases both ways, and ignores what breaks D17 (plan SEE, D15 to D17, D21). Literal seat, route and
 // events; the reducer is the only code under test.
 import { describe, expect, it } from "vitest";
-import { caseActs } from "@/components/dashboard/demo/case-acts";
-import type { ActDeps } from "@/components/dashboard/demo/act-deps";
+import { caseActs } from "@/components/workspace/acts/case-acts";
+import type { ActDeps } from "@/components/workspace/acts/act-deps";
 import type { SeatRow } from "@/features/auth/identity";
 import { emptyLog, type CaseEvent, type CaseEventType, type EventPayload } from "@/features/cases/events";
 import { CASE_EVENT_TYPES, type CaseProposal } from "@/features/cases/events/case";
@@ -195,7 +195,7 @@ describe("SEE scaffold", () => {
     it("caseSee has every key of the journey, the no block, the follow-up and the merge in German and English", () => {
       const keys = ["stageRaised", "stageDesk", "stageDiscussion", "stageDecision", "stageProject", "outcomeYes", "outcomeNo", "outcomeWithdrawn", "outcomeMerged", "outcomeCameBack", "outcomeNotNeeded",
         "projectSettingUp", "projectStarted", "projectDone", "projectMeasured", "projectRecognised", "projectStopped", "decisionExpected", "decisionExpectedLate", "decidedBeforeAnswer",
-        "noTitle", "revisitOn", "duplicateOfLink", "secondLookUntil", "secondLookAsked", "secondLookKept", "secondLookReopened", "startBetter", "followsUp", "followedBy", "relatedTo", "mergedInto",
+        "noTitle", "revisitOn", "duplicateOfLink", "secondLookAsked", "secondLookKept", "secondLookReopened", "startBetter", "followsUp", "followedBy", "relatedTo", "mergedInto",
         "mergedIn", "maybeSame", "mergeInto", "linkRelated", "pickSame", "pickRelated", "mergeNote", "inactive"];
       for (const lang of ["en", "de"] as const) for (const k of keys) expect((caseSee[lang] as Record<string, string>)[k], `${lang}.${k}`).toBeTruthy();
       expect(caseSee.en.stageDesk).toBe("With the desk");

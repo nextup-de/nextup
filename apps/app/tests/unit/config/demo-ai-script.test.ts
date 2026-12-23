@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEMO_AI_SCRIPT } from "@/config/demo-ai-script";
+import { DEMO_AI_SCRIPT } from "../../fixtures/demo-ai-script";
 import { ROUTES } from "@/features/demo/seed";
 import { propose } from "@/features/routing";
 

@@ -7,7 +7,8 @@ import { en } from "@/i18n/en";
 import { getDb } from "@/lib/db/client";
 import { listOutbox } from "@/lib/db/outbox";
 import { createToken, listTokens, resolveToken, revokeToken } from "@/lib/db/tokens";
-import { listSubscriptions, saveSubscription, subscriptionsOf } from "@/lib/db/webhooks";
+import { listSubscriptions, subscriptionsOf } from "@/lib/db/webhooks";
+import { addSubscription } from "../helpers/db-rows";
 import { RULES } from "@/server/throttle";
 
 process.env.CONNECTOR_VAULT_KEY ??= "ab".repeat(32);
@@ -69,7 +70,7 @@ describe("API tables and helpers", () => {
   });
 
   it("keeps a subscription's secrets sealed: the delivery reads both, the list only counts them", async () => {
-    await saveSubscription(co.a.id, { url: "https://a.example/hook", secrets: ["whsec_one", "whsec_two"], events: ["case.raised"], on: true }, "u1");
+    await addSubscription(co.a.id, "https://a.example/hook", ["whsec_one", "whsec_two"], "u1");
     const [s] = await subscriptionsOf(co.a.id);
     expect(s).toMatchObject({ url: "https://a.example/hook", events: ["case.raised"], on: true, secrets: ["whsec_one", "whsec_two"] });
     const [summary] = await listSubscriptions(co.a.id);

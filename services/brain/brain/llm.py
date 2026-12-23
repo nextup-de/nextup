@@ -7,10 +7,11 @@ import copy
 import json
 import logging
 import re
+import time
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 
-from openai import OpenAI
+from openai import APITimeoutError, OpenAI
 from pydantic import BaseModel, ValidationError
 
 from brain.config import Settings
@@ -32,6 +33,17 @@ class LLMOutputError(RuntimeError):
     """Raised when the model keeps producing invalid output after all retries."""
 
 
+class ModelFailed(RuntimeError):
+    """The model server refused, broke or could not be reached. Carries the error's type, never its text."""
+
+
+class ModelTimeout(ModelFailed):
+    """No answer in the time the caller waits."""
+
+
+RETRY_PAUSE = 0.5  # seconds before the one retry of a call that failed in passing
+
+
 def load_prompt(name: str) -> tuple[str, str]:
     """Prompt files contain a '## system' and a '## user' section."""
     text = (PROMPT_DIR / f"{name}.md").read_text()
@@ -51,7 +63,16 @@ def render(template: str, **variables: Any) -> str:
     return _VARIABLE.sub(value, template)
 
 
+def _in_passing(e: Exception) -> bool:
+    """Worth a second try: rate limited, a server error, or no connection (an error without a status, like the SDKs' own)."""
+    status = getattr(e, "status_code", None)
+    return status in (408, 409, 429) or status >= 500 if status is not None else type(e).__name__ == "APIConnectionError"
+
+
 class LLMClient:
+    deadline: float | None = None  # time.monotonic() when the caller stops waiting; None: only the timeout per call
+    timeouts: tuple[type[Exception], ...] = (APITimeoutError,)  # what this client's SDK raises when time is up
+
     def __init__(self, settings: Settings, provider: str = "openai-compatible"):
         self.settings = settings
         self.provider = provider
@@ -93,18 +114,45 @@ class LLMClient:
             "llm_api_key": override.api_key.get_secret_value()})
         return LLMClient(settings, provider=override.provider)
 
+    def time_left(self) -> float | None:
+        """Seconds until the caller stops waiting, or None without a deadline. Raises once they are over."""
+        if self.deadline is None:
+            return None
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise ModelTimeout("deadline")
+        return left
+
+    def call(self, create: Callable[[Any], Any]) -> Any:
+        """One call to the model server, never past the deadline: when it is over the connection is closed, so the model
+        stops too. The SDK's own retry would wait the full time again, so with a deadline the one retry is made here."""
+        again = self.deadline is not None
+        while True:
+            left = self.time_left()
+            client = self.client if left is None else self.client.with_options(
+                timeout=min(left, self.settings.llm_timeout), max_retries=0)
+            try:
+                return create(client)
+            except self.timeouts as e:
+                raise ModelTimeout(type(e).__name__) from e
+            except Exception as e:  # noqa: BLE001 - the SDKs also raise plain errors, e.g. without AWS credentials
+                if not (again and _in_passing(e)):
+                    raise ModelFailed(type(e).__name__) from e
+                again = False
+                time.sleep(RETRY_PAUSE)
+
     def complete_json(self, system: str, user: str, schema: dict, name: str) -> str:
         """One raw completion constrained to a JSON schema. Separate method so tests can mock it."""
         # Azure's newer deployments refuse max_tokens and any temperature but the default.
         limits: dict[str, Any] = ({"max_completion_tokens": OUTPUT_CAP.get(name, 1500)} if self.provider == "azure-openai"
                                   else {"max_tokens": OUTPUT_CAP.get(name, 700), "temperature": 0})
-        resp = self.client.chat.completions.create(
+        resp = self.call(lambda client: client.chat.completions.create(
             model=self.settings.llm_model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             response_format={"type": "json_schema",
                              "json_schema": {"name": name, "schema": schema, "strict": True}},
             **limits,
-        )
+        ))
         usage = getattr(resp, "usage", None)
         self.tokens_in += getattr(usage, "prompt_tokens", 0) or 0
         self.tokens_out += getattr(usage, "completion_tokens", 0) or 0

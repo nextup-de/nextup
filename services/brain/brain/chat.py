@@ -8,12 +8,16 @@ ignored: the answer is always the stack's model, and says so in `model`.
 OpenAI chat completions in and out, streamed (server-sent events) or not, so the app reuses its adapter.
 """
 
-from typing import Any, Iterator
+import json
+from typing import Any, Generator
 
 from openai import OpenAIError
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from brain.llm import LLMClient
+
+# Characters of JSON in one request, messages and tools together: over 100,000 tokens, more than the stack's models read.
+MAX_CHARS = 400_000
 
 
 class ChatIn(BaseModel):
@@ -26,9 +30,11 @@ class ChatIn(BaseModel):
     max_tokens: int | None = Field(default=None, ge=1, le=32000)
     stream: bool = False
 
-
-class ChatFailed(RuntimeError):
-    """The stack's model server refused or did not answer."""
+    @model_validator(mode="after")
+    def _not_too_long(self) -> "ChatIn":
+        if len(json.dumps([self.messages, self.tools], ensure_ascii=False)) > MAX_CHARS:
+            raise ValueError(f"messages and tools are longer than {MAX_CHARS} characters")
+        return self
 
 
 def _kwargs(llm: LLMClient, body: ChatIn) -> dict[str, Any]:
@@ -45,26 +51,23 @@ def _kwargs(llm: LLMClient, body: ChatIn) -> dict[str, Any]:
 
 def chat(llm: LLMClient, body: ChatIn) -> dict[str, Any]:
     """One answer, not streamed."""
-    try:
-        resp = llm.client.chat.completions.create(**_kwargs(llm, body))
-    except OpenAIError as e:
-        raise ChatFailed(type(e).__name__) from e
-    return resp.model_dump(exclude_none=True)
+    return llm.call(lambda client: client.chat.completions.create(**_kwargs(llm, body))).model_dump(exclude_none=True)
 
 
-def chat_stream(llm: LLMClient, body: ChatIn) -> Iterator[str]:
-    """Opens the stream (a failure raises before anything is sent), then yields server-sent events."""
-    try:
-        stream = llm.client.chat.completions.create(**_kwargs(llm, body))
-    except OpenAIError as e:
-        raise ChatFailed(type(e).__name__) from e
+def chat_stream(llm: LLMClient, body: ChatIn) -> Generator[str, None, None]:
+    """Opens the stream (a failure raises before anything is sent), then yields server-sent events. The deadline is for the
+    opening, like the app's own: an answer that has started may take longer. Closing the generator stops the model."""
+    stream = llm.call(lambda client: client.chat.completions.create(**_kwargs(llm, body)))
 
-    def events() -> Iterator[str]:
+    def events() -> Generator[str, None, None]:
         try:
             for chunk in stream:
                 yield f"data: {chunk.model_dump_json(exclude_none=True)}\n\n"
         except OpenAIError:
             pass  # cut off: the app sees a short answer and checks it like any other
+        finally:
+            if hasattr(stream, "close"):
+                stream.close()
         yield "data: [DONE]\n\n"
 
     return events()

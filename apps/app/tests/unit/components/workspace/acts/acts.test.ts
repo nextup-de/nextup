@@ -1,9 +1,9 @@
 // REG-D1: the demo's case and project acts live in their own files (plan REG, decisions D5 and D14). The table below is
-// what DemoProvider's `act` emitted before the split, written from its bodies; fixed literals only, never reduce().
+// what WorkspaceProvider's `act` emitted before the split, written from its bodies; fixed literals only, never reduce().
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ActDeps, Emit } from "@/components/dashboard/demo/act-deps";
-import { caseActs } from "@/components/dashboard/demo/case-acts";
-import { projectActs } from "@/components/dashboard/demo/project-acts";
+import type { ActDeps, Emit } from "@/components/workspace/acts/act-deps";
+import { caseActs } from "@/components/workspace/acts/case-acts";
+import { projectActs } from "@/components/workspace/acts/project-acts";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { Seed } from "@/features/demo/types";

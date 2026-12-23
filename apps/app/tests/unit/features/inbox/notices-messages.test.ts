@@ -7,7 +7,8 @@ import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { needsYou } from "@/features/inbox/notices";
-import { loopNotices, type Person } from "@/features/loop/notice";
+import { loopNotices } from "@/features/loop/notice";
+import type { Person } from "../../../helpers/loop-mails";
 
 const seats: SeatRow[] = [
   { id: "s_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },

@@ -145,7 +145,7 @@ it("PGB scaffold: bilingual copy has matching keys and interpolation parameters"
   }
   for (const locale of ["en", "de"] as const) {
     const t = createT(locale);
-    for (const key of ["toolsPicked", "toolsCount", "stepsCount", "datedStepsCount", "epicsCount", "itemsCount", "importBanner"]) {
+    for (const key of ["toolsPicked", "toolsCount", "stepsCount", "datedStepsCount", "itemsCount", "importBanner"]) {
       for (const count of [1, 2]) expect(t(`projectPages.${key}` as MessageKey, { count })).toContain(String(count));
     }
     expect(t("projectPages.mergeConfirm", { count: 2, page: "Plan" })).toContain("Plan");

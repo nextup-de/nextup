@@ -10,6 +10,7 @@ import { intakeTokenMatches } from "@/features/pilot/intake";
 import { readPilotRequest, validatePilotRequest } from "@/features/pilot/request";
 import { hasDatabase } from "@/lib/db/client";
 import { savePilotRequest } from "@/lib/db/pilot";
+import { BODY_MAX, readJson } from "@/server/request-body";
 import { clientKey, throttle } from "@/server/throttle";
 
 export const dynamic = "force-dynamic";
@@ -24,12 +25,9 @@ export async function POST(request: Request) {
     return json({ error: "Missing or wrong bearer token." }, 401);
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "Body must be JSON." }, 400);
-  }
+  const sent = await readJson(request, BODY_MAX.pilot);
+  if (!sent.ok) return sent.reason === "too-large" ? json({ error: "Body is too large." }, 413) : json({ error: "Body must be JSON." }, 400);
+  const body = sent.value;
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return json({ error: "Body must be a JSON object." }, 400);
   }

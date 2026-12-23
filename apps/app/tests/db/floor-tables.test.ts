@@ -6,10 +6,11 @@ import { de } from "@/i18n/de";
 import { en } from "@/i18n/en";
 import { getDb } from "@/lib/db/client";
 import {
-  createDevice, deviceByToken, devicePairByCode, findArea, floorUserByCode, hashFloor, listAreas, pairDevice,
-  referenceByHash, removeArea, saveArea, saveReference, setFloorCode, setPairCode,
+  deviceByToken, devicePairByCode, findArea, floorUserByCode, hashFloor, listAreas, pairDevice,
+  referenceByHash, removeArea, saveArea, saveReference,
 } from "@/lib/db/floor";
 import { RULES } from "@/server/throttle";
+import { addFloorCode } from "../helpers/db-rows";
 
 const db = getDb();
 type Co = { id: string; unitId: string; roleId: string; userId: string };
@@ -68,9 +69,8 @@ describe("FLR floor tables", () => {
 
   it("finds a device by token and by pair code in its own company only, and not after the code expires", async () => {
     const now = new Date("2026-11-22T10:00:00Z");
-    const dev = await createDevice(co.a.id, { label: "Tablet", areaIds: [] }, null);
     const code = hashFloor(co.a.id, "PAIR1");
-    await setPairCode(co.a.id, dev.id, code, new Date(now.getTime() + 60_000));
+    const dev = await db.floorDevice.create({ data: { companyId: co.a.id, label: "Tablet", areaIds: [], pairCodeHash: code, pairCodeUntil: new Date(now.getTime() + 60_000) } });
     expect((await devicePairByCode(co.a.id, code, now))?.id).toBe(dev.id);
     expect(await devicePairByCode(co.b.id, code, now)).toBeNull();
     expect(await devicePairByCode(co.a.id, code, new Date(now.getTime() + 61_000))).toBeNull();
@@ -84,7 +84,7 @@ describe("FLR floor tables", () => {
 
   it("finds an active person by floor code in their own company only", async () => {
     const hash = hashFloor(co.a.id, "4711");
-    await setFloorCode(co.a.id, co.a.userId, hash, null);
+    await addFloorCode(co.a.id, co.a.userId, "4711");
     expect((await floorUserByCode(co.a.id, hash))?.id).toBe(co.a.userId);
     expect(await floorUserByCode(co.b.id, hash)).toBeNull();
     await db.user.update({ where: { id: co.a.userId, companyId: co.a.id }, data: { active: false } });
@@ -102,8 +102,8 @@ describe("FLR floor tables", () => {
   it("removes the floor rows with the company", async () => {
     const c = await makeCompany("flr-gone");
     await saveArea(c.id, area(c, "gone-1"), null);
-    await createDevice(c.id, { label: "T", areaIds: [] }, null);
-    await setFloorCode(c.id, c.userId, hashFloor(c.id, "1"), null);
+    await db.floorDevice.create({ data: { companyId: c.id, label: "T", areaIds: [] } });
+    await addFloorCode(c.id, c.userId, "1");
     await saveReference(c.id, { hash: hashFloor(c.id, "r"), caseId: "c", areaId: null });
     await db.company.delete({ where: { id: c.id } });
     const raw = await db.$queryRaw<{ n: bigint }[]>`SELECT (

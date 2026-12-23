@@ -15,6 +15,7 @@ import { isEnabled } from "@/server/flags";
 import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
+import { recheckLocked } from "@/lib/db/case-lock";
 import { appendEventRow, deleteEventsForTargets, loadLogAround, resetCompanyLog } from "@/lib/db/events";
 import { markPublished } from "@/lib/db/ideas";
 import type { Tx } from "@/lib/db/integrations";
@@ -104,7 +105,8 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   // the log that decides this target and the project it names: the same state for them, without replaying
   // the company's whole history on every click (lib/db/events.ts loadLogAround).
   const seed = await seedFor(slug);
-  const log = await loadLogAround(viewer.companyId, seed, [target, typeof payload.projectId === "string" ? payload.projectId : null]);
+  const targets = [target, typeof payload.projectId === "string" ? payload.projectId : null];
+  const log = await loadLogAround(viewer.companyId, seed, targets);
   const who: Actor = { role: viewer.role, userId: viewer.userId, me: meFor(viewer.userId, seed.seats), name: viewer.name, handle: viewer.handle };
   const access = needsCaseAccess(type) ? { roles: seed.roles ?? [], members: await loadMembers(viewer.companyId) } : undefined;
   const state = reduce(seed, log);
@@ -146,11 +148,18 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   // published draft always has its case. Another tab that published it first makes this raise fail too.
   const pub = draftId ? await draftToPublish(slug, viewer, draftId) : null;
   if (draftId && !pub) return { ok: false, error: t("cases.actionDraftClosed") };
-  const along = draftId && pub && target
-    ? async (tx: Tx) => {
-        if (!(await markPublished(viewer.companyId, viewer.userId, draftId, target, pub, tx))) throw new Error(t("cases.actionDraftClosed"));
-      }
-    : undefined;
+  // The check above read the log before this transaction. Two people deciding at the same moment both pass it, so it is made
+  // again under the case's lock, as an approval's answer is; what the server stamped rests on the same facts it asks for.
+  const asked = payload;
+  const along = async (tx: Tx) => {
+    if (target !== null) {
+      await recheckLocked(tx, viewer.companyId, seed, { id, targets }, log, (now) => {
+        const again = mayAppend(who, { type, target, payload: asked }, reduce(seed, now), locale, access);
+        return again.ok ? null : again.error;
+      });
+    }
+    if (draftId && pub && target && !(await markPublished(viewer.companyId, viewer.userId, draftId, target, pub, tx))) throw new Error(t("cases.actionDraftClosed"));
+  };
   const result = await appendEventRow(
     viewer.companyId,
     { id, day: 0, type: type as CaseEventType, actor, targetId: target, payload: stored },

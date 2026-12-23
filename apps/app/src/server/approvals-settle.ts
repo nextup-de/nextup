@@ -16,6 +16,7 @@ import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { insertEventRows, withCaseLock, type NewRow } from "@/lib/db/case-lock";
 import type { Tx } from "@/lib/db/integrations";
+import { isUniqueClash } from "@/lib/db/unique";
 
 /** What a person sends when they answer an approval step. `runId`, `stepId` and `dueRev` are the ones the form was opened for; `requestId` is minted once per submit. */
 export type ApprovalAnswerInput = {
@@ -95,8 +96,6 @@ function checkReturn(input: ApprovalAnswerInput, t: T): string | null {
   if (reason.length > REASON_MAX) return t("cases.permNoReasonLong", { n: REASON_MAX });
   return null;
 }
-
-const isUniqueViolation = (err: unknown): boolean => typeof err === "object" && err !== null && "code" in err && (err as { code?: string }).code === "P2002";
 
 /**
  * Answers one step of the case's active approval run and settles what the answer decides, in one transaction under the case's lock. The page calls
@@ -179,7 +178,7 @@ export async function settleApproval(companyId: string, caseId: string, input: A
     });
   } catch (err) {
     // The same request id under another case, or a decision written twice: the primary key or the run's key says no.
-    if (isUniqueViolation(err)) return refuse(t("cases.actionBadEvent"));
+    if (isUniqueClash(err)) return refuse(t("cases.actionBadEvent"));
     throw err;
   }
 }

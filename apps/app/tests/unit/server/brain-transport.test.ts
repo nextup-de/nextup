@@ -53,7 +53,7 @@ it("success: the estimate is reserved first, then settled with what the brain re
   });
   expect(await ask(made, f)).toEqual(GOOD);
   expect(f.mock.calls[0][0]).toBe("http://brain:8000/v1/read");
-  expect(f.mock.calls[0][1]?.headers).toMatchObject({ "x-api-key": "k" });
+  expect(f.mock.calls[0][1]?.headers).toMatchObject({ "x-api-key": "k", "x-timeout-ms": "1000" });
   // 31 characters of JSON, three to a token.
   expect(log.reserved).toEqual([{ companyId: "c1", purpose: "read", estimate: { model: "brain-stack", tokensIn: 11, tokensOut: 1500 } }]);
   expect(log.after).toEqual([["settle", { model: "real-model", tokensIn: 12, tokensOut: 3 }]]);

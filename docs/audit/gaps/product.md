@@ -35,7 +35,7 @@ the phase in the row does (D3).
 | G-022 | channels | No QR codes per area and no shared-device (kiosk) mode with a short login for people without PC or mail | apps/app/src/features/auth/login-code.ts | medium | FLR | S |
 | G-023 | channels | No installable web app: no manifest, no service worker | apps/app/src/app/layout.tsx | medium | FLR | S |
 | G-024 | channels | No German UI: the root layout is lang="en", every string is inline English, no message catalog and no locale per user | apps/app/src/app/layout.tsx:27 | high | LNG | S |
-| G-025 | channels | Mail is not gated by stage or opt-in: case and loop notices go out whenever SMTP_URL is set, and CompanyConfig.notifications is not read | apps/app/src/server/case-notice.ts · apps/app/src/server/loop-notice.ts · apps/app/src/server/mail.ts | medium | NTF | K |
+| G-025 | channels | Mail is not gated by stage or opt-in: case and loop notices go out whenever SMTP_URL is set, and CompanyConfig.notifications is not read | apps/app/src/server/case-notice.ts · apps/app/src/features/loop/notice.ts · apps/app/src/server/mail.ts | medium | NTF | K |
 | G-026 | channels | No digest and no reminders: every notice is a single mail at the moment of the event | apps/app/src/server/case-notice.ts | medium | NTF | K |
 | G-027 | integrations | The events API is unversioned (/api/[company]/events, no /v1 and no contract) | apps/app/src/app/api/[company]/events/route.ts | medium | API | K |
 | G-028 | integrations | The events API has no rate limit; the throttle used elsewhere is not applied to it | apps/app/src/app/api/[company]/events/route.ts · apps/app/src/server/throttle.ts | medium | API | K |

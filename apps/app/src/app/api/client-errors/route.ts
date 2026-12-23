@@ -13,6 +13,7 @@
 import { CLIENT_REPORT_MAX_BYTES, ClientErrorInput, acceptClientReport, isBrowserNoise } from "@/features/errors";
 import { appOrigin, singleCompany } from "@/features/tenant/urls";
 import { recordError } from "@/server/errors";
+import { readJson } from "@/server/request-body";
 import { clientKey, throttle } from "@/server/throttle";
 
 export const dynamic = "force-dynamic";
@@ -29,17 +30,12 @@ export async function POST(request: Request) {
   });
   if (!gate.ok) return answer(gate.status);
 
-  let input: ClientErrorInput;
-  try {
-    const text = await request.text();
-    // A chunked body has no content-length to refuse it by.
-    if (text.length > CLIENT_REPORT_MAX_BYTES) return answer(413);
-    const parsed = ClientErrorInput.safeParse(JSON.parse(text));
-    if (!parsed.success) return answer(400);
-    input = parsed.data;
-  } catch {
-    return answer(400);
-  }
+  // A chunked body has no content-length to refuse it by.
+  const body = await readJson(request, CLIENT_REPORT_MAX_BYTES);
+  if (!body.ok) return answer(body.reason === "too-large" ? 413 : 400);
+  const parsed = ClientErrorInput.safeParse(body.value);
+  if (!parsed.success) return answer(400);
+  const input = parsed.data;
 
   if (await throttle("clientError", await clientKey())) return answer(204);
   if (isBrowserNoise(input)) return answer(204);

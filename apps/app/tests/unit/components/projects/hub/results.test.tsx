@@ -1,7 +1,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { ResultPanel } from "@/components/projects/hub/results/ResultPanel";
 import { Results } from "@/components/projects/hub/results/Results";
 import { reduce } from "@/features/cases/reducer";
@@ -24,7 +24,7 @@ const measure = (patch: Partial<Measure> = {}): Measure => ({
 });
 function render(p: ReducedProject, locale: "en" | "de" = "en", panel = false) {
   const children: ReactNode = panel ? h(ResultPanel, { p }) : h(Results, { p });
-  return html(h(I18nProvider, { locale, children: h(DemoProvider, {
+  return html(h(I18nProvider, { locale, children: h(WorkspaceProvider, {
     tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children,
   }) }));
 }
