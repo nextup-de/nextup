@@ -240,8 +240,10 @@ PR has the link. It replaced the Vercel previews (gone since #136, 29 Sep: the a
   goes to the new PR; the old PR's comment says so, and a push there takes one back.
 - **Every push is a new install**: containers, volumes and `.env` of the slot are wiped first, so
   a PR's migrations always run on fresh demo data. Nothing in a slot is kept or backed up.
-- **What it runs:** the PR's own images and its own `stack/` (`instances/previewN/stack`), as
-  staging does. Stage, release and promote never touch a slot, and the slots never reach
+- **What it runs:** the PR's own images, with `stack/` of the commit last staged
+  (`instances/previewN/stack`). Never the PR's own `stack/`: those scripts would run on the box as the
+  user who owns every other stack. So a PR that changes `stack/` shows that change on staging, not in its
+  preview, and before the first `stage` there is no preview. Stage, release and promote never touch a slot, and the slots never reach
   `staged`/`released`. backup.sh and health.sh skip them (`PREVIEW_PR=` in their stack.conf).
 - **Cost on the box:** each slot is an app, a Postgres, a Caddy and a mailpit, plus its images
   (~3.3 GB until pruned). A preview refuses to start below 8 GB free disk (after pruning).

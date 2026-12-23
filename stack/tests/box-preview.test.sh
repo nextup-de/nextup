@@ -2,7 +2,7 @@
 # Proof for the PR previews (RUNBOOK "PR previews"): deploy.sh preview puts a PR in a free slot,
 # keeps it there on the next push (a fresh install each time), hands the oldest slot to a new PR
 # when all are taken, never lets stage/release touch a slot, and the --previews-only key can do
-# nothing else. Everything is stubs inside the container host (stack/tests/README.md); no real server.
+# nothing else. A PR's own stack/ never runs: the scripts come from the staged commit. Everything is stubs inside the container host (stack/tests/README.md); no real server.
 #   bash stack/tests/box-preview.test.sh
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 export MSYS_NO_PATHCONV=1
@@ -56,6 +56,7 @@ tar czf "$BOX/stack.tgz" -C "$BOX/build" --transform 's,^stack,nextup-x/stack,' 
 
 cat > "$BOX/bin/curl" <<'EOS'
 #!/usr/bin/env bash
+echo "curl $*" >> "$(cat /tmp/box-path)/calls"
 cat "$(cat /tmp/box-path)/stack.tgz"
 EOS
 cat > "$BOX/bin/docker" <<'EOS'
@@ -94,11 +95,20 @@ calls() { host_exec 'cat "$(cat /tmp/box-path)/calls"'; }
 reset_calls() { host_exec ': > "$(cat /tmp/box-path)/calls"'; }
 conf() { host_exec 'cat "$(cat /tmp/box-path)/instances/'"$1"'/stack.conf" 2>/dev/null'; }
 
+# --- nothing staged yet: no scripts to trust, so no preview ---
+out="$(deploy preview 101 aaaaaaa)"; rc=$?
+t_ok "without a staged commit a preview is refused" bash -c '[ "$1" -ne 0 ] && grep -q "nothing was staged yet" <<< "$2"' _ "$rc" "$out"
+t_eq "and nothing is fetched or installed" 0 "$(calls | grep -cE '^(curl|add-stack.sh) ')"
+host_exec 'echo "5aced00 2026-12-23T00:00:00Z" > "$(cat /tmp/box-path)/staged"'
+reset_calls
+
 # --- the first PR gets the first slot, a site and a certificate ---
 out="$(deploy preview 101 aaaaaaa)"; rc=$?
 t_eq "preview 101 exits 0" 0 "$rc"
 t_ok "101 is installed in preview1 as a demo stack of its commit" grep -qx \
   'add-stack.sh preview1 3961 demo --images aaaaaaa --app-replicas 1' <<< "$(calls)"
+t_ok "the scripts come from the staged commit" grep -qE '^curl .*/tar.gz/5aced00' <<< "$(calls)"
+t_eq "never from the PR's commit" 0 "$(calls | grep -cE '^curl .*aaaaaaa')"
 t_ok "preview1 gets its nginx site once" grep -qx 'site add preview1 3961' <<< "$(calls)"
 t_ok "the URL is printed for the workflow" grep -qx 'PREVIEW_URL=https://preview1.sellux.ch' <<< "$out"
 t_ok "the admin code stays out of the CI log" bash -c '! grep -q secret-admin-code <<< "$1"' _ "$out"
@@ -128,6 +138,7 @@ t_ok "104 takes preview3 from 103" bash -c 'grep -qx PREVIEW_EVICTED=103 <<< "$1
 t_ok "preview3 now holds 104" grep -qx PREVIEW_PR=104 <<< "$(conf preview3)"
 
 # --- stage and release never touch a slot ---
+host_exec 'echo "ddddddd 2026-12-23T01:00:00Z" >> "$(cat /tmp/box-path)/staged"' # a release takes staged commits only
 reset_calls
 deploy release ddddddd >/dev/null
 t_ok "release moves acme" grep -qx 'add-stack.sh acme 3101 demo --images ddddddd' <<< "$(calls)"
