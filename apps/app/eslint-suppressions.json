@@ -1020,9 +1020,6 @@
   "src/components/ideas/useRaiseDemo.ts": {
     "complexity": {
       "count": 1
-    },
-    "max-len": {
-      "count": 2
     }
   },
   "src/components/ideas/useRaiseDerived.ts": {
@@ -2682,14 +2679,6 @@
     },
     "max-len": {
       "count": 6
-    }
-  },
-  "src/components/shell/DemoControls.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 17
     }
   },
   "src/components/shell/DevPanel.tsx": {
