@@ -1,5 +1,5 @@
 "use client";
-// DemoProvider's seed and event log. Local mode: the log this browser keeps. Server mode: the company's log out
+// WorkspaceProvider's seed and event log. Local mode: the log this browser keeps. Server mode: the company's log out
 // of Postgres, plus the cases loaded on their own page, the sample data's events and this browser's pending appends.
 import { useMemo, useState } from "react";
 import type { Role } from "@/config/roles";
@@ -9,7 +9,7 @@ import { isSampleId, sampleDataOn, withSampleData } from "@/features/demo/sample
 import { isAddedSample } from "@/features/demo/sample-project";
 import type { Seed, SeedCase } from "@/features/demo/types";
 import type { Persisted } from "@/lib/demo-log";
-import type { TenantInfo, ViewerInfo } from "./DemoProvider";
+import type { TenantInfo, ViewerInfo } from "./types";
 
 export type Loaded = { events: CaseEvent[]; cases: SeedCase[]; projects: SeedProject[] };
 type Args = { tenant: TenantInfo; shippedSeed: Seed; initialLog?: EventLog; viewer?: ViewerInfo | null; persisted: Persisted; role: Role };

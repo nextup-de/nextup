@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../../helpers/loop-mails";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { planNotices, type PlanCtx, type PlanPerson } from "@/features/notify/plan";

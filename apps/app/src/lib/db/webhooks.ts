@@ -2,7 +2,7 @@
 // vault (features/connectors/vault.ts) bound to "webhook:<companyId>" and come out only through
 // subscriptionsOf(), for the delivery that signs with them.
 import { getDb } from "@/lib/db/client";
-import { open, seal, vaultKey } from "@/features/connectors/vault";
+import { open, vaultKey } from "@/features/connectors/vault";
 
 export const webhookContext = (companyId: string) => `webhook:${companyId}`;
 
@@ -17,27 +17,6 @@ export type Subscription = {
 
 /** Rows whose secret did not open, already logged: once per row, not once per round. */
 const warned = new Set<string>();
-
-/** Save a subscription with its plain secrets, sealed. Throws when the vault key is not configured. */
-export async function saveSubscription(
-  companyId: string,
-  s: { url: string; secrets: string[]; events: string[]; on: boolean },
-  by: string | null,
-): Promise<string> {
-  const key = vaultKey();
-  if (!key) throw new Error("CONNECTOR_VAULT_KEY is missing or not 64 hex characters");
-  const row = await getDb().webhookSubscription.create({
-    data: {
-      companyId,
-      url: s.url,
-      secrets: s.secrets.map((p) => seal(p, key, webhookContext(companyId))),
-      events: s.events,
-      on: s.on,
-      updatedBy: by,
-    },
-  });
-  return row.id;
-}
 
 /** The company's subscriptions with their secrets opened. A secret that does not open is dropped and logged once. */
 export async function subscriptionsOf(companyId: string): Promise<Subscription[]> {

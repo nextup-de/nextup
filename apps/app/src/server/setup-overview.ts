@@ -6,7 +6,7 @@ import { adminBase } from "@/features/admin/nav";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { GoLiveInput } from "@/features/pilot/go-live";
 import { handOverOf, type HandOver } from "@/features/settings/hand-over";
-import { setupIsWaiting, setupPhases, type ContextStatus, type ItFacts, type SetupPhase, type SetupViewer } from "@/features/settings/setup-phases";
+import { setupIsWaiting, setupPhases, type ItFacts, type SetupPhase, type SetupViewer } from "@/features/settings/setup-phases";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { companyPrefix, singleCompany } from "@/features/tenant/urls";
 import { loadConnectors } from "@/server/read-models/console-connectors";
@@ -21,6 +21,7 @@ import { consoleOverviewFacts } from "@/server/console-guard";
 import { mailStatus } from "@/server/mail";
 import { guardPage } from "@/server/page-guard";
 import { setupCounts } from "@/server/actions/settings/setup";
+import { loadContextStatus } from "@/server/setup-context";
 import { setupIsDemo } from "@/server/setup-page";
 
 /** A person who works on setup, and on which side. */
@@ -44,15 +45,6 @@ export async function setupPersonOf(slug: string): Promise<SetupPerson | null> {
 }
 
 const viewerOf = (p: SetupPerson): SetupViewer => (p.manager && p.stackAdmin ? "both" : p.manager ? "manager" : "stackAdmin");
-
-/**
- * ==== INTEGRATION POINT ====
- * The context status comes with the context run's PR. Then this becomes loadContextStatus(companyId)
- * from `server/setup-context.ts`, and the company id comes along as a parameter.
- */
-async function contextStatus(): Promise<ContextStatus> {
-  return "notUsed";
-}
 
 async function itFacts(company: { companyId: string; slug: string }, microsoftOn: boolean): Promise<ItFacts | null> {
   if (singleCompany() === null) return null;
@@ -96,7 +88,7 @@ async function overviewOf(company: { companyId: string; slug: string }, viewer: 
       loadGoLiveInput(company.companyId, new Date(), { mailStatus, readBackupStatus }),
       setupCounts(company.companyId),
       loadOpenedAt(company.companyId),
-      contextStatus(),
+      loadContextStatus(company.companyId),
       loadHandOver(company.companyId),
     ]);
     // Teams needs the tenant the go-live input already read, so the IT facts come after it.

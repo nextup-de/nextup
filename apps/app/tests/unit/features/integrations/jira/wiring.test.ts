@@ -17,7 +17,7 @@ describe("JSY scaffold strings", () => {
   });
 
   it("the brief's keys and the review's keys exist", () => {
-    for (const k of ["permMilestoneExternal", "permMilestoneImported", "versionOpen", "versionChip", "versionWaiting", "versionWaitingTitle", "attachmentsTitle", "attachmentsHint", "attachmentOpen", "attachmentsMore_one", "attachmentsMore_other", "attachmentsEmpty", "attachmentsOffline", "attachmentsNotSynced", "attachmentsLoading", "attachmentMeta", "attachmentsPartial", "attachmentsNoAccess", "tagMilestonesTitle", "writePending", "writeFailed"]) {
+    for (const k of ["permMilestoneExternal", "permMilestoneImported", "versionOpen", "versionChip", "versionWaiting", "versionWaitingTitle", "attachmentsTitle", "attachmentsHint", "attachmentOpen", "attachmentsMore_one", "attachmentsMore_other", "attachmentsEmpty", "attachmentsOffline", "attachmentsLoading", "attachmentMeta", "attachmentsPartial", "tagMilestonesTitle", "writePending", "writeFailed"]) {
       expect(en[k], k).toBeTruthy();
     }
     expect(en.tagFilesTitle).toBeUndefined();

@@ -16,8 +16,8 @@ import { logFromRows } from "@/features/cases/persist";
 import { open, integrationContext, vaultKey } from "@/features/connectors/vault";
 import { seedFor } from "@/features/demo";
 import { JIRA_ACTOR, JIRA_SOURCE } from "@/features/integrations";
-import { parseJiraSettings } from "@/features/integrations/jira/settings";
-import { JiraError, type JiraAccount } from "@/features/integrations/jira/types";
+import { jiraAccountOf, parseJiraSettings } from "@/features/integrations/jira/settings";
+import { JiraError } from "@/features/integrations/jira/types";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
@@ -37,12 +37,6 @@ const RECONCILE_EVERY_MS = 60 * 60_000;
 const KICK_DELAY_MS = 1_500;
 
 const intervalMs = () => intervalOf(process.env.JIRA_SYNC_INTERVAL_MS, 60_000);
-
-const accountOf = (v: unknown): JiraAccount | null => {
-  if (typeof v !== "object" || v === null) return null;
-  const a = v as Record<string, unknown>;
-  return typeof a.id === "string" && typeof a.name === "string" ? { id: a.id, name: a.name } : null;
-};
 
 /** The company's log as a RoundStore. Every query names the company. */
 function dbStore(company: { id: string; slug: string }): RoundStore {
@@ -101,7 +95,7 @@ export async function syncCompany(company: { id: string; slug: string }, now = n
       const reconcile = row.pulledAt === null || now.getTime() - (lastReconcile.get(company.id) ?? 0) >= RECONCILE_EVERY_MS;
       const r = await runRound(api, dbStore(company), {
         settings: parsed.settings, enabledAt: row.enabledAt, pushedSeq: row.pushedSeq, pulledAt: row.pulledAt,
-        account: accountOf(row.account), reconcile, now, calendar: await loadCalendar(company.id),
+        account: jiraAccountOf(row.account), reconcile, now, calendar: await loadCalendar(company.id),
       });
       if (reconcile) lastReconcile.set(company.id, now.getTime());
       backoffUntil.delete(company.id);

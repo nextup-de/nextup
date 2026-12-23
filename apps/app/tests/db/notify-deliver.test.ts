@@ -6,7 +6,7 @@ import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage } from 
 import { getDb } from "@/lib/db/client";
 import { enqueue } from "@/lib/db/outbox";
 import type { OutboxDraft } from "@/features/notify/types";
-import { saveSubscription } from "@/lib/db/webhooks";
+import { addSubscription } from "../helpers/db-rows";
 import { deliverOnce } from "@/server/notify/deliver";
 import { registerChannel } from "@/server/notify/registry";
 import { wipe } from "./tenant-wide";
@@ -58,7 +58,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/hook`;
-  subId = await saveSubscription(companyId, { url, secrets: ["s1", "s2"], events: ["case.raised"], on: true }, null);
+  subId = await addSubscription(companyId, url, ["s1", "s2"]);
 });
 
 beforeEach(async () => {

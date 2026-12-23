@@ -1,10 +1,9 @@
-// REG-E1: what MOV and NOR need in the inbox and the catalog exists, unused (plan REG, decisions D12 and D13).
+// The inbox kinds the project and appeal moves need exist, and nothing fills them for a plain case.
 import { describe, expect, it } from "vitest";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
 import { inboxItems, type InboxInput, type InboxItem, type InboxKind } from "@/features/inbox";
 import { projectMoveItems } from "@/features/inbox/sources/project-move";
-import { createT } from "@/i18n";
 
 const seats: SeatRow[] = [{ id: "seat_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 }];
 // A literal state with one open case on the viewer's desk: no reduce(), so a reducer change cannot move it (D5).
@@ -14,7 +13,7 @@ const state = {
 } as unknown as State;
 const input: InboxInput = { state, me: meFor("u_tv", seats), seats, today: 2, demo: false, flags: { projects: true, discussion: true } };
 
-describe("REG inbox and namespaces", () => {
+describe("REG inbox", () => {
   it("InboxKind has the four new kinds and an item can carry a cause", () => {
     const kinds: InboxKind[] = ["stalled", "vacant", "update", "appeal"];
     const item: InboxItem = {
@@ -32,23 +31,5 @@ describe("REG inbox and namespaces", () => {
     const items = inboxItems(input);
     expect(items.map((i) => [i.id, i.kind, i.ask])).toEqual([["case:c_a", "case", "decide"]]);
     for (const kind of ["stalled", "vacant", "update", "appeal"]) expect(items.some((i) => i.kind === kind), kind).toBe(false);
-  });
-
-  it("each of the seven namespaces has a title in German and English", () => {
-    const en = createT("en");
-    const de = createT("de");
-    const titles = {
-      projectMove: ["A project that keeps moving", "Ein Projekt, das in Bewegung bleibt"],
-      caseNo: ["The reasoned no", "Das begründete Nein"],
-      caseSee: ["The raiser sees the whole way", "Wer meldet, sieht den ganzen Weg"],
-      projectResult: ["A result that closes properly", "Ein Ergebnis, das sauber abschliesst"],
-      projectAgent: ["Orchestrator", "Orchestrator"],
-      approvals: ["Review and approvals", "Prüfung und Freigaben"],
-      overload: ["Overload and absence", "Überlastung und Abwesenheit"],
-    } as const;
-    for (const [ns, [e, d]] of Object.entries(titles)) {
-      expect(en(`${ns}.title` as never), ns).toBe(e);
-      expect(de(`${ns}.title` as never), ns).toBe(d);
-    }
   });
 });

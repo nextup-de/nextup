@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../helpers/loop-mails";
 import type { LoopRules } from "@/features/loop/rules";
 import { followsTemplate, NOTIFY_GROUPS } from "@/features/notify/digest";
 import { closingEvent } from "@/features/projects/close";

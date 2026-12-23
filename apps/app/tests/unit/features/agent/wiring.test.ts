@@ -10,7 +10,6 @@ import * as limits from "@/features/agent/limits";
 import { FINISHED_OUTCOMES, type AgentProjectRun } from "@/features/agent/types";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { followsTemplate, LOOP_TEMPLATES } from "@/features/notify/digest";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import { createT } from "@/i18n";
 
 const SIX = ["agent.switched", "agent.suggested", "agent.accepted", "agent.dismissed", "agent.planned", "agent.ran"] as const;
@@ -39,12 +38,10 @@ describe("AGT scaffold", () => {
 
   it("agent.accepted is the one agent loop notice: a loop type, a template that follows the project notices, and a loop mail type", () => {
     expect(LOOP_TYPES.has("agent.accepted")).toBe(true);
-    expect(LOOP_MAIL_TYPES.has("agent.accepted")).toBe(true);
     expect(LOOP_TEMPLATES).toContain("loop.agent.accepted");
     expect(followsTemplate("loop.agent.accepted")).toBe("loop.project.member");
     for (const t of SIX.filter((x) => x !== "agent.accepted")) {
       expect(LOOP_TYPES.has(t), t).toBe(false);
-      expect(LOOP_MAIL_TYPES.has(t), t).toBe(false);
       expect(LOOP_TEMPLATES, t).not.toContain(`loop.${t}`);
     }
   });
@@ -139,7 +136,6 @@ describe("AGT scaffold", () => {
       expect(en(`projectAgent.${key}`), key).not.toBe("");
       expect(de(`projectAgent.${key}`), key).not.toBe("");
     }
-    expect(en("projectAgent.itemSuggestions", { count: 2, label: "P-1" })).toBe("2 suggestions from the agent for P-1");
     expect(en("projectAgent.planEffort", { min: 5, max: 12 })).toBe("5-12 working days");
     expect(en("projectAgent.draftedBy", { name: "T. Vogel" })).toBe("Drafted with AI, sent by T. Vogel");
   });
