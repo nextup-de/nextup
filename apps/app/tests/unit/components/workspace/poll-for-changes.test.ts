@@ -1,7 +1,7 @@
 // What an open tab does every few seconds: it loads the page anew when the server's mark is another one, when the
 // session is gone, and every minute whatever the answer (roles, settings and dates are not in the mark).
 import { describe, expect, it } from "vitest";
-import { changePoll, FULL_REFRESH_MS, POLL_MS } from "@/components/dashboard/pollForChanges";
+import { changePoll, FULL_REFRESH_MS, POLL_MS } from "@/components/workspace/pollForChanges";
 
 function tab(answers: (string | "gone" | null)[], shown = "a") {
   const seen: { asked: number; refreshed: number; now: number; shown: string | undefined } = { asked: 0, refreshed: 0, now: 0, shown };

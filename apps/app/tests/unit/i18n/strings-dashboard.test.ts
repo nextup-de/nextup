@@ -10,7 +10,7 @@ describe("LNG strings dashboard", () => {
   it("has no inline user-facing string in the shared views, and the dashboard root files", async () => {
     const findings = await inlineStrings([
       ...SHARED,
-      "src/components/dashboard/DemoProvider.tsx",
+      "src/components/workspace/WorkspaceProvider.tsx",
       "src/components/dashboard/RoleRouter.tsx",
       "src/components/dashboard/derive.ts",
     ]);

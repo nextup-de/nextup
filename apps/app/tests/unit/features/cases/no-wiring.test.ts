@@ -1,8 +1,8 @@
 // NOR-G1 (B1): the Gerüst of plan NOR - the new events, notice lists, clock kinds, demo acts, strings and the fields of a
 // freshly raised case. No behaviour: the reducer fills the fields later (NOR-A1).
 import { describe, expect, it } from "vitest";
-import type { ActDeps } from "@/components/dashboard/demo/act-deps";
-import { caseActs } from "@/components/dashboard/demo/case-acts";
+import type { ActDeps } from "@/components/workspace/acts/act-deps";
+import { caseActs } from "@/components/workspace/acts/case-acts";
 import { appendEvent, emptyLog, type CaseEventType } from "@/features/cases/events";
 import { CASE_EVENT_TYPES } from "@/features/cases/events/case";
 import { APP_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
