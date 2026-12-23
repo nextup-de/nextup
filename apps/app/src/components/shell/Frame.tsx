@@ -1,5 +1,5 @@
 "use client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell } from "@/components/workspace/contexts";
 import base from "./InputSheet.module.css";
 
 /**
@@ -8,7 +8,7 @@ import base from "./InputSheet.module.css";
  * line after a move ("P-5 is open as a draft").
  */
 export function Frame({ label, heading, sub, children, actions }: { label: string; heading?: string; sub?: string; children?: React.ReactNode; actions: React.ReactNode }) {
-  const { closeSheet } = useDemo();
+  const { closeSheet } = useShell();
   return (
     <>
       <div className={base.backdrop} onClick={closeSheet} />

@@ -4,7 +4,7 @@
 // may not open is named "a case" and not linked: nothing here says what a hidden case is called.
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useRelatedCase, type Related } from "@/components/cases/useRelatedCase";
 import { caseActions } from "@/features/cases/case-actions";
 import { MERGE_NOTE_MAX, mayLink, mayMerge } from "@/features/cases/links";
@@ -15,7 +15,10 @@ import styles from "@/components/dashboard/shared/CaseDetailView.module.css";
 const PICKER_ROWS = 8;
 
 export function CaseRelations({ c }: { c: ReducedCase }) {
-  const { S, me, role, act, showToast } = useDemo();
+  const { S } = useWorkspace();
+  const { me, role } = useViewer();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const related = useRelatedCase();
   const can = caseActions(c, me, role, S, related.openable);

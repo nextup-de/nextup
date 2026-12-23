@@ -1,6 +1,6 @@
 "use client";
 // The two-row panel at the top of a case: by when the answer is due, who has it now.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import { answerPromise } from "@/features/cases/promise";
 import { promiseText } from "@/features/cases/promise-text";
@@ -10,7 +10,7 @@ import styles from "./Panel.module.css";
 
 export function AnswerPromise({ c }: { c: ReducedCase }) {
   const t = useT();
-  const { S, seed } = useDemo();
+  const { S, seed } = useWorkspace();
   const n = useCaseNames();
   const p = answerPromise(c, { today: S.day, clock: seed.clock });
   // A role that owns no route (the review role, an approver) is named from the company's roles.

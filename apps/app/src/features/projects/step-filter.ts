@@ -17,6 +17,10 @@ export const NO_FILTER: StepFilter = {
   notStarted: false, dropped: false, hideOldDone: false,
 };
 
+/** Something narrows the steps down, so the tool says how many it shows. Hiding older Done cards is the Board's default, not a filter. */
+export const isFiltering = (f: StepFilter): boolean =>
+  f.query.trim() !== "" || f.owners.length > 0 || f.mine || f.waiting || f.dueWeek || f.notStarted || f.dropped;
+
 const oldDone = (s: Step, day: number) => s.column === "done" && day - s.movedDay > 14;
 
 export function olderDoneCount(p: ReducedProject, day: number): number {

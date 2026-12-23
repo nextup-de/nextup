@@ -3,7 +3,7 @@
 // the work the person shares; and Language, Mails and Microsoft 365 as one line each that opens. Ideas › Mine is in the
 // nav, so nothing here links to what you sent; an empty block is not drawn.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { profileOf } from "@/features/demo/profiles";
 import { personHref } from "@/features/people/links";
 import styles from "./ProfileView.module.css";
@@ -35,22 +35,23 @@ const CASE_STATUS: Record<string, MessageKey> = {
 };
 
 export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; mailPrefs?: { template: string; on: boolean }[] | null }) {
-  const ctx = useDemo();
+  const viewer = useViewer();
   const t = useT();
-  const { D, seed, persona, tenant, href } = ctx;
+  const { D, seed, tenant, href, serverMode } = useWorkspace();
+  const { persona } = viewer;
   const name = persona.who.name;
   const org = seed.people.find((p) => p.name === name);
   const role = org?.role ?? persona.role.label;
   const deptId = org?.dept ?? persona.role.dept;
   const dept = seed.depts.find((d) => d.id === deptId)?.name ?? deptId;
-  const email = ctx.email ?? (tenant.demoTools ? profileOf(name).email : null);
+  const email = viewer.email ?? (tenant.demoTools ? profileOf(name).email : null);
   const location = tenant.demoTools ? profileOf(name).location : null;
-  const anonymous = ctx.actor !== name;
+  const anonymous = viewer.actor !== name;
 
   // A public profile only shows attributed work. Anonymous submissions never get joined to a person.
   const ideas = D.ideas.filter((i) => i.proposedBy.split(",")[0].trim() === name || i.team.includes(name));
   const initiatives = D.initiatives.filter((i) => i.members.some((m) => m.name === name));
-  const cases = D.cases.filter((c) => ctx.actorUserId !== null && c.fromUserId === ctx.actorUserId);
+  const cases = D.cases.filter((c) => viewer.actorUserId !== null && c.fromUserId === viewer.actorUserId);
   const manager = org?.reportsTo && org.reportsTo !== name ? seed.people.find((p) => p.name === org.reportsTo) : null;
   // A colleague is listed only when their seat belongs to a user with a person page (personLinks).
   const linkOf = (personName: string) => { const userId = seed.seats.find((s) => s.label === personName)?.userId; return userId ? personHref(tenant, userId) : null; };
@@ -63,7 +64,7 @@ export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; m
   const shown = useCapped(work);
 
   return <div className={styles.page}>
-    {ctx.serverMode ? <h1 className="nh-sr">{t("profile.myProfile")}</h1> : <PageHeader title={t("profile.myProfile")} />}
+    {serverMode ? <h1 className="nh-sr">{t("profile.myProfile")}</h1> : <PageHeader title={t("profile.myProfile")} />}
 
     <SectionCard name="identity">
       <section className={styles.identity} aria-labelledby="profile-name">
@@ -73,7 +74,7 @@ export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; m
           <p>{role}{dept ? <> · <DeptChip name={dept} /></> : null}</p>
           <span className={styles.affiliation}>{[location, tenant.name].filter(Boolean).join(" · ")}</span>
           {email && <a className={styles.affiliation} href={"mailto:" + email}>{email}</a>}
-          {anonymous && <span className={styles.affiliation} data-testid="profile-seen-as">{t("profile.seenAsLine", { handle: ctx.actor })}</span>}
+          {anonymous && <span className={styles.affiliation} data-testid="profile-seen-as">{t("profile.seenAsLine", { handle: viewer.actor })}</span>}
         </div>
       </section>
     </SectionCard>
@@ -103,7 +104,7 @@ export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; m
 }
 
 function PersonLink({ name, subtitle, href }: { name: string; subtitle: string; href: string | null }) {
-  const { href: withPrefix } = useDemo();
+  const { href: withPrefix } = useWorkspace();
   const body = <><PersonFace name={name} /><span><strong>{name}</strong><small>{subtitle}</small></span></>;
   return href ? <Link href={withPrefix(href)} className={styles.person}>{body}<span className={styles.arrow} aria-hidden="true">→</span></Link> : <div className={styles.person}>{body}</div>;
 }

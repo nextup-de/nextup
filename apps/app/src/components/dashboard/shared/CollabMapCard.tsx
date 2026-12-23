@@ -1,6 +1,6 @@
 "use client";
 // The map window of the collaboration page: what is picked, the mind map above, the org tree below, the legend.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Pill, statusTone, wordText } from "@/components/dashboard/shared/primitives";
 import { SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
@@ -12,7 +12,7 @@ import { CollabOrgTree } from "./CollabOrgTree";
 import type { CollabState } from "./useCollaboration";
 
 export function CollabMapCard({ m, s }: { m: CollabModel; s: CollabState }) {
-  const { D, deptName } = useDemo();
+  const { D, deptName } = useWorkspace();
   const t = useT();
   const { st, sp, stMembers, stuck, spProjects, stuckHere, emptyProjects } = m;
   const { treeMode, setTreeMode } = s;

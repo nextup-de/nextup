@@ -13,7 +13,7 @@
 // the address says what it is: /idea?id=<id>, the same page. Closing goes back to where the table was.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useLook, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { ListStatus } from "@/features/cases/discussion";
 import { faceInitials } from "@/lib/utils/format";
@@ -42,7 +42,7 @@ import { DashboardRow } from "./DashboardRow";
 type Profile = { userId: string; name: string; x: number; y: number };
 // On a phone it rises from the bottom as a sheet instead, like the inbox's person cards.
 function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: () => void; sheet: boolean }) {
-  const { href, tenant, seed } = useDemo();
+  const { href, tenant, seed } = useWorkspace();
   const t = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
@@ -81,8 +81,10 @@ function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: ()
  */
 export function DashboardView({ caseId, linkCases = false, embedded = false, title, inPage = false, raiserInactive = false }: { caseId?: string; linkCases?: boolean; embedded?: boolean; title?: React.ReactNode; inPage?: boolean; raiserInactive?: boolean } = {}) {
   const t = useT();
-  const ctx = useDemo();
-  const { seed, D, role, ready, href, me } = ctx;
+  const look = useLook();
+  const { seed, D, role, ready, href, me } = look;
+  const act = useAct();
+  const { showToast } = useShell();
   const [status, setStatus] = useState<ListStatus>("open");
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("move");
@@ -93,7 +95,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
   const { sel, phone, openCase, closeCase, pg, setPg } = open;
   if (!ready) return <PageSkeleton kind="dashboard" />;
 
-  const list = dashboardList(ctx, { status, filter, sort, sel, pg });
+  const list = dashboardList(look, { status, filter, sort, sel, pg });
   const { rows, shown, yourMove, pageKey, lastPage, page, pageRows, from, to } = list;
   const goPage = (n: number) => setPg({ key: pageKey, n });
 
@@ -113,7 +115,7 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
   const c = row ? D.cases.find((x) => x.id === row.id) ?? null : null;
   if (row && c) {
     const desk = deskLabel(c, seed.seats, seed.roles ?? []);
-    const { ideaProps, brief } = caseIdeaProps({ ctx, t, c, row, desk, inPage, mode: open.mode, setMode: open.setMode, closeCase, ideaEdits: open.ideaEdits, addIdeaEdits: open.addIdeaEdits });
+    const { ideaProps, brief } = caseIdeaProps({ look, act, showToast, t, c, row, desk, inPage, mode: open.mode, setMode: open.setMode, closeCase, ideaEdits: open.ideaEdits, addIdeaEdits: open.addIdeaEdits });
     // The first chat is with whoever holds it (the role, then its holders) - or, for the holder, with whoever raised it.
     const talk = onDeskOf(c, me) && !row.mine ? { name: c.from, sub: c.fromDept } : { name: deskNameOf(t, desk), sub: deskSubOf(t, desk) };
     const chats = (

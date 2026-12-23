@@ -2,7 +2,7 @@
 // Does the system move after a yes: how far each project's steps are, project movement since baseline and the wait
 // ledger after the yes (drawn once, by ProjectMovement: DESIGN_RULES §9). Projects only - no idea rows (Kevin and Sam, 16 Nov 2026). Counts and medians only; no funnel,
 // no ranking, nothing per person.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
 import { visibleProjectsFor } from "@/features/projects/views";
@@ -13,12 +13,12 @@ import { useT } from "@/i18n/client";
 import styles from "./ProgressView.module.css";
 
 export function ProgressView() {
-  const ctx = useDemo();
-  const { S, demo, ready, flag } = ctx;
+  const viewer = useViewer();
+  const { S, demo, ready, flag } = useWorkspace();
   const t = useT();
   if (!ready) return <PageSkeleton kind="list" />;
   const on = flag("projects");
-  const list = on ? visibleProjectsFor(S, idViewerOf(ctx), demo) : [];
+  const list = on ? visibleProjectsFor(S, idViewerOf(viewer), demo) : [];
 
   return (
     <>

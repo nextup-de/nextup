@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useLook, useShell } from "@/components/workspace/contexts";
 import { versionsOf } from "@/components/dashboard/derive";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { checkinDraft, roundState } from "@/features/cases/discussion";
@@ -18,13 +18,15 @@ import styles from "./LoopSheets.module.css";
 // ── Check in ──
 
 export function CheckinSheet({ c }: { c: ReducedCase }) {
-  const ctx = useDemo();
-  const { S, log, act, role, tenant, closeSheet, showToast, f } = ctx;
+  const look = useLook();
+  const { S, log, role, tenant, f } = look;
+  const act = useAct();
+  const { closeSheet, showToast } = useShell();
   const t = useT();
   const rs = roundState(c, S.rules, S.day);
   // The offline draft: new versions and comments since the last check-in, and the dials still weak.
   const [draft] = useState(() => {
-    const versions = versionsOf(ctx, c);
+    const versions = versionsOf(look, c);
     return checkinDraft(c, versions, commentsOn(log, c.id), versions[versions.length - 1].dials);
   });
   // One more round past the last needs a manager; after the discussion's last day nothing is added to it.
@@ -32,9 +34,9 @@ export function CheckinSheet({ c }: { c: ReducedCase }) {
   const lastDayPassed = !sheetFacts.roundAllowed;
   const blocked = (!!rs?.last && role !== "manager") || lastDayPassed;
   // Who gave no view yet: the role of their seat, else the name on it.
-  const roleTitleOf = (roleId: string) => ctx.seed.roles?.find((r) => r.id === roleId)?.title;
+  const roleTitleOf = (roleId: string) => look.seed.roles?.find((r) => r.id === roleId)?.title;
   const noView = sheetFacts.noViewYet.map((u) => {
-    const seat = ctx.seed.seats.find((x) => x.userId === u);
+    const seat = look.seed.seats.find((x) => x.userId === u);
     return (seat && roleTitleOf(seat.roleId)) || seat?.label || u;
   });
   const [next, setNext] = useState<"round" | "decide">(blocked || !draft.open.length ? "decide" : "round");

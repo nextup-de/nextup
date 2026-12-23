@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => {
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ check: mocks.check }) }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ tenant: { slug: "acme" }, flag: () => true, showToast: vi.fn(), act: { project: { page: mocks.page } } }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ tenant: { slug: "acme" }, flag: () => true, showToast: vi.fn(), act: { project: { page: mocks.page } } })));
 
 // A project whose team added the ready-made pages (a new one starts with Idea and Files only).
 const p = { ...reduce(LOCAL_SEED, { events: [], day: 0 }).projects[0], pages: READY_PAGES };

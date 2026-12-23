@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { actorOf } from "@/components/projects/parts";
 import { diffWords, type DiffPart } from "@/features/cases/diff";
 import { mayAppend } from "@/features/cases/permissions";
@@ -10,8 +10,10 @@ import styles from "./IdeaSide.module.css";
 
 /** Two versions of the idea side by side; Restore saves the older one as the next version. */
 export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: number; onClose: () => void }) {
-  const ctx = useDemo();
-  const { act, S, f, showToast } = ctx;
+  const viewer = useViewer();
+  const { S, f } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
   const n = c.versions.length;
@@ -27,7 +29,7 @@ export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: numb
   const titles = diffWords(a.title, b.title), bodies = diffWords(a.body, b.body);
   const changed = [a.title !== b.title && t("inbox.sidePartTitle"), a.body !== b.body && t("inbox.sidePartText")].filter((x): x is string => typeof x === "string");
   // Restoring saves the older one as the next version; only who may revise the idea, and never the version that is already current.
-  const mayRestore = left !== n && mayAppend(actorOf(ctx), { type: "case.revised", target: c.id, payload: { body: a.body } }, S, locale).ok;
+  const mayRestore = left !== n && mayAppend(actorOf(viewer), { type: "case.revised", target: c.id, payload: { body: a.body } }, S, locale).ok;
   const pick = (v: Version) => t("inbox.sideVersionPick", { v: v.version, date: f(v.day), by: v.by });
   return (
     <div className={styles.back} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

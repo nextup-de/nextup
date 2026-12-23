@@ -2,7 +2,7 @@
 // The case open on the dashboard, on a wide screen (DashboardView): the idea with its moves and history, or the
 // idea's page the projects sidebar picked (its files, its chats, one its people added), and the chats beside it.
 import { IdeaFolderView } from "@/components/projects/files/IdeaFolderView";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { ReducedCase } from "@/features/cases/reducer";
 import s from "./Overview.module.css";
@@ -26,7 +26,8 @@ type Props = {
 
 export function OpenCase({ c, ideaProps, chats, pop, pageParam, ideaPages, inPage, raiserInactive, deskItem, paneRef }: Props) {
   const t = useT();
-  const { me, flag, serverMode } = useDemo();
+  const { flag, serverMode } = useWorkspace();
+  const { me } = useViewer();
   const addedPage = pageParam ? ideaPages.pages.find((x) => x.id === pageParam) : undefined;
   const view = addedPage ? "added" : pageParam === "files" || pageParam === "chats" ? pageParam : "idea";
   const editsPages = mayEditIdeaPages({ userId: me.userId });

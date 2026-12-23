@@ -35,13 +35,13 @@ import { reduce } from "@/features/cases/reducer";
 import { demoData } from "@/features/metrics";
 import { navbarIndex } from "@/components/shell/navbarIndex";
 import { canOpen } from "@/components/dashboard/derive";
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 
 describe("navbar index access and destinations", () => {
   const S = reduce(SEED, { day: 0, events: [] });
   const role = SEED.personas.find((p) => p.id === "member")!;
   const persona = { role, who: role.who };
-  const ctx = { seed: SEED, S, D: demoData(SEED, S, true), persona, actorUserId: role.who.userId ?? null, me: meFor(role.who.userId ?? null, SEED.seats), role: "member", f: () => "today", href: (path: string) => "/acme" + path, tenant: { personLinks: { u1: "Ann Example", u2: "Ann Example", [role.who.userId ?? "me"]: persona.who.name } } } as unknown as DemoContext;
+  const ctx = { seed: SEED, S, D: demoData(SEED, S, true), persona, actorUserId: role.who.userId ?? null, me: meFor(role.who.userId ?? null, SEED.seats), role: "member", f: () => "today", href: (path: string) => "/acme" + path, tenant: { personLinks: { u1: "Ann Example", u2: "Ann Example", [role.who.userId ?? "me"]: persona.who.name } } } as unknown as Look;
   it("indexes only cases this viewer can open", () => {
     const actual = navbarIndex(ctx).filter((r) => r.go?.view === "dashboard").map((r) => r.go!.id).sort();
     expect(actual).toEqual(ctx.D.cases.filter((c) => canOpen(ctx, c)).map((c) => c.id).sort());

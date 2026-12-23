@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useRelatedCase } from "@/components/cases/useRelatedCase";
 import { approverName } from "@/features/approvals/approvers";
 import { stepLabel } from "@/features/approvals/steps";
@@ -22,8 +22,8 @@ function versionOf(c: ReducedCase): (e: CaseEvent) => number | null {
 }
 
 export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }) {
-  const ctx = useDemo();
-  const { S, f, me } = ctx;
+  const { S, f, tenant, locale } = useWorkspace();
+  const { me } = useViewer();
   const t = useT();
   const related = useRelatedCase();
   const [compare, setCompare] = useState<number | null>(null);
@@ -31,9 +31,9 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
   const [all, setAll] = useState(false);
   const approver: TimelineFacts["approver"] = (step) => (step.userId !== undefined ? approverName(S.seats, step.userId) : "") || stepLabel(step, S.approvals, S.approvals.roles).name;
   const facts: TimelineFacts = {
-    labels: ctx.tenant.actorLabels,
+    labels: tenant.actorLabels,
     other: (id) => (id ? related.ofCase(id) : null),
-    money: (eur) => formatEuro(ctx.locale, eur),
+    money: (eur) => formatEuro(locale, eur),
     approver,
     answeredStep: (runId, stepId) => {
       const step = [c.approvals, ...c.approvalRuns].find((r) => r !== null && r.runId === runId)?.steps.find((s) => s.id === stepId);
@@ -50,7 +50,7 @@ export function HistoryCard({ c, flat = false }: { c: ReducedCase; flat?: boolea
       <h2 className={`${styles.title} ${styles.historyTitle}`}>{t("inbox.sideHistoryTitle")}</h2>
       <ol className={styles.rows}>
         {rows.map((e, k) => {
-          const label = actorLabel(e, ctx.tenant.actorLabels);
+          const label = actorLabel(e, tenant.actorLabels);
           const mine = me.userId !== null && e.actorUserId === me.userId;
           const sentence = timelineSentence(e, t, facts);
           const rest = sentence.startsWith(label) ? sentence.slice(label.length) : null;

@@ -4,7 +4,7 @@
 import { conversationsOf } from "@/features/cases/conversations";
 import type { CaseStep } from "@/features/cases/steps";
 import { formatEuro } from "@/i18n/format";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { DashRow } from "@/features/cases/rows";
@@ -21,8 +21,9 @@ type Props = {
 
 export function CaseChats({ c, row, yourMove, talk, canAnswer, feed, messages, profileOf, ideaPath, inPage }: Props) {
   const t = useT();
-  const ctx = useDemo();
-  const { seed, log, act, me, f } = ctx;
+  const { seed, log, f, locale } = useWorkspace();
+  const { me } = useViewer();
+  const act = useAct();
   const isMe = (userId: string | null | undefined) => me.userId !== null && userId === me.userId;
   const roleTitles = seed.roles ?? [];
   const roleTitleOf = (userId: string | null) => {
@@ -31,7 +32,7 @@ export function CaseChats({ c, row, yourMove, talk, canAnswer, feed, messages, p
   };
   // The idea's other conversations (Kevin, 1 Dec 2026): a step's chat is named by what the step asks; anyone on the org chart may be talked to.
   const nameOfUser = (userId: string) => seed.seats.find((x) => x.userId === userId)?.label ?? null;
-  const stepSub = (st: CaseStep) => st.kind === "approval" ? (st.amountEur !== null ? t("team.chatsStepFunding", { amount: formatEuro(ctx.locale, st.amountEur) }) : t("team.chatsStepApproval"))
+  const stepSub = (st: CaseStep) => st.kind === "approval" ? (st.amountEur !== null ? t("team.chatsStepFunding", { amount: formatEuro(locale, st.amountEur) }) : t("team.chatsStepApproval"))
     : st.kind === "check" ? t("team.chatsStepCheck", { title: st.title }) : st.kind === "trial" ? t("team.chatsStepTrial", { title: st.title }) : t("team.chatsStepAsk");
   const talkable = [...new Map(seed.seats.filter((x) => x.userId && x.userId !== me.userId).map((x) => [x.userId as string, { userId: x.userId as string, name: x.label }])).values()];
   return (

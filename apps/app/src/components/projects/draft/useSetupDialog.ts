@@ -1,7 +1,7 @@
 "use client";
 // The state of the Set up window (SetupDialog): what is changed in it, and Save. Nothing is sent before Save; every change is
 // then one event the draft page could send too, asked of the server's rules first.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { START_MOVE_DAYS } from "@/features/projects/permissions";
 import { useDemo } from "@/components/dashboard/DemoProvider";
 import { addablePages, pagesOf } from "@/features/projects/pages";
@@ -9,6 +9,7 @@ import { dayOfDate } from "@/features/cases/sheets";
 import { dateOfWorkday } from "@/features/clock/calendar";
 import type { ReducedProject, ToolKind } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
+import { useDialogKeys } from "@/components/ui/dialogKeys";
 import { usePageActs } from "../page/usePageActs";
 import { useRights, useSend } from "../parts";
 import { PROPOSED, type Guest, type SetupPage } from "./setupWindow";
@@ -60,22 +61,7 @@ export function useSetupDialog(p: ReducedProject, onClose: () => void) {
   const n = useRef(0);
 
   const close = () => { if (busy) return; if (touched && !leaving) setLeaving(true); else onClose(); };
-  const closeRef = useRef(close);
-  useEffect(() => { closeRef.current = close; });
-  useEffect(() => {
-    const before = document.activeElement;
-    panel.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.stopPropagation(); closeRef.current(); }
-      if (e.key !== "Tab" || !panel.current) return;
-      const all = [...panel.current.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled)")];
-      const first = all[0], last = all.at(-1);
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) { e.preventDefault(); last?.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
-    };
-    document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("keydown", key); if (before instanceof HTMLElement) before.focus(); };
-  }, []);
+  useDialogKeys(panel, (e) => { e.stopPropagation(); close(); });
 
   const change = (go: () => void) => { setTouched(true); setLeaving(false); setError(null); go(); };
   /** The key of a page of its own, new in this window. */

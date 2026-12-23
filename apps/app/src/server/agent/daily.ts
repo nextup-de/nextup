@@ -24,7 +24,7 @@ import { saveAgentText, newAgentTextId } from "@/lib/db/agent-text";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
-import { appendEventRow, loadLog } from "@/lib/db/events";
+import { appendEventRow, dayOfCompany, hasIdemKey, loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { companyOf, askBrainAgent, type AgentBrainOptions } from "./brain";
 import { agentGateFor } from "./gate";
@@ -123,7 +123,22 @@ async function expireOld(companyId: string, expired: ReturnType<typeof expiries>
   return n;
 }
 
+const ranKey = (day: number) => `agt:ran:${day}`;
+
+/** The gate the agent may call through now, or why it may not. */
+async function gateOrRefusal(company: AgentCompanyRow, now: Date): Promise<{ why: string } | { gate: Awaited<ReturnType<typeof agentGateFor>> }> {
+  if (!(await isEnabled(company.slug, "agent"))) return { why: "The agent is switched off for this company." };
+  const gate = await agentGateFor(company.id, company.slug, "agent", now);
+  return gate.gate.on ? { gate } : { why: gate.gate.why };
+}
+
 async function runLocked(company: AgentCompanyRow, now: Date, opts: AgentRunOptions, deadline: number): Promise<AgentRunResult> {
+  // The loop asks every ten minutes, so the two usual answers come before the whole log is read: today's run is done, or the
+  // agent may not run and there is no suggestion that could have expired.
+  if (!opts.force && (await hasIdemKey(company.id, ranKey(await dayOfCompany(company.id, now))))) return { ...NONE, skipped: "done" };
+  const allowed = await gateOrRefusal(company, now);
+  if ("why" in allowed && !(await getDb().caseEvent.findFirst({ where: { companyId: company.id, type: "agent.suggested" }, select: { id: true } }))) return { ...NONE, refused: allowed.why };
+
   const log = await loadLog(company.id, now);
   const today = log.day;
   const knowledge = await loadKnowledge(company.id);
@@ -134,15 +149,15 @@ async function runLocked(company: AgentCompanyRow, now: Date, opts: AgentRunOpti
 
   const expired = await expireOld(company.id, expiries(agent, today), now);
 
-  if (!(await isEnabled(company.slug, "agent"))) return { ...NONE, expired, refused: "The agent is switched off for this company." };
-  let gate = await agentGateFor(company.id, company.slug, "agent", now);
-  if (!gate.gate.on) return { ...NONE, expired, refused: gate.gate.why };
+  if ("why" in allowed) return { ...NONE, expired, refused: allowed.why };
+  let gate = allowed.gate;
 
   // Eligible without a day test: the project's own last finished turn decides below, by mark (a failed turn never moved it).
   const eligible = projectsToRun(state, { ...agent, lastRunDay: null, projects: Object.fromEntries(Object.entries(agent.projects).map(([id, ap]) => [id, { ...ap, lastRun: null }])) }, log, today, seed.clock)
     .sort((a, b) => (a.id < b.id ? -1 : 1));
   const locale = await companyLocale(company.id);
-  const brainCompany = opts.brain?.company ?? (await companyOf(company.slug, gate.policy));
+  // Reads the whole log once more, so only when a project really is asked about.
+  let brainCompany = opts.brain?.company;
   const runs: AgentProjectRun[] = [];
   let suggestionsMade = 0;
 
@@ -164,6 +179,7 @@ async function runLocked(company: AgentCompanyRow, now: Date, opts: AgentRunOpti
       if (wanted.length === 0) { finish("none"); continue; }
       const checkIn = checkInDayOf(p, today, seed.clock);
       const request = agentRequestOf(p, rides, wanted, today, locale, (s) => s.role ?? "a colleague", "-", checkIn);
+      brainCompany ??= (await companyOf(company.slug, gate.policy)) ?? undefined;
       const reply = await askBrainAgent(gate.gate, company.slug, request, gate.policy, { key: gate.key, fetch: opts.fetch, companyId: company.id, ...opts.brain, ...(brainCompany ? { company: brainCompany } : {}) });
       if (!reply) { console.warn("[agent]", company.slug, p.id, "no usable answer"); finish("failed"); continue; }
       const kept = keepSuggestions(reply, wanted, p, rides);
@@ -188,7 +204,7 @@ async function runLocked(company: AgentCompanyRow, now: Date, opts: AgentRunOpti
         id: idOf(company.id, `agt:ran:${today}`), day: 0, type: "agent.ran" as CaseEventType, actor: AGENT_ACTOR, targetId: null,
         payload: { runDay: today, projectsRun, suggestionsMade, projectRuns: runs },
       },
-      { source: AGENT_SOURCE, idemKey: `agt:ran:${today}`, now },
+      { source: AGENT_SOURCE, idemKey: ranKey(today), now },
     );
     if (!r.ok) throw new Error(r.error);
     return { expired, projectsRun, suggestionsMade };

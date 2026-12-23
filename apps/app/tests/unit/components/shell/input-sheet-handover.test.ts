@@ -7,7 +7,7 @@ import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { handCandidates } from "@/components/shell/InputSheet";
 import { navbarIndex } from "@/components/shell/navbarIndex";
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 import { demoData } from "@/features/metrics";
 import { createT } from "@/i18n";
 
@@ -51,7 +51,7 @@ describe("IDN hand-over by seat", () => {
     const ctx = {
       seed, S, D: demoData(seed, S, true), persona: { role: persona, who: persona.who }, actorUserId: "u_second", me, role: "leader",
       f: () => "today", href: (p: string) => "/acme" + p, tenant: {}, log: { events: [], day: 0 }, flag: () => true,
-    } as unknown as DemoContext;
+    } as unknown as Look;
     const onOwnersDesk = S.cases.filter((c) => c.open && c.assigneeRoleId === role).map((c) => c.id);
     expect(onOwnersDesk.length).toBeGreaterThan(0);
     const moves = navbarIndex(ctx).filter((h) => h.case?.yourMove && h.go?.view === "dashboard").map((h) => h.go!.id);

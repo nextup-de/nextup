@@ -7,7 +7,7 @@
 // On the static demo the demo controls sit right under it (DemoControls.tsx).
 // Its state in useDevPanel.ts; the "Inbox of" seats in deskPicks.ts.
 import { useRouter } from "next/navigation";
-import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
+import { useAct, useDemoTools, useShell, useShellState, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { meOfSeat } from "@/features/auth/identity";
 import { inboxOf } from "@/features/cases/selectors";
 import { DOTS_RANGE } from "@/features/design/dots";
@@ -20,13 +20,17 @@ import styles from "./DevPanel.module.css";
 
 
 export function DevPanel() {
-  const ctx = useDemo();
-  const { seed, S, role, persona, demo, setDev, leadAs, motion, setMotion, roundCorners, setRoundCorners, blackAccent, setBlackAccent, dots, dotsCustom, setDots, resetDots } = ctx;
+  const { tenant, seed, S, demo, flag, href } = useWorkspace();
+  const { role, persona, leadAs } = useViewer();
+  const act = useAct();
+  const { setDev, setPop, showToast } = useShell();
+  const tools = useDemoTools();
+  const { motion, setMotion, roundCorners, setRoundCorners, blackAccent, setBlackAccent, dots, dotsCustom, setDots, resetDots } = tools;
   const { dev } = useShellState();
   const { page, setPage, saved, setSaved, canSave, isDefault, box, canFill } = useDevPanel();
   const router = useRouter();
   // A running project led by whoever is looking, kept in this browser; it opens right away.
-  const addSampleProject = () => { const id = ctx.addSampleProject(); setDev(false); ctx.showToast("Sample project added"); router.push(ctx.href("/projects/" + encodeURIComponent(id))); };
+  const addSampleProject = () => { const id = tools.addSampleProject(); setDev(false); showToast("Sample project added"); router.push(href("/projects/" + encodeURIComponent(id))); };
   const saveDefault = async () => {
     const r = await saveDesignDefaultsAction(dots);
     if (r.ok) { resetDots(); setSaved("Saved as the default for every device - commit it to ship"); } else setSaved(r.error);
@@ -39,7 +43,7 @@ export function DevPanel() {
   const status = (isLead && leadAs ? persona.who.name : persona.role.label) + " · demo " + (demo ? "on" : "off") + (day ? " · +" + day + " d" : "");
 
   // A company with real people gets no demo controls; the actions refuse them anyway.
-  if (ctx.tenant.demoTools === false) return null;
+  if (tenant.demoTools === false) return null;
 
   return (
     <div className={styles.dev} ref={box}>
@@ -92,7 +96,7 @@ export function DevPanel() {
           <div className={styles.label}>Viewing as</div>
           <div className={styles.roles}>
             {seed.personas.map((r) => (
-              <button key={r.id} type="button" className={styles.role} data-on={role === r.id ? "true" : undefined} onClick={() => ctx.setRole(r.id)}>{r.label}</button>
+              <button key={r.id} type="button" className={styles.role} data-on={role === r.id ? "true" : undefined} onClick={() => tools.setRole(r.id)}>{r.label}</button>
             ))}
           </div>
 
@@ -104,7 +108,7 @@ export function DevPanel() {
                   const on = leadAs ? leadAs === seat.id : seat.userId !== null && seat.userId === persona.who.userId;
                   const count = inboxOf(S, meOfSeat(seat.id, seed.seats)).length;
                   return (
-                    <button key={seat.id} type="button" className={styles.persona} data-on={on ? "true" : undefined} onClick={() => ctx.setLeadAs(seat.id)}>
+                    <button key={seat.id} type="button" className={styles.persona} data-on={on ? "true" : undefined} onClick={() => tools.setLeadAs(seat.id)}>
                       {seat.label}{count ? <span className={styles.personaCount}>{count}</span> : null}
                     </button>
                   );
@@ -117,8 +121,8 @@ export function DevPanel() {
           <div className={styles.day}>
             <span className={styles.rowTitle}>{day === 0 ? "Today" : "Today + " + day + " d"}</span>
             <span className={styles.dayBtns}>
-              <button type="button" className={styles.plusDay} onClick={() => ctx.act.advanceDay(1)}>+1 day</button>
-              <button type="button" className={styles.plusDay} onClick={() => ctx.act.advanceDay(30)}>+30 days</button>
+              <button type="button" className={styles.plusDay} onClick={() => act.advanceDay(1)}>+1 day</button>
+              <button type="button" className={styles.plusDay} onClick={() => act.advanceDay(30)}>+30 days</button>
             </span>
           </div>
 
@@ -129,19 +133,19 @@ export function DevPanel() {
             </button>
           )}
 
-          <button type="button" className={styles.rowBtn} onClick={ctx.toggleDemo} title="Off by default. Fills every page with sample cases, ideas and projects from a car plant, in this tab only, until it closes." aria-pressed={demo}>
+          <button type="button" className={styles.rowBtn} onClick={tools.toggleDemo} title="Off by default. Fills every page with sample cases, ideas and projects from a car plant, in this tab only, until it closes." aria-pressed={demo}>
             <span className={styles.rowTitle}>Demo data</span>
             <span className={styles.track} data-on={demo ? "true" : undefined}><span className={styles.knob} /></span>
           </button>
 
-          {ctx.flag("projects") && (
+          {flag("projects") && (
             <button type="button" className={styles.rowBtn} onClick={addSampleProject} title="Adds a running project led by you: an idea, a goal, a baseline and three steps. In this browser only.">
               <span className={styles.rowTitle}>Add sample project</span>
               <span className={styles.trash}>+</span>
             </button>
           )}
 
-          <button type="button" className={styles.rowBtn} onClick={ctx.deleteAdded} disabled={!newCount}>
+          <button type="button" className={styles.rowBtn} onClick={tools.deleteAdded} disabled={!newCount}>
             <span className={styles.rowTitle}>Delete added cases{newCount ? " · " + newCount : ""}</span>
             <span className={styles.trash}>✕</span>
           </button>
@@ -152,16 +156,16 @@ export function DevPanel() {
           </button>
 
           <div className={styles.foot}>
-            <button type="button" className={styles.reset} onClick={ctx.resetDemo}>Reset demo</button>
+            <button type="button" className={styles.reset} onClick={tools.resetDemo}>Reset demo</button>
             <span className={styles.keys}>Esc</span>
           </div>
         </div>
       )}
-      <button type="button" className={styles.toggle} data-on={dev ? "true" : undefined} onClick={() => { setDev(!dev); ctx.setPop(null); }} title={status}>
+      <button type="button" className={styles.toggle} data-on={dev ? "true" : undefined} onClick={() => { setDev(!dev); setPop(null); }} title={status}>
         <span className={styles.toggleDot} />Dev
       </button>
       {/* The static demo's remote, right under the Dev button until it is dragged away (DemoControls.tsx). */}
-      {ctx.tenant.slug === "demo" && <DemoControls />}
+      {tenant.slug === "demo" && <DemoControls />}
     </div>
   );
 }

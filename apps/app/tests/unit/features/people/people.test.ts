@@ -6,7 +6,7 @@ import { meFor } from "@/features/auth/identity";
 import { LOCAL_SEED } from "@/features/demo";
 import { reduce } from "@/features/cases/reducer";
 import { demoData } from "@/features/metrics";
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Look } from "@/components/workspace/types";
 
 const users: PersonCandidate[] = [
   { id: "u-active", handle: null, active: true },
@@ -54,7 +54,7 @@ describe("MET person links", () => {
       seed: SEED, S, D: demoData(SEED, S, true), persona: { role, who: role.who }, actorUserId: role.who.userId ?? null,
       me: meFor(role.who.userId ?? null, SEED.seats), role: "member", f: () => "today", href: (path: string) => "/acme" + path,
       tenant: { personLinks: { p1: "T. Vogel", p2: "T. Vogel" } },
-    } as unknown as DemoContext;
+    } as unknown as Look;
     const people = navbarIndex(ctx).filter((r) => r.kind === "Person");
     expect(people.map((r) => r.href).sort()).toEqual(["/acme/people/p1", "/acme/people/p2"]);
     expect(people.some((r) => r.href.includes("Vogel"))).toBe(false);

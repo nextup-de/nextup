@@ -1,7 +1,7 @@
 "use client";
 // The project window of the collaboration page: search, sort and filter, the picked project, then the list in pages.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Empty, Pill, statusTone, wordText } from "@/components/dashboard/shared/primitives";
 import { DataTable, DeptChip, PersonFace, SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
@@ -12,7 +12,7 @@ import type { CollabModel } from "./collabModel";
 import type { CollabState } from "./useCollaboration";
 
 export function CollabProjectsCard({ m, s }: { m: CollabModel; s: CollabState }) {
-  const { deptName, href } = useDemo();
+  const { deptName, href } = useWorkspace();
   const t = useT();
   const { st, sp, stuck, initiatives, emptyProjects, projectMode, pSorted, pRows, pCur, pPages, pSize, paging, pickProject, pickPerson } = m;
   const { pq, setPq, pSort, setPSort, pFilter, setPFilter, setPPage, setSel } = s;

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { RowMenu } from "@/components/ui/elements";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { seatPresent } from "@/features/overload/away";
 import type { DeskRow } from "@/features/overload/bulk";
 import { useT } from "@/i18n/client";
@@ -14,7 +14,7 @@ import styles from "./DeskLoadCard.module.css";
 export function DeskShare({ row, href, onSaved }: { row: DeskRow; href: (p: string) => string; onSaved: () => void }) {
   const t = useT();
   const router = useRouter();
-  const { S, tenant } = useDemo();
+  const { S, tenant } = useWorkspace();
   const [panel, setPanel] = useState<"cover" | "bulk" | null>(null);
   const [seatId, setSeatId] = useState("");
   const [error, setError] = useState<string | null>(null);

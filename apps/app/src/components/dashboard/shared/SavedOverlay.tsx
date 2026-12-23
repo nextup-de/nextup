@@ -5,7 +5,7 @@
 // in the sum, what is typed but not confirmed yet. Counted in features/metrics/impact.ts, the same sum as
 // the pilot report. Projects only: no person is named or counted.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { Saved } from "@/features/metrics/types";
 import { useFormat, useT } from "@/i18n/client";
 import { shows } from "@/lib/utils/quiet";
@@ -14,7 +14,7 @@ import s from "./DashboardBoard.module.css";
 export function SavedOverlay({ saved, onClose, close }: { saved: Saved; onClose: () => void; close: React.ReactNode }) {
   const t = useT();
   const fmt = useFormat();
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const others = [
     shows(saved.co2Kg) ? t("metrics.savedCo2", { n: fmt.number(saved.co2Kg) }) : null,
     shows(saved.kwh) ? t("metrics.savedEnergy", { n: fmt.number(saved.kwh) }) : null,

@@ -6,7 +6,7 @@ import { I18nProvider } from "@/i18n/client";
 import type { AppendOutcome } from "@/server/actions/events";
 
 const mocks = vi.hoisted(() => ({ editTool: vi.fn(), refresh: vi.fn(), editor: true }));
-vi.mock("@/components/dashboard/DemoProvider", () => ({ useDemo: () => ({ act: { project: { page: { editTool: mocks.editTool } } } }) }));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ act: { project: { page: { editTool: mocks.editTool } } } })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: mocks.editor }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 // Server rendering has no transition scheduler; run only the refresh command synchronously.

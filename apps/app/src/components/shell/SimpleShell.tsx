@@ -9,7 +9,7 @@ import { adminMenuLinks, bringsOwnSideView, hasSideView, sectionTabAt, visibleSi
 import { ProjectsFrame } from "@/components/projects/ProjectsFrame";
 import { caseIdAt, projectIdAt } from "@/features/projects/sidebar";
 import { SITE } from "@/config/site";
-import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
+import { useLook, useShell, useShellState } from "@/components/workspace/contexts";
 import { followingTotal, ideaHomeOf, inboxTotal, mineRows } from "@/components/dashboard/derive";
 import { useT } from "@/i18n/client";
 import { AreaFrame } from "./AreaFrame";
@@ -30,27 +30,28 @@ const MINE_AREA = { section: "ideas", tab: "mine" } as const;
 
 /** `notices`: the viewer's in-app notices for the bell, loaded by the layout; absent without a database (a demo company stores none). */
 export function SimpleShell({ children, notices }: { children: React.ReactNode; notices?: NoticeView[] }) {
-  const ctx = useDemo();
+  const look = useLook();
+  const { tenant, role, persona, actor, email, logout, D } = look;
+  const { setPop, togglePop } = useShell();
   const t = useT();
-  const { tenant, role, persona, actor, email, setPop, togglePop, logout, D } = ctx;
   const { pop, sheetOpen, toast } = useShellState();
   const pathname = usePathname();
   const who = persona.who;
   // On a page of a section with several pages, the strip of its tabs hangs under the bar.
-  const area = sectionTabAt(pathname.slice(tenant.prefix.length), { role, serverMode: ctx.serverMode, flag: ctx.flag });
+  const area = sectionTabAt(pathname.slice(tenant.prefix.length), { role, serverMode: look.serverMode, flag: look.flag });
   // The Projects area (its tabs and every project's page) sits next to the projects sidebar, which then carries the tabs.
-  const projectId = ctx.flag("projects") ? projectIdAt(pathname.slice(tenant.prefix.length)) : null;
+  const projectId = look.flag("projects") ? projectIdAt(pathname.slice(tenant.prefix.length)) : null;
   // An idea's page (/cases/<id>, or /idea?id=) is no part of Projects (Kevin and Sam, 16 Nov 2026): it belongs to the Inbox,
   // where ideas are decided, and sits in the Inbox's side view, with the walk through the inbox and its own pages under it
   // (Kevin, 17 Nov 2026: one layout for an open idea, however it was opened; components/inbox/IdeaInboxSide.tsx).
-  const caseId = ctx.flag("projects") ? caseIdAt(pathname.slice(tenant.prefix.length)) : null;
-  const onIdea = ctx.flag("projects") && (caseId !== null || pathname === tenant.prefix + "/idea");
+  const caseId = look.flag("projects") ? caseIdAt(pathname.slice(tenant.prefix.length)) : null;
+  const onIdea = look.flag("projects") && (caseId !== null || pathname === tenant.prefix + "/idea");
   const projectsArea = area?.section === "projects" ? (area.tab as ProjectsTabKey) : null;
   const inProjects = projectsArea !== null || projectId !== null;
   // Any other area with several pages lists them in its own side view (AreaFrame); the strip then shows on a phone only.
   // A page that brings its own side view (the raise page) is not wrapped in a second one; its strip is still a phone's alone.
   const ownSide = area !== null && !inProjects && hasSideView(area.section) && bringsOwnSideView(pathname.slice(tenant.prefix.length));
-  const ideaArea = onIdea && ideaHomeOf(ctx) === "mine" ? MINE_AREA : IDEA_AREA;
+  const ideaArea = onIdea && ideaHomeOf(look) === "mine" ? MINE_AREA : IDEA_AREA;
   const sideArea = area && !inProjects && hasSideView(area.section) && !ownSide ? area : onIdea && !inProjects ? ideaArea : null;
   // The blue thumb slides under the current place: measured from the active link, re-measured on resize.
   const navRef = useRef<HTMLElement>(null);
@@ -71,13 +72,13 @@ export function SimpleShell({ children, notices }: { children: React.ReactNode; 
     return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
   }, [pathname, role]);
   const anon = actor !== who.name; // the employee posts under a handle
-  const mine = mineRows(ctx);
+  const mine = mineRows(look);
   const shipped = mine.filter((m) => m.status === "Shipped").length;
   // Badges: what is waiting on this person right now.
-  const counts = { inbox: inboxTotal(ctx), decisions: decisionsWaiting(D).length, following: followingTotal(ctx) };
+  const counts = { inbox: inboxTotal(look), decisions: decisionsWaiting(D).length, following: followingTotal(look) };
   // Profile numbers per role: what this person sent (member), what they decided (leader). What waits on
   // someone is the bar's badge, so the menu does not count it again (DESIGN_RULES §9); a manager gets none.
-  const decided = D.cases.filter((c) => ctx.actorUserId !== null && c.decided?.byUserId === ctx.actorUserId).length;
+  const decided = D.cases.filter((c) => look.actorUserId !== null && c.decided?.byUserId === look.actorUserId).length;
   const stats: [number, string][] = role === "manager"
     ? []
     : role === "leader"
@@ -98,7 +99,7 @@ export function SimpleShell({ children, notices }: { children: React.ReactNode; 
         <NavSearch>{(searchOpen) => (
         <nav ref={navRef} className={styles.nav} aria-label={t("shell.navMain")} inert={searchOpen} aria-hidden={searchOpen}>
           {thumb && <span className={styles.navThumb} style={{ transform: "translateX(" + thumb.x + "px)", width: thumb.w }} aria-hidden="true" />}
-          {visibleSimpleNav(role, ctx.flag, counts).map((n, _i, all) => {
+          {visibleSimpleNav(role, look.flag, counts).map((n, _i, all) => {
             const hasProgress = all.some((x) => x.href === "/ideas");
             const href = tenant.prefix + n.href;
             // Without projects a case opens from the Overview, so its page counts as the Overview. With projects it counts as the Inbox.
@@ -144,7 +145,7 @@ export function SimpleShell({ children, notices }: { children: React.ReactNode; 
                   <Link href={tenant.prefix + "/profile"} className={styles.meLink} onClick={() => setPop(null)}>{t("shell.myProfile")} <span aria-hidden="true">→</span></Link>
                   {sent && <Link href={tenant.prefix + "/team"} className={styles.meLink} onClick={() => setPop(null)}>{t("shell.whatISent")} <span aria-hidden="true">→</span></Link>}
                   {/* Bug reports need the database - the offline demo has none. */}
-                  {adminMenuLinks({ role, serverMode: ctx.serverMode, prefix: tenant.prefix, consoleHref: tenant.consoleHref ?? null }).map((l) => (
+                  {adminMenuLinks({ role, serverMode: look.serverMode, prefix: tenant.prefix, consoleHref: tenant.consoleHref ?? null }).map((l) => (
                     <Link key={l.key} href={l.href} className={styles.meLink} onClick={() => setPop(null)}>{t(l.key)} <span aria-hidden="true">→</span></Link>
                   ))}
                 </span>
