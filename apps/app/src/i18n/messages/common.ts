@@ -3,14 +3,11 @@ import { defineMessages } from "../define";
 
 export const common = defineMessages({
   en: {
-    save: "Save",
     cancel: "Cancel",
     close: "Close",
     back: "Back",
     next: "Next",
     done: "Done",
-    edit: "Edit",
-    delete: "Delete",
     loading: "Loading…",
     retry: "Try again",
     yes: "Yes",
@@ -23,14 +20,11 @@ export const common = defineMessages({
     showLess: "Show less",
   },
   de: {
-    save: "Speichern",
     cancel: "Abbrechen",
     close: "Schließen",
     back: "Zurück",
     next: "Weiter",
     done: "Fertig",
-    edit: "Bearbeiten",
-    delete: "Löschen",
     loading: "Lädt…",
     retry: "Erneut versuchen",
     yes: "Ja",

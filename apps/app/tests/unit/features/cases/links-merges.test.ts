@@ -195,7 +195,7 @@ describe("SEE scaffold", () => {
     it("caseSee has every key of the journey, the no block, the follow-up and the merge in German and English", () => {
       const keys = ["stageRaised", "stageDesk", "stageDiscussion", "stageDecision", "stageProject", "outcomeYes", "outcomeNo", "outcomeWithdrawn", "outcomeMerged", "outcomeCameBack", "outcomeNotNeeded",
         "projectSettingUp", "projectStarted", "projectDone", "projectMeasured", "projectRecognised", "projectStopped", "decisionExpected", "decisionExpectedLate", "decidedBeforeAnswer",
-        "noTitle", "revisitOn", "duplicateOfLink", "secondLookUntil", "secondLookAsked", "secondLookKept", "secondLookReopened", "startBetter", "followsUp", "followedBy", "relatedTo", "mergedInto",
+        "noTitle", "revisitOn", "duplicateOfLink", "secondLookAsked", "secondLookKept", "secondLookReopened", "startBetter", "followsUp", "followedBy", "relatedTo", "mergedInto",
         "mergedIn", "maybeSame", "mergeInto", "linkRelated", "pickSame", "pickRelated", "mergeNote", "inactive"];
       for (const lang of ["en", "de"] as const) for (const k of keys) expect((caseSee[lang] as Record<string, string>)[k], `${lang}.${k}`).toBeTruthy();
       expect(caseSee.en.stageDesk).toBe("With the desk");

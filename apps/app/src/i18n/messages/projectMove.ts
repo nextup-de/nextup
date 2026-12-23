@@ -5,14 +5,9 @@ import { defineMessages } from "../define";
 
 export const projectMove = defineMessages({
   en: {
-    title: "A project that keeps moving",
     // Who holds a project or a step when nobody does.
     noLead: "No lead",
     noOwner: "No owner",
-    // The inbox lines of the three asks.
-    itemStalled: "{label} has had no progress: move it on",
-    itemVacant: "{label} has no lead: name one",
-    itemUpdate: "Weekly update for {label}",
     // The weekly update's draft, built from the board.
     weeklyHeading: "This week on {label}",
     weeklyAdded: "Added: {steps}",
@@ -114,12 +109,8 @@ export const projectMove = defineMessages({
     reminderVacantIntro: "{project} still has no lead: name one.",
   },
   de: {
-    title: "Ein Projekt, das in Bewegung bleibt",
     noLead: "Keine Leitung",
     noOwner: "Niemand zuständig",
-    itemStalled: "{label} kommt nicht voran: bring es wieder in Bewegung",
-    itemVacant: "{label} hat keine Leitung: bestimme eine",
-    itemUpdate: "Wochenupdate für {label}",
     weeklyHeading: "Diese Woche bei {label}",
     weeklyAdded: "Neu: {steps}",
     weeklyMoved: "Weitergekommen: {steps}",
