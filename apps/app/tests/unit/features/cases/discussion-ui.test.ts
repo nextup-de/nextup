@@ -12,7 +12,7 @@ import { meFor } from "@/features/auth/identity";
 import { LOCAL_SEED } from "@/features/demo";
 import { PEOPLE, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
-import { briefForCase } from "@/features/ideas/brief";
+import { briefForCase } from "@/features/ideas/case-brief";
 import { ideaContext } from "@/features/ideas/drafts";
 import type { Dial } from "@/features/ideas/raise";
 import { projectOfCase } from "@/features/projects/selectors";
