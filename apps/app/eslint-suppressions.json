@@ -1107,14 +1107,6 @@
       "count": 2
     }
   },
-  "src/components/inbox/useOpenItem.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 14
-    }
-  },
   "src/components/metrics/KpisView.tsx": {
     "complexity": {
       "count": 1
@@ -2117,11 +2109,6 @@
   "src/components/settings/ApiTokens.tsx": {
     "max-len": {
       "count": 11
-    }
-  },
-  "src/components/settings/ApprovalsSettings.tsx": {
-    "max-len": {
-      "count": 20
     }
   },
   "src/components/settings/AreaPoster.tsx": {
