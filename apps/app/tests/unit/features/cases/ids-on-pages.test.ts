@@ -6,7 +6,8 @@ import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/feature
 import { inviteSuggestions, invitedTo } from "@/features/cases/discussion";
 import { isMe } from "@/features/cases/feed";
 import { reduce } from "@/features/cases/reducer";
-import { cosignRow, dashboardRow } from "@/features/cases/rows";
+import { cosignRow } from "@/features/cases/mine/cosign-row";
+import { dashboardRow } from "@/features/cases/rows";
 import { deskPeople, deskThread } from "@/features/cases/thread";
 import { LOCAL_SEED } from "@/features/demo";
 
