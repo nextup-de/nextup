@@ -6,6 +6,7 @@
 // visitor's own headers stay here; only the body, its type and the query go on.
 import { findTenant } from "@/features/tenant";
 import { testAnalyticsFor, upstreamFor } from "@/features/testing/analytics";
+import { BODY_MAX, readBytes } from "@/server/request-body";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,8 @@ async function forward(request: Request, { params }: Ctx): Promise<Response> {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer();
+  const body = request.method === "GET" || request.method === "HEAD" ? undefined : await readBytes(request, BODY_MAX.relay);
+  if (body === null) return new Response("Too large", { status: 413 });
   const res = await fetch(url, { method: request.method, headers, body, cache: "no-store" }).catch(() => null);
   if (!res) return new Response("Bad gateway", { status: 502 });
 

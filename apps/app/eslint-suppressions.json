@@ -3120,19 +3120,6 @@
       "count": 5
     }
   },
-  "src/features/cases/handlers/context.ts": {
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/features/cases/handlers/decide.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/features/cases/handlers/derive.ts": {
     "complexity": {
       "count": 1
@@ -3270,14 +3257,6 @@
       "count": 1
     }
   },
-  "src/features/clock/kinds/approval.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 7
-    }
-  },
   "src/features/clock/kinds/overload.ts": {
     "complexity": {
       "count": 1
@@ -3404,14 +3383,6 @@
   "src/features/errors/index.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/features/evaluate/index.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 14
     }
   },
   "src/features/files/picker.ts": {
@@ -3881,14 +3852,6 @@
   "src/features/projects/handlers/milestones.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/projects/handlers/pages.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 2
     }
   },
   "src/features/projects/handlers/requests.ts": {
@@ -4495,14 +4458,6 @@
   "src/server/api/read.ts": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/server/approvals-settle.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-len": {
-      "count": 14
     }
   },
   "src/server/assist-search.ts": {

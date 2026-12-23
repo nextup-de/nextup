@@ -84,8 +84,16 @@ fi
 if render brain "$tmp/l.json"; then
   t_eq "brain: brain present" yes "$(svc "$tmp/l.json" brain has)"
   t_eq "brain: ollama present" yes "$(svc "$tmp/l.json" ollama has)"
+  t_eq "brain: 16 model calls at once when the .env says nothing" 16 "$(svc "$tmp/l.json" brain LLM_MAX_CONCURRENT)"
 else
   t_ok "brain compose renders" false; sed 's/^/    /' "$tmp/err"
+fi
+
+echo BRAIN_LLM_MAX_CONCURRENT=4 >> "$env"
+if render brain "$tmp/m.json"; then
+  t_eq "brain: the number in the .env is passed on" 4 "$(svc "$tmp/m.json" brain LLM_MAX_CONCURRENT)"
+else
+  t_ok "brain compose renders with its own number" false; sed 's/^/    /' "$tmp/err"
 fi
 
 t_done
