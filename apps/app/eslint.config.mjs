@@ -48,6 +48,7 @@ const eslintConfig = defineConfig([
       "src/app/admin/**",
       "src/app/api/**",
       "src/components/shell/{DevPanel,DemoControls}.tsx",
+      "src/components/shell/demoSteps.ts", // the static demo's own steps, English only like its controls
       "**/*Preview.ts",
       "src/i18n/messages/**",
     ],
