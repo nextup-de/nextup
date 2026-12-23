@@ -44,7 +44,8 @@ describe("ITC console guard", () => {
   it("returns the own company and the way in for a signed admin cookie", async () => {
     cookie = signAdmin(exp(), SECRET, "kim@acme.example", false, "entra");
     expect(await consoleCompany()).toEqual({ companyId, slug: SLUG, via: "entra" });
-    cookie = signAdmin(exp(), SECRET, "Kim", false, "stack-admin");
+    const kim = await db.user.create({ data: { companyId, name: "Kim", email: "kim@stack-admin.example", role: "manager", isStackAdmin: true } });
+    cookie = signAdmin(exp(), SECRET, "Kim", false, "stack-admin", kim.id);
     expect((await consoleCompany())?.via).toBe("stack-admin");
     cookie = signAdmin(exp(), SECRET, undefined, true, "break-glass");
     expect((await consoleCompany())?.via).toBe("break-glass");

@@ -177,7 +177,7 @@ describe("SEC support access", () => {
     expect(p2.rows).toHaveLength(5);
     expect(p2.next).toBeNull();
 
-    cookie = signAdmin(exp(), SECRET, "Kim", false, "stack-admin");
+    cookie = signAdmin(exp(), SECRET, "Kim", false, "entra");
     const r = await openSupportAccess();
     expect(r.ok).toBe(true);
     if (!r.ok) return;

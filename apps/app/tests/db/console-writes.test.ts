@@ -154,7 +154,7 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-const asStackAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim", false, "stack-admin"));
+const asStackAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim", false, "entra"));
 async function asSupport(ended: boolean): Promise<void> {
   const { grant } = await openGrant(companyId, { hours: 4, openedBy: "Kim", actor: { kind: "console", userId: null }, source: "console" });
   cookie = signAdmin(exp(), SECRET, supportBy(grant.id), false, "support");
