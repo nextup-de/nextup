@@ -3,11 +3,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
+import { reduce } from "@/features/cases/reducer";
 import { translate } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { insertEventRows, withCaseLock } from "@/lib/db/case-lock";
-import { appendEventRow } from "@/lib/db/events";
+import { appendEventRow, loadLog } from "@/lib/db/events";
 import { company } from "./clock-company";
 
 const viewer = new AsyncLocalStorage<Viewer>();
@@ -137,5 +138,59 @@ describe("two people at the same moment", () => {
     });
     expect(JSON.stringify(await answer)).toContain(DECIDED);
     expect(await stored("c-card", ["case.decided"])).toEqual([{ type: "case.decided", actorUserId: who.manager.userId }]);
+  });
+});
+
+describe("two cases at the same moment", () => {
+  const merge = (from: string, into: string, by: Viewer = who.manager) => () => send(by, from, "case.merged", { into });
+  /** The merges as the whole log tells them, against the ones that were stored. */
+  const merges = async (...ids: string[]) => {
+    const state = reduce(seed, await loadLog(companyId));
+    const events = await db.caseEvent.findMany({ where: { companyId, type: "case.merged", targetId: { in: ids } }, select: { targetId: true } });
+    return { stored: events.map((e) => e.targetId).sort(), counted: state.cases.filter((c) => ids.includes(c.id) && c.merged !== null).map((c) => c.id).sort() };
+  };
+  const oneWins = async (out: { ok: boolean }[], ...ids: string[]) => {
+    const m = await merges(...ids);
+    expect(m.stored).toHaveLength(1);
+    expect(m.counted).toEqual(m.stored);
+    expect(out.filter((r) => r.ok)).toHaveLength(1);
+    expect(out.find((r) => !r.ok)).toEqual({ ok: false, error: translate("en", "cases.permMerge") });
+  };
+
+  it("each merged into the other: one is stored", async () => {
+    for (const id of ["m-a", "m-b"]) await raise(id);
+    await oneWins(await atOnce(merge("m-a", "m-b"), merge("m-b", "m-a", who.owner)), "m-a", "m-b");
+  });
+
+  it("one merged into a case that is being merged on: one is stored, whichever comes first", async () => {
+    for (const n of [1, 2, 3, 4]) {
+      const [x, y, z] = [`m${n}-x`, `m${n}-y`, `m${n}-z`];
+      for (const id of [x, y, z]) await raise(id);
+      const acts = [merge(x, y), merge(y, z, who.owner)];
+      waiting = [];
+      await oneWins(await atOnce(...(n % 2 ? acts : acts.reverse())), x, y);
+    }
+  });
+
+  it("merged into a case its raiser takes back: never merged into a withdrawn case with an ok", async () => {
+    for (const id of ["m-dup", "m-gone"]) await raise(id);
+    const out = await atOnce(merge("m-dup", "m-gone"), () => send(who.raiser, "m-gone", "case.withdrawn", {}));
+    const m = await merges("m-dup");
+    expect(m.counted).toEqual(m.stored);
+    expect(m.stored).toHaveLength(out[0].ok ? 1 : 0);
+  });
+
+  it("a comment at the same moment does not stop a merge", async () => {
+    for (const id of ["m-said", "m-stays"]) await raise(id);
+    const out = await atOnce(merge("m-said", "m-stays"), () => send(who.owner, "m-said", "case.commented", { text: "Same as the other one" }));
+    expect(out[0]).toEqual({ ok: true });
+  });
+
+  it("two cases marked as related from both sides: once", async () => {
+    for (const id of ["l-a", "l-b"]) await raise(id);
+    const link = (from: string, to: string, by: Viewer) => () => send(by, from, "case.linked", { to });
+    const out = await atOnce(link("l-a", "l-b", who.manager), link("l-b", "l-a", who.owner));
+    expect(out.filter((r) => r.ok)).toHaveLength(1);
+    expect(await db.caseEvent.count({ where: { companyId, type: "case.linked", targetId: { in: ["l-a", "l-b"] } } })).toBe(1);
   });
 });

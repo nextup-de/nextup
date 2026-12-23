@@ -13,6 +13,7 @@ import { seatAbove } from "@/features/knowledge";
 import { translate } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { loadLogAround } from "@/lib/db/events";
+import type { Tx } from "@/lib/db/integrations";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { loadCaseFor, type LogViewer } from "@/lib/db/viewer-log";
 import type { Role } from "@/config/roles";
@@ -43,7 +44,7 @@ export type CaseAppendDeps = {
   /** The cases as the log says they stand now, reduced together (a merge or a link of one is known to the other). */
   reducedCases: (c: AppendCtx, ids: readonly string[]) => Promise<ReducedCase[]>;
   /** Was another case of this company merged into this one? True when a case.merged event with `into` = this case exists. */
-  mergedInto: (companyId: string, caseId: string) => Promise<boolean>;
+  mergedInto: (companyId: string, caseId: string, tx?: Tx) => Promise<boolean>;
 };
 
 const dbDeps: CaseAppendDeps = {
@@ -52,8 +53,8 @@ const dbDeps: CaseAppendDeps = {
     const state = reduce(c.seed, await loadLogAround(c.companyId, c.seed, ids));
     return state.cases.filter((x) => ids.includes(x.id));
   },
-  mergedInto: async (companyId, caseId) =>
-    (await getDb().caseEvent.count({ where: { companyId, type: "case.merged", payload: { path: ["into"], equals: caseId } } })) > 0,
+  mergedInto: async (companyId, caseId, tx) =>
+    (await (tx ?? getDb()).caseEvent.count({ where: { companyId, type: "case.merged", payload: { path: ["into"], equals: caseId } } })) > 0,
 };
 
 export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbDeps): Promise<AppendHook> {
@@ -120,7 +121,11 @@ export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbD
       if (note) payload.note = note;
       else delete payload.note;
     }
-    return { ok: true, payload };
+    if (!other || !c.target) return { ok: true, payload };
+    // Somebody may merge or withdraw either case before this event is written, so both are locked and asked again then.
+    const own = c.target;
+    const refusal = async (tx: Tx) => (c.type === "case.merged" && (await deps.mergedInto(c.companyId, own, tx)) ? translate(c.locale, "cases.permMerge") : null);
+    return { ok: true, payload, second: { id: other.id, refusal } };
   }
 
   // Already solved or in work: the link is the viewer's to see, checked against the database, not the slice of the log in `state`.
