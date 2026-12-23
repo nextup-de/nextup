@@ -89,6 +89,10 @@ asks the database; layouts, pages and actions check again. The full list of rout
 - **No unused texts:** `npm run lint` runs `scripts/check-messages.mjs` and fails on a key of `src/i18n/messages` that
   nothing in `src/` uses; one that only tests read counts as unused. Delete it in both languages. A key that is put
   together at runtime and that the check cannot see goes into the short list in the script, with the place that builds it.
+- **Functions and lines a reviewer can follow:** `npm run lint` allows 20 paths through a function (`complexity`) and 160
+  characters in a line (`max-len`) under `src/`, the message catalogs excepted. `apps/app/eslint-suppressions.json` lists the older
+  files over it with their number of cases. That number only goes down: after you fixed one, run
+  `npx eslint --prune-suppressions` in `apps/app` and commit the file.
 - **Queries:** no query inside a loop or `map`: read the whole batch once (`where: { id: { in } }`, then a Map) and
   write with `createMany` or one transaction. A query that must stay in its loop (a lease, a retry, a send to the
   outside, rows that each need their own values) says why on the line above: `// sequential: why`. A `findMany` on a
