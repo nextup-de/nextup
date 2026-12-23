@@ -5,7 +5,6 @@ import { defineMessages } from "../define";
 
 export const overload = defineMessages({
   en: {
-    title: "Overload and absence",
     // Away: a person's absence, set for them by the seat above, and the cases to take back
     "away.title": "Away",
     "away.from": "First day away",
@@ -19,7 +18,6 @@ export const overload = defineMessages({
     "away.errRights": "You may set only your own absence, or that of someone who sits directly below you.",
     "away.errTarget": "This person is not an active member of your company.",
     "away.othersTitle": "Set someone away",
-    "away.othersNone": "Nobody sits below you.",
     "away.othersFilter": "Find a person",
     "away.takeBackTitle": "Cases handed on while you were away",
     "away.takeBack": "Take back",
@@ -53,7 +51,6 @@ export const overload = defineMessages({
     "load.coverSeat": "Cover seat",
     "load.coverSaved": "The cover is set.",
     "load.passBulk": "Pass cases on in one go",
-    "load.none": "No desk is loaded.",
     // The notices
     "mail.awaySetSubject": "You have been set away",
     "mail.awaySetBody": "{who} set you away from {from} to {to}. Your cases go to a colleague meanwhile.",
@@ -79,7 +76,6 @@ export const overload = defineMessages({
     "err.badDay": "Choose a working day.",
   },
   de: {
-    title: "Überlastung und Abwesenheit",
     "away.title": "Abwesend",
     "away.from": "Erster Tag der Abwesenheit",
     "away.to": "Letzter Tag der Abwesenheit",
@@ -92,7 +88,6 @@ export const overload = defineMessages({
     "away.errRights": "Sie dürfen nur Ihre eigene Abwesenheit setzen oder die von jemandem, der direkt unter Ihnen sitzt.",
     "away.errTarget": "Diese Person ist kein aktives Mitglied Ihres Unternehmens.",
     "away.othersTitle": "Jemanden abwesend setzen",
-    "away.othersNone": "Niemand sitzt unter Ihnen.",
     "away.othersFilter": "Eine Person suchen",
     "away.takeBackTitle": "Fälle, die während Ihrer Abwesenheit weitergegeben wurden",
     "away.takeBack": "Zurücknehmen",
@@ -124,7 +119,6 @@ export const overload = defineMessages({
     "load.coverSeat": "Vertretungsstelle",
     "load.coverSaved": "Die Vertretung ist gesetzt.",
     "load.passBulk": "Fälle in einem Zug weitergeben",
-    "load.none": "Kein Tisch ist belastet.",
     "mail.awaySetSubject": "Sie wurden abwesend gesetzt",
     "mail.awaySetBody": "{who} hat Sie von {from} bis {to} abwesend gesetzt. Ihre Fälle gehen solange an eine Kollegin oder einen Kollegen.",
     "mail.coverSubject": "Sie vertreten die Stelle einer Kollegin oder eines Kollegen",

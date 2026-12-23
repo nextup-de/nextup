@@ -3,7 +3,6 @@ import { defineMessages } from "../define";
 
 export const caseSee = defineMessages({
   en: {
-    title: "The raiser sees the whole way",
     stageRaised: "Raised",
     stageDesk: "With the desk",
     stageDiscussion: "Discussion",
@@ -27,7 +26,6 @@ export const caseSee = defineMessages({
     noTitle: "Why not",
     revisitOn: "Back on the desk on {date}",
     duplicateOfLink: "Already solved or in work: {title}",
-    secondLookUntil: "Ask for a second look until {date}",
     secondLookAsked: "Second look asked on {date}",
     secondLookKept: "The second look kept the no: {reason}",
     secondLookReopened: "The second look reopened it",
@@ -49,7 +47,6 @@ export const caseSee = defineMessages({
     changeIfLine: "What would make it a yes: {changeIf}.",
   },
   de: {
-    title: "Wer meldet, sieht den ganzen Weg",
     stageRaised: "Gemeldet",
     stageDesk: "Beim Schreibtisch",
     stageDiscussion: "Diskussion",
@@ -73,7 +70,6 @@ export const caseSee = defineMessages({
     noTitle: "Warum nicht",
     revisitOn: "Wieder auf dem Schreibtisch am {date}",
     duplicateOfLink: "Schon gelöst oder in Arbeit: {title}",
-    secondLookUntil: "Zweiten Blick erbitten bis {date}",
     secondLookAsked: "Zweiter Blick erbeten am {date}",
     secondLookKept: "Der zweite Blick hat das Nein bestätigt: {reason}",
     secondLookReopened: "Der zweite Blick hat es wieder geöffnet",
