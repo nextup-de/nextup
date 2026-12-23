@@ -9,7 +9,8 @@
 // runs once per page load, not on client-side navigation, so going from the raise page to the
 // dashboard keeps what was just published.
 import { useT } from "@/i18n/client";
-import { DemoProvider, type TenantInfo } from "@/components/dashboard/DemoProvider";
+import type { TenantInfo } from "@/components/workspace/types";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { staticDemoDrafts } from "@/features/demo/static-demo";
 import type { Seed } from "@/features/demo/types";
@@ -41,8 +42,8 @@ export function StaticDemo({ seed, prefix, children }: { seed: Seed; prefix: str
     // interview stack (demo.sellux.ch) changes only when Kevin promotes it (deploy.sh promote demo).
   };
   return (
-    <DemoProvider tenant={tenant} seed={seed}>
+    <WorkspaceProvider tenant={tenant} seed={seed}>
       <SimpleShell>{children}</SimpleShell>
-    </DemoProvider>
+    </WorkspaceProvider>
   );
 }

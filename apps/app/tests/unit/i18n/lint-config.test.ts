@@ -38,7 +38,7 @@ describe("LNG lint rule registered", () => {
       "src/features/loop/notice.ts",
       "src/features/ideas/{raise,receivers,replies,finalize,benchmarks,company-read}.ts",
       "src/features/projects/{permissions,views}.ts",
-      "src/server/{case-notice,loop-notice}.ts",
+      "src/server/case-notice.ts",
       "src/server/actions/events.ts",
     ]);
     const hits = results.flatMap((r) => r.messages.filter((m) => m.ruleId === RULE).map((m) => `${r.filePath}:${m.line}`));

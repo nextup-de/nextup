@@ -4,13 +4,15 @@ The only file that imports the SDK. Bedrock's credentials come from the AWS chai
 never from a request; the Claude API's key comes with the request (AnthropicOverride) and is never kept.
 """
 
-from anthropic import Anthropic, AnthropicBedrockMantle
+from anthropic import Anthropic, AnthropicBedrockMantle, APITimeoutError
 
 from brain.config import Settings
 from brain.llm import OUTPUT_CAP, LLMClient
 
 
 class BedrockLLMClient(LLMClient):
+    timeouts = (APITimeoutError,)
+
     def __init__(self, settings: Settings, region: str):
         self.settings = settings
         self.provider = "bedrock"
@@ -20,13 +22,13 @@ class BedrockLLMClient(LLMClient):
 
     def complete_json(self, system: str, user: str, schema: dict, name: str) -> str:
         # No temperature, top_p, top_k, thinking budget, prefill or forced tool_choice: each is a 400.
-        resp = self.client.messages.create(
+        resp = self.call(lambda client: client.messages.create(
             model=self.settings.llm_model,
             max_tokens=OUTPUT_CAP.get(name, 1500),
             system=system,
             messages=[{"role": "user", "content": user}],
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
-        )
+        ))
         usage = getattr(resp, "usage", None)
         self.tokens_in += sum(getattr(usage, k, 0) or 0 for k in
                               ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))

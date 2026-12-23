@@ -8,13 +8,12 @@ import { DUE_KINDS } from "@/features/clock/due";
 import { OVERLOAD_DUE_KINDS, overloadAfterFacts, overloadDues } from "@/features/clock/kinds/overload";
 import { DEFAULT_RULES, COMPANY_RULE_KEYS, rowsFromRules, rulesFromRows } from "@/features/knowledge/rules";
 import { LOOP_DEFAULTS, loopRules, OVERLOAD_AT_DEFAULT, overloadAtOf } from "@/features/loop/rules";
-import { OVERLOAD_DUTY_TEMPLATES, OVERLOAD_FOLLOWS, OVERLOAD_LOOP_MAIL_TYPES, OVERLOAD_LOOP_TEMPLATES, OVERLOAD_LOOP_TYPES, OVERLOAD_REMINDER_KINDS } from "@/features/notify/areas/overload";
+import { OVERLOAD_DUTY_TEMPLATES, OVERLOAD_FOLLOWS, OVERLOAD_LOOP_TEMPLATES, OVERLOAD_LOOP_TYPES, OVERLOAD_REMINDER_KINDS } from "@/features/notify/areas/overload";
 import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES, NOTIFY_GROUPS } from "@/features/notify/digest";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { de } from "@/i18n/de";
 import { en } from "@/i18n/en";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import { FIXTURES, above, TODAY } from "../../helpers/clock-fixture";
 
 const SIX: OverloadAreaEventType[] = ["person.away", "person.back", "desk.covered", "desk.overloaded", "desk.cleared", "org.seat.vacant"];
@@ -34,13 +33,11 @@ it("OVL scaffold declares the overload event, due and loop lists", () => {
   expect(overloadAfterFacts({ kind: "deadline" } as never)).toBe(false);
   // The notices: five loop types, four templates (org.seat.vacant is a duty template), each follows the group's older template, five mail types, no reminders.
   expect([...OVERLOAD_LOOP_TYPES]).toEqual(["person.away", "desk.overloaded", "desk.covered", "desk.cleared", "org.seat.vacant"]);
-  expect([...OVERLOAD_LOOP_MAIL_TYPES]).toEqual([...OVERLOAD_LOOP_TYPES]);
   expect(OVERLOAD_LOOP_TEMPLATES).toEqual(["loop.person.away", "loop.desk.overloaded", "loop.desk.covered", "loop.desk.cleared"]);
   expect(OVERLOAD_FOLLOWS).toEqual(Object.fromEntries(OVERLOAD_LOOP_TEMPLATES.map((t) => [t, "loop.case.decided"])));
   expect([...OVERLOAD_REMINDER_KINDS]).toEqual([]);
   for (const t of OVERLOAD_LOOP_TYPES) {
     expect([...LOOP_TYPES], t).toContain(t);
-    expect([...LOOP_MAIL_TYPES], t).toContain(t);
   }
   for (const [t, follows] of Object.entries(OVERLOAD_FOLLOWS)) expect(FOLLOWS[t], t).toBe(follows);
 });

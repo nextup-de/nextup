@@ -1,6 +1,7 @@
 // What the parts of Musterwerk's working day share (plan.ts, approval.ts, draft.ts): the people, the seeded random numbers and the
 // writer of one event. Pure.
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
+import { fnv1a } from "@/lib/utils/hash";
 
 export type LifePerson = { id: string; name: string; dept: string; role: string };
 /** Who an event is written as: a person, or the settle operation (`system:approvals`, no user id). */
@@ -11,9 +12,7 @@ export const SETTLE: LifeActor = { id: null, name: "system:approvals" };
 
 export type Rng = { next(): number; int(min: number, max: number): number; pick<T>(xs: readonly T[]): T; chance(p: number): boolean };
 export function rngOf(label: string): Rng {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < label.length; i++) h = Math.imul(h ^ label.charCodeAt(i), 0x01000193);
-  let a = h >>> 0;
+  let a = fnv1a(label);
   const next = () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = Math.imul(a ^ (a >>> 15), a | 1);

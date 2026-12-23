@@ -1,8 +1,8 @@
 "use client";
-// The shell's passing state in DemoProvider: the search text, the open popover, the input sheet, the toast
+// The shell's passing state in WorkspaceProvider: the search text, the open popover, the input sheet, the toast
 // and the dev panel, with ⌘K / Escape.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DemoContext, Pop, Sheet, ShellState } from "./DemoProvider";
+import type { Shell, Pop, Sheet, ShellState } from "./types";
 
 export function useShellUi() {
   const [q, setQ] = useState("");
@@ -40,7 +40,7 @@ export function useShellUi() {
   const closeAll = useCallback(() => { setPop(null); setQ(""); }, []);
 
   const togglePop = useCallback((p: Pop) => setPop((cur) => (cur === p ? null : p)), []);
-  const openSheet = useCallback<DemoContext["openSheet"]>((kind, id, init) => { setSheet({ kind, id, text: "", picked: null, people: [], ...init }); setPop(null); }, []);
+  const openSheet = useCallback<Shell["openSheet"]>((kind, id, init) => { setSheet({ kind, id, text: "", picked: null, people: [], ...init }); setPop(null); }, []);
   const closeSheet = useCallback(() => setSheet(null), []);
   const patchSheet = useCallback((p: Partial<Sheet>) => setSheet((s) => (s ? { ...s, ...p } : s)), []);
 

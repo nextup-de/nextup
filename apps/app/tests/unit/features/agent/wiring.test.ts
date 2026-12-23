@@ -10,7 +10,6 @@ import * as limits from "@/features/agent/limits";
 import { FINISHED_OUTCOMES, type AgentProjectRun } from "@/features/agent/types";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { followsTemplate, LOOP_TEMPLATES } from "@/features/notify/digest";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import { createT } from "@/i18n";
 
 const SIX = ["agent.switched", "agent.suggested", "agent.accepted", "agent.dismissed", "agent.planned", "agent.ran"] as const;
@@ -39,12 +38,10 @@ describe("AGT scaffold", () => {
 
   it("agent.accepted is the one agent loop notice: a loop type, a template that follows the project notices, and a loop mail type", () => {
     expect(LOOP_TYPES.has("agent.accepted")).toBe(true);
-    expect(LOOP_MAIL_TYPES.has("agent.accepted")).toBe(true);
     expect(LOOP_TEMPLATES).toContain("loop.agent.accepted");
     expect(followsTemplate("loop.agent.accepted")).toBe("loop.project.member");
     for (const t of SIX.filter((x) => x !== "agent.accepted")) {
       expect(LOOP_TYPES.has(t), t).toBe(false);
-      expect(LOOP_MAIL_TYPES.has(t), t).toBe(false);
       expect(LOOP_TEMPLATES, t).not.toContain(`loop.${t}`);
     }
   });

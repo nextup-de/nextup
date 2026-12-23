@@ -3,7 +3,7 @@
 // the errors as they are, so each one names its field.
 import { auditChanges, type AuditChanges } from "@/features/audit";
 import { STEP_COLUMNS } from "@/features/projects/types";
-import type { JiraFlavor, JiraSettings } from "./types";
+import type { JiraAccount, JiraFlavor, JiraSettings } from "./types";
 
 const JIRA_FLAVORS: readonly JiraFlavor[] = ["cloud", "dc"];
 
@@ -30,6 +30,13 @@ export function normalizeSiteUrl(raw: unknown): string | null {
   if (u.protocol !== "https:" && !(u.protocol === "http:" && LOCAL_HOSTS.has(u.hostname))) return null;
   return u.origin + u.pathname.replace(/\/+$/, "");
 }
+
+/** The stored account (Integration.account) the token belongs to, or null when it is not one. */
+export const jiraAccountOf = (v: unknown): JiraAccount | null => {
+  if (typeof v !== "object" || v === null) return null;
+  const a = v as Record<string, unknown>;
+  return typeof a.id === "string" && typeof a.name === "string" ? { id: a.id, name: a.name } : null;
+};
 
 export type JiraSettingsResult = { ok: true; settings: JiraSettings } | { ok: false; errors: string[] };
 

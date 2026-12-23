@@ -3,7 +3,8 @@
 //   azure-openai       POST https://<endpoint>/openai/v1/chat/completions   api-key: <key>,
 //                      the deployment is the model
 //   local              POST <BRAIN_URL>/v1/chat/completions     x-api-key: <BRAIN_API_KEY>: the model on this stack,
-//                      the brain answers with its own model whatever the body names (services/brain, brain/chat.py)
+//                      the brain answers with its own model whatever the body names (services/brain, brain/chat.py) and
+//                      stops it after x-timeout-ms
 // 30 s per request, one retry on a network error, a timeout or a 5xx. Server only.
 import type { AiRequest, AiResponse } from "@nextup/contracts/public";
 import type { Provider, ProviderRun, ProviderResult } from "@/features/assist";
@@ -36,9 +37,9 @@ function modelFor(kind: Kind, s: AiSettings): string {
   return kind === "azure-openai" ? s.deployment || s.model : s.model;
 }
 
-function headers(kind: Kind, key: string | null): Record<string, string> {
+function headers(kind: Kind, key: string | null, ms: number): Record<string, string> {
   if (!key) throw new Error("The API key is not set.");
-  const auth: Record<string, string> = kind === "azure-openai" ? { "api-key": key } : kind === "local" ? { "x-api-key": key } : { authorization: `Bearer ${key}` };
+  const auth: Record<string, string> = kind === "azure-openai" ? { "api-key": key } : kind === "local" ? { "x-api-key": key, "x-timeout-ms": String(ms) } : { authorization: `Bearer ${key}` };
   return { "content-type": "application/json", ...auth };
 }
 
@@ -47,9 +48,9 @@ class ClientError extends Error {}
 /** POST once with a timeout, once more after a network error, a timeout or a 5xx. Resolves with an ok response. */
 async function post(kind: Kind, s: AiSettings, key: string | null, body: unknown, net: Net, outer?: AbortSignal): Promise<Response> {
   const url = chatUrl(kind, s.endpoint);
-  const h = headers(kind, key);
   const f: FetchLike = net.fetch ?? ((u, i) => fetch(u, i));
   const ms = net.timeoutMs ?? TIMEOUT_MS;
+  const h = headers(kind, key, ms);
   let last: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (outer?.aborted) throw new Error("Aborted.");

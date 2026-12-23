@@ -5,7 +5,7 @@ import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/feature
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../helpers/loop-mails";
 import { followsTemplate, NOTIFY_GROUPS } from "@/features/notify/digest";
 
 const UID: Record<string, string> = { "T. Vogel": "u_tv", "H. Sander": "u_hs", "L. Brandt": "u_lb", "B. Hartmann": "u_bh", "Anonymous #4471": "u_js" };

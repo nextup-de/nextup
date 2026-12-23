@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { loopMails, type Person } from "@/features/loop/notice";
+import { loopMails, type Person } from "../../../../helpers/loop-mails";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: ROUTES, promiseDays: PROMISE_DAYS };
 // Mail goes to user ids (IDN/D2); names and handles only greet.

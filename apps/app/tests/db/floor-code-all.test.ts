@@ -5,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { toSeedJson } from "@/features/demo/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
-import { hashFloor, setFloorCode } from "@/lib/db/floor";
 
 let address = "203.0.113.1";
 vi.mock("next/headers", () => ({
@@ -16,6 +15,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { floorSignInAction } from "@/server/actions/floor";
 import { RULES } from "@/server/throttle";
+import { addFloorCode } from "../helpers/db-rows";
 
 const db = getDb();
 const SLUG = "sec-floor-all";
@@ -31,8 +31,8 @@ beforeAll(async () => {
   companyId = c.id;
   const lena = await db.user.create({ data: { companyId, name: "Lena Lead", email: "lena@sec-floor.example", role: "leader" }, select: { id: true } });
   const gone = await db.user.create({ data: { companyId, name: "Gone Member", email: "gone@sec-floor.example", role: "member", active: false }, select: { id: true } });
-  await setFloorCode(companyId, lena.id, hashFloor(companyId, RIGHT), null);
-  await setFloorCode(companyId, gone.id, hashFloor(companyId, GONE), null);
+  await addFloorCode(companyId, lena.id, RIGHT);
+  await addFloorCode(companyId, gone.id, GONE);
 });
 
 afterAll(async () => {

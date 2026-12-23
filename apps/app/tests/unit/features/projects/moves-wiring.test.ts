@@ -19,7 +19,6 @@ import { LOOP_TYPES } from "@/features/notify/plan";
 import { checkInDayOf, checkInWeekdayOf, previousCheckInDayOf, weekdayOfDay } from "@/features/projects/rhythm";
 import type { DoneByMove, ProjectEscalation } from "@/features/projects/types";
 import { createT } from "@/i18n";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: LOCAL_SEED.routes, promiseDays: PROMISE_DAYS, seats: LOCAL_SEED.seats };
 let n = 0;
@@ -38,7 +37,6 @@ describe("MOV scaffold", () => {
       expect(NOTIFY_GROUPS.loop, template).toContain(template);
       expect(followsTemplate(template), template).toBe("loop.project.member");
       expect(LOOP_TYPES.has(t), t).toBe(true);
-      expect(LOOP_MAIL_TYPES.has(t), t).toBe(true);
     }
   });
 

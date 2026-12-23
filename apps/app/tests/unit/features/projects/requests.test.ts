@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import type { ActDeps } from "@/components/dashboard/demo/act-deps";
-import { projectActs } from "@/components/dashboard/demo/project-acts";
+import type { ActDeps } from "@/components/workspace/acts/act-deps";
+import { projectActs } from "@/components/workspace/acts/project-acts";
 import { meFor } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";
