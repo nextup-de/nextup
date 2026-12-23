@@ -19,7 +19,6 @@ export const overview = defineMessages({
     personNoSeat: "No seat",
     versionsHeading: "Revisions",
     versionRow: "Version {n} · {when}",
-    versionFirst: "Version {n} · as raised · {when}",
   },
   de: {
     deskNone: "Noch kein Schreibtisch",
@@ -38,6 +37,5 @@ export const overview = defineMessages({
     personNoSeat: "Keine Rolle",
     versionsHeading: "Fassungen",
     versionRow: "Fassung {n} · {when}",
-    versionFirst: "Fassung {n} · wie eingebracht · {when}",
   },
 });

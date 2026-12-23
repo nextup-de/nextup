@@ -11,7 +11,6 @@ export const teams = defineMessages({
     howToRaise: "I cannot read free text. To raise a case, use ⋯ › NextUp › Raise a case in the compose box, or ⋯ › More actions › Raise as a case in NextUp on a message.",
     refused: "That did not go through: {reason}",
     refusedAnswered: "This case was already answered by {name} at {time}.",
-    refusedSeat: "You no longer sit in this case's seat.",
     teamsOff: "Microsoft Teams is switched off for this company.",
     notLinked: "Not signed in to NextUp at {company}. Open NextUp once to connect Teams.",
     raisedTask: "Raised: {title}",
@@ -108,7 +107,6 @@ export const teams = defineMessages({
 
     // ── raise a case (task module)
     raiseTitle: "Raise a case",
-    raiseMessageAction: "Raise as a case in NextUp",
     kindLabel: "What is it?",
     kindProblem: "A problem",
     kindIdea: "An idea",
@@ -133,7 +131,6 @@ export const teams = defineMessages({
     howToRaise: "Freien Text kann ich nicht lesen. Einen Fall reichen Sie über ⋯ › NextUp › Fall einreichen im Schreibfeld ein, oder bei einer Nachricht über ⋯ › Weitere Aktionen › Als Fall in NextUp einreichen.",
     refused: "Das hat nicht geklappt: {reason}",
     refusedAnswered: "Dieser Fall wurde schon von {name} um {time} beantwortet.",
-    refusedSeat: "Sie sitzen nicht mehr auf dem Platz dieses Falls.",
     teamsOff: "Microsoft Teams ist für diese Firma ausgeschaltet.",
     notLinked: "Nicht bei NextUp von {company} angemeldet. Öffnen Sie NextUp einmal, um Teams zu verbinden.",
     raisedTask: "Eingereicht: {title}",
@@ -222,7 +219,6 @@ export const teams = defineMessages({
     resultAnsweredBy: "Beantwortet von {name} · {time}",
 
     raiseTitle: "Fall einreichen",
-    raiseMessageAction: "Als Fall in NextUp einreichen",
     kindLabel: "Was ist es?",
     kindProblem: "Ein Problem",
     kindIdea: "Eine Idee",

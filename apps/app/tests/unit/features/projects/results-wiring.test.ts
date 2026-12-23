@@ -125,7 +125,7 @@ describe("RES scaffold", () => {
   it("the projectResult keys are in both languages", () => {
     const en = createT("en");
     const de = createT("de");
-    for (const key of ["recognitionDue", "stalledColumn", "permDoneOpenSteps", "permStartNeedsConfirm", "measureSendBack", "askSponsor", "baselineWaits", "dropped"] as const) {
+    for (const key of ["recognitionDue", "stalledColumn", "permDoneOpenSteps", "permStartNeedsConfirm", "measureSendBack", "askSponsor", "dropped"] as const) {
       expect(en(`projectResult.${key}`, { date: "d", label: "l", why: "w" }), key).not.toBe("");
       expect(de(`projectResult.${key}`, { date: "d", label: "l", why: "w" }), key).not.toBe("");
     }

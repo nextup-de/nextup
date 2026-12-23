@@ -19,7 +19,6 @@ export const projectAgent = defineMessages({
     removedText: "Removed after the retention period",
     switchOn: "Switch the agent on for this project",
     switchOff: "Switch the agent off for this project",
-    itemSuggestions: "{count} suggestions from the agent for {label}",
     // The planning draft on an accepted idea.
     planButton: "Plan it with the agent",
     planNone: "No draft this time",
@@ -100,7 +99,6 @@ export const projectAgent = defineMessages({
     removedText: "Nach der Aufbewahrungsfrist entfernt",
     switchOn: "Den Agenten für dieses Projekt einschalten",
     switchOff: "Den Agenten für dieses Projekt ausschalten",
-    itemSuggestions: "{count} Vorschläge des Agenten für {label}",
     planButton: "Mit dem Agenten planen",
     planNone: "Diesmal kein Entwurf",
     planExists: "Ein Planungsentwurf liegt vor",

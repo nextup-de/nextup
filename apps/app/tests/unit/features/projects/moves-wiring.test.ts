@@ -92,7 +92,6 @@ describe("MOV scaffold", () => {
       expect(en(`projectMove.${key}`), key).not.toBe("");
       expect(de(`projectMove.${key}`), key).not.toBe("");
     }
-    expect(en("projectMove.itemStalled", { label: "P-1" })).toBe("P-1 has had no progress: move it on");
   });
 });
 

@@ -108,7 +108,7 @@ describe("NOR scaffold", () => {
         expect(m[k], `${lang}.${k}`).toBeTruthy();
         expect(m[k + "Sub"], `${lang}.${k}Sub`).toBeTruthy();
       }
-      for (const k of ["catOther", "changeIfLabel", "revisitLabel", "duplicateLabel", "secondLook", "cameBack", "passedToYou", "notMine", "sendUp", "movedToYou"]) expect(m[k], `${lang}.${k}`).toBeTruthy();
+      for (const k of ["catOther", "changeIfLabel", "secondLook", "cameBack", "passedToYou", "movedToYou"]) expect(m[k], `${lang}.${k}`).toBeTruthy();
     }
     expect(caseNo.en.catNotNow).toBe("Not now");
     expect(caseNo.en.catNoBudget).toBe("No budget this year");

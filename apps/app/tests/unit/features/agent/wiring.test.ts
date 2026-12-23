@@ -136,7 +136,6 @@ describe("AGT scaffold", () => {
       expect(en(`projectAgent.${key}`), key).not.toBe("");
       expect(de(`projectAgent.${key}`), key).not.toBe("");
     }
-    expect(en("projectAgent.itemSuggestions", { count: 2, label: "P-1" })).toBe("2 suggestions from the agent for P-1");
     expect(en("projectAgent.planEffort", { min: 5, max: 12 })).toBe("5-12 working days");
     expect(en("projectAgent.draftedBy", { name: "T. Vogel" })).toBe("Drafted with AI, sent by T. Vogel");
   });

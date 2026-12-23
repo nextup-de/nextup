@@ -86,6 +86,9 @@ asks the database; layouts, pages and actions check again. The full list of rout
   down into its own file. The few that stay, in files the check may not change alone, are listed in the script.
 - **Comments say it in words:** `npm run lint` runs `scripts/check-comments.mjs` and fails on a broken comment sentence, a
   line holding only `;`, and, in `src/`, a plan code (the name of a plan, a task or a numbered decision) in a comment.
+- **No unused texts:** `npm run lint` runs `scripts/check-messages.mjs` and fails on a key of `src/i18n/messages` that
+  nothing in `src/` uses; one that only tests read counts as unused. Delete it in both languages. A key that is put
+  together at runtime and that the check cannot see goes into the short list in the script, with the place that builds it.
 - **Queries:** no query inside a loop or `map`: read the whole batch once (`where: { id: { in } }`, then a Map) and
   write with `createMany` or one transaction. A query that must stay in its loop (a lease, a retry, a send to the
   outside, rows that each need their own values) says why on the line above: `// sequential: why`. A `findMany` on a
