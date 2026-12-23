@@ -285,7 +285,8 @@ model CaseView {
   @@index([companyId, open, lastDay])
 }
 
-// When /admin last signed everyone out: admin cookies issued before it stop working. One row, "stack".
+// What a sign-out ended before its cookie expired. Row "stack": when /admin last signed everyone out, admin cookies issued before it stop
+// working. Rows "session:<hash>": one user session each, dropped after 8 hours (lib/db/ended-sessions.ts).
 model AdminRevocation {
   id        String   @id
   revokedAt DateTime

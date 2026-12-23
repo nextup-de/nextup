@@ -7,7 +7,9 @@ import type { Role } from "@/config/roles";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession } from "@/features/auth/cookie";
 import { servedOverHttps } from "@/features/tenant/urls";
 import { usableAuthSecret } from "@/features/admin/environment";
-import { getDb } from "@/lib/db/client";
+import { getViewer } from "@/features/auth/session";
+import { getDb, hasDatabase } from "@/lib/db/client";
+import { saveSessionEnded } from "@/lib/db/ended-sessions";
 
 /**
  * Send login cookies over https only. COOKIE_SECURE=true forces it; a public https scheme turns it
@@ -52,6 +54,15 @@ export async function issueSession(companyId: string, slug: string, user: Sessio
   });
 }
 
+/**
+ * Ends the session of this browser on the server, so a copied cookie stops too, and drops the cookie. The person's sign-ins on other
+ * devices go on. Only a valid cookie is written down: nobody can fill the table with made-up ones.
+ */
 export async function clearSession(): Promise<void> {
+  const raw = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (raw && hasDatabase() && (await getViewer())) {
+    // The cookie goes either way; a failed write leaves a copy its 8 h expiry.
+    await saveSessionEnded(raw).catch((err) => console.warn("[auth] sign-out not stored -", err instanceof Error ? err.message : err));
+  }
   (await cookies()).delete(SESSION_COOKIE);
 }
