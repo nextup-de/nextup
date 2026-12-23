@@ -54,6 +54,14 @@ and coach followed (below).
 Limits: 50 rows, 80 earlier items. A company with hundreds of earlier items needs a shortlist in
 front of the model — `brain/route.py` is the one place for it.
 
+**Deadline.** The app sends `X-Timeout-Ms`, the time it waits for this call. When it is over the brain closes its
+connection to the model server, so no model works on an answer nobody reads. Without the header only `LLM_TIMEOUT` per
+model call applies. For a streamed chat the deadline is for the start of the answer.
+
+**When the model does not answer.** On every `POST`: `504` when the time is up, also while waiting for a free place
+(`LLM_MAX_CONCURRENT`); `502` when the model server refuses, fails or cannot be reached, and when its output stays
+invalid. The log names the kind of error, never its text.
+
 **`llm` (optional, on every request: route, read, coach, plan, checkin).** The company's own model for
 this one request, sent by the app. Three shapes:
 
@@ -275,7 +283,8 @@ Settings come from the environment or a `.env` in this folder (never committed):
 | `LLM_BASE_URL` | `http://localhost:11434/v1` | any OpenAI-compatible server |
 | `LLM_MODEL` | `mistral-nemo` | |
 | `LLM_TIMEOUT` / `LLM_MAX_RETRIES` | `120` / `2` | retries are for invalid JSON |
-| `API_KEY` | empty | when set, `/v1/route` needs header `X-API-Key` |
+| `LLM_MAX_CONCURRENT` | `16` | requests that may call a model at the same time; the others wait, at most until their deadline |
+| `API_KEY` | empty | when set, everything but `/health` needs header `X-API-Key`; when empty, the brain warns at the start |
 | `LOG_CONTENT` | `false` | `true` logs idea titles — laptop only |
 
 ## Eval
