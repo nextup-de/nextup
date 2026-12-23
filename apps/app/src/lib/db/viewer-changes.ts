@@ -7,10 +7,25 @@
 // the events everybody gets (idea.* and those without a target), and the viewer's own notices. Roles, settings and
 // what only time changes are not in it; the tab's slow full refresh brings those (useAccessAndRefresh.ts).
 import { createHmac } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { getDb } from "./client";
 import { visibleTo } from "./projections/visible";
 
 type Tally = { n: number; mark: string | null };
+
+/**
+ * The events of drafts a provisional yes opened on a case the viewer may open. `IS TRUE` keeps the two lookups from becoming joins:
+ * each list is read once and hashed. As joins, right after a large import (before Postgres has counted the new rows) they
+ * compared every event with every other and ran into the statement timeout.
+ */
+export const draftTally = (companyId: string, keys: string[]) => Prisma.sql`
+  SELECT count(*)::int AS n, max(e."seq")::text AS mark FROM "CaseEvent" e
+  WHERE e."companyId" = ${companyId} AND (e."targetId" IN (
+    SELECT coalesce(y."payload"->>'projectId', 'p_' || y."id") FROM "CaseEvent" y
+    WHERE y."companyId" = ${companyId} AND y."type" = 'case.provisional' AND (y."targetId" IN (
+      SELECT v."caseId" FROM "CaseView" v WHERE v."companyId" = ${companyId} AND v."accessKeys" && ${keys}::text[]
+    )) IS TRUE
+  )) IS TRUE`;
 
 /**
  * The viewer's mark. Counts and sums, never just a newest one: a row whose write began earlier may be committed later.
@@ -23,12 +38,7 @@ export async function changeMarkFor(companyId: string, userId: string): Promise<
     db.$queryRaw<Tally[]>`
       SELECT count(*)::int AS n, sum(extract(epoch FROM "updatedAt") * 1000)::bigint::text AS mark FROM "CaseView"
       WHERE "companyId" = ${companyId} AND "accessKeys" && ${keys}::text[]`,
-    db.$queryRaw<Tally[]>`
-      SELECT count(*)::int AS n, max(e."seq")::text AS mark FROM "CaseEvent" e
-      WHERE e."companyId" = ${companyId} AND e."targetId" IN (
-        SELECT coalesce(y."payload"->>'projectId', 'p_' || y."id") FROM "CaseEvent" y
-        JOIN "CaseView" v ON v."companyId" = y."companyId" AND v."caseId" = y."targetId"
-        WHERE y."companyId" = ${companyId} AND y."type" = 'case.provisional' AND v."accessKeys" && ${keys}::text[])`,
+    db.$queryRaw<Tally[]>(draftTally(companyId, keys)),
     // Before the first projection everybody gets the whole log (loadLogFor), so the mark covers all of it too.
     shipped === 0
       ? db.$queryRaw<Tally[]>`SELECT count(*)::int AS n, max("seq")::text AS mark FROM "CaseEvent" WHERE "companyId" = ${companyId}`
