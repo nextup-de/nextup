@@ -5,6 +5,7 @@ import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
+import { isUniqueClash } from "./unique";
 import { companyBySlug } from "./companies";
 import type { Tx } from "./integrations";
 import { EVENT_SELECT, walkLog, type WalkSeed } from "./log-walk";
@@ -143,7 +144,7 @@ export async function appendEventRow(
       if (opts.along) await opts.along(tx);
     });
   } catch (err) {
-    if (isUniqueViolation(err)) return { ok: true, duplicate: true };
+    if (isUniqueClash(err)) return { ok: true, duplicate: true };
     return { ok: false, error: err instanceof Error ? err.message : "could not save" };
   }
   // After the commit: a projection error is logged and never fails the append.
@@ -155,10 +156,6 @@ export async function appendEventRow(
     }
   }
   return { ok: true, duplicate: false };
-}
-
-function isUniqueViolation(err: unknown): boolean {
-  return typeof err === "object" && err !== null && "code" in err && (err as { code?: string }).code === "P2002";
 }
 
 /** Reset a company to its seed: drop what happened, put the clock back to today. */

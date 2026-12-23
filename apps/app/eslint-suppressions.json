@@ -4548,7 +4548,7 @@
   },
   "src/server/files/upload.ts": {
     "max-len": {
-      "count": 8
+      "count": 7
     }
   },
   "src/server/floor/raise.ts": {
