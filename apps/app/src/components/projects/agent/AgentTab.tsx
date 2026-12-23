@@ -3,7 +3,7 @@
 // accept, dismiss with a reason) and what came of the ones answered. Every card says it was drafted with AI; nothing is sent until a person
 // accepts. A closed AI gate shows no error: the tab simply has no suggestions today.
 import { useTransition } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useWorkspace } from "@/components/workspace/contexts";
 import type { AgentTab as AgentTabView, AnsweredRow, Outcome } from "@/features/agent/view";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -13,7 +13,8 @@ import styles from "./Agent.module.css";
 
 export function AgentTab({ p, view, failed }: { p: ReducedProject; view: AgentTabView; failed: boolean }) {
   const t = useT();
-  const { tenant, showToast } = useDemo();
+  const { tenant } = useWorkspace();
+  const { showToast } = useShell();
   const [pending, start] = useTransition();
   // The server action ends in revalidatePath: the page refreshes itself; a refusal comes back as its sentence.
   const run = (go: () => Promise<{ ok: boolean; error?: string }>) =>
@@ -70,7 +71,7 @@ function outcomeLine(t: ReturnType<typeof useT>, f: (d: number) => string, o: Ou
 
 function Past({ a }: { a: AnsweredRow }) {
   const t = useT();
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   return (
     <div className={styles.past} data-testid="agent-past">
       <span>{outcomeLine(t, f, a.outcome)}</span>

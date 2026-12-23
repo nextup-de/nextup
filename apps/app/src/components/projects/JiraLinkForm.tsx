@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { isIssueKey, jiraIssueUrl } from "@/features/integrations/jira/settings";
 import type { ReducedProject } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
@@ -10,7 +10,7 @@ import styles from "./Projects.module.css";
 
 /** Link an existing Jira issue to a step (or the project): its key and the step, the address built from the site's. */
 export function JiraLinkForm({ p, jira, onDone }: { p: ReducedProject; jira: JiraRow; onDone: () => void }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [key, setKey] = useState("");

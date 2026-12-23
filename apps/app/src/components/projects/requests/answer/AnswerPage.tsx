@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { answerFormAction, type AnswerOutcome } from "@/server/actions/forms";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { EVENT_BUDGET } from "@/features/projects/pages";
 import type { FormField } from "@/features/projects/types";
 import { useLocale } from "@/i18n/client";
@@ -20,7 +20,7 @@ export type AnswerSender = (rev: number, answers: Record<string, string>) => Pro
 
 export function AnswerPage({ formId, initial, requests, send }: { formId: string; initial: AnswerForm; requests: MyRequest[]; send?: AnswerSender }) {
   const x = answerText(useLocale());
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const [data, setData] = useState(initial);
   // Demo mode: the form is read from the demo store, so a later revision arrives as a new `initial`.
   const [answers, setAnswers] = useState<Record<string, string>>({});

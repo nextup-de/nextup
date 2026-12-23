@@ -16,13 +16,13 @@ const base: ReducedCase = {
 const spies = { openSheet: vi.fn(), showToast: vi.fn(), accept: vi.fn(() => "p-new"), decide: vi.fn(), push: vi.fn() };
 
 function open(c: Partial<ReducedCase>, { projects = true, viewing = false } = {}) {
-  const ctx = {
+  const look = {
     seed: LOCAL_SEED, S, log: emptyLog(), role: "leader", me: { userId: ME, seatIds: [], roleIds: ["r-desk"] },
     actor: "Desk", actorUserId: ME, f: (day: number) => `day ${day}`, href: (path: string) => "/acme" + path,
     flag: (key: string) => key === "discussion" || (key === "projects" && projects),
-    openSheet: spies.openSheet, showToast: spies.showToast, act: { accept: spies.accept, decide: spies.decide, comment: vi.fn() },
-  } as unknown as OpenItemContext["ctx"];
-  return caseItem({ ctx, t: createT("en"), locale: "en", now: new Date("2026-12-01T10:00:00Z") }, { ...base, ...c },
+  } as unknown as OpenItemContext["look"];
+  const act = { accept: spies.accept, decide: spies.decide, comment: vi.fn() } as unknown as OpenItemContext["act"];
+  return caseItem({ look, act, openSheet: spies.openSheet, showToast: spies.showToast, t: createT("en"), locale: "en", now: new Date("2026-12-01T10:00:00Z") }, { ...base, ...c },
     { viewing, onClose: () => undefined, push: spies.push });
 }
 const discussion = {

@@ -1,7 +1,7 @@
 "use client";
 // The projects you work on but do not lead: the lead and your own next step.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { ShowAll, useCapped } from "@/components/ui/elements";
 import { nextSteps } from "@/features/projects/tabs";
 import type { ReducedProject } from "@/features/projects/types";
@@ -10,7 +10,8 @@ import { ref } from "./projectRef";
 import styles from "./Area.module.css";
 
 export function WorksOn({ list }: { list: ReducedProject[] }) {
-  const { href, actorUserId } = useDemo();
+  const { href } = useWorkspace();
+  const { actorUserId } = useViewer();
   const t = useT();
   const capped = useCapped(list);
   return (

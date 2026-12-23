@@ -1,7 +1,7 @@
 "use client";
 // One suggestion that waits for the person (AgentTab): accept it, edit then accept, or dismiss it with a reason.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Pill } from "@/components/dashboard/shared/primitives";
 import { DISMISS_WHY_MAX, NUDGE_MAX, REPORT_MAX, STEP_TITLE_MAX } from "@/features/agent/limits";
 import type { OpenCard } from "@/features/agent/view";
@@ -21,7 +21,7 @@ type Run = (go: () => Promise<{ ok: boolean; error?: string }>) => void;
 
 export function AgentCard({ c, busy, run, slug }: { c: OpenCard; busy: boolean; run: Run; slug: string }) {
   const t = useT();
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const [mode, setMode] = useState<"view" | "edit" | "dismiss">("view");
   const [text, setText] = useState(() => draftOf(c));
   const [why, setWhy] = useState("");

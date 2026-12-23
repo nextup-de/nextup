@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { FILES_UPLOAD_EVENT } from "@/features/files/upload";
 import { startUploads } from "@/components/projects/files/uploadRun";
 import { ut } from "@/features/files/upload";
@@ -17,7 +17,8 @@ type Access = "checking" | "ok" | "read-only" | "no-access" | "not-connected" | 
 export function UploadMenu({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();
-  const { persona, href } = useDemo();
+  const { href } = useWorkspace();
+  const { persona } = useViewer();
   const { demo } = useFilesSource(state.p.id);
   const files = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);

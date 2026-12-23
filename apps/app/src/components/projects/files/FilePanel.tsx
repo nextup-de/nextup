@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { FileKind, FileRow } from "@/features/files/items";
 import { linkedSteps } from "@/features/files/view";
 import type { MessageKey } from "@/i18n";
@@ -31,7 +31,7 @@ export const officeLink = (row: Pick<FileRow, "kind" | "webUrl">): string | null
 export function FilePanel({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   const { p, selected, dialog, editor } = state;
   const { versions } = useFilesSource(p.id);
   const [copied, setCopied] = useState(false);

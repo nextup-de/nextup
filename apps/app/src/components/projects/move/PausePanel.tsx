@@ -1,7 +1,7 @@
 "use client";
 // Pause a running project, for at most 20 working days, with why; while paused the banner says until when and why, and
 // whoever may ends it early with Resume. A pause ends by itself on its last day.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { Banner } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -11,7 +11,8 @@ import { useMoveView } from "./useMoveView";
 
 /** While paused: the banner, with Resume for whoever may. Pausing starts from the head's Manage menu (PauseForm). */
 export function PausePanel({ p }: { p: ReducedProject }) {
-  const { act, f } = useDemo();
+  const { f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const v = useMoveView(p);
   const send = useSend(p);

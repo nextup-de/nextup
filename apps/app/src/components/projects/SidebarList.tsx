@@ -1,7 +1,7 @@
 "use client";
 // Layer 1 of the Projects sidebar: your projects, a ring for how far each has come and a dot when it is late.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ringOf, sidebarProjects } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -12,7 +12,7 @@ import s from "./ProjectsSidebar.module.css";
 const MAX_ROWS = 8; // layer 1 shows this many projects; "All n projects" opens the rest
 
 export function SidebarList({ projects, query, openId }: { projects: ReducedProject[]; query: string; openId: string | null }) {
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const t = useT();
   const rows = sidebarProjects(projects, query);
   return (

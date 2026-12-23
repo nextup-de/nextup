@@ -1,6 +1,6 @@
 "use client";
 // One step's bar on the Timeline. The bar itself moves both dates, its two handles one of them, a click opens the step.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import type { DayScale, RowLine } from "./lines";
@@ -10,7 +10,7 @@ import styles from "./Timeline.module.css";
 type Props = { line: RowLine; days: DayScale; drag: BarDrag; editable: boolean; onOpen: () => void };
 
 export function TimelineBar({ line: { row, step }, days, drag, editable, onOpen }: Props) {
-  const { S, f } = useDemo();
+  const { S, f } = useWorkspace();
   const t = useT();
   const bar = drag.barOf(step);
   const dragging = drag.stepId === step.id;

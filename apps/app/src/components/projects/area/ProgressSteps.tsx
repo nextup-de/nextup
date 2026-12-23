@@ -1,7 +1,7 @@
 "use client";
 // Projects › Progress, the Steps card: one row per project that is not stopped - how far its board has come, the stuck
 // and late steps, and "all steps done" once it is. Projects only; the rows come from features/projects/progress-view.ts.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { SectionCard, ShowAll, useCapped } from "@/components/ui/elements";
 import { stepProgress } from "@/features/projects/progress-view";
 import type { ReducedProject } from "@/features/projects/types";
@@ -11,7 +11,7 @@ import ui from "@/components/dashboard/shared/ui.module.css";
 import styles from "./Area.module.css";
 
 export function ProgressSteps({ list }: { list: readonly ReducedProject[] }) {
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   const t = useT();
   const rows = stepProgress(list, S.day);
   const capped = useCapped(rows);

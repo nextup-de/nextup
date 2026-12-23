@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
 import type { FollowingRow } from "@/features/inbox/following";
 import { ideaPath } from "@/features/ideas/page-path";
@@ -11,7 +11,7 @@ import styles from "./InboxPage.module.css";
  *  latest line said in a step's chat, the day, and how long it has waited (a trial: until when). Each row opens the idea's page. */
 export function FollowingList({ rows, latestFirst }: { rows: FollowingRow[]; latestFirst: boolean }) {
   const t = useT();
-  const { href, f } = useDemo();
+  const { href, f } = useWorkspace();
   const list = latestFirst ? rows : [...rows].sort((a, b) => (b.waiting?.days ?? 0) - (a.waiting?.days ?? 0));
   if (list.length === 0) return <SectionCard name="inbox-following-empty"><p className={styles.empty}>{t("inbox.followingNone")}</p></SectionCard>;
   return (

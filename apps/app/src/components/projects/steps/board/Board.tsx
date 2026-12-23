@@ -2,7 +2,7 @@
 // The Board tool: the project's steps as cards in four columns, in one lane or in one lane per person. Dragging is in
 // useBoardDrag, a column in BoardColumn, a card in BoardCard.
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { boardLanes, type BoardLane } from "@/features/projects/board-view";
 import { isFiltering, NO_FILTER, olderDoneCount, stepFilter, type StepFilter } from "@/features/projects/step-filter";
@@ -36,7 +36,9 @@ function useOpenStep() {
 }
 
 export function Board({ p, hints, jira, page, tool }: ToolProps) {
-  const { S, seed, actorUserId, act } = useDemo();
+  const { S, seed } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const rights = useRights(p);
   const send = useSend(p);
@@ -126,7 +128,7 @@ function ColumnNames({ lane }: { lane: BoardLane }) {
 }
 
 function LaneHead({ lane, folded, onToggle }: { lane: BoardLane; folded: boolean; onToggle: () => void }) {
-  const { actorUserId } = useDemo();
+  const { actorUserId } = useViewer();
   const t = useT();
   const isMe = lane.ownerUserId !== null && lane.ownerUserId === actorUserId;
   return (

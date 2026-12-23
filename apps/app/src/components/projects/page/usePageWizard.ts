@@ -1,7 +1,7 @@
 "use client";
 // The state of the "New page" dialog and what it sends: a page of picked tools, or one of the ready-made pages.
 import { useEffect, useReducer, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useShell, useWorkspace } from "@/components/workspace/contexts";
 import { canCreate, preselect as initialState, wizard } from "@/features/projects/page-wizard";
 import { addablePages, isJiraTool, pagesOf, SINGLE_KINDS } from "@/features/projects/pages";
 import type { ProjectPage, ToolKind } from "@/features/projects/types";
@@ -18,7 +18,8 @@ export const toolKey = (kind: ToolKind, description = false) =>
 
 export function usePageWizard({ p, onClose, onCreated, preselect, jira }: AddPageDialogProps) {
   const t = useT();
-  const { flag, showToast } = useDemo();
+  const { flag } = useWorkspace();
+  const { showToast } = useShell();
   const acts = usePageActs(p);
   const agent = flag("agent");
   const [state, dispatch] = useReducer(wizard, preselect, initialState);

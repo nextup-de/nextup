@@ -3,7 +3,7 @@
 // mode the stop and the returns are one server operation (stopProjectAction) and the page waits for its result before it says anything; in the demo
 // the acts stop and reopen run in order. A retry after a failure sends the same request id, so nothing is written twice.
 import { useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import type { ResultView } from "@/features/projects/result-view";
 import type { StopPick } from "@/features/projects/stop-choice";
 import type { ReducedProject } from "@/features/projects/types";
@@ -16,7 +16,9 @@ const newRequestId = (): string => (typeof crypto !== "undefined" && "randomUUID
 
 /** The stop sheet, opened from the head's Manage menu. */
 export function StopChoice({ p, stop, onClose }: { p: ReducedProject; stop: NonNullable<ResultView["stop"]>; onClose: () => void }) {
-  const { act, S, serverMode, tenant, showToast } = useDemo();
+  const { S, serverMode, tenant } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const r = useRights(p);
   const [why, setWhy] = useState("");

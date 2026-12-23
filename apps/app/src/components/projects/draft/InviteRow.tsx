@@ -2,7 +2,7 @@
 // One invitation with its state, and for the person asked the answer to it (InvitePanel). An inbox link lands here
 // (#invite-<id>).
 import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer } from "@/components/workspace/contexts";
 import type { Invite, ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { useRights, useSend } from "../parts";
@@ -10,7 +10,8 @@ import styles from "./Draft.module.css";
 import { nameInitials } from "@/lib/utils/format";
 
 export function InviteRow({ p, invite, name, focus }: { p: ReducedProject; invite: Invite; name: string; focus: boolean }) {
-  const { act, actorUserId } = useDemo();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const r = useRights(p);
   const send = useSend(p);

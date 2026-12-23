@@ -12,13 +12,13 @@ import type { RoundState } from "./caseStatus";
 import { briefContextOf, type OpenItemContext } from "./facts";
 
 /** Where "Pass on" goes: the route's owner, the owner's deputy when the reader is the owner, else the triage desk. */
-export function passOnTo({ ctx: { me }, t }: OpenItemContext, { route }: ReducedCase): string {
+export function passOnTo({ look: { me }, t }: OpenItemContext, { route }: ReducedCase): string {
   if (!route) return t("leader.triageDesk");
   return holdsRole(me, route.ownerRoleId ?? null) ? route.deputy : route.owner.name;
 }
 
 /** How the case came to this desk: past its promise, or handed over; "" when it started here. */
-function handedNote({ ctx: { me, f, seed }, t }: OpenItemContext, c: ReducedCase): string {
+function handedNote({ look: { me, f, seed }, t }: OpenItemContext, c: ReducedCase): string {
   const up = c.escalated;
   if (up && holdsRole(me, up.toRoleId) && !holdsRole(me, c.assigneeRoleId)) {
     return t("leader.escalatedToYou", { day: f(up.day), name: c.assignee, days: seed.promiseDays });
@@ -31,10 +31,10 @@ function handedNote({ ctx: { me, f, seed }, t }: OpenItemContext, c: ReducedCase
 
 /** `viewing`: the reader was asked for their view and does not decide, so the brief carries no moves. */
 export function caseBrief(o: OpenItemContext, c: ReducedCase, round: RoundState, viewing: boolean): IdeaBrief {
-  const { ctx, t, locale } = o;
-  const { S, log, seed, me, f } = ctx;
+  const { look, t, locale } = o;
+  const { S, log, seed, me, f } = look;
   const plain = briefForCase(c, briefContextOf(o), {
-    promiseDays: seed.promiseDays, viewer: me, affected: standingOn(ctx, c), attachments: raisedWith(c).attachments,
+    promiseDays: seed.promiseDays, viewer: me, affected: standingOn(look, c), attachments: raisedWith(c).attachments,
     updates: rescoresOn(log, c.id).length, passTo: passOnTo(o, c), history: handedNote(o, c),
   });
   if (viewing && c.discussion) {
@@ -43,13 +43,13 @@ export function caseBrief(o: OpenItemContext, c: ReducedCase, round: RoundState,
       by: round ? t("leader.beforeCheckin", { day: f(round.dueDay) }) : null,
     };
   }
-  if (!ctx.flag("discussion")) return plain;
+  if (!look.flag("discussion")) return plain;
   const limitEur = S.rules.fastLaneEur;
   return withDiscussion(plain, c, { fast: fastLane(c.body, limitEur), costEur: costEurOf(c.body), limitEur }, locale);
 }
 
 /** Why the brief recommends its move, in a few words; null when the move needs no reason. */
-export function whyRecommended({ ctx: { S }, t, locale }: OpenItemContext, c: ReducedCase, rec: string): string | null {
+export function whyRecommended({ look: { S }, t, locale }: OpenItemContext, c: ReducedCase, rec: string): string | null {
   switch (rec) {
     case "yes": return t("leader.whyYes");
     case "ask": return t("leader.whyAsk");

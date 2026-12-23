@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Milestone } from "@/features/projects/types";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { askDraft, milestoneCards, MILESTONE_KEYS, type MilestoneCard, type MilestonesKey } from "@/features/projects/milestones-view";
 import { stepKey } from "@/features/projects/list-view";
@@ -15,7 +15,8 @@ import styles from "./Milestones.module.css";
 
 
 export function Milestones({ p, jira }: ToolProps) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const locale = useLocale();
   const t = useT();
   const tx = (key: MilestonesKey, params?: Record<string, string | number>) => t(MILESTONE_KEYS[key], params);

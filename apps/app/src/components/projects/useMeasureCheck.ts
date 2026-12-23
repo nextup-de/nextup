@@ -3,7 +3,7 @@
 // number back with a reason, and confirming it. Each move is one project.* event, asked of the rules first.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { newId, type EventPayload } from "@/features/cases/events";
 import { parseKpiCsv } from "@/features/projects/measure-import";
 import type { MeasureImpact } from "@/features/projects/measure-source";
@@ -28,7 +28,9 @@ const IMPORT_ERR: Record<ImportCode | "errors.badInput", "projects.importErr_too
 export type MeasureCheckState = ReturnType<typeof useMeasureCheck>;
 
 export function useMeasureCheck(p: ReducedProject, c: CheckDue) {
-  const { act, S, f, serverMode, tenant, seed, showToast } = useDemo();
+  const { S, f, serverMode, tenant, seed } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
   const r = useRights(p);

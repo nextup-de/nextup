@@ -1,7 +1,7 @@
 "use client";
 // A new step typed into a board column (Board).
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { Step, StepColumn } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { useSend, type withIds } from "../../parts";
@@ -12,7 +12,8 @@ export function Composer({ p, column, team, ownerUserId, onCancel, onBlocked }: 
   p: ToolProps["p"]; column: StepColumn; team: ReturnType<typeof withIds>; ownerUserId: string | null;
   onCancel: () => void; onBlocked: (step: Step) => void;
 }) {
-  const { act, S } = useDemo();
+  const { S } = useWorkspace();
+  const act = useAct();
   const send = useSend(p);
   const t = useT();
   const [text, setText] = useState("");

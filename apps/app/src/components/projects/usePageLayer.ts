@@ -3,7 +3,7 @@
 // being renamed and the row being dragged, and what adding, moving, hiding and deleting a page do.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import {
   addTab, removeTab, shownTabs, addPage, movePage, pageList, removePage, updatePage,
   type PageEntry, type PageIcon, type PageKind,
@@ -18,7 +18,7 @@ export function usePageLayer({ storeId, from, baseTabs, extraTabs, base, pageUrl
   storeId: string; from: string | null; baseTabs: readonly string[]; extraTabs: readonly string[]; base: string; pageUrl: (id: string) => string; current: string;
   tabUrl: (key: string) => string;
 }) {
-  const { tenant } = useDemo();
+  const { tenant } = useWorkspace();
   const t = useT();
   const router = useRouter();
   const [pages, setPages] = useProjectPages(tenant.slug, storeId, from);

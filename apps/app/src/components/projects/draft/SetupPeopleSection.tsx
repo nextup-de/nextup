@@ -1,6 +1,6 @@
 "use client";
 // The Set up window's people: find someone, the ones the idea suggests, and who is asked with which role (SetupDialog).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { isHandle } from "@/lib/utils/format";
 import { hasClosedAudience } from "@/features/cases/visibility";
@@ -13,7 +13,7 @@ import styles from "./SetupDialog.module.css";
 import type { SetupState } from "./useSetupDialog";
 
 export function SetupPeopleSection({ p, s }: { p: ReducedProject; s: SetupState }) {
-  const { seed, S, log } = useDemo();
+  const { seed, S, log } = useWorkspace();
   const t = useT();
   const { check, guests, setGuests, find, setFind, change } = s;
   // Asking someone on a private or custom idea lets them read it, as the draft's Team step says.

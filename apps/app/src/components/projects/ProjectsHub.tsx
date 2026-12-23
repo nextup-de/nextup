@@ -6,7 +6,7 @@
 // search link there): tab "ideas" draws the table alone. An idea once opened on /projects?id= moves on to /idea?id=.
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { DashboardView } from "@/components/dashboard/team/DashboardView";
 import { visibleProjectsFor } from "@/features/projects/views";
@@ -21,9 +21,9 @@ export type HubTab = "projects" | "ideas";
 
 /** `raiserInactive`: the open idea's raiser has left; the server knows, the idea page passes it on. */
 export function ProjectsHub({ tab, linkCases = false, raiserInactive = false }: { tab: HubTab; linkCases?: boolean; raiserInactive?: boolean }) {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { S, ready, demo, flag, href } = useWorkspace();
   const t = useT();
-  const { S, ready, demo, flag, href } = ctx;
   const router = useRouter();
   const oldIdea = useSearchParams().get("id");
   const movesOn = tab === "projects" && oldIdea !== null && flag("projects");
@@ -42,11 +42,11 @@ export function ProjectsHub({ tab, linkCases = false, raiserInactive = false }: 
     );
   }
 
-  const projects = visibleProjectsFor(S, idViewerOf(ctx), demo);
+  const projects = visibleProjectsFor(S, idViewerOf(viewer), demo);
   if (tab === "projects" && flag("overviewList")) {
     // The Overview list (Paper "Overview · final + interactions"), projects only: ideas live in the Inbox and the Ideas tab,
     // never under Projects (Kevin, 16 Nov 2026).
-    const items = projects.filter(listedProject).map((p) => projectItem(p, S.day, ctx.actorUserId));
+    const items = projects.filter(listedProject).map((p) => projectItem(p, S.day, viewer.actorUserId));
     return (
       <div className={styles.hub} data-wide="true">
         <h1 className="nh-sr">{t("projects.pageTitle")}</h1>
@@ -59,7 +59,7 @@ export function ProjectsHub({ tab, linkCases = false, raiserInactive = false }: 
       <h1 className="nh-sr">{t("projects.pageTitle")}</h1>
       <section className={styles.hubProjects} aria-label={t("projects.pageTitle")}>
         {projects.length > 0 ? (
-          <ProjectsList list={projects} userId={ctx.actorUserId} />
+          <ProjectsList list={projects} userId={viewer.actorUserId} />
         ) : (
           <div className={styles.empty}>
             <div className={styles.emptyTitle}>{t("projects.hubEmptyTitle")}</div>

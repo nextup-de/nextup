@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { formSummaries } from "@/features/projects/requests-view";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -11,7 +11,7 @@ import styles from "./Inbox.module.css";
 /** Where a shared form is answered: the page app/[company]/(app)/forms/[formId]. `prefix` is the company's URL prefix (href("")). */
 export const formLink = (prefix: string, formId: string): string => `${prefix}/forms/${formId}`;
 export function FormsPanel({ p, forms }: { p: ReducedProject; forms: ReturnType<typeof formSummaries> }) {
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const t = useT();
   const { text } = useText();
   const rights = useRights(p);

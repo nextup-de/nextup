@@ -1,7 +1,7 @@
 "use client";
 // One project on the Steps card: its board as a bar, and the stuck and late steps.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ProgressBar } from "@/components/ui/elements";
 import type { StepProgress } from "@/features/projects/progress-view";
 import { projectLabel } from "@/features/projects/selectors";
@@ -9,7 +9,7 @@ import { useT } from "@/i18n/client";
 import styles from "./Area.module.css";
 
 export function ProgressStepRow({ r }: { r: StepProgress }) {
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const t = useT();
   const done = r.allDone
     ? t("progress.stepsAllDone", { count: r.total })

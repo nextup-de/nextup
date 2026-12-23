@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { daysLate, ringOf } from "@/features/projects/sidebar";
 import { isOpenDraft } from "@/features/projects/views";
 import { SETUP_PAGE, showsSetup } from "@/features/projects/page-route";
@@ -23,7 +23,7 @@ import s from "./ProjectsSidebar.module.css";
 
 /** Event-backed project pages. The legacy layer remains shared only by ideas and flag-off projects. */
 export function LoggedProjectPages({ p, onBack, agent, editor }: { p: ReducedProject; onBack: () => void; agent: boolean; editor: boolean }) {
-  const { S, href } = useDemo();
+  const { S, href } = useWorkspace();
   const t = useT();
   const router = useRouter();
   const params = useSearchParams();

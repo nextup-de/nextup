@@ -1,6 +1,6 @@
 "use client";
 import { useMemo } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { demoVersions, listDemoFolder } from "@/features/demo/files-demo";
 import { isSampleId } from "@/features/demo/sample-data";
 import type { VersionsAnswer } from "@/features/files/items";
@@ -20,7 +20,7 @@ export type FilesSource = {
  * Both read the demo tree. Every other project reads its SharePoint folder through the server, as the person who looks.
  */
 export function useFilesSource(projectId: string): FilesSource {
-  const { serverMode } = useDemo();
+  const { serverMode } = useWorkspace();
   const demo = !serverMode || isSampleId(projectId);
   return useMemo<FilesSource>(() => (demo
     ? { demo, list: (path) => Promise.resolve(listDemoFolder(path)), versions: (itemId) => Promise.resolve(demoVersions(itemId)) }

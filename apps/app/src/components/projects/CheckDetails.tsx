@@ -1,7 +1,7 @@
 "use client";
 // The details of a number that stands, behind one fold: who typed it, by when a second person confirms it, the impact,
 // what was sent back before, and "Send it back" for who may question it.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { Fold } from "@/components/ui/elements";
 import { CONFIRM_DAYS } from "@/features/projects/confirm";
 import type { CheckDue, Measure } from "@/features/projects/types";
@@ -13,7 +13,7 @@ import type { MeasureCheckState } from "./useMeasureCheck";
 import styles from "./Projects.module.css";
 
 export function CheckDetails({ c, m, flags, mc }: { c: CheckDue; m: Measure; flags: MeasureFlags | undefined; mc: MeasureCheckState }) {
-  const { S, f, serverMode } = useDemo();
+  const { S, f, serverMode } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const { sendingBack, setSendingBack, backWhy, setBackWhy, unit, label, sendBack } = mc;

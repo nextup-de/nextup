@@ -1,17 +1,17 @@
 // What an open inbox item says in every state: its head with the badge, the people on the org chart, one line of advice.
-import type { DemoContext } from "@/components/dashboard/DemoProvider";
+import type { Act, Look, Shell } from "@/components/workspace/types";
 import type { FeedEntry, IdeaProps } from "@/components/dashboard/leader/IdeaParts";
 import { badgeTone, personFor, type IdeaBrief } from "@/features/ideas/brief";
 import { raisedPhrase } from "@/features/inbox/raised";
 import type { Locale, T } from "@/i18n";
 
-/** The app's state and how to say it; `now` is the time the page opened. */
-export type OpenItemContext = { ctx: DemoContext; t: T; locale: Locale; now: Date };
+/** The company as the reader sees it, what an item can do and how to say it; `now` is the time the page opened. */
+export type OpenItemContext = Pick<Shell, "openSheet" | "showToast"> & { look: Look; act: Act; t: T; locale: Locale; now: Date };
 
-export const briefContextOf = ({ ctx: { seed }, t }: OpenItemContext) =>
+export const briefContextOf = ({ look: { seed }, t }: OpenItemContext) =>
   ({ people: seed.people, depts: seed.depts, ideas: seed.ideas, briefs: seed.briefs, t });
 
-export const isViewer = ({ ctx: { me } }: OpenItemContext, userId: string | null | undefined): boolean =>
+export const isViewer = ({ look: { me } }: OpenItemContext, userId: string | null | undefined): boolean =>
   me.userId !== null && userId === me.userId;
 
 /** The day `offset` days from now. */
@@ -47,7 +47,7 @@ type Line = { by: string; byUserId?: string | null; role: string; text: string; 
 export function feedEntry(o: OpenItemContext, line: Line): FeedEntry {
   const mine = isViewer(o, line.byUserId);
   return {
-    name: mine ? o.t("leader.you") : line.by, role: line.role, text: line.text, when: o.ctx.f(line.day), mine,
+    name: mine ? o.t("leader.you") : line.by, role: line.role, text: line.text, when: o.look.f(line.day), mine,
     person: mine ? null : personFor(line.by, briefContextOf(o)),
   };
 }

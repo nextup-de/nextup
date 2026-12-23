@@ -2,13 +2,14 @@
 // What the two Team views of a project share (TeamPanel in ProjectTeam.tsx, Team in hub/team/Team.tsx): the people and what each carries, who may
 // still be added or take the lead, and the two forms. Each view keeps its own markup and styles.
 import { useState, type FormEvent } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { peopleOf, teamOf, useRights, useSend, withIds } from "./parts";
 
 export function useTeam(p: ReducedProject) {
-  const { act, seed } = useDemo();
+  const { seed } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const r = useRights(p);
   const send = useSend(p);

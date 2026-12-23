@@ -1,7 +1,7 @@
 "use client";
 // The form builder, full width inside the Requests tool when ?form=<id> (or ?form=new) is set.
 import { useEffect, useReducer, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { newId } from "@/features/cases/events";
 import { builderReducer, canSave, canShare, draftJson, draftKey, FIELD_KINDS, FORM_LIMITS, initialBuilder, isDirty, KIND_TEXT, parseDraft, PROBLEM_TEXT, problemsOf, toFormSaved } from "@/features/projects/form-builder";
 import type { FormFieldKind, ReducedProject } from "@/features/projects/types";
@@ -26,7 +26,9 @@ export function FormBuilder({ p, formId }: { p: ReducedProject; formId: string }
 }
 
 function BuilderView({ p, id, form }: { p: ReducedProject; id: string; form: ReducedProject["forms"][number] | null }) {
-  const { act, href, showToast } = useDemo();
+  const { href } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const text = useText();
   const send = useSend(p);
   const key = draftKey(p.id, id);

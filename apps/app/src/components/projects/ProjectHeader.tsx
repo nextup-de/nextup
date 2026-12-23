@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { PageHeader } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
@@ -20,7 +20,7 @@ import styles from "./Projects.module.css";
  *  leads it, the tools). Under the title: the done-by date, the states that need a move, and the sheet Manage opened.
  *  On a laptop or monitor the sidebar is the way back; a phone keeps the back link. */
 export function ProjectHeader({ p, jira, start = false }: { p: ReducedProject; jira: JiraRow; start?: boolean }) {
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const t = useT();
   const [sheet, setSheet] = useState<HeadSheet | null>(null);
   return (
@@ -41,7 +41,7 @@ export function ProjectHeader({ p, jira, start = false }: { p: ReducedProject; j
 
 // Start, while planned: the lead's one move, next to the title. Done and stop are in the Manage menu.
 function StartButton({ p }: { p: ReducedProject }) {
-  const { act } = useDemo();
+  const act = useAct();
   const r = useRights(p);
   const send = useSend(p);
   const t = useT();
