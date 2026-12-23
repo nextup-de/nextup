@@ -2753,14 +2753,6 @@
       "count": 2
     }
   },
-  "src/components/shell/SimpleShell.tsx": {
-    "complexity": {
-      "count": 2
-    },
-    "max-len": {
-      "count": 7
-    }
-  },
   "src/components/shell/navbarIndex.ts": {
     "max-len": {
       "count": 1
