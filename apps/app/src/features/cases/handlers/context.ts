@@ -22,7 +22,7 @@ export type ReduceCtx = {
 };
 
 /** One event as a handler gets it: the payload (never missing), the whole day, the target id ("" for none) and the actor's user id. */
-type Ev = { ev: CaseEvent; pl: EventPayload; d: number; target: string; uid: string | null };
+export type Ev = { ev: CaseEvent; pl: EventPayload; d: number; target: string; uid: string | null };
 export type Handler = (ctx: ReduceCtx, x: Ev) => void;
 
 export function newContext(seed: ReduceSeed, log: EventLog): ReduceCtx {
@@ -38,9 +38,13 @@ export function newContext(seed: ReduceSeed, log: EventLog): ReduceCtx {
 
 export const routeOf = (ctx: ReduceCtx, id: string | null) => ctx.routes.find((r) => r.id === id) ?? null;
 export const roleOfSeat = (ctx: ReduceCtx, seatId: string | null) => (seatId === null ? null : ctx.seats.find((s) => s.id === seatId)?.roleId ?? null);
-const occupiedSeat = (ctx: ReduceCtx, seatId: string | null | undefined) => (seatId ? ctx.seats.find((x) => x.id === seatId && x.userId !== null) ?? null : null);
+const occupiedSeat = (ctx: ReduceCtx, seatId: string | null | undefined) =>
+  (seatId ? ctx.seats.find((x) => x.id === seatId && x.userId !== null) ?? null : null);
 
-export type CaseRow = { kind?: CaseKind; title: string; body?: string; from: string; fromDept?: string; routeId?: string | null; assignee: string; raisedDay?: number; reason?: string; upside?: string; linkedIdea?: string; fromUserId?: string | null; seatId?: string | null };
+export type CaseRow = {
+  kind?: CaseKind; title: string; body?: string; from: string; fromDept?: string; routeId?: string | null; assignee: string; raisedDay?: number;
+  reason?: string; upside?: string; linkedIdea?: string; fromUserId?: string | null; seatId?: string | null;
+};
 
 export const freshCase = (ctx: ReduceCtx, id: string, row: CaseRow, isSeed: boolean): ReducedCase => {
   const c: ReducedCase = {
@@ -67,7 +71,9 @@ export const freshCase = (ctx: ReduceCtx, id: string, row: CaseRow, isSeed: bool
  * boundary every later reader uses, so two events of one day stay in order. The seat: the one the event named when it is
  * occupied, else the route owner's, else the fallback desk (features/cases/stamp.ts) - never an empty seat.
  */
-export const reopen = (ctx: ReduceCtx, c: ReducedCase, ev: CaseEvent, why: Reopen["why"], seatHint: string | null, dueDay: number | null | undefined) => {
+export const reopen = (
+  ctx: ReduceCtx, c: ReducedCase, ev: CaseEvent, why: Reopen["why"], seatHint: string | null, dueDay: number | null | undefined,
+) => {
   const d = ev.day | 0;
   c.reopens.push({ why, day: d, by: ev.actor });
   c.reopenSeq = c.history.length - 1;
@@ -81,7 +87,9 @@ export const reopen = (ctx: ReduceCtx, c: ReducedCase, ev: CaseEvent, why: Reope
   c.dueFloor = null;
   if (Number.isInteger(dueDay) && (dueDay as number) >= d) ctx.cycleDue.set(c.id, dueDay as number);
   else ctx.cycleDue.delete(c.id);
-  const seat = occupiedSeat(ctx, seatHint) ?? occupiedSeat(ctx, routeOf(ctx, c.routeId)?.ownerSeatId) ?? fallbackSeat({ seats: ctx.seats, roles: ctx.seed.roles });
+  const seat = occupiedSeat(ctx, seatHint)
+    ?? occupiedSeat(ctx, routeOf(ctx, c.routeId)?.ownerSeatId)
+    ?? fallbackSeat({ seats: ctx.seats, roles: ctx.seed.roles });
   if (seat) {
     c.assignee = seat.label;
     c.assigneeSeatId = seat.id;
@@ -90,7 +98,9 @@ export const reopen = (ctx: ReduceCtx, c: ReducedCase, ev: CaseEvent, why: Reope
 };
 
 // The review of a raise ends when the case leaves the review seat's hands for another reason than the forward.
-export const endReview = (c: ReducedCase) => { if (c.review !== null && c.review.state === "pending") c.review = { ...c.review, state: "ended" }; };
+export const endReview = (c: ReducedCase) => {
+  if (c.review !== null && c.review.state === "pending") c.review = { ...c.review, state: "ended" };
+};
 
 /** A paused clock runs again: the days it stood still so far are added to the paused days. */
 export const unpause = (c: ReducedCase, d: number) => { if (c.pausedSince !== null) { c.pausedDays += d - c.pausedSince; c.pausedSince = null; } };

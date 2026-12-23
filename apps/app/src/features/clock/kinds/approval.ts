@@ -14,7 +14,8 @@
 // a send-back and its re-answer, and a second run keep their own Dues. Nothing is due in demo mode (dueNow) or for a finished review or run.
 import { seatsOfRole } from "@/features/auth/identity";
 import { currentStep, dueStepId, lateSeat, nextMeetingDay, openSteps } from "@/features/approvals/steps";
-import type { State } from "@/features/cases/reducer";
+import type { ApprovalStep, CaseApprovals, Council } from "@/features/approvals/types";
+import type { ReducedCase, State } from "@/features/cases/reducer";
 import { missingRuleApprovals } from "@/features/cases/rule-steps";
 import { APPROVAL_STEPS_MAX, currentSteps, STEP_REMIND_DAYS, stepRound } from "@/features/cases/steps";
 import type { Due, SeatAbove } from "../due";
@@ -32,89 +33,109 @@ export const approvalAfterFacts: (d: Due) => boolean = () => false;
 const reviewRemindId = (since: number): string => `review:${since}`;
 const reviewForwardId = (since: number, forwardFrom: number): string => `review:${since}@${forwardFrom}`;
 
-export const approvalDues: (state: State, today: number, above: SeatAbove) => Due[] = (state, today) => {
-  if (state.clock.mode !== "workdays") return [];
+type DatedStep = ApprovalStep & { dueDay: number };
+type Fact = Omit<Due, "target" | "idemKey"> & { kind: ApprovalDueKind; stepId: string };
+
+/** The Due of one fact about a case, with its key. */
+const dueOf = (c: ReducedCase, fact: Fact): Due => ({ ...fact, target: c.id, idemKey: idemKeyOf(fact.kind, c.id, fact.dueDay, fact.check, fact.stepId) });
+
+const stored = (c: ReducedCase, { kind, dueDay, check, stepId }: Fact): boolean => hasFact(c.history, kind, dueDay, check, stepId);
+
+/** The first seat of a role with someone on it. */
+const heldSeat = (state: State, roleId: string | undefined): string | null =>
+  (roleId === undefined ? null : seatsOfRole(state.seats, roleId).find((s) => s.userId !== null)?.id ?? null);
+
+/** A pending review: its seat's reminder and the forward to the desk. */
+function reviewDues(c: ReducedCase, state: State, today: number): Due[] {
+  const r = c.review;
+  if (!r || r.state !== "pending" || c.archived) return [];
   const out: Due[] = [];
-  const { councils, roles } = state.approvals;
-
-  for (const c of state.cases) {
-    const r = c.review;
-    if (!r || r.state !== "pending" || c.archived) continue;
-    const origin = `review:${c.id}`;
-    const remindDay = r.since + REVIEW_REMIND_DAYS;
-    const remindId = reviewRemindId(r.since);
-    if (today >= remindDay && !hasFact(c.history, "review", remindDay, 1, remindId)) {
-      out.push({ kind: "review", target: c.id, dueDay: remindDay, check: 1, toRoleHolderId: r.seatId, originEventId: origin, stepId: remindId, idemKey: idemKeyOf("review", c.id, remindDay, 1, remindId) });
-    }
-    // The forward: an open question to the raiser waits, and a raise without a route or whose route has no owner seat is not forwarded.
-    if (r.waitsOn === null && today >= r.forwardFrom && c.route !== null) {
-      const to = targetSeat(state, c.route, false) ?? c.route.ownerSeatId ?? null;
-      const forwardId = reviewForwardId(r.since, r.forwardFrom);
-      if (to !== null) {
-        out.push({ kind: "review", target: c.id, dueDay: r.forwardFrom, check: 2, toRoleHolderId: to, originEventId: origin, stepId: forwardId, idemKey: idemKeyOf("review", c.id, r.forwardFrom, 2, forwardId) });
-      }
-    }
-  }
-
-  // The steps before the desk's yes: an idea that waits for its judgement, outside a review.
-  for (const c of state.cases) {
-    if (c.decided !== null || c.withdrawn !== null || !(c.status === "open" || c.status === "discussion" || c.status === "asked")) continue;
-    if (c.review?.state === "pending") continue;
-    const round = stepRound(c);
-    const room = APPROVAL_STEPS_MAX - currentSteps(c).filter((s) => s.kind === "approval").length;
-    for (const a of missingRuleApprovals(c, state).slice(0, Math.max(0, room))) {
-      const stepId = `rule:${round}:${a.userId}`;
-      out.push({ kind: "rule", target: c.id, dueDay: c.cycleStartDay, userId: a.userId, stepId, idemKey: idemKeyOf("rule", c.id, c.cycleStartDay, undefined, stepId) });
-    }
-    for (const st of currentSteps(c)) {
-      const due = st.day + STEP_REMIND_DAYS;
-      if (st.answer !== null || st.toUserId === null || today < due || hasFact(c.history, "step", due, 1, st.id)) continue;
-      out.push({ kind: "step", target: c.id, dueDay: due, check: 1, userId: st.toUserId, stepId: st.id, idemKey: idemKeyOf("step", c.id, due, 1, st.id) });
-    }
-  }
-
-  for (const c of state.cases) {
-    const run = c.approvals;
-    if (!run || run.done) continue;
-    if (run.parallel === true) {
-      for (const step of openSteps(run)) {
-        const due = step.dueDay;
-        const stepId = dueStepId(step);
-        if (due === null || today < due || hasFact(c.history, "approval", due, 1, stepId)) continue;
-        const seat = step.userId !== undefined ? [...state.seats].sort((a, b) => a.sort - b.sort).find((s) => s.userId === step.userId)?.id ?? null
-          : step.roleId === undefined ? null : seatsOfRole(state.seats, step.roleId).find((s) => s.userId !== null)?.id ?? null;
-        out.push({ kind: "approval", target: c.id, dueDay: due, check: 1, toRoleHolderId: seat, originEventId: run.runId, stepId, idemKey: idemKeyOf("approval", c.id, due, 1, stepId) });
-      }
-      continue;
-    }
-    const step = currentStep(run);
-    if (step === null || step.dueDay === null) continue;
-    const stepId = dueStepId(step);
-    const council = step.kind === "council" ? councils.find((k) => k.id === step.councilId) : undefined;
-    if (council !== undefined) {
-      // A meeting that passed without an answer: the step moves to the next one the working day after (a council that is gone is a role step below).
-      const after = step.dueDay + 1;
-      if (today < after) continue;
-      const next = nextMeetingDay(council, after);
-      if (!hasFact(c.history, "council", next, undefined, stepId)) {
-        out.push({ kind: "council", target: c.id, dueDay: next, originEventId: run.runId, stepId, idemKey: idemKeyOf("council", c.id, next, undefined, stepId) });
-      }
-      continue;
-    }
-    // A budget or role step: its holders are reminded on its due day, the seat above gets it escalation_days later; nothing after that.
-    const due = step.dueDay;
-    if (today >= due && !hasFact(c.history, "approval", due, 1, stepId)) {
-      const seat = step.seatId ?? (step.roleId === undefined ? null : seatsOfRole(state.seats, step.roleId).find((s) => s.userId !== null)?.id ?? null);
-      out.push({ kind: "approval", target: c.id, dueDay: due, check: 1, toRoleHolderId: seat, originEventId: run.runId, stepId, idemKey: idemKeyOf("approval", c.id, due, 1, stepId) });
-    }
-    const days = state.rules.escalationDays;
-    const second = due + days;
-    if (days > 0 && step.seatId === null && today >= second && !hasFact(c.history, "approval", second, 2, stepId)) {
-      const to = lateSeat(step, state.seats, roles, { councils });
-      if (to !== null) {
-        out.push({ kind: "approval", target: c.id, dueDay: second, check: 2, toRoleHolderId: to.id, originEventId: run.runId, stepId, idemKey: idemKeyOf("approval", c.id, second, 2, stepId) });
-      }
-    }
+  const originEventId = `review:${c.id}`;
+  const remind: Fact = {
+    kind: "review", dueDay: r.since + REVIEW_REMIND_DAYS, check: 1, toRoleHolderId: r.seatId, originEventId, stepId: reviewRemindId(r.since),
+  };
+  if (today >= remind.dueDay && !stored(c, remind)) out.push(dueOf(c, remind));
+  // The forward: an open question to the raiser waits, and a raise without a route or whose route has no owner seat is not forwarded.
+  if (r.waitsOn === null && today >= r.forwardFrom && c.route !== null) {
+    const to = targetSeat(state, c.route, false) ?? c.route.ownerSeatId ?? null;
+    const stepId = reviewForwardId(r.since, r.forwardFrom);
+    if (to !== null) out.push(dueOf(c, { kind: "review", dueDay: r.forwardFrom, check: 2, toRoleHolderId: to, originEventId, stepId }));
   }
   return out;
+}
+
+/** An idea that waits for its judgement, outside a review: only then do the steps before the desk's yes fall due. */
+const waitsForJudgement = (c: ReducedCase): boolean =>
+  c.decided === null && c.withdrawn === null && (c.status === "open" || c.status === "discussion" || c.status === "asked")
+  && c.review?.state !== "pending";
+
+/** The steps before the desk's yes: the approvals the rules ask for and nobody added, and a reminder for each step nobody answered. */
+function stepDues(c: ReducedCase, state: State, today: number): Due[] {
+  if (!waitsForJudgement(c)) return [];
+  const steps = currentSteps(c);
+  const round = stepRound(c);
+  const room = APPROVAL_STEPS_MAX - steps.filter((s) => s.kind === "approval").length;
+  const missing = missingRuleApprovals(c, state).slice(0, Math.max(0, room))
+    .map((a) => dueOf(c, { kind: "rule", dueDay: c.cycleStartDay, userId: a.userId, stepId: `rule:${round}:${a.userId}` }));
+  const reminders = steps.flatMap((st) => {
+    if (st.answer !== null || st.toUserId === null) return [];
+    const fact: Fact = { kind: "step", dueDay: st.day + STEP_REMIND_DAYS, check: 1, userId: st.toUserId, stepId: st.id };
+    return today < fact.dueDay || stored(c, fact) ? [] : [dueOf(c, fact)];
+  });
+  return [...missing, ...reminders];
+}
+
+/** A parallel run: one reminder for each approver still waiting. */
+function parallelDues(c: ReducedCase, run: CaseApprovals, state: State, today: number): Due[] {
+  const seatOf = (userId: string) => [...state.seats].sort((a, b) => a.sort - b.sort).find((s) => s.userId === userId)?.id ?? null;
+  return openSteps(run).flatMap((step) => {
+    if (step.dueDay === null || today < step.dueDay) return [];
+    const toRoleHolderId = step.userId !== undefined ? seatOf(step.userId) : heldSeat(state, step.roleId);
+    const fact: Fact = { kind: "approval", dueDay: step.dueDay, check: 1, toRoleHolderId, originEventId: run.runId, stepId: dueStepId(step) };
+    return stored(c, fact) ? [] : [dueOf(c, fact)];
+  });
+}
+
+/** A meeting that passed without an answer: the council's step moves to the next one the working day after. */
+function meetingDues(c: ReducedCase, run: CaseApprovals, council: Council, step: DatedStep, today: number): Due[] {
+  const after = step.dueDay + 1;
+  if (today < after) return [];
+  const fact: Fact = { kind: "council", dueDay: nextMeetingDay(council, after), originEventId: run.runId, stepId: dueStepId(step) };
+  return stored(c, fact) ? [] : [dueOf(c, fact)];
+}
+
+/** A budget or role step: its holders are reminded on its due day, the seat above gets it escalation_days later; nothing after that. */
+function holderDues(c: ReducedCase, run: CaseApprovals, step: DatedStep, state: State, today: number): Due[] {
+  const out: Due[] = [];
+  const own = { kind: "approval", originEventId: run.runId, stepId: dueStepId(step) } as const;
+  const remind: Fact = { ...own, dueDay: step.dueDay, check: 1, toRoleHolderId: step.seatId ?? heldSeat(state, step.roleId) };
+  if (today >= remind.dueDay && !stored(c, remind)) out.push(dueOf(c, remind));
+  const days = state.rules.escalationDays;
+  const second: Fact = { ...own, dueDay: step.dueDay + days, check: 2 };
+  if (days > 0 && step.seatId === null && today >= second.dueDay && !stored(c, second)) {
+    const to = lateSeat(step, state.seats, state.approvals.roles, { councils: state.approvals.councils });
+    if (to !== null) out.push(dueOf(c, { ...second, toRoleHolderId: to.id }));
+  }
+  return out;
+}
+
+/** What falls due on the run that is waiting for approvals. A council that is gone leaves a role step. */
+function runDues(c: ReducedCase, state: State, today: number): Due[] {
+  const run = c.approvals;
+  if (!run || run.done) return [];
+  if (run.parallel === true) return parallelDues(c, run, state, today);
+  const step = currentStep(run);
+  if (step === null || step.dueDay === null) return [];
+  const dated: DatedStep = { ...step, dueDay: step.dueDay };
+  const council = step.kind === "council" ? state.approvals.councils.find((k) => k.id === step.councilId) : undefined;
+  return council !== undefined ? meetingDues(c, run, council, dated, today) : holderDues(c, run, dated, state, today);
+}
+
+export const approvalDues: (state: State, today: number, above: SeatAbove) => Due[] = (state, today) => {
+  if (state.clock.mode !== "workdays") return [];
+  return [
+    ...state.cases.flatMap((c) => reviewDues(c, state, today)),
+    ...state.cases.flatMap((c) => stepDues(c, state, today)),
+    ...state.cases.flatMap((c) => runDues(c, state, today)),
+  ];
 };
