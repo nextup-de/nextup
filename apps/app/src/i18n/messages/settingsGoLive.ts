@@ -167,10 +167,8 @@ export const settingsGoLive = defineMessages({
     checkRunning: "Checking…",
     historyTitle: "History",
     historyMove: "{from} → {to}",
-    historyBy: "by {name}",
     historyCreated: "Company created in {stage}",
     historyEmpty: "No stage moves yet.",
-    liveTitle: "Ready for live?",
   },
   de: {
     navLabel: "Go-live",
@@ -337,9 +335,7 @@ export const settingsGoLive = defineMessages({
     checkRunning: "Wird geprüft…",
     historyTitle: "Verlauf",
     historyMove: "{from} → {to}",
-    historyBy: "von {name}",
     historyCreated: "Firma in {stage} angelegt",
     historyEmpty: "Noch keine Phasenwechsel.",
-    liveTitle: "Bereit für Live?",
   },
 });

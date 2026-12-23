@@ -83,7 +83,8 @@ export async function callBrain<T extends Counted>(a: BrainCall<T>): Promise<T |
   try {
     res = await (a.fetch ?? fetch)(url.replace(/\/$/, "") + a.path, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key },
+      // The brain stops the model when this time is over (services/brain, deadline_of).
+      headers: { "content-type": "application/json", "x-api-key": key, "x-timeout-ms": String(a.timeoutMs) },
       body: JSON.stringify(a.body),
       cache: "no-store",
       signal: a.signal ? AbortSignal.any([timeout, a.signal]) : timeout,

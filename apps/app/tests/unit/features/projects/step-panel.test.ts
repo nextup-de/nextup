@@ -6,7 +6,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { Comments } from "@/components/projects/steps/panel/Comments";
 import { MarkBlockedForm } from "@/components/projects/steps/MarkBlockedForm";
 import { StepPanel } from "@/components/projects/steps/StepPanel";
-import { DemoProvider } from "@/components/dashboard/DemoProvider";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { LOCAL_SEED } from "@/features/demo";
 import { I18nProvider } from "@/i18n/client";
 import { blockedValid, checkEvent, commentThreads, menuItems, statusOptions } from "@/features/projects/step-panel";
@@ -38,7 +38,7 @@ function render(child: React.ReactNode, locale: "en" | "de" = "en", userId?: str
   const demoProps = { tenant: { slug: "demo", prefix: "/demo", name: "Demo", demoDataDefault: true }, seed: LOCAL_SEED, children: child,
     ...(userId ? { viewer: { userId, name: "Lead", handle: null, role: "leader" as const }, initialLog: { day: 0, events: [] } } : {}),
   };
-  const localeProps = { locale, children: createElement(DemoProvider, demoProps) };
+  const localeProps = { locale, children: createElement(WorkspaceProvider, demoProps) };
   return renderToStaticMarkup(createElement(I18nProvider, localeProps));
 }
 

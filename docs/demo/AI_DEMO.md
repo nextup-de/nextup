@@ -40,7 +40,7 @@ settings → members, so a routed case reaches a real inbox and someone answers 
 
 ## 3. The script
 
-Source: `apps/app/src/config/demo-ai-script.ts` (`DEMO_AI_SCRIPT`). Each question is a case of
+Source: `apps/app/tests/fixtures/demo-ai-script.ts` (`DEMO_AI_SCRIPT`). Each question is a case of
 `services/brain/eval/routing_cases.json`.
 
 | id | lang | question | expected route | offline-safe |

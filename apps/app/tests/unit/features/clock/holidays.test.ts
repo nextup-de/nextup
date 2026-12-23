@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock";
-import { addWorkdays, berlinDate, dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
+import { addWorkdays, berlinDate, berlinHour, dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
 import { easterSunday, holidaysOf } from "@/features/clock/holidays";
 
 const DE = DEFAULT_CALENDAR;
@@ -9,6 +9,12 @@ const FEDERAL_2026 = [
 ];
 
 describe("CLK working days", () => {
+  it("berlinHour is the local hour, 0 to 23, in winter and summer time", () => {
+    expect(berlinHour(new Date("2026-01-15T23:30:00Z"))).toBe(0);
+    expect(berlinHour(new Date("2026-01-15T06:00:00Z"))).toBe(7);
+    expect(berlinHour(new Date("2026-07-15T21:59:00Z"))).toBe(23);
+  });
+
   it("computes Easter", () => {
     expect(easterSunday(2026)).toBe("2026-04-05");
     expect(easterSunday(2027)).toBe("2027-03-28");

@@ -51,7 +51,6 @@ export const loopCase = defineMessages({
     secondLookAnsweredOn: "Answered on {date}",
     // The cases around a case: what a title reads as when the viewer may not open that case, and the pickers.
     aCase: "a case",
-    aProject: "a project",
     pickSearch: "Search by title",
     pickNone: "No other case you may open matches.",
     mergedDone: "Merged into it.",
@@ -115,7 +114,6 @@ export const loopCase = defineMessages({
     secondLookReopened: "Wieder auf einem Platz geöffnet. {reason}",
     secondLookAnsweredOn: "Beantwortet am {date}",
     aCase: "ein Fall",
-    aProject: "ein Projekt",
     pickSearch: "Nach Titel suchen",
     pickNone: "Kein anderer Fall, den Sie öffnen dürfen, passt.",
     mergedDone: "Damit zusammengeführt.",

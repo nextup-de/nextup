@@ -1,5 +1,5 @@
 "use client";
-// DemoProvider's two page effects: a role that may not open this path is sent home (unless logout is under
+// WorkspaceProvider's two page effects: a role that may not open this path is sent home (unless logout is under
 // way: the ref it returns), and in server mode the page picks up what other people did.
 import { useEffect, useRef } from "react";
 import type { useRouter } from "next/navigation";

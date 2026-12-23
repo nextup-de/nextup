@@ -8,7 +8,7 @@
 import { logFromRows } from "@/features/cases/persist";
 import { relabelRows } from "@/lib/db/pseudonymise";
 import { reduce } from "@/features/cases/reducer";
-import { berlinDate, isWorkday, workdayOf } from "@/features/clock/calendar";
+import { berlinDate, berlinHour, isWorkday, workdayOf } from "@/features/clock/calendar";
 import { ROLES, type Role } from "@/config/roles";
 import { flagsFor } from "@/server/flags";
 import { ADD_MAIL_PREFIX, noticeChannelFor } from "@/features/notify/channels";
@@ -31,9 +31,6 @@ type DigestRow = Omit<OutboxDraft, "status"> & { status: OutboxDraft["status"] |
 
 /** The hour (Europe/Berlin) from which a working day's digest is written. */
 export const DIGEST_HOUR = 7;
-
-const berlinHour = (now: Date): number =>
-  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(now));
 
 /** For these companies, one read each: their settings, their active people (no digest for a leaver) and what those people chose. */
 async function readCompanies(ids: string[]) {

@@ -11,7 +11,6 @@ import { DUTY_TEMPLATES, isDuty } from "@/features/notify/channels";
 import { followsTemplate, NOTIFY_GROUPS, prefChange } from "@/features/notify/digest";
 import { gateOf, NO_PREF } from "@/features/notify/gate";
 import { LOOP_TYPES } from "@/features/notify/plan";
-import { LOOP_MAIL_TYPES } from "@/server/loop-notice";
 import { latestTemplate, TEMPLATES, templateSteps } from "@/features/templates/library";
 import type { Invite, ReducedProject, Step, StepRole } from "@/features/projects/types";
 import { en } from "@/i18n/en";
@@ -40,7 +39,6 @@ describe("SET scaffold", () => {
       expect(NOTIFY_GROUPS.loop, t).toContain(t);
       expect(followsTemplate(t), t).toBe("loop.project.member");
       expect(LOOP_TYPES.has(t.slice("loop.".length)), t).toBe(true);
-      expect(LOOP_MAIL_TYPES.has(t.slice("loop.".length) as CaseEventType), t).toBe(true);
     }
     for (const t of NEW_DUTIES) expect(followsTemplate(t), t).toBe("reminder.start");
   });

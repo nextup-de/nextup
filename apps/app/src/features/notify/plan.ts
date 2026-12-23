@@ -63,7 +63,7 @@ export function groupOf(template: string): NotifyGroup | null {
 export type { PlanEvent };
 
 /**
- * The loop events of server/loop-notice.ts, composed from the areas in their order.
+ * The loop events that become notices, composed from the areas in their order.
  * Composer (docs/process/README.md): a phase adds to its file under areas/, never here.
  */
 export const LOOP_TYPES: ReadonlySet<string> = new Set<string>([
@@ -182,7 +182,7 @@ function planLoop(ev: PlanEvent, ctx: PlanCtx, pl: Planner) {
   const { state, baseUrl } = ctx;
   const { person } = pl;
   const people = ctx.people.map((p) => ({ id: p.id, name: p.name ?? "", email: p.email, handle: p.handle ?? null, manager: !!p.manager }));
-  // One mail per address, never to the address of whoever did it (as loopMails); the in-app copy goes to every person.
+  // One mail per address, never to the address of whoever did it; the in-app copy goes to every person.
   const sentTo = new Set<string>(ev.actorUserId && person(ev.actorUserId)?.email ? [person(ev.actorUserId)!.email!] : []);
   for (const n of loopNotices({ ev, state, people, baseUrl }, (np) => person(np.id)?.locale ?? DEFAULT_LOCALE)) {
     const p = person(n.userId);

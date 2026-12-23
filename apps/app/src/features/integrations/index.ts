@@ -11,6 +11,7 @@ import type { State } from "@/features/cases/reducer";
 import { isProjectId } from "@/features/projects/permissions";
 import { isTemplateStepId } from "@/features/templates/library";
 import { STEP_COLUMNS } from "@/features/projects/types";
+import { hash36 } from "@/lib/utils/hash";
 
 /**
  * What a system actor may append. Deliberately tiny.
@@ -278,13 +279,6 @@ function boundedId(prefix: string, parts: readonly string[]): string {
   const room = 64 - prefix.length - h.length - 3;
   const per = Math.max(1, Math.floor(room / clean.length));
   return [prefix, ...clean.map((c) => c.slice(0, per)), h].join("_").slice(0, 64);
-}
-
-/** A short, stable, non-cryptographic hash (FNV-1a, 32 bit) in base 36. */
-function hash36(v: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v.charCodeAt(i), 0x01000193) >>> 0;
-  return h.toString(36);
 }
 
 /**
