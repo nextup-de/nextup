@@ -5,7 +5,7 @@ import { KnowledgeHit, type KnowledgeQuery, type KnowledgeSource } from "@nextup
 import { checkGroundTruth, ceilingFor, loadQuestions, loadResponse } from "../../../fixtures/graph/fixtures";
 
 const mocks = vi.hoisted(() => ({ token: vi.fn(), on: vi.fn(), local: vi.fn() }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: mocks.token }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: mocks.token }));
 vi.mock("@/lib/db/connections", () => ({ m365SearchOn: mocks.on }));
 vi.mock("@/lib/db/assist", () => ({ searchDocuments: mocks.local }));
 

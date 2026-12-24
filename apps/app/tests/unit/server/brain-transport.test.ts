@@ -2,7 +2,7 @@
 // after a success, a refusal, a timeout and an error. The same on a database: tests/db/ai-reserve.test.ts.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { z } from "zod";
-import type { Estimate, Ledger, Settlement } from "@/server/agent/ledger";
+import type { Estimate, Ledger, Settlement } from "@/server/ai/ledger";
 import { callBrain, type BrainCall, type Counted } from "@/server/brain-transport";
 
 const Answer = z.object({ text: z.string(), model: z.string(), tokens_in: z.number(), tokens_out: z.number() }) satisfies z.ZodType<Counted>;

@@ -5,7 +5,7 @@
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
 import { rowOf, type FileRow } from "@/features/files/items";
 import { CHUNK_SIZE, SMALL } from "@/features/files/upload-limits";
-import { graphAccessToken } from "@/server/graph-token";
+import { graphAccessToken } from "@/server/connectors/graph-token";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 30_000;

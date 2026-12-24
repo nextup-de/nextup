@@ -4043,11 +4043,6 @@
       "count": 5
     }
   },
-  "src/server/agent/ledger.ts": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/server/agent/lock.ts": {
     "max-len": {
       "count": 1
@@ -4056,6 +4051,11 @@
   "src/server/ai/index.ts": {
     "max-len": {
       "count": 1
+    }
+  },
+  "src/server/ai/ledger.ts": {
+    "max-len": {
+      "count": 3
     }
   },
   "src/server/ai/openai.ts": {
@@ -4174,11 +4174,6 @@
       "count": 3
     }
   },
-  "src/server/identity/accounts.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/server/identity/saml.ts": {
     "complexity": {
       "count": 1
@@ -4234,6 +4229,11 @@
     }
   },
   "src/server/jira/round.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/microsoft-accounts.ts": {
     "max-len": {
       "count": 1
     }

@@ -12,7 +12,7 @@ import { adminConnectors } from "@/i18n/messages/adminConnectors";
 import { settingsGoLive } from "@/i18n/messages/settingsGoLive";
 import { aiProviderFor, streamingFor } from "@/server/ai";
 import { llmFor } from "@/server/brain";
-import { brainHealth, brainTarget } from "@/server/brain-health";
+import { brainHealth, brainTarget } from "@/server/ai/brain-health";
 
 const LOCAL: AiSettings = { choice: "local", region: "eu-central-1", model: "", endpoint: null, deployment: null };
 const pilot = { stage: "pilot", hasDatabase: true, settings: LOCAL, dpaSignedAt: null, purpose: "routing" as const, assistantOn: true, aiRouting: true, budget: null };

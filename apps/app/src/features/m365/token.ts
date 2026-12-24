@@ -1,7 +1,7 @@
 // Redeeming a person's stored Microsoft 365 refresh token for a Graph access token (phase 2 of
 // docs/plans/2026-10-22_sso-and-data-access.md, step 2.3). Pure: the request we send and what the
 // answer means. The glue that reads the Connection row and calls Microsoft is
-// src/server/graph-token.ts.
+// src/server/connectors/graph-token.ts.
 import { asObjectLike } from "@/lib/utils/guards";
 
 /**

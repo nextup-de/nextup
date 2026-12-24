@@ -3,7 +3,7 @@
 // Every call re-checks the viewer: the company, the project, project.linked rights (who may change the folder's files) and a grant
 // that can write (projectWriter, server/files/access.ts). A path or name that would leave the folder is refused. Never throws.
 import { projectWriter } from "@/server/files/access";
-import { uploadSteps, type AccessAnswer, type ChunkResult, type SessionResult, type UploadResult } from "@/server/files/upload-steps";
+import { uploadSteps, type AccessAnswer, type ChunkResult, type SessionResult, type UploadResult } from "./upload-steps";
 
 const steps = uploadSteps("[files] upload check", projectWriter);
 

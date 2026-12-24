@@ -8,7 +8,7 @@
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
 import type { Level } from "@/features/assist/classify";
 import { GRAPH_SEARCH_URL, MAX_REQUEST_SIZE, readSearchResponse, searchRequest, SEARCH_SIZE, type M365Hit } from "@/features/m365/search";
-import { graphAccessToken } from "@/server/graph-token";
+import { graphAccessToken } from "./graph-token";
 
 const TIMEOUT_MS = 3_000;
 /** Asked on top of `size`: folders and hits above the ceiling are dropped after Graph answers. */

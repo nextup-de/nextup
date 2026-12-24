@@ -55,7 +55,7 @@ export async function deleteAllConnections(companyId: string, client: Tx | Db = 
 }
 
 /**
- * The sealed token to redeem (server/graph-token.ts), or null when the person is not connected or
+ * The sealed token to redeem (server/connectors/graph-token.ts), or null when the person is not connected or
  * Microsoft already refused it - then nothing is tried until they connect again.
  */
 export async function sealedRefreshToken(companyId: string, userId: string): Promise<string | null> {
