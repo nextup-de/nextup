@@ -1,7 +1,7 @@
 // The company clock against a real Postgres: demo vs workdays, the stored calendar, no leaks between companies.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_CALENDAR, DEMO_CLOCK } from "@/features/clock";
-import { contentOnly } from "@/features/demo/content";
+import { contentOnly } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { saveCalendar } from "@/lib/db/calendar";

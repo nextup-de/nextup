@@ -8,7 +8,7 @@ import { LOCAL_SEED } from "@/features/demo";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { loopRules, LOOP_DEFAULTS, suggestedReward } from "@/features/loop/rules";
 import { meFor, meOfSeat, type SeatRow } from "@/features/auth/identity";
-import { seatByLabel } from "@/features/demo/identity";
+import { seatByLabel } from "@/features/company/by-label";
 import { board, nextMove, projectLabel, projectOfCase } from "@/features/projects/selectors";
 import type { Baseline } from "@/features/projects/types";
 import { timelineOf } from "@/features/projects/views";

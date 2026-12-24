@@ -17,9 +17,8 @@ import { generateLoginCode, hashLoginCode } from "../src/features/auth/login-cod
 import { DEMO_COMPANIES } from "../src/features/tenant/demo-companies";
 import type { DemoCompany } from "../src/features/tenant/types";
 import { seedTemplate } from "../src/features/demo";
-import { toSeedJson } from "../src/features/company/parse";
+import { toSeedJson, contentOnly } from "../src/features/company/parse";
 import { DEMO_GOALS, DEMO_RULES } from "../src/features/demo/structure";
-import { contentOnly } from "../src/features/demo/content";
 import { rowsFromSeed } from "../src/features/knowledge";
 import { getDb } from "../src/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";

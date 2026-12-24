@@ -9,10 +9,11 @@
 // Linking rules: idea.problem -> problem.id; problem.ideas -> [idea.id]; case.routeId -> route.id;
 // signal.by / proposedBy / members[].name are the names the contributors list counts.
 import { DEMO_CLOCK } from "@/features/clock";
+import { VIEWS } from "@/features/company/empty";
 import type { SeedProject } from "@/features/projects/types";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
 import type {
-  Buddy, Dept, Idea, Initiative, Ledger, Metrics, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase, Stall, ViewCopy, WaitingOn,
+  Buddy, Dept, Idea, Initiative, Ledger, Metrics, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase, Stall, WaitingOn,
 } from "@/features/company/types";
 
 // The two promises the whole page is built around: days to a first answer,
@@ -341,16 +342,6 @@ const METRICS: Metrics = {
   you: { medianWait: '2 d' },
   // Team leader → inbox stats.
   lead: { medianAnswer: '2 d', withinPromise: '10 / 12' }
-};
-
-const VIEWS: Record<string, ViewCopy> = {
-  mine: { title: 'What happened to what you sent', sub: 'Every problem or idea you raised, who is answering it, when they owe you that answer, and what it changed once it shipped.' },
-  inbox: { title: 'Inbox', sub: '' },
-  overview: { title: 'Overview', sub: '' },
-  problems: { title: 'Problems named by employees', sub: 'Root problems clustered from {signals} signals. People choose whether to sign their name.' },
-  ideas: { title: 'Ideas from the organisation', sub: 'Each idea is tagged on three case criteria — strategic fit, urgency and the manager KPI it moves. No score, no ranking of people.' },
-  network: { title: 'Collaboration across departments', sub: 'Every project, the people on it, and where in the company it is waiting. Click a project or a person.' },
-  progress: { title: 'Does the system actually move', sub: 'Twelve months of flow, where ideas stall, and whether people got an answer.' }
 };
 
 // ── Projects (docs/plans/2026-10-15_idea-to-project.md) ─────────────────

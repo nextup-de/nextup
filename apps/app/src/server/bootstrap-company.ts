@@ -12,9 +12,8 @@
 // (no audit.access.entra_tenant row). A value set in the console, or a tenant removed there, stays as it is.
 // Each write has an audit row whose actor is `install`.
 import { isTenantId } from "@/features/auth/entra";
-import { seedTemplate } from "@/features/demo";
-import { contentOnly } from "@/features/demo/content";
-import { toSeedJson } from "@/features/company/parse";
+import { EMPTY_SEED } from "@/features/company/empty";
+import { contentOnly, toSeedJson } from "@/features/company/parse";
 import { markFor } from "@/features/tenant/create";
 import { appendAudit } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";
@@ -44,7 +43,7 @@ export async function bootstrapCompany(env: Record<string, string | undefined> =
           name,
           mark: markFor({ name }),
           stage: "sandbox",
-          seedJson: toSeedJson(contentOnly(seedTemplate("empty"))) as object,
+          seedJson: toSeedJson(contentOnly(EMPTY_SEED)) as object,
           config: { create: {} },
         },
         select: { id: true, entraTenantId: true },

@@ -7,7 +7,7 @@ import { meFor, type Me } from "@/features/auth/identity";
 import { deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { LOCAL_SEED } from "@/features/demo";
-import { seatByLabel } from "@/features/demo/identity";
+import { seatByLabel } from "@/features/company/by-label";
 
 const SEED: ReduceSeed = { cases: LOCAL_SEED.cases.filter((c) => CASES.some((x) => x.id === c.id)), ideas: LOCAL_SEED.ideas, problems: PROBLEMS, routes: LOCAL_SEED.routes, promiseDays: PROMISE_DAYS, seats: LOCAL_SEED.seats };
 

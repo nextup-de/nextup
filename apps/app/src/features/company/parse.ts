@@ -76,3 +76,8 @@ export function isSeed(value: unknown): value is Seed {
 export function toSeedJson(seed: Seed): unknown {
   return JSON.parse(JSON.stringify(seed));
 }
+
+/** What a company stores of a seed: the seed with its structure, goals and spend rule removed; those live in the tables. */
+export function contentOnly(seed: Seed): Seed {
+  return { ...seed, depts: [], people: [], routes: [], seats: [], goals: [], spend: null, clock: DEMO_CLOCK };
+}

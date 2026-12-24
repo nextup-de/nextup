@@ -5,7 +5,7 @@
 // as from the whole log, and the API's single reads equal the entries of its lists (which still read the whole log).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reduce } from "@/features/cases/reducer";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { seedFor } from "@/server/company-seed";
 import { toSeedJson } from "@/features/company/parse";
 import { maySystemAppend, type Inbound } from "@/features/integrations";

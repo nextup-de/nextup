@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { COMPANY_RULE_KEYS, DEFAULT_RULES, MOV_SINCE_KEY, movSinceOf, rowsFromRules, rulesFromRows } from "@/features/knowledge/rules";
 import { LOOP_DEFAULTS, loopRules } from "@/features/loop/rules";

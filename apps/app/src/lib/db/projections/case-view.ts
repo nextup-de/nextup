@@ -7,7 +7,7 @@ import { logFromRows, projectIdOf } from "@/features/cases/persist";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { accessKeys, type VisCtx } from "@/features/cases/visibility";
 import { workdayOf } from "@/features/clock/calendar";
-import { userByLabel, type DemoUser } from "@/features/demo/identity";
+import { userByLabel, type LabelUser } from "@/features/company/by-label";
 import type { Seed } from "@/features/company/types";
 import { loadCalendar } from "../calendar";
 import { getDb } from "../client";
@@ -118,7 +118,7 @@ export async function projectCases(companyId: string, caseIds: string[], now: Da
 /** Old custom raises carry the audience as labels only; give them user ids once. */
 async function backfillAudience(companyId: string, rows: Row[]): Promise<void> {
   const db = getDb();
-  const users: DemoUser[] = await db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true } });
+  const users: LabelUser[] = await db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true } });
   for (const r of rows) {
     if (r.type !== "case.raised") continue;
     const p = r.payload as EventPayload | null;
