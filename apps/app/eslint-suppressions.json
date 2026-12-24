@@ -32,14 +32,6 @@
       "count": 1
     }
   },
-  "src/app/[company]/(app)/settings/sign-in/page.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/app/[company]/floor/sent/page.tsx": {
     "max-len": {
       "count": 1
@@ -4048,14 +4040,6 @@
   "src/lib/db/retention.ts": {
     "max-len": {
       "count": 3
-    }
-  },
-  "src/lib/db/structure-csv.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
     }
   },
   "src/lib/db/support-grants.ts": {
