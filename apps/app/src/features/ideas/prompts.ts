@@ -21,6 +21,10 @@ export function promptContext(free: string, rows: Prompt[]): string {
   return [free.trim(), ...rows.filter((p) => p.label.trim() && p.text.trim()).map((p) => "*" + p.label.trim() + "* " + p.text.trim())].filter(Boolean).join("\n");
 }
 
+/** The text for reading: its "*Label* text" lines as "Label: text", every other line as it is. */
+export const readableLines = (text: string): string =>
+  text.split("\n").map((l) => { const m = /^\s*\*([^*]+)\*\s*(.*)$/.exec(l); return m ? (m[1].trim() + ": " + m[2]).trim() : l; }).join("\n");
+
 // The other way: the row lines become rows, the rest the free line.
 export function splitPrompts(ctx: string): { free: string; rows: Prompt[] } {
   const rows: Prompt[] = [], free: string[] = [];
