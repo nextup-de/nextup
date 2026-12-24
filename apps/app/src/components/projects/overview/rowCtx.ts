@@ -6,7 +6,7 @@ import type { useOverviewPrefs } from "./overviewListPrefs";
 export type Pop = { id: string; kind: "more" | "chip" | "person" } | { id: "sort"; kind: "sort" } | null;
 
 export type RowCtx = {
-  t: T; f: (d: number) => string; today: number; locale: Locale; q: string; ago: (day: number) => string; href: (p: string) => string;
+  t: T; f: (d: number) => string; locale: Locale; q: string; ago: (day: number) => string; href: (p: string) => string;
   pop: Pop; toggle: (p: Pop) => void; setPop: (p: Pop) => void; open: (i: OverviewItem) => void; copy: (i: OverviewItem) => void; copied: string | null;
   prefs: ReturnType<typeof useOverviewPrefs>[0]; setPrefs: ReturnType<typeof useOverviewPrefs>[1];
   items: OverviewItem[]; setPerson: (name: string | null) => void; personLink: (userId: string | null) => string | null;
