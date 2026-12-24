@@ -2541,11 +2541,6 @@
       "count": 2
     }
   },
-  "src/components/shell/NavSearch.tsx": {
-    "max-len": {
-      "count": 19
-    }
-  },
   "src/components/shell/NoSheet.tsx": {
     "max-len": {
       "count": 5
