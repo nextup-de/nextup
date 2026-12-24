@@ -354,37 +354,12 @@
       "count": 6
     }
   },
-  "src/components/dashboard/shared/CaseHistory.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/dashboard/shared/CaseLightbox.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/dashboard/shared/CaseLoop.tsx": {
     "complexity": {
       "count": 1
     },
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/dashboard/shared/CaseQuote.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/dashboard/shared/CaseTiles.tsx": {
-    "max-len": {
-      "count": 4
-    }
-  },
-  "src/components/dashboard/shared/CaseYourMove.tsx": {
-    "max-len": {
-      "count": 7
     }
   },
   "src/components/dashboard/shared/CollabMapCard.tsx": {
@@ -442,11 +417,6 @@
     }
   },
   "src/components/dashboard/shared/TrendFold.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/dashboard/shared/caseDetailTones.ts": {
     "max-len": {
       "count": 2
     }
