@@ -1,8 +1,7 @@
 // Projects shows projects only, for every role (Kevin and Sam, 16 Nov 2026): ideas are raised and followed in the Ideas
 // tab and decided in the Inbox. The Overview, Progress, Collaboration and the sidebar's list draw no idea - only a project
 // an approved idea became, under the project's own title.
-// The flag `overviewList` (Paper "Overview · final + interactions") proposes the opposite for
-// the Overview: open ideas and projects in one list. These tests hold with it off; the last one says what it changes.
+// These tests hold with the flag `overviewList` off; the last one says the same for the list it turns on.
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";

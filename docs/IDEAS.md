@@ -103,8 +103,8 @@ Each bar also lists what is `missing`; the coach asks about the weakest one.
    route-owning role; the case is raised to that desk, and the router's own proposal stays in the payload.
 5. Where the stack runs the brain (`services/brain`, `BRAIN_URL`), the page asks it for the routing
    row and "raised before?" between the server's yes and `case.raised` (`brainProposalAction`).
-   It gets the routing rows (owner's role and department, never a name), the company's cases and
-   known problems, and the idea's title and body - redacted like every model call (names become
+   It gets the routing rows (owner's role and department, never a name), the company's cases (without the
+   `private` and `custom` ones) and known problems, and the idea's title and body - redacted like every model call (names become
    roles, the company's patterns apply; above the ceiling nothing is sent). Its answer is checked against what was sent and
    stored as the proposal (`source: "llm"`, `brain-route-v1`); no answer within `BRAIN_TIMEOUT_MS`,
    or any error, and the keyword row is used as before.
@@ -307,8 +307,9 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
 - A case the author may not open (`features/cases/visibility.ts`) counts for nothing in the studio: its
   title goes to no model on read or coach and comes back in no keyword hint, and the score is computed
   the same way on the message and at publish. So a member's reading finds fewer repeats than a manager's;
-  known problems count for everyone. Routing at publish still compares with every case, and only an ID
-  and a reason come back from it. A reading stored before this rule keeps the titles it named.
+  known problems count for everyone. Routing at publish compares with the whole company's cases, and only an ID
+  and a reason come back from it. A case marked `private` or `custom` is left out there
+  (Kevin, 24 Dec 2026), so routing does not notice a repeat of one; in the studio it counts for someone who may open it. A reading stored before this rule keeps the titles it named.
 - Discarded drafts are deleted after the company's retention period (purged on use, like assistant turns).
 - **Who an idea is posted as** (decision Q1.7). On the last look a member chooses, for this idea, between their
   anonymous handle and their name ("Posted as"). The company preselects one on Settings → Rules (default: the

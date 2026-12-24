@@ -8,15 +8,18 @@ import type { AttachmentRow, JiraIssue, JiraSettings } from "./types";
 
 const ATTACHMENT_LIMIT = 50;
 
-/** The issue keys this project is linked to in Jira (its epic and every step's issue), and the step each belongs to (null: the epic). */
+/**
+ * The issue keys this project is linked to in Jira (its epic and every step's issue), and the step each belongs to (null: the epic).
+ * A stored key that is no issue key is none of them.
+ */
 export function linkedIssues(p: ReducedProject): Map<string, string | null> {
   const out = new Map<string, string | null>();
   const epic = epicKeyOf(p);
-  if (epic) out.set(epic, null);
+  if (isIssueKey(epic)) out.set(epic, null);
   for (const s of p.steps) {
     if (s.dropped) continue;
     const key = issueKeyOf(p, s.id);
-    if (key && !out.has(key)) out.set(key, s.id);
+    if (isIssueKey(key) && !out.has(key)) out.set(key, s.id);
   }
   // A key another project claimed first is not this project's: the same rule the sync uses.
   const index = jiraIndex({ projects: [p] });

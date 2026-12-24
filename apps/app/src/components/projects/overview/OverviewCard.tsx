@@ -22,7 +22,7 @@ export function OverviewCard({ i, ctx }: { i: OverviewItem; ctx: RowCtx }) {
         {pic && <span className={s.coverText}><span className={s.coverStat}>{pic.stat}</span><span className={s.coverHook}>{pic.hook}</span></span>}
         <span className={s.coverMore}><More i={i} ctx={ctx} /></span>
       </div>
-      <GlideTitle className={s.cardTitle} href={ctx.href(i.path)} label={(i.key ? i.key + " " : "") + i.title}><Marked text={i.title} q={ctx.q} /></GlideTitle>
+      <GlideTitle className={s.cardTitle} href={ctx.href(i.path)} label={i.key + " " + i.title}><Marked text={i.title} q={ctx.q} /></GlideTitle>
       <span className={s.cardMeta}>
         <span className={s.cardWho}>
           <Face name={i.desk.name} you={i.desk.you} small />

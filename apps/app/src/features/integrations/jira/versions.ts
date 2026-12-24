@@ -18,6 +18,7 @@ import { isSystemActor } from "@/features/integrations";
 import { hash36 } from "@/lib/utils/hash";
 import { isOpenProject, issueKeyOf, jiraIndex, syncMode } from "./map";
 import type { SeqEvent } from "./plan";
+import { isIssueKey } from "./settings";
 import type { JiraDayClock, JiraIssue, JiraSettings, JiraVersion, JiraVersionPatch } from "./types";
 
 type Projects = { projects: readonly ReducedProject[] };
@@ -104,11 +105,17 @@ const titleOf = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE)
 const noteOf = (s: string) => nl(s).trim().slice(0, MAX_NOTE);
 /** The suffix that keeps a version name unique when its title is taken: stable per project and milestone. */
 const suffixOf = (projectId: string, milestoneId: string) => ` (${hash36(`${projectId}:${milestoneId}`).slice(0, 6)})`;
-const encoded = (title: string, projectId: string, milestoneId: string) => (titleOf(title).slice(0, MAX_VERSION_NAME - 10) + suffixOf(projectId, milestoneId)).slice(0, MAX_VERSION_NAME);
+/** The title with that suffix, inside Jira's length. */
+function encoded(title: string, projectId: string, milestoneId: string): string {
+  const short = titleOf(title).slice(0, MAX_VERSION_NAME - 10);
+  return (short + suffixOf(projectId, milestoneId)).slice(0, MAX_VERSION_NAME);
+}
 const lower = (s: string) => s.trim().toLowerCase();
 
 /** The name to write: the title, or the title with the deterministic suffix when another version already has that name. */
-function nameFor(title: string, projectId: string, milestoneId: string, versions: readonly JiraVersion[], selfId: string | null, reserved: ReadonlySet<string>): string {
+function nameFor(
+  title: string, projectId: string, milestoneId: string, versions: readonly JiraVersion[], selfId: string | null, reserved: ReadonlySet<string>,
+): string {
   const plain = titleOf(title);
   const taken = reserved.has(lower(plain)) || versions.some((v) => v.id !== selfId && lower(v.name) === lower(plain));
   return taken ? encoded(title, projectId, milestoneId) : plain;
@@ -123,20 +130,26 @@ function titleFromName(name: string, m: Milestone, projectId: string): string {
   return nameMatches(m.title, name, projectId, m.id) ? m.title : titleOf(name);
 }
 
+/** Does the version start, or release, on another day than the milestone? */
+const startDiffers = (m: Milestone, v: JiraVersion, clock: ClockIn): boolean =>
+  m.startDay === null ? !!v.startDate : !v.startDate || !sameDay(v.startDate, m.startDay, clock);
+const dueDiffers = (m: Milestone, v: JiraVersion, clock: ClockIn): boolean => !v.releaseDate || !sameDay(v.releaseDate, m.dueDay, clock);
+
 /** Do a milestone and its version differ in any mapped field? Marker stripped, title and note normalized, dates in day space. */
 export function versionDiffers(m: Milestone, v: JiraVersion, clock: ClockIn): boolean {
   const mk = markerOf(v.description);
   if (!nameMatches(m.title, v.name, mk?.projectId ?? null, mk?.milestoneId ?? null)) return true;
   if (noteOf(stripMarker(v.description)) !== noteOf(m.note)) return true;
-  if (m.startDay === null ? !!v.startDate : !v.startDate || !sameDay(v.startDate, m.startDay, clock)) return true;
-  if (!v.releaseDate || !sameDay(v.releaseDate, m.dueDay, clock)) return true;
-  return v.released !== m.shipped;
+  return startDiffers(m, v, clock) || dueDiffers(m, v, clock) || v.released !== m.shipped;
 }
 
 // ---- Jobs and results ---------------------------------------------------------------------------------
 
 export type VersionJob =
-  | { kind: "create"; milestoneId: string; projectId: string; name: string; description: string; startDate: string | null; releaseDate: string; released: boolean }
+  | {
+    kind: "create"; milestoneId: string; projectId: string;
+    name: string; description: string; startDate: string | null; releaseDate: string; released: boolean;
+  }
   | { kind: "adopt"; milestoneId: string; projectId: string; version: JiraVersion }
   | { kind: "update"; seq: number; milestoneId: string; projectId: string; versionId: string; patch: JiraVersionPatch }
   | { kind: "archive"; seq: number; projectId: string; milestoneId: string; versionId: string }
@@ -158,12 +171,20 @@ export type VersionPushPlan = {
 export type HeldWrite = { projectId: string; milestoneId: string; op: "create" | "update"; why: "permission" | "cap" };
 
 type PushOpts = { enabledAt: Date | null; cal?: CalendarSpec; clock?: JiraDayClock; administer: boolean; maxWrites?: number };
-const clockOf = (o: { cal?: CalendarSpec; clock?: JiraDayClock }): JiraDayClock => o.clock ?? { mode: "workdays", calendar: o.cal ?? { region: "DE", workdays: [1, 2, 3, 4, 5], extraHolidays: [], extraWorkdays: [] } };
+const DEFAULT_CAL: CalendarSpec = { region: "DE", workdays: [1, 2, 3, 4, 5], extraHolidays: [], extraWorkdays: [] };
+const clockOf = (o: { cal?: CalendarSpec; clock?: JiraDayClock }): JiraDayClock => o.clock ?? { mode: "workdays", calendar: o.cal ?? DEFAULT_CAL };
 
 const FIELDS = ["title", "note", "startDay", "dueDay", "shipped"] as const;
 type Field = (typeof FIELDS)[number];
 const ownedLink = (m: Milestone) => (m.external?.mode === "owned" ? m.external : null);
 
+/** The version's marker names exactly this milestone of this project: only then may we write to it. */
+function marksMilestone(v: JiraVersion, projectId: string, milestoneId: string): boolean {
+  const mark = markerOf(v.description);
+  return mark?.projectId === projectId && mark.milestoneId === milestoneId;
+}
+/** "Milestone "Pilot" (p_1)", as the warnings name it. */
+const named = (m: { title: string }, p: { id: string }): string => `milestone "${m.title}" (${p.id})`;
 
 /** What one push round collects while it walks the projects; `finishPush` turns it into the plan. */
 type PushRun = {
@@ -201,26 +222,49 @@ function pushRun(versions: readonly JiraVersion[], state: Projects, clock: JiraD
   };
 }
 
+/** A milestone's dates as Jira takes them, or null when it has none it could take. */
+function versionDates(m: Milestone, clock: JiraDayClock): { startDate: string | null; releaseDate: string } | null {
+  const releaseDate = dateOfDay(m.dueDay, clock);
+  if (!releaseDate) return null;
+  if (m.startDay === null) return { startDate: null, releaseDate };
+  const startDate = dateOfDay(m.startDay, clock);
+  return startDate && m.startDay <= m.dueDay ? { startDate, releaseDate } : null;
+}
+
+/** A version that already carries the milestone's marker: the first unclaimed one is taken over. True when there is nothing to create. */
+function adoptMarked(run: PushRun, p: ReducedProject, m: Milestone): boolean {
+  const marked = run.versions.filter((v) => marksMilestone(v, p.id, m.id));
+  if (!marked.length) return false;
+  const about = `Milestone "${m.title}" of ${p.id}`;
+  if (marked.length > 1) run.warn(`${about}: more than one Jira version carries its marker; the first is used.`);
+  const free = marked.find((v) => !run.claimed.has(v.id));
+  if (free) {
+    run.adopts.push({ kind: "adopt", milestoneId: m.id, projectId: p.id, version: free });
+    run.claimed.add(free.id);
+  } else {
+    run.warn(`${about}: its marked Jira version is linked to another milestone; nothing is written.`);
+  }
+  return true;
+}
+
 /** Creates and adoptions: from the state, so a lost create response is found again by its marker. */
 function planCreates(run: PushRun, p: ReducedProject) {
-  const { versions, clock, warn } = run;
   for (const m of p.milestones) {
-    if (m.external) continue;
-    const marked = versions.filter((v) => { const k = markerOf(v.description); return k?.projectId === p.id && k.milestoneId === m.id; });
-    const free = marked.filter((v) => !run.claimed.has(v.id));
-    if (marked.length > 1) warn(`Milestone "${m.title}" of ${p.id}: more than one Jira version carries its marker; the first is used.`);
-    if (free.length) { run.adopts.push({ kind: "adopt", milestoneId: m.id, projectId: p.id, version: free[0] }); run.claimed.add(free[0].id); continue; }
-    if (marked.length) { warn(`Milestone "${m.title}" of ${p.id}: its marked Jira version is linked to another milestone; nothing is written.`); continue; }
-    const releaseDate = dateOfDay(m.dueDay, clock);
-    const startDate = m.startDay === null ? null : dateOfDay(m.startDay, clock);
-    if (!releaseDate || (m.startDay !== null && !startDate) || (m.startDay !== null && m.startDay > m.dueDay)) {
-      warn(`Milestone "${m.title}" of ${p.id} has no usable dates, so no Jira version is created for it.`);
+    if (m.external || adoptMarked(run, p, m)) continue;
+    const dates = versionDates(m, run.clock);
+    if (!dates) {
+      run.warn(`Milestone "${m.title}" of ${p.id} has no usable dates, so no Jira version is created for it.`);
       continue;
     }
-    if (!run.administer) { run.missingAdmin = true; run.held.push({ projectId: p.id, milestoneId: m.id, op: "create", why: "permission" }); continue; }
-    const name = nameFor(m.title, p.id, m.id, versions, null, run.reserved);
+    if (!run.administer) {
+      run.missingAdmin = true;
+      run.held.push({ projectId: p.id, milestoneId: m.id, op: "create", why: "permission" });
+      continue;
+    }
+    const name = nameFor(m.title, p.id, m.id, run.versions, null, run.reserved);
     run.reserved.add(lower(name));
-    run.creates.push({ kind: "create", milestoneId: m.id, projectId: p.id, name, description: withMarker(noteOf(m.note), p.id, m.id), startDate, releaseDate, released: m.shipped });
+    const description = withMarker(noteOf(m.note), p.id, m.id);
+    run.creates.push({ kind: "create", milestoneId: m.id, projectId: p.id, name, description, ...dates, released: m.shipped });
   }
 }
 
@@ -240,20 +284,31 @@ function fieldEdits(mine: readonly SeqEvent[]) {
   return { lastField, linkSeq };
 }
 
+/** The changed days of the patch; dates Jira cannot take are warned about and left out. */
+function datePatch(run: PushRun, p: ReducedProject, m: Milestone, v: JiraVersion, fields: ReadonlySet<Field>): JiraVersionPatch {
+  const { clock } = run;
+  const [start, due] = [fields.has("startDay"), fields.has("dueDay")];
+  if (!start && !due) return {};
+  const dates = versionDates(m, clock);
+  if (!dates) {
+    run.warn(`Milestone "${m.title}" (${p.id}) has dates Jira cannot take; they are not sent.`);
+    return {};
+  }
+  return {
+    ...(start && startDiffers(m, v, clock) ? { startDate: dates.startDate } : {}),
+    ...(due && dueDiffers(m, v, clock) ? { releaseDate: dates.releaseDate } : {}),
+  };
+}
+
 /** The fields of `fields` where the milestone and its version differ, as a version patch. */
 function patchFor(run: PushRun, p: ReducedProject, m: Milestone, v: JiraVersion, fields: ReadonlySet<Field>): JiraVersionPatch {
-  const { clock } = run;
   const patch: JiraVersionPatch = {};
-  if (fields.has("title") && !nameMatches(m.title, v.name, p.id, m.id)) patch.name = nameFor(m.title, p.id, m.id, run.versions, v.id, run.reserved);
-  if (fields.has("note") && noteOf(stripMarker(v.description)) !== noteOf(m.note)) patch.description = withMarker(noteOf(m.note), p.id, m.id);
-  const dueDate = dateOfDay(m.dueDay, clock);
-  const startDate = m.startDay === null ? null : dateOfDay(m.startDay, clock);
-  const datesOk = !!dueDate && (m.startDay === null || (!!startDate && m.startDay <= m.dueDay));
-  if ((fields.has("startDay") || fields.has("dueDay")) && !datesOk) run.warn(`Milestone "${m.title}" (${p.id}) has dates Jira cannot take; they are not sent.`);
-  if (datesOk) {
-    if (fields.has("startDay") && (m.startDay === null ? !!v.startDate : !v.startDate || !sameDay(v.startDate, m.startDay, clock))) patch.startDate = startDate;
-    if (fields.has("dueDay") && (!v.releaseDate || !sameDay(v.releaseDate, m.dueDay, clock))) patch.releaseDate = dueDate;
+  const [note, noteInJira] = [noteOf(m.note), noteOf(stripMarker(v.description))];
+  if (fields.has("title") && !nameMatches(m.title, v.name, p.id, m.id)) {
+    patch.name = nameFor(m.title, p.id, m.id, run.versions, v.id, run.reserved);
   }
+  if (fields.has("note") && noteInJira !== note) patch.description = withMarker(note, p.id, m.id);
+  Object.assign(patch, datePatch(run, p, m, v, fields));
   if (fields.has("shipped") && v.released !== m.shipped) patch.released = m.shipped;
   return patch;
 }
@@ -264,17 +319,28 @@ function planUpdates(run: PushRun, p: ReducedProject, mine: readonly SeqEvent[])
   for (const m of p.milestones) {
     const link = ownedLink(m);
     if (!link) continue;
-    const pending = [...(lastField.get(m.id) ?? [])].filter(([, e]) => !isSystemActor(e.actor) && e.seq > (linkSeq.get(m.id) ?? 0));
+    const linkedAt = linkSeq.get(m.id) ?? 0;
+    const pending = [...(lastField.get(m.id) ?? [])].filter(([, e]) => !isSystemActor(e.actor) && e.seq > linkedAt);
     if (!pending.length) continue;
     const v = run.byId.get(link.key);
-    if (!v) { run.warn(`The Jira version of milestone "${m.title}" (${p.id}) is gone from Jira; it is not recreated.`); continue; }
-    const mk = markerOf(v.description);
-    if (!mk || mk.projectId !== p.id || mk.milestoneId !== m.id) { run.warn(`Milestone "${m.title}" (${p.id}) no longer owns its Jira version; nothing is written.`); continue; }
+    if (!v) {
+      run.warn(`The Jira version of ${named(m, p)} is gone from Jira; it is not recreated.`);
+      continue;
+    }
+    if (!marksMilestone(v, p.id, m.id)) {
+      run.warn(`Milestone "${m.title}" (${p.id}) no longer owns its Jira version; nothing is written.`);
+      continue;
+    }
     const patch = patchFor(run, p, m, v, new Set(pending.map(([f]) => f)));
     if (!Object.keys(patch).length) continue;
     run.pendingMilestones.add(m.id);
     const seq = Math.min(...pending.map(([, e]) => e.seq));
-    if (!run.administer) { run.missingAdmin = true; run.noAdmin.push(seq); run.held.push({ projectId: p.id, milestoneId: m.id, op: "update", why: "permission" }); continue; }
+    if (!run.administer) {
+      run.missingAdmin = true;
+      run.noAdmin.push(seq);
+      run.held.push({ projectId: p.id, milestoneId: m.id, op: "update", why: "permission" });
+      continue;
+    }
     if (patch.name) run.reserved.add(lower(patch.name));
     run.writes.push({ kind: "update", seq, milestoneId: m.id, projectId: p.id, versionId: v.id, patch });
   }
@@ -288,30 +354,50 @@ function planArchives(run: PushRun, p: ReducedProject, mine: readonly SeqEvent[]
     if (!t?.external || t.external.mode !== "owned") continue;
     const v = run.byId.get(t.external.key);
     if (!v || v.archived) continue;
-    const mk = markerOf(v.description);
-    if (!mk || mk.projectId !== p.id || mk.milestoneId !== t.id) { run.warn(`The Jira version of removed milestone "${t.title}" (${p.id}) is not marked for it; it is left alone.`); continue; }
+    if (!marksMilestone(v, p.id, t.id)) {
+      run.warn(`The Jira version of removed ${named(t, p)} is not marked for it; it is left alone.`);
+      continue;
+    }
     if (!run.administer) { run.missingAdmin = true; run.noAdmin.push(e.seq); continue; }
     run.writes.push({ kind: "archive", seq: e.seq, projectId: p.id, milestoneId: t.id, versionId: v.id });
   }
 }
 
+/** Per step, the last event that chose its milestone. */
+function lastMilestoneChoice(mine: readonly SeqEvent[]): Map<string, SeqEvent> {
+  const last = new Map<string, SeqEvent>();
+  for (const e of mine) {
+    const { stepId, milestoneId } = e.payload;
+    if (e.type === "project.step.edited" && stepId && milestoneId !== undefined) last.set(stepId, e);
+  }
+  return last;
+}
+
 /** Fix versions: a person's last milestone choice on a step, once the issue and the version are both linked. */
 function planFixVersions(run: PushRun, p: ReducedProject, mine: readonly SeqEvent[], creating: boolean) {
   const mappedVersionIds = p.milestones.flatMap((m) => (m.external ? [m.external.key] : []));
-  const lastStep = new Map<string, SeqEvent>();
-  for (const e of mine) if (e.type === "project.step.edited" && e.payload.stepId && e.payload.milestoneId !== undefined) lastStep.set(e.payload.stepId, e);
-  for (const [stepId, e] of lastStep) {
+  for (const [stepId, e] of lastMilestoneChoice(mine)) {
     if (isSystemActor(e.actor) || !p.steps.some((s) => s.id === stepId)) continue;
     const issueKey = issueKeyOf(p, stepId);
-    const target = e.payload.milestoneId === null || e.payload.milestoneId === undefined ? null : p.milestones.find((m) => m.id === e.payload.milestoneId) ?? undefined;
+    if (issueKey !== null && !isIssueKey(issueKey)) continue; // no issue key, typed by hand: no issue to tag, and nothing to wait for
+    const chosen = e.payload.milestoneId ?? null;
+    const target = chosen === null ? null : p.milestones.find((m) => m.id === chosen);
     if (target === undefined) continue; // the milestone is gone: its removal cleared the step
     // Without a create to wait for (a linked project), an unlinked milestone never gets a version: nothing to hold for.
-    if (target && !target.external && !creating) continue;
-    if (!issueKey || (target && !target.external)) { run.pendingSteps.add(stepId); run.deferred.push(e.seq); continue; }
+    const unlinked = target !== null && !target.external;
+    if (unlinked && !creating) continue;
+    if (!issueKey || unlinked) {
+      run.pendingSteps.add(stepId);
+      run.deferred.push(e.seq);
+      continue;
+    }
     let versionId: string | null = null;
     if (target?.external) {
       const v = run.byId.get(target.external.key);
-      if (!v || v.archived) { run.warn(`The Jira version of milestone "${target.title}" (${p.id}) is ${v ? "archived" : "gone"}; step ${stepId} is not tagged with it.`); continue; }
+      if (!v || v.archived) {
+        run.warn(`The Jira version of ${named(target, p)} is ${v ? "archived" : "gone"}; step ${stepId} is not tagged with it.`);
+        continue;
+      }
       versionId = v.id;
     }
     run.pendingSteps.add(stepId);
@@ -319,21 +405,28 @@ function planFixVersions(run: PushRun, p: ReducedProject, mine: readonly SeqEven
   }
 }
 
+const NO_ADMIN = "Jira does not let the integration account change versions: it needs the Administer Projects permission. "
+  + "Versions are read, not written.";
+
 /** The plan: creates first (from the state), then edits and archives in log order; the cap counts these only. */
 function finishPush(run: PushRun, cap: number): VersionPushPlan {
   const { creates, deferred, pendingMilestones, held } = run;
-  if (run.missingAdmin) run.warn("Jira does not let the integration account change versions: it needs the Administer Projects permission. Versions are read, not written.");
+  if (run.missingAdmin) run.warn(NO_ADMIN);
   const ordered = [...run.writes].sort((a, b) => a.seq - b.seq);
   const room = Math.max(0, cap - creates.length);
-  const kept = creates.slice(0, cap);
-  const keptWrites = ordered.slice(0, room);
-  for (const w of ordered.slice(room)) deferred.push(w.seq);
-  deferred.push(...run.noAdmin);
-  // A step whose milestone edit was dropped by the cap stays pending as well.
+  const [kept, droppedCreates] = [creates.slice(0, cap), creates.slice(cap)];
+  const [keptWrites, dropped] = [ordered.slice(0, room), ordered.slice(room)];
+  deferred.push(...dropped.map((w) => w.seq), ...run.noAdmin);
   const all = deferred.length ? Math.min(...deferred) : null;
-  for (const w of ordered.slice(room)) if (w.kind === "update") pendingMilestones.add(w.milestoneId);
-  for (const c of creates.slice(cap)) if (c.kind === "create") held.push({ projectId: c.projectId, milestoneId: c.milestoneId, op: "create", why: "cap" });
-  for (const w of ordered.slice(room)) if (w.kind === "update") held.push({ projectId: w.projectId, milestoneId: w.milestoneId, op: "update", why: "cap" });
+  const heldByCap = (w: { projectId: string; milestoneId: string }, op: HeldWrite["op"]) =>
+    held.push({ projectId: w.projectId, milestoneId: w.milestoneId, op, why: "cap" });
+  for (const c of droppedCreates) if (c.kind === "create") heldByCap(c, "create");
+  for (const w of dropped) {
+    if (w.kind !== "update") continue;
+    // A step whose milestone edit was dropped by the cap stays pending as well.
+    pendingMilestones.add(w.milestoneId);
+    heldByCap(w, "update");
+  }
   return {
     jobs: [...kept, ...run.adopts, ...keptWrites, ...run.fixes],
     warnings: run.warnings,
@@ -343,11 +436,18 @@ function finishPush(run: PushRun, cap: number): VersionPushPlan {
   };
 }
 
-export function planVersionPush(state: Projects, versions: readonly JiraVersion[], events: readonly SeqEvent[], settings: JiraSettings, opts: PushOpts): VersionPushPlan {
+export function planVersionPush(
+  state: Projects, versions: readonly JiraVersion[], events: readonly SeqEvent[], settings: JiraSettings, opts: PushOpts,
+): VersionPushPlan {
   const run = pushRun(versions, state, clockOf(opts), opts.administer);
   const enabledAt = opts.enabledAt ? opts.enabledAt.getTime() : null;
   const byProject = new Map<string, SeqEvent[]>();
-  for (const e of events) if (e.target && e.type.startsWith("project.")) (byProject.get(e.target) ?? byProject.set(e.target, []).get(e.target)!).push(e);
+  for (const e of events) {
+    if (!e.target || !e.type.startsWith("project.")) continue;
+    const mine = byProject.get(e.target);
+    if (mine) mine.push(e);
+    else byProject.set(e.target, [e]);
+  }
 
   for (const p of state.projects) {
     // "sync" creates and adopts versions for its milestones. "linked" (the default for a project that does not sync, seed projects
@@ -379,7 +479,10 @@ export type VersionPullPlan = { events: VersionPullEvent[]; warnings: string[] }
 
 type PullOpts = { enabledAt: Date | null; cal?: CalendarSpec; clock?: JiraDayClock; pending?: { milestones?: readonly string[]; steps?: readonly string[] } };
 
-const versionUrl = (s: Pick<JiraSettings, "siteUrl" | "projectKey">, id: string) => `${s.siteUrl.replace(/\/+$/, "")}/projects/${s.projectKey}/versions/${id}`;
+function versionUrl(s: Pick<JiraSettings, "siteUrl" | "projectKey">, id: string): string {
+  const site = s.siteUrl.replace(/\/+$/, "");
+  return `${site}/projects/${s.projectKey}/versions/${id}`;
+}
 
 /** What one pull round reads and collects. */
 type PullRun = {
@@ -397,20 +500,40 @@ type PullRun = {
 
 /** The version's start and release as day numbers, or null (with a warning) when they cannot be used. */
 function pulledDays(run: PullRun, m: Milestone, v: JiraVersion): { start: number | null; due: number } | null {
-  const { clock, warn } = run;
-  let start: number | null = m.startDay;
-  let due = m.dueDay;
-  let ok = true;
-  if (v.startDate) {
-    const d = dayOfDate(v.startDate, clock);
-    if (d === null) { warn(`Jira version "${v.name}" has a start date NextUp cannot place; it is skipped.`); ok = false; } else start = d;
-  } else start = null;
-  if (v.releaseDate) {
-    const d = dayOfDate(v.releaseDate, clock);
-    if (d === null) { warn(`Jira version "${v.name}" has a release date NextUp cannot place; it is skipped.`); ok = false; } else due = d;
-  } else if (m.dueDay !== undefined) { warn(`Jira version "${v.name}" has no release date; the milestone keeps its due day.`); ok = false; }
-  if (ok && start !== null && start > due) { warn(`Jira version "${v.name}" ends before it starts; its dates are skipped.`); ok = false; }
-  return ok ? { start, due } : null;
+  const about = `Jira version "${v.name}"`;
+  const start = v.startDate ? dayOfDate(v.startDate, run.clock) : null;
+  const due = v.releaseDate ? dayOfDate(v.releaseDate, run.clock) : null;
+  const startLost = !!v.startDate && start === null;
+  if (startLost) run.warn(`${about} has a start date NextUp cannot place; it is skipped.`);
+  if (v.releaseDate && due === null) run.warn(`${about} has a release date NextUp cannot place; it is skipped.`);
+  if (!v.releaseDate) run.warn(`${about} has no release date; the milestone keeps its due day.`);
+  if (startLost || due === null) return null;
+  if (start !== null && start > due) {
+    run.warn(`${about} ends before it starts; its dates are skipped.`);
+    return null;
+  }
+  return { start, due };
+}
+
+/** The marker does not fit the link: an owned version must name this milestone, an imported one no other project. */
+function markedForAnother(v: JiraVersion, p: ReducedProject, m: Milestone): boolean {
+  if (m.external?.mode === "owned") return !marksMilestone(v, p.id, m.id);
+  const mark = markerOf(v.description);
+  return mark !== null && mark.projectId !== p.id;
+}
+
+/** What changed in Jira on a linked version, as the payload of an edit; the milestone's id alone when nothing did. */
+function pulledEdit(run: PullRun, p: ReducedProject, m: Milestone, v: JiraVersion): EventPayload {
+  const payload: EventPayload = { milestoneId: m.id };
+  const title = titleFromName(v.name, m, p.id);
+  if (title && title !== m.title) payload.title = title;
+  const note = noteOf(stripMarker(v.description));
+  if (note !== noteOf(m.note)) payload.note = note;
+  const days = pulledDays(run, m, v);
+  if (days && days.start !== m.startDay) payload.startDay = days.start;
+  if (days && days.due !== m.dueDay) payload.dueDay = days.due;
+  if (v.released !== m.shipped) payload.shipped = v.released;
+  return payload;
 }
 
 /** Existing links: fields that changed in Jira, only where nothing of ours is pending. */
@@ -420,66 +543,87 @@ function pullLinkedEdits(run: PullRun, state: Projects, pendingM: ReadonlySet<st
     for (const m of p.milestones) {
       if (!m.external) continue;
       const v = run.byId.get(m.external.key);
-      if (!v) { run.warn(`The Jira version of milestone "${m.title}" (${p.id}) is gone from Jira; the milestone stays as it is.`); continue; }
-      const mk = markerOf(v.description);
-      if (m.external.mode === "owned" ? !mk || mk.projectId !== p.id || mk.milestoneId !== m.id : !!mk && mk.projectId !== p.id) {
-        run.warn(`The Jira version of milestone "${m.title}" (${p.id}) is marked for another milestone; it is not read.`);
+      if (!v) {
+        run.warn(`The Jira version of ${named(m, p)} is gone from Jira; the milestone stays as it is.`);
+        continue;
+      }
+      if (markedForAnother(v, p, m)) {
+        run.warn(`The Jira version of ${named(m, p)} is marked for another milestone; it is not read.`);
         continue;
       }
       if (pendingM.has(m.id) || !versionDiffers(m, v, run.clock)) continue;
-      const payload: EventPayload = { milestoneId: m.id };
-      const title = titleFromName(v.name, m, p.id);
-      if (title && title !== m.title) payload.title = title;
-      const note = noteOf(stripMarker(v.description));
-      if (note !== noteOf(m.note)) payload.note = note;
-      const days = pulledDays(run, m, v);
-      if (days) {
-        if (days.start !== m.startDay) payload.startDay = days.start;
-        if (days.due !== m.dueDay) payload.dueDay = days.due;
-      }
-      if (v.released !== m.shipped) payload.shipped = v.released;
-      if (Object.keys(payload).length > 1) {
-        run.events.push({ type: "project.milestone.edited", target: p.id, payload, idemKey: syncIdemKey("version", [p.id, v.id, "edit", String(p.history.length), hash36(JSON.stringify(payload))]) });
-      }
+      const payload = pulledEdit(run, p, m, v);
+      if (Object.keys(payload).length === 1) continue;
+      const revision = [String(p.history.length), hash36(JSON.stringify(payload))];
+      run.events.push({
+        type: "project.milestone.edited", target: p.id, payload, idemKey: syncIdemKey("version", [p.id, v.id, "edit", ...revision]),
+      });
     }
   }
 }
 
+/** The project's milestones, present and removed: a version of either is never imported a second time. */
+const everyMilestone = (p: ReducedProject) => [...p.milestones, ...(p.milestoneTombstones ?? [])];
+
+/** The first and last day of a version to import, or null (with a warning) when it cannot be a milestone. */
+function importDays(run: PullRun, v: JiraVersion): { startDay: number | null; dueDay: number } | null {
+  const about = `Jira version "${v.name}"`;
+  if (!v.releaseDate) {
+    run.warn(`${about} has no release date, so it is not a milestone.`);
+    return null;
+  }
+  const dueDay = dayOfDate(v.releaseDate, run.clock);
+  const startDay = v.startDate ? dayOfDate(v.startDate, run.clock) : null;
+  const startLost = !!v.startDate && startDay === null;
+  if (dueDay === null || startLost || (startDay !== null && startDay > dueDay)) {
+    run.warn(`${about} has dates NextUp cannot use; it is not a milestone.`);
+    return null;
+  }
+  return { startDay, dueDay };
+}
+
+/** One version comes in as a milestone of the project; a released one is shipped right after. */
+function importVersion(run: PullRun, p: ReducedProject, v: JiraVersion) {
+  const title = titleOf(v.name);
+  const days = title ? importDays(run, v) : null;
+  if (!days) return;
+  const id = jiraMilestoneId(p.id, v.id);
+  if (everyMilestone(p).some((m) => m.id === id)) return;
+  run.importing.add(`${p.id}:${v.id}`);
+  const note = noteOf(stripMarker(v.description));
+  run.events.push({
+    type: "project.milestone.added", target: p.id,
+    payload: {
+      milestoneId: id, title, dueDay: days.dueDay,
+      ...(days.startDay !== null ? { startDay: days.startDay } : {}), ...(note ? { note } : {}),
+      external: { system: "jira", key: v.id, url: versionUrl(run.settings, v.id), mode: "imported" },
+    },
+    idemKey: syncIdemKey("version", [p.id, v.id]),
+  });
+  if (!v.released) return;
+  run.events.push({
+    type: "project.milestone.edited", target: p.id, payload: { milestoneId: id, shipped: true },
+    idemKey: syncIdemKey("version", [p.id, v.id, "shipped"]),
+  });
+}
+
 /** New versions: only those a fix version of a synced issue of that project names. */
 function pullNewVersions(run: PullRun, issues: readonly JiraIssue[]) {
-  const { clock, warn, importing } = run;
-  const seenMissingDate = new Set<string>();
   for (const issue of issues) {
     const ref = run.index.get(issue.key);
     const p = ref ? run.projects.get(ref.projectId) : undefined;
     if (!p || !ref?.stepId || syncMode(p, run.settings, run.enabledAt) === "off" || !isOpenProject(p)) continue;
     for (const fv of issue.fields.fixVersions ?? []) {
-      if (importing.has(`${p.id}:${fv.id}`) || p.milestones.some((m) => m.external?.key === fv.id) || (p.milestoneTombstones ?? []).some((t) => t.external?.key === fv.id)) continue;
+      if (run.importing.has(`${p.id}:${fv.id}`) || everyMilestone(p).some((m) => m.external?.key === fv.id)) continue;
       const v = run.byId.get(fv.id);
       if (!v || v.archived) continue;
-      const mk = markerOf(v.description);
-      if (mk) {
-        if (mk.projectId !== p.id) warn(`Jira version "${v.name}" belongs to another NextUp project; it is not shown here and its fix versions on ${issue.key} stay as they are.`);
-        continue; // ours (the push adopts it) or someone else's: never imported
+      const mark = markerOf(v.description);
+      if (mark && mark.projectId !== p.id) {
+        const left = `it is not shown here and its fix versions on ${issue.key} stay as they are.`;
+        run.warn(`Jira version "${v.name}" belongs to another NextUp project; ${left}`);
       }
-      const title = titleOf(v.name);
-      if (!title) continue;
-      if (!v.releaseDate) { if (!seenMissingDate.has(v.id)) { seenMissingDate.add(v.id); warn(`Jira version "${v.name}" has no release date, so it is not a milestone.`); } continue; }
-      const dueDay = dayOfDate(v.releaseDate, clock);
-      const startDay = v.startDate ? dayOfDate(v.startDate, clock) : null;
-      if (dueDay === null || (v.startDate && startDay === null) || (startDay !== null && startDay > dueDay)) { warn(`Jira version "${v.name}" has dates NextUp cannot use; it is not a milestone.`); continue; }
-      const id = jiraMilestoneId(p.id, v.id);
-      if (p.milestones.some((m) => m.id === id) || (p.milestoneTombstones ?? []).some((t) => t.id === id)) continue;
-      importing.add(`${p.id}:${v.id}`);
-      const note = noteOf(stripMarker(v.description));
-      run.events.push({
-        type: "project.milestone.added", target: p.id,
-        payload: { milestoneId: id, title, dueDay, ...(startDay !== null ? { startDay } : {}), ...(note ? { note } : {}), external: { system: "jira", key: v.id, url: versionUrl(run.settings, v.id), mode: "imported" } },
-        idemKey: syncIdemKey("version", [p.id, v.id]),
-      });
-      if (v.released) {
-        run.events.push({ type: "project.milestone.edited", target: p.id, payload: { milestoneId: id, shipped: true }, idemKey: syncIdemKey("version", [p.id, v.id, "shipped"]) });
-      }
+      // Marked: ours (the push adopts it) or someone else's, never imported.
+      if (!mark) importVersion(run, p, v);
     }
   }
 }
@@ -491,8 +635,9 @@ function pullStepMilestones(run: PullRun, issues: readonly JiraIssue[], pendingS
     const p = ref ? run.projects.get(ref.projectId) : undefined;
     const step = p && ref?.stepId ? p.steps.find((s) => s.id === ref.stepId) : undefined;
     // fixVersions absent = the field was not asked for: that is not a clear.
-    if (!p || !step || issue.fields.fixVersions === undefined || syncMode(p, run.settings, run.enabledAt) === "off" || pendingS.has(step.id)) continue;
     const fvs = issue.fields.fixVersions;
+    if (!p || !step || fvs === undefined) continue;
+    if (syncMode(p, run.settings, run.enabledAt) === "off" || pendingS.has(step.id)) continue;
     // A version the round is only now importing is not yet a milestone: wait for the next round rather than clear.
     if (fvs.some((fv) => run.importing.has(`${p.id}:${fv.id}`))) continue;
     // Data-preserving: the pull only ever moves a step to another milestone of its project that the issue's fix version maps to.
@@ -509,13 +654,20 @@ function pullStepMilestones(run: PullRun, issues: readonly JiraIssue[], pendingS
   }
 }
 
-export function planVersionPull(state: Projects, versions: readonly JiraVersion[], issues: readonly JiraIssue[], settings: JiraSettings, opts: PullOpts): VersionPullPlan {
+export function planVersionPull(
+  state: Projects, versions: readonly JiraVersion[], issues: readonly JiraIssue[], settings: JiraSettings, opts: PullOpts,
+): VersionPullPlan {
   const warnings: string[] = [];
   const run: PullRun = {
-    settings, clock: clockOf(opts), enabledAt: opts.enabledAt ? opts.enabledAt.getTime() : null, events: [],
+    settings,
+    clock: clockOf(opts),
+    enabledAt: opts.enabledAt ? opts.enabledAt.getTime() : null,
+    events: [],
     warn: (w) => { if (!warnings.includes(w)) warnings.push(w); },
-    byId: new Map(versions.map((v) => [v.id, v])), projects: new Map(state.projects.map((p) => [p.id, p])),
-    index: jiraIndex(state), importing: new Set(),
+    byId: new Map(versions.map((v) => [v.id, v])),
+    projects: new Map(state.projects.map((p) => [p.id, p])),
+    index: jiraIndex(state),
+    importing: new Set(),
   };
   pullLinkedEdits(run, state, new Set(opts.pending?.milestones ?? []));
   pullNewVersions(run, issues);

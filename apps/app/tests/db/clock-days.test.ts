@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
-import { contentOnly } from "@/features/demo/content";
+import { contentOnly } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { backfillClock } from "@/server/clock-backfill";

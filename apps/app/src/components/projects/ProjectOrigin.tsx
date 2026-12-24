@@ -5,6 +5,7 @@
 import { useWorkspace } from "@/components/workspace/contexts";
 import { ArchiveBanner, DiscussionPanel } from "@/components/dashboard/shared/CaseLoop";
 import type { ReducedCase } from "@/features/cases/reducer";
+import { readableLines } from "@/features/ideas/prompts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import styles from "./Projects.module.css";
@@ -28,7 +29,7 @@ export function OriginPanel({ p }: { p: ReducedProject }) {
         <article key={c.id} className={styles.origin} aria-label={c.title}>
           <div className={styles.originTitle}>{c.title}</div>
           <div className={styles.muted}>{t("projects.originRaisedBy", { name: c.from, day: f(c.raisedDay) })}</div>
-          {c.body && <p className={styles.originBody}>{c.body}</p>}
+          {c.body && <p className={styles.originBody}>{readableLines(c.body)}</p>}
           {c.reason && <p className={styles.originLine}><span className={styles.originKey}>{t("projects.originWhy")}</span>{c.reason}</p>}
           {c.upside && <p className={styles.originLine}><span className={styles.originKey}>{t("projects.originUpside")}</span>{c.upside}</p>}
           {c.versions.length > 1 && (
@@ -37,7 +38,7 @@ export function OriginPanel({ p }: { p: ReducedProject }) {
               {c.versions.map((v) => (
                 <div key={v.version} className={styles.version}>
                   <div className={styles.muted}>v{v.version} · {v.by} · {f(v.day)}{v.overall !== null ? " · " + t("projects.originScore", { score: v.overall }) : ""}</div>
-                  <p className={styles.originBody}>{v.body}</p>
+                  <p className={styles.originBody}>{readableLines(v.body)}</p>
                 </div>
               ))}
             </details>

@@ -136,22 +136,6 @@
       "count": 9
     }
   },
-  "src/components/admin/connectors/DirectoryBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 12
-    }
-  },
-  "src/components/admin/connectors/JiraBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/admin/connectors/M365Block.tsx": {
     "max-len": {
       "count": 3
@@ -190,14 +174,6 @@
   "src/components/cases/ApproverLine.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/cases/ApproverMove.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
     }
   },
   "src/components/cases/CaseRelations.tsx": {
@@ -250,7 +226,7 @@
   },
   "src/components/cases/IdeaStepsBack.tsx": {
     "max-len": {
-      "count": 3
+      "count": 1
     }
   },
   "src/components/cases/NoBlock.tsx": {
@@ -304,11 +280,8 @@
     }
   },
   "src/components/dashboard/leader/IdeaDetail.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 12
+      "count": 1
     }
   },
   "src/components/dashboard/leader/IdeaParts.tsx": {
@@ -563,14 +536,6 @@
       "count": 2
     }
   },
-  "src/components/dashboard/team/IdeaText.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 12
-    }
-  },
   "src/components/dashboard/team/MineBubble.tsx": {
     "max-len": {
       "count": 1
@@ -794,7 +759,7 @@
   },
   "src/components/ideas/RaiseComposer.tsx": {
     "max-len": {
-      "count": 9
+      "count": 7
     }
   },
   "src/components/ideas/RaiseDock.tsx": {
@@ -1182,12 +1147,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
-    }
-  },
-  "src/components/projects/PageLayerMenu.tsx": {
-    "max-len": {
-      "count": 1
+      "count": 3
     }
   },
   "src/components/projects/PageMenu.tsx": {
@@ -1282,11 +1242,6 @@
     },
     "max-len": {
       "count": 7
-    }
-  },
-  "src/components/projects/SidebarHead.tsx": {
-    "max-len": {
-      "count": 2
     }
   },
   "src/components/projects/SidebarList.tsx": {
@@ -1436,11 +1391,6 @@
       "count": 1
     }
   },
-  "src/components/projects/draft/SetupPagesSection.tsx": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/projects/draft/SetupPeopleSection.tsx": {
     "complexity": {
       "count": 1
@@ -1499,11 +1449,6 @@
       "count": 4
     }
   },
-  "src/components/projects/files/FileToolbar.tsx": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/projects/files/FilesSettings.tsx": {
     "complexity": {
       "count": 1
@@ -1515,9 +1460,6 @@
   "src/components/projects/files/FolderPanel.tsx": {
     "complexity": {
       "count": 1
-    },
-    "max-len": {
-      "count": 12
     }
   },
   "src/components/projects/files/FolderPicker.tsx": {
@@ -1706,17 +1648,12 @@
   },
   "src/components/projects/overview/More.tsx": {
     "max-len": {
-      "count": 8
+      "count": 5
     }
   },
   "src/components/projects/overview/OverviewList.tsx": {
     "max-len": {
       "count": 6
-    }
-  },
-  "src/components/projects/overview/OverviewRow.tsx": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/projects/overview/SortHead.tsx": {
@@ -1770,11 +1707,6 @@
   "src/components/projects/plan/milestones/CreateDialog.tsx": {
     "max-len": {
       "count": 4
-    }
-  },
-  "src/components/projects/plan/milestones/Milestones.tsx": {
-    "max-len": {
-      "count": 20
     }
   },
   "src/components/projects/projectPagesPreview.ts": {
@@ -1943,11 +1875,6 @@
       "count": 1
     }
   },
-  "src/components/projects/usePageLayer.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/components/projects/useStepDetail.ts": {
     "max-len": {
       "count": 1
@@ -1970,7 +1897,7 @@
   },
   "src/components/report/ReportsView.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/settings/AgreementForm.tsx": {
@@ -2268,7 +2195,7 @@
   },
   "src/components/settings/RoutingEditor.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/settings/RoutingProbe.tsx": {
@@ -2592,11 +2519,6 @@
   "src/components/shell/ModelSheet.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/shell/NavSearch.tsx": {
-    "max-len": {
-      "count": 19
     }
   },
   "src/components/shell/NoSheet.tsx": {
@@ -2955,14 +2877,6 @@
       "count": 3
     }
   },
-  "src/features/cases/handlers/derive.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/cases/handlers/desk.ts": {
     "max-len": {
       "count": 1
@@ -3073,20 +2987,9 @@
       "count": 1
     }
   },
-  "src/features/clock/kinds/overload.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/features/clock/kinds/project.ts": {
     "complexity": {
-      "count": 3
-    },
-    "max-len": {
-      "count": 19
+      "count": 1
     }
   },
   "src/features/company/parse.ts": {
@@ -3110,11 +3013,6 @@
     }
   },
   "src/features/demo/identity.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/features/demo/index.ts": {
     "max-len": {
       "count": 1
     }
@@ -3165,7 +3063,7 @@
   },
   "src/features/demo/seed.ts": {
     "max-len": {
-      "count": 50
+      "count": 47
     }
   },
   "src/features/demo/static-demo-briefs.ts": {
@@ -3214,14 +3112,6 @@
     },
     "max-len": {
       "count": 5
-    }
-  },
-  "src/features/ideas/company-read.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 7
     }
   },
   "src/features/ideas/demo-script.ts": {
@@ -3363,10 +3253,10 @@
   },
   "src/features/integrations/index.ts": {
     "complexity": {
-      "count": 4
+      "count": 2
     },
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/features/integrations/jira/adf.ts": {
@@ -3390,14 +3280,6 @@
   "src/features/integrations/jira/types.ts": {
     "max-len": {
       "count": 3
-    }
-  },
-  "src/features/integrations/jira/versions.ts": {
-    "complexity": {
-      "count": 4
-    },
-    "max-len": {
-      "count": 20
     }
   },
   "src/features/knowledge/index.ts": {
@@ -3434,22 +3316,9 @@
       "count": 6
     }
   },
-  "src/features/loop/notice/case.ts": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/features/loop/notice/overload.ts": {
     "max-len": {
       "count": 4
-    }
-  },
-  "src/features/loop/notice/project.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 29
     }
   },
   "src/features/loop/rules.ts": {
@@ -3495,11 +3364,6 @@
   "src/features/notify/areas/overload.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/features/notify/areas/project.ts": {
-    "max-len": {
-      "count": 19
     }
   },
   "src/features/notify/areas/shared.ts": {
@@ -3571,11 +3435,8 @@
     }
   },
   "src/features/pilot/go-live.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 12
+      "count": 1
     }
   },
   "src/features/pilot/report-mail.ts": {
@@ -3806,14 +3667,6 @@
       "count": 1
     }
   },
-  "src/features/settings/company-forms.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/features/settings/context-draft.ts": {
     "max-len": {
       "count": 1
@@ -3947,11 +3800,6 @@
       "count": 2
     }
   },
-  "src/lib/db/privacy-export.ts": {
-    "max-len": {
-      "count": 12
-    }
-  },
   "src/lib/db/projections/case-view.ts": {
     "max-len": {
       "count": 3
@@ -4074,11 +3922,8 @@
     }
   },
   "src/server/actions/console-connectors.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 8
+      "count": 6
     }
   },
   "src/server/actions/directory-admin.ts": {
@@ -4107,14 +3952,6 @@
   "src/server/actions/members.ts": {
     "max-len": {
       "count": 7
-    }
-  },
-  "src/server/actions/overload.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 18
     }
   },
   "src/server/actions/privacy-export.ts": {

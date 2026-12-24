@@ -6,7 +6,7 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
 import { toSeedJson } from "@/features/company/parse";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { PILOT_METRIC_KEYS } from "@/features/metrics/types";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

@@ -1,37 +1,20 @@
-// Demo binding: the ONE place a display label meets an id (docs/IDENTITY.md).
+// Demo binding: puts ids next to the labels of the demo's content (docs/IDENTITY.md).
 // Demo content (the built-in seed, the static demo, a demo company's stored seed) names people by
 // label in its cases, history, projects and personas. bindDemoIds() fills the optional id fields
 // next to those labels, so every domain function after it compares ids only.
 //
-// Who may call this file: itself, src/server/demo-identity.ts and src/server/identity-backfill.ts.
-// Nothing else matches a label to an id - not a page, not a reducer, not a selector.
+// Who may call this file: features/demo and src/server/demo-identity.ts.
 // Pure: no Prisma, no React. It never changes a label and never overwrites an id that is set.
 import type { SeatRow } from "@/features/auth/identity";
 import type { SeedEvent } from "@/features/cases/events";
 import { rowsFromSeed, structureSeed } from "@/features/knowledge";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
 import type { SeedProject } from "@/features/projects/types";
+import { seatByLabel, userByLabel, type LabelUser } from "@/features/company/by-label";
 import type { Seed, SeedCase } from "@/features/company/types";
 
-export type DemoUser = { id: string; name: string; handle: string | null };
-
-/** The id of the ONE user whose name or handle equals the trimmed label; null when none or several. */
-export function userByLabel(users: readonly DemoUser[], label: string): string | null {
-  const l = label.trim();
-  if (!l) return null;
-  const hits = users.filter((u) => u.name === l || u.handle === l);
-  return hits.length === 1 ? hits[0].id : null;
-}
-
-/** The first seat by sort whose label equals the trimmed label; null when none. */
-export function seatByLabel(seats: readonly SeatRow[], label: string): string | null {
-  const l = label.trim();
-  if (!l) return null;
-  return [...seats].sort((a, b) => a.sort - b.sort).find((s) => s.label === l)?.id ?? null;
-}
-
 /** Fills only the optional id fields. Labels stay; a set id stays. */
-export function bindDemoIds(seed: Seed, seats: readonly SeatRow[], users: readonly DemoUser[]): Seed {
+export function bindDemoIds(seed: Seed, seats: readonly SeatRow[], users: readonly LabelUser[]): Seed {
   const user = (label: string) => userByLabel(users, label);
   const userIds = (labels: readonly string[]) => labels.flatMap((l) => { const id = user(l); return id === null ? [] : [id]; });
 
@@ -82,7 +65,7 @@ export function localDemoSeed(raw: Seed): Seed {
   const knowledge = rowsFromSeed(raw, raw.goals, () => "local-" + ++n);
   const handleOf = (name: string) => raw.personas.find((r) => r.who.name === name)?.who.handle ?? null;
 
-  const users: DemoUser[] = [];
+  const users: LabelUser[] = [];
   for (const h of [...knowledge.holders].sort((a, b) => a.sort - b.sort)) {
     if (!users.some((u) => u.name === h.name)) users.push({ id: "demo-u-" + (users.length + 1), name: h.name, handle: handleOf(h.name) });
   }

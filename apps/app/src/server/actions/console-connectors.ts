@@ -4,15 +4,13 @@
 // first and writes for the company id it returns, never for one from the form. A support
 // session only reads. A key or token is write-only: it goes in sealed and nothing returns it.
 import { revalidatePath } from "next/cache";
-import { AI_PROVIDER_CHOICES, type AiProviderChoice } from "@nextup/contracts/public";
 import { adminBase } from "@/features/admin/nav";
 import { auditChanges } from "@/features/audit";
 import { readJiraForm, settingsFromForm } from "@/features/admin/jira-admin";
 import { vaultKey } from "@/features/connectors/vault";
-import { cleanBrainModel } from "@/features/admin/connector-views";
-import { parsePriceLines } from "@/features/ai/prices";
-import { AI_SYSTEM, DEFAULT_REGION, needsKey, type AiSettings } from "@/features/ai/settings";
-import { jiraSaveChanges, normalizeSiteUrl, parseJiraSettings } from "@/features/integrations/jira/settings";
+import { readAiForm } from "@/features/admin/ai-form";
+import { AI_SYSTEM, needsKey, type AiSettings } from "@/features/ai/settings";
+import { jiraSaveChanges, parseJiraSettings } from "@/features/integrations/jira/settings";
 import type { JiraAccount, JiraCheck, JiraIssueType } from "@/features/integrations/jira/types";
 import { saveAiSettings } from "@/lib/db/ai";
 import { deleteAllConnections, setM365Search } from "@/lib/db/connections";
@@ -25,7 +23,7 @@ import { type ActionResult, fail, ok } from "./result";
 import { sealSecret, storedToken } from "@/server/jira-admin";
 import { kickJira } from "@/server/jira-sync";
 import { testJira } from "@/server/jira/test";
-import { asObjectLike, trimmedUpTo } from "@/lib/utils/guards";
+import { asObjectLike } from "@/lib/utils/guards";
 import { z } from "zod";
 import { parseInput } from "./input";
 
@@ -189,53 +187,30 @@ export async function disconnectEveryoneConsole(): Promise<ConsoleConnectorState
   return ok();
 }
 
+/** What the audit trail says changed in the AI choice. A key is only ever "sealed" or new, never its value. */
+function aiChanges(before: Awaited<ReturnType<typeof getIntegration>>, after: AiSettings, newKey: string) {
+  const { choice, region, model, endpoint, deployment, brainModel, prices } = after;
+  const hadKey = before?.hasSecret ? "sealed" : null;
+  return auditChanges(
+    before ? { ...asObjectLike(before.settings), key: hadKey } : null,
+    { choice, region, model, endpoint, deployment, brainModel, prices: prices ?? null, key: newKey ? `new:${newKey}` : hadKey },
+    ["key"],
+  );
+}
+
 /** The AI choice. An empty `key` keeps the saved key; a typed one replaces it. */
 export async function saveConsoleAi(raw: unknown): Promise<ConsoleConnectorState> {
   if (!parseInput(RawInput, [raw])) return INVALID;
   const d = await door();
   if (!d.ok) return fail(d.code);
-  const r = asObjectLike(raw);
-  if (!(AI_PROVIDER_CHOICES as readonly unknown[]).includes(r.choice)) return fail("invalid", { detail: "choice" });
-  const picked = r.choice as AiProviderChoice;
-  // The model on this stack takes no endpoint, model, deployment or key: whatever the form still holds from
-  // another choice is dropped, so nothing saved could point outside the stack. The prices still apply.
-  const local = picked === "local";
-  // The Claude API (anthropic) has Anthropic's fixed address: whatever endpoint or deployment the form still holds is dropped.
-  const claudeApi = picked === "anthropic";
-  const endpointRaw = local || claudeApi ? "" : trimmedUpTo(r.endpoint, 300);
-  const endpoint = endpointRaw ? normalizeSiteUrl(endpointRaw) : null;
-  if (endpointRaw && !endpoint) return fail("invalid", { detail: "endpoint" });
-  const needsEndpoint = picked === "azure-openai" || picked === "openai-compatible";
-  if (needsEndpoint && !endpoint) return fail("invalid", { detail: "endpoint" });
-  // The company's own prices, one model per line (features/ai/prices.ts); a line that does not read is refused by number.
-  const pricesText = typeof r.prices === "string" ? r.prices : "";
-  if (pricesText.length > 5000) return fail("invalid", { detail: "prices" });
-  const priced = parsePriceLines(pricesText);
-  if (!priced.ok) return fail("invalid", { detail: `prices, line ${priced.line}` });
-  const prices = Object.keys(priced.prices).length ? priced.prices : undefined;
-  const settings: AiSettings = {
-    choice: picked,
-    region: (local ? "" : trimmedUpTo(r.region, 40)) || DEFAULT_REGION,
-    model: local ? "" : trimmedUpTo(r.model, 120),
-    endpoint,
-    deployment: local || claudeApi ? null : trimmedUpTo(r.deployment, 120) || null,
-    brainModel: local ? null : cleanBrainModel(r.brainModel),
-    ...(prices ? { prices } : {}),
-  };
-  const key = local ? "" : trimmedUpTo(r.key, 500);
+  const form = readAiForm(raw);
+  if (!form.ok) return fail("invalid", { detail: form.detail });
+  const { choice, settings, key } = form.value;
   if (key && !vaultKey()) return fail("no-vault");
-  if (needsKey(picked) && !key && !(await integrationSecrets(d.c.companyId, AI_SYSTEM))?.secretSealed) return fail("no-token");
+  if (needsKey(choice) && !key && !(await integrationSecrets(d.c.companyId, AI_SYSTEM))?.secretSealed) return fail("no-token");
   const actor = await consoleActor();
   const by = await who();
-  const beforeRow = await getIntegration(d.c.companyId, AI_SYSTEM);
-  const beforeSettings = beforeRow && typeof beforeRow.settings === "object" && beforeRow.settings !== null ? (beforeRow.settings as Record<string, unknown>) : null;
-  const savedSettings = { choice: picked, region: settings.region, model: settings.model, endpoint: settings.endpoint, deployment: settings.deployment, brainModel: settings.brainModel, prices: prices ?? null };
-  const hadKey = beforeRow?.hasSecret ? "sealed" : null;
-  const changes = auditChanges(
-    beforeRow ? { ...beforeSettings, key: hadKey } : null,
-    { ...savedSettings, key: key ? `new:${key}` : hadKey },
-    ["key"],
-  );
+  const changes = aiChanges(await getIntegration(d.c.companyId, AI_SYSTEM), settings, key);
   try {
     await getDb().$transaction(async (tx) => {
       await saveAiSettings(d.c.companyId, settings, key || null, by, tx);
