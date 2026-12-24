@@ -77,100 +77,153 @@ function check(key: CheckKey, level: CheckLevel, state: CheckState, line: string
   return { key, level, state, line: K(line), values, section, ...(console ? { console } : {}) };
 }
 
+/** Every check, in the order the page shows them: what Open asks for, then what is recommended. */
 export function goLiveChecks(i: GoLiveInput): GoLiveCheck[] {
-  const out: GoLiveCheck[] = [];
+  return [
+    structureCheck(i), routesCheck(i), calendarCheck(i), signInCheck(i), secondFactorCheck(i), mailCheck(i), aiCheck(i),
+    backupsCheck(i), supportCheck(i), restoreCheck(i), findingsCheck(i), breakGlassCheck(i), agreementsCheck(i),
+    notificationsCheck(i), directoryCheck(i), recipientsCheck(i), baselineCheck(i),
+  ];
+}
 
-  // structure
+function structureCheck(i: GoLiveInput): GoLiveCheck {
   const seatless = i.roles.filter((r) => r.holders < 1).map((r) => r.title);
-  if (i.units.length < 1) out.push(check("structure", "needed", "needs", "lineStructureNoUnits", {}, "org"));
-  else if (seatless.length > 0) out.push(check("structure", "needed", "needs", "lineStructureNeeds", { count: seatless.length, roles: names(seatless) }, "org"));
-  else out.push(check("structure", "needed", "done", "lineStructureDone", { count: i.units.length, units: i.units.length, roles: i.roles.length }, "org"));
+  if (i.units.length < 1) return check("structure", "needed", "needs", "lineStructureNoUnits", {}, "org");
+  if (seatless.length > 0) return check("structure", "needed", "needs", "lineStructureNeeds", { count: seatless.length, roles: names(seatless) }, "org");
+  return check("structure", "needed", "done", "lineStructureDone", { count: i.units.length, units: i.units.length, roles: i.roles.length }, "org");
+}
 
-  // routes
+function routesCheck(i: GoLiveInput): GoLiveCheck {
   const orphan = i.routes.filter((r) => !r.ownerHasUser).map((r) => r.key);
-  if (i.routes.length < 1) out.push(check("routes", "needed", "needs", "lineRoutesNone", {}, "routing"));
-  else if (orphan.length > 0) out.push(check("routes", "needed", "needs", "lineRoutesNeeds", { count: orphan.length, routes: names(orphan) }, "routing"));
-  else out.push(check("routes", "needed", "done", "lineRoutesDone", { count: i.routes.length }, "routing"));
+  if (i.routes.length < 1) return check("routes", "needed", "needs", "lineRoutesNone", {}, "routing");
+  if (orphan.length > 0) return check("routes", "needed", "needs", "lineRoutesNeeds", { count: orphan.length, routes: names(orphan) }, "routing");
+  return check("routes", "needed", "done", "lineRoutesDone", { count: i.routes.length }, "routing");
+}
 
-  // calendar
-  out.push(i.hasCalendar ? check("calendar", "needed", "done", "lineCalendarDone", {}, "calendar") : check("calendar", "needed", "needs", "lineCalendarNeeds", {}, "calendar"));
+function calendarCheck(i: GoLiveInput): GoLiveCheck {
+  return i.hasCalendar
+    ? check("calendar", "needed", "done", "lineCalendarDone", {}, "calendar")
+    : check("calendar", "needed", "needs", "lineCalendarNeeds", {}, "calendar");
+}
 
-  // signIn
-  const si = { signedIn: i.people.canSignIn, total: i.people.active };
-  if (i.microsoftOn) out.push(check("signIn", "needed", "done", "lineSignInMicrosoft", si, "signIn"));
-  else if (i.people.canSignIn >= i.people.active) out.push(check("signIn", "needed", "done", "lineSignInDone", si, "members"));
-  else out.push(check("signIn", "needed", "needs", "lineSignInNeeds", si, "members"));
+function signInCheck(i: GoLiveInput): GoLiveCheck {
+  const count = { signedIn: i.people.canSignIn, total: i.people.active };
+  if (i.microsoftOn) return check("signIn", "needed", "done", "lineSignInMicrosoft", count, "signIn");
+  return i.people.canSignIn >= i.people.active
+    ? check("signIn", "needed", "done", "lineSignInDone", count, "members")
+    : check("signIn", "needed", "needs", "lineSignInNeeds", count, "members");
+}
 
-  // secondFactor
-  const sf = { done: i.managers.withTotp, total: i.managers.withCode };
-  out.push(i.managers.withTotp >= i.managers.withCode ? check("secondFactor", "needed", "done", "lineSecondFactorDone", sf, "members") : check("secondFactor", "needed", "needs", "lineSecondFactorNeeds", sf, "members"));
+function secondFactorCheck(i: GoLiveInput): GoLiveCheck {
+  const count = { done: i.managers.withTotp, total: i.managers.withCode };
+  return i.managers.withTotp >= i.managers.withCode
+    ? check("secondFactor", "needed", "done", "lineSecondFactorDone", count, "members")
+    : check("secondFactor", "needed", "needs", "lineSecondFactorNeeds", count, "members");
+}
 
-  // mail
-  if (i.mail === "ok") out.push(check("mail", "needed", "done", "lineMailDone", {}, "notifications"));
-  else if (i.mail === "notConfigured") out.push(check("mail", "needed", "needs", "lineMailNeeds", {}, "notifications"));
-  else out.push(check("mail", "needed", "unknown", "lineMailUnknown", {}, "notifications"));
+function mailCheck(i: GoLiveInput): GoLiveCheck {
+  if (i.mail === "ok") return check("mail", "needed", "done", "lineMailDone", {}, "notifications");
+  if (i.mail === "notConfigured") return check("mail", "needed", "needs", "lineMailNeeds", {}, "notifications");
+  return check("mail", "needed", "unknown", "lineMailUnknown", {}, "notifications");
+}
 
-  // ai
-  if (i.ai.choice === "off") out.push(check("ai", "needed", "done", "lineAiOff", {}, null, AI_CONSOLE_PATH));
-  else if (i.ai.choice === "mock") out.push(check("ai", "needed", "needs", "lineAiNeedsMock", {}, null, AI_CONSOLE_PATH));
+function aiCheck({ ai }: GoLiveInput): GoLiveCheck {
+  if (ai.choice === "local") return localAiCheck(ai.brain);
+  const line = (state: CheckState, key: string, values: LineValues = {}) => check("ai", "needed", state, key, values, null, AI_CONSOLE_PATH);
+  if (ai.choice === "off") return line("done", "lineAiOff");
+  if (ai.choice === "mock") return line("needs", "lineAiNeedsMock");
   // The Claude API is for demo companies only (features/ai/gate.ts): a company going live must pick another.
-  else if (i.ai.choice === "anthropic") out.push(check("ai", "needed", "needs", "lineAiNeedsEu", {}, null, AI_CONSOLE_PATH));
-  // The model on this stack: nothing leaves, so no agreement; it needs the stack's brain, answering.
-  else if (i.ai.choice === "local") {
-    if (i.ai.brain === "ok") out.push(check("ai", "needed", "done", "lineAiLocal", {}, null));
-    else if (i.ai.brain === "down") out.push(check("ai", "needed", "unknown", "lineAiLocalDown", {}, null));
-    else out.push(check("ai", "needed", "needs", "lineAiLocalNoBrain", {}, null));
-  }
-  else if (i.ai.dpaSignedAt) out.push(check("ai", "needed", "done", "lineAiDone", { date: iso(i.ai.dpaSignedAt) }, null, AI_CONSOLE_PATH));
-  else out.push(check("ai", "needed", "needs", "lineAiNeedsAgreement", {}, null, AI_CONSOLE_PATH));
+  if (ai.choice === "anthropic") return line("needs", "lineAiNeedsEu");
+  return ai.dpaSignedAt ? line("done", "lineAiDone", { date: iso(ai.dpaSignedAt) }) : line("needs", "lineAiNeedsAgreement");
+}
 
-  // backups
-  const b = i.backup;
-  // A time in the future (more than 5 minutes ahead of now) cannot be trusted: unknown, like no file.
-  if (!b || b.at.getTime() - i.now.getTime() > 5 * 60_000) out.push(check("backups", "needed", "unknown", "lineBackupsUnknown", {}, null));
-  else if (!b.offbox) out.push(check("backups", "needed", "needs", "lineBackupsNotOffbox", {}, null));
-  else if (i.now.getTime() - b.at.getTime() > BACKUP_MAX_AGE_HOURS * HOUR) out.push(check("backups", "needed", "needs", "lineBackupsNeeds", { time: iso(b.at) }, null));
-  else out.push(check("backups", "needed", "done", "lineBackupsDone", { time: iso(b.at) }, null));
+/** The model on this stack: nothing leaves, so no agreement; it needs the stack's brain, answering. */
+function localAiCheck(brain: BrainState | undefined): GoLiveCheck {
+  if (brain === "ok") return check("ai", "needed", "done", "lineAiLocal", {}, null);
+  if (brain === "down") return check("ai", "needed", "unknown", "lineAiLocalDown", {}, null);
+  return check("ai", "needed", "needs", "lineAiLocalNoBrain", {}, null);
+}
 
-  // support
-  out.push(i.supportOpenUntil ? check("support", "needed", "needs", "lineSupportNeeds", { time: iso(i.supportOpenUntil) }, "supportAccess") : check("support", "needed", "done", "lineSupportDone", {}, "supportAccess"));
+/** A time more than 5 minutes ahead of now cannot be trusted: unknown, like no file. */
+const inFuture = (at: Date, now: Date) => at.getTime() - now.getTime() > 5 * 60_000;
 
-  // restore: a restore test within the last 30 days (it was a line on the hand list). The seconds are shown with its time.
-  const r = i.restore;
-  const restoreAge = r ? i.now.getTime() - r.at.getTime() : 0;
-  if (!r || -restoreAge > 5 * 60_000) out.push(check("restore", "needed", "unknown", "lineRestoreUnknown", {}, null));
-  else if (restoreAge > RESTORE_MAX_AGE_DAYS * 24 * HOUR) out.push(check("restore", "needed", "needs", "lineRestoreNeeds", { time: iso(r.at), days: RESTORE_MAX_AGE_DAYS }, null));
-  else out.push(check("restore", "needed", "done", "lineRestoreDone", { time: iso(r.at), seconds: r.seconds }, null));
+function backupsCheck({ backup, now }: GoLiveInput): GoLiveCheck {
+  if (!backup || inFuture(backup.at, now)) return check("backups", "needed", "unknown", "lineBackupsUnknown", {}, null);
+  if (!backup.offbox) return check("backups", "needed", "needs", "lineBackupsNotOffbox", {}, null);
+  const time = iso(backup.at);
+  return now.getTime() - backup.at.getTime() > BACKUP_MAX_AGE_HOURS * HOUR
+    ? check("backups", "needed", "needs", "lineBackupsNeeds", { time }, null)
+    : check("backups", "needed", "done", "lineBackupsDone", { time }, null);
+}
 
-  // findings: no open finding of the test phase. Where this stack records none the line says so and never blocks: it is recommended, and
-  // only a recorded count makes it a check for live.
-  if (!i.findings) out.push(check("findings", "recommended", "unset", "lineFindingsUnknown", {}, null));
-  else if (i.findings.open > 0) out.push(check("findings", "needed", "needs", "lineFindingsNeeds", { count: i.findings.open }, null));
-  else out.push(check("findings", "needed", "done", "lineFindingsDone", {}, null));
+function supportCheck(i: GoLiveInput): GoLiveCheck {
+  return i.supportOpenUntil
+    ? check("support", "needed", "needs", "lineSupportNeeds", { time: iso(i.supportOpenUntil) }, "supportAccess")
+    : check("support", "needed", "done", "lineSupportDone", {}, "supportAccess");
+}
 
-  // breakGlass: the operator's emergency window is closed (it was "leftover access" on the hand list)
-  out.push(i.breakGlassUntil && i.breakGlassUntil.getTime() > i.now.getTime()
-    ? check("breakGlass", "needed", "needs", "lineBreakGlassNeeds", { time: iso(i.breakGlassUntil) }, null)
-    : check("breakGlass", "needed", "done", "lineBreakGlassDone", {}, null));
+/** A restore test within the last 30 days (it was a line on the hand list). The seconds are shown with its time. */
+function restoreCheck({ restore, now }: GoLiveInput): GoLiveCheck {
+  if (!restore || inFuture(restore.at, now)) return check("restore", "needed", "unknown", "lineRestoreUnknown", {}, null);
+  const time = iso(restore.at);
+  return now.getTime() - restore.at.getTime() > RESTORE_MAX_AGE_DAYS * 24 * HOUR
+    ? check("restore", "needed", "needs", "lineRestoreNeeds", { time, days: RESTORE_MAX_AGE_DAYS }, null)
+    : check("restore", "needed", "done", "lineRestoreDone", { time, seconds: restore.seconds }, null);
+}
 
-  // agreements: signed outside the software, recorded on Go-live. The AI counts as on unless it is off.
+/**
+ * No open finding of the test phase. Where this stack records none the line says so and never blocks: it is recommended, and
+ * only a recorded count makes it a check for live.
+ */
+function findingsCheck({ findings }: GoLiveInput): GoLiveCheck {
+  if (!findings) return check("findings", "recommended", "unset", "lineFindingsUnknown", {}, null);
+  return findings.open > 0
+    ? check("findings", "needed", "needs", "lineFindingsNeeds", { count: findings.open }, null)
+    : check("findings", "needed", "done", "lineFindingsDone", {}, null);
+}
+
+/** The operator's emergency window is closed (it was "leftover access" on the hand list). */
+function breakGlassCheck({ breakGlassUntil, now }: GoLiveInput): GoLiveCheck {
+  return breakGlassUntil && breakGlassUntil.getTime() > now.getTime()
+    ? check("breakGlass", "needed", "needs", "lineBreakGlassNeeds", { time: iso(breakGlassUntil) }, null)
+    : check("breakGlass", "needed", "done", "lineBreakGlassDone", {}, null);
+}
+
+/** Signed outside the software, recorded on Go-live. The AI counts as on unless it is off. */
+function agreementsCheck(i: GoLiveInput): GoLiveCheck {
   const missing = missingAgreements(i.agreements, i.ai.choice !== "off");
-  out.push(missing.length === 0
-    ? check("agreements", "needed", "done", "lineAgreementsDone", {}, "goLive")
-    : check("agreements", "needed", "needs", "lineAgreementsNeeds", { count: missing.length, agreementKeys: missing.map((k) => AGREEMENT_NAME[k]).join(",") }, "goLive"));
+  if (missing.length === 0) return check("agreements", "needed", "done", "lineAgreementsDone", {}, "goLive");
+  const agreementKeys = missing.map((k) => AGREEMENT_NAME[k]).join(",");
+  return check("agreements", "needed", "needs", "lineAgreementsNeeds", { count: missing.length, agreementKeys }, "goLive");
+}
 
-  // recommended. Reminders and the digest carry the promise and the deputy hand-over, so the pilot needs them.
-  out.push({ ...(i.notifications ? check("notifications", "recommended", "done", "lineNotificationsDone", {}, "notifications") : check("notifications", "recommended", "needs", "lineNotificationsNeeds", {}, "notifications")), pilot: true });
+/** Reminders and the digest carry the promise and the deputy hand-over, so the pilot needs them. */
+function notificationsCheck(i: GoLiveInput): GoLiveCheck {
+  const recommended = i.notifications
+    ? check("notifications", "recommended", "done", "lineNotificationsDone", {}, "notifications")
+    : check("notifications", "recommended", "needs", "lineNotificationsNeeds", {}, "notifications");
+  return { ...recommended, pilot: true };
+}
 
-  const d = i.directory;
-  if (!d || (!d.on && !d.lastRunAt)) out.push(check("directory", "recommended", "unset", "lineDirectoryUnset", {}, null));
-  else if (d.lastOkAt && !d.lastError && i.now.getTime() - d.lastOkAt.getTime() < DIRECTORY_MAX_AGE_HOURS * HOUR) out.push(check("directory", "recommended", "done", "lineDirectoryDone", { time: iso(d.lastOkAt) }, null));
-  else out.push(check("directory", "recommended", "needs", "lineDirectoryNeeds", {}, null));
+function directoryCheck({ directory, now }: GoLiveInput): GoLiveCheck {
+  if (!directory || (!directory.on && !directory.lastRunAt)) return check("directory", "recommended", "unset", "lineDirectoryUnset", {}, null);
+  const { lastOkAt, lastError } = directory;
+  const fresh = lastOkAt !== null && now.getTime() - lastOkAt.getTime() < DIRECTORY_MAX_AGE_HOURS * HOUR;
+  return fresh && !lastError
+    ? check("directory", "recommended", "done", "lineDirectoryDone", { time: iso(lastOkAt) }, null)
+    : check("directory", "recommended", "needs", "lineDirectoryNeeds", {}, null);
+}
 
-  out.push(i.recipients > 0 ? check("recipients", "recommended", "done", "lineRecipientsDone", { count: i.recipients }, "pilotReport") : check("recipients", "recommended", "needs", "lineRecipientsNeeds", {}, "pilotReport"));
-  out.push(i.baseline ? check("baseline", "recommended", "done", "lineBaselineDone", {}, "pilotReport") : check("baseline", "recommended", "unset", "lineBaselineUnset", {}, "pilotReport"));
+function recipientsCheck(i: GoLiveInput): GoLiveCheck {
+  return i.recipients > 0
+    ? check("recipients", "recommended", "done", "lineRecipientsDone", { count: i.recipients }, "pilotReport")
+    : check("recipients", "recommended", "needs", "lineRecipientsNeeds", {}, "pilotReport");
+}
 
-  return out;
+function baselineCheck(i: GoLiveInput): GoLiveCheck {
+  return i.baseline
+    ? check("baseline", "recommended", "done", "lineBaselineDone", {}, "pilotReport")
+    : check("baseline", "recommended", "unset", "lineBaselineUnset", {}, "pilotReport");
 }
 
 /** The level a check has for a gate: a pilot check is needed for the move to pilot, recommended for Open. */
