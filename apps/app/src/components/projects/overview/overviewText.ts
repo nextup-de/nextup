@@ -3,7 +3,6 @@ import type { OverviewItem } from "@/features/overview/items";
 import type { T } from "@/i18n";
 
 export const stageText = (i: OverviewItem, t: T): string => {
-  if (i.stage.kind === "desk") return i.stage.role ?? t("projects.ovNoDesk");
   const word = t(("projects.status_" + i.stage.status) as "projects.status_running");
   return i.stage.total > 0 && i.stage.status !== "planning" && i.stage.status !== "recognised" ? word + " " + i.stage.done + "/" + i.stage.total : word;
 };

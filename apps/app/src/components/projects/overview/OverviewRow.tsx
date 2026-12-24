@@ -19,7 +19,7 @@ export function OverviewRow({ i, ctx }: { i: OverviewItem; ctx: RowCtx }) {
       <span role="cell" className={s.cName}>
         <Thumb i={i} />
         <span className={s.nameText}>
-          <GlideTitle className={s.rowTitle} href={ctx.href(i.path)} label={(i.key ? i.key + " " : "") + i.title}><Marked text={i.title} q={ctx.q} /></GlideTitle>
+          <GlideTitle className={s.rowTitle} href={ctx.href(i.path)} label={i.key + " " + i.title}><Marked text={i.title} q={ctx.q} /></GlideTitle>
           <span className={s.phoneMeta}>{phoneMeta(i, t)}</span>
         </span>
       </span>
@@ -46,7 +46,6 @@ function Thumb({ i }: { i: OverviewItem }) {
 
 function StageCell({ i, t }: { i: OverviewItem; t: T }) {
   const st = i.stage;
-  if (st.kind === "desk") return <>{stageText(i, t)}</>;
   const pct = (n: number) => (st.total > 0 ? (100 * n) / st.total : 0);
   const full = st.status === "measuring" || st.status === "measured" || st.status === "recognised";
   return (
