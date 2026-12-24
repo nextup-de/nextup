@@ -552,14 +552,6 @@
       "count": 2
     }
   },
-  "src/components/dashboard/team/IdeaText.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 12
-    }
-  },
   "src/components/dashboard/team/MineBubble.tsx": {
     "max-len": {
       "count": 1
@@ -1423,11 +1415,6 @@
   "src/components/projects/draft/SetupDialog.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/projects/draft/SetupPagesSection.tsx": {
-    "max-len": {
-      "count": 13
     }
   },
   "src/components/projects/draft/SetupPeopleSection.tsx": {
