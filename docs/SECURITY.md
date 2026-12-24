@@ -7,7 +7,7 @@ real customers depend on it. Read this before touching login, `/admin`, stages o
 
 ## Demo data vs. real people
 
-Every company has a `stage` (`src/features/admin/stages.ts`). The code is identical for all four;
+Every company has a `stage` (`src/config/stages.ts`). The code is identical for all four;
 what changes is what the stage **allows**. `policyFor(stage)` is the one place that decides, and
 the server actions check it - hiding a button is only a courtesy.
 

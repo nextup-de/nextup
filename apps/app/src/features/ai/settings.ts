@@ -2,7 +2,7 @@
 // system "ai": `on` = a model may be called, `settings` = the shape below, `secretSealed` = the API
 // key (azure-openai, openai-compatible, anthropic), sealed by features/connectors/vault.ts. Pure.
 import { AI_PROVIDER_CHOICES, type AiProviderChoice } from "@nextup/contracts/public";
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { pricesOf, type ModelPrices } from "./prices";
 import { trimmedOr, trimmedOrNull } from "@/lib/utils/guards";
 

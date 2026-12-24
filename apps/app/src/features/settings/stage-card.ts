@@ -1,7 +1,7 @@
 // The stage card on Settings -> Company (Kevin on #378): which stage the company is in and what that
 // means, with a way into Setup. Shown only while setup is open; once setup is done it goes away.
 // Pure: the stage and the setup step in, the card or null out.
-import { isStage, type Stage } from "@/features/admin/stages";
+import { isStage, type Stage } from "@/config/stages";
 import type { MessageKey } from "@/i18n";
 import type { SetupStep } from "./sections";
 

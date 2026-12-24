@@ -1,7 +1,7 @@
 // Which flags are on for one company (src/config/flags.ts): what admin.sellux.ch set for it, or
 // else the default for its stage. Pure - no database, no network; ./index.ts reads the overrides.
 import type { FlagDef } from "@/config/flags";
-import { isStage, type Stage } from "@/features/admin/stages";
+import { isStage, type Stage } from "@/config/stages";
 
 /** What admin.sellux.ch set for one company: flag key -> on or off. A key it never set is absent. */
 export type FlagOverrides = Readonly<Record<string, boolean>>;

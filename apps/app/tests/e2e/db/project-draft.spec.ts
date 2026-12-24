@@ -349,7 +349,7 @@ test.describe("SET acceptance: the yes opens a project draft", () => {
       await expect(panel).toContainText(GOAL);
       await expect(panel).toContainText(DONE_WHEN);
       expect(body, "the permitted summary is in the payload").toContain(GOAL);
-      // The raiser is told who joined (REM, Q5.14; features/loop/notice/project.ts): the bell carries that in-app notice, whose template is
+      // The raiser is told who joined (REM, Q5.14; features/notify/loop/project.ts): the bell carries that in-app notice, whose template is
       // named "loop.project.invite.answered", once the app's own notify loop (every 30 s) delivered it. Only that name is taken out; the event
       // itself, and every other trace of the draft's invitations, must still be absent.
       const unnoticed = body.replaceAll("loop.project.invite.answered", "");

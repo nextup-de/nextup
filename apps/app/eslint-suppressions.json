@@ -2846,7 +2846,7 @@
   },
   "src/features/cases/discussion.ts": {
     "max-len": {
-      "count": 9
+      "count": 5
     }
   },
   "src/features/cases/events.ts": {
@@ -2956,6 +2956,11 @@
     }
   },
   "src/features/cases/rule-steps.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/score.ts": {
     "max-len": {
       "count": 1
     }
@@ -3220,11 +3225,6 @@
       "count": 3
     }
   },
-  "src/features/inbox/notices.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/features/inbox/order.ts": {
     "max-len": {
       "count": 1
@@ -3313,29 +3313,6 @@
       "count": 2
     }
   },
-  "src/features/loop/notice.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/features/loop/notice/agent.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/features/loop/notice/approval.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 6
-    }
-  },
-  "src/features/loop/notice/overload.ts": {
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/features/loop/rules.ts": {
     "max-len": {
       "count": 2
@@ -3394,6 +3371,34 @@
   "src/features/notify/gate.ts": {
     "max-len": {
       "count": 1
+    }
+  },
+  "src/features/notify/loop.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/notify/loop/agent.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/notify/loop/approval.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/features/notify/loop/overload.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/notify/notices.ts": {
+    "max-len": {
+      "count": 2
     }
   },
   "src/features/notify/plan.ts": {
@@ -3669,11 +3674,6 @@
   },
   "src/features/scim/patch.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/scoring/index.ts": {
-    "max-len": {
       "count": 1
     }
   },

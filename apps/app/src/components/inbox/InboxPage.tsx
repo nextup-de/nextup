@@ -13,7 +13,7 @@ import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
 import { SectionCard } from "@/components/ui/elements";
 import { followingOf } from "@/features/inbox/following";
 import { inboxItems, type InboxAsk, type InboxItem } from "@/features/inbox";
-import type { NoticeView } from "@/features/inbox/notices";
+import type { NoticeView } from "@/features/notify/notices";
 import { deskLoads } from "@/features/overload/load";
 import { triageFor } from "@/features/overload/bulk";
 import { projectDesk } from "@/features/inbox/sources/projects";

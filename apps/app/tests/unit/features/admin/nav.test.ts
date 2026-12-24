@@ -2,7 +2,7 @@
 // is wallpaper; the point is that "3 stuck" only appears when three are stuck.
 import { describe, expect, it } from "vitest";
 import { adminBase, lockedOut } from "@/features/admin/nav";
-import { STAGES, isStage } from "@/features/admin/stages";
+import { STAGES, isStage } from "@/config/stages";
 
 describe("adminBase", () => {
   it("is /admin in path mode and the host root on the admin subdomain", () => {

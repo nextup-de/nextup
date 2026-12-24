@@ -2,8 +2,8 @@
 // features/notify/plan.ts (planNotices), which tests/unit/features/notify/plan-channels.test.ts checks for shared addresses.
 import type { NoticeMail } from "@/features/cases/notice";
 import type { State } from "@/features/cases/reducer";
-import { loopNotices, type NoticePerson } from "@/features/loop/notice";
-import type { EventArg } from "@/features/loop/notice/shared";
+import { loopNotices, type NoticePerson } from "@/features/notify/loop";
+import type { EventArg } from "@/features/notify/loop/shared";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n";
 
 export type Person = Omit<NoticePerson, "email"> & { email: string };

@@ -8,12 +8,12 @@ import { usersOfRole } from "@/features/auth/identity";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
 import { createT, DEFAULT_LOCALE, type Locale, type T } from "@/i18n";
-import { AGENT_NOTICES } from "./notice/agent";
-import { APPROVAL_NOTICES } from "./notice/approval";
-import { CASE_NOTICES } from "./notice/case";
-import { OVERLOAD_NOTICES } from "./notice/overload";
-import { PROJECT_NOTICES } from "./notice/project";
-import type { EventArg, NoticeCtx } from "./notice/shared";
+import { AGENT_NOTICES } from "./loop/agent";
+import { APPROVAL_NOTICES } from "./loop/approval";
+import { CASE_NOTICES } from "./loop/case";
+import { OVERLOAD_NOTICES } from "./loop/overload";
+import { PROJECT_NOTICES } from "./loop/project";
+import type { EventArg, NoticeCtx } from "./loop/shared";
 
 /** An idea a desk can still say yes or no to: open, in discussion or waiting on a question; not decided, withdrawn or merged. */
 const undecided = (c: ReducedCase) =>

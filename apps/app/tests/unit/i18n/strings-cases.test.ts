@@ -13,7 +13,7 @@ const OWNED = [
   "src/features/cases/permissions.ts",
   "src/features/cases/rows.ts",
   "src/features/cases/discussion.ts",
-  "src/features/loop/notice.ts",
+  "src/features/notify/loop.ts",
   "src/server/case-notice.ts",
   "src/server/actions/events.ts",
 ];

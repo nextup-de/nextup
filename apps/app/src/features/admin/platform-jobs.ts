@@ -1,7 +1,7 @@
 // The rules for platform jobs from admin.sellux.ch (@nextup/contracts platform-jobs.ts).
 // Pure: the stack's database work is in server/platform-jobs-sync.ts.
 import { isValidSlug } from "@/features/auth/request";
-import { canMoveStage } from "@/features/admin/stages";
+import { canMoveStage } from "@/config/stages";
 
 /** A job as it came off the wire: only what the check reads, so an unknown action can be named and refused. */
 export type PlatformJobInput = { action: string; slug?: unknown; stage?: unknown };

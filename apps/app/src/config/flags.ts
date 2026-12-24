@@ -11,7 +11,7 @@
 // Once the feature is on for everyone, delete the entry and the `if` around the code.
 // Keys are camelCase (the stack sends them to admin, which stores them as they are).
 import type { TeamName } from "@nextup/contracts";
-import type { Stage } from "@/features/admin/stages";
+import type { Stage } from "./stages";
 
 export type FlagDef = {
   /** What turning it on changes, in one sentence admin can show next to the switch. */

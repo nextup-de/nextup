@@ -7,7 +7,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { loopNotices, type NoticePerson } from "@/features/loop/notice";
+import { loopNotices, type NoticePerson } from "@/features/notify/loop";
 import { planNotices, type PlanCtx, type PlanPerson, type PlanPref } from "@/features/notify/plan";
 import type { ReducedProject, Step } from "@/features/projects/types";
 

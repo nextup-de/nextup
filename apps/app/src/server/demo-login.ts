@@ -4,12 +4,12 @@
 // Open only when BOTH hold:
 //   - LOGIN_DEMO_FILL=true on the server (a box-wide switch, off by default), and
 //   - the company's stage allows it - policyFor(stage).demoLogin, true for "demo" only, whose
-//     people are made up (src/features/admin/stages.ts).
+//     people are made up (src/config/stages.ts).
 // A sandbox/pilot/live company never offers it, whatever the flag says: there the people are real
 // staff, and a button must not be a way in.
 //
 // Not a "use server" module: helpers for the login page and the auth action.
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { hasDatabase, orDemo } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import type { Role } from "@/config/roles";
