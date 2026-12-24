@@ -5,8 +5,8 @@ import type { EventPayload } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { translate } from "@/i18n";
 import type { Tx } from "@/lib/db/integrations";
-import { knownCase, refuse, viewerOf, type CaseAppendDeps } from "./case-deps";
-import type { AppendCtx, AppendHook } from "./shared";
+import { knownCase, viewerOf, type CaseAppendDeps } from "./case-deps";
+import { refuse, type AppendCtx, type AppendHook } from "./shared";
 
 /**
  * Both cases as one log says they stand: the merge or link of one is known to the other, so a second link, a case that absorbed repeats and a

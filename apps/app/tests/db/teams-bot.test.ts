@@ -11,7 +11,7 @@ import { bindDemoCompany } from "@/server/demo-identity";
 import { invalidateFlags } from "@/server/flags";
 import { loadCalendar } from "@/lib/db/calendar";
 import { appendEventRow, loadLog } from "@/lib/db/events";
-import { passFromCard } from "@/server/teams/card-actions";
+import { passFromCard } from "@/server/teams/card-answer";
 import { getDb } from "@/lib/db/client";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { resetBotKeyCache } from "@/server/teams/auth";
