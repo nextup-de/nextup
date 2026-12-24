@@ -1719,11 +1719,6 @@
       "count": 4
     }
   },
-  "src/components/projects/plan/milestones/Milestones.tsx": {
-    "max-len": {
-      "count": 20
-    }
-  },
   "src/components/projects/projectPagesPreview.ts": {
     "max-len": {
       "count": 1
