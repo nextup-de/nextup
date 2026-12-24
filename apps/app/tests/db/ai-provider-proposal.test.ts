@@ -11,7 +11,7 @@ import { stampEvent } from "@/features/cases/stamp";
 import type { EventPayload } from "@/features/cases/events";
 import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { rowsFromSeed } from "@/features/knowledge";
 import { saveAiSettings } from "@/lib/db/ai";

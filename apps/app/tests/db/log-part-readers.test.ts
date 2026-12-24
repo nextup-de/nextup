@@ -24,7 +24,7 @@ vi.mock("@/server/throttle", () => ({ throttle: async () => null }));
 vi.mock("@/server/floor/raise", () => ({ floorAddressLimit: async () => null }));
 
 import { caseRefOf, decidedAtMs, decisionOf, isPrivate, pageOf, projectRefOf, raisedAtMs, type MapCtx } from "@/features/api/map";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { hashFloor } from "@/lib/db/floor";

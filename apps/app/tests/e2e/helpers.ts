@@ -236,7 +236,7 @@ export async function yourMove(page: Page, name: string | RegExp): Promise<Locat
 }
 
 /**
- * Details on an idea's one page (components/dashboard/shared/CaseDetailView, embedded): the answer-by promise, the routing, the cost and the
+ * Details on an idea's one page (components/dashboard/shared/CaseDetailView): the answer-by promise, the routing, the cost and the
  * links, folded to one line (DESIGN_RULES §9, Kevin 7 Dec 2026). Opens the visible one.
  */
 export async function openIdeaDetails(page: Page) {

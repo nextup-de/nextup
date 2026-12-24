@@ -14,7 +14,7 @@ import { APP_EVENT_TYPES, DISCUSSION_EVENT_TYPES, needsProjectsFlag } from "@/fe
 import { isEnabled } from "@/server/flags";
 import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { recheckLocked } from "@/lib/db/case-lock";
 import { appendEventRow, deleteEventsForTargets, loadLogAround, resetCompanyLog } from "@/lib/db/events";
 import { markPublished } from "@/lib/db/ideas";

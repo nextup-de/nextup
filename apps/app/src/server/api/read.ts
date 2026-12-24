@@ -3,7 +3,7 @@
 import type { ApiV1Case, ApiV1CaseList, ApiV1DecisionList, ApiV1ListQuery, ApiV1Org, ApiV1Project, ApiV1ProjectList } from "@nextup/contracts/public";
 import { reduce, type State } from "@/features/cases/reducer";
 import { BadCursorError, caseRefOf, decidedAtMs, decisionOf, decodeCursor, isPrivate, orgOf, pageOf, projectRefOf, raisedAtMs, type Cursor, type MapCtx } from "@/features/api/map";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import { companyIdBySlug } from "@/lib/db/companies";
 import { dayOfCompany, loadLogAround } from "@/lib/db/events";

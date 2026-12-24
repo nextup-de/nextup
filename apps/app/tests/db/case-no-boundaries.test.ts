@@ -7,7 +7,7 @@ import type { EventPayload } from "@/features/cases/events";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
 import { seatAbove } from "@/features/knowledge";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/company/parse";
 import type { Seed } from "@/features/company/types";

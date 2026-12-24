@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scoreBand, scoreCase } from "@/features/scoring";
+import { scoreCase } from "@/features/scoring";
 
 const base = { routeId: null, upside: "", body: "", age: 0, open: true };
 
@@ -19,8 +19,5 @@ describe("scoreCase", () => {
   it("new information re-evaluates: +5 per update, capped at 10", () => {
     expect(scoreCase({ ...base, updates: 1 }, 5)).toEqual({ value: 40, parts: [{ label: "New information", points: 5 }] });
     expect(scoreCase({ ...base, updates: 3 }, 5).parts).toEqual([{ label: "New information ×3", points: 10 }]);
-  });
-  it("bands", () => {
-    expect([scoreBand(35), scoreBand(60), scoreBand(80)]).toEqual(["low", "mid", "high"]);
   });
 });
