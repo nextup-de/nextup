@@ -32,7 +32,7 @@ type Inputs = { mine: Look | null; shownLook: Look | null; finalDoc: IdeaDoc; ca
 
 export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }: Inputs) {
   const { t, locale, script, seed, S, role, act, f, tenant, showToast, serverMode, studio, draft, who, nav, busy, setBusy, published, pubStep, setPubStep,
-    setPubWork, setSent, prepping, setPrepping, setMenu, setSb, setLooks, said, idea, affected, myFiles, extras, scripted, postsByName, follows, shownRouting } = r;
+    setPubWork, setSent, prepping, setPrepping, setMenu, setSb, setLooks, said, idea, affected, myFiles, extras, scripted, postsByName, follows, shownRouting, view } = r;
   // A screen of the open idea: a new entry in the browser's history, so back returns to the one before.
   const go = (v: View) => nav({ view: v });
 
@@ -129,7 +129,7 @@ export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }
     }
     setBusy(false); setPubWork(null);
     setSent({ role: to.title, names: to.answer?.names ?? to.holders, deputies: to.deputies, date: dueLabel(), why: to.answer?.why, nobody: to.answer === null && answerOf(to) === null }); // the window stays, now saying who owes an answer by when; `nobody`: it is known that nobody can answer, not that working it out failed
-    go("chat"); // published: back to the conversation, where the case is offered
+    if (view !== "chat") go("chat"); // published: back to the conversation, where the case is offered
     void studio.open(draft.id);
   };
 

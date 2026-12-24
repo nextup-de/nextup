@@ -1,7 +1,8 @@
 "use client";
-// A stand-in (OVERVIEW-LIST-FOR-KEVIN.txt): what the Overview remembers per browser until it is a person's setting -
+// A stand-in: what the Overview remembers per browser until it is a person's setting -
 // list or grid, the sort - and the two actions that have no event yet: Remind (a nudge to whoever holds the item) and
 // Follow (updates on it). Kept in localStorage per company; nothing leaves the browser.
+// Missing: a setting kept with the person for view and sort, and for Remind and Follow an event each with the notice it sends.
 import { useCallback, useState } from "react";
 import { SORT_KEYS, type SortDir, type SortKey } from "@/features/overview/items";
 
