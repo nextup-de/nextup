@@ -2678,14 +2678,6 @@
       "count": 1
     }
   },
-  "src/components/shell/InputSheet.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 8
-    }
-  },
   "src/components/shell/InviteSheet.tsx": {
     "max-len": {
       "count": 1
