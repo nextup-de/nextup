@@ -3394,11 +3394,6 @@
       "count": 6
     }
   },
-  "src/features/loop/notice/case.ts": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/features/loop/notice/overload.ts": {
     "max-len": {
       "count": 4
@@ -3447,11 +3442,6 @@
   "src/features/notify/areas/overload.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/features/notify/areas/project.ts": {
-    "max-len": {
-      "count": 19
     }
   },
   "src/features/notify/areas/shared.ts": {
