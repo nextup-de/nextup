@@ -1488,11 +1488,6 @@
       "count": 4
     }
   },
-  "src/components/projects/files/FileToolbar.tsx": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/projects/files/FilesSettings.tsx": {
     "complexity": {
       "count": 1
@@ -1504,9 +1499,6 @@
   "src/components/projects/files/FolderPanel.tsx": {
     "complexity": {
       "count": 1
-    },
-    "max-len": {
-      "count": 12
     }
   },
   "src/components/projects/files/FolderPicker.tsx": {
