@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { EventLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import type { Seed } from "@/features/company/types";
 import { withCaseLock } from "@/lib/db/case-lock";

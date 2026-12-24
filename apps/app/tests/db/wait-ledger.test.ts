@@ -9,7 +9,7 @@ import type { Viewer } from "@/features/auth/session";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { saveBaseline } from "@/server/settings/baseline";

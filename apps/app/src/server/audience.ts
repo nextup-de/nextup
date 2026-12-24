@@ -1,7 +1,7 @@
 // The server's side of a picked audience: names become ids, because the rule matches ids only, and a
 // browser never chooses the ids itself. Also which cases and projects stay inside the app.
 import type { EventPayload } from "@/features/cases/events";
-import { userByLabel } from "@/features/demo/identity";
+import { userByLabel } from "@/features/company/by-label";
 import { getDb } from "@/lib/db/client";
 import { seedLinks, yesProject, YES_TYPES, type WalkSeed } from "@/lib/db/log-walk";
 import { byId, readAll } from "@/lib/db/paged";

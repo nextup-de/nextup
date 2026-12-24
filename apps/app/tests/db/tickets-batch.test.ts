@@ -3,7 +3,7 @@
 // ticket in the status of its last new reply, the last assignee named for a ticket, and another company untouched.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { TicketReplyMessage } from "@nextup/contracts";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { saveAssignees, saveReplies } from "@/lib/db/tickets";

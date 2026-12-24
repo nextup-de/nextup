@@ -6,7 +6,7 @@ import { generateLoginCode, hashLoginCode } from "../../src/features/auth/login-
 import { generateTotpSecret, totpContext } from "../../src/features/auth/totp";
 import { seal, vaultKey } from "../../src/features/connectors/vault";
 import { getDb } from "../../src/lib/db/client";
-import { EMPTY_SEED } from "../../src/features/demo";
+import { EMPTY_SEED } from "../../src/features/company/empty";
 
 export type TestPerson = { name: string; email: string; role: "manager" | "leader" | "member"; stackAdmin?: boolean };
 export type TestCompany = { slug: string; companyId: string; people: Record<string, { id: string; code: string; totpSecret: string }> };

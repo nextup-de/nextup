@@ -23,7 +23,7 @@ const ALLOWED = {
   "lib/db/case-lock.ts": [EVENT_STORE, ["features/cases/persist.ts"]],
   "lib/db/log-walk.ts": [EVENT_STORE, ["features/cases/persist.ts"]],
   "lib/db/projections/case-view.ts": [EVENT_STORE, [
-    "features/cases/persist.ts", "features/cases/reducer.ts", "features/cases/visibility.ts", "features/clock/calendar.ts", "features/demo/identity.ts",
+    "features/cases/persist.ts", "features/cases/reducer.ts", "features/cases/visibility.ts", "features/clock/calendar.ts",
   ]],
   "lib/db/pseudonymise.ts": [EVENT_STORE, ["features/cases/relabel.ts", "features/cases/stamp.ts", "features/privacy/pseudonymise.ts"]],
 

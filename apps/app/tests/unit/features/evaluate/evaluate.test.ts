@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluate } from "@/features/evaluate";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
-import { NEUTRAL_PERSONAS } from "@/features/demo";
+import { NEUTRAL_PERSONAS } from "@/features/company/empty";
 import { PEOPLE, PROBLEMS, PROMISE_DAYS, ROLES, ROUTES } from "@/features/demo/seed";
 
 const known = [{ title: "Night shift has no one who can sign a €300 parts order", from: "S. Dahl", age: 4, open: true }];
