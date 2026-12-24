@@ -4,7 +4,7 @@ import { demoSteps, nextStep, stepToLeave, type Story, type StoryMoves } from "@
 import type { RaiseHooks } from "@/lib/demo-controls";
 
 const noop = () => {};
-const MOVES: StoryMoves = { raise: noop, inbox: noop, openCase: noop, accept: noop, openProject: noop, manager: noop };
+const MOVES: StoryMoves = { raise: noop, inbox: noop, openCase: noop, accept: noop, openProject: noop, backToProject: noop, manager: noop };
 const HOOKS: RaiseHooks = { at: -1, fillIdea: null, fillAnswer: null, send: null, preview: null, closePreview: null, findReceiver: null };
 const START: Story = {
   published: null, project: null, decided: false, projectsOn: true, leading: false, managing: false, caseOpen: false, onProject: false, reached: 0,
@@ -38,6 +38,21 @@ it("passes over what the presenter did on the page itself", () => {
 it("offers the switch again when the presenter left the leader's inbox before the yes", () => {
   const steps = demoSteps(HOOKS, START, MOVES).map((s) => s.label);
   expect(next(SENT, steps.indexOf("Switch to team leader"))).toBe("Switch to team leader");
+});
+
+it("offers the switch after the yes too: the project is never opened as the employee", () => {
+  const decided: Partial<Story> = { ...SENT, decided: true, project: { title: "Screens" } };
+  expect(next(decided, labels().indexOf("Find receiver"))).toBe("Switch to team leader"); // a step back to the employee
+  expect(next(decided, labels().indexOf("Accept it"))).toBe("Switch to team leader"); // the role switched by hand
+  expect(next({ ...decided, leading: true }, labels().indexOf("Switch to team leader"))).toBe("Open the project");
+});
+
+it("goes back from the manager's view to the leader's project, or to the inbox where there is none", () => {
+  const undone: string[] = [];
+  const moves: StoryMoves = { ...MOVES, inbox: () => undone.push("inbox"), backToProject: () => undone.push("project") };
+  const story: Story = { ...START, ...SENT, decided: true, managing: true };
+  for (const project of [{ title: "Screens" }, null]) demoSteps(HOOKS, { ...story, project }, moves).at(-1)?.undo?.();
+  expect(undone).toEqual(["project", "inbox"]);
 });
 
 it("opens the last look again when it was closed by hand", () => {

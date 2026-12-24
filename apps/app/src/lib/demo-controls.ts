@@ -45,8 +45,9 @@ export const noInboxCase = () => null;
 // StaticDemo.tsx), so it starts the controls over at the first step too. Client-side navigation keeps it.
 // done: the index of the step taken last, -1 for none. reached: the furthest the conversation got in the script
 // this run (RaiseHooks.at), so a step the presenter took on the page itself is passed over.
-export type Run = { started: boolean; done: number; reached: number };
-const FRESH: Run = { started: false, done: -1, reached: 0 };
+// toProject: a step back from the manager's view is on its way to the leader's project.
+export type Run = { started: boolean; done: number; reached: number; toProject: boolean };
+const FRESH: Run = { started: false, done: -1, reached: 0, toProject: false };
 
 // A restart opens the raise page with this: the run there begins at the first step again.
 export const RUN_PARAM = "demo=start";
@@ -58,7 +59,7 @@ function readRun(): Run {
   const url = new URL(window.location.href);
   url.searchParams.delete("demo");
   window.history.replaceState(window.history.state, "", url);
-  return { started: true, done: -1, reached: 0 };
+  return { started: true, done: -1, reached: 0, toProject: false };
 }
 export const subscribeRun = (f: () => void) => { runSubs.add(f); return () => { runSubs.delete(f); }; };
 export const getRun = (): Run => (run ??= readRun());
