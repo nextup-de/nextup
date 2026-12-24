@@ -8,6 +8,7 @@ import { awayCoverSeat, overflowSeat } from "@/features/overload/away";
 import { awayOn } from "@/features/overload/reduce";
 import { deskLoads } from "@/features/overload/load";
 import { overloadOf } from "@/features/overload/reduce";
+import type { AwaySpan, DeskEpisode, DeskLoad } from "@/features/overload/types";
 import type { Due, SeatAbove } from "../due";
 import { caseDues } from "./case";
 
@@ -28,6 +29,12 @@ export const overloadAfterFacts: (d: Due) => boolean = (d) => d.kind === "away" 
 const handedBefore = (c: ReducedCase, why: "away" | "overflow", from: number): boolean =>
   c.history.some((e) => e.type === "case.handed" && e.payload.why === why && byClock(e) && e.day >= from);
 
+/** One look at the snapshot. `taken`: the cases this run already hands on; every hand-over found here is added to it. */
+type Run = { state: State; today: number; above: SeatAbove; taken: Set<string> };
+
+const isOpen = (c: ReducedCase) => c.status === "open" || c.status === "discussion";
+const routeIdOf = (c: ReducedCase) => c.route?.id ?? c.routeId ?? null;
+
 /**
  * Everything that falls due for absence and overload, from one snapshot: the loads are counted on it, so a desk that crosses 30 writes its
  * `desk.overloaded` and starts overflowing in the same run, and its counts drop by the cases handed only on the next run. One hand-over per case per run:
@@ -35,53 +42,74 @@ const handedBefore = (c: ReducedCase, why: "away" | "overflow", from: number): b
  */
 export function overloadDues(state: State, today: number, above: SeatAbove): Due[] {
   if (state.clock.mode !== "workdays") return [];
-  const taken = new Set(caseDues(state, today, above).filter((d) => d.kind === "handover" || d.kind === "unanswered").map((d) => d.target));
+  const handedByCaseArea = caseDues(state, today, above).filter((d) => d.kind === "handover" || d.kind === "unanswered");
+  const run: Run = { state, today, above, taken: new Set(handedByCaseArea.map((d) => d.target)) };
+  const away = awayDues(run);
   const facts: Due[] = [];
-  const away: Due[] = [];
   const overflow: Due[] = [];
-  const open = (c: ReducedCase) => c.status === "open" || c.status === "discussion";
-
-  // A case on an away holder's seat: the seat that answers for it, once per span (the seat's holder is away today and a cover exists).
-  for (const c of state.cases) {
-    if (!open(c) || taken.has(c.id) || c.assigneeSeatId === null) continue;
-    const seat = state.seats.find((s) => s.id === c.assigneeSeatId);
-    const span = seat?.userId == null ? undefined : overloadOf(state).away.find((s) => s.userId === seat.userId && awayOn(state, seat.userId as string, today) && s.from <= today && today <= s.to && (s.endedDay === null || s.endedDay > today));
-    if (!span || handedBefore(c, "away", span.from)) continue;
-    const cover = awayCoverSeat(state, c.assigneeSeatId, c.route?.id ?? c.routeId ?? null, today, above);
-    if (cover === null) continue;
-    away.push({ kind: "away", target: c.id, dueDay: today, toRoleHolderId: cover, idemKey: `ovl:away:${c.id}:${span.awayId}` });
-    taken.add(c.id);
-  }
-
-  // The desks: one fact when a desk reaches up or overflow and has no open episode at that level, one when an open episode is under up again.
   const episodes = overloadOf(state).desks.filter((d) => d.clearedDay === null);
-  const seatFor = new Map<string, string | null>();
   for (const load of deskLoads(state, today)) {
     const episode = episodes.find((d) => d.roleId === load.roleId);
-    const atOverflow = load.level === "overflow";
-    const atUp = load.level === "up" || atOverflow;
-    if (!atUp) {
-      if (episode) facts.push({ kind: "cleared", target: load.roleId, dueDay: today, idemKey: `ovl:clear:${load.roleId}:${episode.since}` });
-      continue;
-    }
-    const level = atOverflow ? LEVEL.overflow : LEVEL.up;
-    // The episode is written in this run when there is none: its day is today, so the cases raised today are in it.
-    const since = episode?.since ?? today;
-    if (!episode || (level === LEVEL.overflow && episode.level < LEVEL.overflow)) {
-      facts.push({ kind: "overloaded", target: load.roleId, dueDay: today, check: level, idemKey: `ovl:up:${load.roleId}:${since}:${level}` });
-    }
-    // New cases overflow while the desk is at overflow, or at up with an appointed cover: those raised on or after the episode's first day that no person ever handed.
-    if (!atOverflow && !episode?.coverSeatId) continue;
-    for (const c of state.cases) {
-      if (!open(c) || taken.has(c.id) || c.assigneeRoleId !== load.roleId || c.raisedDay < since) continue;
-      if (c.handed.some((h) => h.fromUserId !== null) || handedBefore(c, "overflow", since)) continue;
-      const key = `${load.roleId}|${c.route?.id ?? c.routeId ?? ""}`;
-      if (!seatFor.has(key)) seatFor.set(key, overflowSeat(state, load.roleId, c.route?.id ?? c.routeId ?? null, today));
-      const to = seatFor.get(key) ?? null;
-      if (to === null) continue;
-      overflow.push({ kind: "overflow", target: c.id, dueDay: today, toRoleHolderId: to, idemKey: `ovl:overflow:${c.id}:${since}` });
-      taken.add(c.id);
-    }
+    const fact = deskFact(load, episode, today);
+    if (fact) facts.push(fact);
+    if (sendsCasesOn(load, episode)) overflow.push(...overflowDues(run, load.roleId, episode?.since ?? today));
   }
   return [...facts, ...away, ...overflow];
+}
+
+/** The absence that holds today for whoever sits on this seat. */
+function awaySpanOf(state: State, seatId: string, today: number): AwaySpan | undefined {
+  const userId = state.seats.find((s) => s.id === seatId)?.userId ?? null;
+  if (userId === null || !awayOn(state, userId, today)) return undefined;
+  const covers = (s: AwaySpan) => s.from <= today && today <= s.to && (s.endedDay === null || s.endedDay > today);
+  return overloadOf(state).away.find((s) => s.userId === userId && covers(s));
+}
+
+/** A case on an away holder's seat: the seat that answers for it, once per span (the seat's holder is away today and a cover exists). */
+function awayDues({ state, today, above, taken }: Run): Due[] {
+  const dues: Due[] = [];
+  for (const c of state.cases) {
+    if (!isOpen(c) || taken.has(c.id) || c.assigneeSeatId === null) continue;
+    const span = awaySpanOf(state, c.assigneeSeatId, today);
+    if (!span || handedBefore(c, "away", span.from)) continue;
+    const cover = awayCoverSeat(state, c.assigneeSeatId, routeIdOf(c), today, above);
+    if (cover === null) continue;
+    dues.push({ kind: "away", target: c.id, dueDay: today, toRoleHolderId: cover, idemKey: `ovl:away:${c.id}:${span.awayId}` });
+    taken.add(c.id);
+  }
+  return dues;
+}
+
+/** One fact when a desk reaches up or overflow and has no open episode at that level, one when an open episode is under up again. */
+function deskFact({ roleId, level }: DeskLoad, episode: DeskEpisode | undefined, today: number): Due | null {
+  if (level !== "up" && level !== "overflow") {
+    return episode ? { kind: "cleared", target: roleId, dueDay: today, idemKey: `ovl:clear:${roleId}:${episode.since}` } : null;
+  }
+  const reached = LEVEL[level];
+  const recorded = episode !== undefined && (level === "up" || episode.level >= LEVEL.overflow);
+  if (recorded) return null;
+  // The episode is written in this run when there is none: its day is today, so the cases raised today are in it.
+  const since = episode?.since ?? today;
+  return { kind: "overloaded", target: roleId, dueDay: today, check: reached, idemKey: `ovl:up:${roleId}:${since}:${reached}` };
+}
+
+/** New cases overflow while the desk is at overflow, or at up with an appointed cover. */
+const sendsCasesOn = ({ level }: DeskLoad, episode: DeskEpisode | undefined): boolean =>
+  level === "overflow" || (level === "up" && !!episode?.coverSeatId);
+
+/** The new cases an overloaded desk sends on: those raised on or after the episode's first day that no person ever handed. */
+function overflowDues({ state, today, taken }: Run, roleId: string, since: number): Due[] {
+  const dues: Due[] = [];
+  const seatByRoute = new Map<string | null, string | null>();
+  for (const c of state.cases) {
+    if (!isOpen(c) || taken.has(c.id) || c.assigneeRoleId !== roleId || c.raisedDay < since) continue;
+    if (c.handed.some((h) => h.fromUserId !== null) || handedBefore(c, "overflow", since)) continue;
+    const routeId = routeIdOf(c);
+    if (!seatByRoute.has(routeId)) seatByRoute.set(routeId, overflowSeat(state, roleId, routeId, today));
+    const to = seatByRoute.get(routeId) ?? null;
+    if (to === null) continue;
+    dues.push({ kind: "overflow", target: c.id, dueDay: today, toRoleHolderId: to, idemKey: `ovl:overflow:${c.id}:${since}` });
+    taken.add(c.id);
+  }
+  return dues;
 }

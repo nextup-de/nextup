@@ -68,14 +68,14 @@ export async function companyFor(slug: string, policy: BrainPolicy, idea?: IdeaC
 // before - newest cases first, then the known problems - with the redaction for that company. A goal
 // or an earlier item marked above the ceiling stays home. With `idea` (the studio, where the
 // answer goes straight back to the author; the turn loaded it once) only the cases the author may open go out, and there is no state or log;
-// without it (routing at publish, a project's plan and check-in) the whole company's. A case whose raiser chose who sees it
-// (private, or picked people) is never among them: its title goes to no model, not even for someone who may open it.
+// without it (routing at publish, a project's plan and check-in) the whole company's, except the cases whose raiser chose who sees them
+// (private, or picked people): there nobody's right to open them was checked, so their titles go to no model.
 async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany) {
   const tenant = await findTenant(slug);
   if (!tenant) return null;
   const whole = idea ? null : await loadCompanyLog(slug);
   const { seed } = whole ?? idea!;
-  const raised = whole ? whole.state.cases.filter((c) => !hasClosedAudience(c)) : idea!.cases.filter((c) => !c.closed);
+  const raised = whole ? whole.state.cases.filter((c) => !hasClosedAudience(c)) : idea!.cases;
   const cases = [...raised].sort((a, b) => b.raisedDay - a.raisedDay);
   const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" }))];
   // Directory names first ("Herr Thomas Becker" -> "Herr [role]"), then any surname after a form of address.
