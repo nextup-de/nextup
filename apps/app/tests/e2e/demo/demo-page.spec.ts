@@ -166,6 +166,27 @@ test("a step back before the preview has opened stays in the chat, and the previ
   await expect(step("Preview")).toBeEnabled();
 });
 
+test("moving on while the idea is still being sent stays there: the raise page never comes back by itself", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/demo");
+  const { step, take } = remote(page);
+  for (const name of STORY) await take(name);
+  await expect(step("Find receiver")).toBeEnabled({ timeout: 30_000 });
+
+  // The page's clock moves only here, so the switch is pressed the moment it is offered: the case is raised, the sending still plays.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+  await take("Find receiver");
+  await expect(async () => {
+    await page.clock.runFor(100);
+    await expect(step("Switch to team leader")).toBeEnabled({ timeout: 50 });
+  }).toPass({ intervals: [10], timeout: 30_000 });
+  await take("Switch to team leader");
+  await expect(page.getByTestId("inbox-row").first()).toBeVisible();
+  await page.clock.runFor(5_000);
+  await expect(step("Open the idea")).toBeEnabled();
+  await expect(page).toHaveURL(/\/demo\/inbox$/);
+});
+
 test("back from the end: every step back leads towards the start, and stops at the sent idea", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/demo");
