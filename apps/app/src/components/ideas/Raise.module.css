@@ -699,6 +699,7 @@ a.quickBtn { text-decoration: none; }
   .pop { width: min(240px, calc(var(--nh-screen-w) - 120px)); }
   .dlgGo { min-width: 0; flex: 1; }
   .dlgCancel { flex: none; }
+  .dlgWrap { bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
   .dlg .pickInput { font-size: var(--nh-fs-input); }
 }
 

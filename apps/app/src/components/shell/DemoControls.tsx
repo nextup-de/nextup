@@ -75,7 +75,7 @@ export function DemoControls() {
         </button>
       </div>
       <div className={styles.rule} />
-      <button type="button" className={styles.go} onClick={step ? take : fromMenu(restart)} disabled={!!step && !step.can}
+      <button type="button" className={styles.go} onClick={step ? take : fromMenu(restart)} disabled={!!step && !step.can} data-done={step ? undefined : "true"}
         title={step ? step.sub : "Start the demo over"} aria-label={step ? step.label : "Restart demo"}>
         <span>{step ? step.verb : "Restart"}</span>
         <GoArrow />

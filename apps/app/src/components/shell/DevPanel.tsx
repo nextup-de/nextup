@@ -46,7 +46,7 @@ export function DevPanel() {
   if (tenant.demoTools === false) return null;
 
   return (
-    <div className={styles.dev} ref={box}>
+    <div className={styles.dev} ref={box} data-demo-remote={tenant.slug === "demo" ? "true" : undefined}>
       {dev && page === "design" && (
         <div className={styles.panel} role="dialog" aria-label="Design changes">
           <button type="button" className={styles.back} onClick={() => setPage("demo")}>

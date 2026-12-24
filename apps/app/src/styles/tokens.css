@@ -155,7 +155,10 @@
      and Firefox, which pushed layouts off screen, and it shrank text. Sizes are real pixels. */
   --nh-screen-h: 100dvh;
   --nh-screen-w: 100vw;
+  --nh-dock-h: 0px; /* what the static demo's controls keep free at the bottom of a phone (below) */
 }
 
 @media (max-width: 1023px) { :root { --nh-page-x: var(--nh-sp-32); } }
 @media (max-width: 760px) { :root { --nh-page-x: var(--nh-sp-16); } }
+/* The static demo on a phone: the strip its controls stand in is not part of the screen a page fills. */
+@media (max-width: 760px) { :root:has([data-demo-remote]) { --nh-dock-h: 64px; --nh-screen-h: calc(100dvh - 64px); } }
