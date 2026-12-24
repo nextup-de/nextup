@@ -60,8 +60,6 @@
 .block { display: flex; flex-direction: column; gap: 1px; padding-bottom: var(--nh-sp-10); }
 .block:last-child { padding-bottom: 0; }
 /* An idea's stage: three dashes, filled up to where it stands. */
-.stage rect { fill: var(--nh-fill-3); }
-.stage rect[data-on] { fill: var(--nh-ink-2); }
 .chev { flex: none; width: 14px; display: none; color: var(--nh-ink-2); }
 .row[data-project]:hover .chev { display: flex; }
 .row[data-project][aria-current="page"] { font-weight: 400; }

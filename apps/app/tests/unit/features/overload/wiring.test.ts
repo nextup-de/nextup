@@ -3,7 +3,7 @@
 import { expect, expectTypeOf, it } from "vitest";
 import type { EventPayload } from "@/features/cases/events";
 import { OVERLOAD_EVENT_TYPES, type OverloadAreaEventType } from "@/features/cases/events/overload";
-import { APP_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
+import { APP_EVENT_TYPES } from "@/features/cases/persist";
 import { DUE_KINDS } from "@/features/clock/due";
 import { OVERLOAD_DUE_KINDS, overloadAfterFacts, overloadDues } from "@/features/clock/kinds/overload";
 import { DEFAULT_RULES, COMPANY_RULE_KEYS, rowsFromRules, rulesFromRows } from "@/features/knowledge/rules";
@@ -45,13 +45,13 @@ it("OVL scaffold declares the overload event, due and loop lists", () => {
 it("OVL scaffold marks person.away, person.back and desk.covered as app types and no other", () => {
   for (const t of ["person.away", "person.back", "desk.covered"]) {
     expect(APP_EVENT_TYPES as readonly string[], t).toContain(t);
-    expect(isAppEventType(t), t).toBe(true);
+    expect(APP_EVENT_TYPES).toContain(t);
   }
   for (const t of ["desk.overloaded", "desk.cleared", "org.seat.vacant"]) {
     expect(APP_EVENT_TYPES as readonly string[], t).not.toContain(t);
-    expect(isAppEventType(t), t).toBe(false);
+    expect(APP_EVENT_TYPES).not.toContain(t);
   }
-  expect(SIX.filter((t) => isAppEventType(t))).toEqual(["person.away", "person.back", "desk.covered"]);
+  expect(SIX.filter((t) => (APP_EVENT_TYPES as readonly string[]).includes(t))).toEqual(["person.away", "person.back", "desk.covered"]);
   expect(new Set(APP_EVENT_TYPES).size).toBe(APP_EVENT_TYPES.length);
 });
 

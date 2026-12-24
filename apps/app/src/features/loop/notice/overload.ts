@@ -9,7 +9,6 @@ import type { SeatAbove } from "@/features/clock/due";
 import { awayCoverSeat, overflowSeat } from "@/features/overload/away";
 import { deskLoads } from "@/features/overload/load";
 import { overloadOf } from "@/features/overload/reduce";
-import type { T } from "@/i18n";
 import { dateOf, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
 
 /** The title of a role, else the label of one of its seats: what a mail calls a desk. */

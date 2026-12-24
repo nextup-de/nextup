@@ -1,9 +1,6 @@
-// Shop-floor secrets and cookie names. Pure: node:crypto only. A pairing code and a floor code
+// Shop-floor secrets (the cookie names are in cookies.ts). Pure: node:crypto only. A pairing code and a floor code
 // are drawn here; what is stored is only a hash (hashFloor in lib/db/floor.ts, hashDeviceToken below).
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-
-export const FLOOR_DEVICE_COOKIE = "nextup_floor_device";
-export const FLOOR_ANON_COOKIE = "nextup_floor_anon";
 
 /** No I, O, 0 or 1: a pairing code is read off a screen and typed on a shared phone. */
 export const PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -39,11 +36,6 @@ export function looksLikePairCode(code: string): boolean {
 /** sha256 hex of the device token - what FloorDevice.tokenHash stores. */
 export function hashDeviceToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
-}
-
-/** `d:<device id>` for a paired device, else `a:<anonymous id>` - the key of the floor rate limits. */
-export function deviceKey(who: { deviceId?: string | null; anonId?: string | null }): string {
-  return who.deviceId ? `d:${who.deviceId}` : `a:${who.anonId ?? ""}`;
 }
 
 const sign = (value: string, secret: string) => createHmac("sha256", secret).update(value).digest("base64url");

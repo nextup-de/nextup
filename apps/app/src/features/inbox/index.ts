@@ -12,8 +12,7 @@ import { projectItems } from "./sources/projects";
 import { stepItems } from "./sources/steps";
 import type { InboxItem } from "./types";
 
-export type { InboxAsk, InboxInput, InboxItem, InboxKind } from "./types";
-export type { InboxSourceInput } from "./sources/cases";
+export type { InboxAsk, InboxItem, InboxKind } from "./types";
 export type { CommentsInboxInput } from "./sources/comments";
 
 /**

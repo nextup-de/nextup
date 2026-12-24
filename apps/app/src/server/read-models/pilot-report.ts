@@ -29,7 +29,7 @@ export async function pilotReport(companyId: string, from: number, to: number): 
     getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true } }),
   ]);
   const basePeriod: Period | null = stored ? { from: stored.fromDay, to: stored.toDay } : null;
-  // One reduce of the log for both periods; a period's KPI projects are its ledger's (kpiProjects reads the same).
+  // One reduce of the log for both periods; a period's KPI projects are its ledger's.
   const reduced = reducedProjects(companyId);
   const [ledger, baseLedger] = await Promise.all([
     ledgerInputs(companyId, period, reduced),

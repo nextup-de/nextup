@@ -1,6 +1,5 @@
 /* The parts of the project page for a project that keeps moving: the done-by line, a pause, No lead, how we
    work and the weekly update. Tokens from src/styles/tokens.css; late is the one red the board uses. */
-.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8) var(--nh-sp-12); margin-top: var(--nh-sp-8); }
 .doneBy { margin: 0; font-size: var(--nh-fs-sm); font-weight: 500; color: var(--nh-mute); font-variant-numeric: tabular-nums; }
 .doneBy[data-late="true"] { font-weight: 600; }
 .doneBy[data-late="true"] { color: var(--nh-danger); }

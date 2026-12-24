@@ -1,4 +1,4 @@
-// Shapes of the demo seed (port of legacy/demo/js/data.js). One company's rows; every count on
+// Shapes of the demo seed. One company's rows; every count on
 // the page is derived from these. When Prisma lands these become the seed script's input.
 import type { VisMember } from "@/features/cases/visibility";
 import type { Role } from "@/config/roles";

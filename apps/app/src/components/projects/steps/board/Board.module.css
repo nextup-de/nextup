@@ -1,10 +1,4 @@
 .board { display: flex; flex-direction: column; gap: var(--nh-gap); min-width: 0; }
-.toolbar, .filters, .faces, .segmented { display: flex; align-items: center; gap: var(--nh-space); flex-wrap: wrap; }
-.search { width: 220px; max-width: 100%; }
-.segmented { margin-left: auto; background: var(--nh-app-ground); padding: var(--nh-sp-4); border-radius: var(--radius-sm); }
-.control, .face { border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); color: var(--nh-ink-2); padding: var(--nh-sp-8) var(--nh-sp-12); cursor: pointer; font-size: var(--nh-fs-sm); }
-.control[aria-pressed="true"], .face[aria-pressed="true"] { background: var(--nh-brand-tint); color: var(--nh-brand-ink); border-color: var(--nh-brand-line); }
-.face { display: flex; padding: var(--nh-sp-4); border-radius: var(--radius-full); }
 .columns, .columnNames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--nh-sp-12); align-items: start; }
 .column { display: flex; flex-direction: column; gap: var(--nh-sp-8); min-width: 0; background: var(--nh-surface); border-radius: var(--radius-md); padding: var(--nh-sp-12); outline: 2px solid transparent; }
 .column[data-over] { background: var(--nh-brand-tint); outline: 2px dashed var(--nh-brand); }
@@ -67,6 +61,6 @@
 .ghost { position: fixed; pointer-events: none; z-index: 100; padding: var(--nh-sp-14); background: var(--nh-card); box-shadow: var(--nh-card-shadow); border-radius: var(--radius-md); max-width: 220px; }
 .board button:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 @media (pointer: coarse) { .grip { display: block; min-height: 32px; } }
-@media (max-width: 760px) { .columns, .columnNames { grid-template-columns: minmax(0, 1fr); } .columnNames { display: none; } .segmented { margin-left: 0; } .toolbar { align-items: stretch; } .search { width: 100%; } }
+@media (max-width: 760px) { .columns, .columnNames { grid-template-columns: minmax(0, 1fr); } .columnNames { display: none; } }
 .personColumnHead { display: none; }
 @media (max-width: 760px) { .personColumnHead { display: flex; align-items: center; gap: var(--nh-space); font-size: var(--nh-fs-sm); } }

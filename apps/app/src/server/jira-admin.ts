@@ -1,6 +1,5 @@
-// What the console's Jira connector and its nav badge share. Not a "use server" module: in one, every
+// What the console's Jira connector and its overview share. Not a "use server" module: in one, every
 // export is a public action anyone can call by id.
-import { type JiraNavFacts } from "@/features/admin/nav";
 import { integrationContext, open, seal, vaultKey } from "@/features/connectors/vault";
 import { jiraStatusView } from "@/features/integrations/jira/view";
 import { getIntegration, integrationSecrets, JIRA } from "@/lib/db/integrations";
@@ -14,10 +13,8 @@ export async function storedToken(companyId: string): Promise<string | null> {
   return key && sealed ? open(sealed, key, integrationContext(companyId, JIRA)) : null;
 }
 
-/** The Jira facts the sidebar badge needs; null when nothing was saved or the database did not answer. */
-export async function jiraNavFacts(companyId: string): Promise<JiraNavFacts | null> {
+/** Is the company's Jira connector on; false when nothing was saved. */
+export async function jiraOn(companyId: string): Promise<boolean> {
   const row = await getIntegration(companyId, JIRA);
-  if (!row) return null;
-  const s = jiraStatusView(row);
-  return { on: s.on, failing: s.lastError !== null, tokenExpired: s.tokenExpired };
+  return row !== null && jiraStatusView(row).on;
 }

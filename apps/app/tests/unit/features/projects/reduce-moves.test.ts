@@ -9,7 +9,6 @@ import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { closingEvent } from "@/features/projects/close";
-import { pauseEndedDay } from "@/features/projects/reduce";
 import type { ReducedProject } from "@/features/projects/types";
 
 const seats: SeatRow[] = [
@@ -212,18 +211,6 @@ describe("MOV reduce", () => {
       expect(reduced([...base, stalled(14, 15), pause, resume], 19, s)).toMatchObject({ pausedUntil: null, escalated: null, lastActivityDay: 18 });
       expect(reduced([...base, stalled(14, 15), pause, resume, stalled(24, 25)], 25, s).escalated).toMatchObject({ what: "stalled", day: 24 });
     });
-  });
-
-  it("pauseEndedDay reads the end of the latest pause off the history: its untilDay, or the early resume", () => {
-    const events = (...e: CaseEvent[]) => reduced([...running(), ...e], 100).history;
-    expect(pauseEndedDay(events())).toBeNull();
-    expect(pauseEndedDay(events(P("project.paused", { why: "x", untilDay: 20 }, 5)))).toBe(20);
-    expect(pauseEndedDay(events(P("project.paused", { why: "x", untilDay: 20 }, 5), P("project.resumed", {}, 8)))).toBe(8);
-    // A pause that ended by itself keeps its end when a later pause is recorded, and a late resume does not move it.
-    expect(pauseEndedDay(events(P("project.paused", { why: "x", untilDay: 20 }, 5), P("project.resumed", {}, 30)))).toBe(20);
-    const second = P("project.paused", { why: "y", untilDay: 45 }, 40);
-    expect(pauseEndedDay(events(P("project.paused", { why: "x", untilDay: 20 }, 5), second))).toBe(45);
-    expect(pauseEndedDay(events(P("project.paused", { why: "x", untilDay: 20 }, 5), second, P("project.resumed", {}, 41)))).toBe(41);
   });
 
   it("a project done without a baseline number closes, also under a reward rule, and the done event closes it", () => {

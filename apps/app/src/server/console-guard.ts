@@ -13,7 +13,7 @@ import { grantActive } from "@/features/admin/support-code";
 import { isAdmin } from "@/server/admin-auth";
 import { adminWayIn, supportGrantId } from "@/server/admin-session";
 import { loadAssistSettings } from "@/lib/db/assist";
-import { jiraNavFacts } from "@/server/jira-admin";
+import { jiraOn } from "@/server/jira-admin";
 import { AI_SYSTEM, aiSettings } from "@/features/ai/settings";
 import { m365SearchOn } from "@/lib/db/connections";
 import { getIntegration } from "@/lib/db/integrations";
@@ -60,7 +60,7 @@ export async function consoleOverviewFacts(companyId: string): Promise<ConsoleOv
   const [admins, company, jira, assist, grants, m365, aiRow, via] = await Promise.all([
     db.user.count({ where: { companyId, isStackAdmin: true, active: true } }),
     db.company.findUnique({ where: { id: companyId }, select: { entraTenantId: true, stage: true } }),
-    jiraNavFacts(companyId).catch(() => null),
+    jiraOn(companyId).catch(() => false),
     loadAssistSettings(companyId).catch(() => null),
     // small table: a company's unrevoked support grants, one open at a time
     db.supportGrant.findMany({ where: { companyId, revokedAt: null }, orderBy: { expiresAt: "desc" } }),
@@ -73,14 +73,13 @@ export async function consoleOverviewFacts(companyId: string): Promise<ConsoleOv
   // The demo stage's mock model is no connection to anything.
   const choice = aiSettings(aiRow ? { on: aiRow.on, settings: aiRow.settings } : null, process.env, company?.stage ?? "demo").choice;
   const ai = choice !== "off" && choice !== "mock";
-  const jiraOn = Boolean(jira?.on);
   return {
     admins,
     entra: Boolean(company?.entraTenantId),
-    jira: jiraOn,
+    jira,
     assistant: Boolean(assist?.enabled),
     support: open ? { until: open.expiresAt } : null,
-    connectors: { jira: jiraOn, m365, ai },
+    connectors: { jira, m365, ai },
     via,
   };
 }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  FLOOR_ANON_COOKIE, FLOOR_DEVICE_COOKIE, PAIR_ALPHABET, deviceKey, newDeviceToken, newFloorCode, newPairCode,
+  PAIR_ALPHABET, newDeviceToken, newFloorCode, newPairCode,
   readSignedValue, signCookieValue,
 } from "@/features/floor/codes";
+import { FLOOR_ANON_COOKIE, FLOOR_DEVICE_COOKIE } from "@/features/floor/cookies";
 
 describe("FLR codes", () => {
   it("a pairing code is six characters from the allowed alphabet", () => {
@@ -23,12 +24,6 @@ describe("FLR codes", () => {
       seen.add(t);
     }
     expect(seen.size).toBe(1000);
-  });
-
-  it("the device key is d:<id> for a paired device and a:<anon id> otherwise", () => {
-    expect(deviceKey({ deviceId: "dev1", anonId: "anon1" })).toBe("d:dev1");
-    expect(deviceKey({ deviceId: null, anonId: "anon1" })).toBe("a:anon1");
-    expect(deviceKey({ anonId: "anon1" })).toBe("a:anon1");
   });
 
   it("names the two cookies", () => {

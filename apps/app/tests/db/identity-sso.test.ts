@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "../../src/lib/db/client";
-import { findIdentity, identitiesOf, linkIdentity, saveOnce, takeOnce, touchIdentity, useOnce } from "../../src/lib/db/sso";
+import { findIdentity, linkIdentity, saveOnce, takeOnce, touchIdentity, useOnce } from "../../src/lib/db/sso";
 import { createTestCompany, type TestCompany } from "./test-company";
 
 const slug = (n: string) => `eid-sso-${n}-${Date.now().toString(36)}`;
@@ -34,11 +34,11 @@ describe("EID sso store", () => {
     expect((await findIdentity(a.companyId, "oidc", ISSUER, "s1"))?.userId).toBe(a.people.Ann.id);
   });
 
-  it("touches an identity and lists a person's links", async () => {
+  it("touches an identity", async () => {
     const link = await findIdentity(a.companyId, "oidc", ISSUER, "s1");
     expect(link?.lastSeenAt).toBeNull();
     await touchIdentity(a.companyId, link!.id);
-    expect((await identitiesOf(a.companyId, a.people.Ann.id))[0].lastSeenAt).toBeInstanceOf(Date);
+    expect((await findIdentity(a.companyId, "oidc", ISSUER, "s1"))?.lastSeenAt).toBeInstanceOf(Date);
   });
 
   it("accepts a replay key once, and again only after it expired", async () => {
@@ -61,7 +61,7 @@ describe("EID sso store", () => {
 
   it("removes a person's links when the user is deleted", async () => {
     await getDb().user.delete({ where: { id: a.people.Ann.id, companyId: a.companyId } });
-    expect(await identitiesOf(a.companyId, a.people.Ann.id)).toEqual([]);
+    expect(await getDb().externalIdentity.count({ where: { companyId: a.companyId, userId: a.people.Ann.id } })).toBe(0);
     expect(await findIdentity(a.companyId, "oidc", ISSUER, "s1")).toBeNull();
     expect(await findIdentity(b.companyId, "oidc", ISSUER, "s1")).not.toBeNull();
   });

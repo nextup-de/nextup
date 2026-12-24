@@ -1,9 +1,8 @@
 "use client";
-// The one place the workspace's client state lives, for the real app and for the demo alike. Port of the state half of the legacy
-// Component class (legacy/demo/js/dashboard.js): the event log, the persona being viewed,
-// demo data on/off, the department scope, search, popovers, the input sheet and the toast.
+// The one place the workspace's client state lives, for the real app and for the demo alike: the event log, the persona
+// being viewed, demo data on/off, the department scope, search, popovers, the input sheet and the toast.
 //
-// Rule carried over: UI code changes domain state only through `act.*`, which appends one
+// UI code changes domain state only through `act.*`, which appends one
 // event as the current persona. Everything shown is reduce(seed, log) - see features/cases.
 // Two modes, the same five parts (contexts.ts):
 //   server mode (a `viewer` prop, i.e. a real session) - the log comes from Postgres, every

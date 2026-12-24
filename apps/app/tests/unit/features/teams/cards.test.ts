@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   attachment,
-  cardSize,
   confirmCard,
   decidedAt,
   notSetUpCard,
@@ -14,6 +13,7 @@ import {
   type Card,
   type CardInput,
 } from "@/features/teams/cards";
+import { cardSize } from "../../../helpers/card-size";
 import { renderTemplate } from "@/features/notify/templates";
 import { LOCALES, createT } from "@/i18n";
 import { teams } from "@/i18n/messages/teams";

@@ -2,7 +2,6 @@
 // features/auth/entra.ts. Not a NextUp session: these open nothing outside /<slug>/floor.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** Names as features/floor/codes.ts spells them. */
 export const FLOOR_USER_COOKIE = "nextup_floor_user";
 export const FLOOR_SENT_COOKIE = "nextup_floor_sent";
 export const FLOOR_DEVICE_COOKIE = "nextup_floor_device";

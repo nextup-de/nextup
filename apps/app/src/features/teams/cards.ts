@@ -84,7 +84,6 @@ export const SUBMIT_KINDS = ["answer", "handover"] as const;
 type SubmitKind = (typeof SUBMIT_KINDS)[number] | "reply" | "message";
 const PARSED_KINDS: readonly SubmitKind[] = [...SUBMIT_KINDS, "reply", "message"];
 
-export const MAX_CARD_BYTES = 28 * 1024;
 const MAX_SEATS = 150;
 const ANSWER_TEXT_MAX = 1000;
 const WHY_MAX = 500;
@@ -476,11 +475,6 @@ export function notSetUpCard(input: CardInput, locale: Locale): Card {
 /** The Bot Framework attachment for a card. */
 export function attachment(c: Card): { contentType: "application/vnd.microsoft.card.adaptive"; content: Card } {
   return { contentType: "application/vnd.microsoft.card.adaptive", content: c };
-}
-
-/** The size Teams limits: the UTF-8 bytes of the JSON. */
-export function cardSize(c: Card): number {
-  return new TextEncoder().encode(JSON.stringify(c)).length;
 }
 
 export type Submit = {

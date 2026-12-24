@@ -1,4 +1,4 @@
-// What the reducer made of the log in replay-log.ts at the base commit of NOR-A1, before any NOR rule: every field a case had before NOR.
+// What the reducer made of the log in replay-no-log.ts at the base commit of NOR-A1, before any NOR rule: every field a case had before NOR.
 // Copied from that run (decision D5, no old code is imported); the replay test compares the reducer with it field by field.
 export const EXPECTED = {
   "demo": {

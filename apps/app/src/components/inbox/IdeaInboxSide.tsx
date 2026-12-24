@@ -22,7 +22,7 @@ export function IdeaInboxSide() {
   const at = params.get("page");
   const c = id && look.ready && look.flag("projects") ? look.S.cases.find((x) => x.id === id && visibleTo(look, x)) : undefined;
   if (!c) return null;
-  // A raiser whose bar has no Inbox walks through their own ideas instead, under Ideas › Mine (SimpleShell MINE_AREA).
+  // A raiser whose bar has no Inbox walks through their own ideas instead, under Ideas › Mine.
   const walk = ideaHomeOf(look) === "mine"
     ? mineIdeas(look.S, look.me.userId, { seats: look.seed.seats, roles: look.seed.roles ?? [], approvals: look.S.approvals }, look.seed.clock)
       .map((r) => ({ id: r.id, title: r.title, late: false, href: ideaPath(r.id), inPlace: false }))

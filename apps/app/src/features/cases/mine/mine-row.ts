@@ -1,4 +1,4 @@
-// "My cases" rows: facts in, sentences out. Port of mineRow in legacy/demo/js/dashboard.js.
+// "My cases" rows: facts in, sentences out.
 // Nothing here is stored - every string is rebuilt from the reduced case at render time.
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import { DEFAULT_LOCALE, type Locale, type MessageKey } from "@/i18n";

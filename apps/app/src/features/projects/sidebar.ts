@@ -80,13 +80,6 @@ export type CustomPage = { id: string; kind: PageKind; title: string; icon: Page
 export type PagesState = { order: string[]; pages: CustomPage[]; tabs?: string[] };
 export const NO_PAGES: PagesState = { order: [], pages: [] };
 
-/**
- * An idea's standard pages: its Idea ("overview", the key old links use) and its Files, the same two a project starts
- * with. The rest its people add themselves: IDEA_EXTRA_TABS, and pages of their own.
- */
-export const IDEA_TABS = ["overview", "files"] as const;
-export const IDEA_EXTRA_TABS = ["chats"] as const;
-
 /** The standard pages shown: the ones every idea has, then the extra ones its people added. */
 export function shownTabs(s: PagesState, base: readonly string[], extra: readonly string[]): string[] {
   return [...base, ...extra.filter((k) => s.tabs?.includes(k))];

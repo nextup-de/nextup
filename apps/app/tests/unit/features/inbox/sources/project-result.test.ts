@@ -6,7 +6,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { inboxItems } from "@/features/inbox";
-import { mayConfirmBaseline } from "@/features/inbox/sources/project-result";
+import { mayConfirmBaseline } from "@/features/projects/result";
 import type { InboxItem } from "@/features/inbox/types";
 import type { HelpAsk, ReducedProject } from "@/features/projects/types";
 import { confirmsDraftBaseline, isOpenDraft, mayReadDraft, visibleProjectsFor, type IdViewer } from "@/features/projects/views";

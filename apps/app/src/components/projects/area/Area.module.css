@@ -21,7 +21,6 @@
 .chips { display: inline-flex; flex-wrap: wrap; gap: var(--nh-sp-6); }
 
 /* A list with nothing in it: one quiet line where its card would be. */
-.quiet { margin: 0; padding: 0 var(--nh-sp-4); font-size: var(--nh-fs-sm); color: var(--nh-mute); line-height: 1.5; }
 
 @media (max-width: 760px) {
   .row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "bar" "meta"; }

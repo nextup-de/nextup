@@ -7,7 +7,7 @@
 .note { margin: 0; font-size: var(--nh-fs-sm); line-height: 18px; color: var(--nh-mute); }
 .note[data-tone="error"] { color: var(--nh-danger); }
 .note[data-tone="ok"] { color: #1e6b43; }
-.note a, .lede a { color: var(--nh-ink); font-weight: 600; }
+.note a { color: var(--nh-ink); font-weight: 600; }
 .sub { display: block; font-size: var(--nh-fs-sm); line-height: 18px; color: var(--nh-mute); overflow-wrap: anywhere; }
 .strong { font-weight: 600; color: var(--nh-ink); }
 .nowrap { white-space: nowrap; }
@@ -69,22 +69,15 @@
 .btn:disabled, .primary:disabled { opacity: 0.45; cursor: default; }
 .btn:focus-visible, .primary:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 .label { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); }
-.check { display: inline-flex; align-items: center; gap: var(--nh-sp-8); font-size: var(--nh-fs-sm); color: var(--nh-ink); cursor: pointer; }
-.check input { margin: 0; accent-color: var(--nh-brand); }
 
 /* The login code, shown once. */
 .codeBox { display: flex; flex-direction: column; gap: var(--nh-sp-8); padding: var(--nh-sp-14) var(--nh-sp-16); border: 1px solid var(--nh-line); border-radius: 8px; background: var(--nh-surface); }
 .code { font-family: var(--nh-mono), ui-monospace, monospace; font-size: var(--nh-fs-xl); line-height: 28px; overflow-wrap: anywhere; user-select: all; color: var(--nh-ink); }
 
-.rowActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--nh-sp-8); }
-.rowActions form { display: contents; }
-.list { margin: 0; padding-left: var(--nh-sp-18); font-size: var(--nh-fs-md); line-height: 22px; }
-
 @media (max-width: 760px) {
   .fact { grid-template-columns: 1fr; gap: var(--nh-sp-2); }
   .btn, .primary { height: 44px; }
   .form :global(.nh-input):not(textarea) { height: 44px; font-size: var(--nh-fs-input); }
-  .rowActions { justify-content: flex-start; }
 }
 
 .anchor { scroll-margin-top: 16px; }

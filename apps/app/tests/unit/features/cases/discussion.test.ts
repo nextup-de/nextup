@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
-import { needsProjectsFlag, DISCUSSION_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
+import { APP_EVENT_TYPES, needsProjectsFlag, DISCUSSION_EVENT_TYPES } from "@/features/cases/persist";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { inboxOf } from "@/features/cases/selectors";
 import { meOfSeat, NOBODY } from "@/features/auth/identity";
@@ -147,8 +147,8 @@ describe("discussion stage: who may", () => {
 
 describe("persist: the new events and their flags", () => {
   it("the app may append them, each behind its flag", () => {
-    for (const t of DISCUSSION_EVENT_TYPES) expect(isAppEventType(t)).toBe(true);
-    expect(isAppEventType("project.measured")).toBe(true);
+    for (const t of DISCUSSION_EVENT_TYPES) expect(APP_EVENT_TYPES).toContain(t);
+    expect(APP_EVENT_TYPES).toContain("project.measured");
     expect(needsProjectsFlag("project.step.added", {})).toBe(true);
     expect(needsProjectsFlag("case.decided", { projectId: "p_1" })).toBe(true);
     expect(needsProjectsFlag("case.decided", {})).toBe(false);

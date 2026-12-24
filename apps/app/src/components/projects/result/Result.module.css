@@ -14,12 +14,6 @@
 .choices { display: inline-flex; gap: var(--nh-sp-16); flex-wrap: wrap; }
 .choice { display: inline-flex; align-items: center; gap: var(--nh-sp-6); font-size: var(--nh-fs-sm); color: var(--nh-ink-2); cursor: pointer; }
 .error { margin: 0; font-size: var(--nh-fs-sm); color: var(--nh-danger); line-height: 1.45; }
-.panel { display: flex; flex-direction: column; gap: var(--nh-sp-14); max-width: 640px; margin-top: var(--nh-sp-18); }
-.panelBlock { padding-top: var(--nh-sp-14); border-top: 1px solid var(--nh-line); display: flex; flex-direction: column; gap: var(--nh-sp-6); }
-.panelTitle { margin: 0; font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink-2); }
-.panelText { margin: 0; font-size: var(--nh-fs-sm); color: var(--nh-ink); line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
-.results { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nh-sp-6); }
-.result { font-size: var(--nh-fs-sm); color: var(--nh-ink); font-variant-numeric: tabular-nums; }
 .muted { color: var(--nh-mute); }
 @media (max-width: 760px) {
   .sheet { max-width: none; }

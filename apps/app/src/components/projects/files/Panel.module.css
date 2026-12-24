@@ -58,4 +58,3 @@
 .option[aria-checked="true"] { border-color: var(--nh-brand); background: var(--nh-brand-tint); }
 .optionKey { color: var(--nh-mute); font-size: var(--nh-fs-xs); }
 .actions { display: flex; justify-content: flex-end; gap: var(--nh-space); }
-.error { margin: 0; color: var(--nh-danger); font-size: var(--nh-fs-sm); }

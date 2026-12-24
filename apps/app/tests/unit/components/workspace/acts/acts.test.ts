@@ -54,7 +54,6 @@ const only = (run: (d: ActDeps) => void, over: Partial<ActDeps> = {}) => {
   expect(calls).toHaveLength(1);
   return calls[0];
 };
-const id = (prefix: string) => expect.stringMatching(new RegExp("^" + prefix + "_[a-z0-9]+$"));
 
 beforeEach(() => { stored.calls.length = 0; stored.before = { events: [], day: 0 }; });
 

@@ -2903,17 +2903,9 @@
       "count": 1
     }
   },
-  "src/features/api/openapi.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/api/structure-csv.ts": {
     "complexity": {
       "count": 3
-    },
-    "max-len": {
-      "count": 7
     }
   },
   "src/features/approvals/approvers.ts": {
@@ -2937,14 +2929,6 @@
     }
   },
   "src/features/approvals/rules.ts": {
-    "max-len": {
-      "count": 6
-    }
-  },
-  "src/features/approvals/settings-form.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 6
     }
@@ -3256,14 +3240,6 @@
   "src/features/demo/life/catalog.ts": {
     "max-len": {
       "count": 64
-    }
-  },
-  "src/features/demo/life/draft.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
     }
   },
   "src/features/demo/life/plan.ts": {
@@ -4216,11 +4192,6 @@
       "count": 3
     }
   },
-  "src/server/actions/append/case.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/server/actions/append/overload.ts": {
     "max-len": {
       "count": 1
@@ -4626,14 +4597,6 @@
   "src/server/read-models/idea-draft.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/server/read-models/metrics.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 7
     }
   },
   "src/server/read-models/people.ts": {

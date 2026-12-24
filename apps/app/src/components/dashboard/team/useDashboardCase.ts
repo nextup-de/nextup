@@ -44,7 +44,7 @@ export function useDashboardCase({ caseId, linkCases, inPage, menu, setMenu }: O
   const [pg, setPg] = useState({ key: "", n: 1 }); // the page the table is on, forgotten when the list changes
   const paneRef = useRef<HTMLDivElement>(null);
   const prevSel = useRef<string | null>(null);
-  // A phone gets its own case layout (OverviewPhone), like the inbox's IdeaDetailPhone.
+  // A phone gets its own case layout (OverviewPhone).
   const phone = usePhone();
   const openCase = useCallback((id: string) => (linkCases ? router.push(href("/cases/" + id)) : setSel(id)), [linkCases, router, href]);
   const closeCase = useCallback(() => (linkCases ? router.push(home) : setSel(null)), [linkCases, router, home]);
@@ -76,7 +76,7 @@ export function useDashboardCase({ caseId, linkCases, inPage, menu, setMenu }: O
   // Right after this tab's own "Set up project" the move keeps the Set up window open (lib/setup-intent).
   useEffect(() => { if (grewInto) router.replace(href("/projects/" + grewInto + (hasSetupIntent(grewInto) ? "?setup=1" : ""))); }, [grewInto, router, href]);
 
-  // Opening or switching: the pane scrolls to its top and rises in (the design's componentDidUpdate).
+  // Opening or switching: the pane scrolls to its top and rises in.
   useEffect(() => {
     const was = prevSel.current;
     prevSel.current = sel;

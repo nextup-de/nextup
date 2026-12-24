@@ -1,6 +1,5 @@
 .timeline { display: flex; flex-direction: column; gap: var(--nh-gap); min-width: 0; }
 .head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--nh-gap); }
-.title { margin: 0; font-size: var(--nh-fs-xl); font-weight: 600; }
 .controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--nh-sp-8); width: 100%; }
 .control { display: inline-flex; align-items: center; height: 32px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); color: var(--nh-ink-2); font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; }
 .control:hover { background: var(--nh-surface); }

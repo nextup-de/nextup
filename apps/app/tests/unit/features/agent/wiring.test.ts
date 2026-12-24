@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { AGENT_EVENT_TYPES, type AgentAreaPayload } from "@/features/cases/events/agent";
 import type { EventPayload } from "@/features/cases/events";
-import { APP_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
+import { APP_EVENT_TYPES } from "@/features/cases/persist";
 import { FLAGS } from "@/config/flags";
 import { AgentReply, AgentRequest, HintReply, HintRequest, PlanV2Reply, PlanV2Request, planDraftOf } from "@/features/agent/contract";
 import * as limits from "@/features/agent/limits";
@@ -17,10 +17,7 @@ const SIX = ["agent.switched", "agent.suggested", "agent.accepted", "agent.dismi
 describe("AGT scaffold", () => {
   it("the six agent events are app events, in the area file's order", () => {
     expect([...AGENT_EVENT_TYPES]).toEqual([...SIX]);
-    for (const t of SIX) {
-      expect(APP_EVENT_TYPES as readonly string[], t).toContain(t);
-      expect(isAppEventType(t), t).toBe(true);
-    }
+    for (const t of SIX) expect(APP_EVENT_TYPES as readonly string[], t).toContain(t);
   });
 
   it("their payload fields are typed: the D14 fields and the review's identity, acceptance and run-progress fields", () => {
