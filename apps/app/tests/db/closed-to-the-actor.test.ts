@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
 import type { EventPayload } from "@/features/cases/events";
 import { toSeedJson } from "@/features/company/parse";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { getDb } from "@/lib/db/client";
 import { visibleTo } from "@/lib/db/projections/visible";
 
