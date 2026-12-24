@@ -3349,14 +3349,6 @@
       "count": 3
     }
   },
-  "src/features/integrations/jira/versions.ts": {
-    "complexity": {
-      "count": 4
-    },
-    "max-len": {
-      "count": 20
-    }
-  },
   "src/features/knowledge/index.ts": {
     "complexity": {
       "count": 1
