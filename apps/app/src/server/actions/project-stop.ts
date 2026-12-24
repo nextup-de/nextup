@@ -9,7 +9,7 @@ import { z } from "zod";
 import { meFor, type Actor } from "@/features/auth/identity";
 import { getViewerFor } from "@/features/auth/session";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
-import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
+import { mayWrite, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
 import { isEnabled } from "@/server/flags";
@@ -98,7 +98,7 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
   const stopPayload: EventPayload = { why };
   const stopHook = await prepareProjectAppend({ companyId, viewer: { userId: viewer.userId, role: viewer.role }, type: "project.stopped", target: projectId, payload: stopPayload, state, seed, locale });
   if (!stopHook.ok) return failed(stopHook.error);
-  const stopVerdict = mayAppend(who, { type: "project.stopped", target: projectId, payload: stopHook.payload }, state, locale);
+  const stopVerdict = mayWrite(who, { type: "project.stopped", target: projectId, payload: stopHook.payload }, state, locale);
   if (!stopVerdict.ok) return failed(stopVerdict.error);
 
   // Apply it in memory and ask again: which source cases may go back is decided on the state after the stop.
@@ -114,7 +114,7 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
   for (const [i, e] of wanted.entries()) {
     const hook = await prepareCaseAppend({ companyId, viewer: { userId: viewer.userId, role: viewer.role }, type: e.type, target: e.target, payload: e.payload, state: after, seed, locale });
     if (!hook.ok) return failed(hook.error);
-    const verdict = mayAppend(who, { type: e.type, target: e.target, payload: hook.payload }, after, locale, await accessFor(e.type));
+    const verdict = mayWrite(who, { type: e.type, target: e.target, payload: hook.payload }, after, locale, await accessFor(e.type));
     if (!verdict.ok) return failed(verdict.error);
     const own = after.cases.find((c) => c.id === e.target);
     reopens.push({ id: `${stopId}-r${i + 1}`, target: e.target, actor: eventLabel(viewer, { type: e.type, payload: hook.payload }, own, postAs), payload: hook.payload });

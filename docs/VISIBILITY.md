@@ -19,6 +19,11 @@ People are matched by user id, seat id, role id and org unit id, never by displa
 
 A case with `private` or `custom` stays inside the app: not in API v1, not in a webhook, not in `GET /api/[company]/events`; the same goes for the project it became. Its title is not in the list of earlier cases a model gets when someone writes or publishes an idea (`server/brain.ts`); the check-in draft on the case itself and the agent of its project still read it. Only someone who may open a case may comment on it or back it. A raise page's "Who sees it" goes with the case; the server turns the names into ids, and a name it cannot match is dropped.
 
+A person's event on a case is taken only when they may open the case, managers included; otherwise the answer is the one for a case that does
+not exist (`mayWrite` and `closedTo` in `features/cases/permissions.ts`). Five tasks come without the case itself: the review seat while the
+review is pending; the review, triage and fallback roles that move a raise without a route to its desk; the desk a second look went to; the
+person a step asks, for that step's answer; and whoever stopped a project, for sending its idea back.
+
 ## The keys
 
 Each case has `accessKeys` (table `CaseView`, one row per case); each viewer has `viewerKeys`. A viewer may open a

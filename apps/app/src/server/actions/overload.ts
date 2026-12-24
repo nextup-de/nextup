@@ -8,7 +8,7 @@ import { meFor, type Actor } from "@/features/auth/identity";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
-import { mayAppend } from "@/features/cases/permissions";
+import { mayWrite } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
 import type { SeatAbove } from "@/features/clock/due";
 import { seedFor } from "@/server/company-seed";
@@ -165,7 +165,7 @@ export async function listAwayTargets(input: { slug: string }): Promise<AwayTarg
 
 /**
  * The seat above an overloaded desk (or a company admin) passes some of its cases on: one case.handed per case under the viewer's name, only for cases that are
- * on this desk and open or in a discussion; each runs through the existing mayAppend with the viewer treated as the manager for that one hand-over (so the seat, status,
+ * on this desk and open or in a discussion; each runs through the existing mayWrite with the viewer treated as the manager for that one hand-over (so the seat, status,
  * clock-reason and the reasoned no's pass rules apply unchanged) and through the case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
  */
 export async function passForDesk(input: { slug: string; roleId: string; caseIds: string[]; toSeatId: string; why: string }): Promise<ShareOutcome> {
@@ -186,7 +186,7 @@ export async function passForDesk(input: { slug: string; roleId: string; caseIds
     }
     const refuse = (error: string) => out.refused.push({ caseId, key: "overload.inbox.refused", error });
     let payload: EventPayload = handPayload(seed.seats, typeof input.toSeatId === "string" ? input.toSeatId : "", typeof input.why === "string" ? input.why : "");
-    const verdict = mayAppend(who, { type: "case.handed", target: caseId, payload }, state, locale);
+    const verdict = mayWrite(who, { type: "case.handed", target: caseId, payload }, state, locale);
     if (!verdict.ok) { refuse(verdict.error); continue; }
     const hook = await prepareCaseAppend({ companyId: viewer.companyId, viewer: { userId: viewer.userId, role: viewer.role }, type: "case.handed", target: caseId, payload, state, seed, locale });
     if (!hook.ok) { refuse(hook.error); continue; }

@@ -12,7 +12,7 @@ import { getViewerFor } from "@/features/auth/session";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { APP_EVENT_TYPES, DISCUSSION_EVENT_TYPES, needsProjectsFlag } from "@/features/cases/persist";
 import { isEnabled } from "@/server/flags";
-import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
+import { closedTo, mayWrite, onExistingCase } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
 import { recheckLocked } from "@/lib/db/case-lock";
@@ -109,8 +109,10 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   const targets = [target, typeof payload.projectId === "string" ? payload.projectId : null];
   const log = await loadLogAround(viewer.companyId, seed, targets);
   const who: Actor = { role: viewer.role, userId: viewer.userId, me: meFor(viewer.userId, seed.seats), name: viewer.name, handle: viewer.handle };
-  const access = needsCaseAccess(type) ? { roles: seed.roles ?? [], members: await loadMembers(viewer.companyId) } : undefined;
+  const access = onExistingCase(type) ? { roles: seed.roles ?? [], members: await loadMembers(viewer.companyId) } : undefined;
   const state = reduce(seed, log);
+  // Asked before the hooks too: they read the case, and their answer would tell a private one from none.
+  if (closedTo(who, { type, target, payload }, state, access)) return { ok: false, error: t("cases.permNoCase") };
   let second: SecondCase | undefined;
   // Composer (docs/process/README.md): a phase checks or stamps its events in append/<area>.ts, never here.
   for (const prepare of [prepareCaseAppend, prepareProjectAppend, prepareAgentAppend, prepareApprovalAppend, prepareOverloadAppend]) {
@@ -119,7 +121,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
     payload = hook.payload;
     second ??= hook.second;
   }
-  const verdict = mayAppend(who, { type, target, payload }, state, locale, access);
+  const verdict = mayWrite(who, { type, target, payload }, state, locale, access);
   if (!verdict.ok) return verdict;
 
   if (type === "day.advanced" && !(await mayRewriteHistory(viewer.companyId))) {
@@ -158,7 +160,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   const along = async (tx: Tx) => {
     if (target !== null) {
       await recheckLocked(tx, viewer.companyId, seed, { id, targets: [...targets, second?.id] }, log, (now) => {
-        const again = mayAppend(who, { type, target, payload: asked }, reduce(seed, now), locale, access);
+        const again = mayWrite(who, { type, target, payload: asked }, reduce(seed, now), locale, access);
         return again.ok ? null : again.error;
       });
       const why = await second?.refusal(tx);
