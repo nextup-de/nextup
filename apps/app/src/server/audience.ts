@@ -3,6 +3,7 @@
 import type { EventPayload } from "@/features/cases/events";
 import { userByLabel } from "@/features/demo/identity";
 import { getDb } from "@/lib/db/client";
+import { seedLinks, yesProject, YES_TYPES, type WalkSeed } from "@/lib/db/log-walk";
 import { byId, readAll } from "@/lib/db/paged";
 
 /**
@@ -26,8 +27,11 @@ export async function stampAudience(companyId: string, type: string, payload: Ev
 
 const CLOSED = ["private", "custom"];
 
-/** The ids of the cases whose raiser chose who sees them, and of the projects they became. */
-export async function closedTargets(companyId: string): Promise<Set<string>> {
+/**
+ * The ids of the cases whose raiser chose who sees them, and of the projects they became or joined: by a yes, by a yes that waits
+ * for approval (its project is there from then on, named or not), or in the company's seed.
+ */
+export async function closedTargets(companyId: string, seed: WalkSeed): Promise<Set<string>> {
   const db = getDb();
   const raised = await readAll((page) => db.caseEvent.findMany({
     where: { companyId, type: "case.raised", OR: CLOSED.map((v) => ({ payload: { path: ["visibility"], equals: v } })) },
@@ -35,15 +39,16 @@ export async function closedTargets(companyId: string): Promise<Set<string>> {
     select: { id: true, targetId: true },
     ...page,
   }), byId);
-  const cases = raised.flatMap((r) => (r.targetId ? [r.targetId] : []));
-  if (cases.length === 0) return new Set();
-  const decided = await readAll(
-    (page) => db.caseEvent.findMany({ where: { companyId, type: "case.decided", targetId: { in: cases } }, orderBy: { seq: "asc" }, select: { id: true, payload: true }, ...page }),
-    byId,
-  );
-  const projects = decided.flatMap((d) => {
-    const id = (d.payload as EventPayload | null)?.projectId;
-    return typeof id === "string" ? [id] : [];
-  });
-  return new Set([...cases, ...projects]);
+  const inSeed = (seed.cases ?? []).filter((c) => (c.seedEvents ?? []).some((e) => e.type === "case.raised" && CLOSED.includes(e.payload?.visibility ?? "")));
+  const cases = new Set([...raised.flatMap((r) => (r.targetId ? [r.targetId] : [])), ...inSeed.map((c) => c.id)]);
+  if (cases.size === 0) return cases;
+  const yeses = await readAll((page) => db.caseEvent.findMany({
+    where: { companyId, type: { in: YES_TYPES }, targetId: { in: [...cases] } },
+    orderBy: { seq: "asc" },
+    select: { id: true, type: true, payload: true },
+    ...page,
+  }), byId);
+  const joined = yeses.flatMap((r) => yesProject(r) ?? []);
+  const linked = seedLinks(seed).filter((p) => p.sources.some((id) => cases.has(id))).map((p) => p.id);
+  return new Set([...cases, ...joined, ...linked]);
 }
