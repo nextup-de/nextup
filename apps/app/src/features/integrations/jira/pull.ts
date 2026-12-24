@@ -55,82 +55,104 @@ function latestChange(issue: JiraIssue, field: string): JiraHistory | null {
   return best;
 }
 
+/** What every part asks: the settings, where a Jira key is in NextUp, and whether a change is the sync's own. */
+type Pull = {
+  settings: JiraSettings;
+  index: ReturnType<typeof jiraIndex>;
+  byId: ReadonlyMap<string, ReducedProject>;
+  byEpic: ReadonlyMap<string, ReducedProject>;
+  /** Does this project sync at all? */
+  synced: (p: ReducedProject) => boolean;
+  /** Did the integration account do this itself? */
+  ours: (author: { accountId?: string } | null | undefined) => boolean;
+};
+
 export function planPull(input: PullInput): PullEvent[] {
-  const { state, settings, account, issues, comments } = input;
-  const enabledAt = input.enabledAt ? input.enabledAt.getTime() : null;
-  const index = jiraIndex(state);
-  const byId = new Map(state.projects.map((p) => [p.id, p]));
+  const pull = pullOf(input);
+  const out = input.issues.flatMap((issue) => {
+    const ref = pull.index.get(issue.key);
+    if (ref?.stepId) return stepChanges(pull, issue, ref.projectId, ref.stepId);
+    return !ref && input.settings.pullNewIssues ? newStep(pull, issue) : [];
+  });
+  return input.settings.pullComments ? [...out, ...newComments(pull, input)] : out;
+}
+
+function pullOf({ state, settings, account, enabledAt }: PullInput): Pull {
   const byEpic = new Map<string, ReducedProject>();
   for (const p of state.projects) {
     const k = epicKeyOf(p);
     if (k) byEpic.set(k, p);
   }
-  const ours = (h: JiraHistory | null): boolean => h !== null && account !== null && h.author?.accountId === account.id;
-  const out: PullEvent[] = [];
+  return {
+    settings, byEpic, index: jiraIndex(state), byId: new Map(state.projects.map((p) => [p.id, p])),
+    synced: (p) => syncMode(p, settings, enabledAt ? enabledAt.getTime() : null) !== "off",
+    ours: (author) => account !== null && author?.accountId === account.id,
+  };
+}
 
-  for (const issue of issues) {
-    const ref = index.get(issue.key);
-    if (ref?.stepId) {
-      const p = byId.get(ref.projectId);
-      const step = p?.steps.find((s) => s.id === ref.stepId);
-      if (!p || !step || syncMode(p, settings, enabledAt) === "off") continue;
+/** An issue that is a step already: its column and its text, where Jira's differ and the change is not the sync's own. */
+function stepChanges(pull: Pull, issue: JiraIssue, projectId: string, stepId: string): PullEvent[] {
+  const p = pull.byId.get(projectId);
+  const step = p?.steps.find((s) => s.id === stepId);
+  if (!p || !step || !pull.synced(p)) return [];
+  return [...statusChange(pull, issue, p, step), ...summaryChange(pull, issue, p, step)];
+}
 
-      if (!sameState(step.column, issue.fields.status, settings)) {
-        const h = latestChange(issue, "status");
-        if (!ours(h)) {
-          out.push({
-            type: "project.step.moved", target: p.id,
-            payload: { stepId: step.id, to: columnFor(issue.fields.status, settings, step.column), why: ellipsize(`Moved in Jira (${issue.fields.status.name})`, 500) },
-            idemKey: `jira:${issue.key}:status:${h?.id ?? "init"}`,
-          });
-        }
-      }
+function statusChange({ settings, ours }: Pull, issue: JiraIssue, p: ReducedProject, step: ReducedProject["steps"][number]): PullEvent[] {
+  const { status } = issue.fields;
+  if (sameState(step.column, status, settings)) return [];
+  const h = latestChange(issue, "status");
+  if (h && ours(h.author)) return [];
+  return [{
+    type: "project.step.moved", target: p.id,
+    payload: { stepId: step.id, to: columnFor(status, settings, step.column), why: ellipsize(`Moved in Jira (${status.name})`, 500) },
+    idemKey: `jira:${issue.key}:status:${h?.id ?? "init"}`,
+  }];
+}
 
-      const sh = latestChange(issue, "summary");
-      const summary = summaryOf(issue.fields.summary ?? "");
-      if (sh && !ours(sh) && summary && summary !== summaryOf(step.text)) {
-        out.push({
-          type: "project.step.edited", target: p.id,
-          payload: { stepId: step.id, text: ellipsize(summary, MAX_STEP_TEXT) },
-          idemKey: `jira:${issue.key}:summary:${sh.id}`,
-        });
-      }
-    } else if (!ref && settings.pullNewIssues) {
-      const parent = issue.fields.parent?.key;
-      const p = parent ? byEpic.get(parent) : undefined;
-      const labels = issue.fields.labels ?? [];
-      // Our own creations carry a nextup- label and are twinned by the runner, never added twice.
-      if (!p || !isOpenProject(p) || syncMode(p, settings, enabledAt) === "off" || labels.some((l) => l.startsWith("nextup-"))) continue;
-      if (issue.fields.issuetype.id === settings.epicTypeId || issue.fields.issuetype.subtask) continue;
-      const stepId = `jira-${issue.key}`;
-      if (p.steps.some((s) => s.id === stepId)) continue;
-      const to = columnFor(issue.fields.status, settings, "todo");
-      out.push({
-        type: "project.step.added", target: p.id,
-        payload: {
-          stepId, text: ellipsize(summaryOf(issue.fields.summary ?? "") || issue.key, MAX_STEP_TEXT), ...(to === "todo" || to === "blocked" ? {} : { to }),
-          external: { system: "jira", key: issue.key, url: jiraIssueUrl(settings, issue.key) },
-        },
-        idemKey: `jira:added:${issue.key}`,
-      });
-    }
-  }
+function summaryChange({ ours }: Pull, issue: JiraIssue, p: ReducedProject, step: ReducedProject["steps"][number]): PullEvent[] {
+  const h = latestChange(issue, "summary");
+  const summary = summaryOf(issue.fields.summary ?? "");
+  if (!h || ours(h.author) || !summary || summary === summaryOf(step.text)) return [];
+  return [{
+    type: "project.step.edited", target: p.id,
+    payload: { stepId: step.id, text: ellipsize(summary, MAX_STEP_TEXT) },
+    idemKey: `jira:${issue.key}:summary:${h.id}`,
+  }];
+}
 
-  if (settings.pullComments) {
-    const since = input.commentsSince ? input.commentsSince.getTime() : 0;
-    for (const [key, list] of Object.entries(comments)) {
-      const ref = index.get(key);
-      const p = ref ? byId.get(ref.projectId) : undefined;
-      if (!ref || !p || syncMode(p, settings, enabledAt) === "off") continue;
-      for (const c of list) {
-        if (account && c.author?.accountId === account.id) continue;
-        if (when(c.created) < since) continue;
-        const text = adfToText(c.body);
-        if (!text) continue;
-        // No author: the project timeline names a person, Jira's commenter stays in Jira (works council).
-        out.push({ type: "project.commented", target: p.id, payload: { text: ellipsize(`Jira ${key}: ${text}`, MAX_COMMENT) }, idemKey: `jira:comment:${c.id}` });
-      }
-    }
-  }
-  return out;
+/** An issue nobody knows, made in Jira under the epic of an open project: a new step of it. */
+function newStep({ settings, byEpic, synced }: Pull, issue: JiraIssue): PullEvent[] {
+  const { parent, labels, issuetype, status, summary } = issue.fields;
+  const p = parent?.key ? byEpic.get(parent.key) : undefined;
+  if (!p || !isOpenProject(p) || !synced(p)) return [];
+  // Our own creations carry a nextup- label and are twinned by the runner, never added twice.
+  if ((labels ?? []).some((l) => l.startsWith("nextup-"))) return [];
+  if (issuetype.id === settings.epicTypeId || issuetype.subtask) return [];
+  const stepId = `jira-${issue.key}`;
+  if (p.steps.some((s) => s.id === stepId)) return [];
+  const to = columnFor(status, settings, "todo");
+  return [{
+    type: "project.step.added", target: p.id,
+    payload: {
+      stepId, text: ellipsize(summaryOf(summary ?? "") || issue.key, MAX_STEP_TEXT), ...(to === "todo" || to === "blocked" ? {} : { to }),
+      external: { system: "jira", key: issue.key, url: jiraIssueUrl(settings, issue.key) },
+    },
+    idemKey: `jira:added:${issue.key}`,
+  }];
+}
+
+function newComments({ index, byId, synced, ours }: Pull, { comments, commentsSince }: PullInput): PullEvent[] {
+  const since = commentsSince ? commentsSince.getTime() : 0;
+  return Object.entries(comments).flatMap(([key, list]) => {
+    const ref = index.get(key);
+    const p = ref ? byId.get(ref.projectId) : undefined;
+    if (!p || !synced(p)) return [];
+    return list.filter((c) => !ours(c.author) && when(c.created) >= since).flatMap((c): PullEvent[] => {
+      const text = adfToText(c.body);
+      // No author: the project timeline names a person, Jira's commenter stays in Jira (works council).
+      const payload = { text: ellipsize(`Jira ${key}: ${text}`, MAX_COMMENT) };
+      return text ? [{ type: "project.commented", target: p.id, payload, idemKey: `jira:comment:${c.id}` }] : [];
+    });
+  });
 }
