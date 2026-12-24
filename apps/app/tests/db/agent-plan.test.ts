@@ -8,7 +8,7 @@ import { PLAN_RUNS_MAX } from "@/features/agent/limits";
 import { AI_SYSTEM } from "@/features/ai/settings";
 import { invalidateFlags } from "@/server/flags";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { loadAgentTexts } from "@/lib/db/agent-text";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";

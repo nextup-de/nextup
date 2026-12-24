@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { seedTemplate } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { loadAiBudget } from "@/lib/db/ai-usage";
 import { getDb } from "@/lib/db/client";
 import { post } from "@/server/brain";

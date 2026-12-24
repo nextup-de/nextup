@@ -9,7 +9,7 @@ import { emptyLog, type CaseEvent, type CaseEventType, type EventPayload } from 
 import { CASE_EVENT_TYPES, type CaseProposal } from "@/features/cases/events/case";
 import { APP_EVENT_TYPES } from "@/features/cases/persist";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
-import type { Route, Seed } from "@/features/demo/types";
+import type { Route, Seed } from "@/features/company/types";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { caseSee } from "@/i18n/messages/caseSee";
 

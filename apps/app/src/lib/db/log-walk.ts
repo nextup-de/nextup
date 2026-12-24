@@ -8,7 +8,7 @@
 // join is reduced in the order it happened. Links are followed until nothing new turns up.
 import type { Prisma } from "@prisma/client";
 import { projectIdOf, type EventRow } from "@/features/cases/persist";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import type { getDb } from "./client";
 import type { Tx } from "./integrations";
 

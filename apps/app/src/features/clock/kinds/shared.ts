@@ -4,7 +4,7 @@
 import { seatsOfRole } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
 import type { CaseEvent } from "@/features/cases/events";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import type { DueKind } from "../due";
 
 /** The idempotency key of a fact. `stepId` (a project step the fact is about) is appended only when given, so every existing key stays as it was. */

@@ -7,7 +7,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { CASE_EVENT_TYPES } from "@/features/cases/events/case";
 import { reduce, type ReduceSeed, type ReducedCase } from "@/features/cases/reducer";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 
 const SEATS: SeatRow[] = [
   { id: "s_own", roleId: "role_owner", label: "T. Vogel", userId: "u_own", sort: 0 },

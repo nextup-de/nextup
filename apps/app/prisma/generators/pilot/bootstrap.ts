@@ -7,7 +7,7 @@
 // No mail, directory or model call happens here unless a real one is handed in (`sourceFor`, `deps`).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { toSeedJson } from "../../../src/features/demo/parse";
+import { toSeedJson } from "../../../src/features/company/parse";
 import { templateWrites } from "../../../src/features/demo/content";
 import { checkStructureCsv, KINDS, type FileKind, type StructureFiles } from "../../../src/features/api/structure-csv";
 import { AI_OFF, AI_SYSTEM } from "../../../src/features/ai/settings";

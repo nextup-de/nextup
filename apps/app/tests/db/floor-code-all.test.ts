@@ -2,7 +2,7 @@
 // over many addresses never ended. A company-wide budget of wrong codes (bucket floorCodeAll) now stops it; a right
 // code is given back, and a wrong code and a deactivated member still look the same (D9).
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { approvalConfigRows } from "@/features/approvals/config";
 import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig } from "@/features/approvals/types";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { saveArea } from "@/lib/db/floor";

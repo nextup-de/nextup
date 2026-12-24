@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DirectoryEntry, DirectoryPage } from "@nextup/contracts/public";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
 import { getDb } from "@/lib/db/client";
 import { writeStructure } from "@/lib/db/structure-writes";

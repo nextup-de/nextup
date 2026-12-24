@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reduce } from "@/features/cases/reducer";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { loadDirectoryRun, loadDirectoryStatus, setDirectoryOn } from "@/lib/db/directory-run";

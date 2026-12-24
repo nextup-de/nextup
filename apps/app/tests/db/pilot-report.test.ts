@@ -2,7 +2,7 @@
 // Two small units, because with only one hidden sibling complementary suppression would hide Unit One too.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { PILOT_METRIC_KEYS } from "@/features/metrics/types";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

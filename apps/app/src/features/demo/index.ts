@@ -6,7 +6,7 @@ import { orDemo } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { localDemoSeed } from "./identity";
 import { ROLES, SEED } from "./seed";
-import type { Ledger, Metrics, Movement, Persona, RolePersona, Seed } from "./types";
+import type { Ledger, Metrics, Movement, Persona, RolePersona, Seed } from "@/features/company/types";
 
 const NEUTRAL_WHO: Persona = { name: "", ini: "", line: "", handle: null };
 
@@ -57,4 +57,4 @@ export function seedTemplate(kind: "demo" | "empty"): Seed {
   return kind === "demo" ? SEED : EMPTY_SEED;
 }
 
-export type { Seed } from "./types";
+export type { Seed } from "@/features/company/types";

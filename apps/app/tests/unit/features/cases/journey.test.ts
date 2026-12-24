@@ -11,7 +11,7 @@ import { mineRow } from "@/features/cases/mine/mine-row";
 import type { MineLoop } from "@/features/cases/mine/row";
 import { affectedOn } from "@/features/cases/selectors";
 import { DEMO_CLOCK } from "@/features/clock";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { projectOfCase } from "@/features/projects/selectors";
 import { createT } from "@/i18n";
 

@@ -2,7 +2,7 @@
 // All derived, nothing stored; reduce.ts applies the events.
 import type { SeatRow } from "@/features/auth/identity";
 import { DONE_BY_DEFAULT_DAYS } from "@/features/clock/kinds/project";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import type { LoopRules } from "@/features/loop/rules";
 import { lastActivityDay } from "./activity";
 import { joinConditionsToBrief } from "./conditions";

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ApiV1CaseCreated, ApiV1Error } from "@nextup/contracts/public";
 import { rowsFromSeed } from "@/features/knowledge";
 import { EMPTY_SEED, LOCAL_SEED, seedFor } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 import { createToken } from "@/lib/db/tokens";

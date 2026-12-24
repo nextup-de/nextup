@@ -7,7 +7,7 @@
 // same object.
 import { describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { isSeed, parseSeed, SeedShapeError, toSeedJson } from "@/features/demo/parse";
+import { isSeed, parseSeed, SeedShapeError, toSeedJson } from "@/features/company/parse";
 import { emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 

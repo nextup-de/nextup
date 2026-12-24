@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DirectoryEntry, DirectoryPage } from "@nextup/contracts/public";
 import { reduce } from "@/features/cases/reducer";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { applyDirectoryDelta } from "@/server/directory/apply";

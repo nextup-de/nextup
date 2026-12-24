@@ -5,7 +5,7 @@ import { reduce } from "@/features/cases/reducer";
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
 import { seedFor } from "@/features/demo";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { companySeed } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/server/demo-identity";
 import { invalidateFlags } from "@/server/flags";

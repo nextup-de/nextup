@@ -3,7 +3,7 @@
 // raise's own company, and a company with no raise shown must not matter.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { noticeTasks } from "@/server/connections";
 

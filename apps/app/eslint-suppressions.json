@@ -3119,6 +3119,16 @@
       "count": 19
     }
   },
+  "src/features/company/parse.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/company/types.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
   "src/features/connectors/vault.ts": {
     "max-len": {
       "count": 1
@@ -3173,11 +3183,6 @@
       "count": 3
     }
   },
-  "src/features/demo/parse.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/demo/sample-data.ts": {
     "max-len": {
       "count": 71
@@ -3201,11 +3206,6 @@
   "src/features/demo/static-demo.ts": {
     "max-len": {
       "count": 18
-    }
-  },
-  "src/features/demo/types.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/features/directory/apply.ts": {

@@ -11,7 +11,7 @@ import type { SeedEvent } from "@/features/cases/events";
 import { rowsFromSeed, structureSeed } from "@/features/knowledge";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
 import type { SeedProject } from "@/features/projects/types";
-import type { Seed, SeedCase } from "./types";
+import type { Seed, SeedCase } from "@/features/company/types";
 
 export type DemoUser = { id: string; name: string; handle: string | null };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chainEdges, coworkersOf, layoutTree, pairs, projectsOf, visiblePeople } from "@/features/org";
-import type { Initiative, OrgPerson } from "@/features/demo/types";
+import type { Initiative, OrgPerson } from "@/features/company/types";
 
 const PEOPLE: OrgPerson[] = [
   { name: "Boss", role: "MD", dept: "OPS", reportsTo: null },

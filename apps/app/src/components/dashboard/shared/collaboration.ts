@@ -1,6 +1,6 @@
 // Pure parts of the collaboration page (CollaborationView): its kinds, colours, the status order and the
 // geometry of the mind map and the org tree.
-import type { Initiative, InitiativeStatus } from "@/features/demo/types";
+import type { Initiative, InitiativeStatus } from "@/features/company/types";
 import type { State } from "@/features/cases/reducer";
 import { splitBody } from "@/features/ideas/brief";
 import type { ReducedProject } from "@/features/projects/types";

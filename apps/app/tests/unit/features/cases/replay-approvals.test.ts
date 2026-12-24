@@ -9,7 +9,7 @@ import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import type { SeatRow } from "@/features/auth/identity";
 import { logFromRows, type EventRow } from "@/features/cases/persist";
 import { reduce, type ReduceSeed, type ReducedCase } from "@/features/cases/reducer";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import type { ReducedProject } from "@/features/projects/types";
 
 const SEATS: SeatRow[] = [

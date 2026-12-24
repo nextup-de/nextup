@@ -2,7 +2,7 @@
 // nothing of a hand-over while an active one does. Against a real Postgres, on a sandbox company of its own.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { CaseEventType } from "@/features/cases/events";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

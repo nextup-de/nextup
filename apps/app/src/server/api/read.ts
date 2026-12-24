@@ -4,7 +4,7 @@ import type { ApiV1Case, ApiV1CaseList, ApiV1DecisionList, ApiV1ListQuery, ApiV1
 import { reduce, type State } from "@/features/cases/reducer";
 import { BadCursorError, caseRefOf, decidedAtMs, decisionOf, decodeCursor, isPrivate, orgOf, pageOf, projectRefOf, raisedAtMs, type Cursor, type MapCtx } from "@/features/api/map";
 import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { companyIdBySlug } from "@/lib/db/companies";
 import { dayOfCompany, loadLogAround } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";

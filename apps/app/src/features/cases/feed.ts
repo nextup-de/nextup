@@ -3,7 +3,7 @@
 // two sort orders. The page builds the cards from these; nothing here is invented - the cover's
 // number comes from what the raiser wrote, how many back it, or how long it has been open.
 import type { Me, SeatRow } from "@/features/auth/identity";
-import type { Dept } from "@/features/demo/types";
+import type { Dept } from "@/features/company/types";
 import type { EventLog } from "./events";
 import { actorLabel, type ActorLabels } from "./actor-label";
 import type { ReducedCase } from "./reducer";

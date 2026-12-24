@@ -9,7 +9,7 @@ import { logFromRows } from "@/features/cases/persist";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { emptyOverload, overloadOf } from "@/features/overload/reduce";
 import type { ReducedProject } from "@/features/projects/types";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { REPLAY_ROWS } from "../../helpers/events-replay";
 
 const SEATS: SeatRow[] = [

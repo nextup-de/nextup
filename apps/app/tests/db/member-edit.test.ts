@@ -1,7 +1,7 @@
 // Plan RES, RES-M1: a company admin corrects the name and email of a member who does not come from the directory.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 
 let viewer: Viewer | null = null;
