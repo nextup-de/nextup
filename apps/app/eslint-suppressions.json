@@ -378,14 +378,6 @@
       "count": 6
     }
   },
-  "src/components/dashboard/shared/CaseDetailView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/components/dashboard/shared/CaseHistory.tsx": {
     "max-len": {
       "count": 1
