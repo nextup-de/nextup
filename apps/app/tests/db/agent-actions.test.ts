@@ -11,7 +11,7 @@ import type { Viewer } from "@/features/auth/session";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { newAgentTextId, saveAgentText } from "@/lib/db/agent-text";
 import { getDb } from "@/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";

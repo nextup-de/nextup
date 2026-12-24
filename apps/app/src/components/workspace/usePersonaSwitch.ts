@@ -4,7 +4,7 @@
 import { useCallback, type RefObject, type TransitionStartFunction } from "react";
 import type { useRouter } from "next/navigation";
 import { ROLE_HOME, type Role } from "@/config/roles";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { clearPrefs, setPrefs } from "@/lib/demo-log";
 import { signOut } from "@/server/actions/auth";
 import { switchUserAction } from "@/server/actions/events";

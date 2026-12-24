@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { AI_SYSTEM } from "@/features/ai/settings";
 import { invalidateFlags } from "@/server/flags";
 import type { AgentReply } from "@/features/agent/contract";

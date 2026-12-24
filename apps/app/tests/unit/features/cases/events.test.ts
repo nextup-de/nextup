@@ -8,7 +8,7 @@ import { OVERLOAD_EVENT_TYPES } from "@/features/cases/events/overload";
 import { PROJECT_EVENT_TYPES } from "@/features/cases/events/project";
 import { APP_EVENT_TYPES, CORE_APP_EVENT_TYPES, logFromRows, type AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { prepareAgentAppend } from "@/server/actions/append/agent";
 import { prepareApprovalAppend } from "@/server/actions/append/approval";
 import { prepareCaseAppend } from "@/server/actions/append/case";

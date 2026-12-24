@@ -8,7 +8,7 @@ import { ApiV1, ApiV1Error, WebhookEnvelope, parseSignatureHeader, signaturePayl
 import type { Viewer } from "@/features/auth/session";
 import { buildOpenApi } from "@/features/api/openapi";
 import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { rowsFromSeed } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";

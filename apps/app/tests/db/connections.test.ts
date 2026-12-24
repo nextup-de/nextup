@@ -2,7 +2,7 @@
 // gone with the person, and the company switch defaults to off.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb, TenantScopeError } from "@/lib/db/client";
 import {
   connectionStatus,

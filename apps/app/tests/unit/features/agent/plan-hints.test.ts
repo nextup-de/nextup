@@ -10,7 +10,7 @@ import { planPanelOf } from "@/features/agent/plan-view";
 import type { AgentState } from "@/features/agent/types";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { planHints } from "@/components/projects/draft/useProjectHints";
 
 const SEATS: SeatRow[] = [

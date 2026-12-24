@@ -11,7 +11,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { logFromRows } from "@/features/cases/persist";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { REPLAY_ROWS } from "../../helpers/events-replay";
 import life from "./fixtures/life-log.json";
 

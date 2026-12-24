@@ -1,7 +1,7 @@
 // acme's demo content for the company structure: its goals and rules. A company gets these only
 // by having them written into its own tables when it is created from the demo template.
 import type { CompanyRules } from "@/features/knowledge/rules";
-import type { SeedGoal } from "./types";
+import type { SeedGoal } from "@/features/company/types";
 
 // The goals as the board would state them. Matched by keyword so a step can say which goal a case serves.
 export const DEMO_GOALS: SeedGoal[] = [

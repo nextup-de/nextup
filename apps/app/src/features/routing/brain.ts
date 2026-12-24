@@ -3,7 +3,7 @@
 // itself is src/server/brain.ts. The brain proposes; the keyword row stays the fallback, and
 // people still decide (§11.2).
 import type { RouteProposal } from "@/features/cases/events";
-import type { Dept, Route } from "@/features/demo/types";
+import type { Dept, Route } from "@/features/company/types";
 import { ellipsize } from "@/lib/utils/text";
 
 export type BrainItem = { id: string; title: string; status: string };

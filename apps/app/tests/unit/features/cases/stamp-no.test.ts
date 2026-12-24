@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { appealDeskSeat, stampNor, type SeatAboveFn } from "@/features/cases/stamp";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 
 const seats: SeatRow[] = [
   { id: "s_own", roleId: "role_owner", label: "Owner", userId: "u_o", sort: 0 },

@@ -1,7 +1,7 @@
 // SEC-V1 (D8): resealAll against a real Postgres, two companies, every sealed column.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { totpContext } from "@/features/auth/totp";
 import { integrationContext, open, openWith, seal, vaultContext } from "@/features/connectors/vault";
 import { getDb } from "@/lib/db/client";

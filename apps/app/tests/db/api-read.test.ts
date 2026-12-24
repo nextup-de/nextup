@@ -4,7 +4,7 @@ import { ApiV1Case, ApiV1CaseList, ApiV1DecisionList, ApiV1Error, ApiV1Org, ApiV
 import type { ZodType } from "zod";
 import { rowsFromSeed } from "@/features/knowledge";
 import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 import { createToken, revokeToken } from "@/lib/db/tokens";

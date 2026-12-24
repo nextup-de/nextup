@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { parseSeed, toSeedJson } from "@/features/demo/parse";
+import { parseSeed, toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";
 import { writeStructure } from "@/lib/db/structure-writes";

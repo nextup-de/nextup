@@ -7,7 +7,7 @@ import { splitBody } from "@/features/ideas/brief";
 import { amountEur, benchmark, type BenchmarkContext } from "@/features/ideas/benchmarks";
 import { dialsOf, dialsUp, type Dial } from "@/features/ideas/raise";
 import type { Me, SeatRow } from "@/features/auth/identity";
-import type { OrgPerson } from "@/features/demo/types";
+import type { OrgPerson } from "@/features/company/types";
 import type { LoopRules } from "@/features/loop/rules";
 import type { ReducedCase, Version } from "./reducer";
 import type { Comment } from "./selectors";

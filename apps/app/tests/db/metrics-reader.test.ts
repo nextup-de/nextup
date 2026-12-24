@@ -5,7 +5,7 @@ import type { Viewer } from "@/features/auth/session";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { createT } from "@/i18n";
 import { getDb } from "@/lib/db/client";

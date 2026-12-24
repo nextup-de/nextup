@@ -2,7 +2,7 @@
 import type { EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { translate, type Locale } from "@/i18n";
 import type { Tx } from "@/lib/db/integrations";
 

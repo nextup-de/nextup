@@ -1,6 +1,6 @@
 // Read a `Seed` back out of JSON (Company.seedJson) and fail loudly if it is not one.
 //
-// Pure: no database, no Next. seed.ts stays exactly as it is - the built-in acme seed and the
+// Pure: no database, no Next. features/demo/seed.ts stays exactly as it is - the built-in acme seed and the
 // template new companies are cloned from - because tests/unit/{cases,rows,evaluate}.test.ts
 // import its named exports.
 //

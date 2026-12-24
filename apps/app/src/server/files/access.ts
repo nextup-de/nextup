@@ -10,7 +10,7 @@ import { meFor, type Actor } from "@/features/auth/identity";
 import type { Viewer } from "@/features/auth/session";
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { ideaShareId } from "@/features/files/idea-folder";
 import { folderOf, projectFolder } from "@/features/files/link";
 import { mayAppendProject } from "@/features/projects/permissions";

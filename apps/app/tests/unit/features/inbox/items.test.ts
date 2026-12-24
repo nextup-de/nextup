@@ -7,7 +7,7 @@ import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { addWorkdays, dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import type { Idea } from "@/features/demo/types";
+import type { Idea } from "@/features/company/types";
 import { inboxCounts, inboxItems, type InboxItem } from "@/features/inbox";
 import { markDue, orderItems } from "@/features/inbox/order";
 import type { InboxSourceInput } from "@/features/inbox/sources/cases";

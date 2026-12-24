@@ -9,7 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { Children, isValidElement, type ReactNode } from "react";
 import type { Viewer } from "@/features/auth/session";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { integrationContext, open, vaultKey } from "@/features/connectors/vault";
 import { getDb } from "@/lib/db/client";
 import { loadExportRun } from "@/lib/db/audit-export";

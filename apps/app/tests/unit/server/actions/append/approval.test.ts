@@ -5,7 +5,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalStep, type CaseApprovals } from "@/features/approvals/types";
 import type { EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { translate } from "@/i18n";
 import { prepareApprovalAppend } from "@/server/actions/append/approval";
 import type { AppendCtx } from "@/server/actions/append/shared";

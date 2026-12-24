@@ -7,7 +7,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
 import { DEMO_CLOCK } from "@/features/clock";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { approvalProgress, ideaStatus, ideaStatusText, mineIdeas, progressOf, type StatusWorld } from "@/features/ideas/status";
 import { createT } from "@/i18n";
 

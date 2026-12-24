@@ -7,7 +7,7 @@
 // looked the same from here. The app already knew the owner, the address and the relay, so it now
 // sends the mail itself (server/case-notice.ts) and writes the note in the same process.
 import type { EventPayload } from "./events";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { DEFAULT_LOCALE, translate, type Locale, type T } from "@/i18n";
 import { whenDue } from "@/i18n/when-due";
 

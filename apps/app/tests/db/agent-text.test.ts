@@ -2,7 +2,7 @@
 // D23 and the review corrections of 12 Nov): a text and its event commit together or neither, a text id of another company is no text, and
 // a text the retention run removed while an event still points at it is unavailable, never blank.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { AGENT_TEXT_MAX, deleteAgentTextsBefore, loadAgentTexts, newAgentTextId, saveAgentText } from "@/lib/db/agent-text";
 import { getDb } from "@/lib/db/client";

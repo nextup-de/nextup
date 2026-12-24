@@ -9,7 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { AiSettings } from "@/features/ai/settings";
 import { stampEvent } from "@/features/cases/stamp";
 import type { EventPayload } from "@/features/cases/events";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { seedFor } from "@/features/demo";
 import { DEMO_GOALS } from "@/features/demo/structure";

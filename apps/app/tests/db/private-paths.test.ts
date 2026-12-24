@@ -2,7 +2,7 @@
 // hands out nothing from a case whose raiser chose who sees it. PILOT_CHECK D3, E2, E3.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { createToken } from "@/lib/db/tokens";

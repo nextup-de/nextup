@@ -4,7 +4,7 @@
 import { emptyLog, type CaseEventType, type EventLog } from "@/features/cases/events";
 import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import type { BenchmarkContext, BenchmarkPart } from "@/features/ideas/benchmarks";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";
 import { ideaFromTurns } from "@/features/ideas/coach";

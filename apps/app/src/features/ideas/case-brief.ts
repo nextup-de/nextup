@@ -3,7 +3,7 @@
 // or the promise. The scores are in case-scores.ts, what to do about the case in case-advice.ts.
 import type { ReducedCase } from "@/features/cases/reducer";
 import { profileOf } from "@/features/demo/profiles";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { scoreCase } from "@/features/scoring";
 import { createT } from "@/i18n";
 import { isHandle } from "@/lib/utils/format";

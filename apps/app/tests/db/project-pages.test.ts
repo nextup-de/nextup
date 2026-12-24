@@ -3,7 +3,7 @@ import type { Viewer } from "@/features/auth/session";
 import { newId, type CaseEventType, type EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { DEFAULT_PAGES, pagesOf } from "@/features/projects/pages";
 import { translate } from "@/i18n";
 import { getDb } from "@/lib/db/client";

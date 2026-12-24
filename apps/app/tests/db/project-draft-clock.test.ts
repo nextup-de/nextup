@@ -2,7 +2,7 @@
 // as system:clock, once (D11, D12). The reminders before them are facts; the lapse is the answer itself.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/server/demo-identity";

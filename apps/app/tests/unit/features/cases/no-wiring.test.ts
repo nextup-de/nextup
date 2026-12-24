@@ -10,7 +10,7 @@ import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { CASE_DUE_KINDS } from "@/features/clock/kinds/case";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import type { InboxKind } from "@/features/inbox/types";
 import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";

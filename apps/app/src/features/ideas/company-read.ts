@@ -4,7 +4,7 @@
 // already in motion, what shipped against its promise and the spend rule. Every line is built here from
 // that data, so it names the real desk, person and figure; where a company has no such data yet, the
 // line is left out rather than made up. Pure.
-import type { Dept, Idea, Initiative, OrgPerson, Outcome, Problem, Route } from "@/features/demo/types";
+import type { Dept, Idea, Initiative, OrgPerson, Outcome, Problem, Route } from "@/features/company/types";
 import { closest, goalOf } from "@/features/evaluate";
 import { proposeRoute } from "@/features/routing";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";

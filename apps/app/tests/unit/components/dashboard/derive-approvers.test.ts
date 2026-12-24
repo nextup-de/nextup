@@ -7,7 +7,7 @@ import { canOpen } from "@/components/dashboard/derive";
 import type { Look } from "@/components/workspace/types";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 
 const SEATS: SeatRow[] = [
   { id: "s_own", roleId: "role_owner", label: "T. Vogel", userId: "u_own", sort: 0 },

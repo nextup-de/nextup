@@ -2,7 +2,7 @@
 // for a draft, one for a running project that stalled, one for a late start or a late measure. Without one the due day alone does.
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent } from "@/features/cases/events";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { STALLED_ENDERS } from "./activity";
 import type { DraftFacts } from "./handlers/shared";
 import type { ProjectEscalation, ReducedProject } from "./types";

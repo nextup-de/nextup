@@ -3,7 +3,7 @@
 // best-guess answer. The pure half: what goes out, and how the answer becomes the coach's message and
 // a suggested answer. The call is src/server/brain.ts. Pure.
 import type { Turn } from "@/features/assist/draft";
-import type { Dept, Route } from "@/features/demo/types";
+import type { Dept, Route } from "@/features/company/types";
 import type { Locale } from "@/i18n";
 import { brainRequest, type BrainItem } from "@/features/routing/brain";
 import { weakest, type Benchmark, type BenchmarkContext, type IdeaInput } from "./benchmarks";

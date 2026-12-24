@@ -1,7 +1,7 @@
 // FX6, PILOT_CHECK G10: an anonymous browser gets a new cookie for the asking, so a limit on the cookie alone stops
 // nobody. Whether a forged header gets past the real proxy is K5, on the running stack: not something this test shows.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { saveArea } from "@/lib/db/floor";

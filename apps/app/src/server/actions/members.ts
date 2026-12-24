@@ -14,7 +14,7 @@ import { generateLoginCode, hashLoginCode } from "@/features/auth/login-code";
 import { initialsOf, seedNameWarnings } from "@/features/tenant/create";
 import { isRole, reactivateProblem, roleChangeProblem, validateNewMember, type Member } from "@/features/tenant/members";
 import { companySeed } from "@/lib/db/companies";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import { isConsoleAdmin } from "@/server/console-admin";

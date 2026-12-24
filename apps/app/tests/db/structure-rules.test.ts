@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_RULES } from "@/features/demo/structure";
 import { DEFAULT_RULES, MOV_SINCE_KEY } from "@/features/knowledge/rules";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { loadCompanyRules, loadMovSinceDay, saveCompanyRules } from "@/lib/db/rules";

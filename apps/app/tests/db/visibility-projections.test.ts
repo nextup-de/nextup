@@ -6,7 +6,7 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { accessKeys, unitsOf, viewerKeys, type VisCtx } from "@/features/cases/visibility";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";
 import { appendEventRow, loadLog } from "@/lib/db/events";

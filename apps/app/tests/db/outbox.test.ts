@@ -10,7 +10,7 @@ import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage } from 
 import { usersOfRole } from "@/features/auth/identity";
 import { stampEvent } from "@/features/cases/stamp";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/server/demo-identity";

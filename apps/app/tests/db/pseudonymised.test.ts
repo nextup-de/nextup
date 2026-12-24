@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DirectoryEntry } from "@nextup/contracts/public";
 import { SCIM_LINK_ISSUER } from "@/features/identity";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { applyDirectoryDelta } from "@/server/directory/apply";

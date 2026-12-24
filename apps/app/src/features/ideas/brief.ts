@@ -8,7 +8,7 @@
 // every sentence on the page still traces back to something in the seed. A model can replace
 // either later without changing this shape.
 import { profileOf } from "@/features/demo/profiles";
-import type { Dept, Idea, OrgPerson } from "@/features/demo/types";
+import type { Dept, Idea, OrgPerson } from "@/features/company/types";
 import { createT, type MessageKey, type T } from "@/i18n";
 import { BRIEFS } from "./brief-demo";
 

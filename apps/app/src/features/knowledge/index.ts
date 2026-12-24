@@ -10,7 +10,7 @@
 //
 // The structure is between ROLES; a person is only ever a holder's name. Two people with the
 // same title in the same unit under the same boss are one role with two holders ("Line 3").
-import type { Dept, OrgPerson, Route, Seed } from "@/features/demo/types";
+import type { Dept, OrgPerson, Route, Seed } from "@/features/company/types";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CompanyRules } from "./rules";
 import type { GoalRow, HolderRow, Knowledge, Profile, RoleRow, RuleRow, UnitRow } from "./types";

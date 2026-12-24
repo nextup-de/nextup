@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { reduce } from "@/features/cases/reducer";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { EVENT_BUDGET } from "@/features/projects/pages";
 import { fieldsOf, type FormField } from "@/features/projects/types";
