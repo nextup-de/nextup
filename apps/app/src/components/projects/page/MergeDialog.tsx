@@ -13,7 +13,6 @@ export type MergeDialogProps = {
   p: ReducedProject;
   fromPageId: string;
   intoPageId: string;
-  open: boolean;
   onClose: () => void;
   onMerged: (intoPageId: string, movedToolIds: string[]) => void;
   /** The company's connector row: with a Jira project the rows carry its tags. */
@@ -23,7 +22,7 @@ const toolKey = (kind: ToolKind) => `projectPages.tool${kind[0].toUpperCase()}${
 const UNDO_MS = 8000;
 
 /** Confirms a merge (screen 07), sends it, then offers one Undo (screen 08). The toast outlives the dialog's body. */
-export function MergeDialog({ p, fromPageId, intoPageId, open, onClose, onMerged, jira }: MergeDialogProps) {
+export function MergeDialog({ p, fromPageId, intoPageId, onClose, onMerged, jira }: MergeDialogProps) {
   const t = useT();
   const acts = usePageActs(p);
   const pages = pagesOf(p, { agent: true });
@@ -35,7 +34,7 @@ export function MergeDialog({ p, fromPageId, intoPageId, open, onClose, onMerged
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
-  useEffect(() => { if (open && !done) panel.current?.focus(); }, [open, done]);
+  useEffect(() => { if (!done) panel.current?.focus(); }, [done]);
   useEffect(() => {
     if (!done || busy) return;
     const timer = setTimeout(() => close.current(), UNDO_MS);
@@ -43,7 +42,6 @@ export function MergeDialog({ p, fromPageId, intoPageId, open, onClose, onMerged
   }, [done, busy]);
   const name = (page: ProjectPage) => hasDefaultTitle(page) ? t(page.title as MessageKey) : page.title;
 
-  if (!open) return null;
   if (done) {
     const undo = async () => {
       setBusy(true);

@@ -7,7 +7,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { ApiV1, ApiV1Error, WebhookEnvelope, parseSignatureHeader, signaturePayload } from "@nextup/contracts/public";
 import type { Viewer } from "@/features/auth/session";
 import { buildOpenApi } from "@/features/api/openapi";
-import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
+import { LOCAL_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { rowsFromSeed } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";

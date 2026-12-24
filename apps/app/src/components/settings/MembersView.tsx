@@ -21,9 +21,9 @@ import { useMembersView } from "./useMembersView";
 import s from "./settings.module.css";
 import styles from "./MembersView.module.css";
 
-type Props = { slug: string; me: string; members: MemberRow[]; freeSeats: SeatLabel[]; demo?: boolean; showHead?: boolean };
+type Props = { slug: string; me: string; members: MemberRow[]; freeSeats: SeatLabel[]; demo?: boolean };
 
-export function MembersView({ slug, me, members, freeSeats, demo, showHead = true }: Props) {
+export function MembersView({ slug, me, members, freeSeats, demo }: Props) {
   const t = useT();
   const format = useFormat();
   const v = useMembersView({ slug, members, demo });
@@ -40,7 +40,7 @@ export function MembersView({ slug, me, members, freeSeats, demo, showHead = tru
   return (
     <div className={s.page} data-testid="settings-members">
       <div className={s.headRow}>
-        {showHead ? <SettingsHead title={t("settings.membersTitle")} lede={t("settings.membersSummary", { people: format.number(members.length), active: format.number(active) })} /> : <span />}
+        <SettingsHead title={t("settings.membersTitle")} lede={t("settings.membersSummary", { people: format.number(members.length), active: format.number(active) })} />
         <span className={styles.headButtons}>
           <button type="button" className={s.soft} onClick={() => setAdding("add")} data-testid="settings-members-open-add">{t("settings.addBtn")}</button>
           <button type="button" className={s.save} onClick={() => setAdding("invite")} data-testid="settings-members-open-invite">{t("settings.inviteBtn")}</button>

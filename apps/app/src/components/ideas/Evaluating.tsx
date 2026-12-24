@@ -16,9 +16,9 @@ const PHASE_LABEL: Record<Exclude<Phase, "coach">, MessageKey> = { draft: "ideas
 const COACH_LABEL: Record<Coach, MessageKey> = { brain: "ideas.evalCoachBrain", model: "ideas.evalCoachModel", offline: "ideas.evalCoachOffline" };
 const ORB: Record<Phase, OrbState> = { draft: "connecting", score: "searching", coach: "weaving" };
 
-// `inChat`: under the first message in the chat, until NextUp's first reply is ready. It shows the turn's
+// Under the first message in the chat, until NextUp's first reply is ready. It shows the turn's
 // real phases (features/ideas/progress) as they happen, the time gone and, while the wait is a usual one, about how much is left.
-export function Evaluating({ run, sub, inChat = false }: { run: EvalRun; sub: string; inChat?: boolean }) {
+export function Evaluating({ run, sub }: { run: EvalRun; sub: string }) {
   const t = useT(), locale = useLocale();
   const reduced = useReducedMotion(); // the orb holds still
   const [now, setNow] = useState(() => performance.now());
@@ -34,7 +34,7 @@ export function Evaluating({ run, sub, inChat = false }: { run: EvalRun; sub: st
     p.similar ? t("ideas.evalSimilar", { title: p.similar }) : t("ideas.evalNoSimilar"),
   ].filter(Boolean).join(" · ");
   return (
-    <section className={s.eval} data-chat={inChat || undefined} aria-live="polite" aria-label={t("ideas.startEvaluating")}>
+    <section className={s.eval} data-chat="" aria-live="polite" aria-label={t("ideas.startEvaluating")}>
       <span className={s.orb} aria-hidden="true"><EvalOrb state={ORB[phase]} size={78} paused={reduced} /></span>
       <h3 className={`${s.evalTitle} ${s.heading}`}>{t("ideas.startEvaluating")}</h3>
       <div className={s.evalLine}><span className={s.evalStep}>{label}</span><span className={s.evalCount}>{step + 1} / {PHASES.length}</span></div>

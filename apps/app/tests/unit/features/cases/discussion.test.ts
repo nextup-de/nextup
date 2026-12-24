@@ -7,7 +7,7 @@ import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { inboxOf } from "@/features/cases/selectors";
 import { meOfSeat, NOBODY } from "@/features/auth/identity";
 import { LOCAL_SEED } from "@/features/demo";
-import { seatByLabel } from "@/features/demo/identity";
+import { seatByLabel } from "@/features/company/by-label";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: LOCAL_SEED.routes, promiseDays: PROMISE_DAYS, seats: LOCAL_SEED.seats };

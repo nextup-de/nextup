@@ -125,7 +125,6 @@ it("PGB scaffold: all four stand-ins render with final props in both languages",
     expect(render(h(AddPageDialog, addProps), locale)).toContain(t("projectPages.newPage"));
     expect(render(h(AddPageDialog, { ...addProps, open: false }), locale)).toBe("");
     expect(render(h(MergeDialog, mergeProps), locale)).toContain(t("projectPages.mergeConfirm", { count: 2, page: t("projectPages.pageSteps") }).replace("&", "&amp;"));
-    expect(render(h(MergeDialog, { ...mergeProps, open: false }), locale)).toBe("");
     const section = { p, page, tool, index: 0, count: 1, jira, editor: true, hints: [], onAddAt: noop };
     const markup = render(h(ToolSection, section), locale);
     expect(markup).toContain(`>${t("projectPages.toolDoc")}</h2>`);

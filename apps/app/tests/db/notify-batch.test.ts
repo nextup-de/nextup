@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { usersOfRole } from "@/features/auth/identity";
 import { stampEvent } from "@/features/cases/stamp";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/company/parse";
 import { saveCalendar } from "@/lib/db/calendar";

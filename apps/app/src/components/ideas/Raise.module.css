@@ -165,10 +165,6 @@
 .dictate:hover { background: var(--nh-fill-2); }
 .dictate:active { transform: scale(.94); }
 /* Demo stage: puts the demo script's next text in the field */
-.fill { flex: none; height: 24px; display: inline-flex; align-items: center; gap: var(--nh-sp-4); padding: 0 var(--nh-sp-10) 0 var(--nh-sp-8); border: 1px solid color-mix(in srgb, var(--nh-warn) 35%, white); border-radius: var(--radius-sm, 999px); background: var(--nh-warn-tint); color: var(--nh-warn); font-family: inherit; font-size: var(--nh-fs-xs); font-weight: 600; white-space: nowrap; cursor: pointer; animation: affFade 260ms cubic-bezier(.2,.8,.2,1) backwards; transition: background 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }
-.fill:hover { background: var(--nh-warn-tint); }
-.fill:active { transform: scale(.96); }
-@media (max-width: 760px) { .fillLabel { display: none; } .fill { width: 30px; padding: 0; justify-content: center; } }
 .send { width: 36px; height: 36px; flex: none; border: none; border-radius: 50%; background: var(--nh-fill-3); color: var(--nh-on-brand); display: flex; align-items: center; justify-content: center; padding: 0; cursor: default; transition: transform 200ms ease, background 200ms ease; }
 .send[data-ready="true"] { background: var(--nh-brand); cursor: pointer; }
 .send[data-ready="true"]:hover { transform: translateY(-2px) scale(1.06); }

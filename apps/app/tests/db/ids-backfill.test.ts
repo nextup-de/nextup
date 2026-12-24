@@ -1,8 +1,8 @@
 // IDN-M1: the one-off backfill binds a company stored before IDN to user and seat ids.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reduce } from "@/features/cases/reducer";
-import { templateWrites, contentOnly } from "@/features/demo/content";
-import { toSeedJson } from "@/features/company/parse";
+import { templateWrites } from "@/features/demo/content";
+import { toSeedJson, contentOnly } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
