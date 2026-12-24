@@ -31,9 +31,7 @@ describe("DESIGN problem and idea", () => {
     expect(pathsOf(idea).some((p) => pathsOf(problem ?? "").includes(p))).toBe(false);
   });
 
-  it("the kind is also a word: the case page names it", () => {
-    const source = read("src/components/dashboard/shared/CaseDetailView.tsx");
-    expect(source).toContain("dashboard.detailIdea");
-    expect(source).toContain("dashboard.detailProblem");
+  it("the kind is also a word: the card of an open idea names a problem", () => {
+    expect(read("src/components/dashboard/team/caseIdeaProps.tsx")).toContain('c.kind === "problem" ? t("team.ideaKindProblem")');
   });
 });

@@ -40,7 +40,3 @@ export function scoreCase(c: Scorable, promiseDays: number, t: T = createT("en")
   const value = Math.min(MAX, parts.reduce((a, p) => a + p.points, BASE));
   return { value, parts };
 }
-
-// Three bands for the dot display: quiet / notable / strong.
-export type ScoreBand = "low" | "mid" | "high";
-export const scoreBand = (v: number): ScoreBand => (v >= 80 ? "high" : v >= 60 ? "mid" : "low");
