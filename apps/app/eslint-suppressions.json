@@ -3363,10 +3363,10 @@
   },
   "src/features/integrations/index.ts": {
     "complexity": {
-      "count": 4
+      "count": 2
     },
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/features/integrations/jira/adf.ts": {
@@ -3806,14 +3806,6 @@
       "count": 1
     }
   },
-  "src/features/settings/company-forms.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/features/settings/context-draft.ts": {
     "max-len": {
       "count": 1
@@ -4074,11 +4066,8 @@
     }
   },
   "src/server/actions/console-connectors.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 8
+      "count": 6
     }
   },
   "src/server/actions/directory-admin.ts": {

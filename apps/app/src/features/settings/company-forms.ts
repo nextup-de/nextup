@@ -66,8 +66,6 @@ export function parseCompanyForm(f: FormFields): Parsed<CompanyForm> {
   return { ok: true, value: { name, mark, profile: { vision, mission, principles, businessModel, complianceRules } } };
 }
 
-const REWARD_KINDS: readonly RewardKind[] = ["none", "thanks", "fixed", "share"];
-
 const OVERLOAD_FIELDS = [["triage", "overloadTriage"], ["up", "overloadUp"], ["overflow", "overloadOverflow"], ["late", "overloadLate"]] as const;
 
 /**
@@ -94,103 +92,122 @@ function blockedDaysOfForm(raw: string): number | undefined | null {
   return n === null ? null : (rulesFromRows([{ key: "blocked_days", value: { days: n } }]).blockedDays ?? null);
 }
 
-export function parseRulesForm(f: FormFields): Parsed<RulesForm> {
-  const promiseDays = wholeIn(text(f, "promiseDays"), 1, 60);
-  if (promiseDays === null) return fail("promiseDays", "settingsCompany.errPromiseDays");
-  const outcomeDays = wholeIn(text(f, "outcomeDays"), 1, 365);
-  if (outcomeDays === null) return fail("outcomeDays", "settingsCompany.errOutcomeDays");
-  // 0 switches the second level off; an empty field stores no rule, so the default applies.
-  const escalation = text(f, "escalationDays");
-  const escalationDays = escalation === "" ? undefined : wholeIn(escalation, 0, ESCALATION_DAYS_MAX);
-  if (escalationDays === null) return fail("escalationDays", "settingsCompany.errEscalationDays");
-  // Working days a project draft has to start (1 to 60); an empty field stores no rule, so the default applies.
-  const startDaysText = text(f, "projectStartDays");
-  const projectStartDays = startDaysText === "" ? undefined : wholeIn(startDaysText, 1, PROJECT_START_DAYS_MAX);
-  if (projectStartDays === null) return fail("projectStartDays", "settingsCompany.errProjectStartDays");
-  // The reasoned no: the shortest reason, the days to ask for a second look and the days a question waits. An empty
-  // field stores no rule, so the default applies.
-  const reasonText = text(f, "noReasonMin");
-  const noReasonMin = reasonText === "" ? undefined : wholeIn(reasonText, 20, 400);
-  if (noReasonMin === null) return fail("noReasonMin", "settingsCompany.errNoReasonMin");
-  const appealText = text(f, "appealDays");
-  const appealDays = appealText === "" ? undefined : wholeIn(appealText, 1, 60);
-  if (appealDays === null) return fail("appealDays", "settingsCompany.errAppealDays");
-  const questionText = text(f, "questionDays");
-  const questionDays = questionText === "" ? undefined : wholeIn(questionText, 2, 30);
-  if (questionDays === null) return fail("questionDays", "settingsCompany.errQuestionDays");
+type OptionalWhole = "escalationDays" | "projectStartDays" | "noReasonMin" | "appealDays" | "questionDays" | "hourCostEur";
+type WholeField = { field: OptionalWhole; min: number; max: number; error: MessageKey };
 
-  // The overload thresholds and the blocked-step days: an empty field stores no rule, so the default applies.
+const OPTIONAL_DAYS: readonly WholeField[] = [
+  // 0 switches the second level off.
+  { field: "escalationDays", min: 0, max: ESCALATION_DAYS_MAX, error: "settingsCompany.errEscalationDays" },
+  // Working days a project draft has to start.
+  { field: "projectStartDays", min: 1, max: PROJECT_START_DAYS_MAX, error: "settingsCompany.errProjectStartDays" },
+  // The reasoned no: the shortest reason, the days to ask for a second look and the days a question waits.
+  { field: "noReasonMin", min: 20, max: 400, error: "settingsCompany.errNoReasonMin" },
+  { field: "appealDays", min: 1, max: 60, error: "settingsCompany.errAppealDays" },
+  { field: "questionDays", min: 2, max: 30, error: "settingsCompany.errQuestionDays" },
+];
+/** What an hour of work costs (one value for the company): empty means hours stay hours on the Dashboard. */
+const HOUR_COST: WholeField = { field: "hourCostEur", min: 1, max: HOUR_COST_MAX, error: "settingsCompany.errHourCost" };
+
+/** The rules whose field may stay empty: an empty one stores no rule, so the default applies. */
+function optionalWholes(f: FormFields, fields: readonly WholeField[]): Parsed<Partial<Record<OptionalWhole, number>>> {
+  const value: Partial<Record<OptionalWhole, number>> = {};
+  for (const { field, min, max, error } of fields) {
+    const raw = text(f, field);
+    if (raw === "") continue;
+    const n = wholeIn(raw, min, max);
+    if (n === null) return fail(field, error);
+    value[field] = n;
+  }
+  return { ok: true, value };
+}
+
+/** The overload thresholds and the blocked-step days: an empty field stores no rule, so the default applies. */
+function deskLimitsOfForm(f: FormFields): Parsed<Pick<CompanyRules, "overloadAt" | "blockedDays">> {
   const overloadAt = overloadAtOfForm(f);
   if (overloadAt === null) return fail("overloadAt", "settingsCompany.errOverloadAt");
   const blockedDays = blockedDaysOfForm(text(f, "blockedDays"));
   if (blockedDays === null) return fail("blockedDays", "settingsCompany.errBlockedDays");
+  return { ok: true, value: { ...(overloadAt === undefined ? {} : { overloadAt }), ...(blockedDays === undefined ? {} : { blockedDays }) } };
+}
 
-  // What an hour of work costs (one value for the company): empty means hours stay hours on the Dashboard.
-  const hourText = text(f, "hourCostEur");
-  const hourCostEur = hourText === "" ? undefined : wholeIn(hourText, 1, HOUR_COST_MAX);
-  if (hourCostEur === null) return fail("hourCostEur", "settingsCompany.errHourCost");
-
-  // The spend rule: an empty limit means no rule; a limit needs its sentence.
-  let spend: CompanyRules["spend"] = null;
+/** The spend rule: an empty limit means no rule; a limit needs its sentence. */
+function spendOfForm(f: FormFields): Parsed<CompanyRules["spend"]> {
   const limit = text(f, "spendLimitEur");
-  if (limit !== "") {
-    const limitEur = wholeIn(limit, 0, 10_000_000);
-    if (limitEur === null) return fail("spendLimitEur", "settingsCompany.errSpendLimit");
-    const spendText = text(f, "spendText");
-    if (spendText.length < 1 || spendText.length > 200) return fail("spendText", "settingsCompany.errSpendText");
-    spend = { limitEur, text: spendText };
-  }
+  if (limit === "") return { ok: true, value: null };
+  const limitEur = wholeIn(limit, 0, 10_000_000);
+  if (limitEur === null) return fail("spendLimitEur", "settingsCompany.errSpendLimit");
+  const spendText = text(f, "spendText");
+  if (spendText.length < 1 || spendText.length > 200) return fail("spendText", "settingsCompany.errSpendText");
+  return { ok: true, value: { limitEur, text: spendText } };
+}
 
+/** The days, in days after the project is done, on which a result is measured: one to four of them. */
+function measureDaysOfForm(f: FormFields): number[] | null {
+  const days = text(f, "measureDays").split(/[\s,;]+/).filter(Boolean).map((s) => wholeIn(s, 1, 730));
+  const good = days.filter((n) => n !== null);
+  return days.length >= 1 && days.length <= 4 && good.length === days.length ? good : null;
+}
+
+const REWARD_KINDS: readonly RewardKind[] = ["none", "thanks", "fixed", "share"];
+
+function rewardOfForm(f: FormFields): Parsed<LoopRules["reward"]> {
+  const kind = text(f, "rewardRule") as RewardKind;
+  if (!REWARD_KINDS.includes(kind)) return fail("rewardRule", "settingsCompany.errReward");
+  const reward: LoopRules["reward"] = { kind, amount: null, sharePct: null, capEur: null };
+  if (kind === "fixed") {
+    reward.amount = wholeIn(text(f, "rewardAmountEur"), 0, 10_000_000);
+    if (reward.amount === null) return fail("rewardAmountEur", "settingsCompany.errRewardAmount");
+  }
+  if (kind === "share") {
+    reward.sharePct = wholeIn(text(f, "rewardSharePct"), 0, 100);
+    if (reward.sharePct === null) return fail("rewardSharePct", "settingsCompany.errRewardShare");
+    const cap = text(f, "rewardCapEur");
+    reward.capEur = cap === "" ? null : wholeIn(cap, 0, 10_000_000);
+    if (cap !== "" && reward.capEur === null) return fail("rewardCapEur", "settingsCompany.errRewardCap");
+  }
+  return { ok: true, value: reward };
+}
+
+function loopOfForm(f: FormFields): Parsed<LoopRules> {
   const discussEveryDays = wholeIn(text(f, "discussEveryDays"), 1, 30);
   if (discussEveryDays === null) return fail("discussEveryDays", "settingsCompany.errCheckIn");
   const discussMaxRounds = wholeIn(text(f, "discussMaxRounds"), 1, 10);
   if (discussMaxRounds === null) return fail("discussMaxRounds", "settingsCompany.errRounds");
   const fastLaneEur = wholeIn(text(f, "fastLaneEur"), 0, 10_000_000);
   if (fastLaneEur === null) return fail("fastLaneEur", "settingsCompany.errFastLane");
-  const measure = text(f, "measureDays").split(/[\s,;]+/).filter(Boolean).map(whole);
-  if (measure.length < 1 || measure.length > 4 || measure.some((n) => n === null || n < 1 || n > 730)) return fail("measureDays", "settingsCompany.errMeasureDays");
+  const measureDays = measureDaysOfForm(f);
+  if (measureDays === null) return fail("measureDays", "settingsCompany.errMeasureDays");
   const tolerancePct = wholeIn(text(f, "tolerancePct"), 0, 50);
   if (tolerancePct === null) return fail("tolerancePct", "settingsCompany.errTolerance");
+  const reward = rewardOfForm(f);
+  if (!reward.ok) return reward;
+  return { ok: true, value: loopRules({ discussEveryDays, discussMaxRounds, fastLaneEur, measureDays, tolerancePct, reward: reward.value }) };
+}
 
-  const kind = text(f, "rewardRule") as RewardKind;
-  if (!REWARD_KINDS.includes(kind)) return fail("rewardRule", "settingsCompany.errReward");
-  let amount: number | null = null;
-  let sharePct: number | null = null;
-  let capEur: number | null = null;
-  if (kind === "fixed") {
-    amount = wholeIn(text(f, "rewardAmountEur"), 0, 10_000_000);
-    if (amount === null) return fail("rewardAmountEur", "settingsCompany.errRewardAmount");
-  }
-  if (kind === "share") {
-    sharePct = wholeIn(text(f, "rewardSharePct"), 0, 100);
-    if (sharePct === null) return fail("rewardSharePct", "settingsCompany.errRewardShare");
-    const cap = text(f, "rewardCapEur");
-    if (cap !== "") {
-      capEur = wholeIn(cap, 0, 10_000_000);
-      if (capEur === null) return fail("rewardCapEur", "settingsCompany.errRewardCap");
-    }
-  }
-
-  return {
-    ok: true,
-    value: {
-      rules: {
-        ...DEFAULT_RULES, promiseDays, outcomeDays, spend,
-        deadlineHandover: on(f, "deadlineHandover"), ...(escalationDays === undefined ? {} : { escalationDays }),
-        ...(projectStartDays === undefined ? {} : { projectStartDays }),
-        ...(noReasonMin === undefined ? {} : { noReasonMin }),
-        ...(appealDays === undefined ? {} : { appealDays }),
-        ...(questionDays === undefined ? {} : { questionDays }),
-        ...(overloadAt === undefined ? {} : { overloadAt }),
-        ...(blockedDays === undefined ? {} : { blockedDays }),
-        ...(hourCostEur === undefined ? {} : { hourCostEur }),
-        // Who a member's raise is preselected as; anything but "name" keeps the handle.
-        postAs: postAsOf(text(f, "postAs")),
-        steps: { discussion: on(f, "stepDiscussion"), projects: on(f, "stepProjects"), measure: on(f, "stepMeasure"), recognition: on(f, "stepRecognition") },
-      },
-      loop: loopRules({ discussEveryDays, discussMaxRounds, fastLaneEur, measureDays: measure as number[], tolerancePct, reward: { kind, amount, sharePct, capEur } }),
-    },
+/** Read from the top of the page to the bottom: the first field that is wrong is the one named. */
+export function parseRulesForm(f: FormFields): Parsed<RulesForm> {
+  const promiseDays = wholeIn(text(f, "promiseDays"), 1, 60);
+  if (promiseDays === null) return fail("promiseDays", "settingsCompany.errPromiseDays");
+  const outcomeDays = wholeIn(text(f, "outcomeDays"), 1, 365);
+  if (outcomeDays === null) return fail("outcomeDays", "settingsCompany.errOutcomeDays");
+  const days = optionalWholes(f, OPTIONAL_DAYS);
+  if (!days.ok) return days;
+  const desk = deskLimitsOfForm(f);
+  if (!desk.ok) return desk;
+  const hourCost = optionalWholes(f, [HOUR_COST]);
+  if (!hourCost.ok) return hourCost;
+  const spend = spendOfForm(f);
+  if (!spend.ok) return spend;
+  const loop = loopOfForm(f);
+  if (!loop.ok) return loop;
+  const rules: CompanyRules = {
+    ...DEFAULT_RULES, promiseDays, outcomeDays, spend: spend.value,
+    deadlineHandover: on(f, "deadlineHandover"), ...days.value, ...desk.value, ...hourCost.value,
+    // Who a member's raise is preselected as; anything but "name" keeps the handle.
+    postAs: postAsOf(text(f, "postAs")),
+    steps: { discussion: on(f, "stepDiscussion"), projects: on(f, "stepProjects"), measure: on(f, "stepMeasure"), recognition: on(f, "stepRecognition") },
   };
+  return { ok: true, value: { rules, loop: loop.value } };
 }
 
 /** A real calendar date written yyyy-mm-dd. */
