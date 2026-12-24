@@ -19,6 +19,7 @@ import { projectStatus } from "@/features/cases/mine/life-steps";
 import { raisedWith } from "@/features/cases/rows";
 import { onDeskOf } from "@/features/cases/selectors";
 import { ideaContext } from "@/features/ideas/drafts";
+import { readableLines } from "@/features/ideas/prompts";
 import { projectLabel, projectOfCase } from "@/features/projects/selectors";
 import { beingSetUpLine, isOpenDraft, mayReadDraft, raiserDraftPanel, type RaiserDraftPanel as RaiserDraftPanelData } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
@@ -276,7 +277,9 @@ export function VersionsPanel({ c, mine }: { c: ReducedCase; mine: boolean }) {
       {versions.length > 1 && (
         <details className={styles.older}>
           <summary>{t("dashboard.loopReadEarlier")}</summary>
-          {versions.slice(0, -1).map((v) => <div key={v.version} className={styles.oldText}><span className={styles.k}>v{v.version}</span>{v.body}</div>)}
+          {versions.slice(0, -1).map((v) => (
+            <div key={v.version} className={styles.oldText}><span className={styles.k}>v{v.version}</span>{readableLines(v.body)}</div>
+          ))}
         </details>
       )}
       {editing && draft && (
