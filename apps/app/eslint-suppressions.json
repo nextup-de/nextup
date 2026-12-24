@@ -3867,11 +3867,6 @@
       "count": 2
     }
   },
-  "src/lib/db/privacy-export.ts": {
-    "max-len": {
-      "count": 12
-    }
-  },
   "src/lib/db/projections/case-view.ts": {
     "max-len": {
       "count": 3
@@ -4024,14 +4019,6 @@
   "src/server/actions/members.ts": {
     "max-len": {
       "count": 7
-    }
-  },
-  "src/server/actions/overload.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 18
     }
   },
   "src/server/actions/privacy-export.ts": {
