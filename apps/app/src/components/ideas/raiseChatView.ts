@@ -109,6 +109,10 @@ function askMsg({ t, locale }: RaiseCtx, gap: RaiseCtx["gaps"][number]): ChatMsg
 const railWith = (gaps: RaiseCtx["gaps"], asking: Topic): Topic[] =>
   gaps.map((g) => ({ ...g, status: g.id === asking.id ? "active" : g.status === "active" ? "open" : g.status }));
 
+/** The rail beside the chat. Published, the idea is on a desk and no question waits for the author any more, answered or not: there is none. */
+export const railShown = (gaps: Topic[], asking: Topic | null, published: boolean): Topic[] =>
+  published ? [] : asking ? railWith(gaps, asking) : gaps;
+
 export function chatView(r: RaiseCtx, lead: string, team: string) {
   const { script, sending, published, turns, gaps, reading, firstIdx, ask } = r;
   const lastAi = turns.findLast((turn) => turn.role === "assistant")?.id ?? null;
@@ -124,5 +128,5 @@ export function chatView(r: RaiseCtx, lead: string, team: string) {
   const asking = !sending && !published && ask ? gaps.find((g) => g.ask === ask) ?? null : null;
   if (asking) msgs.push(askMsg(r, asking));
 
-  return { lastAi, unclear, advice: adviceNow(r, team), byAi, liveDials, msgs, firstText, asking, railGaps: asking ? railWith(gaps, asking) : gaps };
+  return { lastAi, unclear, advice: adviceNow(r, team), byAi, liveDials, msgs, firstText, asking, railGaps: railShown(gaps, asking, published) };
 }

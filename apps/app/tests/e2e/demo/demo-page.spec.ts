@@ -73,6 +73,10 @@ test("the demo controls click through the whole story: raise, publish, accept, d
     await expect(page.getByRole("dialog", { name: "Last look before it goes out" })).toBeVisible();
     await take("Find receiver");
     await expect(page.getByRole("link", { name: "Open the case" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("1 open", { exact: true })).toHaveCount(0); // it is out: no question waits for the author
+    // Who answers by when, in full: the date stands at the end of the line.
+    const sent = page.getByTestId("raise-sent").getByText(/^Sent to .* answer by /);
+    expect(await sent.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
   });
 
   await test.step("the team leader opens it, says yes and opens the project; then the manager's Dashboard", async () => {
