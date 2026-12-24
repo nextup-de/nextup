@@ -1,6 +1,7 @@
 // The idea's conversations beside the one with its desk (Paper "Progress · idea · Messages · switch conversation"; Kevin, 1 Dec 2026): one per
 // step that asks someone (its own chat: case.commented with stepId), and one per person someone talked to about the idea (case.commented with
 // withUserId) - listed for the two people in it. Facts from the reduced case and the log; the names are what the panel shows.
+// Nobody else is sent them: between-two.ts, asked by lib/db/viewer-log.ts and the events endpoint.
 import type { EventLog } from "./events";
 import type { ReducedCase } from "./reducer";
 import { currentSteps, type CaseStep } from "./steps";
