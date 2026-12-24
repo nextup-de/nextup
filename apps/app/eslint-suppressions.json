@@ -4216,11 +4216,6 @@
       "count": 3
     }
   },
-  "src/server/actions/append/case.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/server/actions/append/overload.ts": {
     "max-len": {
       "count": 1

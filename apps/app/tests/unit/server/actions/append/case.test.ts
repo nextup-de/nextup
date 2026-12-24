@@ -12,7 +12,8 @@ import type { Seed } from "@/features/demo/types";
 import { evaluate } from "@/features/evaluate";
 import { translate } from "@/i18n";
 import type { BrainProposal } from "@/features/routing/brain";
-import { prepareCaseAppend, type CaseAppendDeps } from "@/server/actions/append/case";
+import { prepareCaseAppend } from "@/server/actions/append/case";
+import type { CaseAppendDeps } from "@/server/actions/append/case-deps";
 import type { AppendCtx } from "@/server/actions/append/shared";
 
 const seats: SeatRow[] = [
