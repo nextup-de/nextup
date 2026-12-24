@@ -1706,17 +1706,12 @@
   },
   "src/components/projects/overview/More.tsx": {
     "max-len": {
-      "count": 8
+      "count": 5
     }
   },
   "src/components/projects/overview/OverviewList.tsx": {
     "max-len": {
       "count": 6
-    }
-  },
-  "src/components/projects/overview/OverviewRow.tsx": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/projects/overview/SortHead.tsx": {

@@ -1,18 +1,12 @@
-// The Projects Overview as one list (features/overview/items.ts): ideas and projects as items, their status chip, the
+// The Projects Overview as one list (features/overview/items.ts): projects as items, their status chip, the
 // pills, the search and the sort.
 import { describe, expect, it } from "vitest";
 import {
-  deskStats, listedProject, projectItem, searchItems, showCounts, showItems, sortItems, urgency, type OverviewItem,
+  deskStats, isShow, listedProject, projectItem, searchItems, showCounts, showItems, sortItems, urgency, type OverviewItem,
 } from "@/features/overview/items";
 import type { ReducedProject, Step } from "@/features/projects/types";
 
 const DAY = 20;
-/** An idea on the team lead's desk, as an item. */
-const idea = (id: string, title: string, status: OverviewItem["status"], area = "Production, 4-series"): OverviewItem => ({
-  id, kind: "idea", path: "/idea?id=" + id, key: null, title, from: "S. Dahl", area, stage: { kind: "desk", role: "Team lead", movedUp: false },
-  desk: { name: "T. Vogel", userId: null, you: false }, status, yourMove: false, raisedDay: 16, updatedDay: 19,
-});
-
 const step = (column: Step["column"]) => ({ column, dropped: false }) as unknown as Step;
 
 const project = (number: number, extra: Partial<ReducedProject> = {}) => ({
@@ -25,7 +19,7 @@ describe("projectItem", () => {
   it("counts the board and opens on the project's page", () => {
     const i = projectItem(project(2), DAY, null);
     expect(i.key).toBe("P-2");
-    expect(i.stage).toEqual({ kind: "project", status: "running", done: 1, total: 3, blocked: 0 });
+    expect(i.stage).toEqual({ status: "running", done: 1, total: 3, blocked: 0 });
     expect(i.path).toBe("/projects/p2");
   });
 
@@ -51,36 +45,42 @@ describe("what the page lists", () => {
 });
 
 describe("pills, search and sort", () => {
+  const vogel = { lead: "T. Vogel", leadUserId: "u-tv" };
   const items: OverviewItem[] = [
-    idea("late", "Rework on the housing", { what: "pastPromise", n: 8 }),
-    idea("soon", "Night shift parts order", { what: "daysLeft", n: 1 }, "Line 3"),
-    idea("later", "Changeover sheet", { what: "daysLeft", n: 4 }),
+    projectItem(project(7, { ...vogel, title: "Rework on the housing", overdue: true, dueDay: 12 }), DAY, "me"),
+    projectItem(project(8, { ...vogel, title: "Night shift parts, line 3", dueDay: 21 }), DAY, "me"),
+    projectItem(project(9, { ...vogel, title: "Changeover sheet", status: "planning", dueDay: 24 }), DAY, "me"),
     projectItem(project(5, { leadUserId: "me", title: "Tool cart on line 3" }), DAY, "me"),
     projectItem(project(1, { status: "recognised", title: "Bundle new-hire access", history: [{ day: 1 }] as ReducedProject["history"] }), DAY, "me"),
   ];
+  const ids = (list: OverviewItem[]) => list.map((i) => i.id);
 
   it("counts and filters by pill", () => {
-    expect(showCounts(items)).toEqual({ all: 5, ideas: 3, projects: 2, move: 1 });
-    expect(showItems(items, "move").map((i) => i.id)).toEqual(["p5"]);
+    expect(showCounts(items)).toEqual({ all: 5, move: 1 });
+    expect(ids(showItems(items, "move"))).toEqual(["p5"]);
   });
 
-  it("searches every word across title, key, area and desk", () => {
-    expect(searchItems(items, "line 3").map((i) => i.id)).toEqual(["soon", "p5"]);
-    expect(searchItems(items, "p-1").map((i) => i.id)).toEqual(["p1"]);
-    expect(searchItems(items, "vogel housing").map((i) => i.id)).toEqual(["late"]);
+  it("knows only its two pills: an address from when ideas were listed shows all", () => {
+    expect(["all", "move", "ideas", "projects", null].map(isShow)).toEqual([true, true, false, false, false]);
+  });
+
+  it("searches every word across title, key and desk", () => {
+    expect(ids(searchItems(items, "line 3"))).toEqual(["p8", "p5"]);
+    expect(ids(searchItems(items, "p-1"))).toEqual(["p1"]);
+    expect(ids(searchItems(items, "vogel housing"))).toEqual(["p7"]);
     expect(searchItems(items, "  ")).toHaveLength(5);
   });
 
-  it("puts what needs you first: your move, late, a day left, then the rest", () => {
-    expect(sortItems(items, "needs").map((i) => i.id)).toEqual(["p5", "late", "soon", "later", "p1"]);
-    expect(urgency(items[2])).toBe(3);
+  it("puts what needs you first: your move, late, the earliest due day, then the rest", () => {
+    expect(ids(sortItems(items, "needs"))).toEqual(["p5", "p7", "p8", "p9", "p1"]);
+    expect(items.map(urgency)).toEqual([1, 2, 2, 0, 2]);
   });
 
   it("sorts by a column, newest or oldest first", () => {
     expect(sortItems(items, "updated").at(-1)?.id).toBe("p1");
     expect(sortItems(items, "updated", "oldest")[0].id).toBe("p1");
     expect(sortItems(items, "name").map((i) => i.title)[0]).toBe("Bundle new-hire access");
-    expect(sortItems(items, "stage").map((i) => i.kind)).toEqual(["idea", "idea", "idea", "project", "project"]);
+    expect(sortItems(items, "stage").map((i) => i.stage.status)).toEqual(["planning", "running", "running", "running", "recognised"]);
   });
 
   it("counts a person's desk for the person card", () => {
