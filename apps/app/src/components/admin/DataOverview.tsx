@@ -1,12 +1,10 @@
-// /admin/company-data: what NextUp holds for one company - a card per source, what the AI may read, and
-// the map of where each kind of data comes from and who reads it. Props in, JSX out.
+// /admin/company-data: what NextUp holds for one company - a card per source and what the AI may read. Props in, JSX out.
 import type { SourceCard } from "@/features/admin/data";
 import type { DataView } from "@/server/admin-insight";
 import { LEVEL_LABEL } from "@/features/assist/classify";
 import { DataTable, SectionCard } from "@/components/ui/elements";
 import { getT } from "@/i18n/server";
 import type { T } from "@/i18n";
-import { DataMap } from "./DataMap";
 import c from "@/app/admin/people/console.module.css";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -27,7 +25,7 @@ function Source({ s, t }: { s: SourceCard; t: T }) {
   );
 }
 
-export async function DataOverview({ view, companyName, showMap }: { view: NonNullable<DataView>; companyName: string; showMap: boolean }) {
+export async function DataOverview({ view, companyName }: { view: NonNullable<DataView>; companyName: string }) {
   const t = await getT();
   const { cards, classes, ceiling, ai } = view;
   const facts: [string, React.ReactNode][] = [
@@ -69,12 +67,6 @@ export async function DataOverview({ view, companyName, showMap }: { view: NonNu
           ]}
         />
       </SectionCard>
-
-      {showMap ? (
-        <SectionCard title={t("adminConsole.dataMapTitle")} hint={t("adminConsole.dataMapHint")} name="data-map">
-          <DataMap />
-        </SectionCard>
-      ) : null}
     </>
   );
 }
