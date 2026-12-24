@@ -950,14 +950,6 @@
       "count": 7
     }
   },
-  "src/components/ideas/raiseChatView.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/components/ideas/raiseHandlers.ts": {
     "complexity": {
       "count": 1
