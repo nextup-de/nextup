@@ -1,7 +1,7 @@
 // The agent's state, reduced from the log: which projects have the agent on, what it suggested and what became of
 // each suggestion, the planning drafts per case, and where the daily run stands. Pure: a log and the reduced state in, a state out; the case
 // and project reducers know nothing of agent events and ignore them. Never imports a server module.
-import type { EventLog } from "@/features/cases/events";
+import type { CaseEvent, EventLog } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import { TEMPLATES } from "@/features/templates/library";
 import type { AgentProject, AgentState, AgentSuggestion, AgentSuggestionKind } from "./types";
@@ -24,67 +24,76 @@ export function agentStateOf(log: EventLog, state: State, templates: TemplateMap
   }
   const caseIds = new Set(state.cases.map((c) => c.id));
   const out: AgentState = { projects, plans: {}, lastRunDay: null };
-  const find = (projectId: string | null, id: unknown): AgentSuggestion | undefined =>
-    projectId === null || typeof id !== "string" ? undefined : projects[projectId]?.suggestions.find((s) => s.id === id);
 
   for (const ev of log.events) {
-    const pl = ev.payload;
-    const target = ev.target;
-    const ap = target !== null ? projects[target] : undefined;
+    const project = ev.target !== null ? projects[ev.target] : undefined;
     switch (ev.type) {
-      case "agent.switched":
-        if (ap && typeof pl.on === "boolean") { ap.on = pl.on; ap.preset = false; }
-        break;
-      case "agent.suggested":
-        if (ap && isKind(pl.suggestionKind) && typeof pl.textId === "string") {
-          ap.suggestions.push({
-            id: ev.id, projectId: ap.projectId, kind: pl.suggestionKind, day: ev.day, textId: pl.textId, ridesOn: pl.ridesOn ?? null,
-            stepId: pl.stepId ?? null, week: typeof pl.week === "number" ? pl.week : null, refs: Array.isArray(pl.refs) ? pl.refs.slice(0, 10) : [],
-            status: "open", answeredDay: null, answeredByUserId: null, edited: false, why: null,
-            subjectKey: pl.subjectKey ?? null, inputMark: pl.inputMark ?? null, followUpId: null,
-          });
-        }
-        break;
-      case "agent.accepted": {
-        // An answer to a suggestion that is unknown, or answered already, is ignored: the first answer stands.
-        const s = find(target, pl.suggestionId);
-        if (!s || s.status !== "open") break;
-        s.status = "accepted";
-        s.answeredDay = ev.day;
-        s.answeredByUserId = ev.actorUserId ?? null;
-        s.edited = pl.edited === true;
-        s.followUpId = pl.followUpId ?? null;
-        break;
-      }
-      case "agent.dismissed": {
-        const s = find(target, pl.suggestionId);
-        if (!s || s.status !== "open") break;
-        // Only the system's own dismissal is an expiry; a person who writes the word has dismissed it.
-        const system = ev.actorUserId == null;
-        s.status = system && pl.why === "expired" ? "expired" : "dismissed";
-        s.answeredDay = ev.day;
-        s.answeredByUserId = ev.actorUserId ?? null;
-        s.why = system && pl.why === "expired" ? "expired" : pl.why ?? null;
-        break;
-      }
-      case "agent.planned":
-        if (target !== null && caseIds.has(target) && typeof pl.textId === "string") {
-          (out.plans[target] ??= []).push({ id: ev.id, caseId: target, day: ev.day, textId: pl.textId, byUserId: ev.actorUserId ?? null });
-        }
-        break;
-      case "agent.ran": {
-        const runDay = typeof pl.runDay === "number" ? pl.runDay : ev.day;
-        out.lastRunDay = out.lastRunDay === null ? runDay : Math.max(out.lastRunDay, runDay);
-        // The counts are a summary. Only a project's own entry, and only one that finished, moves that project's watermark.
-        for (const r of Array.isArray(pl.projectRuns) ? pl.projectRuns : []) {
-          const run = projects[r.projectId];
-          if (run && FINISHED_OUTCOMES.includes(r.outcome)) run.lastRun = { runDay, inputMark: r.inputMark, outcome: r.outcome };
-        }
-        break;
-      }
-      default:
-        break;
+      case "agent.switched": if (project) switched(project, ev); break;
+      case "agent.suggested": if (project) suggested(project, ev); break;
+      case "agent.accepted": accepted(openSuggestion(project, ev), ev); break;
+      case "agent.dismissed": dismissed(openSuggestion(project, ev), ev); break;
+      case "agent.planned": planned(out, caseIds, ev); break;
+      case "agent.ran": ran(out, ev); break;
+      default: break;
     }
   }
   return out;
+}
+
+function switched(project: AgentProject, { payload }: CaseEvent) {
+  if (typeof payload.on !== "boolean") return;
+  project.on = payload.on;
+  project.preset = false;
+}
+
+function suggested(project: AgentProject, ev: CaseEvent) {
+  const pl = ev.payload;
+  if (!isKind(pl.suggestionKind) || typeof pl.textId !== "string") return;
+  project.suggestions.push({
+    id: ev.id, projectId: project.projectId, kind: pl.suggestionKind, day: ev.day, textId: pl.textId, ridesOn: pl.ridesOn ?? null,
+    stepId: pl.stepId ?? null, week: typeof pl.week === "number" ? pl.week : null, refs: Array.isArray(pl.refs) ? pl.refs.slice(0, 10) : [],
+    status: "open", answeredDay: null, answeredByUserId: null, edited: false, why: null,
+    subjectKey: pl.subjectKey ?? null, inputMark: pl.inputMark ?? null, followUpId: null,
+  });
+}
+
+/** The suggestion an answer is about. One that is unknown, or answered already, is none: the first answer stands. */
+function openSuggestion(project: AgentProject | undefined, { payload }: CaseEvent): AgentSuggestion | null {
+  const id: unknown = payload.suggestionId;
+  const s = typeof id === "string" ? project?.suggestions.find((x) => x.id === id) : undefined;
+  return s?.status === "open" ? s : null;
+}
+
+function accepted(s: AgentSuggestion | null, ev: CaseEvent) {
+  if (!s) return;
+  s.status = "accepted";
+  s.answeredDay = ev.day;
+  s.answeredByUserId = ev.actorUserId ?? null;
+  s.edited = ev.payload.edited === true;
+  s.followUpId = ev.payload.followUpId ?? null;
+}
+
+function dismissed(s: AgentSuggestion | null, ev: CaseEvent) {
+  if (!s) return;
+  // Only the system's own dismissal is an expiry; a person who writes the word has dismissed it.
+  const expired = ev.actorUserId == null && ev.payload.why === "expired";
+  s.status = expired ? "expired" : "dismissed";
+  s.answeredDay = ev.day;
+  s.answeredByUserId = ev.actorUserId ?? null;
+  s.why = ev.payload.why ?? null;
+}
+
+function planned(out: AgentState, caseIds: ReadonlySet<string>, { id, target, day, payload, actorUserId }: CaseEvent) {
+  if (target === null || !caseIds.has(target) || typeof payload.textId !== "string") return;
+  (out.plans[target] ??= []).push({ id, caseId: target, day, textId: payload.textId, byUserId: actorUserId ?? null });
+}
+
+function ran(out: AgentState, { day, payload }: CaseEvent) {
+  const runDay = typeof payload.runDay === "number" ? payload.runDay : day;
+  out.lastRunDay = out.lastRunDay === null ? runDay : Math.max(out.lastRunDay, runDay);
+  // The counts are a summary. Only a project's own entry, and only one that finished, moves that project's watermark.
+  for (const r of Array.isArray(payload.projectRuns) ? payload.projectRuns : []) {
+    const project = out.projects[r.projectId];
+    if (project && FINISHED_OUTCOMES.includes(r.outcome)) project.lastRun = { runDay, inputMark: r.inputMark, outcome: r.outcome };
+  }
 }

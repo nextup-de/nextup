@@ -1,109 +1,156 @@
 // Review, cost and approval runs: case.provisional, case.approval, case.reviewed, case.costed, and the clock's clock.due facts.
-import { COST_BASIS_MAX, COST_EUR_MAX } from "@/features/approvals/types";
+import { COST_BASIS_MAX, COST_EUR_MAX, type ApprovalStep, type ApprovalStepInput, type CaseApprovals } from "@/features/approvals/types";
 import { returnedRun } from "@/features/approvals/steps";
 import { addCondition } from "@/features/projects/conditions";
 import { approvalGiven, openOrJoin, setWaitingForApproval } from "@/features/projects/reduce";
 import { approverOf, currentOf, finishRun, runSteps } from "./approval-runs";
-import { roleOfSeat, routeOf, type Handler } from "./context";
+import type { ReducedCase } from "../reducer";
+import { roleOfSeat, routeOf, type Handler, type ReduceCtx } from "./context";
 
-const provisional: Handler = (ctx, { ev, pl, d, target, uid }) => {
-  // A yes that waits for approval starts a run whose id is this event's. The server stamped the steps, their limits, the first
-  // due day, the deciding role and the cost into the event; nothing is read from the configuration here.
+/** What a case.provisional and a case.approval event is, as its handler gets it. */
+type Entry = Parameters<Handler>[1];
+
+/**
+ * A yes that waits for approval starts a run whose id is this event's. The server stamped the steps, their limits, the first
+ * due day, the deciding role and the cost into the event; nothing is read from the configuration here.
+ */
+const provisional: Handler = (ctx, entry) => {
+  const { pl, target } = entry;
   const c = ctx.cases[target];
   const steps = Array.isArray(pl.approvals) ? pl.approvals : [];
-  const supplement = pl.supplement === true;
-  if (pl.resend === true) {
-    // The raiser sends a returned idea again: a fresh parallel run among the approvers the server stamped, on the first decider's yes,
-    // which still opens the draft once all of them say yes. The case stays off the desk; its clock stays stopped.
-    const last = c ? returnedRun(c) : null;
-    if (!c || last === null || steps.length === 0 || c.withdrawn !== null) return;
-    c.approvals = {
-      runId: ev.id, deciderUserId: last.deciderUserId, decidingRoleId: last.decidingRoleId, since: d, projectId: last.projectId, opened: false, supplement: false,
-      costEur: last.costEur, steps: runSteps(ev.id, steps, pl.stepDueDay, true), done: false, outcome: null, parallel: true, yesEventId: last.yesEventId ?? last.runId, returned: null,
-    };
-    c.history.push(ev);
-    return;
-  }
-  if (!c || c.approvals !== null || c.withdrawn !== null || c.status === "merged" || steps.length === 0) return;
-  if (supplement ? c.decided?.answer !== "yes" : c.decided !== null) return;
-  // A supplement asks what the decided case still lacks, for the draft it opened. It needs that draft, not started and not stopped.
-  const decidedProject = supplement ? ctx.book.byId[c.decided?.projectId ?? ""] : undefined;
-  if (supplement && (!decidedProject || decidedProject.stopped !== null || decidedProject.startedDay !== null)) return;
-  const named = typeof pl.projectId === "string" && pl.projectId !== "" ? pl.projectId : null;
-  const joins = !supplement && named !== null && ctx.book.byId[named] !== undefined;
-  const projectId = supplement ? decidedProject?.id ?? null : joins ? named : named ?? `p_${ev.id}`;
-  // A parallel run (decisions A to D) opens nothing now: the draft comes with the last yes (openFromYes).
-  const parallel = pl.parallel === true && !supplement;
-  if (!supplement && !joins && !parallel) {
-    // A new draft opens exactly as SET's yes with a draft does; the decider is the actor.
-    openOrJoin(ctx.book, { ...ev, payload: { ...pl, projectId: projectId ?? undefined, draft: true } }, { id: c.id, from: c.from, fromUserId: c.fromUserId, routeId: c.routeId, title: c.title });
-  }
-  const opened = !joins && !parallel;
-  const project = projectId === null ? undefined : ctx.book.byId[projectId];
-  if (opened && project) setWaitingForApproval(project, true);
-  c.approvals = {
-    runId: ev.id, deciderUserId: uid, decidingRoleId: pl.decidingRoleId ?? null, since: d, projectId, opened, supplement, costEur: typeof pl.costEur === "number" ? pl.costEur : null,
-    steps: runSteps(ev.id, steps, pl.stepDueDay, parallel),
-    done: false, outcome: null, ...(parallel ? { parallel: true, yesEventId: ev.id, returned: null } : {}),
-  };
-  if (!supplement) {
-    // The case leaves the desk and its promise clock stops until the run decides it.
-    if (c.read === null) c.read = d;
-    if (c.pausedSince !== null) c.pausedDays += d - c.pausedSince;
-    c.pausedSince = d;
-    c.status = "approval";
-  }
-  c.history.push(ev);
+  if (!c || c.withdrawn !== null || steps.length === 0) return;
+  if (pl.resend === true) return sendAgain(c, entry, steps);
+  if (c.approvals !== null || c.status === "merged") return;
+  if (pl.supplement === true) askMissing(ctx, c, entry, steps);
+  else askApproval(ctx, c, entry, steps);
 };
 
-const approval: Handler = (ctx, { ev, pl, d, target, uid }) => {
-  // One answer of the current step. An answer for another run, another step or an older revision of the step (a form opened before
-  // a send-back) is ignored; the server refuses it before it is written.
+/**
+ * The raiser sends a returned idea again: a fresh parallel run among the approvers the server stamped, on the first decider's yes,
+ * which still opens the draft once all of them say yes. The case stays off the desk; its clock stays stopped.
+ */
+function sendAgain(c: ReducedCase, { ev, pl, d }: Entry, steps: ApprovalStepInput[]) {
+  const last = returnedRun(c);
+  if (last === null) return;
+  c.approvals = {
+    runId: ev.id, deciderUserId: last.deciderUserId, decidingRoleId: last.decidingRoleId, since: d, projectId: last.projectId,
+    opened: false, supplement: false, costEur: last.costEur, steps: runSteps(ev.id, steps, pl.stepDueDay, true),
+    done: false, outcome: null, parallel: true, yesEventId: last.yesEventId ?? last.runId, returned: null,
+  };
+  c.history.push(ev);
+}
+
+/** A supplement asks what the decided case still lacks, for the draft it opened. It needs that draft, not started and not stopped. */
+function askMissing(ctx: ReduceCtx, c: ReducedCase, entry: Entry, steps: ApprovalStepInput[]) {
+  if (c.decided?.answer !== "yes") return;
+  const project = ctx.book.byId[c.decided.projectId ?? ""];
+  if (!project || project.stopped !== null || project.startedDay !== null) return;
+  setWaitingForApproval(project, true);
+  c.approvals = newRun(entry, steps, { projectId: project.id, opened: true, supplement: true, parallel: false });
+  c.history.push(entry.ev);
+}
+
+/** The desk's own yes. The case leaves the desk and its promise clock stops until the run decides it. */
+function askApproval(ctx: ReduceCtx, c: ReducedCase, entry: Entry, steps: ApprovalStepInput[]) {
+  if (c.decided !== null) return;
+  const { ev, pl, d } = entry;
+  const named = typeof pl.projectId === "string" && pl.projectId !== "" ? pl.projectId : null;
+  const joins = named !== null && ctx.book.byId[named] !== undefined;
+  const projectId = named ?? `p_${ev.id}`;
+  // A parallel run (decisions A to D) opens nothing now: the draft comes with the last yes (openFromYes).
+  const parallel = pl.parallel === true;
+  const opened = !joins && !parallel;
+  if (opened) {
+    // A new draft opens exactly as SET's yes with a draft does; the decider is the actor.
+    const source = { id: c.id, from: c.from, fromUserId: c.fromUserId, routeId: c.routeId, title: c.title };
+    openOrJoin(ctx.book, { ...ev, payload: { ...pl, projectId, draft: true } }, source);
+    const project = ctx.book.byId[projectId];
+    if (project) setWaitingForApproval(project, true);
+  }
+  c.approvals = newRun(entry, steps, { projectId, opened, supplement: false, parallel });
+  if (c.read === null) c.read = d;
+  if (c.pausedSince !== null) c.pausedDays += d - c.pausedSince;
+  c.pausedSince = d;
+  c.status = "approval";
+  c.history.push(ev);
+}
+
+type RunKind = { projectId: string; opened: boolean; supplement: boolean; parallel: boolean };
+const newRun = ({ ev, pl, d, uid }: Entry, steps: ApprovalStepInput[], { projectId, opened, supplement, parallel }: RunKind): CaseApprovals => ({
+  runId: ev.id, deciderUserId: uid, decidingRoleId: pl.decidingRoleId ?? null, since: d, projectId, opened, supplement,
+  costEur: typeof pl.costEur === "number" ? pl.costEur : null, steps: runSteps(ev.id, steps, pl.stepDueDay, parallel),
+  done: false, outcome: null, ...(parallel ? { parallel: true, yesEventId: ev.id, returned: null } : {}),
+});
+
+const ANSWERS: readonly unknown[] = ["yes", "conditions", "back", "no"];
+
+/**
+ * One answer of the current step. An answer for another run, another step or an older revision of the step (a form opened before
+ * a send-back) is ignored; the server refuses it before it is written.
+ */
+const approval: Handler = (ctx, entry) => {
+  const { ev, pl, d, target, uid } = entry;
   const c = ctx.cases[target];
   const run = c?.approvals ?? null;
-  if (!c || run === null || run.done || pl.runId !== run.runId) return;
-  // A parallel run takes the answer of any step still waiting; an old run only its current step's. A parallel run has no send-back.
-  const step = run.parallel === true ? run.steps.find((st) => st.id === pl.stepId && st.state === "pending") ?? null : currentOf(run);
   const answer = pl.approvalAnswer;
-  if (step === null || step.id !== pl.stepId || step.dueRev !== (pl.dueRev ?? 0)) return;
-  if (answer !== "yes" && answer !== "conditions" && answer !== "back" && answer !== "no") return;
-  if (run.parallel === true && answer === "back") return;
+  if (!c || run === null || !answer || !ANSWERS.includes(answer)) return;
+  const step = answeredStep(run, pl);
+  // A parallel run has no send-back.
+  if (step === null || (run.parallel === true && answer === "back")) return;
   const conditions = (pl.conditions ?? "").trim();
   step.answers.push({
-    answer, reason: pl.reason ?? "", conditions: conditions === "" ? null : conditions, present: Number.isInteger(pl.present) ? (pl.present as number) : null,
-    day: d, by: ev.actor, byUserId: uid,
+    answer, reason: pl.reason ?? "", conditions: conditions === "" ? null : conditions,
+    present: Number.isInteger(pl.present) ? (pl.present as number) : null, day: d, by: ev.actor, byUserId: uid,
   });
-  const index = run.steps.indexOf(step);
-  const project = run.projectId === null ? undefined : ctx.book.byId[run.projectId];
   if (answer === "back") {
     step.dueRev += 1;
     if (typeof pl.nextStepDueDay === "number") step.dueDay = pl.nextStepDueDay;
-  } else if (answer === "no") {
-    step.state = "no";
-    if (run.parallel === true) {
-      // One no returns the idea to its raiser with the reason: the run ends, nothing was opened, nobody overrules it. The case stays off
-      // the desk until the raiser sends it again (case.provisional resend) or withdraws it.
-      run.returned = { reason: (pl.reason ?? "").trim(), by: ev.actor, byUserId: uid, day: d, stepId: step.id };
-      finishRun(c, run, "no");
-    } else if (run.supplement) {
-      // A refused supplement ends its run; the decision and the draft stay, and Start stays held by what is still missing.
-      finishRun(c, run, "no");
-      if (project) setWaitingForApproval(project, false);
-    }
   } else {
     step.state = answer;
-    if (answer === "conditions" && conditions !== "" && run.opened && project) addCondition(project, `Conditions (${approverOf(ctx, step, ev.actor)}): ${conditions}`);
-    // A parallel run waits for the last yes; the settle operation's case.decided then opens the draft (openFromYes).
-    const next = run.parallel === true ? undefined : run.steps[index + 1];
-    if (next) next.dueDay = typeof pl.nextStepDueDay === "number" ? pl.nextStepDueDay : null;
-    else if (run.supplement) {
-      // The last yes of a supplement adds coverage and ends the run; no case.decided follows.
-      finishRun(c, run, "yes");
-      if (project) approvalGiven(project, d);
-    }
+    if (answer === "no") refused(ctx, c, run, step, entry);
+    else agreed(ctx, c, run, step, entry);
   }
   c.history.push(ev);
 };
+
+/** The step an answer counts for: any step still waiting of a parallel run, only the current one of an old run. */
+function answeredStep(run: CaseApprovals, pl: Entry["pl"]): ApprovalStep | null {
+  if (run.done || pl.runId !== run.runId) return null;
+  const step = run.parallel === true ? run.steps.find((st) => st.id === pl.stepId && st.state === "pending") ?? null : currentOf(run);
+  return step !== null && step.id === pl.stepId && step.dueRev === (pl.dueRev ?? 0) ? step : null;
+}
+
+const projectOf = (ctx: ReduceCtx, run: CaseApprovals) => (run.projectId === null ? undefined : ctx.book.byId[run.projectId]);
+
+function refused(ctx: ReduceCtx, c: ReducedCase, run: CaseApprovals, step: ApprovalStep, { ev, pl, d, uid }: Entry) {
+  if (run.parallel === true) {
+    // One no returns the idea to its raiser with the reason: the run ends, nothing was opened, nobody overrules it. The case stays off
+    // the desk until the raiser sends it again (case.provisional resend) or withdraws it.
+    run.returned = { reason: (pl.reason ?? "").trim(), by: ev.actor, byUserId: uid, day: d, stepId: step.id };
+    finishRun(c, run, "no");
+  } else if (run.supplement) {
+    // A refused supplement ends its run; the decision and the draft stay, and Start stays held by what is still missing.
+    finishRun(c, run, "no");
+    const project = projectOf(ctx, run);
+    if (project) setWaitingForApproval(project, false);
+  }
+}
+
+function agreed(ctx: ReduceCtx, c: ReducedCase, run: CaseApprovals, step: ApprovalStep, { ev, pl, d }: Entry) {
+  const project = projectOf(ctx, run);
+  const conditions = (pl.conditions ?? "").trim();
+  if (step.state === "conditions" && conditions !== "" && run.opened && project) {
+    addCondition(project, `Conditions (${approverOf(ctx, step, ev.actor)}): ${conditions}`);
+  }
+  // A parallel run waits for the last yes; the settle operation's case.decided then opens the draft (openFromYes).
+  const next = run.parallel === true ? undefined : run.steps[run.steps.indexOf(step) + 1];
+  if (next) next.dueDay = typeof pl.nextStepDueDay === "number" ? pl.nextStepDueDay : null;
+  else if (run.supplement) {
+    // The last yes of a supplement adds coverage and ends the run; no case.decided follows.
+    finishRun(c, run, "yes");
+    if (project) approvalGiven(project, d);
+  }
+}
 
 const reviewed: Handler = (ctx, { ev, pl, d, target }) => {
   // The review seat sends the raise on to its desk, or the clock does when nobody did. The route and the seat move
