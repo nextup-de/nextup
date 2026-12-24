@@ -17,7 +17,7 @@ these holds:
 
 People are matched by user id, seat id, role id and org unit id, never by display name.
 
-A case with `private` or `custom` stays inside the app: not in API v1, not in a webhook, not in `GET /api/[company]/events`; the same goes for the project it became. Only someone who may open a case may comment on it or back it. A raise page's "Who sees it" goes with the case; the server turns the names into ids, and a name it cannot match is dropped.
+A case with `private` or `custom` stays inside the app: not in API v1, not in a webhook, not in `GET /api/[company]/events`; the same goes for the project it became. Its title is not in the list of earlier cases a model gets when someone writes or publishes an idea (`server/brain.ts`); the check-in draft on the case itself and the agent of its project still read it. Only someone who may open a case may comment on it or back it. A raise page's "Who sees it" goes with the case; the server turns the names into ids, and a name it cannot match is dropped.
 
 ## The keys
 
