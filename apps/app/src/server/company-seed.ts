@@ -1,7 +1,8 @@
 // The content of one company, by its slug: from Company.seedJson when there is a database, from the built-in demo company
 // when there is not (build, tests, and `npm run dev` before the first migration).
 import type { Seed } from "@/features/company/types";
-import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
+import { LOCAL_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { orDemo } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 

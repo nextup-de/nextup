@@ -2,7 +2,7 @@
 // only for the companies those raises are in: the owner's address must still come from the seat's person, of the
 // raise's own company, and a company with no raise shown must not matter.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { noticeTasks } from "@/server/connections";

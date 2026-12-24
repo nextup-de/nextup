@@ -2,7 +2,7 @@
 // one findMany gives, in the same order, also when the order is not the key (ties broken by id) and for a key of two
 // columns.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";

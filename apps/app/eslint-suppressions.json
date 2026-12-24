@@ -3032,11 +3032,6 @@
       "count": 1
     }
   },
-  "src/features/demo/index.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/demo/life/approval.ts": {
     "complexity": {
       "count": 1
@@ -3083,7 +3078,7 @@
   },
   "src/features/demo/seed.ts": {
     "max-len": {
-      "count": 50
+      "count": 47
     }
   },
   "src/features/demo/static-demo-briefs.ts": {

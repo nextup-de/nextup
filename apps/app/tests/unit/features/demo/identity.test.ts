@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import { LOCAL_SEED } from "@/features/demo";
-import { bindDemoIds, localDemoSeed, userByLabel, type DemoUser } from "@/features/demo/identity";
+import { bindDemoIds, localDemoSeed } from "@/features/demo/identity";
+import { userByLabel, type LabelUser } from "@/features/company/by-label";
 import { SEED } from "@/features/demo/seed";
 import { STATIC_DEMO_SEED } from "@/features/demo/static-demo";
 
@@ -21,7 +22,7 @@ describe("IDN demo content on ids", () => {
       { id: "s1", roleId: "r1", label: "T. Vogel", userId: null, sort: 0 },
       { id: "s2", roleId: "r2", label: "H. Sander", userId: null, sort: 1 },
     ];
-    const users: DemoUser[] = [
+    const users: LabelUser[] = [
       { id: "u1", name: "T. Vogel", handle: null },
       { id: "u2", name: "J. Schmidt", handle: "Anonymous #4471" },
     ];
@@ -32,7 +33,7 @@ describe("IDN demo content on ids", () => {
   });
 
   it("userByLabel gives null when two users share the label", () => {
-    const users: DemoUser[] = [{ id: "a", name: "Sam", handle: null }, { id: "b", name: "Sam", handle: null }];
+    const users: LabelUser[] = [{ id: "a", name: "Sam", handle: null }, { id: "b", name: "Sam", handle: null }];
     expect(userByLabel(users, "Sam")).toBeNull();
     expect(userByLabel(users, "Nobody")).toBeNull();
     expect(userByLabel([users[0]], " Sam ")).toBe("a");

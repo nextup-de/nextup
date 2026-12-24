@@ -7,7 +7,7 @@ import { integrationContext, seal } from "@/features/connectors/vault";
 import { newId, type EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { dateOfDay, versionMarker, withMarker } from "@/features/integrations/jira/versions";
 import { getDb } from "@/lib/db/client";
