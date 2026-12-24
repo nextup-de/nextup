@@ -7,6 +7,7 @@ import { SCRIPT_MOVES, scriptDials, scriptOverall } from "@/features/ideas/demo-
 import { DEFAULT_LOCALE } from "@/i18n";
 import { adviceFromReading, dialsFromReading } from "@/features/ideas/reading";
 import { adviceOf, dialsMoved, dialsOf, splitIdea, splitUpdate, topicLabel, type Topic } from "@/features/ideas/raise";
+import { readableLines } from "@/features/ideas/prompts";
 import { ideaPath } from "@/features/ideas/page-path";
 import type { ChatMsg, PastTopic, Read } from "./RaiseChat";
 import { isExtraLine, repeatsAsk } from "./raisePage";
@@ -82,9 +83,9 @@ function conversation(r: RaiseCtx, lastAi: string | null, read: Read): ChatMsg[]
  * On top: the idea as it was asked - its title, what was written under it, and its details (the start page's receiver, colleague and meeting
  * lines, who it affects, the files).
  */
-function ideaMsg({ t, affected, myFiles }: RaiseCtx, firstText: string): ChatMsg {
+export function ideaMsg({ t, affected, myFiles }: Pick<RaiseCtx, "t" | "affected" | "myFiles">, firstText: string): ChatMsg {
   const { description, context } = splitIdea(stripTags(firstText));
-  const body = context.split("\n").filter((line) => !isExtraLine(line)).join("\n").trim();
+  const body = readableLines(context.split("\n").filter((line) => !isExtraLine(line)).join("\n")).trim();
   const details = [
     ...(affected.length ? [{ key: t("ideas.pageDetailAffected"), value: affected.join(", ") }] : []),
     ...myFiles.map((f) => ({ key: t("ideas.pageDetailFile"), value: f.name })),
