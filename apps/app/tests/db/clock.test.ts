@@ -29,7 +29,7 @@ const JUN = (from: number, to: number): string[] => Array.from({ length: to - fr
 const UNTIL_JUN_12 = [...MAY_22_TO_31, ...JUN(1, 12)];
 const JUN_13_TO_19 = JUN(13, 19);
 
-// The deadline's facts. The second level (escalation_days) writes a fact of its own a few days later (clk-escalation.test.ts).
+// The deadline's facts. The second level (escalation_days) writes a fact of its own a few days later (clock-escalation.test.ts).
 const facts = async () =>
   (await db.caseEvent.findMany({ where: { companyId: company.id, type: "clock.due", targetId: CASE } })).filter((r) => (r.payload as { kind?: string }).kind === "deadline");
 const reduced = async (now: Date) => {

@@ -4,7 +4,7 @@ import ui from "./ui.module.css";
 
 export type Tone = "accent" | "ink" | "ok" | "grey" | "soft" | "ghost" | "none" | "purple";
 
-// Status pill tone, as the legacy statusStyle() decided it.
+// Status pill tone.
 // The words are the data's own (English) status values; statusText shows them in the reader's language.
 const STATUS_TONE: Record<string, Tone> = {
   "Awaiting decision": "accent", Sent: "accent", "Question for you": "accent",

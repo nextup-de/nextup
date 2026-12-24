@@ -1,7 +1,7 @@
 // The sidebar carries state, so these are the rules for when it shouts. A badge that is always there
 // is wallpaper; the point is that "3 stuck" only appears when three are stuck.
 import { describe, expect, it } from "vitest";
-import { adminBase, jiraBadge, lockedOut } from "@/features/admin/nav";
+import { adminBase, lockedOut } from "@/features/admin/nav";
 import { STAGES, isStage } from "@/features/admin/stages";
 
 describe("adminBase", () => {
@@ -17,20 +17,6 @@ describe("stages", () => {
   it("knows a stage from something that is not one", () => {
     expect(isStage("banana")).toBe(false);
     expect(STAGES.every(isStage)).toBe(true);
-  });
-});
-
-describe("jiraBadge", () => {
-  it("says nothing without a Jira row, while it is off, or while it runs fine", () => {
-    expect(jiraBadge(undefined)).toMatchObject({ badge: null, tone: null });
-    expect(jiraBadge(null)).toMatchObject({ badge: null, tone: null });
-    expect(jiraBadge({ on: false, failing: true, tokenExpired: true })).toMatchObject({ badge: null, tone: null });
-    expect(jiraBadge({ on: true, failing: false, tokenExpired: false })).toMatchObject({ badge: null, tone: null });
-  });
-
-  it("shouts when a running sync fails, loudest for a refused token", () => {
-    expect(jiraBadge({ on: true, failing: true, tokenExpired: false })).toMatchObject({ badge: "sync error", tone: "warn" });
-    expect(jiraBadge({ on: true, failing: true, tokenExpired: true })).toMatchObject({ badge: "token expired", tone: "bad" });
   });
 });
 

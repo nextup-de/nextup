@@ -10,9 +10,6 @@ import type { InboxInput, InboxItem } from "../types";
 const base = (p: ReducedProject) => `/projects/${encodeURIComponent(p.id)}`;
 const live = (p: ReducedProject) => p.status !== "stopped" && p.status !== "recognised";
 
-// Who may confirm a baseline that waits lives with the result's rules (features/projects/result.ts): the draft's visibility asks it too.
-export { mayConfirmBaseline };
-
 export function projectResultItems(input: InboxInput & { role?: string }): InboxItem[] {
   if (!input.flags.projects) return [];
   const { state, me, demo } = input;

@@ -18,7 +18,7 @@ export const STALLED_ENDERS: ReadonlySet<CaseEventType> = new Set<CaseEventType>
 
 /**
  * The latest day of the project moving; null before it starts. A pause ends by itself once the day is past pausedUntil; the
- * field is kept as it is (paused means day <= pausedUntil), so the clock reads the end from it and from the history (pauseEndedDay).
+ * field is kept as it is (paused means day <= pausedUntil), so the clock reads the end from it.
  */
 export function lastActivityDay(p: ReducedProject): number | null {
   if (p.startedDay === null) return null;

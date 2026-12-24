@@ -6,7 +6,7 @@ import { APPROVAL_EVENT_TYPES } from "@/features/cases/events/approval";
 import { CASE_EVENT_TYPES } from "@/features/cases/events/case";
 import { OVERLOAD_EVENT_TYPES } from "@/features/cases/events/overload";
 import { PROJECT_EVENT_TYPES } from "@/features/cases/events/project";
-import { APP_EVENT_TYPES, CORE_APP_EVENT_TYPES, isAppEventType, logFromRows, type AppEventType } from "@/features/cases/persist";
+import { APP_EVENT_TYPES, CORE_APP_EVENT_TYPES, logFromRows, type AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
 import type { Seed } from "@/features/demo/types";
 import { prepareAgentAppend } from "@/server/actions/append/agent";
@@ -45,9 +45,8 @@ describe("REG events split", () => {
     expect([...APP_EVENT_TYPES].sort()).toEqual(recorded);
     expect(new Set(APP_EVENT_TYPES).size).toBe(APP_EVENT_TYPES.length);
   });
-  it("isAppEventType answers as before", () => {
-    for (const t of recorded) expect(isAppEventType(t), t).toBe(true);
-    for (const t of ["case.unanswered", "case.building", "case.shipped", "clock.due", "case.deleted", ""]) expect(isAppEventType(t), t).toBe(false);
+  it("no fact the server writes itself is an app type", () => {
+    for (const t of ["case.unanswered", "case.building", "case.shipped", "clock.due", "case.deleted", ""]) expect(APP_EVENT_TYPES).not.toContain(t);
   });
 });
 
@@ -56,8 +55,8 @@ describe("REG events replay", () => {
     const log = logFromRows(REPLAY_ROWS, 3);
     await expect(JSON.stringify(log, null, 2)).toMatchFileSnapshot("./snapshot/events-replay.json");
     for (const r of REPLAY_ROWS) {
-      if (r.type === "case.unanswered" || r.type === "clock.due") expect(isAppEventType(r.type), r.type).toBe(false);
-      else expect(isAppEventType(r.type), r.type).toBe(true);
+      if (r.type === "case.unanswered" || r.type === "clock.due") expect(APP_EVENT_TYPES).not.toContain(r.type);
+      else expect(APP_EVENT_TYPES).toContain(r.type);
     }
   });
 });

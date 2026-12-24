@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import { DEFAULT_CALENDAR, DEMO_CLOCK, type ClockSpec } from "@/features/clock";
-import { dueNow, DRAFT_UP_DAYS, INVITE_LAPSE_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, LEAD_RETURN_DAYS, type Due, type SeatAbove } from "@/features/clock/due";
+import { dueNow, DRAFT_UP_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, type Due, type SeatAbove } from "@/features/clock/due";
+import { INVITE_LAPSE_DAYS, LEAD_RETURN_DAYS } from "@/features/clock/kinds/project";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";

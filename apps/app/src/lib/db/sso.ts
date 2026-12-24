@@ -40,12 +40,6 @@ export async function touchIdentity(companyId: string, id: string): Promise<void
   await getDb().externalIdentity.update({ where: { id, companyId }, data: { lastSeenAt: new Date() } });
 }
 
-/** Every link a person has. */
-export async function identitiesOf(companyId: string, userId: string): Promise<IdentityInfo[]> {
-  // bounded: one person's sign-in links
-  return getDb().externalIdentity.findMany({ where: { companyId, userId }, orderBy: { createdAt: "asc" } });
-}
-
 /**
  * Accepts a replay key once: inserts it and returns true. Returns false while the key exists and has not
  * expired; an expired key is accepted again. Expired rows of that company are deleted first.

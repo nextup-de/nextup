@@ -7,7 +7,8 @@ import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { inboxItems, type InboxSourceInput } from "@/features/inbox";
+import { inboxItems } from "@/features/inbox";
+import type { InboxSourceInput } from "@/features/inbox/sources/cases";
 import { projectMoveItems } from "@/features/inbox/sources/project-move";
 import { projectDeskFor } from "@/features/projects/views";
 

@@ -1,4 +1,4 @@
-// reduce(seed, log) -> { day, cases, ideas, problems, ledger }. Port of legacy/demo/js/store.js.
+// reduce(seed, log) -> { day, cases, ideas, problems, ledger }.
 //
 // Nothing mutates the seed. Every count, clock and status on the page is derived from
 // seed + events at render time; a backend later just becomes another place the same events

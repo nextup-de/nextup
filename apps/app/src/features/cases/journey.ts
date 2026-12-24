@@ -1,5 +1,5 @@
 // The journey of one case: where it has been and where it is, as plain ids and day numbers. The words are built where it is drawn
-// (features/cases/journey-steps.ts).
+// (features/cases/mine/journey-steps.ts).
 import type { SeatRow } from "@/features/auth/identity";
 import { currentStep, runsOf } from "@/features/approvals/steps";
 import type { CaseApprovals } from "@/features/approvals/types";

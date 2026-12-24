@@ -2903,11 +2903,6 @@
       "count": 1
     }
   },
-  "src/features/api/openapi.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/api/structure-csv.ts": {
     "complexity": {
       "count": 3

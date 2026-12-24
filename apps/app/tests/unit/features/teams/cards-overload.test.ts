@@ -3,7 +3,8 @@
 // a card stays the plain text card. Flat tests (REM D2).
 import { expect, it } from "vitest";
 import { meFor, type Actor } from "@/features/auth/identity";
-import { cardSize, loopCard, loopCardKind, loopRights, MAX_CARD_BYTES, NO_LOOP_RIGHTS, parseSubmit, textCard, type Card, type CardNode, type LoopRights } from "@/features/teams/cards";
+import { loopCard, loopCardKind, loopRights, NO_LOOP_RIGHTS, parseSubmit, textCard, type Card, type CardNode, type LoopRights } from "@/features/teams/cards";
+import { cardSize, MAX_CARD_BYTES } from "../../../helpers/card-size";
 import { ev, raise, SEATS, stateOf } from "../../helpers/overload-company";
 
 const actor = (userId: string, role: Actor["role"] = "leader"): Actor => ({ role, userId, me: meFor(userId, SEATS), name: userId, handle: null });

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ApiV1 } from "@nextup/contracts/public";
-import { buildOpenApi, renderOpenApi, validateOpenApi } from "@/features/api/openapi";
+import { buildOpenApi } from "@/features/api/openapi";
+import { renderOpenApi, validateOpenApi } from "../../../helpers/openapi";
 
 type Doc = ReturnType<typeof buildOpenApi>;
 type Op = {

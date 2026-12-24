@@ -44,7 +44,6 @@
 .nameText { display: flex; flex-direction: column; gap: var(--nh-sp-2); min-width: 0; }
 .name { color: var(--nh-ink); font-size: var(--nh-fs-md); font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
 .kind { color: var(--nh-mute); font-size: var(--nh-fs-xs); line-height: 16px; }
-.empty { color: var(--nh-mute-2); }
 .chip { display: inline-block; padding: var(--nh-sp-2) var(--nh-sp-6); border-radius: 5px; background: var(--nh-fill); color: var(--nh-ink-2); font-family: var(--nh-mono); font-size: var(--nh-fs-xs); line-height: 14px; }
 .more { margin-left: var(--nh-sp-4); color: var(--nh-mute); font-size: var(--nh-fs-xs); }
 .linkedCol { width: 84px; }

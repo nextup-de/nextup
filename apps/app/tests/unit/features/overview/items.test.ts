@@ -1,20 +1,17 @@
 // The Projects Overview as one list (features/overview/items.ts): ideas and projects as items, their status chip, the
 // pills, the search and the sort.
 import { describe, expect, it } from "vitest";
-import type { ReducedCase } from "@/features/cases/reducer";
-import type { DeskLabel } from "@/features/overview/rows";
 import {
-  deskStats, ideaItem, listedIdea, listedProject, projectItem, searchItems, showCounts, showItems, sortItems, urgency, type OverviewItem,
+  deskStats, listedProject, projectItem, searchItems, showCounts, showItems, sortItems, urgency, type OverviewItem,
 } from "@/features/overview/items";
 import type { ReducedProject, Step } from "@/features/projects/types";
 
 const DAY = 20;
-const desk = (role: string | null, names: string[] = [], escalation: string | null = null): DeskLabel => ({ role, names, more: 0, escalation });
-
-const idea = (id: string, extra: Partial<ReducedCase> = {}) => ({
-  id, title: "Idea " + id, from: "S. Dahl", fromDept: "Production, 4-series", raisedDay: 16, dueDay: 24, overdue: false,
-  status: "open", open: true, archived: false, withdrawn: null, history: [{ day: 16 }, { day: 19 }], ...extra,
-}) as unknown as ReducedCase;
+/** An idea on the team lead's desk, as an item. */
+const idea = (id: string, title: string, status: OverviewItem["status"], area = "Production, 4-series"): OverviewItem => ({
+  id, kind: "idea", path: "/idea?id=" + id, key: null, title, from: "S. Dahl", area, stage: { kind: "desk", role: "Team lead", movedUp: false },
+  desk: { name: "T. Vogel", userId: null, you: false }, status, yourMove: false, raisedDay: 16, updatedDay: 19,
+});
 
 const step = (column: Step["column"]) => ({ column, dropped: false }) as unknown as Step;
 
@@ -23,22 +20,6 @@ const project = (number: number, extra: Partial<ReducedProject> = {}) => ({
   steps: [step("done"), step("doing"), step("todo")], baseline: null, checks: [], rewardDue: false, verdict: null,
   dueDay: null, overdue: false, escalated: null, openedDay: 2, history: [{ day: 2 }, { day: 18 }], ...extra,
 }) as unknown as ReducedProject;
-
-describe("ideaItem", () => {
-  it("says past promise, days left or your move", () => {
-    expect(ideaItem(idea("a", { overdue: true, dueDay: 16 }), DAY, desk("Team lead", ["T. Vogel"]), false).status).toEqual({ what: "pastPromise", n: 4 });
-    expect(ideaItem(idea("b", { dueDay: 21 }), DAY, desk("Team lead"), false).status).toEqual({ what: "daysLeft", n: 1 });
-    expect(ideaItem(idea("c"), DAY, desk("Team lead"), true).status).toEqual({ what: "yourMove" });
-  });
-
-  it("puts it on the role it moved up to, with the first holder, and takes the last change as updated", () => {
-    const i = ideaItem(idea("a"), DAY, desk("Team lead", ["T. Vogel", "K. Lenz"], "Engineering"), false);
-    expect(i.stage).toEqual({ kind: "desk", role: "Engineering", movedUp: true });
-    expect(i.desk.name).toBe("T. Vogel");
-    expect(i.updatedDay).toBe(19);
-    expect(i.path).toBe("/idea?id=a");
-  });
-});
 
 describe("projectItem", () => {
   it("counts the board and opens on the project's page", () => {
@@ -63,10 +44,7 @@ describe("projectItem", () => {
 });
 
 describe("what the page lists", () => {
-  it("lists ideas still moving and every project but a stopped one", () => {
-    expect(listedIdea(idea("a"))).toBe(true);
-    expect(listedIdea(idea("b", { archived: true }))).toBe(false);
-    expect(listedIdea(idea("c", { open: false, status: "asked" }))).toBe(true);
+  it("lists every project but a stopped one", () => {
     expect(listedProject(project(1, { status: "stopped" }))).toBe(false);
     expect(listedProject(project(1, { status: "recognised" }))).toBe(true);
   });
@@ -74,9 +52,9 @@ describe("what the page lists", () => {
 
 describe("pills, search and sort", () => {
   const items: OverviewItem[] = [
-    ideaItem(idea("late", { overdue: true, dueDay: 12, title: "Rework on the housing" }), DAY, desk("Team lead", ["T. Vogel"]), false),
-    ideaItem(idea("soon", { dueDay: 21, title: "Night shift parts order", fromDept: "Line 3" }), DAY, desk("Team lead", ["T. Vogel"]), false),
-    ideaItem(idea("later", { dueDay: 24, title: "Changeover sheet" }), DAY, desk("Team lead", ["T. Vogel"]), false),
+    idea("late", "Rework on the housing", { what: "pastPromise", n: 8 }),
+    idea("soon", "Night shift parts order", { what: "daysLeft", n: 1 }, "Line 3"),
+    idea("later", "Changeover sheet", { what: "daysLeft", n: 4 }),
     projectItem(project(5, { leadUserId: "me", title: "Tool cart on line 3" }), DAY, "me"),
     projectItem(project(1, { status: "recognised", title: "Bundle new-hire access", history: [{ day: 1 }] as ReducedProject["history"] }), DAY, "me"),
   ];

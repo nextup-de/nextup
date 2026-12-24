@@ -92,7 +92,7 @@
 
   /* Type: one fixed scale for every page (docs/RESPONSIVE.md "Sizes"). Real sizes, the same on every
      screen: nothing grows with the window and nothing is multiplied. Font sizes in CSS use only these
-     (npm run lint enforces it); tests/unit/fluid.test.ts keeps them at 12px and up, 1px or more apart. */
+     (npm run lint enforces it); tests/unit/design/fluid.test.ts keeps them at 12px and up, 1px or more apart. */
   --nh-fs-xs: 12px;    /* meta, tags, badges, timestamps - the floor (nothing is smaller) */
   --nh-fs-sm: 13px;    /* labels, secondary lines, captions, small buttons */
   --nh-fs-ui: 14px;    /* dense UI text: list rows, menus, nav, side panels (Paper's most used row size) */

@@ -32,8 +32,11 @@ export const CONSOLE_SECTIONS = [
   { key: "support", path: "/admin/support", labelKey: "adminConsole.sectionSupport" },
 ] as const satisfies readonly { key: AdminPage; path: string; labelKey: MessageKey }[];
 
-/** The console sidebar: one item per section; Access speaks up when someone cannot sign in. */
-export function consoleNav(label: (key: MessageKey) => string, f: Pick<CompanyNavFacts, "locked">): NavItem[] {
+/**
+ * The console sidebar: one item per section; Access speaks up when someone cannot sign in.
+ * `locked`: people who have neither a login code nor a Microsoft account bound - they cannot get in.
+ */
+export function consoleNav(label: (key: MessageKey) => string, f: { locked: number }): NavItem[] {
   return CONSOLE_SECTIONS.map((s) => ({
     id: s.key,
     label: label(s.labelKey),
@@ -58,24 +61,7 @@ export function adminBase(mode = process.env.TENANT_MODE): string {
   return mode === "subdomain" ? "" : "/admin";
 }
 
-/** What the Integrations badge needs of the Jira row: is it running, did the last round fail, was the token refused. */
-export type JiraNavFacts = { on: boolean; failing: boolean; tokenExpired: boolean };
-
-export type CompanyNavFacts = {
-  people: number;
-  /** People who have neither a login code nor a Microsoft account bound - they cannot get in. */
-  locked: number;
-  /** The Jira integration, or null/absent when nothing was saved or the database did not answer. */
-  jira?: JiraNavFacts | null;
-};
-
 /** Nobody can get in: no login code, and no Microsoft account the company's tenant still lets in. */
 export function lockedOut(company: Pick<CompanyRow, "persons" | "entraTenantId">): CompanyRow["persons"] {
   return company.persons.filter((p) => !p.codeIssuedAt && !(p.microsoft && company.entraTenantId));
-}
-
-/** Quiet while Jira is off or fine; "token expired" and "sync error" are the two things an admin has to act on. */
-export function jiraBadge(j: JiraNavFacts | null | undefined): { badge: string | null; tone: Tone | null } {
-  if (!j || !j.on || !j.failing) return { badge: null, tone: null };
-  return j.tokenExpired ? { badge: "token expired", tone: "bad" } : { badge: "sync error", tone: "warn" };
 }

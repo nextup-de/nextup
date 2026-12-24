@@ -1,4 +1,4 @@
-// Feature flags as admin.sellux.ch set them for a company (prisma/schema.prisma FeatureFlag). Read
+// Feature flags as admin.sellux.ch set them for a company (prisma/schema/ops.prisma FeatureFlag). Read
 // by src/features/flags; replaced as a whole by the one-minute sync from admin.
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "./companies";

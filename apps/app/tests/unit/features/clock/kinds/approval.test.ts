@@ -7,7 +7,8 @@ import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalStep, type Cas
 import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR, DEMO_CLOCK } from "@/features/clock";
-import { dueNow, hasFact, idemKeyOf, type Due } from "@/features/clock/due";
+import { dueNow, type Due } from "@/features/clock/due";
+import { hasFact, idemKeyOf } from "@/features/clock/kinds/shared";
 import { approvalAfterFacts, approvalDues, REVIEW_REMIND_DAYS } from "@/features/clock/kinds/approval";
 import { writeApprovalDue } from "@/server/scheduler/writers/approval";
 

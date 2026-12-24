@@ -2,10 +2,8 @@
 // every project this person may see, side by side - where each stands, whose desk it is on, and what its status chip
 // says. Facts only; the page builds the sentences. Pure: cases and projects in, items out, plus the pill counts,
 // the search and the sort the page offers.
-import type { ReducedCase } from "@/features/cases/reducer";
 import { board, nextMove, projectLabel } from "@/features/projects/selectors";
 import type { ProjectStatus, ReducedProject, VerdictWord } from "@/features/projects/types";
-import type { DeskLabel } from "./rows";
 
 type ItemKind = "idea" | "project";
 
@@ -49,21 +47,6 @@ export type OverviewItem = {
 
 const lastDay = (history: readonly { day: number }[], from: number) => history.reduce((d, e) => Math.max(d, e.day), from);
 
-/** An idea still moving. The caller decides `yourMove` (a question for the raiser, or the case on this person's desk). */
-export function ideaItem(c: ReducedCase, day: number, desk: DeskLabel, yourMove: boolean): OverviewItem {
-  const left = c.dueDay - day;
-  const status: ItemStatus = yourMove ? { what: "yourMove" }
-    : c.overdue ? { what: "pastPromise", n: Math.max(1, day - c.dueDay) }
-    : { what: "daysLeft", n: Math.max(0, left) };
-  return {
-    id: c.id, kind: "idea", path: "/idea?id=" + encodeURIComponent(c.id), key: null, title: c.title,
-    from: c.from, area: c.fromDept || null,
-    stage: { kind: "desk", role: desk.escalation ?? desk.role, movedUp: desk.escalation !== null },
-    desk: { name: desk.names[0] ?? null, userId: null, you: yourMove && c.status !== "asked" },
-    status, yourMove, raisedDay: c.raisedDay, updatedDay: lastDay(c.history, c.raisedDay),
-  };
-}
-
 /** A project. Its desk is the lead, or whoever a late move went up to; the chip says the most pressing thing first. */
 export function projectItem(p: ReducedProject, day: number, userId: string | null): OverviewItem {
   const by = board(p);
@@ -86,11 +69,7 @@ export function projectItem(p: ReducedProject, day: number, userId: string | nul
   };
 }
 
-/** The ideas the Overview lists: still moving (open or waiting on a question), not archived, not withdrawn. */
-export const listedIdea = (c: Pick<ReducedCase, "archived" | "withdrawn" | "open" | "status">) =>
-  !c.archived && !c.withdrawn && (c.open || c.status === "asked");
-
-/** The projects it lists: every one but a stopped one. */
+/** The projects the Overview lists: every one but a stopped one. */
 export const listedProject = (p: Pick<ReducedProject, "status">) => p.status !== "stopped";
 
 // ── the pills, the search and the sort ──

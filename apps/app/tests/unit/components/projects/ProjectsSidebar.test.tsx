@@ -1,7 +1,8 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-import { LoggedProjectPages, ProjectsSidebar } from "@/components/projects/ProjectsSidebar";
+import { LoggedProjectPages } from "@/components/projects/LoggedProjectPages";
+import { ProjectsSidebar } from "@/components/projects/ProjectsSidebar";
 import { PageGlyph } from "@/components/projects/sidebarIcons";
 import { READY_PAGES, PAGE_ICON_KEYS } from "@/features/projects/pages";
 import { reduce } from "@/features/cases/reducer";

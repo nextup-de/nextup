@@ -3,7 +3,7 @@
 // cannot drift from a hand-drawn picture. Checked against the code by tests/unit/features/admin/data.test.ts.
 //
 // Readers, as of 21 Oct 2026: the router reads the routing table through the seed overlay
-// (features/knowledge overlayKnowledge); the assistant and the idea coach get companyBrief() and
+// (features/knowledge structureSeed); the assistant and the idea coach get companyBrief() and
 // the assistant searches documents under the ceiling (features/assist); the dashboards read cases.
 
 export type MapColumn = "from" | "stored" | "read";

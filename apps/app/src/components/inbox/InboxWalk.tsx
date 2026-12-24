@@ -12,7 +12,7 @@ import { ideaPath } from "@/features/ideas/page-path";
 import { useT } from "@/i18n/client";
 import styles from "./InboxWalk.module.css";
 
-/** An idea's own pages: the idea itself, its files, its chats (features/projects/sidebar.ts IDEA_TABS + IDEA_EXTRA_TABS). */
+/** An idea's own pages: the idea itself, its files, its chats. */
 export type IdeaPageKey = "overview" | "files" | "chats";
 const PAGES: readonly IdeaPageKey[] = ["overview", "files", "chats"];
 const LABEL = { overview: "projects.idea_overview", files: "projects.idea_files", chats: "projects.idea_chats" } as const;
