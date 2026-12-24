@@ -195,10 +195,12 @@ test("back from the end: every step back leads towards the start, and stops at t
   await expect(controls).toContainText("Demo done");
   await expect(page).toHaveURL(/\/demo\/dashboard$/);
 
-  await goBack(); // the team leader again, in their inbox
-  await expect(page.getByTestId("inbox-row").first()).toBeVisible();
+  await goBack(); // the team leader again, on the project
+  await expect(page).toHaveURL(/\/demo\/projects\/[^/]+$/);
+  await expect(page.getByRole("main")).toContainText(TITLE);
   await expect(step("Manager view")).toBeEnabled();
-  await goBack(); // before the project was opened
+  await goBack(); // before the project was opened: the inbox
+  await expect(page.getByTestId("inbox-row").first()).toBeVisible();
   await expect(step("Open the project")).toBeEnabled();
   await expect(page).toHaveURL(/\/demo\/inbox/);
   await goBack(); // the employee's conversation
@@ -206,6 +208,14 @@ test("back from the end: every step back leads towards the start, and stops at t
   await expect(aiMessages(page).first()).toBeVisible();
   await controls.getByRole("button", { name: "Demo menu" }).click();
   await expect(back).toBeDisabled(); // the idea is sent: nothing before it can be undone
+  await page.keyboard.press("Escape");
+
+  // Forward again: the project is the team leader's, so the switch comes first and nothing is opened as the employee.
+  await take("Switch to team leader");
+  await take("Open the project");
+  await expect(page).toHaveURL(/\/demo\/projects\/[^/]+$/);
+  await take("Manager view");
+  await expect(controls).toContainText("Demo done");
 });
 
 test("a company's raise page has no demo script", async ({ page }) => {
