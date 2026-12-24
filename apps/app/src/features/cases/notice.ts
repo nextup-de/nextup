@@ -35,9 +35,6 @@ export type RaisedNotice = {
   links: { inbox: string; case: string };
 };
 
-/** Who the note on the case is from. */
-export const NOTICE_ACTOR = "system:mail";
-
 /** What carried the raise notice: a fact on the note, so the case page can name it in the reader's language. */
 export type NoticeChannel = "mail" | "teams";
 

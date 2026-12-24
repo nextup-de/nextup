@@ -7,7 +7,7 @@
 import type { Role } from "@/config/roles";
 import type { SeatRow } from "@/features/auth/identity";
 import { newId, type CaseEvent, type EventLog, type NewEvent, type SeedEvent } from "@/features/cases/events";
-import { FOLDER_ACTOR } from "@/features/cases/folder-actor";
+import { FOLDER_ACTOR } from "@/lib/utils/folder-actor";
 import { projectFolder } from "@/features/files/link";
 import type { ZiRow } from "@/features/metrics/types";
 import type { ReducedProject, SeedProject } from "@/features/projects/types";

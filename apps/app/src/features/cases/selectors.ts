@@ -4,7 +4,7 @@
 import { holdsRole, type Me } from "@/features/auth/identity";
 import type { SeatRow } from "@/features/auth/identity";
 import type { NoticeChannel } from "./notice";
-import { byNotice } from "./notice-actor";
+import { byNotice } from "@/lib/utils/notice-actor";
 import type { CaseEvent, EventLog } from "./events";
 import type { ReducedCase, State } from "./reducer";
 

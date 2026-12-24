@@ -1,6 +1,7 @@
-// What the notify areas (case, project, agent, approval, overload) share: the shapes of a reminder's audience and text. An area file imports values only from here and from modules outside notify, never from
-// plan.ts, templates.ts, digest.ts or channels.ts: those compose the areas when they load, so a value import back would be a
-// cycle. The composers re-export what they used to define.
+// What the notify areas (case, project, agent, approval, overload) share: the shapes of a reminder's audience and text.
+// An area file imports values only from modules outside notify, never from plan.ts, templates.ts, digest.ts or
+// channels.ts: those compose the areas when they load, so a value import back would be a cycle. The composers re-export
+// what they used to define.
 import type { CaseEvent } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";

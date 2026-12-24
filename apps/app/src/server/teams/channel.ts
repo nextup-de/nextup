@@ -4,7 +4,8 @@
 import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage, type NotifyResult } from "@nextup/contracts/public";
 import { meFor } from "@/features/auth/identity";
 import { mayAppend } from "@/features/cases/permissions";
-import { NOTICE_ACTOR, noticeKey, noticeText } from "@/features/cases/notice";
+import { noticeKey, noticeText } from "@/features/cases/notice";
+import { NOTICE_ACTOR } from "@/lib/utils/notice-actor";
 import { reduce, type State } from "@/features/cases/reducer";
 import type { EventPayload } from "@/features/cases/events";
 import { attachment, loopCard, loopCardKind, loopRights, NO_LOOP_RIGHTS, raisedCard, reminderCard, textCard, type Card, type CardInput, type LoopCardKind } from "@/features/teams/cards";
