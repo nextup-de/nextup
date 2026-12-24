@@ -18,9 +18,9 @@ import s from "./settings.module.css";
 import o from "./OrgEditor.module.css";
 
 /** `people`: unit id -> active people, sub-units included (features/settings/org-view peoplePerUnit). Without it, the stored head count. */
-type Props = { slug: string; knowledge: Knowledge; members: MemberOption[]; demo?: boolean; showHead?: boolean; people?: Record<string, number> };
+type Props = { slug: string; knowledge: Knowledge; members: MemberOption[]; demo?: boolean; people?: Record<string, number> };
 
-export function OrgEditor({ slug, knowledge: k, members, demo, showHead = true, people }: Props) {
+export function OrgEditor({ slug, knowledge: k, members, demo, people }: Props) {
   const t = useT();
   const v = useOrgEditor({ slug, knowledge: k, members, people });
   const { error, unitDrawer, roleDrawer, openUnit, openRole } = v;
@@ -30,7 +30,7 @@ export function OrgEditor({ slug, knowledge: k, members, demo, showHead = true, 
   return (
     <div className={s.page} data-testid="settings-org">
       <div className={s.headRow}>
-        {showHead ? <SettingsHead title={t("settingsOrg.navLabel")} lede={t("settingsOrg.orgSummary", { units: String(sum.units), roles: String(sum.roles), vacant: String(sum.vacantSeats) })} /> : <span />}
+        <SettingsHead title={t("settingsOrg.navLabel")} lede={t("settingsOrg.orgSummary", { units: String(sum.units), roles: String(sum.roles), vacant: String(sum.vacantSeats) })} />
         <span className={o.headButtons}>
           <button type="button" className={s.soft} onClick={() => openUnit("new")} data-testid="settings-org-open-unit">{t("settingsOrg.unitAdd")}</button>
           {k.units.length ? <button type="button" className={s.save} onClick={() => openRole("new")} data-testid="settings-org-open-role">{t("settingsOrg.roleAdd")}</button> : null}

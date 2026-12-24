@@ -783,7 +783,7 @@
   },
   "src/components/ideas/RaiseComposer.tsx": {
     "max-len": {
-      "count": 9
+      "count": 7
     }
   },
   "src/components/ideas/RaiseDock.tsx": {
@@ -1171,12 +1171,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
-    }
-  },
-  "src/components/projects/PageLayerMenu.tsx": {
-    "max-len": {
-      "count": 1
+      "count": 3
     }
   },
   "src/components/projects/PageMenu.tsx": {
@@ -1271,11 +1266,6 @@
     },
     "max-len": {
       "count": 7
-    }
-  },
-  "src/components/projects/SidebarHead.tsx": {
-    "max-len": {
-      "count": 2
     }
   },
   "src/components/projects/SidebarList.tsx": {
@@ -1932,11 +1922,6 @@
       "count": 1
     }
   },
-  "src/components/projects/usePageLayer.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/components/projects/useStepDetail.ts": {
     "max-len": {
       "count": 1
@@ -1959,7 +1944,7 @@
   },
   "src/components/report/ReportsView.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/settings/AgreementForm.tsx": {
@@ -2257,7 +2242,7 @@
   },
   "src/components/settings/RoutingEditor.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/settings/RoutingProbe.tsx": {

@@ -205,16 +205,6 @@ a.count[data-tone="bad"] { border-color: #f5c2bf; background: var(--nh-danger-ti
   .sideLink svg { display: none; }
 }
 
-/* Data: the map of where data comes from and who reads it. */
-.mapWrap { margin-top: var(--nh-sp-12); overflow-x: auto; }
-.map { display: block; width: 100%; min-width: 640px; max-width: 760px; height: auto; }
-.mapHead { font-size: var(--nh-fs-xs); font-weight: 600; fill: var(--nh-ink-mute, #6b7280); text-transform: uppercase; letter-spacing: 0.06em; }
-.mapLine { fill: none; stroke: var(--nh-line-strong, #b6bcc6); stroke-width: 1.2; }
-.mapNode rect { fill: var(--nh-surface, #fff); stroke: var(--nh-line); }
-.mapNode[data-column="stored"] rect { fill: var(--nh-app-ground, #f6f7f9); }
-.mapLabel { font-size: var(--nh-fs-sm); font-weight: 600; fill: var(--nh-ink, #111827); }
-.mapDetail { font-size: var(--nh-fs-xs); fill: var(--nh-ink-mute, #6b7280); }
-
 /* Who signed in to /admin with Microsoft; empty for the shared admin code. */
 .who {
   font-size: var(--nh-fs-sm);
