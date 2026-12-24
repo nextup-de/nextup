@@ -14,7 +14,7 @@
 .choice label { display: inline-flex; align-items: center; gap: var(--nh-sp-6); }
 .fields { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--nh-sp-12) var(--nh-sp-16); }
 .field { display: flex; flex-direction: column; gap: var(--nh-sp-6); min-width: 0; font-size: var(--nh-fs-sm); line-height: 16px; font-weight: 600; color: var(--ink); }
-.field > .input, .field > input { font-weight: 400; }
+.field > input { font-weight: 400; }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--nh-sp-8); }
 
 @media (max-width: 760px) {

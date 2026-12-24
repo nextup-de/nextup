@@ -1,10 +1,5 @@
 .list { display: flex; flex-direction: column; gap: var(--nh-gap); min-width: 0; }
-.toolbar, .filters, .faces { display: flex; align-items: center; gap: var(--nh-space); flex-wrap: wrap; }
-.search { width: 220px; max-width: 100%; }
-.control, .face { border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); color: var(--nh-ink-2); padding: var(--nh-sp-8) var(--nh-sp-12); cursor: pointer; font-size: var(--nh-fs-sm); }
-.control[aria-pressed="true"], .face[aria-pressed="true"] { background: var(--nh-brand-tint); color: var(--nh-brand-ink); border-color: var(--nh-brand-line); }
-.face { display: flex; padding: var(--nh-sp-4); border-radius: var(--radius-full); }
-.count { margin-left: var(--nh-sp-4); font-size: var(--nh-fs-xs); color: var(--nh-ink-2); }
+.toolbar { display: flex; align-items: center; gap: var(--nh-space); flex-wrap: wrap; }
 .filterChip { align-self: flex-start; border: 1px solid var(--nh-brand-line); border-radius: var(--radius-sm); background: var(--nh-brand-tint); color: var(--nh-brand-ink); padding: var(--nh-sp-12); font: inherit; font-size: var(--nh-fs-sm); cursor: pointer; }
 .tableWrap { display: flex; flex-direction: column; overflow: clip; border-radius: var(--radius-md); background: var(--nh-card); box-shadow: var(--nh-card-shadow); }
 .toolbar { padding: var(--nh-sp-14) var(--nh-sp-16) var(--nh-sp-14) var(--nh-sp-20); border-bottom: 1px solid var(--nh-line-soft); }
@@ -58,7 +53,6 @@
 .empty { padding: var(--nh-sp-12); color: var(--nh-ink-2); }
 .list :focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .search { width: 100%; }
   .table, .table thead, .table tbody, .table tr, .table th, .table td { display: block; width: auto; }
   .table thead tr { display: flex; flex-wrap: wrap; gap: var(--nh-space); padding: var(--nh-sp-12); background: var(--nh-app-ground); }
   .table th, .table th:first-child, .table th:nth-child(n) { width: auto; height: auto; border: 0; padding: var(--nh-sp-4); }

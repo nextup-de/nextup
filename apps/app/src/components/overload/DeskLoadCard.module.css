@@ -18,7 +18,6 @@
 .button:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 .select { height: 30px; padding-inline: var(--nh-sp-8); border: 1px solid var(--nh-line); border-radius: 6px; background: #fff; font: inherit; font-size: var(--nh-fs-xs); color: var(--nh-ink); }
 .panel { margin-top: var(--nh-sp-8); }
-.note { margin: 0; font-size: var(--nh-fs-xs); color: var(--nh-mute); }
 .error { margin: 0; font-size: var(--nh-fs-xs); color: var(--nh-danger); }
 @media (max-width: 760px) {
   .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
