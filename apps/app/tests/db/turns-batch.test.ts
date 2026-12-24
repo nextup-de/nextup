@@ -2,7 +2,7 @@
 // were given, recordTurns must return the id of the last one (the answer the employee rates), and an empty batch writes
 // nothing.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { recordTurns } from "@/lib/db/assist";

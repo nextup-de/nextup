@@ -1,7 +1,7 @@
 // The Projects sidebar (features/projects/sidebar.ts): which projects layer 1 lists, and the editable
 // list of pages in layer 2.
 import { describe, expect, it } from "vitest";
-import { NO_PAGES, addPage, addTab, removeTab, shownTabs, mayReviseIdea, caseIdAt, daysLate, mayEditIdeaPages, movePage, pageList, projectIdAt, removePage, ringOf, sidebarProjects, updatePage } from "@/features/projects/sidebar";
+import { NO_PAGES, addPage, mayReviseIdea, caseIdAt, daysLate, mayEditIdeaPages, movePage, pageList, projectIdAt, removePage, ringOf, sidebarProjects, updatePage } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
 
 const proj = (number: number, status: ReducedProject["status"], overdue = false, title = "P" + number) =>
@@ -91,18 +91,10 @@ describe("ideas in the sidebar", () => {
     expect(mayReviseIdea({ ...idea, decided: null }, null, projects)).toBe(false);
   });
 
-  // An idea's pages: its Idea and its Files; Chats is one its people add.
+  // An idea's pages: its Idea and its Files.
   const IDEA_TABS = ["overview", "files"];
-  const IDEA_EXTRA_TABS = ["chats"];
 
-  it("gives an idea its Idea and Files, and Chats only once its people add it", () => {
-    const added = addTab(NO_PAGES, "chats", IDEA_TABS);
-    expect(shownTabs(NO_PAGES, IDEA_TABS, IDEA_EXTRA_TABS)).toEqual(["overview", "files"]);
-    expect(shownTabs(added, IDEA_TABS, IDEA_EXTRA_TABS)).toEqual(["overview", "files", "chats"]);
-    expect(shownTabs(removeTab(added, "chats"), IDEA_TABS, IDEA_EXTRA_TABS)).toEqual(["overview", "files"]);
-  });
-
-  it("gives an idea Overview, Files and Chats, and adds pages after them", () => {
+  it("gives an idea Overview and Files, and adds pages after them", () => {
     const s = addPage(NO_PAGES, "page", "n", "Notes", IDEA_TABS);
     expect(pageList(s, IDEA_TABS).map((e) => (e.kind === "tab" ? e.key : e.page.id))).toEqual(["overview", "files", "n"]);
     expect(pageList(movePage(s, "n", "files", IDEA_TABS), IDEA_TABS).map((e) => (e.kind === "tab" ? e.key : e.page.id))).toEqual(["overview", "n", "files"]);

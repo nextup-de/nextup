@@ -19,7 +19,7 @@ export const RaisePeople = createContext<{ people: readonly OrgPerson[]; depts: 
 
 const W = 280, GAP = 8; // W: the widest the card gets (monitors); laptops draw it at 210
 
-export function PersonButton({ name, className, children, label }: { name: string; className?: string; children: React.ReactNode; label?: string }) {
+export function PersonButton({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
   const t = useT();
   const { people, depts } = useContext(RaisePeople);
   const person = personFor(name, { people, depts, ideas: [] });
@@ -52,7 +52,7 @@ export function PersonButton({ name, className, children, label }: { name: strin
   if (!person) return <span className={className} data-avatar={avatarTone(name)}>{children}</span>;
   return (
     <>
-      <button ref={btn} type="button" className={`${s.personBtn} ${className ?? ""}`} data-avatar={avatarTone(name)} aria-expanded={open} aria-label={label ?? t("ideas.personProfileOf", { name })} title={label ?? t("ideas.personProfileOf", { name })}
+      <button ref={btn} type="button" className={`${s.personBtn} ${className ?? ""}`} data-avatar={avatarTone(name)} aria-expanded={open} aria-label={t("ideas.personProfileOf", { name })} title={t("ideas.personProfileOf", { name })}
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}>
         {children}
       </button>

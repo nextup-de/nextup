@@ -7,21 +7,13 @@ type Props = {
   label: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
-  labelRight?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function Field({ id, label, hint, error, labelRight, children }: Props) {
+export function Field({ id, label, hint, error, children }: Props) {
   return (
     <div className="nh-field">
-      {labelRight ? (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-          <label className="nh-label" htmlFor={id}>{label}</label>
-          {labelRight}
-        </div>
-      ) : (
-        <label className="nh-label" htmlFor={id}>{label}</label>
-      )}
+      <label className="nh-label" htmlFor={id}>{label}</label>
       {children}
       {error ? (
         <p className="nh-error" id={`${id}-error`} role="alert">

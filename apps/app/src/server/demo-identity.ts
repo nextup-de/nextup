@@ -1,10 +1,10 @@
 // Binds a demo company's content to its ids: the seats to the users whose label they carry,
 // and the stored seed's cases, history, projects and personas to seat and user ids. The label
-// matching is features/demo/identity.ts; this file only reads and writes rows.
+// matching is features/company/by-label.ts; this file only reads and writes rows.
 // Every query names the company at the top level, so the tenant guard sees it.
-import { contentOnly } from "@/features/demo/content";
-import { bindDemoIds, userByLabel, type DemoUser } from "@/features/demo/identity";
-import { isSeed, parseSeed, toSeedJson } from "@/features/company/parse";
+import { bindDemoIds } from "@/features/demo/identity";
+import { userByLabel, type LabelUser } from "@/features/company/by-label";
+import { contentOnly, isSeed, parseSeed, toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { loadSeats } from "@/lib/db/holders";
 import { byId, readAll } from "@/lib/db/paged";
@@ -15,7 +15,7 @@ import { byId, readAll } from "@/lib/db/paged";
  */
 export async function bindDemoCompany(companyId: string): Promise<{ seatsLinked: number; seedBound: boolean }> {
   const db = getDb();
-  const users: DemoUser[] = await readAll((page) => db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId);
+  const users: LabelUser[] = await readAll((page) => db.user.findMany({ where: { companyId }, select: { id: true, name: true, handle: true }, orderBy: { id: "asc" }, ...page }), byId);
   const seats = await loadSeats(companyId);
 
   let seatsLinked = 0;

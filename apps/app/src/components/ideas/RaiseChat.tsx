@@ -96,7 +96,7 @@ export function RaiseChat({ msgs, scores, typing, slowNote, thinking, error, gap
               </div>
               );
             })}
-            {thinking ? <Evaluating run={thinking.run} sub={thinking.sub} inChat /> : typing && (
+            {thinking ? <Evaluating run={thinking.run} sub={thinking.sub} /> : typing && (
               <div className={s.typing} aria-label={t("ideas.chatTyping")}><i /><i /><i />{slowNote && <span className={`${s.typingLabel} ${s.typingSlow}`}>{slowNote}</span>}</div>
             )}
             {error && <p className={s.error} role="alert">{error}</p>}

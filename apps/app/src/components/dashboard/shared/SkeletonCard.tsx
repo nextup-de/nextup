@@ -3,7 +3,7 @@ import { SkeletonRows } from "./SkeletonRows";
 import styles from "./PageSkeleton.module.css";
 
 /** A card of skeleton rows (SkeletonRows), with or without a title. */
-export function SkeletonCard({ rows, title = true, avatar, chips }: { rows: number; title?: boolean; avatar?: boolean; chips?: number }) {
+export function SkeletonCard({ rows, title = true, chips }: { rows: number; title?: boolean; chips?: number }) {
   return (
     <div className={styles.card}>
       {title && (
@@ -12,7 +12,7 @@ export function SkeletonCard({ rows, title = true, avatar, chips }: { rows: numb
           <Skeleton w={16} h={12} />
         </div>
       )}
-      <SkeletonRows count={rows} avatar={avatar} chips={chips} />
+      <SkeletonRows count={rows} chips={chips} />
     </div>
   );
 }
