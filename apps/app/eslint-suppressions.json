@@ -2955,14 +2955,6 @@
       "count": 3
     }
   },
-  "src/features/cases/handlers/derive.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/cases/handlers/desk.ts": {
     "max-len": {
       "count": 1
@@ -3071,14 +3063,6 @@
   "src/features/clock/due.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/features/clock/kinds/overload.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 2
     }
   },
   "src/features/clock/kinds/project.ts": {
