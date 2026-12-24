@@ -75,9 +75,10 @@ it("whoever stopped the project sends its idea back", () => {
   expect(closed(manager, "case.reopened", c, { why: "stopped" }, [project])).toBe(true);
 });
 
-it("the server writes a person's event through mayWrite; what still asks mayAppend writes no case event", () => {
+it("the server writes a person's event through mayWrite; what still asks mayAppend writes no case event or asks closedTo too", () => {
   const dir = path.join(__dirname, "../../../../src/server");
   const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && /\bmayAppend\(/.test(readFileSync(path.join(dir, f), "utf8")));
-  // A card's reply button, the right to write in an idea's folder (opened first), and the agent's project events.
-  expect(files.sort()).toEqual(["actions/agent.ts", "files/access.ts", "teams/channel.ts"]);
+  // A card's reply button, the right to write in an idea's folder (opened first), the agent's project events, and a stop, which asks
+  // closedTo itself.
+  expect(files.sort()).toEqual(["actions/agent.ts", "actions/project-stop.ts", "files/access.ts", "teams/channel.ts"]);
 });
