@@ -308,8 +308,8 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
   title goes to no model on read or coach and comes back in no keyword hint, and the score is computed
   the same way on the message and at publish. So a member's reading finds fewer repeats than a manager's;
   known problems count for everyone. Routing at publish compares with the whole company's cases, and only an ID
-  and a reason come back from it. A case marked `private` or `custom` is left out of all three requests, also for someone
-  who may open it (Kevin, 24 Dec 2026), so the model does not notice a repeat of one. A reading stored before this rule keeps the titles it named.
+  and a reason come back from it. A case marked `private` or `custom` is left out there
+  (Kevin, 24 Dec 2026), so routing does not notice a repeat of one; in the studio it counts for someone who may open it. A reading stored before this rule keeps the titles it named.
 - Discarded drafts are deleted after the company's retention period (purged on use, like assistant turns).
 - **Who an idea is posted as** (decision Q1.7). On the last look a member chooses, for this idea, between their
   anonymous handle and their name ("Posted as"). The company preselects one on Settings → Rules (default: the
