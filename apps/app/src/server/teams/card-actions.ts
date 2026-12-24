@@ -5,7 +5,7 @@ import { actorLabel, meFor } from "@/features/auth/identity";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit } from "@/features/teams/cards";
 import { createT, INTL_LOCALE, type Locale } from "@/i18n";

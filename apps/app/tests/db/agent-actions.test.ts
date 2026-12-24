@@ -9,7 +9,7 @@ import { agentStateOf } from "@/features/agent/reduce";
 import type { SuggestionText } from "@/features/agent/types";
 import type { Viewer } from "@/features/auth/session";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/company/parse";
 import { newAgentTextId, saveAgentText } from "@/lib/db/agent-text";

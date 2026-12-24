@@ -22,7 +22,6 @@ const WORD_KEY: Record<string, MessageKey> = {
   "As promised": "dashboard.wordAsPromised", "Beat it": "dashboard.verdictBeatIt", Short: "dashboard.verdictShort", Running: "dashboard.wordRunning",
 };
 export const wordText = (t: T, word: string): string => (WORD_KEY[word] ? t(WORD_KEY[word]) : word);
-export const reasonTone = (r: string): Tone => (r === "wrong department" || r === "not responsible" ? "accent" : "soft");
 
 export function Pill({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return <span className={[ui.pill, className].filter(Boolean).join(" ")} data-tone={tone}>{children}</span>;

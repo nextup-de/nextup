@@ -14,7 +14,7 @@
 //          error {message}
 import { z } from "zod";
 import { findTenant } from "@/features/tenant";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { companyBrief, hasKnowledge, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";
 import { getViewerFor } from "@/features/auth/session";
 import { assist, ASSIST_PROMPT_VERSION, MAX_HISTORY, MAX_QUESTION, type Source } from "@/features/assist";

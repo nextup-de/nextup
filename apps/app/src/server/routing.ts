@@ -6,7 +6,7 @@
 import { aiGate } from "@/features/ai/gate";
 import type { EventPayload, RouteProposal } from "@/features/cases/events";
 import type { CaseProposal } from "@/features/cases/events/case";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { routingTextHash } from "@/features/ideas/drafts";
 import { propose, ROUTER_VERSION } from "@/features/routing";
 import { loadAiSettings } from "@/lib/db/ai";

@@ -2,7 +2,7 @@
 // without a name may read. Not a "use server" module: the floor-status actions call it.
 import { randomUUID } from "node:crypto";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { checkReply, statusView, type StatusView } from "@/features/floor/status";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";

@@ -25,7 +25,7 @@ import {
 import { isBetweenTwo } from "@/features/cases/between-two";
 import { cursorOf, logFromRows, needsProjectsFlag } from "@/features/cases/persist";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { isEnabled } from "@/server/flags";
 import { BODY_MAX, readJson } from "@/server/request-body";
 import { RULES } from "@/server/throttle";

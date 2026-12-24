@@ -3,7 +3,7 @@
 // on the server, as server/actions/events.ts finds its viewer: no function here takes a user id or a company id from the caller.
 import { getViewer, getViewerFor, type Viewer } from "@/features/auth/session";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { isEnabled } from "@/server/flags";
 import type { Form, FormField, ReducedProject, Request } from "@/features/projects/types";
 import { getDb } from "@/lib/db/client";
