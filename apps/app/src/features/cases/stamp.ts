@@ -7,7 +7,7 @@ import { HANDLE_PREFIX } from "@/features/auth/handle";
 import type { SeatRow } from "@/features/auth/identity";
 import { workdayOf } from "@/features/clock/calendar";
 import type { Seed, SeedRole } from "@/features/demo/types";
-import { MIN_GROUP } from "@/features/metrics/types";
+import { MIN_GROUP } from "@/lib/utils/min-group";
 import type { EventPayload } from "./events";
 import { routeOfSeat } from "./hand";
 import { passDueDay } from "./no";

@@ -1,4 +1,4 @@
-// The folder job as a writer (server/files/auto-folder.ts). Pure; kept apart so the reducer imports nothing else of files.
+// The folder job as a writer (server/files/auto-folder.ts). Pure; here, with the event log, so the reducer needs nothing of files.
 
 /** The folder job's actor. It is never a person: its events carry no actorUserId. */
 export const FOLDER_ACTOR = "system:files";

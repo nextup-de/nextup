@@ -9,7 +9,7 @@ import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
 import { DEMO_FOLDER } from "@/features/demo/files-demo";
 import { isSampleId, sampleDataOn, sampleFolderLinks, withSampleData, withSampleFolders, type SampleViewer } from "@/features/demo/sample-data";
 import { sampleDecisionLines } from "@/features/demo/sample-decisions";
-import { byFolderJob } from "@/features/files/folder-actor";
+import { byFolderJob } from "@/features/cases/folder-actor";
 import { projectFolder } from "@/features/files/link";
 import { inboxItems } from "@/features/inbox";
 import { visibleProjectsFor } from "@/features/projects/views";

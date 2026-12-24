@@ -1,6 +1,6 @@
 // The raise and the facts about it that change no desk: case.raised, case.read, case.revised, case.linked, case.merged,
 // case.followed / case.unfollowed and case.folder.
-import { byFolderJob } from "@/features/files/folder-actor";
+import { byFolderJob } from "@/features/cases/folder-actor";
 import { endReview, freshCase, routeOf, unpause, type Handler } from "./context";
 
 const raised: Handler = (ctx, { ev, pl, d, target, uid }) => {

@@ -1,6 +1,6 @@
 "use client";
 // Titles for the case panels, from the seed: role first, people second. Labels only, never compared.
-import { useWorkspace } from "@/components/workspace/contexts";
+import { useWorkspace } from "./contexts";
 import { seatsOfRole } from "@/features/auth/identity";
 
 export function useCaseNames() {

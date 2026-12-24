@@ -5,8 +5,7 @@
 import type { CaseEvent } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
-import { createT, type Locale, type T } from "@/i18n";
-import { formatDate } from "@/i18n/format";
+import type { Locale, T } from "@/i18n";
 
 /** The event the planner reads (the planner's own PlanEvent is this type). */
 export type PlanEvent = Pick<CaseEvent, "id" | "ts" | "type" | "actor" | "actorUserId" | "target" | "payload">;
@@ -48,11 +47,6 @@ type ReminderVars = { title: string; when: string; days: number; url: string };
 
 /** The render entry of one reminder template. */
 export type ReminderTextFn = (input: TemplateInput, t: T, compose: Compose, vars: ReminderVars) => Rendered;
-
-/** When something is due, as a mail says it: the date, or the day number where a company has no calendar (the demo). */
-export function whenDue(locale: Locale, day: number, dueDate?: string | null): string {
-  return dueDate ? formatDate(locale, dueDate, "day") : createT(locale)("mail.dayNumber", { day });
-}
 
 // ── who gets a reminder ────────────────────────────────────────────────────────────────────────────────────
 

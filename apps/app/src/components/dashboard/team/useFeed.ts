@@ -3,7 +3,7 @@
 // open menu, the cards they leave, and the way on to an idea - also from an old ?id= address.
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
-import { useCaseNames } from "@/components/cases/useCaseNames";
+import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { useAct, useLook } from "@/components/workspace/contexts";
 import { canOpen, visibleTo } from "@/components/dashboard/derive";
 import { useCapped } from "@/components/ui/elements";

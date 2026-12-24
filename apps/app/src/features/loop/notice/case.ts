@@ -1,5 +1,4 @@
 // The case area of the loop mails: one builder per case.* event type. A new case notice is added here, never in notice.ts.
-import { EXPLORE_TEMPLATE } from "@/features/notify/rows";
 import { usersOfRole } from "@/features/auth/identity";
 import { appealDeskRoles, noCategoryLabel, noCategoryOf, noReasonOf } from "@/features/cases/no";
 import { hasClosedAudience } from "@/features/cases/visibility";
@@ -8,6 +7,7 @@ import { byClock } from "@/features/clock/actor";
 import { projectLabel } from "@/features/projects/selectors";
 import type { T } from "@/i18n";
 import { dateOf, inDays, type NoticeBuilder, type NoticeBuilders, type NoticeCtx } from "./shared";
+import { EXPLORE_TEMPLATE } from "./explore-template";
 
 /** Everyone invited to the discussion who has not said it is not for them: a declined invitee is never mailed again. */
 const stillInvited = (kase: ReducedCase, ids: readonly string[]): string[] => ids.filter((id) => !(kase.discussion?.declinedUserIds ?? []).includes(id));

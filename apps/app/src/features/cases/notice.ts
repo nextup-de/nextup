@@ -9,7 +9,7 @@
 import type { EventPayload } from "./events";
 import type { Seed } from "@/features/demo/types";
 import { DEFAULT_LOCALE, translate, type Locale, type T } from "@/i18n";
-import { whenDue } from "@/features/notify/templates";
+import { whenDue } from "@/i18n/when-due";
 
 export type RaisedNotice = {
   eventId: string;

@@ -2,6 +2,7 @@
 // case it is never stored - reduce(seed, log) builds it from the case.decided yes that opened it
 // and the project.* events after that. Shapes only; the logic is in ./reduce.ts.
 import type { CaseEvent, SeedEvent } from "@/features/cases/events";
+import type { StepRole } from "@/features/templates/library";
 import type { MeasureImpact, MeasureSource } from "./measure-source";
 
 export type ToolKind = "idea" | "overview" | "board" | "list" | "calendar" | "timeline" | "milestones" | "results" | "files" | "doc" | "checklist" | "table" | "links" | "requests" | "team" | "activity" | "agent";
@@ -82,9 +83,6 @@ export type Request = { id: string; formId: string; formRev: number; answers: Re
 export function fieldsOf(form: Pick<Form, "fields" | "revisions">, rev: number): FormField[] {
   return form.revisions.find((r) => r.rev === rev)?.fields ?? form.fields;
 }
-
-/** The role a template step is for. */
-export type StepRole = "lead" | "sponsor" | "team";
 
 /** What a person is invited as to a project draft (project.invited). A follower is added at once, the others answer. */
 export type InviteRole = "sponsor" | "colead" | "member" | "contributor" | "follower";

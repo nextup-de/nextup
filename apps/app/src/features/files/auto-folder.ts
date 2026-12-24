@@ -4,7 +4,7 @@
 import type { ReducedProject } from "@/features/projects/types";
 import { projectFolder } from "./link";
 
-export { FOLDER_ACTOR,  } from "./folder-actor";
+export { FOLDER_ACTOR } from "@/features/cases/folder-actor";
 
 const NAME_MAX = 80;
 
