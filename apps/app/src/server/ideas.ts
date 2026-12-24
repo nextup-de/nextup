@@ -3,7 +3,6 @@
 // by publishing, so the number the server gates on is computed from the same facts the page was shown.
 import { emptyLog, type CaseEventType, type EventLog } from "@/features/cases/events";
 import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
-import { hasClosedAudience } from "@/features/cases/visibility";
 import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import type { BenchmarkContext, BenchmarkPart } from "@/features/ideas/benchmarks";
@@ -49,8 +48,8 @@ const UNREAD: readonly CaseEventType[] = [
   "agent.accepted", "agent.dismissed", "agent.planned", "agent.ran", "agent.suggested", "agent.switched",
 ];
 
-/** What an idea is compared by. `closed`: the raiser chose who sees it, so its title goes to no model (server/brain.ts). */
-type IdeaCase = Pick<ReducedCase, "id" | "title" | "from" | "age" | "status" | "open" | "raisedDay"> & { closed: boolean };
+/** What an idea is compared by. */
+type IdeaCase = Pick<ReducedCase, "id" | "title" | "from" | "age" | "status" | "open" | "raisedDay">;
 /** The company as one author's idea is compared with it: `cases` are the ones they may open. Loaded once per request and passed on. */
 export type IdeaCompany = { seed: Seed; cases: IdeaCase[] };
 
@@ -58,12 +57,7 @@ export async function loadIdeaCompany(slug: string, audience: Audience): Promise
   const seed = await seedFor(slug);
   const log = (hasDatabase() ? await loadLogForSlug(slug, new Date(), UNREAD) : null) ?? emptyLog();
   const cases = await casesFor(reduce(seed, log), audience);
-  return {
-    seed,
-    cases: cases.map((c) => ({
-      id: c.id, title: c.title, from: c.from, age: c.age, status: c.status, open: c.open, raisedDay: c.raisedDay, closed: hasClosedAudience(c),
-    })),
-  };
+  return { seed, cases: cases.map(({ id, title, from, age, status, open, raisedDay }) => ({ id, title, from, age, status, open, raisedDay })) };
 }
 
 export const benchmarksOf = ({ seed, cases }: IdeaCompany): BenchmarkContext => ideaContext(seed.routes, seed.goals, cases, seed.spend);
