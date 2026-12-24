@@ -57,5 +57,8 @@ div.day { cursor: default; }
   /* A bar pinned to the screen's bottom (data-bottom-bar: the inbox's move bar with More, a drawer's footer): stand above it, never on its buttons, and step aside while its sheet is up. */
   :global(body:has([data-bottom-bar])) .dev { bottom: calc(80px + var(--nh-sp-8) + env(safe-area-inset-bottom)); }
   :global(body:has([data-bottom-bar] ~ [aria-modal="true"])) .dev { display: none; }
+  /* The static demo: Dev and the controls in one row at the bottom, in the strip the page leaves free for them (tokens.css, --nh-dock-h). */
+  .dev[data-demo-remote] { flex-flow: row wrap; justify-content: flex-end; align-items: center; bottom: 8px; max-width: calc(var(--nh-screen-w) - 24px); }
+  .dev[data-demo-remote] .panel { margin-left: auto; margin-right: 0; }
   .panel { width: min(280px, calc(var(--nh-screen-w) - 24px)); max-height: calc(var(--nh-screen-h) - 80px); overflow: auto; }
 }

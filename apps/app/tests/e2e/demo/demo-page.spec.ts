@@ -16,7 +16,13 @@ test("the demo controls click through the whole story: raise, publish, accept, d
   // The controls: the next step's title over the arrow that takes it (the arrow is named after its step).
   const controls = page.getByRole("group", { name: "Demo controls" });
   const step = (name: string) => controls.getByRole("button", { name, exact: true });
-  const take = async (name: string) => { await expect(step(name)).toBeEnabled({ timeout: 30_000 }); await step(name).click(); };
+  // Every step's name is there in full before it is taken, never cut with "…".
+  const cut = () => controls.locator("[aria-live]").evaluate((el) => el.scrollWidth > el.clientWidth);
+  const take = async (name: string) => {
+    await expect(step(name)).toBeEnabled({ timeout: 30_000 });
+    expect(await cut(), name + " is cut").toBe(false);
+    await step(name).click();
+  };
 
   await test.step("no Start step: the sample idea is the first", async () => {
     await expect(controls).toContainText("Fill sample idea");
