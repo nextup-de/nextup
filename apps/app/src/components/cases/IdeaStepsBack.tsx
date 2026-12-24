@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { BackFrom } from "@/features/cases/back";
+import { readableLines } from "@/features/ideas/prompts";
 import { useT } from "@/i18n/client";
 import { avatarTone } from "@/lib/avatar";
 import { faceInitials } from "@/lib/utils/format";
@@ -28,14 +29,30 @@ export function IdeaStepsBack({ b, f }: { b: BackFrom; f: (day: number) => strin
               <button type="button" className={styles.backSee} aria-expanded={open} onClick={() => setOpen(!open)} data-testid="idea-back-see">{open ? t("inbox.backHide") : t("inbox.backSee")}</button>
             </div>
           )}
-          {open && b.before && (
-            <div className={styles.backDiff}>
-              <div className={styles.backOld}><span className={styles.backLabel}>{t("inbox.backBefore", { n: b.before.version })}</span>{b.changed.title && <strong>{b.before.title}</strong>}<p>{b.before.body}</p></div>
-              <div><span className={styles.backLabel}>{t("inbox.backNow", { n: b.now.version })}</span>{b.changed.title && <strong>{b.now.title}</strong>}<p>{b.now.body}</p></div>
-            </div>
-          )}
+          {open && <BackDiff b={b} />}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The idea before and after, side by side: its text, and its title when that changed. */
+export function BackDiff({ b }: { b: BackFrom }) {
+  const t = useT();
+  if (!b.before) return null;
+  const sides = [
+    { v: b.before, label: t("inbox.backBefore", { n: b.before.version }), old: true },
+    { v: b.now, label: t("inbox.backNow", { n: b.now.version }), old: false },
+  ];
+  return (
+    <div className={styles.backDiff}>
+      {sides.map(({ v, label, old }) => (
+        <div key={v.version} className={old ? styles.backOld : undefined}>
+          <span className={styles.backLabel}>{label}</span>
+          {b.changed.title && <strong>{v.title}</strong>}
+          <p>{readableLines(v.body)}</p>
+        </div>
+      ))}
     </div>
   );
 }
