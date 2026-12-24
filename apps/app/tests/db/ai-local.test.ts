@@ -14,7 +14,7 @@ import type { EventPayload } from "@/features/cases/events";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { rowsFromSeed } from "@/features/knowledge";
 import { loadAiSettings, saveAiSettings } from "@/lib/db/ai";
 import { loadAiBudget } from "@/lib/db/ai-usage";

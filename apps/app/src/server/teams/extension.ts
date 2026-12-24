@@ -8,7 +8,7 @@ import type { CaseRef } from "@nextup/contracts/public";
 import { DEFAULT_POST_AS, raiseLabel } from "@/features/ideas/posting";
 import type { EventPayload } from "@/features/cases/events";
 import { raiserDept, stampEvent } from "@/features/cases/stamp";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { attachment, raiseTask, RAISE_BODY_MAX, RAISE_TITLE_MAX } from "@/features/teams/cards";
 import { createT, type Locale } from "@/i18n";
 import { appendEventRow, hasIdemKey } from "@/lib/db/events";

@@ -13,7 +13,7 @@ import { stampEvent } from "@/features/cases/stamp";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { rowsFromSeed } from "@/features/knowledge";
 import { saveAiSettings, loadAiSettings } from "@/lib/db/ai";
 import { loadAssistSettings, loadAiRouting } from "@/lib/db/assist";
