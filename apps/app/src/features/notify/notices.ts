@@ -2,7 +2,7 @@
 // as read is a dead end, and one that repeats a row of the list above makes you wonder which to act on).
 import { rowOf } from "@/features/notify/rows";
 import { ideaPath } from "@/features/ideas/page-path";
-import type { InboxItem } from "./types";
+import type { InboxItem } from "@/features/inbox/types";
 
 /** A notice as the page shows it: plain values, so it crosses from the server page. `subjectId` is the case or project it is about. */
 /** `eventId`: the event a loop notice was about (its sender is that event's actor); null for a reminder or the digest. */

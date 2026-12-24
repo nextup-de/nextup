@@ -2,7 +2,7 @@
 // Design inbox handoff. People are the seed's own (features/demo/seed.ts PEOPLE), so a chip or
 // a comment always points at someone on the org chart; figures follow each idea's seed fields.
 // Keyed by idea id; briefFor() in brief.ts turns one into what the inbox renders.
-import type { Block, Source, WrittenBrief } from "./brief";
+import type { Block, Source, WrittenBrief } from "@/features/company/written-brief";
 
 const text = (h: string, p: string, c: string[]): Block => ({ t: "text", h, p, c });
 const facts = (items: [string, string, string[]][]): Block => ({ t: "facts", items: items.map(([k, v, c]) => ({ k, v, c })) });

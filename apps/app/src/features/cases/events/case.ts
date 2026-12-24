@@ -57,6 +57,12 @@ void _appTypesAreMembers;
 /** What a raise looked like: the route it proposed, and the cases it looked like. RouteProposal in ../events.ts stays as it is. */
 export type CaseProposal = RouteProposal & { sameAs?: string | null; related?: string[] };
 
+/** The line to the raiser (`raiserNote` of a yes) is one short line (the rules refuse more). */
+export const RAISER_NOTE_MAX = 300;
+
+/** A person by user id, with the label that rides along on the event. */
+export type AcceptPerson = { userId: string | null; name: string };
+
 /** The EventPayload fields only case events carry. */
 export type CaseAreaPayload = {
   body?: string; assignee?: string; fromDept?: string; upside?: string; // case.raised, case.revised (body)

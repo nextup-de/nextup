@@ -1,5 +1,5 @@
 // REM-N1 (plan REM; Q2.13, Q5.14, P5.4, Q7.16): the loop tells the desk about a revised case, the raiser about a joined invitee, the team the rhythm
-// of the kickoff and the readers that an update was drafted with AI. Fixed logs through loopMails, as tests/unit/features/loop/notice/project-draft.test.ts does.
+// of the kickoff and the readers that an update was drafted with AI. Fixed logs through loopMails, as tests/unit/features/notify/loop/project-draft.test.ts does.
 // Flat top-level tests (D2): each name is what the proof's pattern says.
 import { expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";

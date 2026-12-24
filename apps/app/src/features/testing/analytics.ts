@@ -7,7 +7,7 @@
 //   3. the browser was opened with ?tester=P01 - a participant who signed the consent. No code, nothing is loaded.
 // The browser talks to /api/<company>/ingest only; that route forwards to PostHog and checks locks 1 and 2 itself.
 // Events carry facts about the click, never what anyone wrote.
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import type { EventPayload } from "@/features/cases/events";
 
 const POSTHOG_API = "https://eu.i.posthog.com";

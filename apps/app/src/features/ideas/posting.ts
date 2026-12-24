@@ -2,8 +2,8 @@
 // handle and their name; the company sets which one is preselected (Settings -> Rules). Leaders and managers post
 // by name, as before. Pure: the server (server/actions/events.ts) and the demo (WorkspaceProvider) both decide with it.
 import type { Role } from "@/config/roles";
+import type { PostAs } from "@/features/company/types";
 
-export type PostAs = "handle" | "name";
 /** What a company has until it chooses: the handle, as the works-agreement template describes (docs/compliance). */
 export const DEFAULT_POST_AS: PostAs = "handle";
 

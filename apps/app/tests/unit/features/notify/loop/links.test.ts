@@ -6,7 +6,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { loopNotices, type NoticePerson } from "@/features/loop/notice";
+import { loopNotices, type NoticePerson } from "@/features/notify/loop";
 
 const seats: SeatRow[] = [
   { id: "s_own", roleId: "role_owner", label: "Owner", userId: "u_own", sort: 0 },

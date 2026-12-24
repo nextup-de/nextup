@@ -140,7 +140,7 @@ const COMPOSERS: { file: string; imports: string[] }[] = [
   { file: "src/features/notify/digest.ts", imports: AREAS.map((a) => `./areas/${a}`) },
   { file: "src/features/notify/templates.ts", imports: AREAS.map((a) => `./areas/${a}`) },
   { file: "src/features/notify/channels.ts", imports: AREAS.map((a) => `./areas/${a}`) },
-  { file: "src/features/loop/notice.ts", imports: AREAS.map((a) => `./notice/${a}`) },
+  { file: "src/features/notify/loop.ts", imports: AREAS.map((a) => `./loop/${a}`) },
   { file: "src/components/workspace/WorkspaceProvider.tsx", imports: ["./acts/case-acts", "./acts/project-acts"] },
   { file: "src/server/actions/events.ts", imports: AREAS.map((a) => `./append/${a}`) },
 ];
@@ -190,7 +190,7 @@ const ALLOWED: Record<string, Record<string, string>> = {
     "case.handed": "planNotices: the clock's deadline hand-over notice to the raiser, a branch of the core planner",
     "loop.case.handed": "planNotices: the template of that notice, as the profile's switches name it",
   },
-  "src/features/loop/notice.ts": {
+  "src/features/notify/loop.ts": {
     "case.raised": "the raiser of a case is found by its raised event (shared by every area's builders)",
     "case.discussion": "the people invited to a discussion, read for the case's notice context",
     "case.invited": "the people invited to a discussion, read for the case's notice context",

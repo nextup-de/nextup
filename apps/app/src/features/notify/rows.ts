@@ -1,13 +1,13 @@
 // The three rows of a person's notice settings (Paper "Notifications · interactions" 5; Kevin, 4 Dec 2026): what asks something of you, what
 // moves your ideas on, and comments in Explore - each also by Teams and by mail; the bell always has everything. Which row a notice template
 // belongs to, and the person's choice per row and channel. Pure.
-import { EXPLORE_TEMPLATE } from "@/features/loop/notice/explore-template";
+import { EXPLORE_TEMPLATE } from "@/features/notify/loop/explore-template";
 
 export const NOTICE_ROWS = ["asks", "moves", "explore"] as const;
 export type NoticeRow = (typeof NOTICE_ROWS)[number];
 
 /** The notices that ask something of you: every reminder, a new idea on your desk, a question, a pass to your desk, an idea sent again, a step
- *  asked of you, a view asked, a message. The bell lists them under "Needs you" (features/inbox/notices.ts). */
+ *  asked of you, a view asked, a message. The bell lists them under "Needs you" (features/notify/notices.ts). */
 const ASKS_TEMPLATES: ReadonlySet<string> = new Set([
   "raised", "loop.case.asked", "loop.case.handed", "loop.case.reopened", "loop.case.step.added", "loop.case.step.reminded",
   "loop.case.invited", "loop.case.discussion", "loop.case.commented",

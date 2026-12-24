@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { SectionCard } from "@/components/ui/elements";
 import type { InboxItem } from "@/features/inbox";
-import { noticesBesideItems, type NoticeView } from "@/features/inbox/notices";
+import { noticesBesideItems, type NoticeView } from "@/features/notify/notices";
 import { useT } from "@/i18n/client";
 import type { useNoticesRead } from "./useNoticesRead";
 import styles from "./InboxPage.module.css";

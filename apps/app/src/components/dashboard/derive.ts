@@ -1,6 +1,7 @@
 // Lists derived from the demo context that more than one component needs (rail counts, the
 // decisions dropdown, the inbox and My cases views). Pure over the context value.
-import { invitedTo, scoreVersions, versionReader, type VersionScore } from "@/features/cases/discussion";
+import { invitedTo } from "@/features/cases/discussion";
+import { scoreVersions, versionReader, type VersionScore } from "@/features/ideas/discussion";
 import { cosignRow } from "@/features/cases/mine/cosign-row";
 import { mineRow } from "@/features/cases/mine/mine-row";
 import type { MineRow } from "@/features/cases/mine/row";

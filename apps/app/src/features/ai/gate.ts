@@ -17,7 +17,7 @@
 //                the brain's rules and stops at 100 %. The mock is spared only for the
 //                assistant, which it answers itself; with the mock chosen the brain's purposes still call the
 //                brain's own model (server/brain.ts llmFor), and that is counted and capped like any other.
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { GRACE_PCT, onRaisePath, usedUpBy, type GateBudget } from "./budget";
 import { noBrainModel, type AiSettings } from "./settings";
 import type { AiPurpose } from "./types";

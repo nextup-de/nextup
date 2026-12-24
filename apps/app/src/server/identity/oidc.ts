@@ -6,7 +6,7 @@
 import { cookies } from "next/headers";
 import type { IdentityClaims, IdentityProvider, LoginCallback, LoginStart } from "@nextup/contracts/public";
 import { usableAuthSecret } from "@/features/admin/environment";
-import { holdsRealPeople } from "@/features/admin/stages";
+import { holdsRealPeople } from "@/config/stages";
 import {
   FLOW_TTL_SECONDS, pkcePair, randomToken, sameToken, signFlow, verifyFlow, type Flow, type Jwk,
 } from "@/features/auth/entra";

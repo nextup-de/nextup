@@ -5,7 +5,7 @@
 // the company whose email equals the claimed one and who has no link of this provider yet - and then the
 // link is written. Display names are never compared. Never creates an account, never changes a role.
 import type { IdentityClaims } from "@nextup/contracts/public";
-import { holdsRealPeople } from "@/features/admin/stages";
+import { holdsRealPeople } from "@/config/stages";
 import { getDb } from "@/lib/db/client";
 import { getIntegration, saveIntegration } from "@/lib/db/integrations";
 import { findIdentity, linkIdentity, touchIdentity } from "@/lib/db/sso";

@@ -1,7 +1,21 @@
 // The agent area's events: the project agent's six events. The agent work writes here; the composer
 // (../events.ts) is closed. They are appended by the agent's own server actions (server/agent/*.ts) after its own rights check, never through
 // appendEventAction. The words of a suggestion are never in an event, only in AgentText; an id in an event is a reference, never a right to read.
-import type { AgentProjectRun, AgentSuggestionKind } from "@/features/agent/types";
+
+/**
+ * What one project's turn of a daily run came to. Only `suggested` and `none` finish the turn: the model answered
+ * (with suggestions, or with nothing worth saying) and the project's input mark moves on. `failed` (the call or its answer was unusable),
+ * `refused` (the flag or the AI gate was closed) and `skipped` (not eligible: paused, done, agent off) leave the mark where it was, so the
+ * project is tried again at the next change or the next run.
+ */
+export type AgentRunOutcome = "suggested" | "none" | "failed" | "refused" | "skipped";
+
+/**
+ * One project's turn in an `agent.ran`. The company-wide counts of the event are a summary and prove nothing about a single project:
+ * this entry does. `inputMark` is the watermark of what the run showed the model (the last event, clock fact and step day it read, as one
+ * opaque string built by the daily run); a project is run again only when its current mark differs from the mark of its last finished turn.
+ */
+export type AgentProjectRun = { projectId: string; inputMark: string; outcome: AgentRunOutcome; suggestions: number };
 
 /** The agent.* types the app may append, in the order of APP_EVENT_TYPES. */
 export const AGENT_EVENT_TYPES = [
@@ -20,7 +34,7 @@ export type AgentAreaEventType =
 
 /** The EventPayload fields only agent events carry. `on`, `stepId`, `week`, `text` and `why` are shared and reused (CorePayload, the project area). */
 export type AgentAreaPayload = {
-  suggestionKind?: AgentSuggestionKind; // agent.suggested, agent.accepted
+  suggestionKind?: "unblock" | "report" | "plan"; // agent.suggested, agent.accepted: what it is for (AgentSuggestionKind in features/agent/types.ts)
   textId?: string; // agent.suggested, agent.planned: the AgentText row with the words
   ridesOn?: string; // agent.suggested: the clock fact id it was made on (quiet, stalled, late, blocked)
   refs?: string[]; // agent.suggested: at most 10 step or event ids it cites

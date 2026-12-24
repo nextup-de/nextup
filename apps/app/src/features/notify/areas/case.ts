@@ -18,7 +18,7 @@ export const CASE_LOOP_TYPES = [
 ] as const satisfies readonly CaseEventType[];
 
 /** The loop templates of the case events, as the profile's switches name them; and loop.case.following, what moved on an idea one follows
- *  (features/loop/notice/case.ts, Kevin 1 Dec 2026). */
+ *  (features/notify/loop/case.ts, Kevin 1 Dec 2026). */
 export const CASE_LOOP_TEMPLATES: readonly string[] = [...CASE_LOOP_TYPES.map((t) => `loop.${t}`), "loop.case.following", "loop.case.explore"];
 
 /** Templates added after people set their switches, each with the older one it follows (see notify/digest.ts FOLLOWS). */

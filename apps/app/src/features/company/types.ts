@@ -6,10 +6,9 @@ import type { ApprovalConfig } from "@/features/approvals/types";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseKind, SeedEvent } from "@/features/cases/events";
 import type { ClockSpec } from "@/features/clock";
-import type { WrittenBrief } from "@/features/ideas/brief";
-import type { PostAs } from "@/features/ideas/posting";
 import type { LoopRules } from "@/features/loop/rules";
 import type { SeedProject } from "@/features/projects/types";
+import type { WrittenBrief } from "./written-brief";
 
 export type Dept = { id: string; name: string; people: number };
 
@@ -91,6 +90,9 @@ export type Metrics = {
   you: { medianWait: string };
   lead: { medianAnswer: string; withinPromise: string };
 };
+
+/** Who a raise is posted as: the member's anonymous handle or their name (features/ideas/posting.ts). */
+export type PostAs = "handle" | "name";
 
 export type ViewCopy = { title: string; sub: string };
 

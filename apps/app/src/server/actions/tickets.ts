@@ -18,7 +18,7 @@ import { throttle } from "@/server/throttle";
 import { syncTickets } from "@/server/tickets-sync";
 import { isAdmin } from "@/server/admin-auth";
 import { consoleWriteRefusal } from "@/server/console-write";
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "./input";
 import { type ActionResult, fail, ok } from "./result";

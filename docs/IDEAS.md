@@ -291,7 +291,7 @@ decision", `CompanyConfig` → `Seed.loop`, `features/loop/rules.ts`).
 - **Recognise** by the company's own rule (none, thanks, fixed, share of the measured saving): a
   manager records it, an anonymous author claims it. Counts only, no ranking of people.
 - **The author sees every step** on `/team`: Sent · Read · In discussion · Approved · Planning ·
-  In progress · Done · Measured · Recognised, with a mail at each (`features/loop/notice.ts`).
+  In progress · Done · Measured · Recognised, with a mail at each (`features/notify/loop.ts`).
 - **The team lead's inbox** lists the projects waiting on them (the one inbox, `features/inbox`): their
   next move as a lead, and a late start or measure that moved to them.
 

@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { ProjectsFrame } from "@/components/projects/ProjectsFrame";
 import { useLook, useShell, useShellState } from "@/components/workspace/contexts";
 import { SITE } from "@/config/site";
-import type { NoticeView } from "@/features/inbox/notices";
+import type { NoticeView } from "@/features/notify/notices";
 import { AreaFrame } from "./AreaFrame";
 import { DevPanel } from "./DevPanel";
 import { Ground } from "./Ground";
