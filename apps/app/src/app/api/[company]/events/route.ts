@@ -78,7 +78,7 @@ export async function GET(request: Request, { params }: Ctx) {
 
   await markTokenUsed(auth.token.id, auth.token.companyId);
   // A case whose raiser chose who sees it stays inside the app. The cursor still moves past its events.
-  const closed = await closedTargets(row.id, await seedFor(company));
+  const closed = await closedTargets(row.id);
   const open = rows.filter((r) => !(r.targetId && closed.has(r.targetId)));
   // The user id only finds the pseudonym: it does not go out.
   const named = (await relabelRows(row.id, open)).map((r) => ({ ...r, actorUserId: null }));

@@ -31,8 +31,11 @@ const CLOSED = ["private", "custom"];
  * The ids of the cases whose raiser chose who sees them, and of the projects they became or joined: by a yes, by a yes that waits
  * for approval (its project is there from then on, named or not), or in the company's seed.
  */
-export async function closedTargets(companyId: string, seed: WalkSeed): Promise<Set<string>> {
+export async function closedTargets(companyId: string): Promise<Set<string>> {
   const db = getDb();
+  // Read as it is stored: only ids are looked at, and a company without content has none.
+  const { seedJson } = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { seedJson: true } });
+  const seed = (seedJson ?? {}) as WalkSeed;
   const raised = await readAll((page) => db.caseEvent.findMany({
     where: { companyId, type: "case.raised", OR: CLOSED.map((v) => ({ payload: { path: ["visibility"], equals: v } })) },
     orderBy: { seq: "asc" },
