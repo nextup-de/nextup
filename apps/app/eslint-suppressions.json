@@ -3051,10 +3051,7 @@
   },
   "src/features/clock/kinds/project.ts": {
     "complexity": {
-      "count": 3
-    },
-    "max-len": {
-      "count": 19
+      "count": 1
     }
   },
   "src/features/company/parse.ts": {
