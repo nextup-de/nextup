@@ -10,7 +10,8 @@ import type { RaiseDerived } from "./useRaisePage";
 
 export function useRaiseSync(st: RaiseState, d: RaiseDerived) {
   const { t, ready, studio, showToast, draft, sending, urlIdea, setMissing, shownIdea, stage, view, nav, openId, setOpenId, setStage,
-    setText, setAsk, setMenu, setStartText, setSegs, setAskHidden, caretRef, setStartAff, setEvalOn, setSlot, aliases, busy, pubStep, setNow } = st;
+    setText, setAsk, setMenu, setStartText, setSegs, setAskHidden, caretRef, setStartAff, setEvalOn, setSlot, aliases, busy, pubStep, setNow,
+    prepping, setPrepping } = st;
   const { published, railDone } = d;
 
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, [setNow]);
@@ -18,8 +19,10 @@ export function useRaiseSync(st: RaiseState, d: RaiseDerived) {
   // The start page, empty: a new idea, or where the browser's back led from an open one.
   const toStart = useCallback(() => {
     studio.startNew(); setText(""); setAsk(null); setMenu(null); setOpenId(null);
-    setStage("start"); setStartText(""); setSegs(EMPTY_BODY); setAskHidden(false); caretRef.current = null; setStartAff([]); setEvalOn(false); setSlot(newId("n"));
-  }, [studio.startNew, setText, setOpenId, setStage, setStartText, setSegs, setStartAff, setSlot]); // eslint-disable-line react-hooks/exhaustive-deps -- studio.startNew is stable
+    setStage("start"); setStartText(""); setSegs(EMPTY_BODY);
+    setAskHidden(false); caretRef.current = null; setStartAff([]); setEvalOn(false); setSlot(newId("n"));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- studio.startNew is stable
+  }, [studio.startNew, setText, setOpenId, setStage, setStartText, setSegs, setStartAff, setSlot]);
 
   // The URL changed (a link, the back button, a reload): open the idea it names, or go to the start page.
   // Arriving with no idea in the URL, the conversation open on the last visit is put back in it. Only once
@@ -30,6 +33,7 @@ export function useRaiseSync(st: RaiseState, d: RaiseDerived) {
     const before = seenIdea.current;
     if (before === urlIdea) return;
     seenIdea.current = urlIdea;
+    setPrepping(false); // the last look being laid out was the other idea's
     if (urlIdea) {
       if (studio.draft?.id === urlIdea) return;
       void studio.open(urlIdea).then((d) => {
@@ -42,6 +46,13 @@ export function useRaiseSync(st: RaiseState, d: RaiseDerived) {
       if (openId && stage === "chat") nav({ idea: openId }, "replace");
     } else toStart();
   }, [ready, urlIdea]); // eslint-disable-line react-hooks/exhaustive-deps -- on a change of the URL's idea only
+
+  // A second of placeholder, then the last look. Left within that second - another page, or a step back in the demo - it never opens.
+  useEffect(() => {
+    if (!prepping) return;
+    const open = setTimeout(() => { setPrepping(false); nav({ view: "preview" }); }, 1000);
+    return () => clearTimeout(open);
+  }, [prepping, setPrepping, nav]);
 
   // A reload cut off a message before it was answered: it is back in the box, the idea itself on the start page.
   useEffect(() => {

@@ -1,11 +1,11 @@
 // The static demo's steps and the one its button takes next (components/shell/demoSteps.ts).
 import { expect, it } from "vitest";
-import { demoSteps, nextStep, type Story, type StoryMoves } from "@/components/shell/demoSteps";
+import { demoSteps, nextStep, stepToLeave, type Story, type StoryMoves } from "@/components/shell/demoSteps";
 import type { RaiseHooks } from "@/lib/demo-controls";
 
 const noop = () => {};
-const MOVES: StoryMoves = { raise: noop, history: noop, inbox: noop, openCase: noop, accept: noop, openProject: noop, manager: noop };
-const HOOKS: RaiseHooks = { at: -1, fillIdea: null, fillAnswer: null, send: null, preview: null, findReceiver: null };
+const MOVES: StoryMoves = { raise: noop, inbox: noop, openCase: noop, accept: noop, openProject: noop, manager: noop };
+const HOOKS: RaiseHooks = { at: -1, fillIdea: null, fillAnswer: null, send: null, preview: null, closePreview: null, findReceiver: null };
 const START: Story = {
   published: null, project: null, decided: false, projectsOn: true, leading: false, managing: false, caseOpen: false, onProject: false, reached: 0,
 };
@@ -16,6 +16,8 @@ const next = (story: Partial<Story>, done = -1, hooks: Partial<RaiseHooks> = {})
   const step = steps[nextStep(steps, done, at)];
   return step ? `${step.label}${step.can ? "" : " (waits)"}` : "done";
 };
+
+const labels = () => demoSteps(HOOKS, START, MOVES).map((s) => s.label);
 
 it("starts with the sample idea and waits until the page offers it", () => {
   expect(next({})).toBe("Fill sample idea (waits)");
@@ -36,4 +38,24 @@ it("passes over what the presenter did on the page itself", () => {
 it("offers the switch again when the presenter left the leader's inbox before the yes", () => {
   const steps = demoSteps(HOOKS, START, MOVES).map((s) => s.label);
   expect(next(SENT, steps.indexOf("Switch to team leader"))).toBe("Switch to team leader");
+});
+
+it("opens the last look again when it was closed by hand", () => {
+  expect(next({ reached: 3 }, labels().indexOf("Preview"), { at: 3, preview: noop })).toBe("Preview");
+  expect(next({ reached: 3 }, labels().indexOf("Preview"), { at: 3, findReceiver: noop })).toBe("Find receiver");
+});
+
+it("goes back over what cannot be undone, to a step that shows something", () => {
+  const leave = (story: Partial<Story>, from: string, hooks: Partial<RaiseHooks> = {}) => {
+    const steps = demoSteps({ ...HOOKS, ...hooks }, { ...START, ...story }, MOVES);
+    return steps[stepToLeave(steps, labels().indexOf(from))]?.label ?? "nothing";
+  };
+  const decided: Partial<Story> = { ...SENT, leading: true, decided: true, project: { title: "Screens" } };
+  expect(leave({}, "Fill sample idea", { send: noop })).toBe("Fill sample idea");
+  expect(leave({ reached: 1 }, "Send to NextUp")).toBe("nothing");
+  expect(leave({ reached: 3 }, "Preview", { at: 3, closePreview: noop })).toBe("Preview");
+  expect(leave(SENT, "Find receiver")).toBe("nothing");
+  expect(leave({ ...SENT, leading: true, caseOpen: true }, "Open the idea")).toBe("Open the idea");
+  expect(leave({ ...decided, managing: true }, "Manager view")).toBe("Manager view");
+  expect(leave(decided, "Accept it")).toBe("Switch to team leader");
 });

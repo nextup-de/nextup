@@ -18,7 +18,7 @@ import { FILLED_ANSWERS } from "@/features/ideas/demo-script";
 import type { RaiseHooks } from "@/lib/demo-controls";
 
 // `where`: the tag on the right - where the step happens. `verb`: the button. `undo`: how "Back a step" leaves
-// this step - the screen before it (browser history, or the role switched back); none where only data changed.
+// this step - the screen before it (the last look closed, or the role switched back); none where only data changed.
 // `past`: already done on the page itself (the composer's own send, the chat's Publish): the button passes it over.
 export type DemoStep = {
   label: string; where: string; verb: string; sub: string; can: boolean; run: () => void; undo?: () => void; past?: boolean;
@@ -37,10 +37,11 @@ export type Story = {
 };
 
 /** The clicks that are not the raise page's own. */
-export type StoryMoves = Record<"raise" | "history" | "inbox" | "openCase" | "accept" | "openProject" | "manager", () => void>;
+export type StoryMoves = Record<"raise" | "inbox" | "openCase" | "accept" | "openProject" | "manager", () => void>;
 
 const ORDINAL = ["First", "Second", "Third", "Fourth"];
 const TO_LEADER = "Switch to team leader";
+const PREVIEW = "Preview";
 
 /** One of the script's answers: filled into the composer, then sent. `k`: its place, from 0. */
 function answerSteps(k: number, hooks: RaiseHooks, reached: number): DemoStep[] {
@@ -60,7 +61,7 @@ function answerSteps(k: number, hooks: RaiseHooks, reached: number): DemoStep[] 
 }
 
 /** On the raise page: the idea filled and sent, the answers, the last look, out to its receiver. */
-function raiseSteps(hooks: RaiseHooks, { reached, published }: Story, { history }: StoryMoves): DemoStep[] {
+function raiseSteps(hooks: RaiseHooks, { reached, published }: Story): DemoStep[] {
   return [
     {
       label: "Fill sample idea", where: "Raise", verb: "Fill", can: !!hooks.fillIdea, run: () => hooks.fillIdea?.(),
@@ -72,11 +73,11 @@ function raiseSteps(hooks: RaiseHooks, { reached, published }: Story, { history 
     },
     ...Array.from({ length: FILLED_ANSWERS }, (_, k) => answerSteps(k, hooks, reached)).flat(),
     {
-      label: "Preview", where: "Chat", verb: "Preview", can: !!hooks.preview, run: () => hooks.preview?.(), undo: history,
+      label: PREVIEW, where: "Chat", verb: "Preview", can: !!hooks.preview, run: () => hooks.preview?.(), undo: hooks.closePreview ?? undefined,
       sub: hooks.preview ? "The last look before it goes out" : "Waiting for NextUp’s reply", past: !!hooks.findReceiver || !!published,
     },
     {
-      label: "Find receiver", where: "Preview", verb: "Send", can: !!hooks.findReceiver, run: () => hooks.findReceiver?.(), undo: history,
+      label: "Find receiver", where: "Preview", verb: "Send", can: !!hooks.findReceiver, run: () => hooks.findReceiver?.(),
       sub: hooks.findReceiver ? "To the receiver NextUp suggests" : "Open the preview first", past: !!published,
     },
   ];
@@ -93,7 +94,7 @@ function receiverSteps(story: Story, moves: StoryMoves): DemoStep[] {
     },
     {
       label: "Open the idea", where: "Inbox", verb: "Open", can: arrived, run: moves.openCase,
-      undo: moves.inbox, // not history: the person is not in the URL
+      undo: decided ? undefined : moves.inbox, // decided, it is no longer in the inbox: there is nothing to close
       sub: published ? published.title : "Send the idea first", past: story.caseOpen || decided,
     },
     { label: "Accept it", where: "Inbox", verb: "Accept", sub: "Yes, do it", can: arrived && !decided, run: moves.accept, past: decided },
@@ -110,14 +111,27 @@ function receiverSteps(story: Story, moves: StoryMoves): DemoStep[] {
 }
 
 export const demoSteps = (hooks: RaiseHooks, story: Story, moves: StoryMoves): DemoStep[] =>
-  [...raiseSteps(hooks, story, moves), ...receiverSteps(story, moves)];
+  [...raiseSteps(hooks, story), ...receiverSteps(story, moves)];
 
 /** The step the button takes: the first after the last one taken that is not done yet; steps.length once all are taken. */
 export function nextStep(steps: readonly DemoStep[], done: number, { published, leading, decided }: Story): number {
   let at = done + 1;
   while (steps[at]?.past) at += 1;
+  // The last look closed by hand, or its desk window: the button opens it again instead of waiting for good.
+  const toPreview = steps.findIndex((s) => s.label === PREVIEW);
+  if (!published && at > toPreview && steps[toPreview].can) return toPreview;
   // Opening and accepting the idea need the leader's inbox: away from it before the yes (the role switched by
   // hand), the button offers the switch again instead of waiting.
   const toLeader = steps.findIndex((s) => s.label === TO_LEADER);
   return published && !leading && !decided && at > toLeader && steps[at]?.where === "Inbox" ? toLeader : at;
+}
+
+/**
+ * The step "Back a step" leaves: the last one taken that has a screen to go back from, or that the button can offer again. A step that only
+ * changed data and stays done (a message sent, the yes) is passed over, so every press shows something. -1: nothing to go back to.
+ */
+export function stepToLeave(steps: readonly DemoStep[], done: number): number {
+  let at = Math.min(done, steps.length - 1);
+  while (at >= 0 && steps[at].past && !steps[at].undo) at -= 1;
+  return at;
 }

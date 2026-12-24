@@ -1032,11 +1032,6 @@
       "count": 2
     }
   },
-  "src/components/ideas/useRaiseSync.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/components/inbox/FollowingList.tsx": {
     "max-len": {
       "count": 3

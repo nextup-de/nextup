@@ -52,8 +52,7 @@ export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }
     if (!mine) setLook(lookOf(r));
     setSb((x) => (x === "open" ? "auto" : x)); // on a phone the drawer closes, so the window is what shows
     // A second of placeholder first, while NextUp lays it out; then the last look, with Choose a desk.
-    setPrepping(true);
-    setTimeout(() => { setPrepping(false); nav({ view: "preview" }); }, 1000);
+    setPrepping(true); // the last look opens when the second is over (useRaiseSync.ts)
   };
 
   // Who really answers a raise to this desk: known where the page holds the company's reduced state (server mode); the demo keeps today's line.
