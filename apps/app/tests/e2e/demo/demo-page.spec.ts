@@ -3,6 +3,7 @@
 // there: fill the sample idea, send it, two answers each filled and sent, the last look, Finalize, send it,
 // switch to the team leader, open the idea, accept it, open the project, and the manager's Dashboard. A step
 // taken on the page itself is passed over, the leader's and manager's too. A company's /raise offers none of it.
+import type { Page } from "@playwright/test";
 import { aiMessages, ANSWER, expect, START, test } from "../helpers";
 
 const TITLE = "A reporting screen at each assembly station";
@@ -122,6 +123,68 @@ test("the leader's and manager's steps taken on the page itself: the controls fo
     await expect(page).toHaveURL(/\/demo\/dashboard$/);
     await expect(controls).toContainText("Demo done");
   });
+});
+
+const STORY = ["Fill sample idea", "Send to NextUp", "First answer", "Send answer", "Second answer", "Send answer", "Preview"];
+
+/** The controls by step name, and "Back a step" from their menu. */
+function remote(page: Page) {
+  const controls = page.getByRole("group", { name: "Demo controls" });
+  const step = (name: string) => controls.getByRole("button", { name, exact: true });
+  const take = async (name: string) => { await expect(step(name)).toBeEnabled({ timeout: 30_000 }); await step(name).click(); };
+  const back = controls.getByRole("menuitem", { name: "Back a step" });
+  const goBack = async () => { await controls.getByRole("button", { name: "Demo menu" }).click(); await back.click(); };
+  return { controls, step, take, back, goBack };
+}
+
+test("a step back before the preview has opened stays in the chat, and the preview never comes", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/demo");
+  const { step, take, goBack } = remote(page);
+  const preview = page.getByRole("dialog", { name: "Last look before it goes out" });
+  for (const name of STORY.slice(0, -1)) await take(name);
+  await expect(step("Preview")).toBeEnabled({ timeout: 30_000 });
+  const chat = page.url();
+
+  // The page's clock stands still, so the second the preview is laid out in lasts as long as the test needs.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+  await take("Preview");
+  await expect(page.getByRole("dialog", { name: "Preparing the preview" })).toBeVisible();
+  await goBack();
+  await expect(step("Preview")).toBeEnabled();
+  await page.clock.runFor(5_000);
+  await expect(preview).toHaveCount(0);
+  expect(page.url()).toBe(chat);
+
+  // Taken again it opens, and a step back closes it.
+  await take("Preview");
+  await page.clock.runFor(2_000);
+  await expect(preview).toBeVisible();
+  await goBack();
+  await expect(preview).toHaveCount(0);
+  await expect(page).toHaveURL(chat);
+  await expect(step("Preview")).toBeEnabled();
+});
+
+test("back from the end: every step back leads towards the start, and stops at the sent idea", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/demo");
+  const { controls, step, take, back, goBack } = remote(page);
+  for (const name of [...STORY, "Find receiver", "Switch to team leader", "Open the idea", "Accept it", "Open the project", "Manager view"]) await take(name);
+  await expect(controls).toContainText("Demo done");
+  await expect(page).toHaveURL(/\/demo\/dashboard$/);
+
+  await goBack(); // the team leader again, in their inbox
+  await expect(page.getByTestId("inbox-row").first()).toBeVisible();
+  await expect(step("Manager view")).toBeEnabled();
+  await goBack(); // before the project was opened
+  await expect(step("Open the project")).toBeEnabled();
+  await expect(page).toHaveURL(/\/demo\/inbox/);
+  await goBack(); // the employee's conversation
+  await expect(page).toHaveURL(/\/demo\/raise/);
+  await expect(aiMessages(page).first()).toBeVisible();
+  await controls.getByRole("button", { name: "Demo menu" }).click();
+  await expect(back).toBeDisabled(); // the idea is sent: nothing before it can be undone
 });
 
 test("a company's raise page has no demo script", async ({ page }) => {

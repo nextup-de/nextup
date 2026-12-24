@@ -46,8 +46,8 @@ function useSampleFill(st: RaiseState) {
   });
 }
 
-type ScriptClicks = { idea: boolean; send: boolean; answer: string | null; preview: boolean; confirm: boolean };
-const NO_CLICK: ScriptClicks = { idea: false, send: false, answer: null, preview: false, confirm: false };
+type ScriptClicks = { idea: boolean; send: boolean; answer: string | null; preview: boolean; close: boolean; confirm: boolean };
+const NO_CLICK: ScriptClicks = { idea: false, send: false, answer: null, preview: false, close: false, confirm: false };
 
 /** The clicks of the script the page can take right now. `answer`: the script's next answer, when it is not in the composer yet. */
 function scriptClicks(st: RaiseState, d: RaiseDerived): ScriptClicks {
@@ -62,6 +62,7 @@ function scriptClicks(st: RaiseState, d: RaiseDerived): ScriptClicks {
     send: !evaluating && typed.length >= 3,
     answer: chatting && view === "chat" && next && text.trim() !== next ? next : null,
     preview: chatting && canFinalize && !looking && !prepping,
+    close: chatting && (looking || prepping),
     confirm: looking && !!draft,
   };
 }
@@ -71,18 +72,19 @@ function scriptClicks(st: RaiseState, d: RaiseDerived): ScriptClicks {
  * and sent, the last look, Choose a desk. The handlers are this render's (see Sync in Raise.tsx).
  */
 function useScriptClicks(st: RaiseState, d: RaiseDerived) {
-  const { setText, fillRef, chatField } = st;
+  const { setText, fillRef, chatField, setPrepping, nav, looking } = st;
   const { scriptAt } = d;
   const scriptRef = useRef({ send: () => {}, preview: () => {}, findReceiver: () => {} });
-  const { idea, send, answer, preview, confirm } = scriptClicks(st, d);
-  useEffect(() => (idea || send || answer || preview || confirm ? registerRaiseHooks({
+  const { idea, send, answer, preview, close, confirm } = scriptClicks(st, d);
+  useEffect(() => (idea || send || answer || preview || close || confirm ? registerRaiseHooks({
     at: scriptAt,
     fillIdea: idea ? () => fillRef.current(true) : null,
     fillAnswer: answer ? () => { setText(answer); setTimeout(() => chatField.current?.focus(), 0); } : null,
     send: send ? () => scriptRef.current.send() : null,
     preview: preview ? () => scriptRef.current.preview() : null,
+    closePreview: close ? () => { setPrepping(false); if (looking) nav({ view: "chat" }); } : null,
     findReceiver: confirm ? () => scriptRef.current.findReceiver() : null,
-  }) : undefined), [idea, send, answer, preview, confirm, scriptAt, setText, fillRef, chatField]);
+  }) : undefined), [idea, send, answer, preview, close, confirm, scriptAt, setText, fillRef, chatField, setPrepping, nav, looking]);
   return scriptRef;
 }
 
