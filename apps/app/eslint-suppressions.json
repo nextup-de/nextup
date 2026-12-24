@@ -192,14 +192,6 @@
       "count": 1
     }
   },
-  "src/components/cases/ApproverMove.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/cases/CaseRelations.tsx": {
     "complexity": {
       "count": 1
@@ -304,11 +296,8 @@
     }
   },
   "src/components/dashboard/leader/IdeaDetail.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 12
+      "count": 1
     }
   },
   "src/components/dashboard/leader/IdeaParts.tsx": {
