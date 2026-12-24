@@ -136,22 +136,6 @@
       "count": 9
     }
   },
-  "src/components/admin/connectors/DirectoryBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 12
-    }
-  },
-  "src/components/admin/connectors/JiraBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/admin/connectors/M365Block.tsx": {
     "max-len": {
       "count": 3
