@@ -3,7 +3,7 @@
 // project this person may see, in one list. Pills (All, Ideas, Projects, Your move - kept in the address as ?show=),
 // search, a sort from the column headers, list or grid (remembered per browser), and per item a ⋯ menu, a status chip
 // that explains itself and the person on the desk. The items are facts from features/overview/items; this draws them.
-// Remind and Follow are stand-ins until their events exist (overviewListPrefs.ts, OVERVIEW-LIST-FOR-KEVIN.txt).
+// Remind and Follow are stand-ins: they are only noted in this browser and nobody is told (overviewListPrefs.ts says what is missing).
 import { SHOWS, type OverviewItem } from "@/features/overview/items";
 import { useT } from "@/i18n/client";
 import { NoMatch } from "./NoMatch";

@@ -378,14 +378,6 @@
       "count": 6
     }
   },
-  "src/components/dashboard/shared/CaseDetailView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/components/dashboard/shared/CaseHistory.tsx": {
     "max-len": {
       "count": 1
@@ -950,14 +942,6 @@
       "count": 7
     }
   },
-  "src/components/ideas/raiseChatView.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/components/ideas/raiseHandlers.ts": {
     "complexity": {
       "count": 1
@@ -1230,14 +1214,6 @@
   "src/components/projects/JiraLinkForm.tsx": {
     "max-len": {
       "count": 3
-    }
-  },
-  "src/components/projects/LoggedProjectPages.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 21
     }
   },
   "src/components/projects/MeasureCheck.tsx": {
@@ -1619,14 +1595,6 @@
   "src/components/projects/files/IdeaFilesView.tsx": {
     "max-len": {
       "count": 3
-    }
-  },
-  "src/components/projects/files/IdeaFolderView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 15
     }
   },
   "src/components/projects/files/JiraAttachments.tsx": {
@@ -2676,14 +2644,6 @@
   "src/components/shell/Frame.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/shell/InputSheet.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 8
     }
   },
   "src/components/shell/InviteSheet.tsx": {
