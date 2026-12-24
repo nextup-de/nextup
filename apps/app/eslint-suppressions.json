@@ -1224,14 +1224,6 @@
       "count": 3
     }
   },
-  "src/components/projects/LoggedProjectPages.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 21
-    }
-  },
   "src/components/projects/MeasureCheck.tsx": {
     "max-len": {
       "count": 4
@@ -1611,14 +1603,6 @@
   "src/components/projects/files/IdeaFilesView.tsx": {
     "max-len": {
       "count": 3
-    }
-  },
-  "src/components/projects/files/IdeaFolderView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 15
     }
   },
   "src/components/projects/files/JiraAttachments.tsx": {

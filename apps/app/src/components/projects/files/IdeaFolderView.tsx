@@ -11,7 +11,9 @@ import { useFormat, useT } from "@/i18n/client";
 import { runUpload, uploadQueue, type UploadSteps } from "@/features/files/upload";
 import { CHUNK_SIZE } from "@/features/files/upload-limits";
 import { ideaFolderAction } from "@/server/actions/idea-files";
-import { ideaCancelUploadAction, ideaStartUploadAction, ideaUploadAccessAction, ideaUploadChunkAction, ideaUploadSmallAction } from "@/server/actions/idea-files-upload";
+import {
+  ideaCancelUploadAction, ideaStartUploadAction, ideaUploadAccessAction, ideaUploadChunkAction, ideaUploadSmallAction,
+} from "@/server/actions/idea-files-upload";
 import { FileIcon } from "./FileIcon";
 import { formatSize, kindKey } from "./FileList";
 import files from "./Files.module.css";
@@ -19,136 +21,245 @@ import list from "./List.module.css";
 import panel from "./Panel.module.css";
 import states from "./States.module.css";
 
-export function IdeaFolderView({ caseId, folder }: { caseId: string; folder: string }) {
-  const t = useT();
-  const fmt = useFormat();
+/** The steps of an upload into this idea's folder, each its own server action. */
+function uploadSteps(caseId: string): UploadSteps {
+  const formOf = (parts: Record<string, string | Blob>) => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(parts)) form.set(key, value);
+    return form;
+  };
+  return {
+    chunkSize: CHUNK_SIZE,
+    small: (path, name, file) => ideaUploadSmallAction(caseId, path, formOf({ name, file })),
+    start: (path, name) => ideaStartUploadAction(caseId, path, name),
+    chunk: (uploadUrl, start, total, chunk) =>
+      ideaUploadChunkAction(caseId, formOf({ uploadUrl, start: String(start), total: String(total), chunk })),
+    cancel: (uploadUrl) => ideaCancelUploadAction(caseId, uploadUrl),
+  };
+}
+
+/** The open folder: its answer and the file picked in it. Both belong to the folder they were read for: another one (or a retry) starts from "loading". */
+function useOpenFolder(caseId: string) {
   const [path, setPath] = useState<string[]>([]);
   const [tick, setTick] = useState(0);
   const at = path.join("/");
-  // The answer and the picked file belong to the folder they were read for: another folder (or a retry) starts from "loading".
   const key = caseId + "|" + at + "|" + tick;
   const [got, setGot] = useState<{ key: string; answer: FolderAnswer } | null>(null);
   const [pick, setPick] = useState<{ key: string; row: FileRow } | null>(null);
-  const answer: FolderAnswer | "loading" = got && got.key === key ? got.answer : "loading";
-  const picked = pick && pick.key === key ? pick.row : null;
-  const setPicked = (row: FileRow | null) => setPick(row ? { key, row } : null);
   useEffect(() => {
     let live = true;
-    void ideaFolderAction(caseId, at).then((a) => { if (live) setGot({ key, answer: a }); }, () => { if (live) setGot({ key, answer: { state: "offline" } }); });
+    const show = (answer: FolderAnswer) => { if (live) setGot({ key, answer }); };
+    void ideaFolderAction(caseId, at).then(show, () => show({ state: "offline" }));
     return () => { live = false; };
   }, [caseId, at, key]);
-  const [query, setQuery] = useState("");
-  const [grid, setGrid] = useState(false);
+  const answer: FolderAnswer | "loading" = got && got.key === key ? got.answer : "loading";
+  return {
+    path, setPath, at, answer,
+    reload: () => setTick((n) => n + 1),
+    picked: pick && pick.key === key ? pick.row : null,
+    setPicked: (row: FileRow | null) => setPick(row ? { key, row } : null),
+  };
+}
+
+/** Adding files to the open folder: whether this person may, and one file after the other, then the list again. */
+function useAddFiles(caseId: string, at: string, reload: () => void) {
   const [mayAdd, setMayAdd] = useState(false);
   const [sending, setSending] = useState<{ done: number; total: number } | null>(null);
-  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     let live = true;
     void ideaUploadAccessAction(caseId).then((a) => { if (live) setMayAdd(a.state === "ok"); }, () => undefined);
     return () => { live = false; };
   }, [caseId]);
-  const steps: UploadSteps = {
-    chunkSize: CHUNK_SIZE,
-    small: (p, name, file) => { const form = new FormData(); form.set("name", name); form.set("file", file); return ideaUploadSmallAction(caseId, p, form); },
-    start: (p, name) => ideaStartUploadAction(caseId, p, name),
-    chunk: (uploadUrl, start, total, chunk) => { const form = new FormData(); form.set("uploadUrl", uploadUrl); form.set("start", String(start)); form.set("total", String(total)); form.set("chunk", chunk); return ideaUploadChunkAction(caseId, form); },
-    cancel: (uploadUrl) => ideaCancelUploadAction(caseId, uploadUrl),
-  };
-  // One file after the other into the open folder, then the list again.
-  const add = async (picked: FileList | null) => {
-    const chosen = picked ? [...picked] : [];
+  const add = async (list: FileList | null) => {
+    const chosen = list ? [...list] : [];
     if (chosen.length === 0) return;
     setSending({ done: 0, total: chosen.length });
     for (let i = 0; i < chosen.length; i++) {
       const id = uploadQueue.add({ name: chosen[i].name, path: at, size: chosen[i].size });
-      await runUpload(uploadQueue, id, chosen[i], steps, () => false);
+      await runUpload(uploadQueue, id, chosen[i], uploadSteps(caseId), () => false);
       setSending({ done: i + 1, total: chosen.length });
     }
     setSending(null);
-    setTick((n) => n + 1);
+    reload();
   };
-  const all = answer !== "loading" && answer.state === "ok" ? [...answer.rows].sort((a, b) => Number(b.isFolder) - Number(a.isFolder) || a.name.localeCompare(b.name)) : [];
+  return { mayAdd, sending, add };
+}
+
+/** Folders first, then by name. */
+const inOrder = (answer: FolderAnswer | "loading"): FileRow[] => answer !== "loading" && answer.state === "ok"
+  ? [...answer.rows].sort((a, b) => Number(b.isFolder) - Number(a.isFolder) || a.name.localeCompare(b.name))
+  : [];
+
+/** Who changed a file and on which day. */
+function useChanged() {
+  const fmt = useFormat();
+  return (row: FileRow) => {
+    const day = new Date(row.modifiedAt);
+    return [row.modifiedBy, Number.isNaN(day.getTime()) ? "" : fmt.date(day, "dayMonth")].filter(Boolean).join(" · ");
+  };
+}
+
+function useKindText() {
+  const t = useT();
+  return (row: FileRow) => (row.isFolder ? t("projectFiles.folderCount", { count: row.childCount }) : t(kindKey(row.kind)));
+}
+
+/** From the idea's folder down to the open one; each step is a way back. */
+function Crumbs({ path, setPath }: { path: string[]; setPath: (path: string[]) => void }) {
+  const t = useT();
+  return <nav className={files.ideaCrumbs} aria-label={t("projectFiles.ideaCrumbs")}>
+    <button type="button" className={files.ideaCrumb} onClick={() => setPath([])} aria-current={path.length === 0 ? "page" : undefined}>
+      {t("projectFiles.ideaFolderReady")}
+    </button>
+    {path.map((seg, i) => <span key={i}>
+      <span aria-hidden="true"> › </span>
+      <button type="button" className={files.ideaCrumb} onClick={() => setPath(path.slice(0, i + 1))}
+        aria-current={i === path.length - 1 ? "page" : undefined}>{seg}</button>
+    </span>)}
+  </nav>;
+}
+
+/** The search, list or grid, and "Add" with how far a running upload is. */
+function Tools({ query, setQuery, grid, setGrid, upload: { mayAdd, sending, add } }: {
+  query: string; setQuery: (query: string) => void; grid: boolean; setGrid: (grid: boolean) => void; upload: ReturnType<typeof useAddFiles>;
+}) {
+  const t = useT();
+  const input = useRef<HTMLInputElement>(null);
+  return <div className={files.ideaTools}>
+    <input className={files.ideaSearch} type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+      placeholder={t("projectFiles.searchPlaceholder")} aria-label={t("projectFiles.searchPlaceholder")} data-testid="idea-folder-search" />
+    <span className={files.ideaViews} role="group">
+      <button type="button" className={files.ideaView} aria-pressed={!grid} onClick={() => setGrid(false)}>{t("projectFiles.viewList")}</button>
+      <button type="button" className={files.ideaView} aria-pressed={grid} onClick={() => setGrid(true)}>{t("projectFiles.viewGrid")}</button>
+    </span>
+    {mayAdd && <>
+      <input ref={input} type="file" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ""; }} data-testid="idea-folder-input" />
+      <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={() => input.current?.click()} disabled={sending !== null}
+        data-testid="idea-folder-add">+ {t("projectFiles.ideaAdd")}</button>
+    </>}
+    {sending && <span className={files.ideaSending} role="status">
+      {t("projectFiles.uploading", { done: sending.done, total: sending.total })}
+    </span>}
+  </div>;
+}
+
+function StateBox({ title, hint, children }: { title?: string; hint?: string; children?: React.ReactNode }) {
+  return <div className={states.state}>
+    {title && <h2 className={states.title}>{title}</h2>}
+    {hint && <p className={states.hint}>{hint}</p>}
+    {children}
+  </div>;
+}
+
+/** What stands in place of the list when there is nothing to list; null when there is. */
+function useNothingToList(answer: FolderAnswer | "loading", shown: number, filteredOut: boolean, folder: string, reload: () => void) {
+  const t = useT();
+  if (answer === "loading") return <StateBox hint={t("projectFiles.loading")} />;
+  if (answer.state === "no-access") return <StateBox title={t("projectFiles.noAccessTitle")} hint={t("projectFiles.noAccessHint")} />;
+  if (answer.state === "offline") {
+    return <StateBox title={t("projectFiles.offlineBanner")} hint={t("projectFiles.offlineHint")}>
+      <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={reload}>{t("projectFiles.retry")}</button>
+    </StateBox>;
+  }
+  if (filteredOut) return <StateBox hint={t("projectFiles.emptyFilter")} />;
+  if (shown > 0) return null;
+  return <StateBox title={t(answer.state === "not-connected" ? "projectFiles.ideaNoneTitle" : "projectFiles.emptyFolderTitle")}>
+    <a className="nh-btn nh-btn-primary nh-btn-sm" href={folder} target="_blank" rel="noopener noreferrer">{t("projectFiles.openInSharePoint")} ↗</a>
+  </StateBox>;
+}
+
+/** A folder opens in place; a file is picked, and a click on the picked one lets it go. */
+type RowsProps = { rows: FileRow[]; picked: FileRow | null; setPicked: (row: FileRow | null) => void; openFolder: (name: string) => void };
+const onRow = ({ picked, setPicked, openFolder }: RowsProps, row: FileRow) => ({
+  click: () => (row.isFolder ? openFolder(row.name) : setPicked(picked?.id === row.id ? null : row)),
+  enter: () => (row.isFolder ? openFolder(row.name) : setPicked(row)),
+});
+
+function Tiles(props: RowsProps) {
+  const kindText = useKindText();
+  return <div className={list.tiles} data-testid="idea-folder-grid">
+    {props.rows.map((r) => (
+      <div key={r.id} role="button" tabIndex={0} className={list.tile} data-selected={props.picked?.id === r.id || undefined} aria-label={r.name}
+        onClick={onRow(props, r).click} onKeyDown={(e) => { if (e.key === "Enter") onRow(props, r).enter(); }}>
+        <span className={list.tileIcon}><FileIcon kind={r.isFolder ? "folder" : r.kind} size={57} /></span>
+        <span className={list.tileName}>{r.name}</span>
+        <span className={list.tileMeta}><span>{kindText(r)}</span><span>{formatSize(r.size, r.isFolder)}</span></span>
+      </div>
+    ))}
+  </div>;
+}
+
+function Table(props: RowsProps) {
+  const t = useT();
+  const kindText = useKindText();
+  const changed = useChanged();
+  return <div className={list.listWrap}>
+    <table className={list.table}>
+      <thead><tr>
+        <th scope="col">{t("projectFiles.colName")}</th>
+        <th scope="col">{t("projectFiles.colChanged")}</th>
+        <th scope="col">{t("projectFiles.colSize")}</th>
+      </tr></thead>
+      <tbody>{props.rows.map((r) => (
+        <tr key={r.id} tabIndex={0} className={list.row} data-selected={props.picked?.id === r.id || undefined} data-testid="idea-folder-row"
+          onClick={onRow(props, r).click}
+          onKeyDown={(e) => { if (e.key === "Enter") onRow(props, r).enter(); if (e.key === "Escape") props.setPicked(null); }}>
+          <td className={list.nameCell}><span className={list.nameInner}>
+            <FileIcon kind={r.isFolder ? "folder" : r.kind} size={30} />
+            <span className={list.nameText}>
+              <span className={list.name}>{r.name}</span>
+              <span className={list.kind}>{kindText(r)}</span>
+            </span>
+          </span></td>
+          <td>{changed(r)}</td>
+          <td>{formatSize(r.size, r.isFolder)}</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  </div>;
+}
+
+/** Beside the list: the picked file, or the open folder with how much is in it; both with the way to SharePoint. */
+function SidePanel({ picked, path, count, folder }: { picked: FileRow | null; path: string[]; count: number; folder: string }) {
+  const t = useT();
+  const changed = useChanged();
+  return <aside className={files.side}>
+    <section className={panel.panel} aria-label={t("projectFiles.panelLabel")}>
+      <div className={panel.preview}><FileIcon kind={picked ? picked.kind : "folder"} size={84} /></div>
+      <div className={panel.titleBlock}>
+        <h2 className={panel.name}>{picked?.name ?? path.at(-1) ?? t("projectFiles.ideaFolderReady")}</h2>
+        <span className={panel.sub}>
+          {picked ? [t(kindKey(picked.kind)), formatSize(picked.size)].join(" · ") : t("projectFiles.ideaFolderSub", { count })}
+        </span>
+      </div>
+      {picked && <p className={panel.note}>{changed(picked)}</p>}
+      <a className="nh-btn nh-btn-ghost nh-btn-sm" href={picked ? picked.webUrl : folder} target="_blank" rel="noopener noreferrer"
+        data-testid="idea-folder-open">{t("projectFiles.openInSharePoint")} ↗</a>
+    </section>
+  </aside>;
+}
+
+export function IdeaFolderView({ caseId, folder }: { caseId: string; folder: string }) {
+  const t = useT();
+  const { path, setPath, at, answer, reload, picked, setPicked } = useOpenFolder(caseId);
+  const upload = useAddFiles(caseId, at, reload);
+  const [query, setQuery] = useState("");
+  const [grid, setGrid] = useState(false);
+  const all = inOrder(answer);
   const q = query.trim().toLowerCase();
   const rows = q ? all.filter((x) => x.name.toLowerCase().includes(q)) : all;
-  const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : fmt.date(d, "dayMonth"); };
+  const nothing = useNothingToList(answer, rows.length, all.length > 0 && rows.length === 0, folder, reload);
+  const Rows = grid ? Tiles : Table;
 
   return <div className={files.ideaPage}>
     <PageHead title={t("projectFiles.title")} />
     <div className={files.files} data-testid="idea-folder-view">
       <section className={files.list} aria-label={t("projectFiles.ideaPageLabel")}>
-        <nav className={files.ideaCrumbs} aria-label={t("projectFiles.ideaCrumbs")}>
-          <button type="button" className={files.ideaCrumb} onClick={() => setPath([])} aria-current={path.length === 0 ? "page" : undefined}>{t("projectFiles.ideaFolderReady")}</button>
-          {path.map((seg, i) => <span key={i}><span aria-hidden="true"> › </span>
-            <button type="button" className={files.ideaCrumb} onClick={() => setPath(path.slice(0, i + 1))} aria-current={i === path.length - 1 ? "page" : undefined}>{seg}</button></span>)}
-        </nav>
-        <div className={files.ideaTools}>
-          <input className={files.ideaSearch} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("projectFiles.searchPlaceholder")} aria-label={t("projectFiles.searchPlaceholder")} data-testid="idea-folder-search" />
-          <span className={files.ideaViews} role="group">
-            <button type="button" className={files.ideaView} aria-pressed={!grid} onClick={() => setGrid(false)}>{t("projectFiles.viewList")}</button>
-            <button type="button" className={files.ideaView} aria-pressed={grid} onClick={() => setGrid(true)}>{t("projectFiles.viewGrid")}</button>
-          </span>
-          {mayAdd && <>
-            <input ref={input} type="file" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ""; }} data-testid="idea-folder-input" />
-            <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={() => input.current?.click()} disabled={sending !== null} data-testid="idea-folder-add">+ {t("projectFiles.ideaAdd")}</button>
-          </>}
-          {sending && <span className={files.ideaSending} role="status">{t("projectFiles.uploading", { done: sending.done, total: sending.total })}</span>}
-        </div>
-        {answer === "loading" ? <div className={states.state}><p className={states.hint}>{t("projectFiles.loading")}</p></div>
-          : answer.state === "no-access" ? <div className={states.state}><h2 className={states.title}>{t("projectFiles.noAccessTitle")}</h2><p className={states.hint}>{t("projectFiles.noAccessHint")}</p></div>
-          : answer.state === "offline" ? <div className={states.state}><h2 className={states.title}>{t("projectFiles.offlineBanner")}</h2><p className={states.hint}>{t("projectFiles.offlineHint")}</p>
-            <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={() => setTick((n) => n + 1)}>{t("projectFiles.retry")}</button></div>
-          : q && all.length > 0 && rows.length === 0 ? <div className={states.state}><p className={states.hint}>{t("projectFiles.emptyFilter")}</p></div>
-          : answer.state === "not-connected" || answer.state === "empty" || rows.length === 0 ? <div className={states.state}>
-            <h2 className={states.title}>{t(answer.state === "not-connected" ? "projectFiles.ideaNoneTitle" : "projectFiles.emptyFolderTitle")}</h2>
-            <a className="nh-btn nh-btn-primary nh-btn-sm" href={folder} target="_blank" rel="noopener noreferrer">{t("projectFiles.openInSharePoint")} ↗</a>
-          </div>
-          : grid ? <div className={list.tiles} data-testid="idea-folder-grid">
-            {rows.map((r) => (
-              <div key={r.id} role="button" tabIndex={0} className={list.tile} data-selected={picked?.id === r.id || undefined} aria-label={r.name}
-                onClick={() => (r.isFolder ? setPath([...path, r.name]) : setPicked(picked?.id === r.id ? null : r))}
-                onKeyDown={(e) => { if (e.key === "Enter") { if (r.isFolder) setPath([...path, r.name]); else setPicked(r); } }}>
-                <span className={list.tileIcon}><FileIcon kind={r.isFolder ? "folder" : r.kind} size={57} /></span>
-                <span className={list.tileName}>{r.name}</span>
-                <span className={list.tileMeta}><span>{r.isFolder ? t("projectFiles.folderCount", { count: r.childCount }) : t(kindKey(r.kind))}</span><span>{formatSize(r.size, r.isFolder)}</span></span>
-              </div>
-            ))}
-          </div>
-          : <div className={list.listWrap}>
-            <table className={list.table}>
-              <thead><tr>
-                <th scope="col">{t("projectFiles.colName")}</th>
-                <th scope="col">{t("projectFiles.colChanged")}</th>
-                <th scope="col">{t("projectFiles.colSize")}</th>
-              </tr></thead>
-              <tbody>{rows.map((r) => (
-                <tr key={r.id} tabIndex={0} className={list.row} data-selected={picked?.id === r.id || undefined} data-testid="idea-folder-row"
-                  onClick={() => (r.isFolder ? setPath([...path, r.name]) : setPicked(picked?.id === r.id ? null : r))}
-                  onKeyDown={(e) => { if (e.key === "Enter") { if (r.isFolder) setPath([...path, r.name]); else setPicked(r); } if (e.key === "Escape") setPicked(null); }}>
-                  <td className={list.nameCell}><span className={list.nameInner}>
-                    <FileIcon kind={r.isFolder ? "folder" : r.kind} size={30} />
-                    <span className={list.nameText}>
-                      <span className={list.name}>{r.name}</span>
-                      <span className={list.kind}>{r.isFolder ? t("projectFiles.folderCount", { count: r.childCount }) : t(kindKey(r.kind))}</span>
-                    </span>
-                  </span></td>
-                  <td>{[r.modifiedBy, when(r.modifiedAt)].filter(Boolean).join(" · ")}</td>
-                  <td>{formatSize(r.size, r.isFolder)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>}
+        <Crumbs path={path} setPath={setPath} />
+        <Tools query={query} setQuery={setQuery} grid={grid} setGrid={setGrid} upload={upload} />
+        {nothing ?? <Rows rows={rows} picked={picked} setPicked={setPicked} openFolder={(name) => setPath([...path, name])} />}
       </section>
-      <aside className={files.side}>
-        <section className={panel.panel} aria-label={t("projectFiles.panelLabel")}>
-          <div className={panel.preview}><FileIcon kind={picked ? picked.kind : "folder"} size={84} /></div>
-          <div className={panel.titleBlock}>
-            <h2 className={panel.name}>{picked ? picked.name : path.length ? path[path.length - 1] : t("projectFiles.ideaFolderReady")}</h2>
-            <span className={panel.sub}>{picked ? [t(kindKey(picked.kind)), formatSize(picked.size)].join(" · ") : t("projectFiles.ideaFolderSub", { count: rows.length })}</span>
-          </div>
-          {picked && <p className={panel.note}>{[picked.modifiedBy, when(picked.modifiedAt)].filter(Boolean).join(" · ")}</p>}
-          <a className="nh-btn nh-btn-ghost nh-btn-sm" href={picked ? picked.webUrl : folder} target="_blank" rel="noopener noreferrer" data-testid="idea-folder-open">{t("projectFiles.openInSharePoint")} ↗</a>
-        </section>
-      </aside>
+      <SidePanel picked={picked} path={path} count={rows.length} folder={folder} />
     </div>
   </div>;
 }
