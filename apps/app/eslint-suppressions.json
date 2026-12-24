@@ -136,22 +136,6 @@
       "count": 9
     }
   },
-  "src/components/admin/connectors/DirectoryBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 12
-    }
-  },
-  "src/components/admin/connectors/JiraBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/admin/connectors/M365Block.tsx": {
     "max-len": {
       "count": 3
@@ -550,14 +534,6 @@
   "src/components/dashboard/team/IdeaModeBar.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/dashboard/team/IdeaText.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 12
     }
   },
   "src/components/dashboard/team/MineBubble.tsx": {
@@ -1415,11 +1391,6 @@
       "count": 1
     }
   },
-  "src/components/projects/draft/SetupPagesSection.tsx": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/projects/draft/SetupPeopleSection.tsx": {
     "complexity": {
       "count": 1
@@ -1478,11 +1449,6 @@
       "count": 4
     }
   },
-  "src/components/projects/files/FileToolbar.tsx": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/projects/files/FilesSettings.tsx": {
     "complexity": {
       "count": 1
@@ -1494,9 +1460,6 @@
   "src/components/projects/files/FolderPanel.tsx": {
     "complexity": {
       "count": 1
-    },
-    "max-len": {
-      "count": 12
     }
   },
   "src/components/projects/files/FolderPicker.tsx": {
@@ -1685,17 +1648,12 @@
   },
   "src/components/projects/overview/More.tsx": {
     "max-len": {
-      "count": 8
+      "count": 5
     }
   },
   "src/components/projects/overview/OverviewList.tsx": {
     "max-len": {
       "count": 6
-    }
-  },
-  "src/components/projects/overview/OverviewRow.tsx": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/projects/overview/SortHead.tsx": {
@@ -1749,11 +1707,6 @@
   "src/components/projects/plan/milestones/CreateDialog.tsx": {
     "max-len": {
       "count": 4
-    }
-  },
-  "src/components/projects/plan/milestones/Milestones.tsx": {
-    "max-len": {
-      "count": 20
     }
   },
   "src/components/projects/projectPagesPreview.ts": {
@@ -2568,11 +2521,6 @@
       "count": 2
     }
   },
-  "src/components/shell/NavSearch.tsx": {
-    "max-len": {
-      "count": 19
-    }
-  },
   "src/components/shell/NoSheet.tsx": {
     "max-len": {
       "count": 5
@@ -3041,10 +2989,7 @@
   },
   "src/features/clock/kinds/project.ts": {
     "complexity": {
-      "count": 3
-    },
-    "max-len": {
-      "count": 19
+      "count": 1
     }
   },
   "src/features/company/parse.ts": {
@@ -3342,14 +3287,6 @@
       "count": 3
     }
   },
-  "src/features/integrations/jira/versions.ts": {
-    "complexity": {
-      "count": 4
-    },
-    "max-len": {
-      "count": 20
-    }
-  },
   "src/features/knowledge/index.ts": {
     "complexity": {
       "count": 1
@@ -3384,22 +3321,9 @@
       "count": 6
     }
   },
-  "src/features/loop/notice/case.ts": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/features/loop/notice/overload.ts": {
     "max-len": {
       "count": 4
-    }
-  },
-  "src/features/loop/notice/project.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 29
     }
   },
   "src/features/loop/rules.ts": {
@@ -3445,11 +3369,6 @@
   "src/features/notify/areas/overload.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/features/notify/areas/project.ts": {
-    "max-len": {
-      "count": 19
     }
   },
   "src/features/notify/areas/shared.ts": {
@@ -3886,11 +3805,6 @@
       "count": 2
     }
   },
-  "src/lib/db/privacy-export.ts": {
-    "max-len": {
-      "count": 12
-    }
-  },
   "src/lib/db/projections/case-view.ts": {
     "max-len": {
       "count": 3
@@ -4043,14 +3957,6 @@
   "src/server/actions/members.ts": {
     "max-len": {
       "count": 7
-    }
-  },
-  "src/server/actions/overload.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 18
     }
   },
   "src/server/actions/privacy-export.ts": {

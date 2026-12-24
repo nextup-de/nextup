@@ -5,7 +5,9 @@ import type { CaseEventType } from "@/features/cases/events";
 import { DRAFT_UP_DAYS } from "@/features/clock/due";
 import { rewardEpisodeOf } from "@/features/clock/kinds/project";
 import { confirmerIds, unconfirmedOf } from "@/features/projects/confirm";
-import type { PlanEvent, ReminderAudienceFn, ReminderCtx, ReminderTextFn } from "./shared";
+import type { ReducedProject } from "@/features/projects/types";
+import type { MessageKey } from "@/i18n";
+import type { PlanEvent, ReminderAudienceFn, ReminderCtx, ReminderTextFn, TemplateInput } from "./shared";
 
 /** The project events that become loop notices (`loop.<type>`). */
 export const PROJECT_LOOP_TYPES = [
@@ -40,131 +42,147 @@ export const PROJECT_FOLLOWS: Record<string, string> = {
   "reminder.reward": "reminder.confirm",
 };
 
-export const PROJECT_REMINDER_KINDS = ["start", "measure", "confirm", "lead", "invite", "draft", "late", "blocked", "quiet", "stalled", "update", "vacant", "reward"] as const;
+export const PROJECT_REMINDER_KINDS = [
+  "start", "measure", "confirm", "lead", "invite", "draft", "late", "blocked", "quiet", "stalled", "update", "vacant", "reward",
+] as const;
 type ProjectReminderKind = (typeof PROJECT_REMINDER_KINDS)[number];
+
+/** Which subject and intro a reminder has; both may name the title, the day and the step, and the mail ends with the way to the project. */
+type Words = (input: TemplateInput) => { subject: MessageKey; intro: MessageKey };
+const projectReminder = (words: Words, withTitle: boolean): ReminderTextFn => (input, t, compose, { title, when, days, url }) => {
+  const { subject, intro } = words(input);
+  const named = { title, project: title, when, days, step: input.step ?? "", why: input.why ?? "" };
+  return compose(t(subject, named), t(intro, named), t("mail.reminderOpenProject", { url }), withTitle);
+};
+/** A reminder whose mail shows the project's title on a line of its own. */
+const titled = (subject: MessageKey, intro: MessageKey) => projectReminder(() => ({ subject, intro }), true);
+/** A reminder whose intro names the project itself. */
+const inline = (subject: MessageKey, intro: MessageKey) => projectReminder(() => ({ subject, intro }), false);
 
 /** The render entries of the project reminders. */
 export const PROJECT_REMINDER_TEXTS: Record<`reminder.${ProjectReminderKind}`, ReminderTextFn> = {
-  "reminder.start": (_i, t, compose, { title, when, url }) =>
-    compose(t("mail.reminderStartSubject", { title }), t("mail.reminderStartIntro", { when }), t("mail.reminderOpenProject", { url })),
-  "reminder.measure": (_i, t, compose, { title, days, url }) =>
-    compose(t("mail.reminderMeasureSubject", { title }), t("mail.reminderMeasureIntro", { days }), t("mail.reminderOpenProject", { url })),
-  "reminder.confirm": (input, t, compose, { title, days, url }) =>
-    compose(t("mail.reminderConfirmSubject", { title }), t(input.reader === "above" ? "mail.reminderConfirmAbove" : "mail.reminderConfirmIntro", { days }), t("mail.reminderOpenProject", { url })),
-  "reminder.lead": (_i, t, compose, { title, url }) =>
-    compose(t("mail.reminderLeadSubject", { title }), t("mail.reminderLeadIntro"), t("mail.reminderOpenProject", { url })),
-  "reminder.invite": (_i, t, compose, { title, url }) =>
-    compose(t("mail.reminderInviteSubject", { title }), t("mail.reminderInviteIntro"), t("mail.reminderOpenProject", { url })),
+  "reminder.start": titled("mail.reminderStartSubject", "mail.reminderStartIntro"),
+  "reminder.measure": titled("mail.reminderMeasureSubject", "mail.reminderMeasureIntro"),
+  "reminder.confirm": projectReminder(({ reader }) => ({
+    subject: "mail.reminderConfirmSubject", intro: reader === "above" ? "mail.reminderConfirmAbove" : "mail.reminderConfirmIntro",
+  }), true),
+  "reminder.lead": titled("mail.reminderLeadSubject", "mail.reminderLeadIntro"),
+  "reminder.invite": titled("mail.reminderInviteSubject", "mail.reminderInviteIntro"),
   // The lead is told the start day has passed; the seat above is asked what to do with the draft.
-  "reminder.draft": (input, t, compose, { title, when, url }) =>
-    input.reader === "above"
-      ? compose(t("mail.reminderDraftAboveSubject", { title }), t("mail.reminderDraftAbove", { when }), t("mail.reminderOpenProject", { url }))
-      : compose(t("mail.reminderDraftSubject", { title }), t("mail.reminderDraftLead", { when }), t("mail.reminderOpenProject", { url })),
+  "reminder.draft": projectReminder(({ reader }) => (reader === "above"
+    ? { subject: "mail.reminderDraftAboveSubject", intro: "mail.reminderDraftAbove" }
+    : { subject: "mail.reminderDraftSubject", intro: "mail.reminderDraftLead" }), true),
   // A project that keeps moving. The step and its reason come from the audience below, never from a label.
-  "reminder.late": (input, t, compose, { title, when, url }) =>
-    compose(t("projectMove.reminderLateSubject", { step: input.step ?? "" }), t("projectMove.reminderLateIntro", { step: input.step ?? "", project: title, when }), t("mail.reminderOpenProject", { url }), false),
-  "reminder.blocked": (input, t, compose, { title, when, url }) =>
-    compose(t("projectMove.reminderBlockedSubject", { step: input.step ?? "" }), t("projectMove.reminderBlockedIntro", { step: input.step ?? "", project: title, when, why: input.why ?? "" }), t("mail.reminderOpenProject", { url }), false),
-  "reminder.quiet": (_i, t, compose, { title, url }) =>
-    compose(t("projectMove.reminderQuietSubject", { title }), t("projectMove.reminderQuietIntro", { project: title }), t("mail.reminderOpenProject", { url }), false),
-  "reminder.stalled": (_i, t, compose, { title, url }) =>
-    compose(t("projectMove.reminderStalledSubject", { title }), t("projectMove.reminderStalledIntro", { project: title }), t("mail.reminderOpenProject", { url }), false),
-  "reminder.update": (_i, t, compose, { title, url }) =>
-    compose(t("projectMove.reminderUpdateSubject", { title }), t("projectMove.reminderUpdateIntro", { project: title }), t("mail.reminderOpenProject", { url }), false),
-  "reminder.vacant": (_i, t, compose, { title, url }) =>
-    compose(t("projectMove.reminderVacantSubject", { title }), t("projectMove.reminderVacantIntro", { project: title }), t("mail.reminderOpenProject", { url }), false),
+  "reminder.late": inline("projectMove.reminderLateSubject", "projectMove.reminderLateIntro"),
+  "reminder.blocked": inline("projectMove.reminderBlockedSubject", "projectMove.reminderBlockedIntro"),
+  "reminder.quiet": inline("projectMove.reminderQuietSubject", "projectMove.reminderQuietIntro"),
+  "reminder.stalled": inline("projectMove.reminderStalledSubject", "projectMove.reminderStalledIntro"),
+  "reminder.update": inline("projectMove.reminderUpdateSubject", "projectMove.reminderUpdateIntro"),
+  "reminder.vacant": inline("projectMove.reminderVacantSubject", "projectMove.reminderVacantIntro"),
   // A result that closes properly: a reward that fell due is still waiting; every manager is reminded once.
-  "reminder.reward": (_i, t, compose, { title, when, url }) =>
-    compose(t("projectResult.reminderRewardSubject", { title }), t("projectResult.reminderRewardIntro", { project: title, when }), t("mail.reminderOpenProject", { url }), false),
+  "reminder.reward": inline("projectResult.reminderRewardSubject", "projectResult.reminderRewardIntro"),
+};
+
+type Audience = NonNullable<ReturnType<ReminderAudienceFn>>;
+/** Who a reminder of a project goes to; the mail always names the project and opens it. No project, no reminder. */
+const aboutProject = (
+  who: (project: ReducedProject, ev: PlanEvent, ctx: ReminderCtx) => Omit<Audience, "title" | "link">,
+): ReminderAudienceFn => (ev, ctx) => {
+  const { project, projectLink } = ctx;
+  return project ? { title: project.title, link: projectLink(project.id), ...who(project, ev, ctx) } : null;
 };
 
 /** The people a movement fact names: its user and the users of its seat, once each. */
 const factPeople = (ev: PlanEvent, { usersOfSeat, uniq }: ReminderCtx): string[] =>
   uniq([...(ev.payload.userId ? [ev.payload.userId] : []), ...usersOfSeat(ev.payload.toRoleHolderId)]);
 
+/** The project's lead, when it has one. */
+const leadOf = (project: ReducedProject): string[] => (project.leadUserId ? [project.leadUserId] : []);
+const managersOf = (people: ReminderCtx["people"]): string[] => people.filter((p) => p.manager).map((p) => p.id);
+/** A draft nobody has started or stopped. */
+const openDraft = (p: ReducedProject): boolean => p.draft && p.startedDay === null && p.stopped === null;
+/** The day a quiet or stalled project was to be done by. */
+const byDoneBy = aboutProject((project, ev, ctx) => ({ users: factPeople(ev, ctx), day: project.doneBy ?? ev.payload.dueDay }));
+const toFactPeople = aboutProject((_project, ev, ctx) => ({ users: factPeople(ev, ctx) }));
+
 /** The reminders of a project that keeps moving: late, blocked, quiet, stalled, update and vacant. */
 export const PROJECT_MOVE_REMINDER_AUDIENCE: Record<"late" | "blocked" | "quiet" | "stalled" | "update" | "vacant", ReminderAudienceFn> = {
-  late: (ev, ctx) => {
-    const { project, projectLink } = ctx;
-    if (!project) return null;
-    // The step the fact names, while it is still open; its due day is the one the text says was missed.
+  // The step the fact names, while it is still open; its due day is the one the text says was missed.
+  late: aboutProject((project, ev, ctx) => {
+    const step = project.steps.find((s) => s.id === ev.payload.stepId);
+    const open = step !== undefined && step.column !== "done";
+    return { users: open ? factPeople(ev, ctx) : [], day: step?.dueDay ?? ev.payload.dueDay, varsFor: () => ({ step: step?.text ?? "" }) };
+  }),
+  blocked: aboutProject((project, ev, ctx) => {
     const step = project.steps.find((s) => s.id === ev.payload.stepId);
     return {
-      users: step && step.column !== "done" ? factPeople(ev, ctx) : [], title: project.title, link: projectLink(project.id),
-      day: step?.dueDay ?? ev.payload.dueDay, varsFor: () => ({ step: step?.text ?? "" }),
+      users: step?.column === "blocked" ? factPeople(ev, ctx) : [], day: step?.movedDay ?? ev.payload.dueDay,
+      varsFor: () => ({ step: step?.text ?? "", why: step?.why ?? "" }),
     };
-  },
-  blocked: (ev, ctx) => {
-    const { project, projectLink } = ctx;
-    if (!project) return null;
-    const step = project.steps.find((s) => s.id === ev.payload.stepId);
-    return {
-      users: step && step.column === "blocked" ? factPeople(ev, ctx) : [], title: project.title, link: projectLink(project.id),
-      day: step?.movedDay ?? ev.payload.dueDay, varsFor: () => ({ step: step?.text ?? "", why: step?.why ?? "" }),
-    };
-  },
-  quiet: (ev, ctx) => (ctx.project ? { users: factPeople(ev, ctx), title: ctx.project.title, link: ctx.projectLink(ctx.project.id), day: ctx.project.doneBy ?? ev.payload.dueDay } : null),
-  stalled: (ev, ctx) => (ctx.project ? { users: factPeople(ev, ctx), title: ctx.project.title, link: ctx.projectLink(ctx.project.id), day: ctx.project.doneBy ?? ev.payload.dueDay } : null),
-  update: (ev, ctx) => (ctx.project ? { users: factPeople(ev, ctx), title: ctx.project.title, link: ctx.projectLink(ctx.project.id) } : null),
-  vacant: (ev, ctx) => (ctx.project ? { users: factPeople(ev, ctx), title: ctx.project.title, link: ctx.projectLink(ctx.project.id) } : null),
+  }),
+  quiet: byDoneBy,
+  stalled: byDoneBy,
+  update: toFactPeople,
+  vacant: toFactPeople,
 };
 
 /**
  * The reward reminder: every manager, while the episode it was written for still stands - the reward is due, the project
  * runs on, and the result that made it due is still the latest. A fact of an episode that ended (paid, sent back, replaced) mails nobody.
  */
-const rewardAudience: ReminderAudienceFn = (ev, { project, people, projectLink }) => {
-  if (!project) return null;
-  const standing = project.rewardDue && project.rewardDueDay !== null && project.status !== "stopped" && project.status !== "recognised"
-    && (ev.payload.originEventId === undefined || ev.payload.originEventId === rewardEpisodeOf(project));
-  return { users: standing ? people.filter((p) => p.manager).map((p) => p.id) : [], title: project.title, link: projectLink(project.id), day: project.rewardDueDay };
-};
+const rewardAudience = aboutProject((project, ev, { people }) => {
+  const { originEventId } = ev.payload;
+  const waiting = project.rewardDue && project.rewardDueDay !== null && project.status !== "stopped" && project.status !== "recognised";
+  const standing = waiting && (originEventId === undefined || originEventId === rewardEpisodeOf(project));
+  return { users: standing ? managersOf(people) : [], day: project.rewardDueDay };
+});
+
+/** The lead, and when the clock escalated a late one the users of the seat it named. */
+const leadAndSeat = aboutProject((project, ev, { usersOfSeat, uniq }) => ({
+  users: uniq([...leadOf(project), ...usersOfSeat(ev.payload.toRoleHolderId)]),
+}));
 
 /** Who gets each project reminder, with which title, link and text input. */
 export const PROJECT_REMINDER_AUDIENCE: Record<ProjectReminderKind, ReminderAudienceFn> = {
-  // The lead, and when the clock escalated a late one the users of the seat it named.
-  start: (ev, { project, projectLink, usersOfSeat, uniq }) =>
-    project ? { users: uniq([...(project.leadUserId ? [project.leadUserId] : []), ...usersOfSeat(ev.payload.toRoleHolderId)]), title: project.title, link: projectLink(project.id) } : null,
-  measure: (ev, { project, projectLink, usersOfSeat, uniq }) =>
-    project ? { users: uniq([...(project.leadUserId ? [project.leadUserId] : []), ...usersOfSeat(ev.payload.toRoleHolderId)]), title: project.title, link: projectLink(project.id) } : null,
-  confirm: (ev, { state, people, project, projectLink }) => {
-    if (!project) return null;
-    // A result nobody confirmed in time: who may confirm it, or the seat above the clock passed it up to.
-    const u = unconfirmedOf(project).find((x) => x.check === ev.payload.check);
+  start: leadAndSeat,
+  measure: leadAndSeat,
+  // A result nobody confirmed in time: who may confirm it, or the seat above the clock passed it up to.
+  confirm: aboutProject((project, ev, { state, people }) => {
+    const waiting = unconfirmedOf(project).find((x) => x.check === ev.payload.check);
     const deputyRoleId = state.routes.find((r) => r.id === project.routeId)?.deputyRoleId ?? null;
-    const managers = people.filter((p) => p.manager).map((p) => p.id);
     const above = !!ev.payload.toRoleHolderId;
+    const level = above ? "above" : "desk";
     return {
-      users: u ? confirmerIds(project, u, deputyRoleId, state.seats, managers, above ? "above" : "desk") : [], title: project.title, link: projectLink(project.id),
+      users: waiting ? confirmerIds(project, waiting, deputyRoleId, state.seats, managersOf(people), level) : [],
       ...(above ? { varsFor: () => ({ reader: "above" as const }) } : {}),
     };
-  },
-  lead: (_ev, { project, projectLink }) =>
-    // Only while the draft still waits for the lead's answer.
-    project ? {
-      users: project.draft && project.startedDay === null && project.stopped === null && project.leadState === "pending" && project.leadUserId ? [project.leadUserId] : [],
-      title: project.title, link: projectLink(project.id),
-    } : null,
-  invite: (ev, { project, projectLink }) => {
-    if (!project) return null;
-    // The invitation the fact names, while nobody answered it; a fact without an id names the person's one open invitation.
-    const open = project.invites.filter((i) => i.state === "pending" && i.userId === ev.payload.userId && (ev.payload.inviteId === undefined || i.id === ev.payload.inviteId));
-    return { users: open.length === 1 ? [open[0].userId] : [], title: project.title, link: projectLink(project.id) };
-  },
-  draft: (ev, { project, projectLink, usersOfSeat, uniq }) => {
-    if (!project) return null;
-    // The lead and the seat the clock gave the draft to; the second reminder (check 3) goes to the seat only.
+  }),
+  // Only while the draft still waits for the lead's answer.
+  lead: aboutProject((project) => ({ users: openDraft(project) && project.leadState === "pending" ? leadOf(project) : [] })),
+  // The invitation the fact names, while nobody answered it; a fact without an id names the person's one open invitation.
+  invite: aboutProject((project, ev) => {
+    const { userId, inviteId } = ev.payload;
+    const open = project.invites.filter((i) => i.state === "pending" && i.userId === userId && (inviteId === undefined || i.id === inviteId));
+    return { users: open.length === 1 ? [open[0].userId] : [] };
+  }),
+  // The lead and the seat the clock gave the draft to; the second reminder (check 3) goes to the seat only.
+  draft: aboutProject((project, ev, { usersOfSeat, uniq }) => {
     const above = usersOfSeat(ev.payload.toRoleHolderId);
-    const lead = project.leadUserId && ev.payload.check !== DRAFT_UP_DAYS ? [project.leadUserId] : [];
+    const lead = ev.payload.check !== DRAFT_UP_DAYS ? leadOf(project) : [];
     return {
-      users: project.draft && project.startedDay === null && project.stopped === null ? uniq([...lead, ...above]) : [],
-      title: project.title, link: projectLink(project.id),
+      users: openDraft(project) ? uniq([...lead, ...above]) : [],
       varsFor: (userId) => ({ reader: above.includes(userId) ? "above" : "lead" }),
     };
-  },
+  }),
   ...PROJECT_MOVE_REMINDER_AUDIENCE,
   reward: rewardAudience,
 };
 
-/** The project notices a person cannot switch off, only move between Teams and mail (a person waited for, or a start that is late; a project that stalled or has no lead). */
-export const PROJECT_DUTY_TEMPLATES = ["reminder.confirm", "reminder.start", "reminder.measure", "reminder.lead", "reminder.invite", "reminder.draft", "reminder.stalled", "reminder.vacant"] as const;
+/**
+ * The project notices a person cannot switch off, only move between Teams and mail (a person waited for, or a start that is late;
+ * a project that stalled or has no lead).
+ */
+export const PROJECT_DUTY_TEMPLATES = [
+  "reminder.confirm", "reminder.start", "reminder.measure", "reminder.lead", "reminder.invite", "reminder.draft",
+  "reminder.stalled", "reminder.vacant",
+] as const;

@@ -5,45 +5,97 @@
 import { useState, useTransition } from "react";
 import { directoryStatus } from "@/features/connectors/status";
 import type { DirectorySourceKind } from "@/features/directory";
+import type { T } from "@/i18n";
 import { useFormat, useT } from "@/i18n/client";
 import { runDirectoryNowAction, setDirectoryAction } from "@/server/actions/directory-admin";
 import { saveSuccessFactorsAction, testSuccessFactorsAction, type SuccessFactorsTestState } from "@/server/actions/successfactors-admin";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
-import { CODE_KEY } from "./codes";
 import { ConnectorCard, STATUS_KEY, type Note } from "./ConnectorCard";
+import { ActionNote, LineIcon, SecretState, TestAndSave, TextField } from "./ConnectorParts";
 import { Row } from "./Row";
 import { Switch } from "./Switch";
 import type { DirectoryBlockView } from "@/features/admin/connector-views";
 import c from "./Connectors.module.css";
 
 const TreeIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v4M6 16v-2h12v2" /></svg>
+  <LineIcon>
+    <rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" />
+    <path d="M12 8v4M6 16v-2h12v2" />
+  </LineIcon>
 );
+
+/** The answer of the connection test in one line. */
+function testLineOf(t: T, test: SuccessFactorsTestState): string {
+  if (test.ok) return t("adminConnectors.sfTestOk");
+  const why = test.detail === "not configured" ? t("adminConnectors.sfTestNotConfigured") : test.detail;
+  return `${t("adminConnectors.sfTestFailed")}: ${why}`;
+}
+
+type Credentials = DirectoryBlockView["successFactors"] & { privateKey: string };
+
+/** The SuccessFactors sign-in: host, company, client, API user and the private key. */
+function SuccessFactorsFields({ form, set, keySet, readOnly }: {
+  form: Credentials; set: (k: keyof Credentials, v: string) => void; keySet: boolean; readOnly: boolean;
+}) {
+  const t = useT();
+  const off = { disabled: readOnly };
+  return (
+    <>
+      <h3 className={c.sub}>{t("adminConnectors.sfTitle")}</h3>
+      <TextField id="sf-host" label={t("adminConnectors.sfHost")} hint={t("adminConnectors.sfHostHint")} data-testid="console-connectors-sf-host"
+        value={form.apiHost} onText={(v) => set("apiHost", v)} {...off} />
+      <TextField id="sf-company" label={t("adminConnectors.sfCompanyId")} value={form.companyId} onText={(v) => set("companyId", v)} {...off} />
+      <TextField id="sf-client" label={t("adminConnectors.sfClientId")} value={form.clientId} onText={(v) => set("clientId", v)} {...off} />
+      <TextField id="sf-user" label={t("adminConnectors.sfApiUser")} value={form.apiUserId} onText={(v) => set("apiUserId", v)} {...off} />
+      <Row id="sf-key" label={t("adminConnectors.sfKey")} hint={t("adminConnectors.sfKeyHint")}>
+        <span className={c.secret}>
+          <textarea className={c.input} id="sf-key" rows={4} data-testid="console-connectors-sf-key-input" value={form.privateKey}
+            onChange={(e) => set("privateKey", e.target.value)} autoComplete="off" spellCheck={false} {...off} />
+          <SecretState set={keySet} testId="console-connectors-sf-key" />
+        </span>
+      </Row>
+    </>
+  );
+}
 
 export function DirectoryBlock({ view, readOnly }: { view: DirectoryBlockView; readOnly: boolean }) {
   const t = useT();
   const f = useFormat();
   const [source, setSource] = useState<DirectorySourceKind>(view.source);
-  const [form, setForm] = useState({ ...view.successFactors, privateKey: "" });
+  const [form, setForm] = useState<Credentials>({ ...view.successFactors, privateKey: "" });
   const [note, setNote] = useState<ConsoleConnectorState | null>(null);
   const [test, setTest] = useState<SuccessFactorsTestState | null>(null);
   const [pending, start] = useTransition();
   const off = pending || readOnly;
   const status = directoryStatus(view);
   const sf = source === "successfactors";
-  const set = (k: keyof typeof form, v: string) => setForm((s) => ({ ...s, [k]: v }));
+  const set = (k: keyof Credentials, v: string) => setForm((s) => ({ ...s, [k]: v }));
   const act = (fn: () => Promise<ConsoleConnectorState>) => { setNote(null); start(async () => setNote(await fn())); };
   const when = (iso: string | null) => (iso ? f.date(iso, "dateTime") : t("adminConnectors.never"));
   const notes: Note[] = [];
   if (status === "off") notes.push({ tone: "plain", text: t("adminConnectors.dirOffLine") });
-  if (view.lastError) notes.push({ tone: "error", text: `${t("adminConnectors.dirLastError")}: ${view.lastError}` }, { tone: "plain", text: t("adminConnectors.dirWaits") });
+  if (view.lastError) {
+    const lastError = `${t("adminConnectors.dirLastError")}: ${view.lastError}`;
+    notes.push({ tone: "error", text: lastError }, { tone: "plain", text: t("adminConnectors.dirWaits") });
+  }
   if (sf && !view.vault) notes.push({ tone: "warn", text: t("adminConnectors.errNoVault") });
-  const testLine = test === null ? null : test.ok ? t("adminConnectors.sfTestOk") : `${t("adminConnectors.sfTestFailed")}: ${test.detail === "not configured" ? t("adminConnectors.sfTestNotConfigured") : test.detail}`;
+  const choose = (picked: string) => {
+    const next = picked === "successfactors" ? "successfactors" : "graph";
+    setSource(next);
+    act(() => setDirectoryAction(view.on, next));
+  };
+  const tryOut = () => { setNote(null); start(async () => setTest(await testSuccessFactorsAction())); };
+  const save = async () => {
+    const r = await saveSuccessFactorsAction(form);
+    if (r.ok) set("privateKey", "");
+    return r;
+  };
+  const name = t("adminConnectors.dirTitle");
   return (
     <ConnectorCard
-      id="directory" testId="console-connectors-directory" icon={<TreeIcon />} title={t("adminConnectors.dirTitle")}
+      id="directory" testId="console-connectors-directory" icon={<TreeIcon />} title={name}
       status={status} statusLabel={t(STATUS_KEY[status])} lede={t("adminConnectors.dirLede")} notes={notes}
-      toggle={<Switch on={view.on} label={t("adminConnectors.switchLabel", { name: t("adminConnectors.dirTitle") })} testId="console-connectors-directory-switch"
+      toggle={<Switch on={view.on} label={t("adminConnectors.switchLabel", { name })} testId="console-connectors-directory-switch"
         disabled={off} onChange={(next) => act(() => setDirectoryAction(next, source))} />}
       factsTitle={t("adminConnectors.readsTitle")}
       facts={[
@@ -53,7 +105,7 @@ export function DirectoryBlock({ view, readOnly }: { view: DirectoryBlockView; r
       <div className={c.fields}>
         <Row id="dir-source" label={t("adminConnectors.dirSource")}>
           <select className={c.input} id="dir-source" data-testid="console-connectors-directory-source" value={source} disabled={off}
-            onChange={(e) => { const next = e.target.value === "successfactors" ? "successfactors" : "graph"; setSource(next); act(() => setDirectoryAction(view.on, next)); }}>
+            onChange={(e) => choose(e.target.value)}>
             <option value="graph">{t("adminConnectors.dirSourceGraph")}</option>
             <option value="successfactors">{t("adminConnectors.dirSourceSuccessfactors")}</option>
           </select>
@@ -62,40 +114,20 @@ export function DirectoryBlock({ view, readOnly }: { view: DirectoryBlockView; r
       </div>
       {sf ? (
         <div className={c.fields} data-testid="console-connectors-directory-credentials">
-          <h3 className={c.sub}>{t("adminConnectors.sfTitle")}</h3>
-          <Row id="sf-host" label={t("adminConnectors.sfHost")} hint={t("adminConnectors.sfHostHint")}>
-            <input className={c.input} id="sf-host" data-testid="console-connectors-sf-host" value={form.apiHost} disabled={readOnly} onChange={(e) => set("apiHost", e.target.value)} autoComplete="off" />
-          </Row>
-          <Row id="sf-company" label={t("adminConnectors.sfCompanyId")}>
-            <input className={c.input} id="sf-company" value={form.companyId} disabled={readOnly} onChange={(e) => set("companyId", e.target.value)} autoComplete="off" />
-          </Row>
-          <Row id="sf-client" label={t("adminConnectors.sfClientId")}>
-            <input className={c.input} id="sf-client" value={form.clientId} disabled={readOnly} onChange={(e) => set("clientId", e.target.value)} autoComplete="off" />
-          </Row>
-          <Row id="sf-user" label={t("adminConnectors.sfApiUser")}>
-            <input className={c.input} id="sf-user" value={form.apiUserId} disabled={readOnly} onChange={(e) => set("apiUserId", e.target.value)} autoComplete="off" />
-          </Row>
-          <Row id="sf-key" label={t("adminConnectors.sfKey")} hint={t("adminConnectors.sfKeyHint")}>
-            <span className={c.secret}>
-              <textarea className={c.input} id="sf-key" rows={4} data-testid="console-connectors-sf-key-input" value={form.privateKey} disabled={readOnly}
-                onChange={(e) => set("privateKey", e.target.value)} autoComplete="off" spellCheck={false} />
-              <span className={c.hint} data-testid="console-connectors-sf-key">{t(view.key === "set" ? "adminConnectors.set" : "adminConnectors.notSet")}</span>
-            </span>
-          </Row>
+          <SuccessFactorsFields form={form} set={set} keySet={view.key === "set"} readOnly={readOnly} />
           <div className={c.foot}>
-            <button type="button" className={c.btn} data-testid="console-connectors-sf-test" disabled={off} onClick={() => { setNote(null); start(async () => setTest(await testSuccessFactorsAction())); }}>{t("adminConnectors.sfTest")}</button>
-            <button type="button" className={c.primary} data-testid="console-connectors-sf-save" disabled={off} onClick={() => act(async () => {
-              const r = await saveSuccessFactorsAction(form);
-              if (r.ok) set("privateKey", "");
-              return r;
-            })}>{pending ? t("adminConnectors.working") : t("adminConnectors.save")}</button>
+            <TestAndSave testLabel={t("adminConnectors.sfTest")} testId="console-connectors-sf" disabled={off} pending={pending}
+              onTest={tryOut} onSave={() => act(save)} />
           </div>
-          {testLine ? <p className={c.status} data-tone={test?.ok ? undefined : "error"} role="status" data-testid="console-connectors-sf-test-result">{testLine}</p> : null}
+          {test ? (
+            <p className={c.status} data-tone={test.ok ? undefined : "error"} role="status" data-testid="console-connectors-sf-test-result">
+              {testLineOf(t, test)}
+            </p>
+          ) : null}
         </div>
       ) : null}
       <div className={c.foot}>
-        {note && !note.ok ? <p className={c.status} data-tone="error" role="alert">{t(CODE_KEY[note.error])}{note.detail ? ` ${note.detail}` : ""}</p> : null}
-        {note?.ok ? <p className={c.status} role="status">{t("adminConnectors.saved")}</p> : null}
+        <ActionNote note={note} />
       </div>
       <div className={c.sync}>
         <span data-testid="console-connectors-directory-on">
@@ -104,7 +136,11 @@ export function DirectoryBlock({ view, readOnly }: { view: DirectoryBlockView; r
           {" · "}{t("adminConnectors.dirLastOk")}: {when(view.lastOkAt)}
           <br /><span data-testid="console-connectors-directory-counts">{t("adminConnectors.dirCounts", { ...view.counts })}</span>
         </span>
-        {view.on ? <button type="button" className={c.btn} data-testid="console-connectors-directory-run-now" disabled={off} onClick={() => act(runDirectoryNowAction)}>{t("adminConnectors.dirRunNow")}</button> : null}
+        {view.on ? (
+          <button type="button" className={c.btn} data-testid="console-connectors-directory-run-now" disabled={off} onClick={() => act(runDirectoryNowAction)}>
+            {t("adminConnectors.dirRunNow")}
+          </button>
+        ) : null}
       </div>
       <span className={c.hint}>{t("adminConnectors.dirHint")}</span>
     </ConnectorCard>

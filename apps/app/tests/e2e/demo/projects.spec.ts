@@ -101,7 +101,7 @@ test("a lead plans, runs and measures a project; no reward is due on unconfirmed
 
   await test.step("the lead finds P-4, in Planning, on the Overview", async () => {
     await page.getByRole("link", { name: "Projects", exact: true }).click();
-    // The Overview list (flag overviewList, on for demo companies): one row per idea or project.
+    // The Overview list (flag overviewList, on for demo companies): one row per project.
     const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: /P-4 Second deburring bench/ }) });
     await expect(row).toContainText("Planning");
     await expect(row).toContainText("Your move");

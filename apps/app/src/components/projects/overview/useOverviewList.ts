@@ -77,7 +77,7 @@ export function useOverviewList(items: OverviewItem[]) {
     if (d === 1) return t("projects.ovYesterday");
     return d < 14 ? t("projects.ovDaysAgo", { count: d }) : f(day);
   };
-  const ctx: RowCtx = { t, f, today: S.day, locale, q, ago, href, pop, toggle, setPop, open, copy, copied, prefs, setPrefs, items, setPerson, personLink: (userId) => (userId && tenant.personLinks?.[userId] ? "/people/" + encodeURIComponent(userId) : null) };
+  const ctx: RowCtx = { t, f, locale, q, ago, href, pop, toggle, setPop, open, copy, copied, prefs, setPrefs, items, setPerson, personLink: (userId) => (userId && tenant.personLinks?.[userId] ? "/people/" + encodeURIComponent(userId) : null) };
 
   return { show, setShow, q, setQ, person, setPerson, setPrefs, searchRef, view, counts, shown, ctx };
 }
