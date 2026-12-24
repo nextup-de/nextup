@@ -2,7 +2,8 @@
 // The NextUp AI side chat on a project's pages (Paper "Project · AI side chat", v2): closed, a tab on the right
 // edge shows a corner of the NextUp star like an arrow to pull; on hover the tab comes out a little further.
 // Open, the chat is a column on the right, flush with the screen edge, and the page makes room for it.
-// UI only for now: only open and close work; the suggestions, Attach and Send do nothing yet (PROJECT-AI-FOR-KEVIN.txt).
+// A stand-in on a project: only open and close work. The suggestions, Attach and Send do nothing: no server action answers them and no
+// event keeps the messages. The idea page's chat (`panel` below) does answer.
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { ProjectAiPanel } from "./ProjectAiPanel";
