@@ -1,8 +1,6 @@
 // The MET readers: the wait ledger's inputs from the CaseView projection and the event log, and the
 // Dashboard's numbers on top of them. Every query names the company at the top level. No user name or handle
 // is selected; the raiser is only ever an opaque key that is counted. Nothing here reads a model value.
-import { createHash } from "node:crypto";
-import type { CaseEvent } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { DEMO_CLOCK, type ClockSpec } from "@/features/clock";
 import { dateOfWorkday } from "@/features/clock/calendar";
@@ -23,11 +21,9 @@ import { loadSeats } from "@/lib/db/holders";
 import { loadMembers } from "@/lib/db/knowledge";
 import { companyDay, loadLog } from "@/lib/db/events";
 import { loadCompanyRules } from "@/lib/db/rules";
-import { asRecord } from "@/lib/utils/guards";
+import { answerCounts, asEvent, caseAnswers, ledgerCases, raisedDays } from "./metrics-ledger";
 
 export type DashboardInput = { unitId: string | null; kind: "30d" | "quarter" | "golive" };
-
-const minOf = (a: number | null, b: number): number => (a === null || b < a ? b : a);
 
 /** The company's clock and today, as the rest of the app reads them. */
 async function clockOf(companyId: string): Promise<{ clock: ClockSpec; today: number; stage: string }> {
@@ -37,18 +33,30 @@ async function clockOf(companyId: string): Promise<{ clock: ClockSpec; today: nu
   return { clock: { mode: "workdays", calendar }, today: companyDay(company, calendar, new Date()), stage: company.stage };
 }
 
-async function orgOf(companyId: string): Promise<{ org: MetricsOrg; unitOfRole: Map<string, string>; seatsOfUser: Map<string, string>; unitOfMember: Map<string, string> }> {
+type Org = { org: MetricsOrg; unitOfRole: Map<string, string>; seatsOfUser: Map<string, string>; unitOfMember: Map<string, string> };
+
+async function orgOf(companyId: string): Promise<Org> {
   const db = getDb();
   const [units, roles, holders] = await Promise.all([
     // small table: one company's structure (units, roles) stays in the hundreds
-    db.orgUnit.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, name: true, parentId: true, headcount: true } }),
+    db.orgUnit.findMany({
+      where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, name: true, parentId: true, headcount: true },
+    }),
     // small table: one company's roles
     db.orgRole.findMany({ where: { companyId }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, title: true, orgUnitId: true } }),
-    readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, roleId: true, userId: true }, ...page }), byId),
+    readAll(
+      (page) => db.orgRoleHolder.findMany({
+        where: { companyId, userId: { not: null } }, orderBy: [{ sort: "asc" }, { id: "asc" }], select: { id: true, roleId: true, userId: true }, ...page,
+      }),
+      byId,
+    ),
   ]);
-  const active = new Set(
-    (await readAll((page) => db.user.findMany({ where: { companyId, active: true, id: { in: holders.flatMap((h) => (h.userId ? [h.userId] : [])) } }, orderBy: { id: "asc" }, select: { id: true }, ...page }), byId)).map((u) => u.id),
+  const holderIds = holders.flatMap((h) => (h.userId ? [h.userId] : []));
+  const activeUsers = await readAll(
+    (page) => db.user.findMany({ where: { companyId, active: true, id: { in: holderIds } }, orderBy: { id: "asc" }, select: { id: true }, ...page }),
+    byId,
   );
+  const active = new Set(activeUsers.map((u) => u.id));
   const unitOfRole = new Map(roles.map((r) => [r.id, r.orgUnitId]));
   // People without a seat count in the unit their department names.
   const unitOfMember = new Map((await loadMembers(companyId)).flatMap((m) => (m.unitId ? [[m.userId, m.unitId] as const] : [])));
@@ -109,7 +117,15 @@ export async function ledgerInputs(companyId: string, period: Period, projects?:
     db.routingRule.findMany({ where: { companyId }, select: { key: true, ownerRoleId: true } }),
   ]);
   const ev = (types: string[]) =>
-    readAll((page) => db.caseEvent.findMany({ where: { companyId, type: { in: types } }, orderBy: { seq: "asc" }, select: { id: true, type: true, day: true, targetId: true, payload: true }, ...page }), byId);
+    readAll(
+      (page) => db.caseEvent.findMany({
+        where: { companyId, type: { in: types } },
+        orderBy: { seq: "asc" },
+        select: { id: true, type: true, day: true, targetId: true, payload: true },
+        ...page,
+      }),
+      byId,
+    );
   const [raised, answers, handed, due, overrides] = await Promise.all([
     ev(["case.raised"]),
     ev(["case.decided", "case.asked"]),
@@ -118,93 +134,18 @@ export async function ledgerInputs(companyId: string, period: Period, projects?:
     ev(["case.override"]),
   ]);
 
-  const raisedDay = new Map<string, number>();
-  for (const e of raised) if (e.targetId && !raisedDay.has(e.targetId)) raisedDay.set(e.targetId, e.day);
-
-  type Acc = {
-    response: number | null; reasoned: number | null; decided: { day: number; yes: boolean; project: boolean; reasoned: boolean } | null; escalated: number | null;
-  };
-  const acc = new Map<string, Acc>();
-  const of = (id: string): Acc => {
-    let a = acc.get(id);
-    if (!a) acc.set(id, (a = { response: null, reasoned: null, decided: null, escalated: null }));
-    return a;
-  };
-  const facts: LedgerFacts = { answers: { yes: 0, yesProject: 0, question: 0, handed: 0, no: 0 }, override: { proposed: 0, overridden: 0, rate: null } };
-  const inPeriod = (day: number) => day >= period.from && day <= period.to;
-
-  for (const e of answers) {
-    const p = asRecord(e.payload);
-    const a = e.targetId ? of(e.targetId) : null;
-    if (a) a.response = minOf(a.response, e.day);
-    if (e.type === "case.asked") {
-      if (inPeriod(e.day)) facts.answers.question++;
-      continue;
-    }
-    const reasoned = typeof p.reason === "string" && p.reason.trim() !== "";
-    const yes = p.answer === "yes";
-    const project = yes && typeof p.projectId === "string" && p.projectId !== "";
-    if (a) {
-      if (reasoned) a.reasoned = minOf(a.reasoned, e.day);
-      if (!a.decided && (yes || p.answer === "no")) a.decided = { day: e.day, yes, project, reasoned };
-    }
-    if (inPeriod(e.day)) {
-      if (!yes) facts.answers.no++;
-      else if (project) facts.answers.yesProject++;
-      else facts.answers.yes++;
-    }
-  }
-  for (const e of handed) {
-    if (inPeriod(e.day)) facts.answers.handed++;
-    if (e.targetId && asRecord(e.payload).why === "deadline") {
-      const a = of(e.targetId);
-      a.escalated = minOf(a.escalated, e.day);
-    }
-  }
-  for (const e of due) {
-    if (e.targetId && asRecord(e.payload).kind === "deadline") {
-      const a = of(e.targetId);
-      a.escalated = minOf(a.escalated, e.day);
-    }
-  }
-
-  const asEvent = (e: { type: string; day: number; targetId: string | null; payload: unknown }): CaseEvent => ({
-    id: "", ts: 0, actor: "", type: e.type as CaseEvent["type"], day: e.day, target: e.targetId, payload: asRecord(e.payload) as CaseEvent["payload"],
+  const cases = ledgerCases(companyId, period, views, {
+    raisedDay: raisedDays(raised), answers: caseAnswers({ answers, handed, due }),
+    ownerRole: new Map(routes.map((r) => [r.key, r.ownerRoleId])), unitOfRole, seatsOfUser, unitOfMember,
   });
-  facts.override = overrideRate([...raised, ...overrides].map(asEvent), period.from, period.to);
-
-  const ownerRole = new Map(routes.map((r) => [r.key, r.ownerRoleId]));
-  const cases: LedgerCase[] = [];
-  for (const v of views) {
-    const raisedAt = raisedDay.get(v.caseId);
-    if (raisedAt === undefined) continue;
-    if (!(v.open || v.lastDay >= period.from || raisedAt <= period.to)) continue;
-    const a = acc.get(v.caseId);
-    const routeRole = v.routeId ? ownerRole.get(v.routeId) : undefined;
-    const caseRole = routeRole ?? v.assigneeRoleId;
-    const raiserRole = v.fromUserId ? seatsOfUser.get(v.fromUserId) : undefined;
-    cases.push({
-      caseId: v.caseId,
-      kind: v.kind === "idea" ? "idea" : "problem",
-      status: v.status,
-      open: v.open,
-      unitId: caseRole ? unitOfRole.get(caseRole) ?? null : null,
-      roleId: v.assigneeRoleId,
-      raisedDay: raisedAt,
-      firstResponseDay: a?.response ?? null,
-      firstReasonedAnswerDay: a?.reasoned ?? null,
-      decidedDay: a?.decided?.day ?? null,
-      decision: a?.decided ? (a.decided.yes ? "yes" : "no") : null,
-      withProject: a?.decided?.project ?? false,
-      reasoned: a?.decided?.reasoned ?? false,
-      dueDay: v.dueDay,
-      lastDay: v.lastDay,
-      escalatedDay: a?.escalated ?? null,
-      raiserKey: v.fromUserId ? createHash("sha256").update(companyId + ":" + v.fromUserId).digest("hex").slice(0, 16) : null,
-      raiserUnitId: raiserRole ? unitOfRole.get(raiserRole) ?? null : v.fromUserId ? unitOfMember.get(v.fromUserId) ?? null : null,
-    });
-  }
-  return { cases, facts, org, promiseDays: rules.promiseDays, today, demoClock: clock.mode === "demo", hourCostEur: rules.hourCostEur ?? null, ...projectFacts(await (projects ?? reducedProjects(companyId)), cases) };
+  const facts: LedgerFacts = {
+    answers: answerCounts({ answers, handed }, period),
+    override: overrideRate([...raised, ...overrides].map(asEvent), period.from, period.to),
+  };
+  return {
+    cases, facts, org, promiseDays: rules.promiseDays, today, demoClock: clock.mode === "demo", hourCostEur: rules.hourCostEur ?? null,
+    ...projectFacts(await (projects ?? reducedProjects(companyId)), cases),
+  };
 }
 
 /**
@@ -216,7 +157,10 @@ function projectFacts(projects: ReducedProject[] | null, cases: LedgerCase[]): P
   if (!projects) return { stalled: [], projects: [] };
   const unitOfCase = new Map(cases.map((c) => [c.caseId, c.unitId]));
   const raiserUnitOf = new Map(cases.map((c) => [c.caseId, c.raiserUnitId]));
-  return { stalled: stalledOf(projects, (id) => unitOfCase.get(id) ?? null), projects: kpiProjectsOf(projects, (id) => raiserUnitOf.get(id) ?? null) };
+  return {
+    stalled: stalledOf(projects, (id) => unitOfCase.get(id) ?? null),
+    projects: kpiProjectsOf(projects, (id) => raiserUnitOf.get(id) ?? null),
+  };
 }
 
 /** The company's projects from its whole log, reduced once; null when the company has no seed. */
@@ -226,7 +170,9 @@ export async function reducedProjects(companyId: string): Promise<ReducedProject
   return seed ? reduce({ ...seed, seats }, log).projects : null;
 }
 
-const NO_FACTS: LedgerFacts = { answers: { yes: 0, yesProject: 0, question: 0, handed: 0, no: 0 }, override: { proposed: 0, overridden: 0, rate: null } };
+const NO_FACTS: LedgerFacts = {
+  answers: { yes: 0, yesProject: 0, question: 0, handed: 0, no: 0 }, override: { proposed: 0, overridden: 0, rate: null },
+};
 
 export async function dashboardData(companyId: string, input: DashboardInput): Promise<DashboardData> {
   const [{ clock, today, stage }, baseline] = await Promise.all([clockOf(companyId), loadBaseline(companyId)]);
@@ -245,8 +191,9 @@ export async function dashboardData(companyId: string, input: DashboardInput): P
     ...now, cases: scope.cases, facts: input.unitId === null ? now.facts : NO_FACTS,
     stalled: inScope === null ? now.stalled : now.stalled.filter((s) => s.unitId !== null && inScope.has(s.unitId)),
   };
-  const scopedBefore =
-    baseline && before ? { period: { from: baseline.fromDay, to: baseline.toDay }, input: { ...before, cases: scopeCases(before, input.unitId).cases } } : null;
+  const scopedBefore = baseline && before
+    ? { period: { from: baseline.fromDay, to: baseline.toDay }, input: { ...before, cases: scopeCases(before, input.unitId).cases } }
+    : null;
   const ledger = waitLedger(scoped, period, scopedBefore, baseline?.imported ?? {});
 
   const dates = clock.mode === "workdays" && period.from >= 1 && period.to >= 1;
@@ -266,6 +213,8 @@ export async function dashboardData(companyId: string, input: DashboardInput): P
     aiOff: ai.settings.choice === "off",
     demoClock: now.demoClock,
     // What confirmed results save, in the same unit scope; nothing while the scope is too small to show.
-    saved: scope.hidden ? null : savedPerYear(now.projects ?? [], period, inScope === null ? null : (u) => u !== null && inScope.has(u), now.hourCostEur ?? null),
+    saved: scope.hidden
+      ? null
+      : savedPerYear(now.projects ?? [], period, inScope === null ? null : (u) => u !== null && inScope.has(u), now.hourCostEur ?? null),
   };
 }

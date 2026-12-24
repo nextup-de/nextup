@@ -31,7 +31,11 @@ export type ImportMessage = Extract<MessageKey, `settingsImport.err${string}`>;
 /** `line` 0 and `column` "" for an error that belongs to the whole file. */
 export type CsvError = { file: FileKind; line: number; column: string; message: ImportMessage; values?: Record<string, string | number> };
 
-export type MemberRow = { id: string; name: string; email: string; dept: string; role: string; locale: string | null; active: boolean; /** An IT console admin: an import never changes their role. */ isStackAdmin?: boolean };
+export type MemberRow = {
+  id: string; name: string; email: string; dept: string; role: string; locale: string | null; active: boolean;
+  /** An IT console admin: an import never changes their role. */
+  isStackAdmin?: boolean;
+};
 export type Current = Knowledge & { members: MemberRow[] };
 export type RoleRef = { unitKey: string; title: string };
 
@@ -40,7 +44,9 @@ export type RolePlan = {
   op: "add" | "change"; line: number; unitKey: string; title: string; reportsTo: RoleRef | null;
   decides: string[]; spendLimitEur: number | null; seats: number | null;
 };
-export type MemberPlan = { op: "add" | "change"; line: number; name: string; email: string; dept: string; role: string; locale: string | null; seat: RoleRef | null };
+export type MemberPlan = {
+  op: "add" | "change"; line: number; name: string; email: string; dept: string; role: string; locale: string | null; seat: RoleRef | null;
+};
 export type RoutePlan = { op: "add" | "change"; line: number; key: string; keywords: string[]; owner: RoleRef };
 
 export type Plan = {
@@ -78,7 +84,10 @@ export function checkStructureCsv(files: StructureFiles, current: Current): Chec
   const fail: Fail = (file, line, column, message, values) =>
     errors.push({ file, line, column, message, ...(values ? { values } : {}) });
   const c: Check = { current, plan, errors, fail };
-  const tables = { units: readTable(c, files, "units"), roles: readTable(c, files, "roles"), members: readTable(c, files, "members"), routes: readTable(c, files, "routes") };
+  const tables = {
+    units: readTable(c, files, "units"), roles: readTable(c, files, "roles"),
+    members: readTable(c, files, "members"), routes: readTable(c, files, "routes"),
+  };
   const unitKeys = checkUnits(c, tables.units);
   const roles = checkRoles(c, tables.roles, unitKeys);
   checkMembers(c, tables.members, roles);
@@ -115,7 +124,9 @@ function readTable({ plan, fail }: Check, files: StructureFiles, kind: FileKind)
 }
 
 /** Duplicate keys inside one file. */
-function unique<T extends { line: number }>({ fail }: Check, kind: FileKind, column: string, rows: T[], id: (r: T) => string, show: (r: T) => string) {
+function unique<T extends { line: number }>(
+  { fail }: Check, kind: FileKind, column: string, rows: T[], id: (r: T) => string, show: (r: T) => string,
+) {
   const seen = new Map<string, number>();
   for (const r of rows) {
     const k = id(r);
@@ -205,7 +216,8 @@ function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleI
   if (table?.ok) {
     const rows = table.rows;
     for (const r of rows) roleRefs.add(roleId({ unitKey: r.get("unit_key"), title: r.get("title") }));
-    unique(c, "roles", "title", rows, (r) => roleId({ unitKey: r.get("unit_key"), title: r.get("title") }), (r) => `${r.get("unit_key")} / ${r.get("title")}`);
+    const refOf = (r: Row): RoleRef => ({ unitKey: r.get("unit_key"), title: r.get("title") });
+    unique(c, "roles", "title", rows, (r) => roleId(refOf(r)), (r) => `${r.get("unit_key")} / ${r.get("title")}`);
     const valid: RolePlan[] = [];
     for (const r of rows) {
       const unitKey = r.get("unit_key");
@@ -218,7 +230,9 @@ function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleI
       if (!unitKeys.has(unitKey)) fail("roles", r.line, "unit_key", "settingsImport.errUnitUnknown", { key: unitKey });
       if (title.length < 1 || title.length > 120) fail("roles", r.line, "title", "settingsImport.errLength");
       if (!bu !== !bt) fail("roles", r.line, bu ? "reports_to_title" : "reports_to_unit_key", "settingsImport.errReportsPair");
-      else if (bu && !roleRefs.has(roleId({ unitKey: bu, title: bt }))) fail("roles", r.line, "reports_to_title", "settingsImport.errReportsUnknown", { value: `${bu} / ${bt}` });
+      else if (bu && !roleRefs.has(roleId({ unitKey: bu, title: bt }))) {
+        fail("roles", r.line, "reports_to_title", "settingsImport.errReportsUnknown", { value: `${bu} / ${bt}` });
+      }
       const seatN = seats === "" ? null : integer(seats, 1000);
       if (seats !== "" && seatN === null) fail("roles", r.line, "seats", "settingsImport.errNumber", { value: seats });
       const spendN = spend === "" ? null : integer(spend, 1_000_000_000);
@@ -263,53 +277,77 @@ function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleI
   return { roleRefs, curRoleRefById };
 }
 
-function checkMembers(c: Check, table: Table | null, { roleRefs, curRoleRefById }: RoleIndex) {
-  const { current, plan, errors, fail } = c;
-  const curByEmail = new Map(current.members.map((m) => [m.email.toLowerCase(), m]));
+type Row = Table["rows"][number];
+type MemberCells = Omit<MemberPlan, "op" | "line" | "locale"> & { lang: string };
+
+/** One row of the members file. The email is compared in lower case; `seat` is null unless both of its cells are filled. */
+function memberCells(r: Row): MemberCells {
+  const unitKey = r.get("seat_unit_key"), title = r.get("seat_role_title");
+  return {
+    name: r.get("name"), email: r.get("email").toLowerCase(), role: r.get("app_role"), lang: r.get("language"), dept: r.get("department"),
+    seat: unitKey && title ? { unitKey, title } : null,
+  };
+}
+
+/** The seat of a row: both cells or none, a role that exists, and nobody who has left gets one. */
+function checkSeat({ fail }: Check, r: Row, seat: RoleRef | null, cur: MemberRow | undefined, roleRefs: ReadonlySet<string>) {
+  if (!seat) {
+    const half = r.get("seat_unit_key") ? "seat_role_title" : r.get("seat_role_title") ? "seat_unit_key" : null;
+    if (half) fail("members", r.line, half, "settingsImport.errSeatPair");
+  } else if (!roleRefs.has(roleId(seat))) {
+    fail("members", r.line, "seat_role_title", "settingsImport.errSeatUnknown", { value: `${seat.unitKey} / ${seat.title}` });
+  } else if (cur && !cur.active) fail("members", r.line, "email", "settingsImport.errInactive");
+}
+
+/** True when nothing in the row is wrong; everything that is, is reported. */
+function memberRowOk(c: Check, r: Row, m: MemberCells, cur: MemberRow | undefined, roleRefs: ReadonlySet<string>): boolean {
+  const { errors, fail } = c;
+  const before = errors.length;
+  if (m.name.length < 1 || m.name.length > 120) fail("members", r.line, "name", "settingsImport.errLength");
+  if (!EMAIL.test(m.email) || m.email.length > 200) fail("members", r.line, "email", "settingsImport.errEmail", { value: r.get("email") });
+  if (m.role !== "" && !["member", "leader", "manager"].includes(m.role)) fail("members", r.line, "app_role", "settingsImport.errAppRole");
+  if (m.lang !== "" && !["de", "en"].includes(m.lang)) fail("members", r.line, "language", "settingsImport.errLanguage");
+  if (m.dept.length > 120) fail("members", r.line, "department", "settingsImport.errLength");
+  checkSeat(c, r, m.seat, cur, roleRefs);
+  if (cur?.isStackAdmin && m.role !== "" && m.role !== cur.role) fail("members", r.line, "app_role", "settingsImport.errConsoleAdmin");
+  return errors.length === before;
+}
+
+/** The seats each user holds now. */
+function seatsNow(current: Current, curRoleRefById: ReadonlyMap<string, RoleRef>): Map<string, Set<string>> {
   const seatOfUser = new Map<string, Set<string>>();
   for (const h of current.holders) {
     const ref = curRoleRefById.get(h.roleId);
     if (h.userId && ref) seatOfUser.set(h.userId, (seatOfUser.get(h.userId) ?? new Set()).add(roleId(ref)));
   }
-  if (table?.ok) {
-    const rows = table.rows;
-    unique(c, "members", "email", rows, (r) => r.get("email").toLowerCase(), (r) => r.get("email"));
-    const demoted: number[] = [];
-    let managers = current.members.filter((m) => m.active && m.role === "manager").length;
-    for (const r of rows) {
-      const name = r.get("name");
-      const email = r.get("email").toLowerCase();
-      const role = r.get("app_role");
-      const lang = r.get("language");
-      const su = r.get("seat_unit_key");
-      const st = r.get("seat_role_title");
-      const dept = r.get("department");
-      const before = errors.length;
-      if (name.length < 1 || name.length > 120) fail("members", r.line, "name", "settingsImport.errLength");
-      if (!EMAIL.test(email) || email.length > 200) fail("members", r.line, "email", "settingsImport.errEmail", { value: r.get("email") });
-      if (role !== "" && !["member", "leader", "manager"].includes(role)) fail("members", r.line, "app_role", "settingsImport.errAppRole");
-      if (lang !== "" && !["de", "en"].includes(lang)) fail("members", r.line, "language", "settingsImport.errLanguage");
-      if (dept.length > 120) fail("members", r.line, "department", "settingsImport.errLength");
-      const cur = curByEmail.get(email);
-      if (!su !== !st) fail("members", r.line, su ? "seat_role_title" : "seat_unit_key", "settingsImport.errSeatPair");
-      else if (su && !roleRefs.has(roleId({ unitKey: su, title: st }))) fail("members", r.line, "seat_role_title", "settingsImport.errSeatUnknown", { value: `${su} / ${st}` });
-      else if (su && cur && !cur.active) fail("members", r.line, "email", "settingsImport.errInactive");
-      if (cur?.isStackAdmin && role !== "" && role !== cur.role) fail("members", r.line, "app_role", "settingsImport.errConsoleAdmin");
-      if (errors.length > before) continue;
-      const final = role || cur?.role || "member";
-      const wasManager = Boolean(cur?.active && cur.role === "manager");
-      const willManager = (cur ? cur.active : true) && final === "manager";
-      managers += Number(willManager) - Number(wasManager);
-      if (wasManager && !willManager) demoted.push(r.line);
-      const seat = su ? { unitKey: su, title: st } : null;
-      const hasSeat = !seat || (cur && seatOfUser.get(cur.id)?.has(roleId(seat)));
-      const unchanged = cur && cur.name === name && cur.dept === dept && cur.role === final && (cur.locale ?? "") === lang && hasSeat;
-      if (unchanged) { plan.same.members++; continue; }
-      plan.members.push({ op: cur ? "change" : "add", line: r.line, name, email, dept, role: final, locale: lang || null, seat });
-    }
-    // Never leave the company without a manager: nobody could open these settings again.
-    if (managers < 1 && demoted.length) fail("members", demoted[0], "app_role", "settingsImport.errNoManager");
+  return seatOfUser;
+}
+
+function checkMembers(c: Check, table: Table | null, { roleRefs, curRoleRefById }: RoleIndex) {
+  const { current, plan, fail } = c;
+  if (!table?.ok) return;
+  const curByEmail = new Map(current.members.map((m) => [m.email.toLowerCase(), m]));
+  const seatOfUser = seatsNow(current, curRoleRefById);
+  unique(c, "members", "email", table.rows, (r) => r.get("email").toLowerCase(), (r) => r.get("email"));
+  const demoted: number[] = [];
+  let managers = current.members.filter((m) => m.active && m.role === "manager").length;
+  for (const r of table.rows) {
+    const m = memberCells(r);
+    const cur = curByEmail.get(m.email);
+    if (!memberRowOk(c, r, m, cur, roleRefs)) continue;
+    const { name, email, dept, seat, lang } = m;
+    const role = m.role || cur?.role || "member";
+    const wasManager = Boolean(cur?.active && cur.role === "manager");
+    const willManager = (cur ? cur.active : true) && role === "manager";
+    managers += Number(willManager) - Number(wasManager);
+    if (wasManager && !willManager) demoted.push(r.line);
+    const hasSeat = !seat || (cur && seatOfUser.get(cur.id)?.has(roleId(seat)));
+    const unchanged = cur && hasSeat && same([cur.name, cur.dept, cur.role, cur.locale ?? ""], [name, dept, role, lang]);
+    if (unchanged) plan.same.members++;
+    else plan.members.push({ op: cur ? "change" : "add", line: r.line, name, email, dept, role, locale: lang || null, seat });
   }
+  // Never leave the company without a manager: nobody could open these settings again.
+  if (managers < 1 && demoted.length) fail("members", demoted[0], "app_role", "settingsImport.errNoManager");
 }
 
 function checkRoutes(c: Check, table: Table | null, { roleRefs, curRoleRefById }: RoleIndex) {
@@ -325,7 +363,9 @@ function checkRoutes(c: Check, table: Table | null, { roleRefs, curRoleRefById }
       const before = errors.length;
       if (!ROUTE_KEY.test(key)) fail("routes", r.line, "key", "settingsImport.errKeyFormat", { value: key });
       if (keywordsRule(keywords)) fail("routes", r.line, "keywords", "settingsImport.errKeywords");
-      if (!roleRefs.has(roleId(owner))) fail("routes", r.line, "owner_role_title", "settingsImport.errOwnerUnknown", { value: `${owner.unitKey} / ${owner.title}` });
+      if (!roleRefs.has(roleId(owner))) {
+        fail("routes", r.line, "owner_role_title", "settingsImport.errOwnerUnknown", { value: `${owner.unitKey} / ${owner.title}` });
+      }
       if (errors.length > before) continue;
       const cur = curRouteByKey.get(key);
       const curOwner = cur && curRoleRefById.get(cur.ownerRoleId);
@@ -350,7 +390,10 @@ export function structureToCsv(k: Knowledge, members: readonly MemberRow[]): Rec
     units: writeCsv(COLUMNS.units, k.units.map((u) => [u.key, u.name, u.kind, (u.parentId && unitKey.get(u.parentId)) || "", String(u.headcount)])),
     roles: writeCsv(COLUMNS.roles, k.roles.map((r) => {
       const boss = r.reportsToId ? roleRef.get(r.reportsToId) : undefined;
-      return [unitKey.get(r.orgUnitId) ?? "", r.title, boss?.unitKey ?? "", boss?.title ?? "", String(seats.get(r.id) ?? 0), r.spendLimitEur === null ? "" : String(r.spendLimitEur), r.decides.join(";")];
+      const spend = r.spendLimitEur === null ? "" : String(r.spendLimitEur);
+      return [
+        unitKey.get(r.orgUnitId) ?? "", r.title, boss?.unitKey ?? "", boss?.title ?? "", String(seats.get(r.id) ?? 0), spend, r.decides.join(";"),
+      ];
     })),
     members: writeCsv(COLUMNS.members, members.filter((m) => m.active).map((m) => {
       const s = seatOf.get(m.id);
