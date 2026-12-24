@@ -12,7 +12,7 @@ import { appendEventRow } from "@/lib/db/events";
 import { loadLog } from "@/lib/db/events";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 
 let viewer: Viewer | null = null;
 const hooks = vi.hoisted(() => ({ beforeWrite: null as null | (() => Promise<void>), refuseReopen: false }));

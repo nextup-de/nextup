@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/[company]/teams/messages/route";
 import { reduce } from "@/features/cases/reducer";
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/company/parse";
 import { companySeed } from "@/lib/db/companies";

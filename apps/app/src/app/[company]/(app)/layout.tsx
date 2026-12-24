@@ -11,7 +11,7 @@
 import { notFound, redirect } from "next/navigation";
 import { companyPrefix } from "@/features/tenant/urls";
 import { findTenant } from "@/features/tenant";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { getViewerFor } from "@/features/auth/session";
 import { changeMarkFor } from "@/lib/db/viewer-changes";
 import { loadLogFor, membersOfViewer, seedForViewer } from "@/lib/db/viewer-log";

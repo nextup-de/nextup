@@ -20,7 +20,7 @@ vi.mock("@/features/auth/session", () => ({
 }));
 
 const { appendEventAction } = await import("@/server/actions/events");
-const { seedFor } = await import("@/features/demo");
+const { seedFor } = await import("@/server/company-seed");
 
 const db = getDb();
 const SLUG = "reqz-a";

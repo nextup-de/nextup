@@ -11,7 +11,7 @@ import { getViewerFor } from "@/features/auth/session";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { isEnabled } from "@/server/flags";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { notEligible, reopenEvents } from "@/features/projects/stop-choice";

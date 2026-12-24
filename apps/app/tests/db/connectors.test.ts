@@ -6,7 +6,7 @@ import { reduce } from "@/features/cases/reducer";
 import { integrationContext, seal, vaultContext } from "@/features/connectors/vault";
 import { SEED } from "@/features/demo/seed";
 import { toSeedJson } from "@/features/company/parse";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { JIRA_ACTOR } from "@/features/integrations";
 import { getDb } from "@/lib/db/client";
 import { m365SearchOn, saveConnection, setM365Search } from "@/lib/db/connections";

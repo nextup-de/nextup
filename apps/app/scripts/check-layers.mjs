@@ -43,7 +43,6 @@ const ALLOWED = {
   "lib/db/ai.ts": [AI, ["features/ai/settings.ts"]],
   "lib/db/ai-usage.ts": [AI, ["features/ai/budget.ts"]],
 
-  "features/demo/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
   "features/tenant/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
 };
 

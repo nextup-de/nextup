@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { getViewerFor } from "@/features/auth/session";
 import { newId } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { parseKpiCsv, pickForCheck } from "@/features/projects/measure-import";
 import { loadLogAround } from "@/lib/db/events";
 import { z } from "zod";

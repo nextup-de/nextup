@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { ApiV1CaseCreate, CaseRef } from "@nextup/contracts/public";
 import type { EventPayload } from "@/features/cases/events";
 import { raiserDept, stampEvent } from "@/features/cases/stamp";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, hasIdemKey } from "@/lib/db/events";
 import { loadUnitPeople } from "@/lib/db/pseudonymise";

@@ -14,7 +14,7 @@ import type { CaseEventType } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { logFromRows } from "@/features/cases/persist";
 import { open, integrationContext, vaultKey } from "@/features/connectors/vault";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { JIRA_ACTOR, JIRA_SOURCE } from "@/features/integrations";
 import { jiraAccountOf, parseJiraSettings } from "@/features/integrations/jira/settings";
 import { JiraError } from "@/features/integrations/jira/types";
