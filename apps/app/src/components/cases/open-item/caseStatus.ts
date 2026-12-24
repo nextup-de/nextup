@@ -1,5 +1,5 @@
 // What is already in motion on an open case, for the reader of the inbox: the discussion round, or the question that is out.
-import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import type { IdeaProps } from "@/components/cases/IdeaParts";
 import { cameBack } from "@/features/cases/case-actions";
 import type { roundState } from "@/features/cases/discussion";
 import type { ReducedCase } from "@/features/cases/reducer";

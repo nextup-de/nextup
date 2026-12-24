@@ -12,7 +12,7 @@ describe("LNG strings dashboard", () => {
       ...SHARED,
       "src/components/workspace/WorkspaceProvider.tsx",
       "src/components/dashboard/RoleRouter.tsx",
-      "src/components/dashboard/derive.ts",
+      "src/components/workspace/derive.ts",
     ]);
     expect(findings).toEqual([]);
   }, 60_000);

@@ -23,7 +23,7 @@ function usePart<T>(ctx: Context<T | null>, hook: string): T {
 export const useWorkspace = (): Workspace => usePart(WorkspaceCtx, "useWorkspace");
 /** Who is looking and acting. */
 export const useViewer = (): Viewer => usePart(ViewerCtx, "useViewer");
-/** Both together, for the readers in dashboard/derive.ts and the like; the same object until one of the two changes. */
+/** Both together, for the readers in workspace/derive.ts and the like; the same object until one of the two changes. */
 export function useLook(): Look {
   const workspace = useWorkspace(), viewer = useViewer();
   return useMemo(() => ({ ...workspace, ...viewer }), [workspace, viewer]);

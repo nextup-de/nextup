@@ -2,7 +2,7 @@
 // What an opened item is built from (IdeaDetail): its props, and the moves for "Your move". The pieces it draws are
 // one file each beside it: Cites, PersonCard, Blocks, Sources, ScoreRows, AiBrief, FeedBody and the rest.
 import { type BadgeTone, type IdeaBrief, type Person } from "@/features/ideas/brief";
-import { sortMoves, type Moves } from "@/components/inbox/YourMove";
+import { sortMoves, type Moves } from "./YourMove";
 import type { T } from "@/i18n";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { missingRuleApprovals } from "@/features/cases/rule-steps";

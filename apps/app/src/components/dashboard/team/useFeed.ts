@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { useAct, useLook } from "@/components/workspace/contexts";
-import { canOpen, visibleTo } from "@/components/dashboard/derive";
+import { canOpen, visibleTo } from "@/components/workspace/derive";
 import { useCapped } from "@/components/ui/elements";
 import { archiveOf, inView, type ListView } from "@/features/cases/discussion";
 import { deptChips, inDept, inSite, inUnit, siteFilters, sortFeed, isMe as isBacker, unitFilters, type Activity, type FeedSort } from "@/features/cases/feed";

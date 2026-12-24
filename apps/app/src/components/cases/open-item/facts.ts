@@ -1,6 +1,6 @@
 // What an open inbox item says in every state: its head with the badge, the people on the org chart, one line of advice.
 import type { Act, Look, Shell } from "@/components/workspace/types";
-import type { FeedEntry, IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import type { FeedEntry, IdeaProps } from "@/components/cases/IdeaParts";
 import { badgeTone, personFor, type IdeaBrief } from "@/features/ideas/brief";
 import { raisedPhrase } from "@/features/inbox/raised";
 import type { Locale, T } from "@/i18n";

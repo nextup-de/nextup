@@ -6,7 +6,7 @@ import { useWorkspace } from "@/components/workspace/contexts";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import type { ApproverAnswer, WordsKind } from "./useApproverAnswer";
-import styles from "@/components/inbox/YourMove.module.css";
+import styles from "./YourMove.module.css";
 
 /** `from`: who raised the idea; `returns`: a no returns it to them, a reason is all it needs. */
 type FormProps = { a: ApproverAnswer; stepId: string; from: string; returns: boolean };

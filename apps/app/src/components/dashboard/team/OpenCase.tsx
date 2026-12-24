@@ -13,7 +13,7 @@ import { CaseDetailView } from "@/components/dashboard/shared/CaseDetailView";
 import { CasePlanPanel } from "@/components/agent/CasePlanPanel";
 import { ideaPagesId, type useProjectPages } from "@/components/projects/projectPagesPreview";
 import { mayEditIdeaPages } from "@/features/projects/sidebar";
-import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import type { IdeaProps } from "@/components/cases/IdeaParts";
 import { IdeaMove } from "@/components/cases/IdeaMove";
 import { IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaClosed } from "./IdeaClosed";

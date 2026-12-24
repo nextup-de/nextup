@@ -61,7 +61,7 @@ const NONE: CaseActions = {
 const ANY: { id: string; status: "open"; withdrawn: null; merged: null } = { id: "", status: "open", withdrawn: null, merged: null };
 
 /**
- * What the viewer may do on this case page. `mayOpenCase` says whether the viewer may open another case (components/dashboard/derive canOpen):
+ * What the viewer may do on this case page. `mayOpenCase` says whether the viewer may open another case (components/workspace/derive canOpen):
  * the 'Maybe the same as' case is offered only when they may, so a hidden case's title never leaks.
  */
 export function caseActions(

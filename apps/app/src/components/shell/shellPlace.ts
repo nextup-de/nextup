@@ -1,6 +1,6 @@
 // Where a page sits in the shell: its section and tab, whether it belongs to Projects, whose side view it is shown in, and which place of
 // the bar it lights.
-import { ideaHomeOf } from "@/components/dashboard/derive";
+import { ideaHomeOf } from "@/components/workspace/derive";
 import type { Look } from "@/components/workspace/types";
 import { bringsOwnSideView, hasSideView, sectionTabAt, type ProjectsTabKey } from "@/config/nav";
 import { caseIdAt, projectIdAt } from "@/features/projects/sidebar";

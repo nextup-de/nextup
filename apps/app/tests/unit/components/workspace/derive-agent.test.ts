@@ -5,7 +5,7 @@ import { meFor } from "@/features/auth/identity";
 import { agentStateOf } from "@/features/agent/reduce";
 import { inboxCounts, inboxItems } from "@/features/inbox";
 import type { Look } from "@/components/workspace/types";
-import { inboxInputOf, inboxTotal } from "@/components/dashboard/derive";
+import { inboxInputOf, inboxTotal } from "@/components/workspace/derive";
 import { ev, project, SEATS, startedLog, stateOf } from "../../features/agent/fixture";
 
 const log = (extra: ReturnType<typeof ev>[] = []) => {

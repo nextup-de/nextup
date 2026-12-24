@@ -1,7 +1,7 @@
 // The index behind the simple shell's search (shell/NavSearch): every case this person may open, with
 // the Overview's row facts (status, stage, whose desk), a manager's decisions owed, and the people. Pure over the context.
 import type { Look } from "@/components/workspace/types";
-import { canOpen, inboxIdeas } from "@/components/dashboard/derive";
+import { canOpen, inboxIdeas } from "@/components/workspace/derive";
 import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, type OverviewStatus } from "@/features/cases/rows";
 import { onDeskOf } from "@/features/cases/selectors";
 import { caseHay, ideaHay, type SearchItem } from "@/features/search";

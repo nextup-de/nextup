@@ -1,7 +1,7 @@
 "use client";
 // The profile button and its menu: who is signed in, their own numbers, their pages and the way out.
 import Link from "next/link";
-import { mineRows } from "@/components/dashboard/derive";
+import { mineRows } from "@/components/workspace/derive";
 import { useLook, useShell, useShellState } from "@/components/workspace/contexts";
 import type { Look } from "@/components/workspace/types";
 import { adminMenuLinks } from "@/config/nav";

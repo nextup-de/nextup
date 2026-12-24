@@ -4,7 +4,7 @@
 // Present is asked for a council. The answer names the run, the step and the revision the page showed: a form opened before a send-back is
 // refused by the server. Keyed by the step and its revision, so it starts empty again when either changes, and it sends once: the moves are off
 // while the answer is on its way. Answering needs the server (answerApprovalAction), so the demo without one never draws it.
-import { YourMove, type Move, type Moves } from "@/components/inbox/YourMove";
+import { YourMove, type Move, type Moves } from "./YourMove";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { useT } from "@/i18n/client";
 import { ApproverForm } from "./ApproverForm";

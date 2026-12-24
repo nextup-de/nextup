@@ -5,7 +5,7 @@
 // while the store loads, for an id the viewer may not open, or with projects off (the old ideas table has no side view).
 import { useSearchParams } from "next/navigation";
 import { useLook } from "@/components/workspace/contexts";
-import { ideaHomeOf, visibleTo } from "@/components/dashboard/derive";
+import { ideaHomeOf, visibleTo } from "@/components/workspace/derive";
 import { raisedWith } from "@/features/cases/rows";
 import { commentsOn } from "@/features/cases/selectors";
 import { inboxItems } from "@/features/inbox";

@@ -1,6 +1,6 @@
 // An idea of the demo's inbox (it has no events of its own yet) as the open item.
-import type { inboxIdeas } from "@/components/dashboard/derive";
-import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import type { inboxIdeas } from "@/components/workspace/derive";
+import type { IdeaProps } from "@/components/cases/IdeaParts";
 import { briefFor, personFor } from "@/features/ideas/brief";
 import { adviceOf, briefContextOf, dateIn, feedEntry, headOf, isViewer, type OpenItemContext } from "./facts";
 
