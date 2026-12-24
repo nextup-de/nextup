@@ -18,7 +18,7 @@ import { loadCompanyRules, saveCompanyRules } from "@/lib/db/rules";
 import { settingsActor } from "@/server/audit/record";
 import { revalidateSetup } from "@/server/setup-paths";
 import { badInput, formArgs, parseInput } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 

@@ -12,7 +12,7 @@ import { consoleWriteRefusal } from "@/server/console-write";
 import { consoleActor, recordAudit, settingsActor } from "@/server/audit/record";
 import { z } from "zod";
 import { badInput, formArgs, parseInput, type BadInput } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 

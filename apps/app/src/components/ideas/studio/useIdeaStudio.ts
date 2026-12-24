@@ -20,7 +20,7 @@ import type { BrainProposal } from "@/features/routing/brain";
 import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { flights, recoverLost, sendTurn, watching, type Flight } from "@/components/ideas/studio/studioTurn";
 import { brainProposalAction } from "@/server/actions/brain";
-import { dataOrNull } from "@/server/actions/result";
+import { dataOrNull } from "@/lib/action-result";
 import {
   discardIdeaDraftAction, getIdeaDraftAction, ideaRepliesAction, listIdeaDraftsAction, publishIdeaDraftAction, saveIdeaDraftAction,
 } from "@/server/actions/ideas";

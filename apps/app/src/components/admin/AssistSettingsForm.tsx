@@ -6,7 +6,7 @@ import { LEVEL_LABEL, type Level } from "@/features/assist/classify";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { saveAssistSettingsAction, type AssistSettingsCode, type AssistSettingsState } from "@/server/actions/assist-admin";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import c from "@/app/admin/people/console.module.css";
 
 type Props = {

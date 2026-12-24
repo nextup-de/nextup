@@ -8,7 +8,7 @@ import { setupPersonOf } from "@/server/setup-overview";
 import { revalidateSetup } from "@/server/setup-paths";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 type DeclineFailure = "forbidden" | "system" | "reason" | "failed";
 export type DeclineResult = ActionResult<null, DeclineFailure> | BadInput;

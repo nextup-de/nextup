@@ -11,7 +11,7 @@ import { applyStructureCsv, loadCurrent, type Applied } from "@/lib/db/structure
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { z } from "zod";
 import { badInput, parseInput, textForm } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./guard";
 
 type Failure = Extract<MessageKey, `settingsImport.err${string}`> | "errors.badInput";

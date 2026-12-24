@@ -24,7 +24,7 @@ import { audited } from "@/server/actions/settings/audited";
 import { companyAdminOf } from "@/server/actions/settings/guard";
 import { z } from "zod";
 import { badInputSentence, parseInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type ExportInput = {
   kind: "company" | "person";

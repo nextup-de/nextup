@@ -13,7 +13,7 @@ import { getDb } from "@/lib/db/client";
 import { conversationOf } from "@/lib/db/teams";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { sendActivity } from "@/server/teams/connector";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import { formText } from "@/lib/utils/form";

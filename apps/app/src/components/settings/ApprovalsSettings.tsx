@@ -4,7 +4,7 @@
 import { useActionState } from "react";
 import type { ApprovalConfig } from "@/features/approvals/types";
 import { useT } from "@/i18n/client";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { saveApprovalsAction } from "@/server/actions/settings/approvals";
 import type { SettingsFormState } from "@/server/actions/settings/company";
 import { ApprovalsCouncilsCard } from "./ApprovalsCouncilsCard";

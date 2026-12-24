@@ -5,7 +5,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { REGIONS, type CalendarSpec } from "@/features/clock";
 import type { DayOff } from "@/features/settings/calendar-view";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { saveCalendarAction, type SettingsFormState } from "@/server/actions/settings/company";

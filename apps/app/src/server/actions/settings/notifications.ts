@@ -17,7 +17,7 @@ import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import { z } from "zod";
 import { badInput, formArgs, parseInput, textForm } from "../input";
-import { fail, ok } from "../result";
+import { fail, ok } from "@/lib/action-result";
 import type { SettingsFormState, SettingsResult } from "./company";
 import { formText } from "@/lib/utils/form";
 
