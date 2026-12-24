@@ -20,7 +20,6 @@ import styles from "./Projects.module.css";
 
 export { VerdictChip } from "./VerdictChip";
 export { DueBadge } from "./DueBadge";
-export { nextLine } from "./nextLine";
 export { ProjectCard } from "./ProjectCard";
 
 /** Who is looking, by id: the role, the user id and the seats (never the name). */

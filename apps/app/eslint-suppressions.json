@@ -228,14 +228,6 @@
       "count": 4
     }
   },
-  "src/components/cases/IdeaMove.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 14
-    }
-  },
   "src/components/cases/IdeaStepAdd.tsx": {
     "max-len": {
       "count": 3
@@ -244,14 +236,6 @@
   "src/components/cases/IdeaStepMenu.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/cases/IdeaStepRow.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 14
     }
   },
   "src/components/cases/IdeaStepRule.tsx": {
@@ -1660,14 +1644,6 @@
     },
     "max-len": {
       "count": 5
-    }
-  },
-  "src/components/projects/hub/overview/OverviewPulse.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
     }
   },
   "src/components/projects/hub/overview/RangeMenu.tsx": {
