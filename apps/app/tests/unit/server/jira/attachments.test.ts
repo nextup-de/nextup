@@ -139,3 +139,17 @@ it("JSY attachments read: a failed read is offline, a refusal is no-access, and 
   await readAttachments(company, big, flaky, opts);
   expect(calls).toBeGreaterThan(callsAfter);
 });
+
+it("JSY attachments read: a stored key that is no issue key is left out of the query, and the others are read", async () => {
+  for (const flavor of ["cloud", "dc"] as const) {
+    clearAttachmentCache();
+    const { fake, conn } = await boot(flavor);
+    fake.human.attach("NUP-2", { filename: "step.png", size: 20 }, "bob");
+    const bad = "NUP-1) OR project = OTHER OR key in (NUP-1";
+    const p = project({ links: [{ system: "jira", url: "", key: bad, stepId: null, day: 0 }] } as unknown as Partial<ReducedProject>);
+    const got = await readAttachments(company, p, conn, opts);
+    expect(got).toMatchObject({ state: "ok", partial: false });
+    expect(got.state === "ok" && got.rows.map((r) => r.filename)).toEqual(["step.png"]);
+    expect(JSON.stringify(fake.requests)).not.toContain("OTHER");
+  }
+});

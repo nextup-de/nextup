@@ -1695,17 +1695,12 @@
   },
   "src/components/projects/overview/More.tsx": {
     "max-len": {
-      "count": 8
+      "count": 5
     }
   },
   "src/components/projects/overview/OverviewList.tsx": {
     "max-len": {
       "count": 6
-    }
-  },
-  "src/components/projects/overview/OverviewRow.tsx": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/projects/overview/SortHead.tsx": {
@@ -3399,22 +3394,9 @@
       "count": 6
     }
   },
-  "src/features/loop/notice/case.ts": {
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/features/loop/notice/overload.ts": {
     "max-len": {
       "count": 4
-    }
-  },
-  "src/features/loop/notice/project.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 29
     }
   },
   "src/features/loop/rules.ts": {
@@ -3460,11 +3442,6 @@
   "src/features/notify/areas/overload.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/features/notify/areas/project.ts": {
-    "max-len": {
-      "count": 19
     }
   },
   "src/features/notify/areas/shared.ts": {

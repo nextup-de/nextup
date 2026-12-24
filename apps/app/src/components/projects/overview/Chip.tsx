@@ -8,15 +8,13 @@ import type { RowCtx } from "./rowCtx";
 import s from "./OverviewList.module.css";
 
 const CHIP_TONE: Record<OverviewItem["status"]["what"], string> = {
-  yourMove: "move", pastPromise: "late", late: "late", blocked: "late", daysLeft: "plain", recognised: "good", verdict: "plain", due: "plain", none: "none",
+  yourMove: "move", late: "late", blocked: "late", recognised: "good", verdict: "plain", due: "plain", none: "none",
 };
 
 function chipText(i: OverviewItem, ctx: RowCtx): string | null {
   const { t } = ctx; const st = i.status;
   switch (st.what) {
     case "yourMove": return t("projects.ovYourMove");
-    case "pastPromise": return t("projects.ovPastPromise");
-    case "daysLeft": return t("projects.ovDaysLeft", { count: st.n });
     case "blocked": return t("projects.ovBlocked", { count: st.n });
     case "late": return t("projects.ovLate", { count: st.n });
     case "recognised": return t("projects.ovRecognised");
@@ -30,9 +28,9 @@ export function Chip({ i, ctx }: { i: OverviewItem; ctx: RowCtx }) {
   const text = chipText(i, ctx);
   if (!text) return null;
   const st = i.status;
-  if (st.what === "yourMove") return <Link className={s.move} href={ctx.href(i.kind === "project" ? i.path + "?tab=board" : i.path)}>{text}</Link>;
-  const tone = CHIP_TONE[st.what] + (st.what === "daysLeft" && st.n <= 1 ? "-warn" : "") + (st.what === "verdict" && st.verdict === "better" ? "-good" : "");
-  const explains = st.what === "pastPromise" || st.what === "daysLeft" || st.what === "blocked" || st.what === "late";
+  if (st.what === "yourMove") return <Link className={s.move} href={ctx.href(i.path + "?tab=board")}>{text}</Link>;
+  const tone = CHIP_TONE[st.what] + (st.what === "verdict" && st.verdict === "better" ? "-good" : "");
+  const explains = st.what === "blocked" || st.what === "late";
   if (!explains) return <span className={s.chip} data-tone={tone}>{text}</span>;
   const opened = ctx.pop?.kind === "chip" && ctx.pop.id === i.id;
   return (

@@ -302,3 +302,34 @@ describe("JSY both ways", () => {
     await quiet(c);
   });
 });
+
+describe.each(["cloud", "dc"] as const)("a stored key that is no issue key, %s", (flavor) => {
+  const BAD = "NUP-1) OR project = OTHER OR key in (NUP-1";
+
+  it("reaches no query and no address, and the round goes on for the good keys", async () => {
+    const c = await setup(flavor);
+    c.settings.pullNewIssues = true;
+    c.log.add("case.raised", "Anonymous #4471", "c_b", { kind: "idea", title: "Second", body: "text", routeId: "r1", assignee: "T. Vogel" });
+    c.log.add("case.decided", "T. Vogel", "c_b", { answer: "yes", projectId: "p_two", lead: LEAD, title: "Second" });
+    c.log.human("project.step.added", { stepId: "s1", text: "Good" });
+    c.log.human("project.step.added", { stepId: "s2", text: "Bad" });
+    c.log.human("project.step.added", { stepId: "s3", text: "Dots" });
+    // Already in the log, from before the server checked them: a step's key, one that would climb the address, and an epic's.
+    c.log.human("project.linked", { system: "jira", key: BAD, stepId: "s2" });
+    c.log.human("project.linked", { system: "jira", key: "..", stepId: "s3" });
+    c.log.human("project.linked", { system: "jira", key: BAD + "2" }, "p_two");
+    await c.round();
+    const good = issueOf(c, "s1").key;
+    c.f.human.move(good, "Done");
+    c.log.human("project.step.moved", { stepId: "s2", to: "doing" });
+    c.log.human("project.step.edited", { stepId: "s3", text: "Dots, edited" });
+    c.cur.pulledAt = null; // the hourly round that reads every linked issue
+    const r = await c.round();
+    expect(r.warnings).toEqual([]);
+    expect(c.log.project().steps.find((s) => s.id === "s1")!.column).toBe("done");
+    const asked = decodeURIComponent(JSON.stringify(c.f.requests.map((q) => [q.path, q.body])));
+    expect(asked).not.toContain("OTHER");
+    expect(asked).not.toContain("/issue/..");
+    expect(c.cur.pushedSeq).toBe(c.log.events.filter((e) => e.type.startsWith("project.") && e.actor !== JIRA_ACTOR).at(-1)!.seq);
+  });
+});
