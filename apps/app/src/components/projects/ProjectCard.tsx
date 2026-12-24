@@ -13,7 +13,7 @@ import { nextLine } from "./nextLine";
 import { VerdictChip } from "./VerdictChip";
 import styles from "./Projects.module.css";
 
-export function ProjectCard({ p, note }: { p: ReducedProject; note?: string }) {
+export function ProjectCard({ p }: { p: ReducedProject }) {
   const { S, f, href } = useWorkspace();
   const { actorUserId, role } = useViewer();
   const t = useT();
@@ -31,7 +31,7 @@ export function ProjectCard({ p, note }: { p: ReducedProject; note?: string }) {
       <span className={styles.cardMeta}>{t("projects.cardLead", { name: p.lead })}{p.members.length ? " · " + t("projects.peopleCount", { count: p.members.length + 1 }) : ""}</span>
       {p.steps.length > 0 && <StepsBar p={p} />}
       <span className={styles.cardFoot}>
-        <span className={styles.next} data-mine={mine ? "true" : undefined}>{note ?? (mine ? t("projects.yourMove") + ": " : "") + nextLine(p, S.day, f, lead, t, locale)}</span>
+        <span className={styles.next} data-mine={mine ? "true" : undefined}>{(mine ? t("projects.yourMove") + ": " : "") + nextLine(p, S.day, f, lead, t, locale)}</span>
         <DueBadge p={p} />
       </span>
     </Link>

@@ -41,7 +41,7 @@ export default async function DataPage() {
     <div className={c.page} data-wide data-testid="console-data">
       <PageHeader title={t("adminPrivacy.dataTitle")} lede={lede} />
       <p className={c.note} data-testid="console-data-loop-link">{t("adminPrivacy.loopLink")}</p>
-      {data ? <DataOverview view={data} companyName={name} showMap={false} /> : null}
+      {data ? <DataOverview view={data} companyName={name} /> : null}
       {knowledge.source === "none" ? null : <KnowledgeView knowledge={knowledge.knowledge} profile={knowledge.profile} brief={knowledge.brief} />}
       {ideas ? <IdeaStudioAdmin {...ideas} /> : null}
     </div>

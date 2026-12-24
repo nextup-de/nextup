@@ -22,7 +22,7 @@ const PROBLEM: Record<DictationProblem, MessageKey> = {
 };
 const BARS = 28;
 
-export function RaiseComposer({ value, onChange, onSubmit, placeholder, canSend, sendLabel, fieldRef, chips, onProblem, fill, body, ask, actions }: {
+export function RaiseComposer({ value, onChange, onSubmit, placeholder, canSend, sendLabel, fieldRef, chips, onProblem, body, ask, actions }: {
   value: string;
   onChange: (v: string) => void;
   onSubmit: () => void;
@@ -32,7 +32,6 @@ export function RaiseComposer({ value, onChange, onSubmit, placeholder, canSend,
   fieldRef?: React.RefObject<HTMLTextAreaElement | null>;
   chips: Chip[]; // attached files and the like, between the text and the toolbar
   onProblem: (text: string) => void; // a toast: why dictation stopped
-  fill?: { label: string; text: string } | null;
   body?: React.ReactNode; // under the field, scrolling with it: the start page's text and blocks (RaisePrompts.tsx)
   ask?: React.ReactNode; // the start page's questions, once something is written (PromptAsk)
   actions?: React.ReactNode; // the add-ons along the bottom edge (RaiseActions)
@@ -124,12 +123,6 @@ export function RaiseComposer({ value, onChange, onSubmit, placeholder, canSend,
               <div className={s.toolbar}>
                 {actions ?? <span />}
                 <span className={s.toolEnd}>
-                  {fill && (
-                    <button type="button" className={s.fill} title={t("ideas.composerInsert", { text: fill.text })} aria-label={t("ideas.composerInsertThe", { label: fill.label.toLowerCase() })}
-                      onClick={() => { onChange(fill.text); setTimeout(() => { const el = fieldRef?.current; if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length; } }, 0); }}>
-                      <Solid name="sparkle" size={9} fill="currentColor" /><span className={s.fillLabel}>{fill.label}</span>
-                    </button>
-                  )}
                   <button type="button" className={s.dictate} onClick={voice.start} title={t("ideas.composerDictate")} aria-label={t("ideas.composerDictate")}><Mic size={18} /></button>
                   <button type="button" className={s.send} data-ready={canSend} onClick={onSubmit} disabled={!canSend} title={sendLabel} aria-label={sendLabel}><Icon name="up" size={14} stroke="var(--nh-on-brand)" width={2.6} /></button>
                 </span>
