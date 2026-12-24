@@ -1,7 +1,7 @@
 "use client";
 // The one input sheet. One modal serves every action that needs input: a reason (pick one), a
 // line of text, or a set of people. `kind` decides which parts show and what confirming does.
-// Port of sheetVals() in legacy/demo/js/dashboard.js. Views open it via ctx.openSheet(kind, id).
+// Views open it via ctx.openSheet(kind, id).
 import { useAct, useSheet, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import type { Me, SeatRow } from "@/features/auth/identity";
 import { askSheet, passSheet } from "@/features/cases/sheets";

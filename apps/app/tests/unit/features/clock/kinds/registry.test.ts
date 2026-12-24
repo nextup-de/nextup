@@ -2,13 +2,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { CaseEvent } from "@/features/cases/events";
-import { DRAFT_UP_DAYS, DUE_KINDS, dueNow, hasFact, idemKeyOf, INVITE_LAPSE_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, LEAD_RETURN_DAYS, QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS, targetSeat, TRIAGE_REMIND_DAYS, type Due } from "@/features/clock/due";
+import { DRAFT_UP_DAYS, DUE_KINDS, dueNow, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS, type Due } from "@/features/clock/due";
+import { TRIAGE_REMIND_DAYS } from "@/features/clock/case/waiting";
 import { AGENT_DUE_KINDS, agentAfterFacts, agentDues } from "@/features/clock/kinds/agent";
 import { APPROVAL_DUE_KINDS, approvalAfterFacts, approvalDues } from "@/features/clock/kinds/approval";
 import { CASE_DUE_KINDS, caseAfterFacts, caseDues } from "@/features/clock/kinds/case";
 import { OVERLOAD_DUE_KINDS, overloadAfterFacts, overloadDues } from "@/features/clock/kinds/overload";
-import { PROJECT_DUE_KINDS, projectAfterFacts, projectDues } from "@/features/clock/kinds/project";
-import * as shared from "@/features/clock/kinds/shared";
+import { INVITE_LAPSE_DAYS, LEAD_RETURN_DAYS, PROJECT_DUE_KINDS, projectAfterFacts, projectDues } from "@/features/clock/kinds/project";
+import { hasFact, idemKeyOf } from "@/features/clock/kinds/shared";
 import { beforeAgentRun, writeAgentDue } from "@/server/scheduler/writers/agent";
 import { beforeApprovalRun, writeApprovalDue } from "@/server/scheduler/writers/approval";
 import { beforeCaseRun, writeCaseDue } from "@/server/scheduler/writers/case";
@@ -59,9 +60,8 @@ describe("REG clock split", () => {
     expect(projectDues(s, TODAY, above).every((d) => PROJECT_DUE_KINDS.includes(d.kind as never))).toBe(true);
   });
 
-  it("every constant and helper is still exported from due.ts", () => {
+  it("the reminders and returns keep their days", () => {
     expect([QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS, TRIAGE_REMIND_DAYS, LEAD_REMIND_DAYS, LEAD_RETURN_DAYS, INVITE_REMIND_DAYS, INVITE_LAPSE_DAYS, DRAFT_UP_DAYS]).toEqual([3, 5, 1, 2, 4, 2, 5, 3]);
-    expect([idemKeyOf, hasFact, targetSeat]).toEqual([shared.idemKeyOf, shared.hasFact, shared.targetSeat]);
   });
 
   it("idemKeyOf and hasFact give today's keys without a step id and append or match it with one", () => {

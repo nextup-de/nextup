@@ -95,3 +95,4 @@
   .line > :first-child { grid-column: 1 / -1; }
   .titleField, .descField, .ctxField, .lineText, .lineLabelEdit { font-size: var(--nh-fs-input); }
 }
+@media (prefers-reduced-motion: reduce) { .page * { transition: none !important; } }

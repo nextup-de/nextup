@@ -1,6 +1,6 @@
 // The retention rules and the nightly run. Every delete names the company.
 import type { Prisma } from "@prisma/client";
-import { AUDIT_KEEP_DAYS, AUDIT_KEPT_ACTIONS, OUTBOX_KEEP_DAYS, checkRule, cutoff, effectiveRules, type RetentionKind } from "@/features/privacy/retention";
+import { AUDIT_KEEP_DAYS, AUDIT_KEPT_ACTIONS, OUTBOX_KEEP_DAYS, cutoff, effectiveRules, type RetentionKind } from "@/features/privacy/retention";
 import { SYSTEM_ACTOR, recordAudit } from "./audit-write";
 import { countAgentTextsBefore, deleteAgentTextsBefore } from "./agent-text";
 import { getDb } from "./client";

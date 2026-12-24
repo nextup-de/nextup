@@ -123,7 +123,7 @@ async function loadTime(page: Page, path: string): Promise<number> {
 }
 
 test.describe.serial("VIS acceptance: a member receives only visible cases and pages stay fast with 50,000 events", () => {
-  test.beforeAll(async ({ browser }) => {
+  test.beforeAll(async () => {
     test.setTimeout(600_000);
     await createCompany();
     const company = await getDb().company.findFirst({ where: { slug: SLUG }, select: { id: true } });

@@ -40,8 +40,6 @@ export const DONE_BY_DEFAULT_DAYS = 30;
 // A result that closes properly.
 /** A reward still due this many working days after the confirmation that made it due: one reminder to every manager. */
 export const REWARD_REMIND_DAYS = 10;
-/** A step on Blocked tells the lead after this many working days when the company set no blocked_days. */
-export const BLOCKED_DAYS_DEFAULT = 3;
 
 /** Has this cycle's fact been written: a clock.due of that kind and day, with the payload fields in `match` (the ask, the invitation), appended at or after history index `since`. */
 const hasCycleFact = (history: readonly CaseEvent[], kind: DueKind, dueDay: number, match: Partial<EventPayload>, since = 0, check?: number): boolean =>

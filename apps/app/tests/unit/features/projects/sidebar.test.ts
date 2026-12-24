@@ -1,7 +1,7 @@
 // The Projects sidebar (features/projects/sidebar.ts): which projects layer 1 lists, and the editable
 // list of pages in layer 2.
 import { describe, expect, it } from "vitest";
-import { IDEA_EXTRA_TABS, IDEA_TABS, NO_PAGES, addPage, addTab, removeTab, shownTabs, mayReviseIdea, caseIdAt, daysLate, mayEditIdeaPages, movePage, pageList, projectIdAt, removePage, ringOf, sidebarProjects, updatePage } from "@/features/projects/sidebar";
+import { NO_PAGES, addPage, addTab, removeTab, shownTabs, mayReviseIdea, caseIdAt, daysLate, mayEditIdeaPages, movePage, pageList, projectIdAt, removePage, ringOf, sidebarProjects, updatePage } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
 
 const proj = (number: number, status: ReducedProject["status"], overdue = false, title = "P" + number) =>
@@ -90,6 +90,10 @@ describe("ideas in the sidebar", () => {
     expect(mayReviseIdea({ ...idea, decided: null, withdrawn: { day: 1 } }, "u5", projects)).toBe(false);
     expect(mayReviseIdea({ ...idea, decided: null }, null, projects)).toBe(false);
   });
+
+  // An idea's pages: its Idea and its Files; Chats is one its people add.
+  const IDEA_TABS = ["overview", "files"];
+  const IDEA_EXTRA_TABS = ["chats"];
 
   it("gives an idea its Idea and Files, and Chats only once its people add it", () => {
     const added = addTab(NO_PAGES, "chats", IDEA_TABS);

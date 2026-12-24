@@ -1,4 +1,4 @@
-// An idea the viewer co-signed, as a row in My cases. Port of cosignRow in legacy/demo/js/dashboard.js.
+// An idea the viewer co-signed, as a row in My cases.
 import type { Me } from "@/features/auth/identity";
 import { DEFAULT_LOCALE, translate, type Locale } from "@/i18n";
 import type { ReducedIdea } from "../reducer";

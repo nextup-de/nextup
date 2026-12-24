@@ -1,5 +1,4 @@
-/* Dashboard primitives shared by every role view. Ports the inline style helpers of the legacy
-   demo (pill, row, mark, bars, btn, stat, quote) so views carry class names, not style objects. */
+/* Dashboard primitives shared by every role view: text, tiles, pills, list rows and action buttons. */
 .body { font-size: var(--nh-fs-sm); color: var(--nh-ink-2); line-height: 1.55; }
 .note { font-size: var(--nh-fs-xs); color: var(--nh-mute); line-height: 1.5; }
 .small { font-size: var(--nh-fs-xs); color: var(--nh-mute); line-height: 1.45; }

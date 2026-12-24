@@ -5,7 +5,7 @@ import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import type { ReducedProject, Step } from "@/features/projects/types";
+import type { ReducedProject, } from "@/features/projects/types";
 
 export const WORKDAYS: ClockSpec = { mode: "workdays", calendar: DEFAULT_CALENDAR };
 export const SEATS: SeatRow[] = [
@@ -34,6 +34,3 @@ export const startedLog = (): CaseEvent[] => [
 export const logOf = (events: CaseEvent[], day = 0): EventLog => ({ events, day });
 export const stateOf = (events: CaseEvent[], day = 0): State => reduce(SEED, logOf(events, day));
 export const project = (s: State): ReducedProject => s.projects.find((p) => p.id === "p_one")!;
-
-const step = (id: string, patch: Partial<Step> = {}): Step =>
-  ({ id, text: id, owner: null, ownerUserId: null, dueDay: null, column: "doing", why: "", note: "", addedDay: 10, by: "L. Brandt", movedDay: 10, startedDay: 10, doneDay: null, checklist: [], comments: [], waitingOn: null, external: null, ...patch });

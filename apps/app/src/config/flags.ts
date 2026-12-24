@@ -17,7 +17,7 @@ export type FlagDef = {
   /** What turning it on changes, in one sentence admin can show next to the switch. */
   description: string;
   owner: TeamName;
-  /** What a company of each stage gets while admin has not set the flag for it. `demo` is always true (registryProblems). */
+  /** What a company of each stage gets while admin has not set the flag for it. `demo` is always true (tests/unit/features/flags/flags.test.ts checks it). */
   defaults: Record<Stage, boolean>;
   /** YYYY-MM-DD */
   added: string;

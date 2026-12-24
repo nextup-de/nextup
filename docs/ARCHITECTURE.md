@@ -113,5 +113,4 @@ extended, never broken; see `packages/contracts/README.md`. Architecture decisio
 
 The old static dashboard (`legacy/demo/`) was ported and then deleted on 23 Sep 2026. Its
 `js/data.js` became `prisma/seed`, `js/store.js` became `features/cases/reducer.ts` and
-`js/dashboard.js` became the role views. Comments that say "port of legacy/demo/..." point into
-git history (last present at `d8ebf99`). Its two planning notes now live in `docs/`.
+`js/dashboard.js` became the role views (last present in git at `d8ebf99`). Its two planning notes now live in `docs/`.

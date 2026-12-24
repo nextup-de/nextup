@@ -1,7 +1,7 @@
 // The project half of reduce(seed, log) (features/cases/reducer.ts calls into this). A project
 // opens with the case.decided yes that names it, and changes only through project.* events.
 // Pure like the case reducer: state in, state out, nothing stored.
-import type { CaseEvent, EventPayload } from "@/features/cases/events";
+import type { CaseEvent } from "@/features/cases/events";
 import type { LoopRules } from "@/features/loop/rules";
 import { PROJECT_HANDLERS } from "./handlers";
 import { applyPageEvent } from "./handlers/pages";
@@ -108,28 +108,6 @@ export function openOrJoin(book: ProjectBook, ev: CaseEvent, source: Source): Re
   }
   p.history.push(ev);
   return p;
-}
-
-/**
- * The working day the latest pause ends or ended, read off the history alone (never off today): its untilDay, or the day a
- * project.resumed ended it early. For a pause still running that is its untilDay, and the caller compares it with today. Null when
- * the project was never paused. Quiet counts from the day after this one. A later pause does not hide an earlier one's end:
- * each pause is closed by the next resume, the next pause or its own untilDay.
- */
-export function pauseEndedDay(history: readonly CaseEvent[]): number | null {
-  let until: number | null = null;
-  let ended: number | null = null;
-  for (const e of history) {
-    if (e.type === "project.paused" && typeof e.payload.untilDay === "number") {
-      // A pause that is still open when the next one starts ran to its own untilDay.
-      if (until !== null) ended = Math.min(until, e.day | 0);
-      until = e.payload.untilDay;
-    } else if (e.type === "project.resumed" && until !== null) {
-      ended = Math.min(until, e.day | 0);
-      until = null;
-    }
-  }
-  return until !== null ? until : ended;
 }
 
 /** One project.* event. Returns false when the event is not a project event at all. */

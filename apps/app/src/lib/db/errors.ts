@@ -1,4 +1,4 @@
-// Errors this stack ran into, one row per kind (features/errors, prisma/schema.prisma ErrorGroup).
+// Errors this stack ran into, one row per kind (features/errors, prisma/schema/ops.prisma ErrorGroup).
 // Written once a minute by src/server/errors.ts from what it counted in memory. Not a tenant table:
 // a row holds no company data by construction, so no query here names a company.
 import type { ErrorGroup as Counted, StoredErrorGroup } from "@/features/errors/types";

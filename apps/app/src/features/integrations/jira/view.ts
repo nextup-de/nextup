@@ -1,6 +1,6 @@
 // The Integration row as the screens need it (JiraStatusView). Pure: the row's facts in, plain values out.
 import { jiraAccountOf, parseJiraSettings } from "./settings";
-import type { JiraAccount, JiraStatusView } from "./types";
+import type { JiraStatusView } from "./types";
 
 /** The non-secret facts of an Integration row for system "jira" (lib/db/integrations IntegrationInfo fits). */
 export type IntegrationFacts = {

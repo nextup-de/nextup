@@ -19,7 +19,6 @@ import { SidebarList } from "./SidebarList";
 import { AreaIcon, Svg } from "./sidebarIcons";
 import s from "./ProjectsSidebar.module.css";
 
-export { LoggedProjectPages } from "./LoggedProjectPages";
 
 export function ProjectsSidebar({ area, projectId, onHide }: { area: ProjectsTabKey | null; projectId: string | null; onHide: () => void }) {
   const viewer = useViewer();

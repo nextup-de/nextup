@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { FlagsResponse, HealthReport } from "@nextup/contracts";
 import { FLAGS, type FlagDef } from "@/config/flags";
-import { flagStates, registryProblems, resolveFlags, toFlagSettings } from "@/features/flags/resolve";
+import { flagStates, resolveFlags, toFlagSettings } from "@/features/flags/resolve";
+import { registryProblems } from "../../../helpers/flag-registry";
 
 const registry = {
   shiftRota: {

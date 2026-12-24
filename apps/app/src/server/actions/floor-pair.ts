@@ -3,8 +3,9 @@
 // the code is the proof. Every attempt counts against `floorPair` before anything is looked up.
 import { cookies } from "next/headers";
 import {
-  DEVICE_COOKIE_SECONDS, FLOOR_DEVICE_COOKIE, hashDeviceToken, looksLikePairCode, newDeviceToken, normalizePairCode, signCookieValue,
+  DEVICE_COOKIE_SECONDS, hashDeviceToken, looksLikePairCode, newDeviceToken, normalizePairCode, signCookieValue,
 } from "@/features/floor/codes";
+import { FLOOR_DEVICE_COOKIE } from "@/features/floor/cookies";
 import type { MessageKey } from "@/i18n";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { hasDatabase } from "@/lib/db/client";

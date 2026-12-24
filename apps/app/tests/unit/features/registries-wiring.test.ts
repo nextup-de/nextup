@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { meFor, type SeatRow } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
-import { inboxItems, type InboxInput, type InboxItem, type InboxKind } from "@/features/inbox";
+import { inboxItems, type InboxItem, type InboxKind } from "@/features/inbox";
+import type { InboxInput } from "@/features/inbox/types";
 import { projectMoveItems } from "@/features/inbox/sources/project-move";
 
 const seats: SeatRow[] = [{ id: "seat_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 }];

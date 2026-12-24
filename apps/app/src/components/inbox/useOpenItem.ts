@@ -1,5 +1,5 @@
 "use client";
-// The item that is open in the inbox, in the one shape IdeaDetail / IdeaDetailPhone take: its brief, the feed, what is
+// The item that is open in the inbox, in the one shape IdeaDetail takes: its brief, the feed, what is
 // already in motion and where each decision goes. The same facts the inbox page shows (components/inbox/
 // InboxPage), read from the same context, so a decide item behaves the same wherever it opens. How an idea and a case
 // become an item is in open-item/.

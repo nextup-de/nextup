@@ -9,9 +9,8 @@ import { CASE_DUE_KINDS, caseAfterFacts, caseDues, type CaseClockExtra, type Cas
 import { OVERLOAD_DUE_KINDS, overloadAfterFacts, overloadDues, type OverloadDueKind } from "./kinds/overload";
 import { PROJECT_DUE_KINDS, projectAfterFacts, projectDues, type ProjectDueKind } from "./kinds/project";
 
-export { hasFact, idemKeyOf, targetSeat } from "./kinds/shared";
-export { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS, TRIAGE_REMIND_DAYS } from "./kinds/case";
-export { DRAFT_UP_DAYS, INVITE_LAPSE_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, LEAD_RETURN_DAYS } from "./kinds/project";
+export { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "./kinds/case";
+export { DRAFT_UP_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "./kinds/project";
 
 export type DueKind = CaseDueKind | ProjectDueKind | AgentDueKind | ApprovalDueKind | OverloadDueKind;
 

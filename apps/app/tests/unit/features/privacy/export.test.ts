@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   DELIVERY_NOTE_MAX, EXPORT_DENY, buildCompanyExport, buildPersonExport, canMarkDelivered, cleanDeliveryNote, composeExportMail,
   hasVerifiedEmail, isDenied, stripDenied,
-  type ExportRows, type Row,
+  type ExportRows,
 } from "@/features/privacy/export";
+import type { Row } from "@/features/privacy/types";
 
 const T0 = new Date("2026-11-02T10:00:00.000Z");
 const FILLED: Row = {

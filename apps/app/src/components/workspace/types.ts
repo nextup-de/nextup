@@ -34,7 +34,7 @@ export type TenantInfo = {
   actorLabels?: Record<string, string>;
   /** Nothing fills this any more, so no real names reach the browser. Kept optional for components that still read it. */
   hiddenPeople?: string[];
-  /** Where the account menu leads to the IT console, or nothing for someone who has none (lib/db/people.ts). */
+  /** Where the account menu leads to the IT console, or nothing for someone who has none (server/read-models/people.ts). */
   consoleHref?: string | null;
   /** False for a company with real people: no dev panel, and `users` is only the viewer. */
   demoTools?: boolean;

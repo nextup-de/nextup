@@ -125,8 +125,8 @@ export async function noticeTasks(limit = 25): Promise<AutomationTaskView[]> {
  */
 export async function databaseSnapshot(): Promise<DatabaseReport> {
   const configured = Boolean(process.env.DATABASE_URL);
-  // Down? Ask again now rather than wait for the background retry: the page polls while the
-  // database is off (DatabaseCard), so this is what turns "Postgres is back" into live data.
+  // Down? Ask again now rather than wait for the background retry: admin asks while the
+  // database is off, so this is what turns "Postgres is back" into live data.
   if (!hasDatabase()) await reconnectDatabase();
 
   // orDemo, not a bare try/catch: a connection error here must also FLIP the mode flag, because

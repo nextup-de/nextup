@@ -1,4 +1,4 @@
-// Selectors over the reduced state. Port of the selector half of legacy/demo/js/store.js.
+// Selectors over the reduced state.
 // A case is one object seen from three sides: `from` = whose "My cases", `assignee` = whose
 // inbox (a hand-over changes it), an escalation puts it on a second desk too.
 import { holdsRole, type Me } from "@/features/auth/identity";
@@ -6,14 +6,12 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { NoticeChannel } from "./notice";
 import { byNotice } from "@/features/notify/notice-actor";
 import type { CaseEvent, EventLog } from "./events";
-import type { ReducedCase, ReducedIdea, State } from "./reducer";
+import type { ReducedCase, State } from "./reducer";
 
 // By id: a case sits on one seat; everyone who holds that seat's role (or the escalated-to role) has it.
 export const onDeskOf = (c: ReducedCase, me: Me): boolean => holdsRole(me, c.assigneeRoleId) || holdsRole(me, c.escalated?.toRoleId ?? null);
 export const inboxOf = (state: State, me: Me) => state.cases.filter((c) => onDeskOf(c, me) && c.open);
 export const mineOf = (state: State, me: Me) => state.cases.filter((c) => me.userId !== null && c.fromUserId === me.userId);
-export const cosignedOf = (state: State, me: Me): ReducedIdea[] =>
-  state.ideas.filter((i) => me.userId !== null && i.cosigners.some((x) => x.userId === me.userId));
 
 export const deskOf = (state: State, me: Me) => state.cases.filter((c) => onDeskOf(c, me) && (c.open || c.status === "asked"));
 

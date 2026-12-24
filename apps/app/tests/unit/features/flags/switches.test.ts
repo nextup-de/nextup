@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FLAGS } from "@/config/flags";
-import { registryProblems } from "@/features/flags/resolve";
 import { parseRulesForm, type FormFields } from "@/features/settings/company-forms";
+import { registryProblems } from "../../../helpers/flag-registry";
 
 const BASE: FormFields = {
   promiseDays: "3", outcomeDays: "30", discussEveryDays: "3", discussMaxRounds: "3", fastLaneEur: "0",
