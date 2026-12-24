@@ -41,6 +41,13 @@ describe("the brief of a case, whole", () => {
     const bare = kase({ route: null, routeId: null, upside: "", reason: "", body: " ", clock: 9, age: 9, from: "New Person", kind: "idea" });
     expect(briefForCase(bare, ctx, facts())).toMatchSnapshot();
   });
+  it("names every department the raiser named, and the route owner's only when none was named", () => {
+    const named = SEED.depts.slice(0, 3).map((d) => d.name).reverse();
+    const depts = (affected: string[]) => briefForCase(kase(), ctx, facts({ affected })).depts;
+    expect(depts([...named, "S. Dahl"]).map((d) => d.name)).toEqual(named);
+    expect(depts(named)[0].members.length).toBe(SEED.people.filter((p) => p.dept === SEED.depts[2].id).length);
+    expect(depts(["S. Dahl"]).map((d) => d.id)).toEqual([seeded.route!.owner.dept]);
+  });
   it("names the linked idea, and the desk nobody has for the raiser", () => {
     const b = briefForCase(kase({ route: null, linkedIdea: SEED.ideas[0].id }), ctx, asRaiser);
     expect({ pattern: b.pattern, prompts: b.prompts }).toMatchSnapshot();

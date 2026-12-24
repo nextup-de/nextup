@@ -36,11 +36,17 @@ function routingOf({ c: { route }, t }: CaseReading, ctx: BriefContext): IdeaBri
   ];
 }
 
-/** The department that owns the route, with its people. */
-function ownerDept(route: Route, ctx: BriefContext): IdeaBrief["depts"][number] {
-  const id = route.owner.dept;
+/** A department with its people. */
+function deptOf(id: string, ctx: BriefContext): IdeaBrief["depts"][number] {
   const members = ctx.people.filter((p) => p.dept === id).map((p) => personOf(p.name, ctx));
   return { id, name: ctx.depts.find((d) => d.id === id)?.name ?? id, ai: false, why: null, members };
+}
+
+/** The departments it affects: those the raiser named, in their order; where nobody named one, the department that owns the route. */
+function affectedDepts(f: CaseFacts, route: Route | null, ctx: BriefContext): IdeaBrief["depts"] {
+  const named = f.affected.flatMap((name) => ctx.depts.filter((d) => d.name === name));
+  if (named.length) return named.map((d) => deptOf(d.id, ctx));
+  return route ? [deptOf(route.owner.dept, ctx)] : [];
 }
 
 /** The case in short lines: its worth, the facts of its text, its flag, who owns it, how long it has been open, where it has been. */
@@ -118,7 +124,7 @@ export function briefForCase(c: ReducedCase, ctx: BriefContext, f: CaseFacts): I
     prompts: promptsOf(r, body.facts),
     files: [],
     categories: [c.kind === "idea" ? t("brief.idea") : t("brief.problem"), c.fromDept, ...(route ? [route.type] : [])],
-    depts: route ? [ownerDept(route, ctx)] : [],
+    depts: affectedDepts(f, route, ctx),
     people,
     scores, ...scoreLine(r),
     lead: null, bars: null, after: null,

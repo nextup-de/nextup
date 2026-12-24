@@ -81,6 +81,7 @@ test("the demo controls click through the whole story: raise, publish, accept, d
     await take("Open the idea");
     await expect(page).toHaveURL(/\/demo\/inbox\?id=/);
     await expect(page.getByRole("main")).toContainText(TITLE);
+    for (const dept of ["Production", "Quality", "Engineering"]) await expect(page.getByRole("main").getByText(dept, { exact: true }).filter({ visible: true }).first()).toBeVisible();
     await take("Accept it");
     await take("Open the project");
     await expect(page).toHaveURL(/\/demo\/projects\/[^/]+$/);
