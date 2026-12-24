@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { usersOfRole } from "@/features/auth/identity";
 import { stampEvent } from "@/features/cases/stamp";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

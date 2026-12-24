@@ -9,7 +9,7 @@ import type { Role } from "@/config/roles";
 import { caseActions } from "@/features/cases/case-actions";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 
 const SEATS: SeatRow[] = [
   { id: "s_rev", roleId: "role_review", label: "R. Review", userId: "u_rev", sort: 0 },

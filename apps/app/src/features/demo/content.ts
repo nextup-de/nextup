@@ -6,7 +6,7 @@ import type { CompanyRules } from "@/features/knowledge/rules";
 import { EMPTY_SEED } from "./index";
 import { SEED } from "./seed";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
-import type { Seed } from "./types";
+import type { Seed } from "@/features/company/types";
 
 /** The seed with its structure, goals and spend rule removed; those live in the tables. */
 export function contentOnly(seed: Seed): Seed {

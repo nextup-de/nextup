@@ -7,7 +7,7 @@ import { stampEvent } from "@/features/cases/stamp";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { EMPTY_SEED } from "@/features/demo";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { saveCalendar } from "@/lib/db/calendar";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";

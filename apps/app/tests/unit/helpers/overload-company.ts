@@ -4,7 +4,7 @@ import { meFor, type SeatRow } from "@/features/auth/identity";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
-import type { SeedRole, Route } from "@/features/demo/types";
+import type { SeedRole, Route } from "@/features/company/types";
 import type { InboxSourceInput } from "@/features/inbox/sources/cases";
 import type { LoopRules } from "@/features/loop/rules";
 

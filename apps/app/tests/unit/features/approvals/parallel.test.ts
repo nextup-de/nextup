@@ -15,7 +15,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { approvalDues } from "@/features/clock/kinds/approval";
-import type { Route, Seed, SeedRole } from "@/features/demo/types";
+import type { Route, Seed, SeedRole } from "@/features/company/types";
 import { inboxItems } from "@/features/inbox";
 import { loopMails, type Person } from "../../../helpers/loop-mails";
 import { createT, translate } from "@/i18n";

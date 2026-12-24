@@ -6,7 +6,7 @@ import type { EventPayload } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { isWorkday, workdayOf } from "@/features/clock/calendar";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { acceptPayload } from "@/features/projects/accept";
 import type { Submit } from "@/features/teams/cards";
 import type { MessageKey } from "@/i18n";

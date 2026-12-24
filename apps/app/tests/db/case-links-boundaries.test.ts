@@ -3,7 +3,7 @@
 // it follows only for cases the person may open. A hidden, private or foreign case is the same missing case to them.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

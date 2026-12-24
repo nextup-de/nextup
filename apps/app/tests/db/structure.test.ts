@@ -1,6 +1,6 @@
 // STR-A1: holders of a role, and the company seed read from the tables only (D5).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { emptyLog } from "@/features/cases/events";

@@ -5,7 +5,7 @@ import type { Me } from "@/features/auth/identity";
 import type { EventLog } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { DayFmt } from "@/features/cases/rows";
-import type { Persona, RolePersona, Seed } from "@/features/demo/types";
+import type { Persona, RolePersona, Seed } from "@/features/company/types";
 import type { Dots } from "@/features/design/dots";
 import type { Counts, DemoData } from "@/features/metrics";
 import type { Locale } from "@/i18n";

@@ -1,7 +1,7 @@
 // The structure writers against a real Postgres: writeStructure and the backfill.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { DEMO_RULES } from "@/features/demo/structure";
 import { getDb } from "@/lib/db/client";

@@ -3,7 +3,7 @@
 // (components/ideas/studio/localDrafts.ts), so both sides always agree on the number. Pure.
 import type { Turn } from "@/features/assist/draft";
 import type { CaseProposal } from "@/features/cases/events/case";
-import type { SpendRule } from "@/features/demo/types";
+import type { SpendRule } from "@/features/company/types";
 import type { Locale } from "@/i18n";
 import { benchmark, type Benchmark, type BenchmarkContext, type BenchmarkPart } from "./benchmarks";
 import { ideaFromTurns } from "./coach";

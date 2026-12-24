@@ -7,7 +7,7 @@ import type { Sheet } from "@/components/workspace/types";
 import type { Me, SeatRow } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { askSheet, passSheet } from "@/features/cases/sheets";
-import type { Idea, Route } from "@/features/demo/types";
+import type { Idea, Route } from "@/features/company/types";
 import type { T } from "@/i18n";
 import { useT } from "@/i18n/client";
 import styles from "./InputSheet.module.css";

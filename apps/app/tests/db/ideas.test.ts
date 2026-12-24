@@ -2,7 +2,7 @@
 // guard covers both tables, publishing happens once, and discarded drafts are purged.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb, TenantScopeError } from "@/lib/db/client";
 import { addTurns, createDraft, discardDraft, ideaStats, listDrafts, loadPublishThreshold, markPublished, purgeDiscardedDrafts, saveDraftMeta } from "@/lib/db/ideas";
 import { getDraft } from "@/server/read-models/idea-draft";

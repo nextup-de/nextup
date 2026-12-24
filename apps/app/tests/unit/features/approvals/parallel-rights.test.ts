@@ -10,7 +10,7 @@ import { meFor, type SeatRow } from "@/features/auth/identity";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { translate } from "@/i18n";
 
 const SEATS: SeatRow[] = [

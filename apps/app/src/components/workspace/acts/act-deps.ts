@@ -3,7 +3,7 @@
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import type { AppendOutcome } from "@/server/actions/events";
 
 /**

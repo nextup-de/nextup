@@ -4,7 +4,7 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { bindDemoCompany } from "@/server/demo-identity";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLogForSlug } from "@/lib/db/events";

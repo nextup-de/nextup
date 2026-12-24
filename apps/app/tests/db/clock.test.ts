@@ -3,7 +3,7 @@
 // Every date below is written out; nothing is derived with the code under test.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { reduce } from "@/features/cases/reducer";
 import { onDeskOf } from "@/features/cases/selectors";
 import { meOfSeat } from "@/features/auth/identity";

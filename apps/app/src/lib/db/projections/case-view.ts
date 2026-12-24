@@ -8,7 +8,7 @@ import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { accessKeys, type VisCtx } from "@/features/cases/visibility";
 import { workdayOf } from "@/features/clock/calendar";
 import { userByLabel, type DemoUser } from "@/features/demo/identity";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { loadCalendar } from "../calendar";
 import { getDb } from "../client";
 import { companySeed } from "../companies";

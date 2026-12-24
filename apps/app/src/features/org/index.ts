@@ -1,6 +1,6 @@
 // The org chart and who-works-with-whom, as pure functions over the seed rows. The collaboration
 // page draws what comes out of here; nothing in this file knows about React or SVG.
-import type { Initiative, OrgPerson } from "@/features/demo/types";
+import type { Initiative, OrgPerson } from "@/features/company/types";
 
 type TreeNode = { person: OrgPerson; depth: number; x: number; y: number };
 type TreeEdge = { from: string; to: string };

@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor, EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { maySystemAppend, type Inbound } from "@/features/integrations";
 import { getDb } from "@/lib/db/client";
 import { loadLog, loadLogAround } from "@/lib/db/events";

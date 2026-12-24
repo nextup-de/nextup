@@ -18,7 +18,7 @@ import { claimClockLease, recordClockRun, releaseClockLease } from "@/lib/db/clo
 import { companySeed } from "@/lib/db/companies";
 import { appendEventRow, dayOfCompany, loadLog } from "@/lib/db/events";
 import { fallbackSeat } from "@/features/cases/fallback-seat";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { seatAbove, type Knowledge } from "@/features/knowledge";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { beforeAgentRun, writeAgentDue } from "./writers/agent";

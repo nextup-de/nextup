@@ -1,7 +1,7 @@
 // The company's fallback desk: the head of the org chart. Pure; read by the raise placement (stamp.ts), the
 // reducer, the approval rules and the clock. Imports types only, so the approval rules can use it without a cycle.
 import type { SeatRow } from "@/features/auth/identity";
-import type { SeedRole } from "@/features/demo/types";
+import type { SeedRole } from "@/features/company/types";
 
 /**
  * The desk for a raise that no route owns: the head of the org chart, which passes it

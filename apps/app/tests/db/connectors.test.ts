@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { reduce } from "@/features/cases/reducer";
 import { integrationContext, seal, vaultContext } from "@/features/connectors/vault";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { seedFor } from "@/features/demo";
 import { JIRA_ACTOR } from "@/features/integrations";
 import { getDb } from "@/lib/db/client";

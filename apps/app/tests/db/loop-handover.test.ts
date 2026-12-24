@@ -1,7 +1,7 @@
 // LOOP-H1 against a real Postgres: a breached answer date hands the case to the deputy seat once.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { reduce } from "@/features/cases/reducer";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";

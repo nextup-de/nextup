@@ -11,7 +11,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { generateLoginCode, hashLoginCode } from "@/features/auth/login-code";
 import { reduce } from "@/features/cases/reducer";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SF_SELECT } from "@/features/directory/successfactors";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";

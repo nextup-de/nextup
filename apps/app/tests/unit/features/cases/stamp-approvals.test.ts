@@ -5,7 +5,7 @@ import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig } from "@/features/approvals
 import type { SeatRow } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { stampEvent, stampNor, type StampSeed } from "@/features/cases/stamp";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 
 const seat = (id: string, roleId: string, label: string, userId: string | null, sort: number): SeatRow => ({ id, roleId, label, userId, sort });
 const SEATS: SeatRow[] = [

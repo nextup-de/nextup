@@ -10,7 +10,7 @@ import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { workdayOf } from "@/features/clock/calendar";
 import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { saveBaseline } from "@/server/settings/baseline";
 import { appendEventRow } from "@/lib/db/events";

@@ -1,7 +1,7 @@
 // The second escalation level against a real Postgres: after the deputy, the seat above the owner's desk, once.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { reduce } from "@/features/cases/reducer";
 import { seatAbove } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";

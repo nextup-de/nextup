@@ -1,7 +1,7 @@
 // MOV-G1: the day MOV went live for a company is written once and kept (plan MOV, decision D17), against a real Postgres.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_RULES } from "@/features/demo/structure";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { DEFAULT_RULES, MOV_SINCE_KEY } from "@/features/knowledge/rules";
 import { companySeed } from "@/lib/db/companies";

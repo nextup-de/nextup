@@ -33,8 +33,8 @@ const ALLOWED = {
   "lib/db/sessions.ts": [RIGHTS, ["features/auth/cookie.ts"]],
   "features/auth/session.ts": [RIGHTS, ["next/headers", "lib/db/mode.ts", "lib/db/sessions.ts"]],
 
-  "lib/db/companies.ts": [SEED, ["features/demo/parse.ts"]],
-  "lib/db/structure-writes.ts": [SEED, ["features/demo/parse.ts", "features/knowledge/rules.ts"]],
+  "lib/db/companies.ts": [SEED, ["features/company/parse.ts"]],
+  "lib/db/structure-writes.ts": [SEED, ["features/company/parse.ts", "features/knowledge/rules.ts"]],
   "lib/db/structure-csv.ts": ["the plan's types sit next to the code that makes it", ["features/api/structure-csv.ts"]],
   "lib/db/approvals-config.ts": [ROWS, ["features/approvals/config.ts"]],
   "lib/db/calendar.ts": [ROWS, ["features/clock/index.ts"]],

@@ -6,7 +6,7 @@ import type { EventLog, EventPayload } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
 import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit } from "@/features/teams/cards";
 import { createT, INTL_LOCALE, type Locale } from "@/i18n";
 import { recheckLocked } from "@/lib/db/case-lock";

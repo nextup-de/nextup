@@ -13,7 +13,7 @@ import type { TenantInfo } from "@/components/workspace/types";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { staticDemoDrafts } from "@/features/demo/static-demo";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { clearPrefs, resetLog } from "@/lib/demo-log";
 import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { clearShots } from "@/lib/shots";

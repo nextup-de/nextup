@@ -3,7 +3,7 @@
 // company settings, the CSV import or SCIM. The console itself still can.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 
 let viewer: Viewer | null = null;

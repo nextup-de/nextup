@@ -4,7 +4,7 @@ import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import { meFor } from "@/features/auth/identity";
 import { onDeskOf } from "@/features/cases/selectors";
 import { reduce } from "@/features/cases/reducer";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { FLOOR_SENT_COOKIE, FLOOR_USER_COOKIE, signFloorCookie, verifyFloorCookie } from "@/features/floor/cookies";
 import { getDb } from "@/lib/db/client";

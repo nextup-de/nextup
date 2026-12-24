@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEFAULT_MONTHLY_CAP_EUR, DEFAULT_MONTHLY_TOKEN_CAP, monthOf } from "@/features/ai/budget";
 import { aiGate } from "@/features/ai/gate";
 import { seedTemplate } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { saveAiSettings } from "@/lib/db/ai";
 import { aiUsage, loadAiBudget } from "@/lib/db/ai-usage";
 import { getDb } from "@/lib/db/client";

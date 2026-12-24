@@ -30,7 +30,7 @@ import type { EventLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { dayFormatter, type DayFmt } from "@/features/cases/rows";
 import { sampleFolderLinks, withSampleFolders } from "@/features/demo/sample-data";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { normalizeDots, type Dots } from "@/features/design/dots";
 import { counts, demoData } from "@/features/metrics";
 import { getServerSnapshot, getSnapshot, setPrefs, subscribe, updateLog } from "@/lib/demo-log";

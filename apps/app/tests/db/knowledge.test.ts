@@ -2,7 +2,7 @@
 // new tables, and loadSeed() serves the tables once a company has them.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { rowsFromSeed } from "@/features/knowledge";
 import { getDb, TenantScopeError } from "@/lib/db/client";

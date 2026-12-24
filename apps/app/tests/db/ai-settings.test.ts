@@ -1,7 +1,7 @@
 // A company's AI choice against a real Postgres (lib/db/ai.ts): the Integration row "ai", the key sealed.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { loadAiSettings, saveAiSettings } from "@/lib/db/ai";
 import { integrationSecrets } from "@/lib/db/integrations";

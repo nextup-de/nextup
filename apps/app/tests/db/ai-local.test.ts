@@ -12,7 +12,7 @@ import { goLiveChecks } from "@/features/pilot/go-live";
 import { stampEvent } from "@/features/cases/stamp";
 import type { EventPayload } from "@/features/cases/events";
 import { DEMO_GOALS } from "@/features/demo/structure";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { seedFor } from "@/features/demo";
 import { rowsFromSeed } from "@/features/knowledge";

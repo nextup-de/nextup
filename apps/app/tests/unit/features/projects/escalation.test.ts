@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { deskAbove, escalationOf, type DeskAbove } from "@/features/projects/escalation";
 import type { DraftFacts } from "@/features/projects/handlers/shared";
 import { finishHelpAsks } from "@/features/projects/help-asks";

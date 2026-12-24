@@ -7,7 +7,7 @@
 // used, so a manager can ask "where did that come from?" and get an answer.
 import type { CaseKind, Visibility } from "@/features/cases/events";
 import type { CaseProposal } from "@/features/cases/events/case";
-import type { OrgPerson, Problem, RolePersona, Route, SeedGoal, SpendRule } from "@/features/demo/types";
+import type { OrgPerson, Problem, RolePersona, Route, SeedGoal, SpendRule } from "@/features/company/types";
 import { propose, ROUTER_VERSION } from "@/features/routing";
 import type { BrainProposal } from "@/features/routing/brain";
 import { scoreCase, type Score } from "@/features/scoring";

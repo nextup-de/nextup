@@ -4,7 +4,7 @@ import { DEMO_CLOCK, type ClockSpec } from "@/features/clock";
 import type { SeatRow } from "@/features/auth/identity";
 import { emptyOverload } from "@/features/overload/reduce";
 import type { OverloadState } from "@/features/overload/types";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { loopRules, type LoopRules } from "@/features/loop/rules";
 import { newBook } from "@/features/projects/reduce";
 import type { CaseEvent, CaseKind, EventLog, EventPayload } from "../events";
