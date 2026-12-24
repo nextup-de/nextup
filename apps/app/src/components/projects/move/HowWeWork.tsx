@@ -15,7 +15,7 @@ const DAYS = [1, 2, 3, 4, 5] as const;
 const dayKey = (d: number) => `projectMove.weekday${d}` as MessageKey;
 
 /** `folded`: on the Overview it is one line that opens, with the check-in day as its answer (DESIGN_RULES §9). */
-export function HowWeWork({ p, className, folded = false }: { p: ReducedProject; className?: string; folded?: boolean }) {
+export function HowWeWork({ p, folded = false }: { p: ReducedProject; folded?: boolean }) {
   const act = useAct();
   const t = useT();
   const r = useRights(p);
@@ -63,7 +63,7 @@ export function HowWeWork({ p, className, folded = false }: { p: ReducedProject;
     </div>
   );
   return (
-    <section className={`${styles.block} ${className ?? ""}`} aria-labelledby={"how-" + p.id} data-testid="how-we-work">
+    <section className={styles.block} aria-labelledby={"how-" + p.id} data-testid="how-we-work">
       <h2 id={"how-" + p.id} className={styles.title}>{t("projectMove.howTitle")}</h2>
       {body}
     </section>

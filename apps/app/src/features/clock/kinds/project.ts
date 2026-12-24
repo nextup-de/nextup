@@ -8,7 +8,9 @@ import type { ReducedProject } from "@/features/projects/types";
 import type { Due, DueKind, SeatAbove } from "../due";
 import { hasFact, idemKeyOf, targetSeat } from "./shared";
 
-export const PROJECT_DUE_KINDS = ["start", "measure", "confirm", "lead", "invite", "draft", "late", "blocked", "quiet", "stalled", "update", "vacant", "reward"] as const;
+export const PROJECT_DUE_KINDS = [
+  "start", "measure", "confirm", "lead", "invite", "draft", "late", "blocked", "quiet", "stalled", "update", "vacant", "reward",
+] as const;
 export type ProjectDueKind = (typeof PROJECT_DUE_KINDS)[number];
 
 /** A draft's lead has not answered: a reminder after this many working days ... */
@@ -41,10 +43,18 @@ export const DONE_BY_DEFAULT_DAYS = 30;
 /** A reward still due this many working days after the confirmation that made it due: one reminder to every manager. */
 export const REWARD_REMIND_DAYS = 10;
 
-/** Has this cycle's fact been written: a clock.due of that kind and day, with the payload fields in `match` (the ask, the invitation), appended at or after history index `since`. */
-const hasCycleFact = (history: readonly CaseEvent[], kind: DueKind, dueDay: number, match: Partial<EventPayload>, since = 0, check?: number): boolean =>
-  history.some((e, i) => i >= since && e.type === "clock.due" && e.payload.kind === kind && e.payload.dueDay === dueDay && (check === undefined || e.payload.check === check)
-    && (Object.keys(match) as (keyof EventPayload)[]).every((k) => e.payload[k] === match[k]) && Boolean(e.payload.lapse) === Boolean(match.lapse));
+/**
+ * Has this cycle's fact been written: a clock.due of that kind and day, with the payload fields in `match` (the ask, the invitation),
+ * appended at or after history index `since`.
+ */
+function hasCycleFact(history: readonly CaseEvent[], kind: DueKind, dueDay: number, match: Partial<EventPayload>, since = 0, check?: number): boolean {
+  const fields = Object.keys(match) as (keyof EventPayload)[];
+  return history.some((e, i) => {
+    if (i < since || e.type !== "clock.due" || e.payload.kind !== kind || e.payload.dueDay !== dueDay) return false;
+    if (check !== undefined && e.payload.check !== check) return false;
+    return fields.every((k) => e.payload[k] === match[k]) && Boolean(e.payload.lapse) === Boolean(match.lapse);
+  });
+}
 
 /**
  * Where a draft's current cycle began, read off its history the way the reducer reads it: the event that asked the lead
@@ -85,53 +95,70 @@ function draftCycle(p: ReducedProject): { askId: string | undefined; since: numb
   return { askId, since, sinceId };
 }
 
+/** The lead has not answered. The ask is the latest yes or hand-over on the draft; before the lead takes it there is no start day. */
+function leadAnswerDue(p: ReducedProject, askedDay: number, today: number, out: Due[]): void {
+  const { askId } = draftCycle(p);
+  const key = `clk:lead:${p.id}:${askId ?? "d" + askedDay}`;
+  const ask = { userId: p.leadUserId ?? undefined, askId };
+  const remind = askedDay + LEAD_REMIND_DAYS;
+  const lapse = askedDay + LEAD_RETURN_DAYS;
+  if (today >= lapse) {
+    out.push({ kind: "lead", target: p.id, dueDay: lapse, lapse: true, ...ask, idemKey: `${key}:lapse` });
+  } else if (today >= remind && !hasCycleFact(p.history, "lead", remind, askId === undefined ? {} : { askId })) {
+    out.push({ kind: "lead", target: p.id, dueDay: remind, ...ask, idemKey: key });
+  }
+}
+
+/** Each invitation that is still open: also after the start. The invitation's own event is the cycle. */
+function inviteAnswerDues(p: ReducedProject, today: number, out: Due[]): void {
+  for (const i of p.invites) {
+    if (i.state !== "pending" || i.role === "follower") continue;
+    const remind = i.day + INVITE_REMIND_DAYS;
+    const lapse = i.day + INVITE_LAPSE_DAYS;
+    const key = `clk:invite:${p.id}:${i.id}`;
+    const asked = { userId: i.userId, inviteId: i.id };
+    if (today >= lapse) {
+      out.push({ kind: "invite", target: p.id, dueDay: lapse, lapse: true, ...asked, idemKey: `${key}:lapse` });
+    } else if (today >= remind && !hasCycleFact(p.history, "invite", remind, { inviteId: i.id })) {
+      out.push({ kind: "invite", target: p.id, dueDay: remind, ...asked, idemKey: key });
+    }
+  }
+}
+
+/**
+ * Past its start day and not started: the seat above the lead's seat is told, and again DRAFT_UP_DAYS later. Nothing stops.
+ * A moved start, a new lead or the lead's answer is a new cycle: only facts after it count, and the key names it.
+ */
+function draftStartDues(state: State, p: ReducedProject, startDay: number, today: number, above: SeatAbove, out: Due[]): void {
+  const { since, sinceId } = draftCycle(p);
+  const cycle = since < 0 ? "" : `:m${sinceId}`;
+  const leadRole = state.seats.find((s) => s.userId !== null && s.userId === p.leadUserId)?.roleId ?? null;
+  const toRoleHolderId = leadRole === null ? null : above(leadRole, []);
+  if (!hasCycleFact(p.history, "draft", startDay, {}, since + 1)) {
+    out.push({ kind: "draft", target: p.id, dueDay: startDay, toRoleHolderId, idemKey: idemKeyOf("draft", p.id, startDay) + cycle });
+  }
+  const up = startDay + DRAFT_UP_DAYS;
+  if (today >= up && !hasCycleFact(p.history, "draft", up, {}, since + 1, DRAFT_UP_DAYS)) {
+    const idemKey = idemKeyOf("draft", p.id, up, DRAFT_UP_DAYS) + cycle;
+    out.push({ kind: "draft", target: p.id, dueDay: up, check: DRAFT_UP_DAYS, toRoleHolderId, idemKey });
+  }
+}
+
 /**
  * The project draft's clock: the lead's answer, each invitation's answer, the start day.
  * Every fact belongs to one cycle (the ask, the invitation, the start day), so a new ask, a new invitation or a moved
  * start gets its own deadlines; an old fact of another cycle neither stops nor brings forward the new one. A lapse is the
- * answer the scheduler writes as an event (projectAfterFacts puts it behind the facts), a reminder is a fact. Legacy projects (no `draft`) get nothing here.
+ * answer the scheduler writes as an event (projectAfterFacts puts it behind the facts), a reminder is a fact.
+ * Legacy projects (no `draft`) get nothing here.
  */
 function draftDue(state: State, today: number, above: SeatAbove, out: Due[]): void {
   for (const p of state.projects) {
     if (!p.draft || p.status === "stopped" || p.status === "recognised") continue;
     const planning = p.status === "planning";
-
-    // The lead has not answered. The ask is the latest yes or hand-over on the draft; before the lead takes it there is no start day.
-    if (planning && p.leadState === "pending" && p.leadAskedDay !== null) {
-      const { askId } = draftCycle(p);
-      const key = `clk:lead:${p.id}:${askId ?? "d" + p.leadAskedDay}`;
-      const cycle: Partial<EventPayload> = askId === undefined ? {} : { askId };
-      const userId = p.leadUserId ?? undefined;
-      const remind = p.leadAskedDay + LEAD_REMIND_DAYS;
-      const lapse = p.leadAskedDay + LEAD_RETURN_DAYS;
-      if (today >= lapse) out.push({ kind: "lead", target: p.id, dueDay: lapse, lapse: true, userId, askId, idemKey: `${key}:lapse` });
-      else if (today >= remind && !hasCycleFact(p.history, "lead", remind, cycle)) out.push({ kind: "lead", target: p.id, dueDay: remind, userId, askId, idemKey: key });
-    }
-
-    // Each invitation that is still open: also after the start. The invitation's own event is the cycle.
-    for (const i of p.invites) {
-      if (i.state !== "pending" || i.role === "follower") continue;
-      const remind = i.day + INVITE_REMIND_DAYS;
-      const lapse = i.day + INVITE_LAPSE_DAYS;
-      const key = `clk:invite:${p.id}:${i.id}`;
-      if (today >= lapse) out.push({ kind: "invite", target: p.id, dueDay: lapse, lapse: true, userId: i.userId, inviteId: i.id, idemKey: `${key}:lapse` });
-      else if (today >= remind && !hasCycleFact(p.history, "invite", remind, { inviteId: i.id })) out.push({ kind: "invite", target: p.id, dueDay: remind, userId: i.userId, inviteId: i.id, idemKey: key });
-    }
-
-    // Past its start day and not started: the seat above the lead's seat is told, and again DRAFT_UP_DAYS later. Nothing stops.
-    // A moved start, a new lead or the lead's answer is a new cycle: only facts after it count, and the key names it.
-    if (planning && p.leadState === "taken" && p.startDay !== null && today >= p.startDay) {
-      const { since: at, sinceId } = draftCycle(p);
-      const moved = at < 0 ? "" : `:m${sinceId}`;
-      const leadRole = state.seats.find((s) => s.userId !== null && s.userId === p.leadUserId)?.roleId ?? null;
-      const to = leadRole === null ? null : above(leadRole, []);
-      const first = p.startDay;
-      if (!hasCycleFact(p.history, "draft", first, {}, at + 1, undefined)) out.push({ kind: "draft", target: p.id, dueDay: first, toRoleHolderId: to, idemKey: idemKeyOf("draft", p.id, first) + moved });
-      const up = p.startDay + DRAFT_UP_DAYS;
-      if (today >= up && !hasCycleFact(p.history, "draft", up, {}, at + 1, DRAFT_UP_DAYS)) {
-        out.push({ kind: "draft", target: p.id, dueDay: up, check: DRAFT_UP_DAYS, toRoleHolderId: to, idemKey: idemKeyOf("draft", p.id, up, DRAFT_UP_DAYS) + moved });
-      }
-    }
+    if (planning && p.leadState === "pending" && p.leadAskedDay !== null) leadAnswerDue(p, p.leadAskedDay, today, out);
+    inviteAnswerDues(p, today, out);
+    const taken = planning && p.leadState === "taken";
+    if (taken && p.startDay !== null && today >= p.startDay) draftStartDues(state, p, p.startDay, today, above, out);
   }
 }
 
@@ -140,14 +167,29 @@ export const projectAfterFacts = (d: Due): boolean => d.lapse === true;
 
 // ── A project that keeps moving ──
 
-/** The idempotency key of a movement fact (late, blocked, quiet, stalled, update, vacant): `clk:<kind>:<target>:<dueDay>[:<check>][:<stepId>][:<originEventId>]`. Older kinds keep their keys as idemKeyOf makes them. */
+/**
+ * The idempotency key of a movement fact (late, blocked, quiet, stalled, update, vacant):
+ * `clk:<kind>:<target>:<dueDay>[:<check>][:<stepId>][:<originEventId>]`. Older kinds keep their keys as idemKeyOf makes them.
+ */
 export const projectIdemKey = (kind: DueKind, target: string, dueDay: number, check?: number, stepId?: string, originEventId?: string): string =>
   idemKeyOf(kind, target, dueDay, check, stepId) + (originEventId === undefined ? "" : `:${originEventId}`);
 
-/** Is this movement fact stored: a clock.due of that kind and day whose check, step and origin event are exactly the ones given (none given: none stored). */
-export const hasProjectFact = (p: Pick<ReducedProject, "history">, kind: DueKind, dueDay: number, check?: number, stepId?: string, originEventId?: string): boolean =>
+/**
+ * Is this movement fact stored: a clock.due of that kind and day whose check, step and origin event are exactly the ones given
+ * (none given: none stored).
+ */
+export const hasProjectFact = (
+  p: Pick<ReducedProject, "history">, kind: DueKind, dueDay: number, check?: number, stepId?: string, originEventId?: string,
+): boolean =>
   p.history.some((e) => e.type === "clock.due" && e.payload.kind === kind && e.payload.dueDay === dueDay
     && e.payload.check === check && e.payload.stepId === stepId && e.payload.originEventId === originEventId);
+
+/** A movement fact falls due, unless it is stored already. Its day, check, step and origin event are its identity and make its key. */
+function movementDue(p: ReducedProject, kind: DueKind, fact: Omit<Due, "kind" | "target" | "idemKey">, out: Due[]): void {
+  const { dueDay, check, stepId, originEventId } = fact;
+  if (hasProjectFact(p, kind, dueDay, check, stepId, originEventId)) return;
+  out.push({ kind, target: p.id, ...fact, idemKey: projectIdemKey(kind, p.id, dueDay, check, stepId, originEventId) });
+}
 
 /** The id of the latest event of this type on the project that satisfies `by`: the occurrence a repeatable fact belongs to. */
 const lastEventId = (p: Pick<ReducedProject, "history">, type: CaseEvent["type"], by: (e: CaseEvent) => boolean = () => true): string | undefined =>
@@ -175,30 +217,43 @@ const leadHoldsOwner = (state: State, p: ReducedProject): boolean => {
   return p.leadUserId !== null && ownerUser === p.leadUserId;
 };
 
-/** The day the quiet count starts from: the latest activity, the day the movement checks went live, the day after a pause that ran out. An early resume is an activity of its own. */
-const quietBase = (p: ReducedProject, since: number): number =>
-  Math.max(p.lastActivityDay ?? p.startedDay ?? 0, since, p.pausedUntil !== null ? p.pausedUntil + 1 : 0);
+/** The sponsor, when that is someone else than the lead. */
+const sponsorAbove = (p: ReducedProject): string | null => (p.sponsorUserId !== p.leadUserId ? p.sponsorUserId : null);
+
+/** The person a reminder to the lead goes to, or null: a vacant lead seat reminds nobody. */
+const leadToRemind = (p: ReducedProject): string | null => (p.leadVacatedDay !== null ? null : p.leadUserId);
+
+/** The latest activity, or the day the movement checks went live when that is later. */
+const lastActivity = (p: ReducedProject, since: number): number => Math.max(p.lastActivityDay ?? p.startedDay ?? 0, since);
+/** The first day after a pause; 0 without one. */
+const afterPause = (p: ReducedProject): number => (p.pausedUntil !== null ? p.pausedUntil + 1 : 0);
 
 /** The done-by date the quiet clock watches: the project's own, else the default after its start. */
 const doneByOf = (p: ReducedProject): number | null => p.doneBy ?? (p.startedDay !== null ? p.startedDay + DONE_BY_DEFAULT_DAYS : null);
+
+/**
+ * The days a project can be quiet on: QUIET_DAYS after the latest activity (or after a pause that ran out; an early resume is an
+ * activity of its own), and the day after its done-by date.
+ */
+function quietDays(p: ReducedProject, since: number): number[] {
+  const doneBy = doneByOf(p);
+  const silent = Math.max(lastActivity(p, since), afterPause(p)) + QUIET_DAYS;
+  return doneBy !== null && doneBy >= since ? [silent, doneBy + 1] : [silent];
+}
 
 /** Late steps: the owner (else the lead) the day after the due day, the lead 2 working days later; with no lead only the owner. */
 function lateDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
     if (!running(p) || pausedOn(p, today)) continue;
-    const noLead = p.leadVacatedDay !== null;
+    const lead = leadToRemind(p);
     for (const s of p.steps) {
       if (s.column === "done" || s.dueDay === null || s.dueDay < since) continue;
       const owner = s.ownerUserId ?? null;
       const first = s.dueDay + 1;
-      const to = owner ?? (noLead ? null : p.leadUserId);
-      if (to !== null && today >= first && !hasProjectFact(p, "late", s.dueDay, undefined, s.id)) {
-        out.push({ kind: "late", target: p.id, dueDay: s.dueDay, stepId: s.id, userId: to, idemKey: projectIdemKey("late", p.id, s.dueDay, undefined, s.id) });
-      }
-      const second = first + LATE_LEAD_DAYS;
-      if (owner !== null && p.leadUserId !== null && owner !== p.leadUserId && !noLead && today >= second && !hasProjectFact(p, "late", s.dueDay, 2, s.id)) {
-        out.push({ kind: "late", target: p.id, dueDay: s.dueDay, check: 2, stepId: s.id, userId: p.leadUserId, idemKey: projectIdemKey("late", p.id, s.dueDay, 2, s.id) });
-      }
+      const to = owner ?? lead;
+      if (to !== null && today >= first) movementDue(p, "late", { dueDay: s.dueDay, stepId: s.id, userId: to }, out);
+      const leadToo = owner !== null && lead !== null && owner !== lead;
+      if (leadToo && today >= first + LATE_LEAD_DAYS) movementDue(p, "late", { dueDay: s.dueDay, check: 2, stepId: s.id, userId: lead }, out);
     }
   }
 }
@@ -206,13 +261,14 @@ function lateDues(state: State, today: number, since: number, out: Due[]): void 
 /** A step on Blocked for blocked_days working days: the lead once per block; the block is the move that put the step there. */
 function blockedDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
-    if (!running(p) || pausedOn(p, today) || p.leadVacatedDay !== null || p.leadUserId === null) continue;
+    const lead = leadToRemind(p);
+    if (!running(p) || pausedOn(p, today) || lead === null) continue;
     for (const s of p.steps) {
       if (s.column !== "blocked") continue;
       const dueDay = Math.max(s.movedDay, since) + state.rules.blockedDays;
-      const origin = lastEventId(p, "project.step.moved", (e) => e.payload.stepId === s.id && e.payload.to === "blocked");
-      if (today < dueDay || hasProjectFact(p, "blocked", dueDay, undefined, s.id, origin)) continue;
-      out.push({ kind: "blocked", target: p.id, dueDay, stepId: s.id, userId: p.leadUserId, originEventId: origin, idemKey: projectIdemKey("blocked", p.id, dueDay, undefined, s.id, origin) });
+      if (today < dueDay) continue;
+      const originEventId = lastEventId(p, "project.step.moved", (e) => e.payload.stepId === s.id && e.payload.to === "blocked");
+      movementDue(p, "blocked", { dueDay, stepId: s.id, userId: lead, originEventId }, out);
     }
   }
 }
@@ -220,14 +276,9 @@ function blockedDues(state: State, today: number, since: number, out: Due[]): vo
 /** Quiet: nothing for QUIET_DAYS working days since the base, and once past the done-by date; a reminder to the lead per such day. */
 function quietDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
-    if (!running(p) || pausedOn(p, today) || p.leadVacatedDay !== null || p.leadUserId === null) continue;
-    const days: number[] = [quietBase(p, since) + QUIET_DAYS];
-    const doneBy = doneByOf(p);
-    if (doneBy !== null && doneBy >= since) days.push(doneBy + 1);
-    for (const q of days) {
-      if (today < q || hasProjectFact(p, "quiet", q)) continue;
-      out.push({ kind: "quiet", target: p.id, dueDay: q, userId: p.leadUserId, idemKey: projectIdemKey("quiet", p.id, q) });
-    }
+    const lead = leadToRemind(p);
+    if (!running(p) || pausedOn(p, today) || lead === null) continue;
+    for (const dueDay of quietDays(p, since)) if (today >= dueDay) movementDue(p, "quiet", { dueDay, userId: lead }, out);
   }
 }
 
@@ -238,55 +289,59 @@ function quietDues(state: State, today: number, since: number, out: Due[]): void
 function stalledDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
     if (!running(p) || pausedOn(p, today) || p.leadVacatedDay !== null) continue;
-    const activity = Math.max(p.lastActivityDay ?? p.startedDay ?? 0, since);
-    const pauseEnd = p.pausedUntil !== null ? p.pausedUntil + 1 : 0;
-    const doneBy = doneByOf(p);
     // The quiet days this project can be on now, newest last; only one that was written (a fact) and that nothing has overtaken counts.
-    const quiet = [quietBase(p, since) + QUIET_DAYS, ...(doneBy !== null && doneBy >= since ? [doneBy + 1] : [])]
-      .filter((q) => hasProjectFact(p, "quiet", q) && activity <= q && pauseEnd <= q && !p.doneByMoves.some((m) => m.day > q));
+    const overtakenUntil = Math.max(lastActivity(p, since), afterPause(p), ...p.doneByMoves.map((m) => m.day));
+    const quiet = quietDays(p, since).filter((q) => overtakenUntil <= q && hasProjectFact(p, "quiet", q));
     if (quiet.length === 0) continue;
-    const q = Math.max(...quiet);
-    const dueDay = q + STALLED_DAYS;
-    if (today < dueDay || hasProjectFact(p, "stalled", dueDay)) continue;
-    const sponsor = p.sponsorUserId !== null && p.sponsorUserId !== p.leadUserId ? p.sponsorUserId : null;
+    const dueDay = Math.max(...quiet) + STALLED_DAYS;
+    if (today < dueDay) continue;
+    const sponsor = sponsorAbove(p);
     const route = state.routes.find((r) => r.id === p.routeId) ?? null;
-    if (sponsor !== null) out.push({ kind: "stalled", target: p.id, dueDay, userId: sponsor, idemKey: projectIdemKey("stalled", p.id, dueDay) });
-    else out.push({ kind: "stalled", target: p.id, dueDay, toRoleHolderId: targetSeat(state, route, leadHoldsOwner(state, p)), idemKey: projectIdemKey("stalled", p.id, dueDay) });
+    const to = sponsor !== null ? { userId: sponsor } : { toRoleHolderId: targetSeat(state, route, leadHoldsOwner(state, p)) };
+    movementDue(p, "stalled", { dueDay, ...to }, out);
   }
 }
 
-/** The weekly update: UPDATE_REMIND_DAYS after a check-in day that has no update, once; also while paused. The week that just ended counts while its reminder day is still ahead of it (a Friday check-in). */
+/**
+ * The weekly update: UPDATE_REMIND_DAYS after a check-in day that has no update, once; also while paused. The week that just ended
+ * counts while its reminder day is still ahead of it (a Friday check-in).
+ */
 function updateDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
-    if (!running(p) || p.leadVacatedDay !== null || p.leadUserId === null) continue;
+    const lead = leadToRemind(p);
+    if (!running(p) || lead === null) continue;
     const now = checkInDayOf(p, today, state.clock);
     if (now === null) continue;
     const before = previousCheckInDayOf(p, now, state.clock);
-    for (const c of before === null ? [now] : [before, now]) {
-      const dueDay = c + UPDATE_REMIND_DAYS;
-      if (c < since || today < dueDay || p.latestUpdate?.week === c || hasProjectFact(p, "update", dueDay)) continue;
-      out.push({ kind: "update", target: p.id, dueDay, userId: p.leadUserId, idemKey: projectIdemKey("update", p.id, dueDay) });
+    for (const week of before === null ? [now] : [before, now]) {
+      const dueDay = week + UPDATE_REMIND_DAYS;
+      if (week < since || today < dueDay || p.latestUpdate?.week === week) continue;
+      movementDue(p, "update", { dueDay, userId: lead }, out);
     }
   }
 }
 
 /**
- * No lead for VACANT_DAYS: one fact per vacancy, the event that emptied the seat being its identity. With a sponsor it goes to the desk's seat,
- * without one to the seat above the desk; a project with no such seat (no route, nobody on the desk or above it) still gets the fact, with no seat,
- * so its inbox item stays and a manager sees it: the diagnostic is the missing `toRoleHolderId`, and a desk assigned later gets the routed fact too.
+ * No lead for VACANT_DAYS: one fact per vacancy, the event that emptied the seat being its identity. With a sponsor it goes to the
+ * desk's seat, without one to the seat above the desk; a project with no such seat (no route, nobody on the desk or above it) still
+ * gets the fact, with no seat, so its inbox item stays and a manager sees it: the diagnostic is the missing `toRoleHolderId`, and a
+ * desk assigned later gets the routed fact too.
  */
 function vacantDues(state: State, today: number, since: number, above: SeatAbove, out: Due[]): void {
   for (const p of state.projects) {
-    if (p.status === "stopped" || p.status === "recognised" || typeof p.leadVacatedDay !== "number" || p.leadVacatedDay < since) continue;
+    if (p.status === "stopped" || p.status === "recognised") continue;
+    if (typeof p.leadVacatedDay !== "number" || p.leadVacatedDay < since) continue;
     const dueDay = p.leadVacatedDay + VACANT_DAYS;
     if (today < dueDay) continue;
     const route = state.routes.find((r) => r.id === p.routeId) ?? null;
-    const sponsor = p.sponsorUserId !== null && p.sponsorUserId !== p.leadUserId;
-    const to = sponsor ? deskSeat(state, p) : route?.ownerRoleId ? above(route.ownerRoleId, []) : null;
-    const origin = lastEventId(p, "project.lead.vacated");
-    const stored = p.history.filter((e) => e.type === "clock.due" && e.payload.kind === "vacant" && e.payload.dueDay === dueDay && e.payload.originEventId === origin);
+    const aboveDesk = route?.ownerRoleId ? above(route.ownerRoleId, []) : null;
+    const to = sponsorAbove(p) !== null ? deskSeat(state, p) : aboveDesk;
+    const originEventId = lastEventId(p, "project.lead.vacated");
+    const ofThisVacancy = ({ payload: f }: CaseEvent) => f.kind === "vacant" && f.dueDay === dueDay && f.originEventId === originEventId;
+    const stored = p.history.filter((e) => e.type === "clock.due" && ofThisVacancy(e));
     if (to === null ? stored.length > 0 : stored.some((e) => e.payload.toRoleHolderId)) continue;
-    out.push({ kind: "vacant", target: p.id, dueDay, toRoleHolderId: to, originEventId: origin, idemKey: projectIdemKey("vacant", p.id, dueDay, undefined, undefined, origin) + (to === null ? ":unrouted" : "") });
+    const idemKey = projectIdemKey("vacant", p.id, dueDay, undefined, undefined, originEventId) + (to === null ? ":unrouted" : "");
+    out.push({ kind: "vacant", target: p.id, dueDay, toRoleHolderId: to, originEventId, idemKey });
   }
 }
 
@@ -300,17 +355,58 @@ export const rewardEpisodeOf = (p: Pick<ReducedProject, "history">): string | un
 
 /**
  * A reward still due REWARD_REMIND_DAYS working days after it fell due: one fact for the episode, no seat and no user - the
- * recipients are the managers. Nothing for a stopped or recognised project, for a reward that fell due before the movement checks went live, or while
- * the reward is not due (paid, sent back, replaced by a measure that is not confirmed yet): a fact written for an episode that has since
- * ended is not mailed (the audience checks the episode), and the next episode gets its own fact.
+ * recipients are the managers. Nothing for a stopped or recognised project, for a reward that fell due before the movement checks went
+ * live, or while the reward is not due (paid, sent back, replaced by a measure that is not confirmed yet): a fact written for an episode
+ * that has since ended is not mailed (the audience checks the episode), and the next episode gets its own fact.
  */
 function rewardDues(state: State, today: number, since: number, out: Due[]): void {
   for (const p of state.projects) {
-    if (p.status === "stopped" || p.status === "recognised" || !p.rewardDue || p.rewardDueDay === null || p.rewardDueDay < since) continue;
+    if (p.status === "stopped" || p.status === "recognised") continue;
+    if (!p.rewardDue || p.rewardDueDay === null || p.rewardDueDay < since) continue;
     const dueDay = p.rewardDueDay + REWARD_REMIND_DAYS;
-    const episode = rewardEpisodeOf(p);
-    if (today < dueDay || hasProjectFact(p, "reward", dueDay, undefined, undefined, episode)) continue;
-    out.push({ kind: "reward", target: p.id, dueDay, originEventId: episode, idemKey: projectIdemKey("reward", p.id, dueDay, undefined, undefined, episode) });
+    if (today >= dueDay) movementDue(p, "reward", { dueDay, originEventId: rewardEpisodeOf(p) }, out);
+  }
+}
+
+/** A project not started by its due day, and each open measure check that is late: to the desk, or its deputy when the lead holds it. */
+function startAndMeasureDues(state: State, today: number, out: Due[]): void {
+  for (const p of state.projects) {
+    const route = state.routes.find((r) => r.id === p.routeId) ?? null;
+    if (route === null) continue;
+    const desk = () => targetSeat(state, route, leadHoldsOwner(state, p));
+    // A draft's start is the draft kind, not this one.
+    const waitsToStart = !p.draft && p.status === "planning";
+    if (waitsToStart && p.dueDay !== null && p.dueDay < today && !hasFact(p.history, "start", p.dueDay)) {
+      out.push({ kind: "start", target: p.id, dueDay: p.dueDay, toRoleHolderId: desk(), idemKey: idemKeyOf("start", p.id, p.dueDay) });
+    }
+    if (p.status !== "measuring") continue;
+    for (const { measured, dueDay, check } of p.checks) {
+      if (measured || dueDay >= today || hasFact(p.history, "measure", dueDay, check)) continue;
+      out.push({ kind: "measure", target: p.id, dueDay, check, toRoleHolderId: desk(), idemKey: idemKeyOf("measure", p.id, dueDay, check) });
+    }
+  }
+}
+
+/**
+ * A typed result waits for a second person: when its date has passed, one reminder to who may confirm; CONFIRM_ESCALATE_DAYS later
+ * the seat above the deputy's desk is asked, once, and may confirm from then.
+ */
+function confirmDues(state: State, today: number, above: SeatAbove, out: Due[]): void {
+  for (const p of state.projects) {
+    const route = state.routes.find((r) => r.id === p.routeId) ?? null;
+    const desk = route?.deputyRoleId ?? route?.ownerRoleId ?? null;
+    for (const { check, dueDay, measure } of unconfirmedOf(p)) {
+      if (dueDay < today && !hasFact(p.history, "confirm", dueDay, check)) {
+        out.push({ kind: "confirm", target: p.id, dueDay, check, idemKey: idemKeyOf("confirm", p.id, dueDay, check) });
+      }
+      const upDay = dueDay + CONFIRM_ESCALATE_DAYS;
+      if (desk === null || upDay >= today || hasFact(p.history, "confirm", upDay, check)) continue;
+      // Never the lead's own desk or the desk of who typed the number: they cannot be the second person.
+      const barred = (userId: string | null) => userId !== null && (userId === p.leadUserId || userId === measure.byUserId);
+      const to = above(desk, state.seats.filter((s) => barred(s.userId)).map((s) => s.roleId));
+      if (to === null) continue;
+      out.push({ kind: "confirm", target: p.id, dueDay: upDay, check, toRoleHolderId: to, idemKey: idemKeyOf("confirm", p.id, upDay, check) });
+    }
   }
 }
 
@@ -320,41 +416,9 @@ function rewardDues(state: State, today: number, since: number, out: Due[]): voi
  */
 export function projectDues(state: State, today: number, above: SeatAbove): Due[] {
   const out: Due[] = [];
-  for (const p of state.projects) {
-    const route = state.routes.find((r) => r.id === p.routeId) ?? null;
-    // The lead is the route owner when the owner seat's user is the lead's user (by id, as the reducer does).
-    const ownerUser = route?.ownerSeatId ? state.seats.find((s) => s.id === route.ownerSeatId)?.userId ?? null : null;
-    const leadIsOwner = p.leadUserId !== null && ownerUser === p.leadUserId;
-    if (route === null) continue;
-    // A draft's start is the draft kind below, not this one.
-    if (!p.draft && p.status === "planning" && p.dueDay !== null && p.dueDay < today && !hasFact(p.history, "start", p.dueDay)) {
-      out.push({ kind: "start", target: p.id, dueDay: p.dueDay, toRoleHolderId: targetSeat(state, route, leadIsOwner), idemKey: idemKeyOf("start", p.id, p.dueDay) });
-    }
-    if (p.status === "measuring") {
-      for (const k of p.checks) {
-        if (k.measured || k.dueDay >= today || hasFact(p.history, "measure", k.dueDay, k.check)) continue;
-        out.push({ kind: "measure", target: p.id, dueDay: k.dueDay, check: k.check, toRoleHolderId: targetSeat(state, route, leadIsOwner), idemKey: idemKeyOf("measure", p.id, k.dueDay, k.check) });
-      }
-    }
-  }
+  startAndMeasureDues(state, today, out);
   draftDue(state, today, above, out);
-  // A typed result waits for a second person: when its date has passed, one reminder to who may
-  // confirm; CONFIRM_ESCALATE_DAYS later the seat above the deputy's desk is asked, once, and may confirm from then.
-  for (const p of state.projects) {
-    const route = state.routes.find((r) => r.id === p.routeId) ?? null;
-    const desk = route?.deputyRoleId ?? route?.ownerRoleId ?? null;
-    for (const u of unconfirmedOf(p)) {
-      if (u.dueDay < today && !hasFact(p.history, "confirm", u.dueDay, u.check)) {
-        out.push({ kind: "confirm", target: p.id, dueDay: u.dueDay, check: u.check, idemKey: idemKeyOf("confirm", p.id, u.dueDay, u.check) });
-      }
-      const upDay = u.dueDay + CONFIRM_ESCALATE_DAYS;
-      if (desk === null || upDay >= today || hasFact(p.history, "confirm", upDay, u.check)) continue;
-      // Never the lead's own desk or the desk of who typed the number: they cannot be the second person.
-      const own = state.seats.filter((s) => s.userId !== null && (s.userId === p.leadUserId || s.userId === u.measure.byUserId)).map((s) => s.roleId);
-      const to = above(desk, own);
-      if (to !== null) out.push({ kind: "confirm", target: p.id, dueDay: upDay, check: u.check, toRoleHolderId: to, idemKey: idemKeyOf("confirm", p.id, upDay, u.check) });
-    }
-  }
+  confirmDues(state, today, above, out);
   // The movement checks: workdays mode only, from the day they went live on; the demo clock fires nothing.
   if (state.clock.mode === "workdays") {
     const since = state.rules.movSinceDay;

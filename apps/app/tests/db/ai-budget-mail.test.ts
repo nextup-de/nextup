@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AI_BUDGET_TEMPLATE, monthKey } from "@/features/ai/budget-mail";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { recordAiCall } from "@/server/ai/record-call";
 import { getDb } from "@/lib/db/client";

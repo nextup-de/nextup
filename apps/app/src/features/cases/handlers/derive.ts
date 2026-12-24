@@ -1,5 +1,5 @@
 // What reduce() derives per case once every event is applied: age, clock, overdue, escalation.
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { cycleEvents } from "../no";
 import type { ReducedCase } from "../reducer";
 import { routeOf, type ReduceCtx } from "./context";

@@ -10,14 +10,14 @@ import { usePageLayer, type TabInfo } from "./usePageLayer";
 import s from "./ProjectsSidebar.module.css";
 
 /** Layer 2's list of pages, for a project or an idea: the standard ones and the added ones, in the dragged order. */
-export function PageLayer({ storeId, from, tabs: baseTabs, extraTabs = [], base, pageUrl, current, tabUrl, tabInfo, editor, head, back, onBack }: {
-  /** `tabs`: the standard pages it always has; `extraTabs`: standard pages its people may add and take away again. */
-  storeId: string; from: string | null; tabs: readonly string[]; extraTabs?: readonly string[]; base: string; pageUrl: (id: string) => string; current: string;
+export function PageLayer({ storeId, from, tabs, base, pageUrl, current, tabUrl, tabInfo, editor, head, back, onBack }: {
+  /** `tabs`: the standard pages it always has. */
+  storeId: string; from: string | null; tabs: readonly string[]; base: string; pageUrl: (id: string) => string; current: string;
   tabUrl: (key: string) => string; tabInfo: (key: string) => TabInfo; editor: boolean;
   head: React.ReactNode; back: string; onBack: () => void;
 }) {
   const t = useT();
-  const layer = usePageLayer({ storeId, from, baseTabs, extraTabs, base, pageUrl, current, tabUrl });
+  const layer = usePageLayer({ storeId, from, tabs, base, pageUrl, current, tabUrl });
   const { entries, currentKey, menu, renaming, drag, setDrag, urlOf, keyOf, openMenu, drop } = layer;
 
   return (
@@ -58,9 +58,9 @@ export function PageLayer({ storeId, from, tabs: baseTabs, extraTabs = [], base,
                 <Glide text={label} />
                 {info?.count !== undefined && <span className={s.count}>{info.count}</span>}
               </Link>
-              {editor && (custom || extraTabs.includes(k)) && (
+              {editor && custom && (
                 <button type="button" className={s.more} data-open={menu?.kind !== "add" && menu?.id === k || undefined} aria-label={t("projects.sbMore", { page: label })}
-                  onClick={(ev) => openMenu(custom ? { kind: "page", id: k, icons: false, sure: false } : { kind: "tab", id: k, sure: false }, ev.currentTarget)}>
+                  onClick={(ev) => openMenu({ kind: "page", id: k, icons: false, sure: false }, ev.currentTarget)}>
                   <Svg size={14} fill><circle cx="3" cy="7" r="1.1" /><circle cx="7" cy="7" r="1.1" /><circle cx="11" cy="7" r="1.1" /></Svg>
                 </button>
               )}
@@ -75,7 +75,7 @@ export function PageLayer({ storeId, from, tabs: baseTabs, extraTabs = [], base,
         )}
       </nav>
 
-      {menu && <PageLayerMenu menu={menu} layer={layer} tabInfo={tabInfo} />}
+      {menu && <PageLayerMenu menu={menu} layer={layer} />}
     </div>
   );
 }

@@ -1,7 +1,5 @@
 "use client";
-// How one company's people get in: a personal login code each, and optionally Microsoft.
-// Folded away under each company row in the platform admin - it is looked at when someone joins or
-// loses their code. The company admin's People page shows it unfolded (`open`).
+// How one company's people get in: a personal login code each, and optionally Microsoft. On the People page.
 import { useActionState } from "react";
 import { setEntraTenantAction, type CompanyRow, type TenantState } from "@/server/actions/admin";
 import { SectionCard } from "@/components/ui/elements";
@@ -9,7 +7,7 @@ import { useT } from "@/i18n/client";
 import { PeopleAccess } from "./PeopleAccess";
 import c from "@/app/admin/people/console.module.css";
 
-export function CompanyAccess({ company, open = false }: { company: CompanyRow; open?: boolean }) {
+export function CompanyAccess({ company }: { company: CompanyRow }) {
   const t = useT();
   const [tenant, saveTenant, saving] = useActionState<TenantState, FormData>(setEntraTenantAction, {});
   const withCode = company.persons.filter((p) => p.codeIssuedAt).length;
@@ -18,7 +16,7 @@ export function CompanyAccess({ company, open = false }: { company: CompanyRow; 
     ...(company.entraTenantId ? [t("adminConsole.accessMicrosoftOn")] : []),
   ].join(" · ");
 
-  const body = (
+  return (
     <>
       <SectionCard title={t("adminConsole.accessTitle")} hint={summary} name="access">
         <PeopleAccess company={company} />
@@ -47,13 +45,5 @@ export function CompanyAccess({ company, open = false }: { company: CompanyRow; 
         </form>
       </SectionCard>
     </>
-  );
-
-  if (open) return body;
-  return (
-    <details>
-      <summary>{t("adminConsole.accessTitle")} <span className={c.sub}>· {summary}</span></summary>
-      {body}
-    </details>
   );
 }

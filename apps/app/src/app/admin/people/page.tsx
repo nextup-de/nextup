@@ -24,7 +24,7 @@ export default async function PeoplePage() {
     <div className={c.page}>
       <PageHeader title={t("adminConsole.peopleTitle")} lede={t("adminConsole.peopleLede")} />
       {ctx.live ? (
-        <CompanyAccess company={ctx.company} open />
+        <CompanyAccess company={ctx.company} />
       ) : (
         <SectionCard>
           <p className={c.note}>{t("adminConsole.peopleDbDown")}</p>

@@ -1,4 +1,4 @@
-// A list of bug reports with their replies - "My reports", and the same rows in /admin -> Tickets.
+// "My reports": the bug reports a person sent, with their replies.
 // Props in, JSX out.
 "use client";
 
@@ -23,26 +23,22 @@ type Props = {
   /** "/api/acme/tickets" - the screenshot is at `${base}/${id}/screenshot`. Null = don't show them. */
   screenshotBase: string | null;
   offline: boolean;
-  /** /admin shows who filed it (name and role) and whether it reached admin.sellux.ch. */
-  admin?: boolean;
 };
 
-export function ReportsView({ tickets, screenshotBase, offline, admin = false }: Props) {
+export function ReportsView({ tickets, screenshotBase, offline }: Props) {
   const t = useT();
   const format = useFormat();
   const when = (d: Date) => format.date(d, "dateTime");
   return (
     <section className={styles.wrap}>
       {/* Named by its tab; no lede: the empty sentence says what the page is for. */}
-      {!admin && (offline ? <PageHeader title={t("report.listTitle")} /> : <h1 className="nh-sr">{t("report.listTitle")}</h1>)}
+      {offline ? <PageHeader title={t("report.listTitle")} /> : <h1 className="nh-sr">{t("report.listTitle")}</h1>}
 
       <SectionCard>
       {offline ? (
         <p className={styles.empty}>{t("report.offline")}</p>
       ) : tickets.length === 0 ? (
-        <p className={styles.empty}>
-          {admin ? t("report.emptyAdmin") : t("report.empty")}
-        </p>
+        <p className={styles.empty}>{t("report.empty")}</p>
       ) : (
         <ol className={styles.list}>
           {tickets.map((tk) => {
@@ -59,11 +55,8 @@ export function ReportsView({ tickets, screenshotBase, offline, admin = false }:
                 {/* On "My reports" the reporter is the reader, so only someone else is named; the assignee shows once there is one. */}
                 <div className={styles.meta}>
                   {when(tk.createdAt)}
-                  {tk.openedBy || admin ? <>{" · "}{t("report.createdBy", { who: tk.openedBy ? personLabel(tk.openedBy) : `${tk.reporterName ?? t("report.anAdmin")} (${tk.reporterRole})` })}</> : null}
-                  {tk.assignee || admin ? <>{" · "}<span className={styles.assignee} data-assigned={tk.assignee ? "yes" : "no"}>
-                    {tk.assignee ? t("report.assignedTo", { who: personLabel(tk.assignee) }) : t("report.notAssigned")}
-                  </span></> : null}
-                  {admin ? ` · ${tk.forwarded ? t("report.atAdmin") : t("report.notForwarded")}` : ""}
+                  {tk.openedBy ? <>{" · "}{t("report.createdBy", { who: personLabel(tk.openedBy) })}</> : null}
+                  {tk.assignee ? <>{" · "}<span className={styles.assignee}>{t("report.assignedTo", { who: personLabel(tk.assignee) })}</span></> : null}
                 </div>
                 {tk.hasScreenshot && screenshotBase ? (
                   <a href={`${screenshotBase}/${tk.id}/screenshot`} target="_blank" rel="noreferrer" className={styles.shotLink}>
