@@ -75,3 +75,5 @@ brain-server.sh up -d              # after a restart where the brain did not com
 
 **Speed.** On CPUs alone expect tens of seconds per answer. The app waits `BRAIN_TIMEOUT_MS`
 (30 s) and then falls back, so measure with `test` before showing it. A GPU brings it to seconds.
+At most 16 answers run at the same time; `BRAIN_LLM_MAX_CONCURRENT` in `~/nextup/brain/.env` sets another number, then
+`brain-server.sh up -d`.

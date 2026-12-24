@@ -32,6 +32,7 @@ services:
       LLM_BASE_URL: http://ollama:11434/v1
       LLM_MODEL: ${BRAIN_MODEL:-mistral-nemo}
       LLM_TIMEOUT: ${BRAIN_LLM_TIMEOUT:-120}
+      LLM_MAX_CONCURRENT: ${BRAIN_LLM_MAX_CONCURRENT:-16}
       API_KEY: ${BRAIN_API_KEY:?}
       LOG_CONTENT: "false"
     healthcheck:
