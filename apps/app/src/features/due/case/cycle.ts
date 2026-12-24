@@ -1,7 +1,7 @@
 // A case's cycle: a reopened case falls due again, so its facts and keys are counted per cycle.
 import type { State } from "@/features/cases/reducer";
 import { cycleEvents } from "@/features/cases/no";
-import type { Due } from "../due";
+import type { Due } from "@/features/clock/due";
 
 export type ReducedCase = State["cases"][number];
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CALENDAR, DEMO_CLOCK, type ClockSpec } from "@/features/clock";
-import { dueNow } from "@/features/clock/due";
+import { dueNow } from "@/features/due";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import type { SeatRow } from "@/features/auth/identity";

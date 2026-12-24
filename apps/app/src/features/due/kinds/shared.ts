@@ -1,11 +1,10 @@
 // What every area's due loops share: the key of a fact, the check whether it is stored, the seat a fact goes to.
-// features/clock/due.ts re-exports these. An area file imports its values from here and only types from due.ts: due.ts
-// builds its lists from the area files at load, so a value import back would be a cycle.
+// An area file imports these from here, never from ../index.ts, which composes the area files.
 import { seatsOfRole } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
 import type { CaseEvent } from "@/features/cases/events";
 import type { Route } from "@/features/company/types";
-import type { DueKind } from "../due";
+import type { DueKind } from "@/features/clock/due";
 
 /** The idempotency key of a fact. `stepId` (a project step the fact is about) is appended only when given, so every existing key stays as it was. */
 export const idemKeyOf = (kind: DueKind, target: string, dueDay: number, check?: number, stepId?: string): string =>

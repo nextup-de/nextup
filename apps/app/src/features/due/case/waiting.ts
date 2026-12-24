@@ -1,15 +1,8 @@
 // A case that waits for somebody: the desk that has to pass it on, the raiser who was asked, the people invited to discuss it.
-import type { Due } from "../due";
-import { idemKeyOf } from "../kinds/shared";
+import { TRIAGE_REMIND_DAYS, QUESTION_REMIND_DAYS } from "@/features/clock/kinds/case";
+import type { Due } from "@/features/clock/due";
+import { idemKeyOf } from "@/features/due/kinds/shared";
 import { hasCycleFact, type ReducedCase } from "./cycle";
-
-/** A raise no route owns sits on the fallback desk (features/cases/stamp.ts): after this many working days it is reminded to pass it on. */
-export const TRIAGE_REMIND_DAYS = 1;
-
-/** A question the raiser has not answered: a reminder after this many working days ... */
-export const QUESTION_REMIND_DAYS = 3;
-/** ... and after this many the case is open on the desk again, without an answer. */
-export const QUESTION_RETURN_DAYS = 5;
 
 /**
  * A raise without a route waits on the fallback desk to be passed on: one reminder to that desk, while it

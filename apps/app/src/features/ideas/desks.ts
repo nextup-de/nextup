@@ -16,7 +16,7 @@ export type Desk = {
   type: string; // route.type
   holders: string[]; // labels of the role's seats that have a user
   vacant: boolean;
-  deputies: string[]; // on a vacant desk: who gets it instead, the holders of the route's deputy role (features/clock/due.ts)
+  deputies: string[]; // on a vacant desk: who gets it instead, the holders of the route's deputy role (features/due/index.ts)
   answer: { why: "holder" | "away" | "overflow" | "vacant" | "above"; names: string[] } | null; // who really answers a raise now; filled by the caller that has the state, null in the demo
   proposedBy: "ai" | "keywords" | null;
   reasons: string[];

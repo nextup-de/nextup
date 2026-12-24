@@ -62,7 +62,7 @@ stopper and managers while the case's latest decision is still the yes of that p
 
 ## Clock
 
-All in `features/clock/kinds/case.ts` and `server/scheduler/writers/case.ts`; workdays mode only, as everything on the clock.
+All in `features/due/kinds/case.ts` and `server/scheduler/writers/case.ts`; workdays mode only, as everything on the clock.
 
 | Kind | What | Written as |
 |---|---|---|

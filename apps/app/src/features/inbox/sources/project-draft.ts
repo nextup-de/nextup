@@ -1,7 +1,7 @@
 // Items from a project draft: a lead the draft waits for, and an invitation waiting for an
 // answer - also on a project that has started. Derived from the reduced state, nothing stored. Each is the
 // person's own part (`ask: "part"`), due on the day the clock reminds.
-import { INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "@/features/clock/due";
+import { INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "@/features/clock/kinds/project";
 import { tabQuery } from "@/features/projects/tabs";
 import type { ReducedProject } from "@/features/projects/types";
 import type { InboxInput, InboxItem } from "../types";

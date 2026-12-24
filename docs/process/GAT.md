@@ -12,7 +12,7 @@ sequential runs below and replay unchanged. Supplement runs (D33) stay sequentia
 |---|---|---|
 | A | The approvers are named people, at most three (`MAX_APPROVERS`). Every step the rules give counts through the person who heads it: a budget or role step through its role's first holder, a council through its secretary; the desk may add roles or people by hand. Never the first decider or the raiser. The idea's "Affects" chips only inform and never approve. | `features/approvals/approvers.ts` `nameApprovers`, stamped by `server/actions/append/approval.ts` as `userId` on each step |
 | B | One no, with its reason, returns the idea to its raiser (`run.returned`): the run ends, nothing is decided or opened, nobody overrules it. The raiser may change the idea and send it again (`case.provisional` with `resend: true`), which starts a fresh run among the same approvers, or withdraw it. | reducer `case.approval` / `case.provisional`; `mayResendApproval` |
-| C | A pending approver gets one reminder `APPROVER_REMIND_DAYS` (3) working days after they were asked, and nothing else: no hand-over, no escalation, no council move. | `features/clock/kinds/approval.ts` |
+| C | A pending approver gets one reminder `APPROVER_REMIND_DAYS` (3) working days after they were asked, and nothing else: no hand-over, no escalation, no council move. | `features/due/kinds/approval.ts` |
 | D | The first decider's "Yes, if approved" filters; then all approvers are asked at once and answer in any order. There is no send-back in a parallel run. | `openSteps`, `mayAnswerStep`, `settleApproval` |
 
 **What changed from the decisions below.** D21: a parallel run opens no draft and joins nothing at the provisional yes; the draft opens (or the join
@@ -91,7 +91,7 @@ A new idea may be reviewed before the desk sees it, and a yes may wait for appro
 
 ## Clock
 
-Three kinds are written by the approval area of the clock (`features/clock/kinds/approval.ts`, GAT-C1) as `clock.due` facts by `system:clock`, in workdays mode only. Every fact carries the run's id as `originEventId` and the step as `<step id>@<dueRev>`, so two steps due on the same day, a send-back and a re-answer on the same day, and a second run each keep their own reminders and escalations.
+Three kinds are written by the approval area of the clock (`features/due/kinds/approval.ts`, GAT-C1) as `clock.due` facts by `system:clock`, in workdays mode only. Every fact carries the run's id as `originEventId` and the step as `<step id>@<dueRev>`, so two steps due on the same day, a send-back and a re-answer on the same day, and a second run each keep their own reminders and escalations.
 
 | Kind | When | To | Notes |
 |---|---|---|---|

@@ -1,16 +1,10 @@
-// What has fallen due, as facts still to be stored. Pure: state and today in, a list out.
-// The scheduler appends one clock.due event per Due; the reducer reads those events.
-// Demo companies get nothing: their reducer escalates at render time.
-// One file per area under kinds/ holds the kinds and loops; this file composes them.
-import type { State } from "@/features/cases/reducer";
-import { AGENT_DUE_KINDS, agentAfterFacts, agentDues, type AgentDueKind } from "./kinds/agent";
-import { APPROVAL_DUE_KINDS, approvalAfterFacts, approvalDues, type ApprovalDueKind } from "./kinds/approval";
-import { CASE_DUE_KINDS, caseAfterFacts, caseDues, type CaseClockExtra, type CaseDueKind } from "./kinds/case";
-import { OVERLOAD_DUE_KINDS, overloadAfterFacts, overloadDues, type OverloadDueKind } from "./kinds/overload";
-import { PROJECT_DUE_KINDS, projectAfterFacts, projectDues, type ProjectDueKind } from "./kinds/project";
-
-export { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "./kinds/case";
-export { DRAFT_UP_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "./kinds/project";
+// What the clock can find due, as data: the kinds of every area, and the shape of one due fact. One file per area under kinds/ holds
+// its kinds and limits; this file composes them. What has fallen due on a given day is worked out in features/due.
+import { AGENT_DUE_KINDS, type AgentDueKind } from "./kinds/agent";
+import { APPROVAL_DUE_KINDS, type ApprovalDueKind } from "./kinds/approval";
+import { CASE_DUE_KINDS, type CaseDueKind } from "./kinds/case";
+import { OVERLOAD_DUE_KINDS, type OverloadDueKind } from "./kinds/overload";
+import { PROJECT_DUE_KINDS, type ProjectDueKind } from "./kinds/project";
 
 export type DueKind = CaseDueKind | ProjectDueKind | AgentDueKind | ApprovalDueKind | OverloadDueKind;
 
@@ -41,15 +35,3 @@ export type Due = {
 
 /** The seat above a desk's role, not counting the roles in `skip`; null when nobody is above (features/knowledge seatAbove). */
 export type SeatAbove = (roleId: string, skip: readonly string[]) => string | null;
-
-/**
- * Composer (docs/process/README.md): a phase adds kinds and loops to its file under kinds/, never here.
- * Each area lists its Dues in its own loop order; the ones an area marks as going after every fact (the events
- * the scheduler writes: hand-overs, the unanswered return, the lapses) are moved behind all others, stably.
- */
-export function dueNow(state: State, today: number, above: SeatAbove = () => null, extra?: CaseClockExtra): Due[] {
-  if (state.clock.mode !== "workdays") return [];
-  const all = [...caseDues(state, today, above, extra), ...projectDues(state, today, above), ...agentDues(state, today, above), ...approvalDues(state, today, above), ...overloadDues(state, today, above)];
-  const after = (d: Due) => caseAfterFacts(d) || projectAfterFacts(d) || agentAfterFacts(d) || approvalAfterFacts(d) || overloadAfterFacts(d);
-  return [...all.filter((d) => !after(d)), ...all.filter(after)];
-}

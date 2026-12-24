@@ -1,8 +1,8 @@
 // What a no leaves on the clock: a not-now that comes back on its day, and a second look somebody asked for.
 import { decidedThisCycle, decisionKey } from "@/features/cases/no";
 import type { State } from "@/features/cases/reducer";
-import type { Due, SeatAbove } from "../due";
-import { idemKeyOf, targetSeat } from "../kinds/shared";
+import type { Due, SeatAbove } from "@/features/clock/due";
+import { idemKeyOf, targetSeat } from "@/features/due/kinds/shared";
 import { cycleOf, hasCycleFact, type ReducedCase } from "./cycle";
 
 /**

@@ -7,9 +7,11 @@ import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalStep, type Cas
 import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR, DEMO_CLOCK } from "@/features/clock";
-import { dueNow, type Due } from "@/features/clock/due";
-import { hasFact, idemKeyOf } from "@/features/clock/kinds/shared";
-import { approvalAfterFacts, approvalDues, REVIEW_REMIND_DAYS } from "@/features/clock/kinds/approval";
+import { dueNow } from "@/features/due";
+import type { Due } from "@/features/clock/due";
+import { hasFact, idemKeyOf } from "@/features/due/kinds/shared";
+import { approvalAfterFacts, approvalDues } from "@/features/due/kinds/approval";
+import { REVIEW_REMIND_DAYS } from "@/features/clock/kinds/approval";
 import { writeApprovalDue } from "@/server/scheduler/writers/approval";
 
 const SEATS: SeatRow[] = [

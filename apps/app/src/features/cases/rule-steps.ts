@@ -1,7 +1,7 @@
 // The approvals a company's rules ask of an idea, as steps before the desk's yes (Kevin, 30 Nov 2026, nextup#1046: "company rules may add
 // approval steps automatically"). The rules are the ones the old approval run used (features/approvals/rules.ts approvalsFor): the budget
 // step for a cost above the desk's limit, councils, roles. Each counts through the person who heads it (approvers.ts nameApprovers), never
-// the desk or the raiser, at most APPROVAL_STEPS_MAX. In a real company the clock adds them (features/clock/kinds/approval.ts, kind "rule");
+// the desk or the raiser, at most APPROVAL_STEPS_MAX. In a real company the clock adds them (features/due/kinds/approval.ts, kind "rule");
 // in a demo company the desk adds them by hand. Either way the yes waits until each is a step of the round.
 // Pure: the case and the state in, the people out.
 import { approverName, nameApprovers } from "@/features/approvals/approvers";

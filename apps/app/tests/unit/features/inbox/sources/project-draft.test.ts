@@ -5,7 +5,7 @@ import { meFor, type SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "@/features/clock/due";
+import { INVITE_REMIND_DAYS, LEAD_REMIND_DAYS } from "@/features/clock/kinds/project";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { inboxItems } from "@/features/inbox";

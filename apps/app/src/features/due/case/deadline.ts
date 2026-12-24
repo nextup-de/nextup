@@ -3,9 +3,9 @@
 import { seatsOfRole } from "@/features/auth/identity";
 import { cycleEvents } from "@/features/cases/no";
 import type { State } from "@/features/cases/reducer";
-import { byClock } from "../actor";
-import type { Due, SeatAbove } from "../due";
-import { idemKeyOf, targetSeat } from "../kinds/shared";
+import { byClock } from "@/features/clock/actor";
+import type { Due, SeatAbove } from "@/features/clock/due";
+import { idemKeyOf, targetSeat } from "@/features/due/kinds/shared";
 import { cycleKey, hasCycleFact, type ReducedCase } from "./cycle";
 
 /** The seat of the deadline fact for this day, unless the case was already handed over for it in this cycle. */
