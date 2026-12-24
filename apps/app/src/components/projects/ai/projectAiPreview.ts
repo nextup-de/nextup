@@ -1,5 +1,6 @@
 "use client";
-// STAND-IN (PROJECT-AI-FOR-KEVIN.txt): whether the NextUp AI side chat is open, remembered in this browser.
+// A stand-in: whether the NextUp AI side chat is open, remembered in this browser's localStorage. Missing: a setting kept with the
+// person, so that another browser or device opens it the same way.
 import { useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();

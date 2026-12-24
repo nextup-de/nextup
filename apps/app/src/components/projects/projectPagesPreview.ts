@@ -1,8 +1,9 @@
 "use client";
-// STAND-IN (PROJECT-PAGES-FOR-KEVIN.txt): the pages a team adds to a project or an idea, their order and their
-// content live in this browser's localStorage until the event log can record them (a project.page.*
-// event is Kevin's call). Every component that shows them reads the same store, so the sidebar and the
-// page stay in step. The rules themselves are pure (features/projects/sidebar.ts).
+// A stand-in: the pages a team adds to a project or an idea, their order and their content, kept in this browser's
+// localStorage, so nobody else sees them. A project has the real thing: with the flag projectPages on, the event log keeps its
+// pages (project.page.*, LoggedProjectPages.tsx) and page/BrowserPagesImport.tsx offers to copy the ones kept here. Missing:
+// events for an idea's pages, and the flag in pilot and live. Every component that shows these pages reads the same store,
+// so the sidebar and the page stay in step. The rules themselves are pure (features/projects/sidebar.ts).
 import { useCallback, useSyncExternalStore } from "react";
 import { NO_PAGES, type PagesState } from "@/features/projects/sidebar";
 
