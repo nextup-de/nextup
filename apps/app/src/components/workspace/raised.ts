@@ -11,5 +11,8 @@ export function loadRaised(slug: string): Record<string, WrittenBrief> {
 }
 
 export function saveRaised(slug: string, caseId: string, brief: WrittenBrief): boolean {
-  try { localStorage.setItem(key(slug), JSON.stringify({ ...loadRaised(slug), [caseId]: brief })); return true; } catch { return false; /* quota or private mode */ }
+  try {
+    localStorage.setItem(key(slug), JSON.stringify({ ...loadRaised(slug), [caseId]: brief }));
+    return true;
+  } catch { return false; /* quota or private mode */ }
 }

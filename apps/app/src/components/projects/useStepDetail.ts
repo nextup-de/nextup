@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { useCaseNames } from "@/components/cases/useCaseNames";
+import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { newId } from "@/features/cases/events";
 import { helpView } from "@/features/projects/measure-view";
 import { appendEventAction } from "@/server/actions/events";

@@ -10,7 +10,7 @@ import type { MessageKey, T } from "@/i18n";
 import { askedForView, mineRows } from "@/components/dashboard/derive";
 import { statusTone, type Tone } from "@/components/dashboard/shared/primitives";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
-import { useCaseNames } from "@/components/cases/useCaseNames";
+import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { answerPromise } from "@/features/cases/promise";
 import { owedLine, promiseText } from "@/features/cases/promise-text";
 import { followHref, mayFollow } from "@/features/cases/links";

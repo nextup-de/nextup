@@ -22,7 +22,7 @@ import { ideaContext } from "@/features/ideas/drafts";
 import { projectLabel, projectOfCase } from "@/features/projects/selectors";
 import { beingSetUpLine, isOpenDraft, mayReadDraft, raiserDraftPanel, type RaiserDraftPanel as RaiserDraftPanelData } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
-import { useCaseNames } from "@/components/cases/useCaseNames";
+import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { Fold, PersonFace, SectionCard } from "@/components/ui/elements";
 import styles from "./CaseLoop.module.css";
 

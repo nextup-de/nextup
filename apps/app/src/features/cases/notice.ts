@@ -9,7 +9,7 @@
 import type { EventPayload } from "./events";
 import type { Seed } from "@/features/demo/types";
 import { DEFAULT_LOCALE, translate, type Locale, type T } from "@/i18n";
-import { whenDue } from "@/features/notify/templates";
+import { whenDue } from "@/i18n/when-due";
 
 export type RaisedNotice = {
   eventId: string;
@@ -34,9 +34,6 @@ export type RaisedNotice = {
   };
   links: { inbox: string; case: string };
 };
-
-/** Who the note on the case is from. */
-export const NOTICE_ACTOR = "system:mail";
 
 /** What carried the raise notice: a fact on the note, so the case page can name it in the reader's language. */
 export type NoticeChannel = "mail" | "teams";

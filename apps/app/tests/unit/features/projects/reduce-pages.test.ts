@@ -4,7 +4,7 @@ import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { SEED } from "@/features/demo/seed";
 import { withSampleData } from "@/features/demo/sample-data";
-import { byFolderJob } from "@/features/files/folder-actor";
+import { byFolderJob } from "@/lib/utils/folder-actor";
 import { loopRules } from "@/features/loop/rules";
 import { DEFAULT_PAGES } from "@/features/projects/pages";
 import { applyProjectEvent, newBook, seedProject } from "@/features/projects/reduce";

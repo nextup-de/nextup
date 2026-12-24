@@ -16,7 +16,7 @@ import { answeringDesk } from "@/features/overload/answer";
 import { raiseTarget } from "@/features/ideas/raise-actions";
 import { addWorkdays } from "@/features/clock/calendar";
 import { saveShots, shrinkImage } from "@/lib/shots";
-import { saveRaised } from "@/components/ideas/raised";
+import { saveRaised } from "@/components/workspace/raised";
 import { brainProposalAction } from "@/server/actions/brain";
 import { track } from "@/components/testing/track";
 import type { Work } from "./RaisePublish";
