@@ -1,6 +1,7 @@
 // The pull half of a sync round (server/jira/round.ts): read what changed in Jira, then append it as the sync. Not a "use server" module.
 import { epicKeyOf, jiraIndex, syncMode } from "@/features/integrations/jira/map";
 import type { SeqEvent } from "@/features/integrations/jira/plan";
+import { isIssueKey } from "@/features/integrations/jira/settings";
 import { planPull, type PullEvent } from "@/features/integrations/jira/pull";
 import { planVersionPull } from "@/features/integrations/jira/versions";
 import type { JiraApi, JiraIssue, JiraVersion } from "@/features/integrations/jira/types";
@@ -22,11 +23,13 @@ const chunks = <T>(list: readonly T[], n: number): T[][] => Array.from({ length:
 async function readIssues(r: Round, state1: State, events: readonly SeqEvent[]): Promise<{ seen: Map<string, JiraIssue>; comments: Comments; commentsSince: Date | null }> {
   const { api, settings, input } = r;
   const enabledAt = input.enabledAt ? input.enabledAt.getTime() : null;
-  const linked = [...jiraIndex(state1)].filter(([, ref]) => {
+  // A stored key that is no issue key (typed by hand) never reaches the query: it would change what is asked, or fail the whole round.
+  const linked = [...jiraIndex(state1)].filter(([key, ref]) => {
+    if (!isIssueKey(key)) return false;
     const p = state1.projects.find((x) => x.id === ref.projectId);
     return p && syncMode(p, settings, enabledAt) !== "off";
   }).map(([key]) => key);
-  const epics = state1.projects.map(epicKeyOf).filter((k): k is string => k !== null);
+  const epics = state1.projects.map(epicKeyOf).filter(isIssueKey);
 
   // A link made by a person since the last round is read now, however old the issue is.
   const fresh = events.filter((e) => e.type === "project.linked" && typeof e.payload.key === "string").map((e) => e.payload.key as string);
