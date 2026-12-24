@@ -110,6 +110,22 @@ describe("projects: working one", () => {
     expect(mayAppend(actor("L. Brandt"), q("project.linked", { system: "jira", key: "NU-1" }), S).ok).toBe(true);
   });
 
+  it("a key linked as Jira's is an issue key; a Jira address without a key and other systems' keys stay as they were", () => {
+    const S = reduce(SEED, logAt(0, raise("c_a"), yes("c_a")));
+    const url = "https://x.atlassian.net/browse/NU-1";
+    const may = (type: CaseEventType, payload: EventPayload) => mayAppend(actor("L. Brandt"), q(type, payload), S).ok;
+    for (const key of ["NU-1) OR project = OTHER", "..", "nu-1", "NU-1 ", "NU-1,NU-2"]) {
+      expect(may("project.linked", { system: "jira", key }), key).toBe(false);
+      expect(may("project.linked", { system: "jira", key, url, stepId: "s1" }), key).toBe(false);
+      expect(may("project.step.added", { stepId: "s9", text: "Cart", external: { system: "jira", key } }), key).toBe(false);
+      expect(may("project.linked", { system: "azure", key }), key).toBe(true);
+    }
+    expect(may("project.linked", { system: "jira", key: "NU-1", url })).toBe(true);
+    expect(may("project.linked", { system: "jira", url })).toBe(true);
+    expect(may("project.linked", { system: "jira", url, key: "" })).toBe(true);
+    expect(may("project.step.added", { stepId: "s9", text: "Cart", external: { system: "jira", key: "NU-1" } })).toBe(true);
+  });
+
   it("a stopped project takes no more work and says why", () => {
     const p = reduce(SEED, logAt(1, raise("c_a"), yes("c_a"), P("project.stopped", { why: "Line closes" }, 1), baseline(1))).projects[0];
     expect(p.status).toBe("stopped");
