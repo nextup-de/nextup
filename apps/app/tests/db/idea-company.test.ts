@@ -2,6 +2,7 @@
 // (server/ideas.ts loadIdeaCompany), for every person of a generated Musterwerk company, and the folder job's state.
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { reduce, type State } from "@/features/cases/reducer";
+import { hasClosedAudience } from "@/features/cases/visibility";
 import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import { folderTasks } from "@/features/files/auto-folder";
@@ -48,7 +49,10 @@ it("an idea is compared with the same cases, in the same order, for everybody", 
   const counts = new Set<number>();
   for (const u of people) {
     const who = { userId: u.id, role: u.role as "manager", companyId };
-    const whole = (await casesFor(state, who)).map(({ id, title, from, age, status, open, raisedDay }) => ({ id, title, from, age, status, open, raisedDay }));
+    const whole = (await casesFor(state, who)).map((c) => {
+      const { id, title, from, age, status, open, raisedDay } = c;
+      return { id, title, from, age, status, open, raisedDay, closed: hasClosedAudience(c) };
+    });
     const { cases, seed: used } = await loadIdeaCompany(SLUG, who);
     expect(cases, u.id).toEqual(whole);
     expect(used.goals).toEqual(seed.goals);
