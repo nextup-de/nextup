@@ -3,7 +3,7 @@
 // by publishing, so the number the server gates on is computed from the same facts the page was shown.
 import { emptyLog, type CaseEventType, type EventLog } from "@/features/cases/events";
 import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import type { BenchmarkContext, BenchmarkPart } from "@/features/ideas/benchmarks";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";

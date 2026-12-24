@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/company/parse";
 import { bindDemoCompany } from "@/server/demo-identity";

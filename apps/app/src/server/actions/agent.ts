@@ -16,7 +16,7 @@ import type { EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import { reduce } from "@/features/cases/reducer";
 import { mayAppend } from "@/features/cases/permissions";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { isEnabled } from "@/server/flags";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";

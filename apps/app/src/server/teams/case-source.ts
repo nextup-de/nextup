@@ -3,7 +3,7 @@
 import { CaseInput, PUBLIC_CONTRACT_VERSION, type CaseSource } from "@nextup/contracts/public";
 import { attachment, confirmCard, RAISE_BODY_MAX, RAISE_TITLE_MAX } from "@/features/teams/cards";
 import { teamsApp } from "@/features/teams/config";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { localeForUser } from "@/i18n/server";
 import { getDb } from "@/lib/db/client";
 import { conversationOf } from "@/lib/db/teams";

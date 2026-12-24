@@ -2,7 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ApiV1CaseCreated, ApiV1Error } from "@nextup/contracts/public";
 import { rowsFromSeed } from "@/features/knowledge";
-import { EMPTY_SEED, LOCAL_SEED, seedFor } from "@/features/demo";
+import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";
