@@ -3404,14 +3404,6 @@
       "count": 4
     }
   },
-  "src/features/loop/notice/project.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 29
-    }
-  },
   "src/features/loop/rules.ts": {
     "max-len": {
       "count": 2
