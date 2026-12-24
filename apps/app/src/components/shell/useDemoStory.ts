@@ -10,7 +10,7 @@ import {
   getInboxCase, getRaiseHooks, getRun, getServerRun, noInboxCase, noRaiseHooks, RUN_PARAM, setRun, subscribeInboxCase, subscribeRaiseHooks,
   subscribeRun,
 } from "@/lib/demo-controls";
-import { demoSteps, nextStep, type Story, type StoryMoves } from "./demoSteps";
+import { demoSteps, nextStep, stepToLeave, type Story, type StoryMoves } from "./demoSteps";
 
 export function useDemoStory() {
   const { S, href, flag, seed } = useWorkspace();
@@ -53,7 +53,6 @@ export function useDemoStory() {
   const moves: StoryMoves = {
     accept,
     raise: () => setRole("member"), // back on Jonas's raise page, the conversation as it was
-    history: () => router.back(), // the screen before, from the browser's history (the raise page's URL names its screens)
     inbox: () => { if (published?.assigneeSeatId) setLeadAs(published.assigneeSeatId); },
     openCase: () => { if (published) router.push(href("/inbox?id=" + encodeURIComponent(published.id))); },
     openProject: () => { if (projectHref) router.push(projectHref); },
@@ -63,13 +62,14 @@ export function useDemoStory() {
   const steps = demoSteps(hooks, story, moves);
   const at = nextStep(steps, run.done, story);
   const step = steps[at] ?? null;
+  const leave = stepToLeave(steps, run.done);
   return {
     step,
     take: () => { if (!step?.can) return; setRun({ done: at }); step.run(); },
-    // A step back: the button offers the last step again, and the screen from before it comes back. A step that
-    // changed data (a message sent, the yes) stays done - nothing is undone, the step is only offered again.
-    canGoBack: run.done >= 0,
-    goBack: () => { const undo = steps[run.done]?.undo; setRun({ done: Math.max(-1, run.done - 1) }); undo?.(); },
+    // A step back: the screen from before the last step comes back, and the button offers the step again. What a step
+    // changed in the data (a message sent, the yes) stays done: such a step is passed over.
+    canGoBack: leave >= 0,
+    goBack: () => { if (leave < 0) return; setRun({ done: leave - 1 }); steps[leave].undo?.(); },
     // Start from the seed: the raise page loads again (components/demo/StaticDemo.tsx wipes what the last run
     // added), and the run there begins at Fill sample idea (lib/demo-controls.ts RUN_PARAM).
     restart: () => window.location.assign(href("/raise") + "?" + RUN_PARAM),
