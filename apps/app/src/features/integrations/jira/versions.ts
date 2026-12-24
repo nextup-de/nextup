@@ -18,6 +18,7 @@ import { isSystemActor } from "@/features/integrations";
 import { hash36 } from "@/lib/utils/hash";
 import { isOpenProject, issueKeyOf, jiraIndex, syncMode } from "./map";
 import type { SeqEvent } from "./plan";
+import { isIssueKey } from "./settings";
 import type { JiraDayClock, JiraIssue, JiraSettings, JiraVersion, JiraVersionPatch } from "./types";
 
 type Projects = { projects: readonly ReducedProject[] };
@@ -303,6 +304,7 @@ function planFixVersions(run: PushRun, p: ReducedProject, mine: readonly SeqEven
   for (const [stepId, e] of lastStep) {
     if (isSystemActor(e.actor) || !p.steps.some((s) => s.id === stepId)) continue;
     const issueKey = issueKeyOf(p, stepId);
+    if (issueKey !== null && !isIssueKey(issueKey)) continue; // no issue key, typed by hand: no issue to tag, and nothing to wait for
     const target = e.payload.milestoneId === null || e.payload.milestoneId === undefined ? null : p.milestones.find((m) => m.id === e.payload.milestoneId) ?? undefined;
     if (target === undefined) continue; // the milestone is gone: its removal cleared the step
     // Without a create to wait for (a linked project), an unlinked milestone never gets a version: nothing to hold for.
