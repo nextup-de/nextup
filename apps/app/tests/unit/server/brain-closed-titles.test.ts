@@ -1,5 +1,5 @@
-// A case whose raiser chose who sees it (private, or picked people) stays inside the app: its title is in no request to a
-// model, neither when somebody publishes an idea nor in the studio, not even for someone who may open the case.
+// A case whose raiser chose who sees it (private, or picked people) stays inside the app: when somebody else
+// publishes an idea, its title is not in the request to the model. The studio is tested in tests/db/ideas-turn.test.ts.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { aiGate } from "@/features/ai/gate";
 import type { AiSettings } from "@/features/ai/settings";
@@ -17,8 +17,7 @@ vi.mock("@/server/ideas", async (original) => {
   };
 });
 
-import { askBrain, askBrainRead } from "@/server/brain";
-import { loadIdeaCompany } from "@/server/ideas";
+import { askBrain } from "@/server/brain";
 
 const settings: AiSettings = { choice: "openai-compatible", region: "eu-central-1", model: "m", endpoint: "https://llm.example/v1", deployment: null };
 const gate = aiGate({ stage: "demo", hasDatabase: true, dpaSignedAt: new Date("2026-10-01"), assistantOn: true, aiRouting: true, budget: null, settings, purpose: "routing" });
@@ -41,15 +40,4 @@ it("publishing an idea sends the titles of open cases only", async () => {
   expect(sent[0]).toContain("Nothing chosen");
   expect(sent[0]).not.toContain("Hidden from everyone");
   expect(sent[0]).not.toContain("For two people only");
-});
-
-it("the studio leaves them out too, though the author may open them", async () => {
-  const company = await loadIdeaCompany("acme", null);
-  const [first] = company.cases;
-  const cases = [{ ...first, id: "x1", title: "Hidden from everyone", closed: true }, { ...first, id: "x3", title: "Shown to all", closed: false }];
-  const input = { idea, affected: 0, attachments: 0, skip: [], previous: null, company: { ...company, cases }, locale: "en" as const };
-  await askBrainRead(gate, "acme", input, policy, undefined, { key: "sk", fetch: fetchFake });
-  expect(sent).toHaveLength(1);
-  expect(sent[0]).toContain("Shown to all");
-  expect(sent[0]).not.toContain("Hidden from everyone");
 });

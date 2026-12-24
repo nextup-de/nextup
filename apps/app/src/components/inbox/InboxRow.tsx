@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import type { InboxAsk, InboxItem } from "@/features/inbox";
+import { readableLines } from "@/features/ideas/prompts";
 import { openIdOf as openId, opensInPlace } from "@/features/inbox/walk";
 import { useT } from "@/i18n/client";
 import styles from "./InboxPage.module.css";
@@ -41,7 +42,7 @@ export function InboxRow({ i, ask, cid, factText, choosable, blocked, checked, o
         <span className={styles.rowTitle} data-testid="inbox-row-title">{i.title}</span>
         <span className={styles.rowFrom}>{[kase.from, kase.fromDept].filter(Boolean).join(" · ")}</span>
         {i.cause && fact}
-        {kase.body.trim() && <span className={styles.rowText}>{kase.body.trim()}</span>}
+        {kase.body.trim() && <span className={styles.rowText}>{readableLines(kase.body.trim())}</span>}
       </span>
       <span className={styles.rowSide}>
         <span className={styles.rowDay}>{f(kase.raisedDay)}</span>
