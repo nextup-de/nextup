@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
 import { reduce } from "@/features/cases/reducer";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 
 let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));

@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateLoginCode, hashLoginCode } from "@/features/auth/login-code";
 import { getDb } from "@/lib/db/client";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 
 const issueSession = vi.fn(async () => {});

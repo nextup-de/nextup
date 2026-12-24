@@ -12,7 +12,7 @@ import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
 import type { SeatAbove } from "@/features/clock/due";
 import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { seatAbove } from "@/features/knowledge";
 import { seatPresent } from "@/features/overload/away";

@@ -1,7 +1,7 @@
 // A throwaway company for the DB specs, written straight to the database. /admin no longer creates
 // companies (ITC-C1, D5: platform functions left the app), so the specs make theirs here, with the
 // same rows the old create form wrote, and delete it again at the end.
-import { toSeedJson } from "../../../src/features/demo/parse";
+import { toSeedJson } from "../../../src/features/company/parse";
 import { templateWrites } from "../../../src/features/demo/content";
 import { generateLoginCode, hashLoginCode } from "../../../src/features/auth/login-code";
 import { needsHandle, newHandle } from "../../../src/features/auth/handle";

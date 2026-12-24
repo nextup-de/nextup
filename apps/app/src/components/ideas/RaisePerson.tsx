@@ -7,7 +7,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWorkspace } from "@/components/workspace/contexts";
-import type { Dept, OrgPerson } from "@/features/demo/types";
+import type { Dept, OrgPerson } from "@/features/company/types";
 import { personFor, type Person } from "@/features/ideas/brief";
 import { initials } from "@/features/ideas/raise";
 import { useT } from "@/i18n/client";

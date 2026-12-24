@@ -2,7 +2,7 @@
 // out for a raise stored before, wherever events leave the server (the log and the token endpoint).
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog } from "@/lib/db/events";

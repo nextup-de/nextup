@@ -3,7 +3,7 @@ import type { Viewer } from "@/features/auth/session";
 import { meFor } from "@/features/auth/identity";
 import { onDeskOf } from "@/features/cases/selectors";
 import { reduce } from "@/features/cases/reducer";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";

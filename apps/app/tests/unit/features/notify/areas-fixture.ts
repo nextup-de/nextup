@@ -6,7 +6,7 @@ import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import type { PlanCtx, PlanEvent, PlanPerson } from "@/features/notify/plan";
 import type { Measure, ReducedProject } from "@/features/projects/types";

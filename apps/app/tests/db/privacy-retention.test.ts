@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 
 let viewer: Viewer | null = null;

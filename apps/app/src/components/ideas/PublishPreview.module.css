@@ -100,7 +100,7 @@
 
 /* Phones: the window fills the screen, the footer wraps under its hint, fields at 16px. */
 @media (max-width: 760px) {
-  .wrap { padding: var(--nh-sp-12); }
+  .wrap { padding: var(--nh-sp-12); bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
   .panel { max-height: calc(var(--nh-screen-h) - 24px); border-radius: var(--radius-md, 20px); }
   .head { padding: var(--nh-sp-18) var(--nh-sp-16) var(--nh-sp-12) var(--nh-sp-18); }
   .body { padding: 0 var(--nh-sp-10) var(--nh-sp-12); }

@@ -3,7 +3,7 @@ import { appendEvent, emptyLog } from "@/features/cases/events";
 import { logFromRows } from "@/features/cases/persist";
 import { contentOnly } from "@/features/demo/content";
 import { EMPTY_SEED } from "@/features/demo";
-import { parseSeed } from "@/features/demo/parse";
+import { parseSeed } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { rowsFromSeed, structureSeed } from "@/features/knowledge";

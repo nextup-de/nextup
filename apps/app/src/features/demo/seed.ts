@@ -13,7 +13,7 @@ import type { SeedProject } from "@/features/projects/types";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
 import type {
   Buddy, Dept, Idea, Initiative, Ledger, Metrics, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase, Stall, ViewCopy, WaitingOn,
-} from "./types";
+} from "@/features/company/types";
 
 // The two promises the whole page is built around: days to a first answer,
 // and days after launch until the outcome is measured. Change them here only.

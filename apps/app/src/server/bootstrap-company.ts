@@ -14,7 +14,7 @@
 import { isTenantId } from "@/features/auth/entra";
 import { seedTemplate } from "@/features/demo";
 import { contentOnly } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { markFor } from "@/features/tenant/create";
 import { appendAudit } from "@/lib/db/audit";
 import { getDb } from "@/lib/db/client";

@@ -4,7 +4,7 @@
 import { useMemo } from "react";
 import type { Role } from "@/config/roles";
 import { meFor, meOfSeat } from "@/features/auth/identity";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import type { T } from "@/i18n";
 import type { TenantInfo, ViewerInfo } from "./types";
 import { iniOf } from "./providerHelpers";

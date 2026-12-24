@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

@@ -11,7 +11,7 @@ import { actorLabel } from "@/features/auth/identity";
 import { reviewApplies, reviewSeatFor } from "@/features/approvals/rules";
 import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import { workdayOf } from "@/features/clock/calendar";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { deptIsBigEnough, stampEvent, underHandle } from "@/features/cases/stamp";
 import { loadUnitPeople } from "@/lib/db/pseudonymise";
 import type { Role } from "@/config/roles";

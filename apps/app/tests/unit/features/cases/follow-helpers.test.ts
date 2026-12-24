@@ -5,7 +5,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { followDraft, followHref, mayFollow, mayLink, mayMerge, MERGE_NOTE_MAX } from "@/features/cases/links";
 import { reduce, type ReduceSeed, type ReducedCase } from "@/features/cases/reducer";
 import { decidedWhileAsked, expectedByDay, noBlockOf } from "@/features/cases/raiser-view";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { createT } from "@/i18n";
 
 const SEATS: SeatRow[] = [

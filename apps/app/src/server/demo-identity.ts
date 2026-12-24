@@ -4,7 +4,7 @@
 // Every query names the company at the top level, so the tenant guard sees it.
 import { contentOnly } from "@/features/demo/content";
 import { bindDemoIds, userByLabel, type DemoUser } from "@/features/demo/identity";
-import { isSeed, parseSeed, toSeedJson } from "@/features/demo/parse";
+import { isSeed, parseSeed, toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { loadSeats } from "@/lib/db/holders";
 import { byId, readAll } from "@/lib/db/paged";

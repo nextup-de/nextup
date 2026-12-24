@@ -8,7 +8,7 @@ import { newId, type EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { dateOfDay, versionMarker, withMarker } from "@/features/integrations/jira/versions";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";

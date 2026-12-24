@@ -37,7 +37,7 @@ export type Story = {
 };
 
 /** The clicks that are not the raise page's own. */
-export type StoryMoves = Record<"raise" | "inbox" | "openCase" | "accept" | "openProject" | "manager", () => void>;
+export type StoryMoves = Record<"raise" | "inbox" | "openCase" | "accept" | "openProject" | "backToProject" | "manager", () => void>;
 
 const ORDINAL = ["First", "Second", "Third", "Fourth"];
 const TO_LEADER = "Switch to team leader";
@@ -90,7 +90,7 @@ function receiverSteps(story: Story, moves: StoryMoves): DemoStep[] {
   return [
     {
       label: TO_LEADER, where: "Inbox", verb: "Switch", can: !!published?.hasDesk, run: moves.inbox, undo: moves.raise,
-      sub: published ? "The inbox of " + published.assignee : "Waiting for the idea to be sent", past: !!published && (leading || decided),
+      sub: published ? "The inbox of " + published.assignee : "Waiting for the idea to be sent", past: !!published && (leading || managing),
     },
     {
       label: "Open the idea", where: "Inbox", verb: "Open", can: arrived, run: moves.openCase,
@@ -104,7 +104,8 @@ function receiverSteps(story: Story, moves: StoryMoves): DemoStep[] {
       past: !story.projectsOn || story.onProject || managing || (decided && !project),
     },
     {
-      label: "Manager view", where: "Dashboard", verb: "Open", sub: "The Dashboard", can: true, run: moves.manager, undo: moves.inbox,
+      label: "Manager view", where: "Dashboard", verb: "Open", sub: "The Dashboard", can: true, run: moves.manager,
+      undo: project ? moves.backToProject : moves.inbox, // the leader's screen before it
       past: managing,
     },
   ];
@@ -114,16 +115,17 @@ export const demoSteps = (hooks: RaiseHooks, story: Story, moves: StoryMoves): D
   [...raiseSteps(hooks, story), ...receiverSteps(story, moves)];
 
 /** The step the button takes: the first after the last one taken that is not done yet; steps.length once all are taken. */
-export function nextStep(steps: readonly DemoStep[], done: number, { published, leading, decided }: Story): number {
+export function nextStep(steps: readonly DemoStep[], done: number, { published, leading }: Story): number {
   let at = done + 1;
   while (steps[at]?.past) at += 1;
   // The last look closed by hand, or its desk window: the button opens it again instead of waiting for good.
   const toPreview = steps.findIndex((s) => s.label === PREVIEW);
   if (!published && at > toPreview && steps[toPreview].can) return toPreview;
-  // Opening and accepting the idea need the leader's inbox: away from it before the yes (the role switched by
-  // hand), the button offers the switch again instead of waiting.
+  // The idea and the project it becomes are the leader's to open: on another screen (a step back to the employee, the
+  // role switched by hand), the button offers the switch again instead of opening them as somebody else.
   const toLeader = steps.findIndex((s) => s.label === TO_LEADER);
-  return published && !leading && !decided && at > toLeader && steps[at]?.where === "Inbox" ? toLeader : at;
+  const leadersStep = steps[at]?.where === "Inbox" || steps[at]?.where === "Projects";
+  return published && !leading && at > toLeader && leadersStep ? toLeader : at;
 }
 
 /**

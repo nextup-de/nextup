@@ -115,7 +115,7 @@ export function DeskDialog({ desks, aiOff, search, work, sent, mineHref, onCance
 
         {sent ? (
           <div className={s.rcvs} data-testid="raise-sent" role="status">
-            <p className={s.rcvName}>{sent.nobody ? t("ideas.deskSentNobody", { role: sent.role })
+            <p className={`${s.rcvName} ${s.sentLine}`}>{sent.nobody ? t("ideas.deskSentNobody", { role: sent.role })
               : sent.why ? t(SENT_LINE[sent.why], { role: sent.role, names: sent.names.join(", "), date: sent.date })
               : sent.names.length ? t("ideas.deskSent", { role: sent.role, names: sent.names.join(", "), date: sent.date })
                 : sent.deputies.length ? t("ideas.deskSentDeputy", { role: sent.role, names: sent.deputies.join(", "), date: sent.date })

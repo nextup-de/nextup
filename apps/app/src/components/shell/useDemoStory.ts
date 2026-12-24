@@ -56,8 +56,18 @@ export function useDemoStory() {
     inbox: () => { if (published?.assigneeSeatId) setLeadAs(published.assigneeSeatId); },
     openCase: () => { if (published) router.push(href("/inbox?id=" + encodeURIComponent(published.id))); },
     openProject: () => { if (projectHref) router.push(projectHref); },
+    backToProject: () => { setRun({ toProject: true }); moves.inbox(); }, // the leader again, on the project they had open
     manager: () => setRole("manager"),
   };
+
+  // Switching to the leader always lands in their inbox (a role that may not see the manager's page is sent home), so the
+  // way back to the project goes on from there.
+  const inInbox = leading && pathname === href("/inbox");
+  useEffect(() => {
+    if (!run.toProject || !inInbox || !projectHref) return;
+    setRun({ toProject: false });
+    router.replace(projectHref);
+  }, [run.toProject, inInbox, projectHref, router]);
 
   const steps = demoSteps(hooks, story, moves);
   const at = nextStep(steps, run.done, story);
@@ -65,7 +75,7 @@ export function useDemoStory() {
   const leave = stepToLeave(steps, run.done);
   return {
     step,
-    take: () => { if (!step?.can) return; setRun({ done: at }); step.run(); },
+    take: () => { if (!step?.can) return; setRun({ done: at, toProject: false }); step.run(); },
     // A step back: the screen from before the last step comes back, and the button offers the step again. What a step
     // changed in the data (a message sent, the yes) stays done: such a step is passed over.
     canGoBack: leave >= 0,

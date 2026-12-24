@@ -1,7 +1,7 @@
 // The log export against a real Postgres and real UDP, TCP and TLS receivers (EID-L1).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { exportStatus, loadExportRun, startExportAt } from "@/lib/db/audit-export";
 import { getIntegration, saveIntegration, setIntegrationOn } from "@/lib/db/integrations";

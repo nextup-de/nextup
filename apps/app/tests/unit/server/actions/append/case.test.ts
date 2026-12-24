@@ -8,7 +8,7 @@ import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { LOCAL_SEED } from "@/features/demo";
 import { PEOPLE, PROBLEMS, PROMISE_DAYS, ROLES, ROUTES } from "@/features/demo/seed";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { evaluate } from "@/features/evaluate";
 import { translate } from "@/i18n";
 import type { BrainProposal } from "@/features/routing/brain";

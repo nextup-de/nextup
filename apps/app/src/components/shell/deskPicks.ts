@@ -3,7 +3,7 @@
 import type { SeatRow } from "@/features/auth/identity";
 import type { State } from "@/features/cases/reducer";
 import { deskSeats } from "@/features/cases/selectors";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 
 export function deskPicksOf(seed: Seed, S: State): SeatRow[] {
   const deskPicks: SeatRow[] = [];

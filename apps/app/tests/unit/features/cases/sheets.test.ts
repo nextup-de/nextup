@@ -7,7 +7,7 @@ import type { ReducedCase } from "@/features/cases/reducer";
 import { askSheet, checkinSheet, dayOfDate, noSheet, passSheet, seatAboveRole, type NoInput } from "@/features/cases/sheets";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 
 const RULES = { noReasonMin: 40 };
 const REASON = "The budget for this year is already spent on the new line, sorry.";

@@ -13,10 +13,10 @@ import { seatAbove } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { loadCaseFor, type LogViewer } from "@/lib/db/viewer-log";
-import { dbDeps, refuse, viewerOf, type CaseAppendDeps } from "./case-deps";
+import { dbDeps, viewerOf, type CaseAppendDeps } from "./case-deps";
 import { prepareRaise } from "./case-raise";
 import { prepareSecondCase } from "./case-second";
-import type { AppendCtx, AppendHook } from "./shared";
+import { refuse, type AppendCtx, type AppendHook } from "./shared";
 
 /** The case events whose payload the server stamps. */
 const STAMPED: readonly string[] = ["case.handed", "case.appealed", "case.appeal.decided", "case.reopened"];

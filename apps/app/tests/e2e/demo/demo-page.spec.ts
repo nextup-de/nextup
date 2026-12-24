@@ -16,7 +16,13 @@ test("the demo controls click through the whole story: raise, publish, accept, d
   // The controls: the next step's title over the arrow that takes it (the arrow is named after its step).
   const controls = page.getByRole("group", { name: "Demo controls" });
   const step = (name: string) => controls.getByRole("button", { name, exact: true });
-  const take = async (name: string) => { await expect(step(name)).toBeEnabled({ timeout: 30_000 }); await step(name).click(); };
+  // Every step's name is there in full before it is taken, never cut with "…".
+  const cut = () => controls.locator("[aria-live]").evaluate((el) => el.scrollWidth > el.clientWidth);
+  const take = async (name: string) => {
+    await expect(step(name)).toBeEnabled({ timeout: 30_000 });
+    expect(await cut(), name + " is cut").toBe(false);
+    await step(name).click();
+  };
 
   await test.step("no Start step: the sample idea is the first", async () => {
     await expect(controls).toContainText("Fill sample idea");
@@ -67,6 +73,10 @@ test("the demo controls click through the whole story: raise, publish, accept, d
     await expect(page.getByRole("dialog", { name: "Last look before it goes out" })).toBeVisible();
     await take("Find receiver");
     await expect(page.getByRole("link", { name: "Open the case" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("1 open", { exact: true })).toHaveCount(0); // it is out: no question waits for the author
+    // Who answers by when, in full: the date stands at the end of the line.
+    const sent = page.getByTestId("raise-sent").getByText(/^Sent to .* answer by /);
+    expect(await sent.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
   });
 
   await test.step("the team leader opens it, says yes and opens the project; then the manager's Dashboard", async () => {
@@ -75,6 +85,7 @@ test("the demo controls click through the whole story: raise, publish, accept, d
     await take("Open the idea");
     await expect(page).toHaveURL(/\/demo\/inbox\?id=/);
     await expect(page.getByRole("main")).toContainText(TITLE);
+    for (const dept of ["Production", "Quality", "Engineering"]) await expect(page.getByRole("main").getByText(dept, { exact: true }).filter({ visible: true }).first()).toBeVisible();
     await take("Accept it");
     await take("Open the project");
     await expect(page).toHaveURL(/\/demo\/projects\/[^/]+$/);
@@ -195,10 +206,12 @@ test("back from the end: every step back leads towards the start, and stops at t
   await expect(controls).toContainText("Demo done");
   await expect(page).toHaveURL(/\/demo\/dashboard$/);
 
-  await goBack(); // the team leader again, in their inbox
-  await expect(page.getByTestId("inbox-row").first()).toBeVisible();
+  await goBack(); // the team leader again, on the project
+  await expect(page).toHaveURL(/\/demo\/projects\/[^/]+$/);
+  await expect(page.getByRole("main")).toContainText(TITLE);
   await expect(step("Manager view")).toBeEnabled();
-  await goBack(); // before the project was opened
+  await goBack(); // before the project was opened: the inbox
+  await expect(page.getByTestId("inbox-row").first()).toBeVisible();
   await expect(step("Open the project")).toBeEnabled();
   await expect(page).toHaveURL(/\/demo\/inbox/);
   await goBack(); // the employee's conversation
@@ -206,6 +219,14 @@ test("back from the end: every step back leads towards the start, and stops at t
   await expect(aiMessages(page).first()).toBeVisible();
   await controls.getByRole("button", { name: "Demo menu" }).click();
   await expect(back).toBeDisabled(); // the idea is sent: nothing before it can be undone
+  await page.keyboard.press("Escape");
+
+  // Forward again: the project is the team leader's, so the switch comes first and nothing is opened as the employee.
+  await take("Switch to team leader");
+  await take("Open the project");
+  await expect(page).toHaveURL(/\/demo\/projects\/[^/]+$/);
+  await take("Manager view");
+  await expect(controls).toContainText("Demo done");
 });
 
 test("a company's raise page has no demo script", async ({ page }) => {

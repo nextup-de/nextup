@@ -1,7 +1,7 @@
 // A sandbox or demo company for the clock scheduler tests (CLK-D1): its people, its structure and one raised case that is late.
 // Shared by tests/db/clock-scheduler*.test.ts.
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/server/demo-identity";

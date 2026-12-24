@@ -30,6 +30,11 @@ it("REM project brief starts from the idea", () => {
   expect(briefOfIdea({ title: "t", body: "x".repeat(1200) })).toHaveLength(1200); // exactly the limit is not cut
 });
 
+it("a project brief reads the idea's details as sentences, without the asterisks of the stored text", () => {
+  const body = "A tablet at each station.\n\nProblems get lost at shift change\n*Cost today* About 4 hours a week\n*First step* A pilot at station 4.";
+  expect(briefOfIdea({ title: "t", body })).toBe("A tablet at each station. Problems get lost at shift change. Cost today: About 4 hours a week. First step: A pilot at station 4.");
+});
+
 it("REM project stored brief wins", () => {
   expect(initialBrief(project("What and why, in my words"), [idea()])).toBe("What and why, in my words");
   // A goal saved without a brief is a choice too: the idea does not come back.

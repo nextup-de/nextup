@@ -12,7 +12,7 @@ import { projectFolder } from "@/features/files/link";
 import type { ZiRow } from "@/features/metrics/types";
 import type { ReducedProject, SeedProject } from "@/features/projects/types";
 import { DEMO_FOLDER } from "./files-demo";
-import type { Buddy, Dept, Idea, Initiative, Ledger, Metrics, OrgPerson, Outcome, Problem, Route, Seed, SeedCase, SeedGoal, SeedRole, SpendRule, Stall, WaitingOn } from "./types";
+import type { Buddy, Dept, Idea, Initiative, Ledger, Metrics, OrgPerson, Outcome, Problem, Route, Seed, SeedCase, SeedGoal, SeedRole, SpendRule, Stall, WaitingOn } from "@/features/company/types";
 
 export const SAMPLE_PREFIX = "sample-";
 

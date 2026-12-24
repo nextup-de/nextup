@@ -5,7 +5,7 @@ import type { ActDeps, Emit } from "@/components/workspace/acts/act-deps";
 import { projectActs } from "@/components/workspace/acts/project-acts";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 
 type Call = { type: string; target: string | null; payload: EventPayload | undefined };
 

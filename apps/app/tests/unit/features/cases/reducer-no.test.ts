@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import type { NoCategory } from "@/features/cases/no";
-import type { SeedRole } from "@/features/demo/types";
+import type { SeedRole } from "@/features/company/types";
 import { ROUTES, SEATS, seedOf } from "./replay-no-log";
 
 const ROLES: SeedRole[] = [

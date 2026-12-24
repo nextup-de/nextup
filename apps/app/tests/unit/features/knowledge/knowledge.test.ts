@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { DEMO_RULES } from "@/features/demo/structure";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";

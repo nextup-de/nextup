@@ -1,12 +1,11 @@
 // What the case hook of the append action (case.ts) asks the database, and the one question its parts share: is this a case the person may open?
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import type { Role } from "@/config/roles";
-import { translate } from "@/i18n";
 import { getDb } from "@/lib/db/client";
 import { loadLogAround } from "@/lib/db/events";
 import type { Tx } from "@/lib/db/integrations";
 import { loadCaseFor, type LogViewer } from "@/lib/db/viewer-log";
-import type { AppendCtx, AppendHook } from "./shared";
+import type { AppendCtx } from "./shared";
 
 /** What the hook asks the database; a test hands in its own. */
 export type CaseAppendDeps = {
@@ -29,8 +28,6 @@ export const dbDeps: CaseAppendDeps = {
 };
 
 export const viewerOf = (c: AppendCtx): LogViewer => ({ userId: c.viewer.userId, role: c.viewer.role as Role });
-
-export const refuse = (c: AppendCtx, key: Parameters<typeof translate>[1]): AppendHook => ({ ok: false, error: translate(c.locale, key) });
 
 /** A case of this company the viewer may open, other than the one the event is about; null for anything else, so none of it shows which. */
 export async function knownCase(c: AppendCtx, deps: CaseAppendDeps, id: unknown): Promise<ReducedCase | null> {

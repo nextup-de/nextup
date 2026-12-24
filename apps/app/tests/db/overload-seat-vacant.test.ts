@@ -2,7 +2,7 @@
 // writes nothing, and leaving again after coming back writes again (plan OVL, D23, D30). Real Postgres, its own company. Flat tests (D32).
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { deactivateUser } from "@/server/directory/apply";
 import { addRole, addSeat, addUnit } from "@/lib/db/org-edit";

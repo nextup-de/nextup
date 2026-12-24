@@ -2,7 +2,7 @@
 // One case outside the window: the page asks for it, the server checks the viewer may open it.
 import { logFromRows } from "@/features/cases/persist";
 import type { CaseEvent } from "@/features/cases/events";
-import type { SeedCase } from "@/features/demo/types";
+import type { SeedCase } from "@/features/company/types";
 import type { SeedProject } from "@/features/projects/types";
 import { getViewerFor } from "@/features/auth/session";
 import { loadCaseFor } from "@/lib/db/viewer-log";

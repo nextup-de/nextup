@@ -3,7 +3,7 @@ import { calendarSpec, DEFAULT_CALENDAR, DEMO_CLOCK } from "@/features/clock";
 import { contentOnly } from "@/features/demo/content";
 import { LOCAL_SEED } from "@/features/demo";
 import { SEED } from "@/features/demo/seed";
-import { parseSeed } from "@/features/demo/parse";
+import { parseSeed } from "@/features/company/parse";
 import { STATIC_DEMO_SEED } from "@/features/demo/static-demo";
 
 describe("CLK clock spec", () => {

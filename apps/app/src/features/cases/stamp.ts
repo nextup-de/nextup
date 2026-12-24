@@ -6,7 +6,7 @@ import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalRoleInfo } fro
 import { HANDLE_PREFIX } from "@/features/auth/handle";
 import type { SeatRow } from "@/features/auth/identity";
 import { workdayOf } from "@/features/clock/calendar";
-import type { Seed, SeedRole } from "@/features/demo/types";
+import type { Seed, SeedRole } from "@/features/company/types";
 import { MIN_GROUP } from "@/lib/utils/min-group";
 import type { EventPayload } from "./events";
 import { routeOfSeat } from "./hand";

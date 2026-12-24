@@ -5,7 +5,7 @@ import { appendEvent, newId, type CaseEvent, type EventLog, type EventPayload } 
 import type { AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
 import { isSampleId } from "@/features/demo/sample-data";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { updateLog } from "@/lib/demo-log";
 import { trackCaseEvent } from "@/components/testing/track";

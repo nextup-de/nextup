@@ -8,7 +8,7 @@ import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { loopMails, type Person } from "../../../../helpers/loop-mails";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import type { SeedRole } from "@/features/demo/types";
+import type { SeedRole } from "@/features/company/types";
 import type { Invite, ReducedProject } from "@/features/projects/types";
 import { de } from "@/i18n/de";
 import { en } from "@/i18n/en";

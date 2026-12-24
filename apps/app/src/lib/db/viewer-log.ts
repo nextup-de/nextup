@@ -11,7 +11,7 @@ import { canOpen, membersForViewer, unitsOf, viewerKeys, type VisMember } from "
 import type { ReducedProject } from "@/features/projects/types";
 import { approverOfDraft, confirmsDraftBaseline, isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
-import type { Seed, SeedCase } from "@/features/demo/types";
+import type { Seed, SeedCase } from "@/features/company/types";
 import type { SeedProject } from "@/features/projects/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";

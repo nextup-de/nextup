@@ -32,14 +32,6 @@
       "count": 1
     }
   },
-  "src/app/[company]/(app)/settings/sign-in/page.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/app/[company]/floor/sent/page.tsx": {
     "max-len": {
       "count": 1
@@ -236,14 +228,6 @@
       "count": 4
     }
   },
-  "src/components/cases/IdeaMove.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 14
-    }
-  },
   "src/components/cases/IdeaStepAdd.tsx": {
     "max-len": {
       "count": 3
@@ -252,14 +236,6 @@
   "src/components/cases/IdeaStepMenu.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/cases/IdeaStepRow.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 14
     }
   },
   "src/components/cases/IdeaStepRule.tsx": {
@@ -1670,14 +1646,6 @@
       "count": 5
     }
   },
-  "src/components/projects/hub/overview/OverviewPulse.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 13
-    }
-  },
   "src/components/projects/hub/overview/RangeMenu.tsx": {
     "max-len": {
       "count": 4
@@ -2825,11 +2793,6 @@
       "count": 2
     }
   },
-  "src/features/agent/reduce.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/agent/select.ts": {
     "max-len": {
       "count": 5
@@ -3022,14 +2985,6 @@
       "count": 3
     }
   },
-  "src/features/cases/handlers/approvals.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-len": {
-      "count": 5
-    }
-  },
   "src/features/cases/handlers/derive.ts": {
     "complexity": {
       "count": 1
@@ -3164,6 +3119,16 @@
       "count": 19
     }
   },
+  "src/features/company/parse.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/company/types.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
   "src/features/connectors/vault.ts": {
     "max-len": {
       "count": 1
@@ -3218,11 +3183,6 @@
       "count": 3
     }
   },
-  "src/features/demo/parse.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/demo/sample-data.ts": {
     "max-len": {
       "count": 71
@@ -3246,11 +3206,6 @@
   "src/features/demo/static-demo.ts": {
     "max-len": {
       "count": 18
-    }
-  },
-  "src/features/demo/types.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/features/directory/apply.ts": {
@@ -3454,14 +3409,6 @@
   },
   "src/features/integrations/jira/plan.ts": {
     "complexity": {
-      "count": 2
-    }
-  },
-  "src/features/integrations/jira/pull.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
       "count": 2
     }
   },
@@ -4050,14 +3997,6 @@
       "count": 3
     }
   },
-  "src/lib/db/structure-csv.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/lib/db/support-grants.ts": {
     "max-len": {
       "count": 1
@@ -4135,14 +4074,6 @@
     }
   },
   "src/server/actions/agent.ts": {
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/server/actions/append/approval.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 3
     }
@@ -4635,14 +4566,6 @@
   "src/server/teams/bot.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/server/teams/card-actions.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 3
     }
   },
   "src/server/teams/channel.ts": {

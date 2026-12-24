@@ -1,6 +1,7 @@
 // Phone width (runs in the "phone" project only, Pixel 7): every page a person reaches fits the
 // screen - nothing scrolls sideways - and publishing an idea works with a thumb.
-import { addPages, expect, publishIdea, test } from "../helpers";
+import type { Locator } from "@playwright/test";
+import { addPages, ANSWER, expect, publishIdea, test } from "../helpers";
 
 const PAGES = ["/acme/raise", "/acme/team", "/acme/overview", "/acme/inbox", "/acme/dashboard", "/acme/feed", "/acme/problems", "/acme/projects/pj2"];
 
@@ -82,4 +83,44 @@ test("on a phone the Dev button never sits on the inbox's move bar, and steps as
   await expect(page.getByRole("button", { name: "Dev" })).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Dev" })).toBeVisible();
+});
+
+test("on a phone the demo controls leave every button the story needs free", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/demo");
+  const controls = page.getByRole("group", { name: "Demo controls" });
+  const take = async (name: string) => {
+    const step = controls.getByRole("button", { name, exact: true });
+    await expect(step).toBeEnabled({ timeout: 30_000 });
+    await step.click();
+  };
+  // Free: the middle and the corners of the button belong to it, not to the controls or the Dev button.
+  const free = async (button: Locator) => {
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => button.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [[0.5, 0.5], [0.1, 0.2], [0.9, 0.2], [0.1, 0.8], [0.9, 0.8]].every(([x, y]) => el.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height * y)));
+    }), { message: "covered: " + button }).toBe(true);
+  };
+
+  await take("Fill sample idea");
+  await free(page.getByRole("button", { name: "Ask NextUp" }));
+  await take("Send to NextUp");
+  await take("First answer");
+  await free(page.getByRole("textbox", { name: ANSWER }));
+  await free(page.getByRole("button", { name: "Send", exact: true }));
+  for (const name of ["Send answer", "Second answer", "Send answer"]) await take(name);
+  await free(page.getByRole("button", { name: "Publish", exact: true }));
+  await take("Preview");
+  await free(page.getByRole("button", { name: "Choose a desk" }));
+  await take("Find receiver");
+  await free(page.getByTestId("raise-sent").locator("..").getByRole("button", { name: "Close", exact: true }).last());
+  await take("Switch to team leader");
+  await take("Open the idea");
+  await free(page.getByRole("button", { name: "Set up project" }));
+  await page.getByRole("button", { name: "Set up project" }).click();
+  await expect(page).toHaveURL(/\?setup=1$/);
+  const setup = page.getByRole("dialog", { name: "Set up project" });
+  await free(setup.getByRole("button", { name: "Cancel" }));
+  await free(setup.getByRole("button", { name: "Cancel" }).locator("~ button").last());
 });

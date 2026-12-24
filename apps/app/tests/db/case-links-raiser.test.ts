@@ -1,7 +1,7 @@
 // SEE-P1 (B2): the case page marks a raiser who left as inactive (plan SEE, D20), against a real Postgres.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { deactivateUser } from "@/server/directory/apply";
 import { appendEventRow } from "@/lib/db/events";

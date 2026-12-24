@@ -6,7 +6,7 @@ import { aiCost } from "@/features/ai/usage";
 import { aiGate } from "@/features/ai/gate";
 import { aiSettings } from "@/features/ai/settings";
 import { seedTemplate } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { aiUsage } from "@/lib/db/ai-usage";
 import { recordAiCall } from "@/server/ai/record-call";

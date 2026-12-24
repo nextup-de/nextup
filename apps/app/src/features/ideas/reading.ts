@@ -4,7 +4,7 @@
 // failed. This file is the pure half: what goes out, what is kept, and how the page reads it.
 import { z } from "zod";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
-import type { Route, Dept } from "@/features/demo/types";
+import type { Route, Dept } from "@/features/company/types";
 import type { BrainItem, BrainProposal } from "@/features/routing/brain";
 import { brainRequest } from "@/features/routing/brain";
 import type { Advice, Dial, DialKey, GapStatus, Topic } from "./raise";

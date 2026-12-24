@@ -3,7 +3,7 @@
 // nothing.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { recordTurns } from "@/lib/db/assist";
 import { addTurns, createDraft } from "@/lib/db/ideas";

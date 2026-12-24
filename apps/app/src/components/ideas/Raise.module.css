@@ -630,6 +630,7 @@ a.quickBtn { text-decoration: none; }
 .rcvNameRow { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--nh-sp-8); row-gap: var(--nh-sp-2); min-width: 0; }
 .rcvName { min-width: 0; max-width: 100%; font-size: var(--nh-fs-md); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rcvTag { flex: none; font-size: var(--nh-fs-xs); font-weight: 600; padding: var(--nh-sp-2) var(--nh-sp-8); border-radius: 6px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); }
+.sentLine { white-space: normal; overflow-wrap: anywhere; } /* the date the answer is due stands at its end: never cut */
 .rcvRole { font-size: var(--nh-fs-sm); color: var(--nh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rcvWhy { display: flex; flex-direction: column; gap: var(--nh-sp-6); margin: 0 var(--nh-sp-14); padding: var(--nh-sp-12) 0 var(--nh-sp-14) var(--nh-sp-28); border-top: 1px solid var(--nh-line-soft); animation: affFade 220ms ease backwards; }
 .rcvWhyLabel { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-mute); }
@@ -699,6 +700,7 @@ a.quickBtn { text-decoration: none; }
   .pop { width: min(240px, calc(var(--nh-screen-w) - 120px)); }
   .dlgGo { min-width: 0; flex: 1; }
   .dlgCancel { flex: none; }
+  .dlgWrap { bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
   .dlg .pickInput { font-size: var(--nh-fs-input); }
 }
 
