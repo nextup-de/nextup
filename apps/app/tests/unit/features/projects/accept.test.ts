@@ -7,7 +7,8 @@ import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { acceptPayload, joinableProjects, RAISER_NOTE_MAX } from "@/features/projects/accept";
+import { acceptPayload, joinableProjects } from "@/features/projects/accept";
+import { RAISER_NOTE_MAX } from "@/features/cases/events/case";
 
 const seats: SeatRow[] = [
   { id: "seat_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },

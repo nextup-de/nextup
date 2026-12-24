@@ -1,11 +1,11 @@
 // REG-C2: the loop mail builders split into one file per area change no mail (REG/D5).
 import { describe, expect, it } from "vitest";
 import { loopMails } from "../../../../helpers/loop-mails";
-import { AGENT_NOTICES } from "@/features/loop/notice/agent";
-import { APPROVAL_NOTICES } from "@/features/loop/notice/approval";
-import { CASE_NOTICES } from "@/features/loop/notice/case";
-import { OVERLOAD_NOTICES } from "@/features/loop/notice/overload";
-import { PROJECT_NOTICES } from "@/features/loop/notice/project";
+import { AGENT_NOTICES } from "@/features/notify/loop/agent";
+import { APPROVAL_NOTICES } from "@/features/notify/loop/approval";
+import { CASE_NOTICES } from "@/features/notify/loop/case";
+import { OVERLOAD_NOTICES } from "@/features/notify/loop/overload";
+import { PROJECT_NOTICES } from "@/features/notify/loop/project";
 import { BASE_URL, EVENTS, PEOPLE, STATE } from "./registry-fixture";
 
 describe("REG loop notice split", () => {

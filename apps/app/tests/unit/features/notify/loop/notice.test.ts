@@ -1,9 +1,9 @@
-// Who gets which mail after the routing (features/loop/notice.ts).
+// Who gets which mail after the routing (features/notify/loop.ts).
 import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { loopNotices } from "@/features/loop/notice";
+import { loopNotices } from "@/features/notify/loop";
 import { loopMails, type Person } from "../../../../helpers/loop-mails";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: ROUTES, promiseDays: PROMISE_DAYS };

@@ -1,4 +1,4 @@
-// The notices of the steps before the desk's yes (30 Nov 2026, features/loop/notice/case.ts): the person a step asks hears what is asked; a
+// The notices of the steps before the desk's yes (30 Nov 2026, features/notify/loop/case.ts): the person a step asks hears what is asked; a
 // reminder by hand reaches them; an answer reaches the desk and whoever added the step; a rejected idea sent again tells its desk.
 import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";

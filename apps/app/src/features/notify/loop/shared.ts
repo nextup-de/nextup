@@ -1,12 +1,12 @@
 // What every area's loop mail builders share: the context the dispatcher builds and the formatters two areas use.
-// An area file imports its values from here and from modules outside features/loop/notice*, never from loop/notice.ts: that
+// An area file imports its values from here and from modules outside features/notify/loop*, never from notify/loop.ts: that
 // file composes the areas at load, so a value import back would be a cycle.
 import type { CaseEvent, CaseEventType } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
 import { dateOfWorkday } from "@/features/clock/calendar";
 import type { T } from "@/i18n";
-import type { NoticePerson } from "../notice";
+import type { NoticePerson } from "@/features/notify/loop";
 
 export type EventArg = Pick<CaseEvent, "type" | "actor" | "actorUserId" | "target" | "payload"> & { id?: string };
 

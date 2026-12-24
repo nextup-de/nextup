@@ -4,7 +4,7 @@
 // transaction. A secret (the OIDC client secret) is written to the audit row only as set, replaced or removed.
 // OIDC, SAML and SCIM are refused for a demo company; the log export is allowed on every stage.
 import { revalidatePath } from "next/cache";
-import { holdsRealPeople } from "@/features/admin/stages";
+import { holdsRealPeople } from "@/config/stages";
 import { auditChanges, type AuditAction } from "@/features/audit";
 import { integrationContext, seal, vaultKey } from "@/features/connectors/vault";
 import { SCIM_SCOPE } from "@/features/integrations";

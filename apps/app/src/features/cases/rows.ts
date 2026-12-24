@@ -2,7 +2,7 @@
 // stored. The rows of My cases are in ./mine.
 import { currentSteps, type CaseStep } from "./steps";
 import type { Me } from "@/features/auth/identity";
-import { scoreCase, type Score } from "@/features/scoring";
+import { scoreCase, type Score } from "./score";
 import { DEMO_CLOCK, type ClockSpec } from "@/features/clock";
 import { CLOCK_EPOCH, dateOfWorkday } from "@/features/clock/calendar";
 import { archiveOf, type ArchiveOutcome } from "./discussion";

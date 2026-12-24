@@ -6,7 +6,7 @@ import type { IdentityClaims, IdentityProvider, LoginCallback, LoginStart } from
 import { SAML, ValidateInResponseTo, type CacheItem, type CacheProvider } from "@node-saml/node-saml";
 import { DOMParser } from "@xmldom/xmldom";
 import { usableAuthSecret } from "@/features/admin/environment";
-import { holdsRealPeople } from "@/features/admin/stages";
+import { holdsRealPeople } from "@/config/stages";
 import { FLOW_TTL_SECONDS, randomToken, signFlow, verifyFlow, type Flow } from "@/features/auth/entra";
 import { parseSamlSettings, type SamlSettings } from "@/features/identity/settings";
 import { companyOrigin, companyPrefix } from "@/features/tenant/urls";

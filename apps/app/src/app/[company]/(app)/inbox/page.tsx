@@ -1,7 +1,7 @@
 // The one inbox: what is asked of the signed-in person, and their notices. The items are derived in the browser from
 // the same state the leader inbox reads (components/inbox/InboxPage); only the notices come from the database.
 import { InboxPage } from "@/components/inbox/InboxPage";
-import { noticeView } from "@/features/inbox/notices";
+import { noticeView } from "@/features/notify/notices";
 import { getViewerFor } from "@/features/auth/session";
 import { getT } from "@/i18n/server";
 import { hasDatabase } from "@/lib/db/client";

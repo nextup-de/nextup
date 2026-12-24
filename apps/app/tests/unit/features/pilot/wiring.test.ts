@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signsOutOnMove, STAGES } from "@/features/admin/stages";
+import { signsOutOnMove, STAGES } from "@/config/stages";
 import { SETTINGS_SECTIONS } from "@/features/settings/sections";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";

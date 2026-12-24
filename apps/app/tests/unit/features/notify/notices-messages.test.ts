@@ -1,4 +1,4 @@
-// A message to someone about an idea (features/loop/notice/case.ts; Kevin, 1 Dec 2026): a conversation reaches its person, a step's chat the
+// A message to someone about an idea (features/notify/loop/case.ts; Kevin, 1 Dec 2026): a conversation reaches its person, a step's chat the
 // other side; a comment for everyone reaches the raiser as one in Explore; the bell counts a message as something for you.
 import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";
@@ -6,8 +6,8 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { needsYou } from "@/features/inbox/notices";
-import { loopNotices } from "@/features/loop/notice";
+import { needsYou } from "@/features/notify/notices";
+import { loopNotices } from "@/features/notify/loop";
 import type { Person } from "../../../helpers/loop-mails";
 
 const seats: SeatRow[] = [

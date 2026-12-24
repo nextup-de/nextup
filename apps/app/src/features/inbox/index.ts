@@ -1,5 +1,5 @@
 // The one inbox: every role's items in three asks and one order.
-import { pinItems } from "@/features/overload/pinned";
+import { pinItems } from "./pinned";
 import { markDue, orderItems } from "./order";
 import { agentItems } from "./sources/agent";
 import { approvalItems } from "./sources/approvals";

@@ -1,4 +1,4 @@
-// Who gets which mail after the routing (features/loop/notice.ts).
+// Who gets which mail after the routing (features/notify/loop.ts).
 import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";

@@ -50,7 +50,7 @@ without an address (and no Teams chat) still gets the mail row, written as `fail
 so Settings → Notifications shows that a notice reached nobody; in a sandbox, or with the switch off, it is `skipped`
 like every other row. For a raise, the pairing key `notify:<eventId>` goes to the first holder who can be reached.
 Loop mails (`loop.*`) still go only to people with an address. Who gets which is decided by the pure `loopNotices`
-(`src/features/loop/notice.ts`): a question (`case.asked`) and a no go to the raiser; the answer (`case.answered`) goes to
+(`src/features/notify/loop.ts`): a question (`case.asked`) and a no go to the raiser; the answer (`case.answered`) goes to
 every holder of the case's desk and to who asked; a pass by a person (`case.handed`) goes to every holder of the new desk
 and to the raiser; a withdrawn idea (`case.withdrawn`) goes to every holder of its desk and everyone invited to its
 discussion; a yes tells the raiser, and the new lead when it opens a project. A typed result (`project.measured`) asks every manager and every holder of the route's deputy role to confirm it, before the authors hear the news. The event that closes a project (`closingEvent`, `src/features/projects/close.ts`: the reward, the confirmation of a result that is not better, or the last result or "done" where no reward can follow) sends one summary to the lead, the team and the authors, with the latest result and the recognition; an author gets it in place of the step mail of that event. A stop is not such an event: `project.stopped` tells the lead, the team and the authors who stopped it and the reason given (decision Q6.21), once, for the stop that took effect. A hand-over the clock wrote for a deadline or
@@ -165,7 +165,7 @@ rule is `mail` or `both`.
 
 ## The project draft's notices
 
-Plan SET adds these to the project area (`features/notify/areas/project.ts`, `features/loop/notice/project.ts`). Each is one
+Plan SET adds these to the project area (`features/notify/areas/project.ts`, `features/notify/loop/project.ts`). Each is one
 row per outside channel the company's rule chose, plus the in-app copy, and never goes to the person who did it.
 
 | Template | Sent when | To |
