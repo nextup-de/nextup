@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { useLocale, useT } from "@/i18n/client";
-import { byFolderJob } from "@/features/files/folder-actor";
+import { byFolderJob } from "@/lib/utils/folder-actor";
 import { lastReadOf } from "./FileStates";
 import type { FilesPartProps } from "./types";
 import styles from "./States.module.css";

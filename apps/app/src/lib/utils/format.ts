@@ -1,5 +1,4 @@
 // Small formatting helpers shared by features and components. Pure.
-import type { Dept } from "@/features/demo/types";
 
 /** An anonymous handle ("Anonymous #12") rather than a person's name. */
 export const isHandle = (name: string) => name.startsWith("Anonymous");
@@ -20,4 +19,4 @@ export const fileBadge = (name: string) => (name.split(".").pop() || "file").sli
 /** `part` of `whole` as a whole percent; null when there is no whole. */
 export const percentOf = (part: number, whole: number): number | null => (whole === 0 ? null : Math.round((part / whole) * 100));
 
-export const deptName = (depts: readonly Dept[], id: string) => depts.find((d) => d.id === id)?.name ?? id;
+export const deptName = (depts: readonly { id: string; name: string }[], id: string) => depts.find((d) => d.id === id)?.name ?? id;

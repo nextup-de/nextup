@@ -5,7 +5,7 @@ import { useWorkspace } from "@/components/workspace/contexts";
 import { extOf } from "@/features/ideas/brief";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { loadRaised } from "@/components/ideas/raised";
+import { loadRaised } from "@/components/workspace/raised";
 import { loadShots } from "@/lib/shots";
 import { FilesPanel } from "../ProjectOrigin";
 import s from "../hub/content/content.module.css";

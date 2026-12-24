@@ -13,7 +13,8 @@ import { followsTemplate, NOTIFY_GROUPS, prefChange } from "@/features/notify/di
 import { gateOf, NO_PREF } from "@/features/notify/gate";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { latestTemplate, TEMPLATES, templateSteps } from "@/features/templates/library";
-import type { Invite, ReducedProject, Step, StepRole } from "@/features/projects/types";
+import type { Invite, ReducedProject, Step } from "@/features/projects/types";
+import type { StepRole } from "@/features/templates/library";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
 

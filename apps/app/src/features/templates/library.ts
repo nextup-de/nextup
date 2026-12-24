@@ -5,7 +5,9 @@
 // A new content version is appended as version 2; version 1 is never edited once it is on main. The step texts are
 // data, shown as written (English, like the seed's step texts). The content comes from the click-through preview of
 // the project workflows plan; its approvals and rhythm are not here (approvals are the review and approvals area's).
-import type { StepRole } from "@/features/projects/types";
+
+/** The role a template step is for. */
+export type StepRole = "lead" | "sponsor" | "team";
 
 export type TemplateKey = "quick-win" | "8d" | "investment";
 
