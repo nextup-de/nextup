@@ -7,7 +7,7 @@ import { mayAppend, type Actor } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
 import { APPROVAL_STEPS_MAX, currentSteps, yesBlockedBy } from "@/features/cases/steps";
 import { accessKeys } from "@/features/cases/visibility";
-import { ev, raised, SEATS, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, SEATS, stateOf } from "../../helpers/project-fixture";
 
 // T. Vogel holds the desk of J. Schmidt's idea c_a; H. Sander and L. Brandt hold seats, C. Ilg too.
 const DAY = 20;

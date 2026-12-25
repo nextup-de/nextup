@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { demoVersions, listDemoFolder } from "@/features/demo/files-demo";
-import { isSampleId } from "@/features/demo/sample-data";
+import { isSampleId } from "@/lib/utils/sample-id";
 import type { VersionsAnswer } from "@/features/files/items";
 import { fileVersionsAction, projectFolderAction } from "@/server/actions/project-files";
 import type { FilesLoad } from "./types";

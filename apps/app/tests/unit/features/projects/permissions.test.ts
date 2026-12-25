@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Actor } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
 import { de } from "@/i18n/de";
-import { mayAppendProject } from "./permissions";
+import { mayAppendProject } from "@/features/projects/permissions";
 
 const actor = { role: "member", name: "A. Member", handle: null } as unknown as Actor;
 const empty = { projects: [] } as unknown as State;

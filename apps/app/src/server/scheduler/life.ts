@@ -10,7 +10,8 @@
 import { reduce } from "@/features/cases/reducer";
 import { berlinDate, berlinHour, isWorkday } from "@/features/clock/calendar";
 import { isEnabled } from "@/server/flags";
-import { lifeDay, LIFE_SOURCE, type LifePerson, type LifeRoute } from "@/features/demo/life/plan";
+import { lifeDay, type LifePerson, type LifeRoute } from "@/features/demo/life/plan";
+import { LIFE_SOURCE } from "@/lib/utils/life-source";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";

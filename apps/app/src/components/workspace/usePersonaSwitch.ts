@@ -5,7 +5,8 @@ import { useCallback, type RefObject, type TransitionStartFunction } from "react
 import type { useRouter } from "next/navigation";
 import { ROLE_HOME, type Role } from "@/config/roles";
 import type { Seed } from "@/features/company/types";
-import { clearPrefs, setPrefs } from "@/lib/demo-log";
+import { clearDemoSwitch } from "@/components/demo/demo-switch";
+import { clearPrefs, setPrefs } from "@/lib/browser-prefs";
 import { signOut } from "@/server/actions/auth";
 import { switchUserAction } from "@/server/actions/events";
 import type { Sheet, TenantInfo } from "./types";
@@ -69,6 +70,7 @@ export function usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router,
   const logout = useCallback(() => {
     leavingRef.current = true;
     clearPrefs(slug);
+    clearDemoSwitch(slug);
     closeAll(); setSheet(null);
     if (serverMode) {
       // Clears the cookie server-side and redirects; a client-side push would leave the session.

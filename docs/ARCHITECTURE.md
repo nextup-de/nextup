@@ -19,6 +19,7 @@ src/server/actions server actions: validate (zod) -> session + role -> features/
 src/server/read-models  reads that combine queries with feature logic (dashboard, pilot report, ...).
 src/lib/           infrastructure: db client, utils. lib/db holds the queries; a read that needs feature logic
                    goes to server/read-models. Outside lib/db only small helpers: no server action, no feature flow.
+                   What a browser keeps per company: browser-prefs.ts (preferences), local-log.ts (event log).
 src/config/        roles, nav, site constants. Data, not code - most product rules live here as tables.
 src/styles/        design tokens (CSS variables).
 ```

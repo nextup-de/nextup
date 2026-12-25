@@ -3599,11 +3599,6 @@
       "count": 1
     }
   },
-  "src/features/projects/project-fixture.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/features/projects/reduce.ts": {
     "complexity": {
       "count": 1
@@ -3856,11 +3851,6 @@
     },
     "max-len": {
       "count": 5
-    }
-  },
-  "src/lib/demo-log.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/lib/shots.ts": {

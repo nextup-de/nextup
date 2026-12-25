@@ -8,5 +8,6 @@ React only. Receive view models as props, render, emit events. No data fetching,
 - `workspace/` the client state every company page shares, in five parts: `useWorkspace()` (company and log), `useViewer()`, `useAct()`,
   `useShell()` and `useDemoTools()` (the dev panel only). A screen takes only the part it needs; `useLook()` is
   the company and the viewer together, for the readers in `workspace/derive.ts` and the like.
-- `dashboard/{leader,team,shared}` the older role views and what they share, `dashboard/demo/` the acts of the demo provider
+- `dashboard/{leader,team,shared}` the older role views and what they share
+- `demo/` the click-through demo's own frame and tools (its data: `src/features/demo/`)
 - one folder per area of the app: `ideas/`, `cases/`, `projects/`, `inbox/`, `settings/`, `setup/`, `floor/`, `admin/`, ...

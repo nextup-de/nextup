@@ -33,7 +33,9 @@ import { sampleFolderLinks, withSampleFolders } from "@/features/demo/sample-dat
 import type { Seed } from "@/features/company/types";
 import { normalizeDots, type Dots } from "@/features/design/dots";
 import { counts, demoData } from "@/features/metrics";
-import { getServerSnapshot, getSnapshot, setPrefs, subscribe, updateLog } from "@/lib/demo-log";
+import { demoSwitch, setDemoSwitch } from "@/components/demo/demo-switch";
+import { browserPrefs, setPrefs } from "@/lib/browser-prefs";
+import { localLog, updateLog } from "@/lib/local-log";
 import { deptName as deptNameOf } from "@/lib/utils/format";
 import { useLocale, useT } from "@/i18n/client";
 import type { ActDeps } from "./acts/act-deps";
@@ -63,6 +65,8 @@ type Props = {
   children: React.ReactNode;
 };
 
+const noChange = () => () => {};
+
 export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewer, changeMark, children }: Props) {
   const serverMode = Boolean(viewer);
   const router = useRouter();
@@ -71,32 +75,34 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const prefix = tenant.prefix;
   const appPath = prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
 
-  // What this browser remembers: the dev-panel settings, and (local mode only) the event log.
-  const persisted = useSyncExternalStore(subscribe, () => getSnapshot(slug), getServerSnapshot);
+  // What this browser remembers: the preferences, the dev panel's Demo data switch, and the event log (local mode, sample data).
+  const prefs = useSyncExternalStore(browserPrefs.subscribe, () => browserPrefs.get(slug), browserPrefs.getServer);
+  const demoSwitched = useSyncExternalStore(demoSwitch.subscribe, () => demoSwitch.get(slug), demoSwitch.getServer);
+  const keptLog = useSyncExternalStore(localLog.subscribe, () => localLog.get(slug), localLog.getServer);
 
   // Client-only, in BOTH modes: false during SSR, true once this browser has hydrated. Ten views
   // gate their date rendering on it, so making it true on the server would hydration-mismatch
-  // every page at once. The external store already has exactly this shape, so no effect is needed.
-  const ready = persisted.loaded;
+  // every page at once. It flips in the same render as the stores above, so no effect is needed.
+  const ready = useSyncExternalStore(noChange, () => true, () => false);
   const [, startTransition] = useTransition();
 
   // The guess is made once per page load, so following a link (/raise -> /cases/x) keeps the persona.
   const [guessedRole] = useState(() => roleFromPath(appPath));
   // Server mode: the role is the session's, not a client preference - that is the whole point of
   // enforcing it in proxy.ts.
-  const role: Role = viewer ? viewer.role : (persisted.prefs.role ?? guessedRole);
+  const role: Role = viewer ? viewer.role : (prefs.role ?? guessedRole);
 
-  const { seed, log, sampleData, setPending, setLoaded } = useDemoLog({ tenant, shippedSeed, initialLog, viewer, persisted, role });
+  const { seed, log, sampleData, setPending, setLoaded } = useDemoLog({ tenant, shippedSeed, initialLog, viewer, localLog: keptLog, demoSwitched, role });
 
   // A seat id; an old stored name is not a seat of this company, so it reads as none.
-  const leadAs = serverMode ? null : (seed.seats.some((s) => s.id === persisted.prefs.leadAs) ? persisted.prefs.leadAs ?? null : null);
+  const leadAs = serverMode ? null : (seed.seats.some((s) => s.id === prefs.leadAs) ? prefs.leadAs ?? null : null);
   // Demo figures only make sense next to demo content: a company without any (the empty template)
   // never shows the handoff's stand-in numbers, whatever the toggle says.
   const hasDemoContent = seed.problems.length + seed.ideas.length + seed.initiatives.length + seed.outcomes.length + seed.cases.length > 0;
   // A company with real people has no dev panel: its lists read through this switch, so for it the switch stays on.
-  const demo = hasDemoContent && (tenant.demoTools === false || (persisted.prefs.demo ?? tenant.demoDataDefault ?? false));
-  const dept = persisted.prefs.dept ?? "PRD";
-  const { motion, roundCorners, blackAccent, dots, dotsCustom } = usePageLook(persisted.prefs);
+  const demo = hasDemoContent && (tenant.demoTools === false || (demoSwitched ?? tenant.demoDataDefault ?? false));
+  const dept = prefs.dept ?? "PRD";
+  const { motion, roundCorners, blackAccent, dots, dotsCustom } = usePageLook(prefs);
 
   const [today] = useState(() => new Date()); // views render dates only once `ready`, so server/client never disagree on screen
   const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, slug, serverMode, changeMark });
@@ -145,7 +151,7 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
 
   const matches = useCallback((depts: readonly string[]) => dept === "All" || depts.includes(dept), [dept]);
   const prefActs = useMemo(() => ({
-    toggleDemo: () => setPrefs(slug, { demo: !demo }),
+    toggleDemo: () => setDemoSwitch(slug, !demo),
     setMotion: (on: boolean) => setPrefs(slug, { motion: on }),
     setRoundCorners: (on: boolean) => setPrefs(slug, { roundCorners: on }),
     setBlackAccent: (on: boolean) => setPrefs(slug, { blackAccent: on }),

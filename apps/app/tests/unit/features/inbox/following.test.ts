@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent } from "@/features/cases/events";
 import { followedBy } from "@/features/cases/selectors";
 import { followingOf } from "@/features/inbox/following";
-import { ev, raised, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, stateOf } from "../../helpers/project-fixture";
 
 const DAY = 20;
 const step = (id: string, by: string, to: string, day = 12, kind = "check"): CaseEvent =>
