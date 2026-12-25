@@ -22,7 +22,10 @@ const ANSWER_TYPES = new Set(["case.asked", "case.answered", "case.handed", "cas
 
 type Base = { seed: Seed; ctx: VisCtx; day: number };
 
-/** What every projection needs: the company's reduce seed, its seats and roles, and today. Each table is read once: the seed has the seats and the calendar. */
+/**
+ * What every projection needs: the company's reduce seed, its seats and roles, and today. Each table is read once: the seed has
+ * the seats and the calendar.
+ */
 async function loadBase(companyId: string, now: Date): Promise<Base> {
   const db = getDb();
   const [company, knowledge] = await Promise.all([

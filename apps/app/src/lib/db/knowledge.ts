@@ -45,7 +45,8 @@ async function readMembers(companyId: string, known?: Pick<Knowledge, "units" | 
   const db = getDb();
   const [users, units, holders] = await Promise.all([
     readAll((page) => db.user.findMany({ where: { companyId, active: true }, select: { id: true, dept: true, managerId: true }, orderBy: { id: "asc" }, ...page }), byId),
-    known?.units ?? db.orgUnit.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, key: true, name: true } }), // small table: one company's units
+    // small table: one company's units
+    known?.units ?? db.orgUnit.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, key: true, name: true } }),
     known?.holders ?? readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { id: true, userId: true }, orderBy: { id: "asc" }, ...page }), byId),
   ]);
   const seated = new Set(holders.map((h) => h.userId));
