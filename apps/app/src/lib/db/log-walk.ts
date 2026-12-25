@@ -19,10 +19,10 @@ export const EVENT_SELECT = {
 
 /** Every round follows one more link; a real chain is two or three long. */
 const MAX_ROUNDS = 8;
-const YES_TYPES = ["case.decided", "case.provisional"];
+export const YES_TYPES = ["case.decided", "case.provisional"];
 
 /** The project an event's yes opens or joins; null when it is no yes or names none. */
-function yesProject(r: EventRow): string | null {
+export function yesProject(r: Pick<EventRow, "id" | "type" | "payload">): string | null {
   if (!YES_TYPES.includes(r.type)) return null;
   return projectIdOf(r.payload) || (r.type === "case.provisional" ? `p_${r.id}` : null);
 }
@@ -37,7 +37,7 @@ const yesFor = (p: string): Prisma.CaseEventWhereInput[] => [
 export type WalkSeed = Pick<Seed, "projects"> & Partial<Pick<Seed, "cases">>;
 
 /** The projects of the seed with the cases they came from: the ones it lists, and the ones a yes in a case's seed history names. */
-const seedLinks = (seed: WalkSeed): { id: string; sources: string[] }[] => [
+export const seedLinks = (seed: WalkSeed): { id: string; sources: string[] }[] => [
   ...(seed.projects ?? []).map((p) => ({ id: p.id, sources: p.sources ?? [] })),
   ...(seed.cases ?? []).flatMap((c) => (c.seedEvents ?? []).flatMap((e) => {
     const id = YES_TYPES.includes(e.type) ? projectIdOf(e.payload) : null;
