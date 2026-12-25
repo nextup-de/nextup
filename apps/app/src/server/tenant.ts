@@ -5,8 +5,8 @@
 // has to work without one - and it keeps `npm run dev` usable before anyone runs a migration.
 import { orDemo } from "@/lib/db/client";
 import { findCompanyByEmailDomain, findCompanyBySlug } from "@/lib/db/companies";
-import { DEMO_COMPANIES } from "./demo-companies";
-import type { DemoCompany } from "./types";
+import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
+import type { DemoCompany } from "@/features/tenant/types";
 
 export type Tenant = DemoCompany;
 

@@ -13,7 +13,7 @@
 //          done  {turnId, text, sources, unsourced, blocked, reason}
 //          error {message}
 import { z } from "zod";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { companyBrief, hasKnowledge, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";
 import { getViewerFor } from "@/features/auth/session";

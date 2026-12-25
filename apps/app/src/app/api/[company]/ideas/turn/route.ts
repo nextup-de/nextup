@@ -34,7 +34,7 @@
 //          done   {text, overall}
 //          error  {message}
 import { z } from "zod";
-import { findTenant, type Tenant } from "@/features/tenant";
+import { findTenant, type Tenant } from "@/server/tenant";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { Locale } from "@/i18n";
 import { getLocale } from "@/i18n/server";

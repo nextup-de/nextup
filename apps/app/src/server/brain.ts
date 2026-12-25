@@ -16,7 +16,7 @@ import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
 import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/projects/brain";
 import { brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "./tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { brainTarget } from "@/server/ai/brain-health";

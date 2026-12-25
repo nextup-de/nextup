@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { PersonView } from "@/components/people/PersonView";
 import { getViewerFor } from "@/features/auth/session";
 import { resolvePersonParam } from "@/features/people/resolve";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { companyPrefix } from "@/features/tenant/urls";
 import { hasDatabase } from "@/lib/db/client";
 import { personCandidates, personPage } from "@/server/read-models/people";

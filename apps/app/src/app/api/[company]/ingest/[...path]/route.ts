@@ -4,7 +4,7 @@
 // A company that is not on the demo stage, or a stack without POSTHOG_KEY, gets the same 404 as a
 // wrong path: nothing of a real company's people ever leaves the stack this way. Cookies and the
 // visitor's own headers stay here; only the body, its type and the query go on.
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { testAnalyticsFor, upstreamFor } from "@/features/testing/analytics";
 import { BODY_MAX, readBytes } from "@/server/request-body";
 

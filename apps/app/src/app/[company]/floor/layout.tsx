@@ -3,7 +3,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { FloorShell } from "@/components/floor/FloorShell";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { companyBySlug } from "@/lib/db/companies";
 import { hasDatabase } from "@/lib/db/mode";
 import { floorUserFromCookie } from "@/server/floor/raise";

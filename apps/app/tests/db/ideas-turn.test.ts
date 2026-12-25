@@ -39,8 +39,8 @@ vi.mock("@/lib/db/events", async (orig) => {
     return real.loadLogForSlug(slug);
   } };
 });
-vi.mock("@/features/tenant", async (orig) => {
-  const real = await orig<typeof import("@/features/tenant")>();
+vi.mock("@/server/tenant", async (orig) => {
+  const real = await orig<typeof import("@/server/tenant")>();
   return { ...real, findTenant: async (slug: string) => {
     if (mocks.tenantCalls !== null && ++mocks.tenantCalls > 1) throw new Error("db down");
     return real.findTenant(slug);
