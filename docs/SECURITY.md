@@ -80,6 +80,7 @@ repo) are not in this checkout and were not read for this table: check each line
 ## Doors and their locks
 
 Signing out of `/admin` ends every admin cookie issued before it, also a copied one and also after a restart: the watermark is the `AdminRevocation` row. While it cannot be read, an admin cookie opens nothing.
+A stack admin's personal sign-in is checked on every request: it ends as soon as the person is no longer an active stack admin. A Microsoft sign-in to `/admin` keeps its 8 hours, because the `NextUp.Admin` role is in the customer's Entra; signing out of `/admin` ends it.
 
 | Door | Lock | Brake (`src/server/throttle.ts`) |
 |---|---|---|
@@ -131,6 +132,8 @@ static files by their extension, not every path with a dot, so a person's page
    unchanged - a stage move bumps it, so demo sessions end when real people move in - and no
    login code issued since the cookie was signed, `User.loginCodeAt`). Issuing someone a new code
    ends every session they had, Microsoft ones included; "New demo codes" ends a demo's sessions.
+   Signing out ends that one session on the server, also for a copied cookie (`src/lib/db/sessions.ts`);
+   the person's sessions on other devices go on.
    Offboarding is deleting the person.
 3. **Admin as people, not a shared code.** One `ADMIN_ACCESS_CODE` for everyone means no audit of
    who did what. Done for the company stack: a Microsoft account with the Entra app role `NextUp.Admin` opens `/admin`, and so does a person with
