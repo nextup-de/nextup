@@ -69,7 +69,8 @@ export async function getSession(): Promise<Session | null> {
  * deleted and re-created slug is a different company), the person still exists with the same role,
  * the company's session epoch has not moved (a stage change ends every older session), the
  * person has not been given a new login code since (a lost or leaked code is replaced to shut it
- * out), and nobody signed out of this session, in this browser or another that holds the same cookie. A database error counts as "no": fail closed, the login page is the worst case.
+ * out), and nobody signed out of this session, in this browser or another that holds the same
+ * cookie. A database error counts as "no": fail closed, the login page is the worst case.
  */
 export async function getViewerFor(slug: string): Promise<Viewer | null> {
   const v = await getViewer();
