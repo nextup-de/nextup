@@ -7,8 +7,9 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR, DEMO_CLOCK, type ClockSpec } from "@/features/clock";
-import { dueNow, type Due, type SeatAbove } from "@/features/clock/due";
-import { caseDues, type CaseClockExtra } from "@/features/clock/kinds/case";
+import { dueNow } from "@/features/due";
+import type { Due, SeatAbove } from "@/features/clock/due";
+import { caseDues, type CaseClockExtra } from "@/features/due/kinds/case";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS } from "@/features/demo/seed";
 

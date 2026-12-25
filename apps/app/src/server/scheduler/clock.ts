@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { reduce } from "@/features/cases/reducer";
 import type { CaseEventType } from "@/features/cases/events";
 import { CLOCK_ACTOR } from "@/features/clock/actor";
-import { dueNow } from "@/features/clock/due";
+import { dueNow } from "@/features/due";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { claimClockLease, recordClockRun, releaseClockLease } from "@/lib/db/clock-lease";
 import { companySeed } from "@/lib/db/companies";

@@ -2,8 +2,9 @@
 // case or a desk (a role) and a seat, never a person. Flat tests (D32).
 import { expect, it } from "vitest";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { dueNow, type Due } from "@/features/clock/due";
-import { overloadAfterFacts, overloadDues } from "@/features/clock/kinds/overload";
+import { dueNow } from "@/features/due";
+import type { Due } from "@/features/clock/due";
+import { overloadAfterFacts, overloadDues } from "@/features/due/kinds/overload";
 import { above, away, ev, handed, NAME, raise, ROUTES, SEATS, stateOf } from "../../../helpers/overload-company";
 
 const TIGHT = { overloadAt: { triage: 2, up: 4, overflow: 6, late: 5 } }; // thresholds a test can reach with a few cases

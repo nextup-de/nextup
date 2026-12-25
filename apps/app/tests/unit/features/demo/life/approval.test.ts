@@ -10,7 +10,7 @@ import { mayAppend } from "@/features/cases/permissions";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { currentSteps, STEP_REMIND_DAYS, yesBlockedBy } from "@/features/cases/steps";
 import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
-import { approvalDues } from "@/features/clock/kinds/approval";
+import { approvalDues } from "@/features/due/kinds/approval";
 import { LOCAL_SEED } from "@/features/demo";
 import { lifeDay, type LifeEvent, type LifePerson, type LifeRoute } from "@/features/demo/life/plan";
 

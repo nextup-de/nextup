@@ -8,7 +8,7 @@ import { mayAppend, type Actor } from "@/features/cases/permissions";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { mineRow } from "@/features/cases/mine/mine-row";
 import { DEFAULT_CALENDAR, type ClockSpec } from "@/features/clock";
-import { dueNow } from "@/features/clock/due";
+import { dueNow } from "@/features/due";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { loopMails, type Person } from "../../../helpers/loop-mails";

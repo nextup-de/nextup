@@ -2,7 +2,7 @@
 // audience, and which of them are a duty. Case notices are added to this file, never to the composers (plan.ts, digest.ts,
 // templates.ts, channels.ts).
 import type { CaseEventType } from "@/features/cases/events";
-import { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "@/features/clock/due";
+import { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "@/features/clock/kinds/case";
 import type { ReminderAudienceFn, ReminderTextFn } from "./shared";
 
 /** The case events that become loop notices (`loop.<type>`). A yes that opens a project is a case event. */

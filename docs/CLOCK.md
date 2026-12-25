@@ -31,7 +31,7 @@ who typed the number. Keys: `clk:confirm:<project>:<dueDay>:<check>`. A confirme
 ## A project draft
 
 A yes that opened a draft (plan SET) has three clocks, all derived from the draft's history (`draftDue`,
-`features/clock/kinds/project.ts`). A legacy project (no `draft`) gets none of them.
+`features/due/kinds/project.ts`). A legacy project (no `draft`) gets none of them.
 
 | Kind | Falls due | What it does |
 |---|---|---|
@@ -52,7 +52,7 @@ project is not chased. An invitation after the start is chased the same way.
 
 ## A late answer
 
-An open case past its answer date gets, in this order (`caseDues`, `features/clock/kinds/case.ts`):
+An open case past its answer date gets, in this order (`caseDues`, `features/due/kinds/case.ts`):
 
 1. A `clock.due` fact of kind `deadline` on the day after the answer date, with the reminder `reminder.deadline` to the deputy desk. With the
    company rule `deadline_handover` on (the default), the next run hands the case to the deputy seat: one `case.handed` with `why: "deadline"`.

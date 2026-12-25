@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CALENDAR, DEMO_CLOCK, type ClockSpec } from "@/features/clock";
-import { dueNow, type SeatAbove } from "@/features/clock/due";
+import { dueNow } from "@/features/due";
+import type { SeatAbove } from "@/features/clock/due";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import type { SeatRow } from "@/features/auth/identity";
@@ -50,7 +51,7 @@ describe("CLK dueNow", () => {
 
   it("a discussion past its check-in day yields a checkin Due, once", () => {
     const disc = ev("case.discussion", "T. Vogel", "c_a", { invited: [], missing: "x" }, 0);
-    // The day after the check-in day: the reminder only. Far later (NOR D11) the case is also handled like a late answer (see tests/unit/features/clock/kinds/case.test.ts).
+    // The day after the check-in day: the reminder only. Far later (NOR D11) the case is also handled like a late answer (see tests/unit/features/due/kinds/case.test.ts).
     const dueDay = find(reduce(WD, logAt(20, raise("c_a"), disc)).cases, "c_a").dueDay;
     const S = reduce(WD, logAt(dueDay + 1, raise("c_a"), disc));
     expect(dueNow(S, dueDay + 1)).toEqual([{ kind: "checkin", target: "c_a", dueDay, idemKey: `clk:checkin:c_a:${dueDay}` }]);

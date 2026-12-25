@@ -2987,16 +2987,6 @@
       "count": 1
     }
   },
-  "src/features/clock/due.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/features/clock/kinds/project.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/company/parse.ts": {
     "max-len": {
       "count": 1
@@ -3087,6 +3077,16 @@
     }
   },
   "src/features/directory/successfactors.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/due/index.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/due/kinds/project.ts": {
     "complexity": {
       "count": 1
     }
