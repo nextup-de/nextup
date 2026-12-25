@@ -14,6 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));
 
 const { appendEventAction } = await import("@/server/actions/events");
+const { handleSubmit } = await import("@/server/teams/card-actions");
 type Input = Parameters<typeof appendEventAction>[0];
 
 const db = getDb();
@@ -100,6 +101,23 @@ describe("a private idea and a manager who has its id", () => {
 });
 
 describe("whoever may open it works as before", () => {
+  it("a colleague of a department the raiser picked answers from a Teams card, like in the app", async () => {
+    expect(await send("raiser", "case.raised", "c-unit", {
+      title: "c-unit", body: "b", routeId: "r-shift", assignee: "Desk", fromDept: "PRD", kind: "problem", visibility: "custom", seenBy: ["Production"],
+    })).toEqual({ ok: true });
+    expect(await opens("member", "c-unit")).toBe(true);
+    const company = { id: companyId, slug: SLUG, name: "Closed", stage: "pilot", entraTenantId: null };
+    const person = await db.user.findFirstOrThrow({ where: { id: user.member, companyId } });
+    const reply = (caseId: string) => handleSubmit(
+      company, person, { id: "m-" + caseId, value: { kind: "message", caseId, cardId: "c1", withUserId: user.raiser, text: "From Teams" } }, "en",
+    );
+    const said = (caseId: string) => db.caseEvent.count({ where: { companyId, targetId: caseId, type: "case.commented", source: "teams" } });
+    await reply("c-unit");
+    expect(await said("c-unit")).toBe(1);
+    expect(JSON.stringify(await reply("c-private"))).toContain("No such case");
+    expect(await said("c-private")).toBe(0);
+  });
+
   it("a manager on an open case, its desk and its raiser on the private one", async () => {
     expect(await send("manager", "case.handed", "c-open", byManager()[0][1])).toEqual({ ok: true });
     expect(await opens("desk", "c-private")).toBe(true);
