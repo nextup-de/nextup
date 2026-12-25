@@ -149,7 +149,10 @@ async function modelReply(t: TurnRun, viewer: Viewer, settings: AssistSettings, 
       knowledge = rowsFromSeed(seed, seed.goals, () => "k" + ++n);
     }
     const profile = await loadProfile(viewer.companyId);
-    const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...(await peopleOf(tenant)).map((u) => ({ name: u.name, role: "a colleague" }))];
+    const people = [
+      ...seed.people.map((p) => ({ name: p.name, role: p.role })),
+      ...(await peopleOf(tenant)).map((u) => ({ name: u.name, role: "a colleague" })),
+    ];
     const asked = Date.now();
     const out = await assist({
       question: body.text,
