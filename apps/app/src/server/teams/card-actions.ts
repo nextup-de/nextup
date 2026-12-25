@@ -1,15 +1,16 @@
 // A person answers or hands over a case from its card in Teams. The submit data is the card's
 // (parseSubmit); the person is the active user behind the Entra object id. Everything goes through the
-// same checks as the app: mayAppend against the reduced log, then appendEventRow with source 'teams'.
+// same checks as the app: mayWrite against the reduced log, then appendEventRow with source 'teams'.
 import { actorLabel, meFor } from "@/features/auth/identity";
 import type { EventLog, EventPayload } from "@/features/cases/events";
-import { mayAppend } from "@/features/cases/permissions";
+import { closedTo, mayWrite } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit } from "@/features/teams/cards";
 import { createT, INTL_LOCALE, type Locale } from "@/i18n";
 import { recheckLocked } from "@/lib/db/case-lock";
+import { loadMembers } from "@/lib/db/knowledge";
 import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { companyBaseUrl } from "@/server/case-notice";
 import { kickJira } from "@/server/jira-sync";
@@ -20,19 +21,23 @@ const refusal = (text: string, locale: Locale): Card => textCard({ subject: "Nex
 const caseLink = (company: BotCompany, submit: Submit) => `${companyBaseUrl(company.slug)}/cases/${encodeURIComponent(submit.caseId)}`;
 const timeNow = (locale: Locale) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit" }).format(new Date());
 
+/** The company's roles and its people without a seat: who may open a case through a department or as the raiser's manager. */
+const accessOf = async (companyId: string, seed: Seed) => ({ roles: seed.roles ?? [], members: await loadMembers(companyId) });
+
 /** A submit that was read: who sent it from where, and the state it is checked against. */
 type Submitted = {
-  company: BotCompany; person: BotPerson; who: Parameters<typeof mayAppend>[0]; seed: Seed; log: EventLog; state: State; submit: Submit;
+  company: BotCompany; person: BotPerson; who: Parameters<typeof mayWrite>[0]; seed: Seed; log: EventLog; state: State; submit: Submit;
+  access: Awaited<ReturnType<typeof accessOf>>;
   idemKey: string | null; locale: Locale;
 };
 
 /** A reply from a message's card: the same case.commented the idea's conversation writes, into the same conversation. */
 async function messageReply(
-  { company, person, who, state, submit, idemKey, locale }: Submitted, title: string,
+  { company, person, who, state, access, submit, idemKey, locale }: Submitted, title: string,
 ): Promise<Card | null> {
   const t = createT(locale);
   const payload: EventPayload = { text: submit.text ?? "", ...(submit.stepId ? { stepId: submit.stepId } : { withUserId: submit.withUserId }) };
-  const verdict = mayAppend(who, { type: "case.commented", target: submit.caseId, payload }, state, locale);
+  const verdict = mayWrite(who, { type: "case.commented", target: submit.caseId, payload }, state, locale, access);
   if (!verdict.ok) return refusal(t("teams.refused", { reason: verdict.error }), locale);
   const result = await appendEventRow(
     company.id,
@@ -62,6 +67,7 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   // (lib/db/events.ts loadLogAround). A yes names a new draft project, which has no events yet.
   const log = await loadLogAround(company.id, seed, [submit.caseId]);
   const state = reduce(seed, log);
+  const access = await accessOf(company.id, seed);
   const who = {
     role: person.role as "manager" | "leader" | "member",
     userId: person.id,
@@ -71,10 +77,13 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   };
 
   // The card stays in the chat after the case is decided elsewhere (the app, another card): say who answered and
-  // write nothing. mayAppend refuses it too; this names the latest decision of the current cycle: a case that was
+  // write nothing. mayWrite refuses it too; this names the latest decision of the current cycle: a case that was
   // reopened (a no that came back, a second look) has none until it is decided again, and the card may decide it.
   const kase = state.cases.find((c) => c.id === submit.caseId);
-  const submitted: Submitted = { company, person, who, seed, log, state, submit, idemKey, locale };
+  // A card names its case by id: one this person may not open answers like one that is not there, before anything of it is said.
+  const about = { type: submit.kind === "message" ? "case.commented" : "case.asked", target: submit.caseId, payload: {} };
+  if (closedTo(who, about, state, access)) return refused(t("cases.permNoCase"));
+  const submitted: Submitted = { company, person, who, seed, log, state, access, submit, idemKey, locale };
   // A reply in an idea's conversation is not a decision: it goes on after the yes, like in the app.
   if (submit.kind === "message") return messageReply(submitted, kase?.title ?? "");
   const latest = kase?.decided ? kase.history.findLast((e) => e.type === "case.decided") : undefined;
@@ -93,11 +102,11 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   return answeredCard(submitted, answer, kase?.title ?? "");
 }
 
-/** The event under the case's lock: refused when mayAppend says no to it, now or on the log as it stands once the lock is held. */
+/** The event under the case's lock: refused when mayWrite says no to it, now or on the log as it stands once the lock is held. */
 async function writeAnswer(
-  { company, person, who, seed, log, state, submit, idemKey, locale }: Submitted, { type, payload }: CardAnswer,
+  { company, person, who, seed, log, state, access, submit, idemKey, locale }: Submitted, { type, payload }: CardAnswer,
 ): Promise<{ ok: true; duplicate: boolean } | { ok: false; error: string }> {
-  const verdict = mayAppend(who, { type, target: submit.caseId, payload }, state, locale);
+  const verdict = mayWrite(who, { type, target: submit.caseId, payload }, state, locale, access);
   if (!verdict.ok) return verdict;
   const id = crypto.randomUUID();
   return appendEventRow(
@@ -107,7 +116,7 @@ async function writeAnswer(
       actorUserId: person.id, source: "teams", idemKey,
       // Somebody may have answered in the app since: checked again under the case's lock, like the app's own events.
       along: (tx) => recheckLocked(tx, company.id, seed, { id, targets: [submit.caseId] }, log, (now) => {
-        const again = mayAppend(who, { type, target: submit.caseId, payload }, reduce(seed, now), locale);
+        const again = mayWrite(who, { type, target: submit.caseId, payload }, reduce(seed, now), locale, access);
         return again.ok ? null : again.error;
       }),
     },

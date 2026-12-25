@@ -37,7 +37,7 @@ const SLUG = "acme";
 let companyId = "";
 const exp = () => Math.floor(Date.now() / 1000) + 3600;
 const env = { ...process.env };
-const asAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim", false, "stack-admin"));
+const asAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim", false, "entra"));
 
 /** Signs in with the code; success ends in a redirect, which the mock turns into a throw. */
 async function signIn(code: string): Promise<{ redirected: boolean; error?: string }> {

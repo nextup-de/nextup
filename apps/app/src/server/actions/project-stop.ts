@@ -9,7 +9,7 @@ import { z } from "zod";
 import { meFor, type Actor } from "@/features/auth/identity";
 import { getViewerFor } from "@/features/auth/session";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
-import { mayAppend, needsCaseAccess } from "@/features/cases/permissions";
+import { closedTo, mayAppend, needsCaseAccess } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
 import { isEnabled } from "@/server/flags";
@@ -114,6 +114,8 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
   for (const [i, e] of wanted.entries()) {
     const hook = await prepareCaseAppend({ companyId, viewer: { userId: viewer.userId, role: viewer.role }, type: e.type, target: e.target, payload: e.payload, state: after, seed, locale });
     if (!hook.ok) return failed(hook.error);
+    // Whoever stops the project may send its idea back (closedTo), an idea they may not open included.
+    if (closedTo(who, { type: e.type, target: e.target, payload: hook.payload }, after)) return failed(t("cases.permNoCase"));
     const verdict = mayAppend(who, { type: e.type, target: e.target, payload: hook.payload }, after, locale, await accessFor(e.type));
     if (!verdict.ok) return failed(verdict.error);
     const own = after.cases.find((c) => c.id === e.target);

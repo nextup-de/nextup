@@ -11,6 +11,7 @@ import type { Route } from "@/features/demo/types";
 import { unmetApprovals } from "@/features/approvals/rights";
 import { stepLabel } from "@/features/approvals/steps";
 import { byClock } from "@/features/clock/actor";
+import { isIssueKey } from "@/features/integrations/jira/settings";
 import { PAUSE_MAX_DAYS } from "@/features/clock/kinds/project";
 import { TEMPLATES } from "@/features/templates/library";
 import { mayConfirm, unconfirmedOf } from "./confirm";
@@ -29,6 +30,9 @@ const text = (v: unknown, max = 2000): v is string => typeof v === "string" && v
 // A link ends up as <a href> on the board: only http(s), never javascript: or data: (same rule as the
 // connectors' allow-list, features/integrations).
 const webUrl = (v: unknown): v is string => typeof v === "string" && v.length <= 1000 && /^https?:\/\/\S+$/i.test(v);
+/** A key said to be Jira's is an issue key ("NUP-12"): it goes into the sync's queries. No key, or another system's, is not judged here. */
+const jiraKeyFits = (link: { system?: string; key?: unknown }): boolean =>
+  link.system !== "jira" || link.key === undefined || link.key === "" || isIssueKey(link.key);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** The columns a new step may start in: Blocked needs its reason, so a step only moves there. */
 const STARTS: readonly string[] = ["todo", "doing", "done"];
@@ -458,6 +462,7 @@ function onStepAdded({ no, p, pl, live, onTeam }: ProjectCheck): Verdict {
   if (!isProjectId(pl.stepId) || p.steps.some((s) => s.id === pl.stepId)) return no("projects.permStepIdUnusable");
   if (pl.to !== undefined && !(typeof pl.to === "string" && STARTS.includes(pl.to))) return no("projects.permStepStart");
   if (pl.note !== undefined && (typeof pl.note !== "string" || pl.note.length > 2000)) return no("projects.permDetailsLong");
+  if (pl.external != null && !jiraKeyFits(pl.external)) return no("projects.permLinkJiraKey");
   return text(pl.text, 500) ? OK : no("projects.permStepText");
 }
 
@@ -611,6 +616,7 @@ function onRequest({ ev, no, p, pl, live, onTeam }: ProjectCheck): Verdict {
 function onLinked({ no, pl, isLead }: ProjectCheck): Verdict {
   if (!isLead) return no("projects.permLeadOnly");
   if (pl.url !== undefined && pl.url !== "" && !webUrl(pl.url)) return no("projects.permLinkHttp");
+  if (!jiraKeyFits(pl)) return no("projects.permLinkJiraKey");
   return webUrl(pl.url) || text(pl.key, 100) ? OK : no("projects.permLinkNeeds");
 }
 
