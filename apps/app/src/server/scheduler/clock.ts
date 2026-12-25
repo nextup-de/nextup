@@ -21,6 +21,8 @@ import { fallbackSeat } from "@/features/cases/fallback-seat";
 import type { Seed } from "@/features/company/types";
 import { seatAbove, type Knowledge } from "@/features/knowledge";
 import { loadKnowledge } from "@/lib/db/knowledge";
+import { intervalOf } from "@/lib/utils/interval";
+import { startLoop } from "@/server/loop";
 import { beforeAgentRun, writeAgentDue } from "./writers/agent";
 import { beforeApprovalRun, writeApprovalDue } from "./writers/approval";
 import { beforeCaseRun, writeCaseDue } from "./writers/case";
@@ -32,10 +34,7 @@ import { clockDuePayload } from "./writers/shared";
 const LEASE_MS = 5 * 60_000;
 const CLOCK_SOURCE = "clock";
 
-const intervalMs = (): number => {
-  const n = Number(process.env.CLOCK_INTERVAL_MS);
-  return Number.isFinite(n) && n >= 500 ? n : 60_000;
-};
+const intervalMs = () => intervalOf(process.env.CLOCK_INTERVAL_MS, 60_000);
 
 /** What the last run of this process that wrote nothing was computed from, per company, and when. */
 const settled = new Map<string, { inputs: string; at: number }>();
@@ -124,15 +123,11 @@ export async function runClockOnce(now: Date = new Date()): Promise<{ slug: stri
   return out;
 }
 
-const globalForClock = globalThis as unknown as { __nextupClock?: ReturnType<typeof setInterval> };
-
-const tick = (): void => {
-  void runClockOnce().catch((e) => console.warn(`[clock] run: ${e instanceof Error ? e.message : String(e)}`));
-};
+const round = (): Promise<unknown> =>
+  runClockOnce().catch((e) => console.warn(`[clock] run: ${e instanceof Error ? e.message : String(e)}`));
 
 /** Start the loop from instrumentation.ts. Idempotent (dev reloads this module); a no-op without a database. */
 export function startClock(): void {
-  if (!hasDatabase() || globalForClock.__nextupClock) return;
-  globalForClock.__nextupClock = setInterval(tick, intervalMs());
-  tick();
+  if (!hasDatabase()) return;
+  startLoop({ key: "__nextupClock", everyMs: intervalMs(), round });
 }
