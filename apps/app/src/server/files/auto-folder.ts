@@ -10,7 +10,7 @@
 // NOT a "use server" module: nothing here checks who is asking.
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
-import { LIFE_SOURCE } from "@/features/demo/life/plan";
+import { LIFE_SOURCE } from "@/lib/utils/life-source";
 import { entraApp, isTenantId, tokenUrl } from "@/features/auth/entra";
 import { folderOf } from "@/features/files/link";
 import { FOLDER_ACTOR, folderName, folderTasks, type FolderTask } from "@/features/files/auto-folder";

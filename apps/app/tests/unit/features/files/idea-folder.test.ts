@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { folderOf } from "@/features/files/link";
 import { ideaShareId } from "@/features/files/idea-folder";
-import { ev, raised, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, stateOf } from "../../helpers/project-fixture";
 
 const URL = "https://acme.sharepoint.com/sites/ideas/Shared%20Documents/changeover-sheet-and-mes";
 const folder = { ...ev("case.folder", "system:files", "c_a", { system: "sharepoint", url: URL }, 1), actorUserId: null };

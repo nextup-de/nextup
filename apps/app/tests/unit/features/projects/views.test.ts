@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { de } from "@/i18n/de";
-import { agoText, baselineText, euros, fmtNumber, groupProjects, rewardRuleText, toolName, verdictWord } from "./views";
+import { agoText, baselineText, euros, fmtNumber, groupProjects, rewardRuleText, toolName, verdictWord } from "@/features/projects/views";
 
 describe("project view texts in two languages", () => {
   it("keeps English as the default", () => {

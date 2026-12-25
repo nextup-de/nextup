@@ -5,10 +5,11 @@ import { useCallback, type Dispatch, type SetStateAction, type TransitionStartFu
 import { newId } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import { exportSnippet } from "@/features/cases/selectors";
-import { isSampleId } from "@/features/demo/sample-data";
+import { isSampleId } from "@/lib/utils/sample-id";
 import { isAddedSample, sampleProjectEvents } from "@/features/demo/sample-project";
 import type { T } from "@/i18n";
-import { resetLog, setPrefs, updateLog } from "@/lib/demo-log";
+import { setPrefs } from "@/lib/browser-prefs";
+import { resetLog, updateLog } from "@/lib/local-log";
 import { clearShots, dropShots } from "@/lib/shots";
 import { loadCaseLog } from "@/server/actions/case-log";
 import { deleteAddedAction, resetCompanyAction } from "@/server/actions/events";

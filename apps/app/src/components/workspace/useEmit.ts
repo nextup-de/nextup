@@ -4,10 +4,10 @@ import { useCallback, type Dispatch, type SetStateAction, type TransitionStartFu
 import { appendEvent, newId, type CaseEvent, type EventLog, type EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
-import { isSampleId } from "@/features/demo/sample-data";
+import { isSampleId } from "@/lib/utils/sample-id";
 import type { Seed } from "@/features/company/types";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
-import { updateLog } from "@/lib/demo-log";
+import { updateLog } from "@/lib/local-log";
 import { trackCaseEvent } from "@/components/testing/track";
 import { appendEventAction, type AppendOutcome } from "@/server/actions/events";
 import type { Viewer } from "./types";

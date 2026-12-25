@@ -24,7 +24,7 @@ import { byId, readAll } from "@/lib/db/paged";
 import { teamsUserIds } from "@/lib/db/teams";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { companyBaseUrl } from "@/server/case-notice";
-import { LIFE_SOURCE } from "@/features/demo/life/plan";
+import { LIFE_SOURCE } from "@/lib/utils/life-source";
 
 /** A run that dies without releasing loses its lease after this. */
 const LEASE_MS = 5 * 60_000;

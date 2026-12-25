@@ -3,10 +3,10 @@
 import { appendEvent, newId, type EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
 import { affectedOn, followedBy } from "@/features/cases/selectors";
-import { isSampleId, SAMPLE_PREFIX } from "@/features/demo/sample-data";
+import { isSampleId, SAMPLE_PREFIX } from "@/lib/utils/sample-id";
 import { acceptPayload } from "@/features/projects/accept";
 import type { AcceptPerson } from "@/features/cases/events/case";
-import { updateLog } from "@/lib/demo-log";
+import { updateLog } from "@/lib/local-log";
 import type { AppendOutcome } from "@/server/actions/events";
 import type { ActDeps } from "./act-deps";
 

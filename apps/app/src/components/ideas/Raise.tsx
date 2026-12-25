@@ -20,7 +20,7 @@
 // /raise never sets it.
 import { Suspense, useEffect } from "react";
 import { preload } from "react-dom";
-import { isSampleId } from "@/features/demo/sample-data";
+import { isSampleId } from "@/lib/utils/sample-id";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { otherDesks } from "@/features/ideas/desks";
 import { choosesPosting } from "@/features/ideas/posting";

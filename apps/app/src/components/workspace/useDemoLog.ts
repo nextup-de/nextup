@@ -5,16 +5,19 @@ import { useMemo, useState } from "react";
 import type { Role } from "@/config/roles";
 import type { SeedProject } from "@/features/projects/types";
 import { emptyLog, type CaseEvent, type EventLog } from "@/features/cases/events";
-import { isSampleId, sampleDataOn, withSampleData } from "@/features/demo/sample-data";
+import { sampleDataOn, withSampleData } from "@/features/demo/sample-data";
 import { isAddedSample } from "@/features/demo/sample-project";
 import type { Seed, SeedCase } from "@/features/company/types";
-import type { Persisted } from "@/lib/demo-log";
+import { isSampleId } from "@/lib/utils/sample-id";
 import type { TenantInfo, ViewerInfo } from "./types";
 
 export type Loaded = { events: CaseEvent[]; cases: SeedCase[]; projects: SeedProject[] };
-type Args = { tenant: TenantInfo; shippedSeed: Seed; initialLog?: EventLog; viewer?: ViewerInfo | null; persisted: Persisted; role: Role };
+type Args = {
+  tenant: TenantInfo; shippedSeed: Seed; initialLog?: EventLog; viewer?: ViewerInfo | null; role: Role;
+  localLog: EventLog; demoSwitched: boolean | undefined;
+};
 
-export function useDemoLog({ tenant, shippedSeed, initialLog, viewer, persisted, role }: Args) {
+export function useDemoLog({ tenant, shippedSeed, initialLog, viewer, localLog, demoSwitched, role }: Args) {
   const serverMode = Boolean(viewer);
   // Server mode: events this browser just appended, held until the server echoes them back.
   // Appended synchronously so act.raise() can still return the new id to its caller.
@@ -34,7 +37,7 @@ export function useDemoLog({ tenant, shippedSeed, initialLog, viewer, persisted,
   const [loaded, setLoaded] = useState<Loaded>({ events: [], cases: [], projects: [] });
 
   // The dev panel's Demo data switch: sample cases, ideas and projects around whoever is looking, in this tab only.
-  const sampleData = sampleDataOn(tenant, persisted.prefs.demo);
+  const sampleData = sampleDataOn(tenant, demoSwitched);
   const [sampleDay] = useState(() => initialLog?.day ?? 0); // fixed at load, so +1 day still ages the sample cases
   const sampleWho = useMemo(() => {
     if (viewer) return { userId: viewer.userId, name: viewer.name, handle: viewer.handle };
@@ -55,20 +58,20 @@ export function useDemoLog({ tenant, shippedSeed, initialLog, viewer, persisted,
   }, [shippedSeed, loaded, sampleData, sampleWho, role, sampleDay]);
 
   const log = useMemo<EventLog>(() => {
-    if (!serverMode) return persisted.log;
+    if (!serverMode) return localLog;
     const shipped = initialLog ?? emptyLog();
     const known = new Set(shipped.events.map((e) => e.id));
     const older = loaded.events.filter((e) => !known.has(e.id));
     // What was done to the sample data stays in this browser: the server has no such cases.
     // The dev panel's added sample projects stay too, with the switch on or off.
-    const sample = persisted.log.events.filter((e) => isSampleId(e.target) && (sampleData || isAddedSample(e.target)));
+    const sample = localLog.events.filter((e) => isSampleId(e.target) && (sampleData || isAddedSample(e.target)));
     const base = older.length + sample.length === 0 ? shipped : { events: older.concat(shipped.events, sample), day: shipped.day };
     const have = new Set(base.events.map((e) => e.id));
     const extra = pending.filter((e) => !have.has(e.id));
     if (extra.length === 0) return base;
     const dayDelta = extra.reduce((n, e) => (e.type === "day.advanced" ? n + (e.payload.by ?? 1) : n), 0);
     return { events: base.events.concat(extra), day: base.day + dayDelta };
-  }, [serverMode, persisted.log, initialLog, pending, loaded, sampleData]);
+  }, [serverMode, localLog, initialLog, pending, loaded, sampleData]);
 
   return { seed, log, sampleData, setPending, setLoaded };
 }

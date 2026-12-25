@@ -51,9 +51,6 @@ export type LifeInput = {
 /** `actorUserId` is null only for the settle operation's decision (system:approvals). */
 export type LifeEvent = { id: string; idemKey: string; type: CaseEventType; actor: string; actorUserId: string | null; targetId: string; payload: EventPayload };
 
-/** The source the scheduler stores these events under; its notices stay in the app (no mail, no Teams). */
-export const LIFE_SOURCE = "life";
-
 const NO_REASONS: readonly (readonly [NoCategory, string, string])[] = [
   ["no-budget", "Dafür ist im Budget dieses Jahres kein Geld mehr frei. Im neuen Jahr nehmen wir es in die Planung auf.", "Wenn das Budget für das neue Jahr steht."],
   ["no-fit", "Das passt gerade nicht zu unseren Schwerpunkten Liefertreue und Ausschuss. Wir konzentrieren uns auf weniger Vorhaben.", "Wenn sich zeigt, dass es Ausschuss oder Liefertreue direkt verbessert."],
