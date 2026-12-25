@@ -1,6 +1,6 @@
 "use client";
 // What the two Team views of a project share (TeamPanel in ProjectTeam.tsx, Team in hub/team/Team.tsx): the people and what each carries, who may
-// still be added or take the lead, and the two forms. Each view keeps its own markup and styles.
+// still be added or take the lead, and the two forms. Their markup is TeamPeople.tsx; each view keeps its own styles.
 import { useState, type FormEvent } from "react";
 import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";

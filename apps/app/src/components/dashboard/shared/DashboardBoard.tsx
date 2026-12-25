@@ -16,6 +16,7 @@ import { barHeights, shares, trendLabels, type TileView } from "@/features/metri
 import { breakdownCsv, csvFileName } from "@/features/metrics/csv";
 import type { DashboardData } from "@/features/metrics/types";
 import { useLocale, useT } from "@/i18n/client";
+import { downloadCsv } from "@/lib/utils/download-csv";
 import { shows } from "@/lib/utils/quiet";
 import { exportDashboardCsvAction } from "@/server/actions/metrics";
 import { AnswersFold } from "./AnswersFold";
@@ -50,12 +51,7 @@ export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitI
       name = csvFileName(view === "role" ? "roles" : "units", tenant.slug, data.fromDate, data.toDate);
       body = breakdownCsv(rows, locale, t);
     }
-    const url = URL.createObjectURL(new Blob(["﻿" + body], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(name, body);
     showToast(t("metrics.dashExported", { n: rows.length }));
   };
 

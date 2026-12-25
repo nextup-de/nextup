@@ -6,6 +6,7 @@ import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { safeUrl, systemFrom, toolName, toolOf, type ToolId } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
+import { LinkFormActions, LinkStepSelect } from "./LinkFormParts";
 import { useSend } from "./parts";
 import { placeholder } from "./toolLinks";
 import styles from "./Projects.module.css";
@@ -34,17 +35,9 @@ export function ToolLinkForm({ p, adding, onDone, onCancel }: { p: ReducedProjec
       {badUrl && <span className="nh-error">{t("projects.onlyHttp")}</span>}
       <span className={styles.inline}>
         <input className={`nh-input ${styles.input} ${styles.grow}`} value={key} onChange={(e) => setKey(e.target.value)} placeholder={t("projects.ticketKeyOptional")} aria-label={t("projects.ticketKey")} />
-        {p.steps.length > 0 && (
-          <select className={`nh-input nh-select ${styles.input} ${styles.grow}`} value={stepId} onChange={(e) => setStepId(e.target.value)} aria-label={t("projects.forWhichStep")}>
-            <option value="">{t("projects.wholeProject")}</option>
-            {p.steps.map((s) => <option key={s.id} value={s.id}>{s.text}</option>)}
-          </select>
-        )}
+        {p.steps.length > 0 && <LinkStepSelect p={p} value={stepId} onChange={setStepId} />}
       </span>
-      <span className={styles.actionRow}>
-        <button type="submit" className="nh-btn nh-btn-ghost nh-btn-sm" disabled={(!url.trim() && !key.trim()) || badUrl}>{t("projects.addLink")}</button>
-        <button type="button" className={styles.quiet} onClick={onCancel}>{t("common.cancel")}</button>
-      </span>
+      <LinkFormActions submit={t("projects.addLink")} disabled={(!url.trim() && !key.trim()) || badUrl} onCancel={onCancel} />
     </form>
   );
 }
