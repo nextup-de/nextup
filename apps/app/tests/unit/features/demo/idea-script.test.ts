@@ -1,4 +1,4 @@
-// The demo script (features/ideas/demo-script.ts): where a conversation stands in it, which message gets
+// The demo script (features/demo/idea-script.ts): where a conversation stands in it, which message gets
 // a prepared reply, the rail it walks, and what its answers give the benchmark on the static demo's seed.
 import { beforeAll, describe, expect, it } from "vitest";
 import { emptyLog } from "@/features/cases/events";
@@ -6,14 +6,19 @@ import { reduce } from "@/features/cases/reducer";
 import { STATIC_DEMO_SEED } from "@/features/demo/static-demo";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { DEFAULT_PUBLISH_THRESHOLD, type BenchmarkContext } from "@/features/ideas/benchmarks";
-import { DEMO_IDEA, DEMO_SCRIPT, DEMO_TOPICS, SCRIPT_MOVES, scriptDials, scriptRail, scriptReply, scriptStep } from "@/features/ideas/demo-script";
+import { DEMO_IDEA, DEMO_SCRIPT, DEMO_TOPICS, FILLED_ANSWERS, SCRIPT_MOVES, scriptDials, scriptRail, scriptReply, scriptStep } from "@/features/demo/idea-script";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";
 import { ideaUpdateMarker } from "@/features/ideas/raise";
+import { MIN_EXCHANGES } from "@/components/ideas/raisePage";
 
 type Turn = { role: "user" | "assistant"; text: string };
 const [idea, more, last] = DEMO_SCRIPT;
 const END = DEMO_SCRIPT.length;
 const said = (n: number): Turn[] => DEMO_SCRIPT.slice(0, n).flatMap((s): Turn[] => [{ role: "user", text: s.say }, { role: "assistant", text: s.reply }]);
+
+it("fills as many answers as the raise page asks for before it publishes", () => {
+  expect(FILLED_ANSWERS + 1).toBe(MIN_EXCHANGES);
+});
 
 describe("where a conversation stands", () => {
   it("counts the script's steps said so far", () => {

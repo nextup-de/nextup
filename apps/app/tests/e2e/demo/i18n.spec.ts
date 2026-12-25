@@ -134,7 +134,6 @@ const clean = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 const SRC = join(__dirname, "../../../src");
 const DATA_FILES = [
   "features/ideas/brief.ts", // builds the English case brief from demo cases; no catalog text
-  "features/ideas/demo-script.ts",
   "features/ideas/static-demo-briefs.ts",
 ];
 function dataText(): string {

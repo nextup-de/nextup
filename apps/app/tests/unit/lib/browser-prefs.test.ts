@@ -49,7 +49,7 @@ describe("preferences", () => {
 
 describe("Demo data switch", () => {
   it("is unset at first, holds for the tab and stays out of localStorage", async () => {
-    const { demoSwitch, setDemoSwitch } = await import("@/components/demo/demo-switch");
+    const { demoSwitch, setDemoSwitch } = await import("@/components/demo/demoSwitch");
     expect(demoSwitch.get("acme")).toBeUndefined();
     setDemoSwitch("acme", true);
     expect(demoSwitch.get("acme")).toBe(true);
@@ -57,17 +57,17 @@ describe("Demo data switch", () => {
     expect(localStorage.getItem("nextup.acme.prefs.v1")).toBeNull();
     // a new page load in the same tab reads it again
     vi.resetModules();
-    expect((await import("@/components/demo/demo-switch")).demoSwitch.get("acme")).toBe(true);
+    expect((await import("@/components/demo/demoSwitch")).demoSwitch.get("acme")).toBe(true);
   });
 
   it("ignores a value older versions kept in localStorage, and a new tab starts unset", async () => {
     localStorage.setItem("nextup.acme.prefs.v1", JSON.stringify({ demo: true, dept: "OPS" }));
-    expect((await import("@/components/demo/demo-switch")).demoSwitch.get("acme")).toBeUndefined();
+    expect((await import("@/components/demo/demoSwitch")).demoSwitch.get("acme")).toBeUndefined();
     expect((await import("@/lib/browser-prefs")).browserPrefs.get("acme").dept).toBe("OPS");
   });
 
   it("log out clears it", async () => {
-    const { clearDemoSwitch, demoSwitch, setDemoSwitch } = await import("@/components/demo/demo-switch");
+    const { clearDemoSwitch, demoSwitch, setDemoSwitch } = await import("@/components/demo/demoSwitch");
     setDemoSwitch("acme", true);
     clearDemoSwitch("acme");
     expect(sessionStorage.getItem("nextup.acme.demo.v1")).toBeNull();

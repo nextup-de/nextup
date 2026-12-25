@@ -3,7 +3,6 @@
 import { stripTags } from "@/features/assist/check";
 import { benchmark } from "@/features/ideas/benchmarks";
 import { ideaFromTurns } from "@/features/ideas/coach";
-import { SCRIPT_MOVES, scriptDials, scriptOverall } from "@/features/ideas/demo-script";
 import { DEFAULT_LOCALE } from "@/i18n";
 import { adviceFromReading, dialsFromReading } from "@/features/ideas/reading";
 import { adviceOf, dialsMoved, dialsOf, splitIdea, splitUpdate, topicLabel, type Topic } from "@/features/ideas/raise";
@@ -21,15 +20,15 @@ const unclearOf = (gaps: RaiseCtx["gaps"]) =>
  * What the latest answer moved: the conversation read up to it, against the one up to the answer before. With the AI's readings, the last two
  * of them, also when the rules answered in between: dials on the two scales do not compare.
  */
-function movedBy({ locale, turns, reading, scriptAt, firstIdx, affected, myFiles, benchCtx }: RaiseCtx): Read["moved"] {
+function movedBy({ locale, turns, reading, story, scriptAt, firstIdx, affected, myFiles, benchCtx }: RaiseCtx): Read["moved"] {
   const lastSaid = turns.map((turn) => turn.role).lastIndexOf("user");
   if (lastSaid <= firstIdx) return {};
   if (reading) {
     const [before, now] = turns.flatMap((x) => (x.role === "assistant" && x.reading ? [x.reading] : [])).slice(-2);
     return before && now ? dialsMoved(dialsFromReading(before, locale), dialsFromReading(now, locale)) : {};
   }
-  // In the demo script each answer moves a prepared one to three dials (SCRIPT_MOVES), so the card never says nothing changed.
-  const prepared = scriptAt >= 2 ? SCRIPT_MOVES[scriptAt - 1] : undefined;
+  // In the demo script each answer moves a prepared one to three dials (raiseScript.ts), so the card never says nothing changed.
+  const prepared = scriptAt >= 2 ? story?.moves(scriptAt - 1) : undefined;
   if (prepared) return prepared;
   const readAt = (n: number) => {
     const { text } = ideaFromTurns(turns.slice(0, n));
@@ -42,12 +41,12 @@ function movedBy({ locale, turns, reading, scriptAt, firstIdx, affected, myFiles
 function dialsNow({ locale, story, reading, parts, scriptAt }: RaiseCtx) {
   if (reading) return dialsFromReading(reading, locale);
   const dials = dialsOf(parts, locale);
-  return story && scriptAt >= 1 ? scriptDials(scriptAt - 1, dials) : dials;
+  return story && scriptAt >= 1 ? story.dials(scriptAt - 1, dials) : dials;
 }
 
 const adviceNow = ({ t, locale, story, reading, overall, threshold, scriptAt }: RaiseCtx, team: string) => reading
   ? adviceFromReading(reading, locale)
-  : adviceOf(story && scriptAt >= 1 ? scriptOverall(scriptAt - 1) : overall, threshold, team || t("ideas.pageYourTeam"), locale);
+  : adviceOf(story && scriptAt >= 1 ? story.overall(scriptAt - 1) : overall, threshold, team || t("ideas.pageYourTeam"), locale);
 
 function saidMsg({ t }: RaiseCtx, id: string, raw: string): ChatMsg {
   const { said, updated } = splitUpdate(raw);

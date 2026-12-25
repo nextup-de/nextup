@@ -1,7 +1,7 @@
 // The dev panel's "Fill a sample idea": the raise page registers a filler while its start view is
-// open, the dev panel (components/shell/DevPanel.tsx) shows the row only then and calls it. A tiny
+// open, the dev panel (components/demo/DevPanel.tsx) shows the row only then and calls it. A tiny
 // store so the shell and the page never import each other. Demo tooling only.
-import { DEMO_IDEA } from "@/features/ideas/demo-script";
+import { DEMO_IDEA } from "@/features/demo/idea-script";
 
 export type DevSample = {
   text: string; // the one-line headline
@@ -10,7 +10,7 @@ export type DevSample = {
   files: string[]; // fake attachment names
 };
 
-// One sample, the "reporting screen" idea - the static demo's script starts from it too (features/ideas/demo-script.ts).
+// One sample, the "reporting screen" idea - the static demo's script starts from it too (features/demo/idea-script.ts).
 export const DEV_SAMPLES: DevSample[] = [DEMO_IDEA];
 
 let filler: (() => void) | null = null;

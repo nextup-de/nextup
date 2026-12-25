@@ -11,7 +11,7 @@ import { useAct, useDemoTools, useShell, useShellState, useViewer, useWorkspace 
 import { meOfSeat } from "@/features/auth/identity";
 import { inboxOf } from "@/features/cases/selectors";
 import { DOTS_RANGE } from "@/features/design/dots";
-import { devFill } from "@/components/shell/devFill";
+import { devFill } from "./devFill";
 import { saveDesignDefaultsAction } from "@/server/actions/design";
 import { DemoControls } from "./DemoControls";
 import { deskPicksOf } from "./deskPicks";

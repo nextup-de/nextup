@@ -1,4 +1,4 @@
-// The steps of the demo controls (DemoControls.tsx), in the order the story takes them (features/ideas/demo-script.ts):
+// The steps of the demo controls (DemoControls.tsx), in the order the story takes them (features/demo/idea-script.ts):
 //
 //   Fill sample idea  the reporting-screen idea in the start view
 //   Send to NextUp    Ask NextUp: the chat with NextUp's reply, its short read and what is still unclear
@@ -11,11 +11,11 @@
 //   Open the project  the team leader's new project (skipped when projects are off)
 //   Manager view      the Dashboard
 //
-// The raise page says which clicks it can take (lib/demo-controls.ts). A step the presenter took on the page itself (the role switched in
+// The raise page says which clicks it can take (components/demo/storyState.ts). A step the presenter took on the page itself (the role switched in
 // the dev panel, the idea opened in the inbox, its own "Yes, do it", the project opened from a link) is passed over, so the button never
 // gets stuck.
-import { FILLED_ANSWERS } from "@/features/ideas/demo-script";
-import type { RaiseHooks } from "@/lib/demo-controls";
+import { FILLED_ANSWERS } from "@/features/demo/idea-script";
+import type { RaiseHooks } from "./storyState";
 
 // `where`: the tag on the right - where the step happens. `verb`: the button. `undo`: how "Back a step" leaves
 // this step - the screen before it (the last look closed, or the role switched back); none where only data changed.

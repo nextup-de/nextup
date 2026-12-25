@@ -18,7 +18,7 @@ import { clearPrefs } from "@/lib/browser-prefs";
 import { resetLog } from "@/lib/local-log";
 import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { clearShots } from "@/lib/shots";
-import { clearDemoSwitch } from "./demo-switch";
+import { clearDemoSwitch } from "./demoSwitch";
 
 const SLUG = "demo";
 

@@ -1,5 +1,5 @@
 "use client";
-// The demo controls: the presenter's remote for the static demo's story (features/ideas/demo-script.ts), in
+// The demo controls: the presenter's remote for the static demo's story (features/demo/idea-script.ts), in
 // the dev menu's language and size (dark panel, IBM Plex Mono caps, the toggles' solid orange). It sits in
 // the dev column right under the Dev button. Its grip drags the card anywhere; the Dev button and its panel
 // stay in their corner and only step aside when the card would cover them - the one part of the page it

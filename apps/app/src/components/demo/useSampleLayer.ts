@@ -10,7 +10,7 @@ import { sampleDataOn, sampleFolderLinks, withSampleData, withSampleFolders } fr
 import { isAddedSample } from "@/features/demo/sample-project";
 import { updateLog } from "@/lib/local-log";
 import { isSampleId } from "@/lib/utils/sample-id";
-import { demoSwitch } from "./demo-switch";
+import { demoSwitch } from "./demoSwitch";
 
 type Args = { tenant: TenantInfo; shippedSeed: Seed; day: number; viewer?: ViewerInfo | null; role: Role };
 
