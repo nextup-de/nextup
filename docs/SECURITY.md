@@ -72,10 +72,10 @@ repo) are not in this checkout and were not read for this table: check each line
 | Audit log of admin and console changes, 24 months, CSV; export to syslog or a JSON file | holds | `docs/PRIVACY.md`, EID log export |
 | DPA template, TOMs, record of processing, DPIA, works-agreement template, VDA ISA self-assessment | holds since SEC (templates, not signed contracts) | `docs/compliance/` |
 | A penetration test by an outside firm | still planned, before `live` | - |
-| Two-factor sign-in for the company admin console `/admin` | still planned | - |
+| Two-factor sign-in for the company admin console `/admin` | holds for a company stack since ADM: login code plus authenticator, or Microsoft; the platform admin on admin.sellux.ch is still open | item 3 below, `docs/SETTINGS.md` |
 | Disk encryption of the servers | still planned (INF) | G-224 |
-| Rate limits shared across processes | still planned | G-225 |
-| Encrypted backups with a retention rule | still planned | `docs/PRIVACY.md` |
+| Rate limits shared across processes | holds since VIS where the app has a database (`RateCounter`); without one they count per process | G-225, `src/server/throttle.ts` |
+| Encrypted backups with a retention rule | holds for a company stack: restic, 7 daily, 4 weekly and 6 monthly snapshots; deleted rows stay in older ones until those are pruned | `stack/backup.sh`, `docs/compliance/TOMS.md` |
 
 ## Doors and their locks
 
@@ -160,13 +160,19 @@ static files by their extension, not every path with a dot, so a person's page
    buttons disabled until they connect again. No `Sites.*` permission is requested; sign-in
    without connecting (`SIGN_IN_SCOPE`) asks for none of this. To move a company over, its admin
    replaces the permission in Entra and consents again (see `docs/customer/ENTRA_SETUP.md`).
-5. **Shared rate-limit store.** The throttle counts in process memory: right for one Hetzner box,
-   per-instance on Vercel. Move the `Map` to a Postgres table when there is more than one process.
-6. **Role-scoped data.** The whole case log goes to every signed-in browser; roles only choose
-   which pages show it. If members must not see something, filter it on the server.
+5. ~~**Shared rate-limit store.**~~ Done (VIS-D1): the windows live in the `RateCounter` table, so every process counts against the
+   same limit. Without a database (the built-in demo), or while Postgres is away, they count in process memory.
+6. **Role-scoped data.** Done for ideas (VIS): the server sends a browser only the cases its person may open, see
+   [VISIBILITY.md](VISIBILITY.md). Still open:
+   - An anonymous idea hides the name, not the raiser's user id: the events in the browser carry `actorUserId`, so a colleague who
+     reads them can match it with a named idea of the same person. Do not promise anonymity towards colleagues before this is fixed.
+   - The events of a started project reach the browser of everyone who may open one of its ideas; for a member who is not on the
+     project, only the page leaves it out.
+   - A company without a single `CaseView` row gets its whole log, except conversations between two people, until the first rebuild.
 7. **GDPR basics** - Done (GDP): data export (company and person, JSON, 7 days), person pseudonymisation (structured
    identity only; authored free text may keep a name), deletion per company, and retention rules with a daily run; see
-   [PRIVACY.md](PRIVACY.md). Still open: a processing record, a DPA with each customer, backup encryption and backup retention.
+   [PRIVACY.md](PRIVACY.md). Still open: a signed DPA with each customer (the templates and
+   the processing record are in `docs/compliance/`), and removing deleted people from older backups before they are pruned.
 
 ## Ongoing
 
