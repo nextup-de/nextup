@@ -80,6 +80,7 @@ repo) are not in this checkout and were not read for this table: check each line
 ## Doors and their locks
 
 Signing out of `/admin` ends every admin cookie issued before it, also a copied one and also after a restart: the watermark is the `AdminRevocation` row. While it cannot be read, an admin cookie opens nothing.
+A stack admin's personal sign-in is checked on every request: it ends as soon as the person is no longer an active stack admin. A Microsoft sign-in to `/admin` keeps its 8 hours, because the `NextUp.Admin` role is in the customer's Entra; signing out of `/admin` ends it.
 
 | Door | Lock | Brake (`src/server/throttle.ts`) |
 |---|---|---|
