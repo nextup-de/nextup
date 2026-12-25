@@ -7,10 +7,10 @@
 //
 // Nothing here is writable: creating, issuing codes and deleting all need Postgres. The page hides
 // those controls in demo mode rather than offering buttons that answer with an error.
-import { SEED } from "@/features/demo/seed";
-import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
+import type { CompanyRow } from "@/features/admin/rows";
 import { companyUrl } from "@/features/tenant/urls";
-import type { CompanyRow } from "./rows";
+import { DEMO_COMPANIES } from "./companies";
+import { SEED } from "./seed";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

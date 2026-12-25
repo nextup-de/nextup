@@ -7,10 +7,11 @@ import { CHUNK_SIZE, SMALL } from "@/features/files/upload-limits";
 import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
 
-vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: false, persona: { who: { name: "L. Brandt" } }, href: (p: string) => "/acme" + p })));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: false, samples: SAMPLES, persona: { who: { name: "L. Brandt" } }, href: (p: string) => "/acme" + p })));
 vi.mock("@/server/actions/project-files-upload", () => ({ uploadAccessAction: async () => ({ state: "ok" }), uploadSmallAction: async () => ({ state: "ok" }), startUploadAction: async () => ({ state: "ok" }), uploadChunkAction: async () => ({ state: "ok" }), cancelUploadAction: async () => undefined }));
 
 import { startUploads } from "@/components/projects/files/uploadRun";
+import { SAMPLES } from "@/components/demo/samples";
 import { listDemoFolder, resetDemoFiles } from "@/features/demo/files-demo";
 import { DropZone } from "@/components/projects/files/DropZone";
 import { UploadMenu } from "@/components/projects/files/UploadMenu";
@@ -131,7 +132,7 @@ describe("FIL upload", () => {
     const landed = vi.fn();
     const f1 = new File(["abc"], "Price list.pdf");
     const f2 = Object.assign(new File(["x"], "Q4.xlsx"), { webkitRelativePath: "Delivery reports Q3/Q4.xlsx" });
-    await startUploads([f1, f2], { projectId: "p", path: "", demo: true, by: "L. Brandt", landed });
+    await startUploads([f1, f2], { projectId: "p", path: "", demo: SAMPLES.files, by: "L. Brandt", landed });
     const root = listDemoFolder("");
     expect(root.state === "ok" && root.rows.some((r) => r.name === "Price list.pdf" && r.modifiedBy === "L. Brandt")).toBe(true);
     const sub = listDemoFolder("Delivery reports Q3");

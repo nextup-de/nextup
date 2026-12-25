@@ -1,22 +1,19 @@
 "use client";
-// Who to be, from the dev panel and the account menu: view as another role, look at the team-leader screens
-// as another desk holder, or log out.
-import { useCallback, type RefObject, type TransitionStartFunction } from "react";
+// Who to be, from the dev panel: view as another role, or look at the team-leader screens as another desk holder.
+import { useCallback, type TransitionStartFunction } from "react";
 import type { useRouter } from "next/navigation";
 import { ROLE_HOME, type Role } from "@/config/roles";
 import type { Seed } from "@/features/company/types";
-import { clearDemoSwitch } from "@/components/demo/demo-switch";
-import { clearPrefs, setPrefs } from "@/lib/browser-prefs";
-import { signOut } from "@/server/actions/auth";
+import { setPrefs } from "@/lib/browser-prefs";
 import { switchUserAction } from "@/server/actions/events";
-import type { Sheet, TenantInfo } from "./types";
+import type { TenantInfo } from "@/components/workspace/types";
 
 type Args = {
   seed: Seed; slug: string; dept: string; serverMode: boolean; tenant: TenantInfo; router: ReturnType<typeof useRouter>; href: (path: string) => string;
-  leavingRef: RefObject<boolean>; closeAll: () => void; setSheet: (s: Sheet | null) => void; showToast: (msg: string) => void; startTransition: TransitionStartFunction;
+  closeAll: () => void; showToast: (msg: string) => void; startTransition: TransitionStartFunction;
 };
 
-export function usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router, href, leavingRef, closeAll, setSheet, showToast, startTransition }: Args) {
+export function usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router, href, closeAll, showToast, startTransition }: Args) {
   const setRole = useCallback((r: Role) => {
     const rp = seed.personas.find((x) => x.id === r);
     // Server mode: the role comes from the session, so "viewing as" has to actually become
@@ -63,22 +60,5 @@ export function usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router,
     router.push(href(ROLE_HOME.leader));
   }, [seed, slug, closeAll, router, href, serverMode, tenant.users, showToast, startTransition]);
 
-  // Log out: forget the persona in this browser and go back to the company login. Demo log stays.
-  // `leavingRef` (useAccessAndRefresh's `leaving`) first: clearing the prefs drops the role to the page-load guess,
-  // and without the flag the access effect would bounce a manager or team leader back to that role's home
-  // instead of the login page (the employee never noticed - /raise is open to every role).
-  const logout = useCallback(() => {
-    leavingRef.current = true;
-    clearPrefs(slug);
-    clearDemoSwitch(slug);
-    closeAll(); setSheet(null);
-    if (serverMode) {
-      // Clears the cookie server-side and redirects; a client-side push would leave the session.
-      startTransition(async () => { await signOut(slug); });
-      return;
-    }
-    router.push(href("/login"));
-  }, [slug, closeAll, router, href, serverMode, leavingRef, setSheet, startTransition]);
-
-  return { setRole, setLeadAs, logout };
+  return { setRole, setLeadAs };
 }

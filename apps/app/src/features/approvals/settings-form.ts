@@ -167,7 +167,7 @@ export function nextMeetingDay(c: Pick<Council, "firstDay" | "everyDays">, today
 }
 
 /**
- * What the pages show when this copy of NextUp has no database (the sample company of features/settings/demo.ts): review on with the plant
+ * What the pages show when this copy of NextUp has no database (the sample company of features/demo/settings.ts): review on with the plant
  * manager, one council. Never saved.
  */
 export const SAMPLE_APPROVAL_CONFIG: ApprovalConfig = {

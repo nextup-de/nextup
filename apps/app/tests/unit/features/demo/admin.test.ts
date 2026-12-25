@@ -1,8 +1,8 @@
 // /admin with no database. The point is that the demo rows are real rows - same shape, links that
 // resolve - and that they never claim to be something a customer could act on.
 import { afterEach, describe, expect, it } from "vitest";
-import { demoCompanies } from "@/features/admin/demo";
-import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
+import { demoCompanies } from "@/features/demo/admin";
+import { DEMO_COMPANIES } from "@/features/demo/companies";
 import { dashboardUrl, landingUrl } from "@/features/tenant/urls";
 
 const env = { ...process.env };

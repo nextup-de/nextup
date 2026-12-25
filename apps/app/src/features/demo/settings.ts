@@ -6,7 +6,7 @@ import { DEFAULT_RULES } from "@/features/knowledge/rules";
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import type { Knowledge } from "@/features/knowledge";
 import type { Member } from "@/features/tenant/members";
-import type { CompanyForm, RulesForm } from "./company-forms";
+import type { CompanyForm, RulesForm } from "@/features/settings/company-forms";
 
 export const SAMPLE_COMPANY: CompanyForm = {
   name: "Acme Automotive GmbH",

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { OpenStep } from "@/components/setup/OpenStep";
 import { goLiveChecks, type GoLiveCheck } from "@/features/pilot/go-live";
 import { SETTINGS_SECTIONS, setupStep } from "@/features/settings/sections";
-import { SAMPLE_COMPANY, sampleOpenInput } from "@/features/settings/demo";
+import { SAMPLE_COMPANY, sampleOpenInput } from "@/server/sample-company";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 import { companyById } from "@/lib/db/companies";

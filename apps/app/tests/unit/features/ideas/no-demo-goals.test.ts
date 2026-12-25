@@ -22,7 +22,7 @@ describe("STR no demo goals in the app", () => {
     expect(bad).toEqual([]);
   });
   it("uses DEMO_GOALS and DEMO_RULES only where the demo template lives", () => {
-    const allowed = ["src/features/demo/", "src/server/admin-insight.ts", "src/server/actions/admin.ts"];
+    const allowed = ["src/features/demo/", "src/server/sample-company.ts", "src/server/actions/admin.ts"];
     const bad = all.filter((f) => !allowed.some((a) => f.path.startsWith(a)) && /\b(DEMO_GOALS|DEMO_RULES)\b/.test(f.text)).map((f) => f.path);
     expect(bad).toEqual([]);
   });

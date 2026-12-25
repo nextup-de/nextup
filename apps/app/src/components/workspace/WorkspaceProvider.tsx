@@ -19,23 +19,25 @@
 //   * `ready` must stay false on the server and flip after hydration, or ten views that gate on
 //     it start rendering dates during SSR and every page hydration-mismatches at once.
 //
-// The parts live next to it: the seed and log in useDemoLog, the page look in usePageLook, the shell's passing state in
-// useShellUi, who is acting in usePersona, the one append in useEmit, switching person in usePersonaSwitch, the dev
-// panel's tools in useDemoToolbox, the access check and the server-mode poll in useAccessAndRefresh.
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+// The parts live next to it: the seed and log in useCompanyLog, the page look in usePageLook, the shell's passing state in
+// useShellUi, who is acting in usePersona, the one append in useEmit, leaving in useLogout, the access check and the
+// server-mode poll in useAccessAndRefresh. The demo's parts - the sample data, switching person, the dev panel's tools -
+// come from components/demo/workspace.ts and from nowhere else.
+import { useCallback, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Role } from "@/config/roles";
 import { FLAGS, type FlagKey } from "@/config/flags";
 import type { EventLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { dayFormatter, type DayFmt } from "@/features/cases/rows";
-import { sampleFolderLinks, withSampleFolders } from "@/features/demo/sample-data";
 import type { Seed } from "@/features/company/types";
 import { normalizeDots, type Dots } from "@/features/design/dots";
 import { counts, demoData } from "@/features/metrics";
-import { demoSwitch, setDemoSwitch } from "@/components/demo/demo-switch";
+import {
+  clearDemoSwitch, SAMPLES, setDemoSwitch, useDemoToolbox, usePersonaSwitch, useSampleFolders, useSampleLayer,
+} from "@/components/demo/workspace";
 import { browserPrefs, setPrefs } from "@/lib/browser-prefs";
-import { localLog, updateLog } from "@/lib/local-log";
+import { localLog } from "@/lib/local-log";
 import { deptName as deptNameOf } from "@/lib/utils/format";
 import { useLocale, useT } from "@/i18n/client";
 import type { ActDeps } from "./acts/act-deps";
@@ -45,12 +47,11 @@ import { ActCtx, DemoToolsCtx, SearchCtx, SheetCtx, ShellActsCtx, ShellStateCtx,
 import { rememberDays, roleFromPath } from "./providerHelpers";
 import type { Act, CoreActs, DemoTools, Shell, TenantInfo, Viewer, ViewerInfo, Workspace } from "./types";
 import { useAccessAndRefresh } from "./useAccessAndRefresh";
-import { useDemoLog } from "./useDemoLog";
-import { useDemoToolbox } from "./useDemoToolbox";
+import { useCompanyLog } from "./useCompanyLog";
 import { useEmit } from "./useEmit";
+import { useLogout } from "./useLogout";
 import { usePageLook } from "./usePageLook";
 import { usePersona } from "./usePersona";
-import { usePersonaSwitch } from "./usePersonaSwitch";
 import { useShellUi } from "./useShellUi";
 
 type Props = {
@@ -75,9 +76,8 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const prefix = tenant.prefix;
   const appPath = prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
 
-  // What this browser remembers: the preferences, the dev panel's Demo data switch, and the event log (local mode, sample data).
+  // What this browser remembers: the preferences, and the event log (local mode, sample data).
   const prefs = useSyncExternalStore(browserPrefs.subscribe, () => browserPrefs.get(slug), browserPrefs.getServer);
-  const demoSwitched = useSyncExternalStore(demoSwitch.subscribe, () => demoSwitch.get(slug), demoSwitch.getServer);
   const keptLog = useSyncExternalStore(localLog.subscribe, () => localLog.get(slug), localLog.getServer);
 
   // Client-only, in BOTH modes: false during SSR, true once this browser has hydrated. Ten views
@@ -92,7 +92,11 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   // enforcing it in proxy.ts.
   const role: Role = viewer ? viewer.role : (prefs.role ?? guessedRole);
 
-  const { seed, log, sampleData, setPending, setLoaded } = useDemoLog({ tenant, shippedSeed, initialLog, viewer, localLog: keptLog, demoSwitched, role });
+  const sample = useSampleLayer({ tenant, shippedSeed, day: initialLog?.day ?? 0, viewer, role });
+  const { sampleData } = sample;
+  const { seed, log, setPending, loadCase } = useCompanyLog({
+    slug, serverMode, shippedSeed, initialLog, localLog: keptLog, keepsHere: sample.keepsHere, sampleSeed: sample.sampleSeed,
+  });
 
   // A seat id; an old stored name is not a seat of this company, so it reads as none.
   const leadAs = serverMode ? null : (seed.seats.some((s) => s.id === prefs.leadAs) ? prefs.leadAs ?? null : null);
@@ -100,7 +104,7 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   // never shows the handoff's stand-in numbers, whatever the toggle says.
   const hasDemoContent = seed.problems.length + seed.ideas.length + seed.initiatives.length + seed.outcomes.length + seed.cases.length > 0;
   // A company with real people has no dev panel: its lists read through this switch, so for it the switch stays on.
-  const demo = hasDemoContent && (tenant.demoTools === false || (demoSwitched ?? tenant.demoDataDefault ?? false));
+  const demo = hasDemoContent && (tenant.demoTools === false || (sample.switched ?? tenant.demoDataDefault ?? false));
   const dept = prefs.dept ?? "PRD";
   const { motion, roundCorners, blackAccent, dots, dotsCustom } = usePageLook(prefs);
 
@@ -109,11 +113,7 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const { q, sheet, shell, setQ, setPop, togglePop, setSheet, openSheet, closeSheet, patchSheet, setDev, showToast, closeAll } = useShellUi();
 
   const S = useMemo(() => reduce(seed, log), [seed, log]);
-  // A sample project opened in this browser (a yes, the dev panel's Add sample project) gets its folder, as a real one does
-  // from the folder job.
-  useEffect(() => {
-    if (ready && sampleFolderLinks(S.projects).length > 0) updateLog(slug, (prev) => withSampleFolders(prev, S.projects, log.day));
-  }, [ready, S.projects, slug, log.day]);
+  useSampleFolders(ready, S.projects, slug, log.day);
   const D = useMemo(() => demoData(seed, S, demo), [seed, S, demo]);
   const N = useMemo(() => counts(seed, D), [seed, D]);
 
@@ -144,8 +144,11 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const flag = useCallback((key: FlagKey) => flags?.[key] ?? FLAGS[key].defaults.demo, [flags]);
 
   const href = useCallback((path: string) => prefix + path, [prefix]);
-  const { setRole, setLeadAs, logout } = usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router, href, leavingRef, closeAll, setSheet, showToast, startTransition });
-  const { resetDemo, deleteAdded, addSampleProject, copySnippet, loadCase } = useDemoToolbox({ slug, serverMode, S, t, actorUserId, persona, emit, setQ, setPop, setSheet, showToast, setLoaded, startTransition });
+  const logout = useLogout({ slug, serverMode, router, href, leavingRef, forget: clearDemoSwitch, closeAll, setSheet, startTransition });
+  const { setRole, setLeadAs } = usePersonaSwitch({ seed, slug, dept, serverMode, tenant, router, href, closeAll, showToast, startTransition });
+  const { resetDemo, deleteAdded, addSampleProject, copySnippet } = useDemoToolbox({
+    slug, serverMode, S, t, actorUserId, persona, emit, setQ, setPop, setSheet, showToast, startTransition,
+  });
 
   const f = useMemo<DayFmt>(() => rememberDays(dayFormatter(today, S.day, locale, seed.clock)), [today, S.day, locale, seed.clock]);
 
@@ -162,7 +165,7 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
 
   // One object per part for as long as nothing in it changes: its readers render when it is a new one.
   const workspace = useMemo<Workspace>(() => ({
-    tenant, seed, ready, serverMode, S, D, N, log, demo, sampleData, dept, matches, deptName, loadCase, flag, locale, f, href,
+    tenant, seed, ready, serverMode, S, D, N, log, demo, sampleData, samples: SAMPLES, dept, matches, deptName, loadCase, flag, locale, f, href,
   }), [tenant, seed, ready, serverMode, S, D, N, log, demo, sampleData, dept, matches, deptName, loadCase, flag, locale, f, href]);
   const viewing = useMemo<Viewer>(() => ({ role, leadAs, persona, actor, actorUserId, me, email, logout }), [role, leadAs, persona, actor, actorUserId, me, email, logout]);
   const shellActs = useMemo<Shell>(() => ({ setQ, setPop, togglePop, openSheet, closeSheet, patchSheet, showToast, setDev }), [setQ, setPop, togglePop, openSheet, closeSheet, patchSheet, showToast, setDev]);

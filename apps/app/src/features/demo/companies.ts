@@ -1,5 +1,5 @@
 // Demo tenants until there is a database. "Company-specific" = the [company] URL segment + this table.
-import type { DemoCompany } from "./types";
+import type { DemoCompany } from "@/features/tenant/types";
 
 export const DEMO_COMPANIES: DemoCompany[] = [
   {

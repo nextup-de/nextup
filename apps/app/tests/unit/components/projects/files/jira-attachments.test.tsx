@@ -1,6 +1,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
+import { SAMPLES } from "@/components/demo/samples";
 import { demoAttachments } from "@/features/demo/jira-attachments-demo";
 import type { AttachmentRow, AttachmentsAnswer } from "@/features/integrations/jira/types";
 import type { ReducedProject } from "@/features/projects/types";
@@ -8,7 +9,7 @@ import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ serverMode: false }));
-vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: mocks.serverMode })));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: mocks.serverMode, samples: SAMPLES })));
 vi.mock("@/server/actions/project-attachments", () => ({ projectAttachmentsAction: async () => ({ state: "empty" }) }));
 
 const { AttachmentsGroup, JiraAttachments, syncsWithJira } = await import("@/components/projects/files/JiraAttachments");

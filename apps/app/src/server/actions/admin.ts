@@ -22,7 +22,7 @@ import { saveAdminRevokedAt } from "@/lib/db/admin-revocation";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { companyUrl, dashboardUrl, landingUrl, singleCompany } from "@/features/tenant/urls";
-import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
+import { DEMO_COMPANIES } from "@/server/sample-company";
 import { clientKey, forgive, throttle } from "@/server/throttle";
 import { checkTotp } from "@/server/totp-check";
 import { usableAuthSecret, usableSecret } from "@/features/admin/environment";
