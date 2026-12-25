@@ -17,6 +17,8 @@ import { trimmedOrNull } from "@/lib/utils/guards";
 const GRAPH = "https://graph.microsoft.com/";
 const SCOPE = `${GRAPH}.default`;
 const EARLY_MS = 5 * 60_000;
+/** Per request, as for SuccessFactors: the sync loop waits for its round, so a call that hangs would hold up every company. */
+const TIMEOUT_MS = 30_000;
 const FIRST_PAGE =
   `${GRAPH}v1.0/users/delta?$select=id,displayName,mail,userPrincipalName,department,jobTitle,employeeId,accountEnabled,manager`;
 
@@ -100,6 +102,7 @@ export function graphDirectory(opts: { tenantId: string; app: EntraApp; fetch?: 
         grant_type: "client_credentials",
         scope: SCOPE,
       }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw await failure("Graph token request", res);
     const body = (await res.json()) as { access_token?: unknown; expires_in?: unknown };
@@ -115,7 +118,10 @@ export function graphDirectory(opts: { tenantId: string; app: EntraApp; fetch?: 
     async delta({ cursor }): Promise<DirectoryPage> {
       const url = cursor ?? FIRST_PAGE;
       if (!url.startsWith(GRAPH)) throw new Error("Graph directory cursor refused: not a graph.microsoft.com URL");
-      const read = async (from: string) => doFetch(from, { headers: { authorization: `Bearer ${await token()}`, accept: "application/json" } });
+      const read = async (from: string) => {
+        const headers = { authorization: `Bearer ${await token()}`, accept: "application/json" };
+        return doFetch(from, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      };
       let res = await read(url);
       // Everyone is read again. Applying a page twice changes nothing, and nobody counts as gone for being absent.
       if (!res.ok && cursor !== null && (await fullSyncAsked(res))) {
