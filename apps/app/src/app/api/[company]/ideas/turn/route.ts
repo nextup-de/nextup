@@ -34,7 +34,7 @@
 //          done   {text, overall}
 //          error  {message}
 import { z } from "zod";
-import { findTenant, type Tenant } from "@/server/tenant";
+import { findTenant, peopleOf, type Tenant } from "@/server/tenant";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { Locale } from "@/i18n";
 import { getLocale } from "@/i18n/server";
@@ -149,7 +149,7 @@ async function modelReply(t: TurnRun, viewer: Viewer, settings: AssistSettings, 
       knowledge = rowsFromSeed(seed, seed.goals, () => "k" + ++n);
     }
     const profile = await loadProfile(viewer.companyId);
-    const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" }))];
+    const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...(await peopleOf(tenant)).map((u) => ({ name: u.name, role: "a colleague" }))];
     const asked = Date.now();
     const out = await assist({
       question: body.text,

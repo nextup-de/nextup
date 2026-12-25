@@ -18,59 +18,32 @@ import { loadCompanyRules, loadMovSinceDay } from "./rules";
 import { loadLoopRules } from "./loop";
 import { likeLiteral } from "./exact-match";
 
-/** A company row plus its people, in the shape the app has always used. */
-export type CompanyRecord = DemoCompany & { id: string; stage: string; demoDay: number };
+/** A company row, in the shape the app has always used. Its people are read apart (`companyPeople`): most callers need none of them. */
+export type CompanyRecord = Omit<DemoCompany, "users"> & { id: string; stage: string; demoDay: number };
 
-type Row = {
-  id: string;
-  slug: string;
-  name: string;
-  mark: string;
-  anonymousHandles: boolean;
-  stage: string;
-  demoDay: number;
-  users: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-    dept: string;
-    handle: string | null;
-  }[];
-};
+const RECORD = { id: true, slug: true, name: true, mark: true, anonymousHandles: true, stage: true, demoDay: true } as const;
+const PERSON = { id: true, name: true, email: true, role: true, dept: true, handle: true } as const;
 
-function toRecord(row: Row): CompanyRecord {
-  return {
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    mark: row.mark,
-    anonymousHandles: row.anonymousHandles,
-    stage: row.stage,
-    demoDay: row.demoDay,
-    users: row.users.map(
-      (u): DemoUser => ({
-        id: u.id,
-        name: u.name,
-        email: u.email,
-        role: u.role as Role,
-        dept: u.dept,
-        ...(u.handle ? { handle: u.handle } : {}),
-      }),
-    ),
-  };
-}
-
-// `users` is included here rather than queried separately, which is the one place the tenant
-// guard cannot see (it checks top-level operations only). It is safe precisely because the parent
-// is a single Company - the relation cannot reach another tenant's rows.
-const withUsers = { users: { orderBy: { name: "asc" } } } as const;
+type PersonRow = { id: string; name: string; email: string; role: string; dept: string; handle: string | null };
+const toPerson = ({ handle, role, ...u }: PersonRow): DemoUser => ({ ...u, role: role as Role, ...(handle ? { handle } : {}) });
 
 export function findCompanyBySlug(slug: string): Promise<CompanyRecord | null> {
-  return memo("tenant", slug, async () => {
-    const row = await getDb().company.findUnique({ where: { slug }, include: withUsers });
-    return row ? toRecord(row) : null;
+  return memo("tenant", slug, () => getDb().company.findUnique({ where: { slug }, select: RECORD }));
+}
+
+/** Everybody of the company, by name. */
+export function companyPeople(companyId: string): Promise<DemoUser[]> {
+  return memo("people", companyId, async () => {
+    // all rows: the redaction must know every name, and the demo's person switch lists everybody
+    const rows = await getDb().user.findMany({ where: { companyId }, orderBy: { name: "asc" }, select: PERSON });
+    return rows.map(toPerson);
   });
+}
+
+/** One person of the company, or null. */
+export async function companyPerson(companyId: string, userId: string): Promise<DemoUser | null> {
+  const row = await getDb().user.findFirst({ where: { id: userId, companyId }, select: PERSON });
+  return row && toPerson(row);
 }
 
 /**
@@ -111,11 +84,10 @@ export function companyProfileOf<S extends Prisma.CompanyProfileSelect>(companyI
 export async function findCompanyByEmailDomain(email: string): Promise<CompanyRecord | null> {
   const domain = email.split("@")[1]?.toLowerCase();
   if (!domain) return null;
-  const row = await getDb().company.findFirst({
+  return getDb().company.findFirst({
     where: { users: { some: { email: { endsWith: "@" + likeLiteral(domain), mode: "insensitive" } } } },
-    include: withUsers,
+    select: RECORD,
   });
-  return row ? toRecord(row) : null;
 }
 
 /**

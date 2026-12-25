@@ -10,7 +10,7 @@
 // is routing, not a security boundary, and this layout is what actually hands over the data.
 import { notFound, redirect } from "next/navigation";
 import { companyPrefix } from "@/features/tenant/urls";
-import { findTenant } from "@/server/tenant";
+import { findTenant, peopleOf, personOf } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { getViewerFor } from "@/features/auth/session";
 import { changeMarkFor } from "@/lib/db/viewer-changes";
@@ -67,20 +67,25 @@ export default async function AppLayout({
   // Postgres went away between the checks above and this read: show the demo, not a 500.
   if (!hasDatabase()) viewer = null;
 
+  // A demo company's people are ours, and the dev panel needs all of them to switch between. A
+  // real company's staff list and addresses stay in the database: the browser gets the viewer only.
+  const demoTools = policyFor(tenant.stage ?? "demo").switchPerson;
+  const viewerId = viewer?.userId;
+  const people = await orDemo(async () => {
+    if (demoTools) return peopleOf(tenant);
+    const own = viewerId ? await personOf(tenant, viewerId) : null;
+    return own ? [own] : [];
+  }, () => (demoTools ? peopleOf({ ...tenant, id: undefined }) : [])); // without a database: the built-in demo's people
+
   const viewerInfo: ViewerInfo | null = viewer
     ? {
         userId: viewer.userId,
         name: viewer.name,
         handle: viewer.handle,
         role: viewer.role,
-        line: tenant.users.find((u) => u.id === viewer.userId)?.dept,
+        line: people.find((u) => u.id === viewer.userId)?.dept,
       }
     : null;
-
-  // A demo company's people are ours, and the dev panel needs all of them to switch between. A
-  // real company's staff list and addresses stay on the server: the browser gets the viewer only.
-  const demoTools = policyFor(tenant.stage ?? "demo").switchPerson;
-  const people = demoTools ? tenant.users : tenant.users.filter((u) => u.id === viewer?.userId);
 
   // Who has a person page: user id -> display label. Empty without a database or a viewer.
   // Former members: user id -> pseudonym, so old events show the label they have now.
