@@ -4058,7 +4058,7 @@
   },
   "src/server/audience.ts": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/server/bootstrap-company.ts": {

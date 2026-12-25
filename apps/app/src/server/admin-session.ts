@@ -3,8 +3,9 @@
 //
 // Not a "use server" module: in one, every export is a public action anyone can call by id, and
 // issueAdminSession would then hand out admin cookies to anybody.
+import { cache } from "react";
 import { cookies } from "next/headers";
-import { ADMIN_COOKIE, ADMIN_TTL_SECONDS, adminBreakGlass, adminBy, adminVia, signAdmin, type AdminVia } from "@/features/auth/cookie";
+import { ADMIN_COOKIE, ADMIN_TTL_SECONDS, adminBreakGlass, adminBy, adminUserId, adminVia, signAdmin, type AdminVia } from "@/features/auth/cookie";
 import { BREAK_GLASS_BY, windowOpen } from "@/features/admin/break-glass";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { grantActive } from "@/features/admin/support-code";
@@ -25,13 +26,13 @@ import { secureCookies } from "@/server/issue-session";
  * the Origin), and the only cross-site GETs under /admin are page reads and an export that
  * downloads into the admin's own browser - the same rule the app session cookie lives with.
  */
-export async function issueAdminSession(by?: string, breakGlass = false, via?: AdminVia, expiresAt?: Date): Promise<void> {
+export async function issueAdminSession(by?: string, breakGlass = false, via?: AdminVia, expiresAt?: Date, userId?: string): Promise<void> {
   const secret = usableAuthSecret(process.env.AUTH_SECRET);
   if (!secret) throw new Error("AUTH_SECRET is not configured, or is still the .env.example placeholder");
   const now = Math.floor(Date.now() / 1000);
   // A support session ends with its grant, never later than the usual admin lifetime.
   const exp = expiresAt ? Math.min(Math.floor(expiresAt.getTime() / 1000), now + ADMIN_TTL_SECONDS) : now + ADMIN_TTL_SECONDS;
-  (await cookies()).set(ADMIN_COOKIE, signAdmin(exp, secret, by, breakGlass, via ?? (breakGlass ? "break-glass" : undefined)), {
+  (await cookies()).set(ADMIN_COOKIE, signAdmin(exp, secret, by, breakGlass, via ?? (breakGlass ? "break-glass" : undefined), userId), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
@@ -91,14 +92,40 @@ async function clearAdminCookie(): Promise<void> {
 }
 
 /**
+ * Is this person an active stack admin of this stack's own company right now? One row by its primary key. The pages, layouts and
+ * guards of one page view all ask, so React's cache keeps the answer for that view; the next request asks again. A database that cannot
+ * say counts as no.
+ */
+const stackAdminNow = cache(async (userId: string): Promise<boolean> => {
+  const own = singleCompany();
+  if (own === null || !hasDatabase()) return false;
+  try {
+    const company = await companyBySlug(own, { id: true });
+    return company !== null && (await getDb().user.count({ where: { id: userId, companyId: company.id, active: true, isStackAdmin: true } })) > 0;
+  } catch (err) {
+    console.warn("[admin] stack admin unreadable -", err instanceof Error ? err.message : err);
+    return false;
+  }
+});
+
+/** The personal sign-in of a stack admin holds while they are one. A cookie without a user id is from before it was recorded: sign in once more. */
+async function personalSessionOpen(): Promise<boolean> {
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
+  const userId = secret ? adminUserId((await cookies()).get(ADMIN_COOKIE)?.value, secret) : null;
+  return userId !== null && (await stackAdminNow(userId));
+}
+
+/**
  * A signed cookie says how someone came in, not that they may still be here. A support session lives
  * only as long as its grant: revoked, expired or replaced ends it. On a real stage a break-glass session
  * lives only as long as the customer's window: closed, expired or replaced (another openedAt) ends it. A
- * demo company's shared-code session and a personal sign-in are the cookie alone. isAdmin() asks this, so
- * "End now" stops reads and writes at once, also in a tab that is still open.
+ * demo company's shared-code session is the cookie alone. A stack admin's personal sign-in lives only while they are an active
+ * stack admin. A sign-in with Microsoft is the cookie alone for its 8 hours: the role is the customer's, in Entra, and nothing here knows it changed.
+ * isAdmin() asks this, so "End now" stops reads and writes at once, also in a tab that is still open.
  */
 export async function adminSessionOpen(): Promise<boolean> {
   const via = await adminWayIn();
+  if (via === "stack-admin") return personalSessionOpen();
   if (via !== "support" && via !== "break-glass") return true;
   const own = singleCompany();
   const company = own && hasDatabase() ? await companyBySlug(own, { id: true, stage: true }) : null;

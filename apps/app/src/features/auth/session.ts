@@ -12,7 +12,7 @@ import type { Role } from "@/config/roles";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, verifySession, type SessionClaims } from "./cookie";
 import { usableAuthSecret } from "@/features/admin/environment";
 import { hasDatabase } from "@/lib/db/mode";
-import { sessionStillValid } from "@/lib/db/sessions";
+import { sessionEnded, sessionStillValid } from "@/lib/db/sessions";
 
 export type Session = { userId: string; companySlug: string; role: Role };
 
@@ -47,12 +47,13 @@ function toViewer(c: SessionClaims): Viewer {
  * .env.example placeholder on a public box, which anyone can sign a cookie with.
  */
 export async function getViewer(): Promise<Viewer | null> {
+  const raw = await sessionCookie();
   const secret = usableAuthSecret(process.env.AUTH_SECRET);
-  if (!secret) return null;
-  const raw = (await cookies()).get(SESSION_COOKIE)?.value;
-  const claims = verifySession(raw, secret);
+  const claims = secret ? verifySession(raw, secret) : null;
   return claims ? toViewer(claims) : null;
 }
+
+const sessionCookie = async (): Promise<string | undefined> => (await cookies()).get(SESSION_COOKIE)?.value;
 
 export async function getSession(): Promise<Session | null> {
   const v = await getViewer();
@@ -66,14 +67,19 @@ export async function getSession(): Promise<Session | null> {
  *
  * With a database it also asks whether the cookie still describes reality: same company id (a
  * deleted and re-created slug is a different company), the person still exists with the same role,
- * the company's session epoch has not moved (a stage change ends every older session), and the
+ * the company's session epoch has not moved (a stage change ends every older session), the
  * person has not been given a new login code since (a lost or leaked code is replaced to shut it
- * out). A database error counts as "no": fail closed, the login page is the worst case.
+ * out), and nobody signed out of this session, in this browser or another that holds the same
+ * cookie. A database error counts as "no": fail closed, the login page is the worst case.
  */
 export async function getViewerFor(slug: string): Promise<Viewer | null> {
   const v = await getViewer();
   if (!v || v.companySlug !== slug) return null;
   if (!hasDatabase()) return v;
-  const live = await sessionStillValid({ cid: v.companyId, slug, uid: v.userId, role: v.role, ep: v.epoch, iat: v.issuedAt }).catch(() => false);
-  return live ? v : null;
+  const raw = (await sessionCookie()) ?? "";
+  const [live, ended] = await Promise.all([
+    sessionStillValid({ cid: v.companyId, slug, uid: v.userId, role: v.role, ep: v.epoch, iat: v.issuedAt }),
+    sessionEnded(raw),
+  ]).catch(() => [false, true]);
+  return live && !ended ? v : null;
 }

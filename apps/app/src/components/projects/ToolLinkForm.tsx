@@ -28,7 +28,7 @@ export function ToolLinkForm({ p, adding, onDone, onCancel }: { p: ReducedProjec
       const u = url.trim();
       // The address decides the tool when it clearly names one; else the row it was added from.
       const system = u && systemFrom(u, k) !== "url" ? systemFrom(u, k) : adding;
-      if (send("project.linked", { url: u, key: k }, () => act.project.link(p.id, u, system, k || undefined, stepId || undefined))) onDone();
+      if (send("project.linked", { system, url: u, key: k }, () => act.project.link(p.id, u, system, k || undefined, stepId || undefined))) onDone();
     }}>
       <div className={styles.formHead}>{t("projects.connectTool", { tool: toolName(toolOf(adding), locale) })}</div>
       <input className={`nh-input ${styles.input}`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={placeholder(adding)} aria-label={t("projects.linkAddress")} aria-invalid={badUrl ? "true" : undefined} autoFocus />
