@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
-import { followingTotal, inboxTotal } from "@/components/dashboard/derive";
+import { followingTotal, inboxTotal } from "@/components/workspace/derive";
 import { useLook, useShell } from "@/components/workspace/contexts";
 import { visibleSimpleNav } from "@/config/nav";
 import { decisionsWaiting } from "@/features/metrics";

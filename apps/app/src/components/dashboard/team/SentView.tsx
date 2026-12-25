@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useLook, useShell } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { MessageKey, T } from "@/i18n";
-import { askedForView, mineRows } from "@/components/dashboard/derive";
+import { askedForView, mineRows } from "@/components/workspace/derive";
 import { statusTone, type Tone } from "@/components/dashboard/shared/primitives";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
 import { useCaseNames } from "@/components/workspace/useCaseNames";

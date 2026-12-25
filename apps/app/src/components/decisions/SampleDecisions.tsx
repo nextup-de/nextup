@@ -2,7 +2,7 @@
 // The decision log while the dev panel's Demo data switch is on: lines built from this tab's sample data.
 // With the switch off it shows what the server rendered.
 import { useLook } from "@/components/workspace/contexts";
-import { canOpen } from "@/components/dashboard/derive";
+import { canOpen } from "@/components/workspace/derive";
 import { sampleDecisionLines } from "@/features/demo/sample-decisions";
 import { useT } from "@/i18n/client";
 import { DecisionLog, type DecisionFilters } from "./DecisionLog";

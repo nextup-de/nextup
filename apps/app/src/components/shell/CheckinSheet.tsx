@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useAct, useLook, useShell } from "@/components/workspace/contexts";
-import { versionsOf } from "@/components/dashboard/derive";
+import { versionsOf } from "@/components/workspace/derive";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { roundState } from "@/features/cases/discussion";
 import { checkinDraft } from "@/features/ideas/discussion";

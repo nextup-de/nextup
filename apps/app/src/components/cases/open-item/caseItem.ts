@@ -1,5 +1,5 @@
 // A case on the reader's desk, or one they were asked to give their view on, as the open item.
-import { stepsDeskMoves, type IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import { stepsDeskMoves, type IdeaProps } from "@/components/cases/IdeaParts";
 import { backFrom } from "@/features/cases/back";
 import { caseActions } from "@/features/cases/case-actions";
 import { roundState } from "@/features/cases/discussion";

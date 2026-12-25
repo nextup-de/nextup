@@ -223,7 +223,7 @@ export async function answerRail(page: Page) {
 }
 
 /**
- * A move in "Your move" (components/inbox/YourMove, DESIGN_RULES §9): its button when it is in view (the filled one, or a
+ * A move in "Your move" (components/cases/YourMove, DESIGN_RULES §9): its button when it is in view (the filled one, or a
  * quiet yes or no), else its item under More, which this opens.
  */
 export async function yourMove(page: Page, name: string | RegExp): Promise<Locator> {

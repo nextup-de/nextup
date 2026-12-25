@@ -1,9 +1,9 @@
 // GAT-Z1: the browser's own visibility check lets a council's secretary and members open the case they must answer (plan GAT, D24). The server's access keys
-// always did; components/dashboard/derive.ts passed no councils to the same rule, so the page said "No such case" to exactly these people.
+// always did; components/workspace/derive.ts passed no councils to the same rule, so the page said "No such case" to exactly these people.
 import { expect, it } from "vitest";
 import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import { meFor, type SeatRow } from "@/features/auth/identity";
-import { canOpen } from "@/components/dashboard/derive";
+import { canOpen } from "@/components/workspace/derive";
 import type { Look } from "@/components/workspace/types";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";

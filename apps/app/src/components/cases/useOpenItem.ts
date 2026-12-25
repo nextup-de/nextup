@@ -6,8 +6,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAct, useLook, useShell } from "@/components/workspace/contexts";
-import { askedForView, deskCases, inboxIdeas } from "@/components/dashboard/derive";
-import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import { askedForView, deskCases, inboxIdeas } from "@/components/workspace/derive";
+import type { IdeaProps } from "./IdeaParts";
 import { useLocale, useT } from "@/i18n/client";
 import { caseItem } from "./open-item/caseItem";
 import { ideaItem } from "./open-item/ideaItem";

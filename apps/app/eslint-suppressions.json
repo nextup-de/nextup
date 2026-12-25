@@ -204,6 +204,11 @@
       "count": 4
     }
   },
+  "src/components/cases/IdeaParts.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
   "src/components/cases/IdeaStepAdd.tsx": {
     "max-len": {
       "count": 3
@@ -249,6 +254,24 @@
       "count": 5
     }
   },
+  "src/components/cases/YourMove.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/YourMoveMore.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/YourMovePhoneBar.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
   "src/components/cases/stepKinds.ts": {
     "max-len": {
       "count": 2
@@ -282,11 +305,6 @@
   "src/components/dashboard/leader/IdeaDetail.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/dashboard/leader/IdeaParts.tsx": {
-    "max-len": {
-      "count": 6
     }
   },
   "src/components/dashboard/leader/PersonChip.tsx": {
@@ -956,24 +974,6 @@
   "src/components/inbox/InboxToolbar.tsx": {
     "max-len": {
       "count": 5
-    }
-  },
-  "src/components/inbox/YourMove.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/components/inbox/YourMoveMore.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/inbox/YourMovePhoneBar.tsx": {
-    "max-len": {
-      "count": 4
     }
   },
   "src/components/inbox/rowFact.ts": {

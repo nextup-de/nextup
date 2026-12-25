@@ -6,8 +6,8 @@
 // back up through onDecide, which opens the existing input sheets. Local state is view state only: which popover and which tab is open.
 import { useId, useState, type ReactNode } from "react";
 import { Fold } from "@/components/ui/elements";
-import { YourMove, type Moves } from "@/components/inbox/YourMove";
-import { deskMoves, type IdeaProps } from "./IdeaParts";
+import { YourMove, type Moves } from "@/components/cases/YourMove";
+import { deskMoves, type IdeaProps } from "@/components/cases/IdeaParts";
 import { Clamped } from "./Clamped";
 import { FeedBody } from "./FeedBody";
 import { IdeaHead } from "./IdeaHead";

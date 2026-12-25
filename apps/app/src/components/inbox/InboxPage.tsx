@@ -6,7 +6,7 @@
 // §9): the bar names the page, so its heading is for screen readers only; a row is its title and one fact.
 import { useEffect, useRef, useState } from "react";
 import { useLook, useShellState } from "@/components/workspace/contexts";
-import { inboxIdeas } from "@/components/dashboard/derive";
+import { inboxIdeas } from "@/components/workspace/derive";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
 import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
@@ -35,7 +35,7 @@ import { onListKey } from "./listKeys";
 import { rowFact } from "./rowFact";
 import { useInboxFilter } from "./useInboxFilter";
 import { useNoticesRead } from "./useNoticesRead";
-import { useOpenItem } from "./useOpenItem";
+import { useOpenItem } from "@/components/cases/useOpenItem";
 import styles from "./InboxPage.module.css";
 import { usePhone } from "@/lib/use-media";
 

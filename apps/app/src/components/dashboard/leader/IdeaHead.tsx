@@ -2,7 +2,7 @@
 import { avatarTone } from "@/lib/avatar";
 import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
-import type { IdeaProps } from "./IdeaParts";
+import type { IdeaProps } from "@/components/cases/IdeaParts";
 import { PersonCard } from "./PersonCard";
 import type { OpenCard } from "./useOpenCard";
 import styles from "./IdeaDetail.module.css";

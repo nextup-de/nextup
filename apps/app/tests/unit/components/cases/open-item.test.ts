@@ -1,7 +1,7 @@
 // The item open in the inbox: what each move on a case does, what it says is in motion, and why it recommends its move.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { caseItem } from "@/components/inbox/open-item/caseItem";
-import type { OpenItemContext } from "@/components/inbox/open-item/facts";
+import { caseItem } from "@/components/cases/open-item/caseItem";
+import type { OpenItemContext } from "@/components/cases/open-item/facts";
 import { emptyLog } from "@/features/cases/events";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
