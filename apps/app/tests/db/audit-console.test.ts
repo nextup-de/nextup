@@ -47,7 +47,7 @@ const JIRA_TOKEN = "jira-api-token-value";
 const AI_KEY = "ai-provider-key-value";
 const env = { ...process.env };
 const exp = () => Math.floor(Date.now() / 1000) + 3600;
-const asAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "stack-admin"));
+const asAdmin = () => (cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "entra"));
 let acme = "";
 let globex = "";
 const rowsOf = (companyId: string, action?: string) =>
