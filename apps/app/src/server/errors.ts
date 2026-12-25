@@ -9,13 +9,13 @@
 import { drain, isControlFlow, putBack, record, toErrorEvent, type ErrorStore } from "@/features/errors";
 import type { ErrorSource } from "@/features/errors/types";
 import { databaseOutage, hasDatabase } from "@/lib/db/mode";
+import { startLoop } from "@/server/loop";
 
 // On globalThis: Next's dev server re-evaluates modules on every edit.
 const g = globalThis as unknown as {
   __nextupErrors?: ErrorStore;
   __nextupErrorsLogged?: Map<string, number>;
   __nextupErrorsBusy?: boolean;
-  __nextupErrorsFlush?: ReturnType<typeof setInterval>;
   __nextupErrorsFlushing?: Promise<void> | null;
 };
 const store = (): ErrorStore => (g.__nextupErrors ??= new Map());
@@ -80,7 +80,5 @@ async function flush(): Promise<void> {
 
 /** Start the once-a-minute flush. Idempotent; never keeps the process alive on its own. */
 export function startErrorFlush(): void {
-  if (g.__nextupErrorsFlush) return;
-  g.__nextupErrorsFlush = setInterval(() => void flushErrors(), 60_000);
-  g.__nextupErrorsFlush.unref?.();
+  startLoop({ key: "__nextupErrorsFlush", everyMs: 60_000, firstRound: "after-interval", keepsAlive: false, round: flushErrors });
 }

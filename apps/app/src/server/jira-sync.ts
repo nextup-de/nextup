@@ -28,6 +28,7 @@ import {
 } from "@/lib/db/integrations";
 import { jiraApiFor } from "@/server/jira/flavors";
 import { runRound, type RoundStore } from "@/server/jira/round";
+import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
 
 /** A round that dies without releasing loses its lease after this. Longer than any round should take. */
@@ -163,11 +164,9 @@ export function kickJira(slug: string): void {
   }
 }
 
-const globalForJira = globalThis as unknown as { __nextupJiraSync?: ReturnType<typeof setInterval> };
-
 /** Start the loop from instrumentation.ts. Idempotent (dev reloads this module). */
 export function startJiraSync(): void {
-  if (!hasDatabase() || globalForJira.__nextupJiraSync) return;
-  globalForJira.__nextupJiraSync = setInterval(() => void syncJira(), intervalMs());
-  void syncJira();
+  if (!hasDatabase()) return;
+  // syncCompany() shares a company's round in flight: a company whose Jira is slow must not hold up the others.
+  startLoop({ key: "__nextupJiraSync", everyMs: intervalMs(), round: () => syncJira(), oneAtATime: false });
 }

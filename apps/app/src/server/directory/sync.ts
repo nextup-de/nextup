@@ -23,6 +23,7 @@ import {
 import { DIRECTORY_ACTOR, recordAudit } from "@/server/audit/record";
 import { successFactorsFor } from "@/server/directory/successfactors/source";
 import { graphDirectory } from "@/server/directory/graph";
+import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
 
 /** A round that dies without releasing loses its lease after this. */
@@ -120,11 +121,8 @@ export async function runDirectoryOnce(now: Date = new Date(), source?: SourceFo
   }
 }
 
-const globalForDirectory = globalThis as unknown as { __nextupDirectorySync?: ReturnType<typeof setInterval> };
-
 /** Start the loop from instrumentation.ts. Idempotent (dev reloads this module). A no-op without a database. */
 export function startDirectorySync(): void {
-  if (!hasDatabase() || globalForDirectory.__nextupDirectorySync) return;
-  globalForDirectory.__nextupDirectorySync = setInterval(() => void runDirectoryOnce(), intervalMs());
-  void runDirectoryOnce();
+  if (!hasDatabase()) return;
+  startLoop({ key: "__nextupDirectorySync", everyMs: intervalMs(), round: () => runDirectoryOnce() });
 }

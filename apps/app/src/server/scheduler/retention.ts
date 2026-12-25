@@ -7,6 +7,7 @@
 import { retentionDue } from "@/features/privacy/retention";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { runRetention } from "@/lib/db/retention";
+import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
 
 /** A run that dies without releasing loses its lease after this. */
@@ -67,11 +68,8 @@ export async function runRetentionOnce(now: Date = new Date()): Promise<string[]
   return ran;
 }
 
-const globalForRetention = globalThis as unknown as { __nextupRetention?: ReturnType<typeof setInterval> };
-
 /** Start the loop from instrumentation.ts. Idempotent (dev reloads this module); a no-op without a database. */
 export function startRetention(): void {
-  if (!hasDatabase() || globalForRetention.__nextupRetention) return;
-  globalForRetention.__nextupRetention = setInterval(() => void runRetentionOnce(), intervalMs());
-  void runRetentionOnce();
+  if (!hasDatabase()) return;
+  startLoop({ key: "__nextupRetention", everyMs: intervalMs(), round: () => runRetentionOnce() });
 }
