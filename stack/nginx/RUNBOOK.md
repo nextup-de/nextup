@@ -122,7 +122,8 @@ Which stack gets what is the **Track** column of `ports.md`:
 - **Change staging only with `stage`.** `add-stack.sh staging ...` would start it from the shared
   `~/nextup/stack` again, which is usually older.
 - **Memory and disk:** staging and the others are often on different commits, so the box holds
-  more images. `prune_images` keeps the two newest sha tags plus any a container uses.
+  more images. `prune_images` keeps the two newest sha tags plus any a container uses. A `stage` that moves
+  nothing (staging stopped or pinned, or a pull that breaks off) prunes too, and with staging stopped it pulls nothing.
 
 ### Install staging (once)
 
