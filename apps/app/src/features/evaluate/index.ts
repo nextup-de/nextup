@@ -10,7 +10,7 @@ import type { CaseProposal } from "@/features/cases/events/case";
 import type { OrgPerson, Problem, RolePersona, Route, SeedGoal, SpendRule } from "@/features/company/types";
 import { propose, ROUTER_VERSION } from "@/features/routing";
 import type { BrainProposal } from "@/features/routing/brain";
-import { scoreCase, type Score } from "@/features/scoring";
+import { scoreCase, type Score } from "@/features/cases/score";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
 
 export type EvalInput = {

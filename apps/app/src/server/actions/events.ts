@@ -32,7 +32,7 @@ import { prepareOverloadAppend } from "./append/overload";
 import { prepareProjectAppend } from "./append/project";
 import type { SecondCase } from "./append/shared";
 import { entryFor } from "@/server/setup-open";
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { stampDept, stampEvent, underHandle } from "@/features/cases/stamp";
 import { loadUnitPeople } from "@/lib/db/pseudonymise";
 import { kicksJira } from "@/features/projects/pages";
@@ -72,7 +72,7 @@ const isDemoOwner = (role: string) => role === "manager";
 
 /**
  * And only in a demo company. From sandbox on the history is real people's cases: nobody rewinds
- * it, wipes it or moves its clock from a dev panel (policyFor in features/admin/stages.ts).
+ * it, wipes it or moves its clock from a dev panel (policyFor in config/stages.ts).
  */
 async function mayRewriteHistory(companyId: string): Promise<boolean> {
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { stage: true } });

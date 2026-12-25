@@ -18,12 +18,12 @@ import { loadLogFor, membersOfViewer, seedForViewer } from "@/lib/db/viewer-log"
 import { hasDatabase, orDemo } from "@/lib/db/client";
 import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { flagsFor } from "@/server/flags";
 import type { ViewerInfo } from "@/components/workspace/types";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
-import { noticeView } from "@/features/inbox/notices";
+import { noticeView } from "@/features/notify/notices";
 import { listNotices } from "@/lib/db/notices";
 import { ReportButton } from "@/components/report/ReportButton";
 import { reportTicket } from "@/server/actions/tickets";

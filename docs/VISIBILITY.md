@@ -24,6 +24,11 @@ not exist (`mayWrite` and `closedTo` in `features/cases/permissions.ts`). Five t
 review is pending; the review, triage and fallback roles that move a raise without a route to its desk; the desk a second look went to; the
 person a step asks, for that step's answer; and whoever stopped a project, for sending its idea back.
 
+A conversation about an idea between two people (`case.commented` with `withUserId`) goes to its writer and to the person it
+names, whoever else may open the idea; the mark of how far someone has read it goes to that reader only. Neither leaves through
+`GET /api/[company]/events`. The rule is `mayReceive` in `features/cases/between-two.ts`. A step's own chat (`stepId`) goes to
+everyone who may open the idea.
+
 ## The keys
 
 Each case has `accessKeys` (table `CaseView`, one row per case); each viewer has `viewerKeys`. A viewer may open a
@@ -59,7 +64,8 @@ rebuild.
 
 ## Q1: the token-based events GET
 
-`GET /api/[company]/events` (n8n and other tokens) still returns every event of the company. A token is an integration
+`GET /api/[company]/events` (n8n and other tokens) returns the company's events, but none of a case whose raiser
+chose who sees it (above) and none of a conversation between two people. A token is an integration
 acting for the company, not a person. Phase API decides scopes such as private cases for v1.
 
 ## The proof

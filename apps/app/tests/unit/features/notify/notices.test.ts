@@ -1,6 +1,6 @@
-// The notices under the inbox list (features/inbox/notices.ts): each one opens something, and none repeats a row above.
+// The notices under the inbox list (features/notify/notices.ts): each one opens something, and none repeats a row above.
 import { describe, expect, it } from "vitest";
-import { needsYou, noticesBesideItems, noticeView } from "@/features/inbox/notices";
+import { needsYou, noticesBesideItems, noticeView } from "@/features/notify/notices";
 import type { InboxItem } from "@/features/inbox";
 
 const row = (over: Partial<Parameters<typeof noticeView>[0]> = {}) =>

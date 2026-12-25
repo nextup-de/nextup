@@ -4,7 +4,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR } from "@/features/clock";
-import { loopNotices, type NoticePerson } from "@/features/loop/notice";
+import { loopNotices, type NoticePerson } from "@/features/notify/loop";
 import { dateOfWorkday } from "@/features/clock/calendar";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";

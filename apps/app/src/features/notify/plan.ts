@@ -7,7 +7,7 @@ import { composeNoticeMail, noticeKey, type RaisedNotice } from "@/features/case
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { byClock } from "@/features/clock/actor";
-import { loopNotices } from "@/features/loop/notice";
+import { loopNotices } from "./loop";
 import { createT, DEFAULT_LOCALE, type Locale } from "@/i18n";
 import type { OutboxDraft } from "@/features/notify/types";
 import { AGENT_LOOP_TYPES, AGENT_REMINDER_AUDIENCE } from "./areas/agent";
@@ -18,7 +18,7 @@ import { PROJECT_LOOP_TYPES, PROJECT_REMINDER_AUDIENCE } from "./areas/project";
 import type { PlanEvent, ReminderAudienceFn } from "./areas/shared";
 import { ADD_MAIL_PREFIX, noticeChannelFor, type NoticeChannelRule } from "./channels";
 import { chosenChannels } from "./rows";
-import { FOLLOWING_TEMPLATE as FOLLOWING_COPY } from "@/features/loop/notice/case";
+import { FOLLOWING_TEMPLATE as FOLLOWING_COPY } from "@/features/notify/loop/case";
 import { followsTemplate, NOTIFY_GROUPS, type NotifyGroup } from "./digest";
 import { gateOf, prefOf, NO_PREF, type GateCompany } from "./gate";
 import { toPublicEvents } from "./public-events";

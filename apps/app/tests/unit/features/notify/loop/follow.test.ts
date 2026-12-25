@@ -1,4 +1,4 @@
-// What a follower hears (case.followed, Kevin 1 Dec 2026; features/loop/notice/case.ts): one line when a step is added or answered, when the idea
+// What a follower hears (case.followed, Kevin 1 Dec 2026; features/notify/loop/case.ts): one line when a step is added or answered, when the idea
 // is decided and when it is sent again, under its own template (loop.case.following); never the desk's reasons; nothing after unfollowing.
 import { describe, expect, it } from "vitest";
 import type { SeatRow } from "@/features/auth/identity";
@@ -6,10 +6,10 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { loopNotices } from "@/features/loop/notice";
+import { loopNotices } from "@/features/notify/loop";
 import type { Person } from "../../../../helpers/loop-mails";
-import { FOLLOWING_TEMPLATE } from "@/features/loop/notice/case";
-import { needsYou } from "@/features/inbox/notices";
+import { FOLLOWING_TEMPLATE } from "@/features/notify/loop/case";
+import { needsYou } from "@/features/notify/notices";
 
 const seats: SeatRow[] = [
   { id: "s_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },

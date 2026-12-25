@@ -1,7 +1,7 @@
 // The brief of an open case as its reader needs it: how it came to the desk, the move the talk about it asks for, and why.
 import { standingOn } from "@/components/dashboard/derive";
 import { holdsRole } from "@/features/auth/identity";
-import { costEurOf, fastLane, withDiscussion } from "@/features/cases/discussion";
+import { costEurOf, fastLane, withDiscussion } from "@/features/ideas/discussion";
 import { raisedWith } from "@/features/cases/rows";
 import { rescoresOn } from "@/features/cases/selectors";
 import type { ReducedCase } from "@/features/cases/reducer";

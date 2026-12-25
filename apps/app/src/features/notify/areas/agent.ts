@@ -1,6 +1,6 @@
 // The agent area of the notify registries: an accepted Unblock is a notice to the step's owner or the holders of the
 // step's role. The agent work adds to this file, never to the composers (plan.ts, digest.ts, templates.ts, channels.ts). The notice's
-// builder is features/loop/notice/agent.ts; the agent has no reminders and no duty notices.
+// builder is features/notify/loop/agent.ts; the agent has no reminders and no duty notices.
 import type { ReminderAudienceFn, ReminderTextFn } from "./shared";
 
 export const AGENT_LOOP_TYPES = ["agent.accepted"] as const;

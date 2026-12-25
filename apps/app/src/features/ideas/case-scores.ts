@@ -1,6 +1,6 @@
 // The five scores of a case that nobody wrote a brief for, each with the facts behind it. Built only from the case's own
 // facts, the routing map and the promise clock; every row cites one of the three.
-import type { Block, Source } from "./brief";
+import type { Block, Source } from "@/features/company/written-brief";
 import type { CaseReading } from "./case-facts";
 
 type SourceKey = "case" | "map" | "promise";

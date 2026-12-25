@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
-import type { NoticeView } from "@/features/inbox/notices";
+import type { NoticeView } from "@/features/notify/notices";
 import { markNoticesReadAction } from "@/server/actions/notices";
 
 export function useNoticesRead(notices: NoticeView[]) {

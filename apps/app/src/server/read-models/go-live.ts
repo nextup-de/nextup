@@ -1,7 +1,7 @@
 // Go-live: reading the rows the checks need, moving the stage, and the stage history.
 // The mail check and the backup file are handed in, so a test needs no relay and no volume; the real
 // ones are passed by server/actions/settings/go-live.ts, server-side only.
-import { signsOutOnMove, type Stage } from "@/features/admin/stages";
+import { signsOutOnMove, type Stage } from "@/config/stages";
 import { blockers, goLiveChecks, type GoLiveCheck, type GoLiveInput } from "@/features/pilot/go-live";
 import { canOpen, type OpenRefusal } from "@/features/pilot/open";
 import { setupStep } from "@/features/settings/sections";

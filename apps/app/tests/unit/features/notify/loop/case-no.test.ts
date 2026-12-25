@@ -8,7 +8,7 @@ import { DEFAULT_CALENDAR } from "@/features/clock";
 import { dateOfWorkday } from "@/features/clock/calendar";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { loopNotices, type NoticePerson } from "@/features/loop/notice";
+import { loopNotices, type NoticePerson } from "@/features/notify/loop";
 import { planNotices, type PlanCtx, type PlanPerson } from "@/features/notify/plan";
 
 const seats: SeatRow[] = [

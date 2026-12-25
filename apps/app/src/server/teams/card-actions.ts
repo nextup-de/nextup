@@ -21,11 +21,13 @@ const refusal = (text: string, locale: Locale): Card => textCard({ subject: "Nex
 const caseLink = (company: BotCompany, submit: Submit) => `${companyBaseUrl(company.slug)}/cases/${encodeURIComponent(submit.caseId)}`;
 const timeNow = (locale: Locale) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit" }).format(new Date());
 
+/** The company's roles and its people without a seat: who may open a case through a department or as the raiser's manager. */
+const accessOf = async (companyId: string, seed: Seed) => ({ roles: seed.roles ?? [], members: await loadMembers(companyId) });
+
 /** A submit that was read: who sent it from where, and the state it is checked against. */
 type Submitted = {
   company: BotCompany; person: BotPerson; who: Parameters<typeof mayWrite>[0]; seed: Seed; log: EventLog; state: State; submit: Submit;
-  /** The company's roles and people without a seat: who may open a case through a department or as the raiser's manager. */
-  access: Parameters<typeof mayWrite>[4];
+  access: Awaited<ReturnType<typeof accessOf>>;
   idemKey: string | null; locale: Locale;
 };
 
@@ -65,7 +67,7 @@ export async function handleSubmit(company: BotCompany, person: BotPerson, activ
   // (lib/db/events.ts loadLogAround). A yes names a new draft project, which has no events yet.
   const log = await loadLogAround(company.id, seed, [submit.caseId]);
   const state = reduce(seed, log);
-  const access = { roles: seed.roles ?? [], members: await loadMembers(company.id) };
+  const access = await accessOf(company.id, seed);
   const who = {
     role: person.role as "manager" | "leader" | "member",
     userId: person.id,

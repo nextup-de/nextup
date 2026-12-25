@@ -1,7 +1,7 @@
 // The security rules that are pure enough to pin down: what each stage allows, the attempt
 // counter, and which post-login redirects may leave the site (none).
 import { describe, expect, it } from "vitest";
-import { canMoveStage, holdsRealPeople, policyFor, STAGES } from "@/features/admin/stages";
+import { canMoveStage, holdsRealPeople, policyFor, STAGES } from "@/config/stages";
 import { clientAddress, hit, refund, sweep, type Window } from "@/features/security/rate-limit";
 import { usableSecret } from "@/features/admin/environment";
 import { safeNextPath } from "@/features/tenant/urls";

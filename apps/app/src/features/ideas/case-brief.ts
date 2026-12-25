@@ -1,10 +1,10 @@
 // The brief of a case in a team leader's inbox: the same view an idea gets, built only from the case's own facts - the score
-// parts features/scoring uses, the routing map and the promise clock. Nothing is invented; every row cites the case, the map
+// parts features/cases/score uses, the routing map and the promise clock. Nothing is invented; every row cites the case, the map
 // or the promise. The scores are in case-scores.ts, what to do about the case in case-advice.ts.
 import type { ReducedCase } from "@/features/cases/reducer";
 import { profileOf } from "@/features/demo/profiles";
 import type { Route } from "@/features/company/types";
-import { scoreCase } from "@/features/scoring";
+import { scoreCase } from "@/features/cases/score";
 import { createT } from "@/i18n";
 import { isHandle } from "@/lib/utils/format";
 import {

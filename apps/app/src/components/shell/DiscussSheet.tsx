@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useAct, useLook, useShell } from "@/components/workspace/contexts";
 import { standingOn } from "@/components/dashboard/derive";
 import { Btn } from "@/components/dashboard/shared/primitives";
-import { versionText } from "@/features/cases/discussion";
+import { versionText } from "@/features/ideas/discussion";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { raisedWith } from "@/features/cases/rows";
 import { benchmark } from "@/features/ideas/benchmarks";

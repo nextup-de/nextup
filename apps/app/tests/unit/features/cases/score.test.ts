@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scoreCase } from "@/features/scoring";
+import { scoreCase } from "@/features/cases/score";
 
 const base = { routeId: null, upside: "", body: "", age: 0, open: true };
 

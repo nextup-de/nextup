@@ -1,6 +1,6 @@
 // What the sign-in page shows, one function per card. A card without saved settings, or with settings that no longer read, shows its defaults.
 import type { SignInView, TestView } from "@/components/settings/SignInSettings";
-import { holdsRealPeople } from "@/features/admin/stages";
+import { holdsRealPeople } from "@/config/stages";
 import { soonestCert } from "@/features/identity/saml-metadata";
 import { parseLogExportSettings, parseOidcSettings, parseSamlSettings, parseScimSettings, type Parsed } from "@/features/identity/settings";
 import { cardState, lastTestOf, type CardKind } from "@/features/identity/sign-in-form";

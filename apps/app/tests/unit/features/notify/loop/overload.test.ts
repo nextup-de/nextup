@@ -4,7 +4,7 @@
 import { expect, it } from "vitest";
 import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
-import { loopNotices, type NoticePerson } from "@/features/loop/notice";
+import { loopNotices, type NoticePerson } from "@/features/notify/loop";
 import { loopMails } from "../../../../helpers/loop-mails";
 import { isDuty } from "@/features/notify/channels";
 import { gateOf, prefOf } from "@/features/notify/gate";

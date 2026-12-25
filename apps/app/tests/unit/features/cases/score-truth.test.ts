@@ -6,8 +6,8 @@ import { evaluate } from "@/features/evaluate";
 import { benchmark, weakest } from "@/features/ideas/benchmarks";
 import { withCoachSuggestion, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { suggestReplies } from "@/features/ideas/replies";
-import { scoreCase, type Scorable } from "@/features/scoring";
-import { routeSourceOf } from "@/features/scoring/route-source";
+import { scoreCase, type Scorable } from "@/features/cases/score";
+import { routeSourceOf } from "@/features/cases/route-source";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { PEOPLE, PROBLEMS, PROMISE_DAYS, ROLES, ROUTES } from "@/features/demo/seed";
 

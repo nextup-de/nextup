@@ -2,7 +2,7 @@
 // "New demo codes", this stack gives every made-up person of its company a new login code and sends
 // the codes over, so the team can test the real login - code in, right person, right home page.
 //
-// Only a DEMO-stage company ever asks (policyFor(stage).shareDemoCodes, src/features/admin/stages.ts);
+// Only a DEMO-stage company ever asks (policyFor(stage).shareDemoCodes, src/config/stages.ts);
 // sandbox, pilot and live companies hold real people, never call this endpoint, and never send a
 // code anywhere. The stage is checked again inside the transaction that replaces the codes. The
 // static demo (demo.sellux.ch) has no login at all and is skipped.
@@ -13,7 +13,7 @@ import { DemoLoginsReport, DemoLoginsWanted, LOGINS_CONTRACT_VERSION, type DemoL
 import { STATIC_DEMO } from "@/features/auth/request";
 import { hashLoginCode } from "@/features/auth/login-code";
 import { planDemoCodes } from "@/features/admin/demo-codes";
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";

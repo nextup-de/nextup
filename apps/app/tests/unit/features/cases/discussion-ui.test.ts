@@ -2,10 +2,8 @@
 // author's line through the whole life (features/cases/rows.ts lifeSteps / mineRow with a loop).
 import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
-import {
-  archiveOf, checkinDraft, costEurOf, fastLane, headOf, inStatus, inView, inviteSuggestions, invitedTo, LIST_STATUSES, roundState,
-  scoreVersions, versionReader, weakDials, withDiscussion,
-} from "@/features/cases/discussion";
+import { archiveOf, headOf, inStatus, inView, inviteSuggestions, invitedTo, LIST_STATUSES, roundState } from "@/features/cases/discussion";
+import { checkinDraft, costEurOf, fastLane, scoreVersions, versionReader, weakDials, withDiscussion } from "@/features/ideas/discussion";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { lifeSteps, measuredLabel } from "@/features/cases/mine/life-steps";
 import { mineRow } from "@/features/cases/mine/mine-row";
