@@ -75,6 +75,44 @@ export function mayAppend(
   return (CASE_RULES.find(([applies]) => applies(ev.type))?.[1] ?? notAllowed)({ actor, ev, state, access, t, isManager, kase, idea, me, userId, onMyDesk, isRaiser, who });
 }
 
+type Ask = { type: string; target: string | null; payload: Readonly<Record<string, unknown>> };
+
+/** An event of a person on a case that is already there; case.raised makes one. */
+export const onExistingCase = (type: string): boolean => type.startsWith("case.") && type !== "case.raised";
+
+/**
+ * Is there no such case for this person: none with this id, or one they may not open (visibility.ts) and have no task on? The tasks that come
+ * without the case itself: the review seat while the review is pending, the review, triage and fallback roles that move a raise to its desk, the
+ * desk a second look went to, the person a step asks, and whoever stopped the project and sends its idea back. Being a manager is none of them.
+ */
+export function closedTo(actor: Actor, ev: Ask, state: State, access: Pick<VisCtx, "roles" | "members"> = { roles: [] }): boolean {
+  if (!onExistingCase(ev.type)) return false;
+  const kase = state.cases.find((c) => c.id === ev.target);
+  if (!kase) return true;
+  const me = { ...(actor.me ?? NOBODY), userId: actor.userId ?? actor.me?.userId ?? null };
+  if (canOpen(kase, { me, role: actor.role, unitIds: unitsOf(me, access) }, { seats: state.seats, projects: state.projects, ...access })) return false;
+  // Asked as somebody who is not a manager: only the seat, the role or the name counts.
+  const who: Actor = { ...actor, userId: me.userId, role: "member" };
+  switch (ev.type) {
+    case "case.override": return !mayMoveToDesk(who, kase, state);
+    case "case.appeal.decided": return !mayAnswerAppeal(kase, me, false, state.seats);
+    case "case.step.answered": return me.userId === null || !kase.steps.some((s) => s.id === ev.payload.stepId && stepAnswerer(s) === me.userId);
+    case "case.reopened": {
+      const stop = state.projects.find((p) => p.id === kase.decided?.projectId)?.history.findLast((e) => e.type === "project.stopped");
+      return me.userId === null || stop?.actorUserId !== me.userId;
+    }
+    default: return !((REVIEW_ACTIONS.has(ev.type) || ev.type === "case.decided" || ev.type === "case.costed") && mayReview(who, kase, state));
+  }
+}
+
+/**
+ * May this person write this event: what the server asks before every write. First the case itself, managers included, and with the same answer
+ * as for no such case, so a refusal never says that a private one exists; then the rule of the event (mayAppend).
+ */
+export function mayWrite(actor: Actor, ev: Ask, state: State, locale: Locale = DEFAULT_LOCALE, access?: Pick<VisCtx, "roles" | "members">): Verdict {
+  return closedTo(actor, ev, state, access) ? no(createT(locale), "cases.permNoCase") : mayAppend(actor, ev, state, locale, access);
+}
+
 /** What every case rule asks: the event, its case or idea and who the actor is, worked out once per event. */
 type CaseCheck = {
   actor: Actor; ev: { type: string; target: string | null; payload: Readonly<Record<string, unknown>> }; state: State;
