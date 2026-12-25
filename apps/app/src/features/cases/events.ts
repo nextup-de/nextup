@@ -1,5 +1,5 @@
 // The event log. Append-only facts; the reducer turns seed + events into what the page shows.
-// Port of legacy/demo/js/store.js - types here, reducer in reducer.ts, selectors in selectors.ts.
+// Types here, reducer in reducer.ts, selectors in selectors.ts.
 // Every event may also carry actorUserId (the person behind `actor`; null for system actors) and
 // the id fields next to the label fields above (docs/IDENTITY.md). Labels are for display only.
 // Never store display text as state: store who / which day / which route; build sentences at render.

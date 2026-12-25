@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import { appendEvent, emptyLog, type CaseEvent, type CaseEventType, type EventLog, type EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { meFor, type Me } from "@/features/auth/identity";
-import { cosignedOf, deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
+import { deskOf, deskSeats, exportSnippet, inboxOf, mineOf } from "@/features/cases/selectors";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { LOCAL_SEED } from "@/features/demo";
-import { seatByLabel } from "@/features/demo/identity";
+import { seatByLabel } from "@/features/company/by-label";
 
 const SEED: ReduceSeed = { cases: LOCAL_SEED.cases.filter((c) => CASES.some((x) => x.id === c.id)), ideas: LOCAL_SEED.ideas, problems: PROBLEMS, routes: LOCAL_SEED.routes, promiseDays: PROMISE_DAYS, seats: LOCAL_SEED.seats };
 
@@ -24,12 +24,11 @@ const logOf = (...events: CaseEvent[]): EventLog => ({ events, day: Math.max(0, 
 const find = <T extends { id: string }>(xs: T[], id: string) => xs.find((x) => x.id === id)!;
 
 describe("reduce", () => {
-  it("seed reduces: 8 cases, 6 open for T. Vogel, employee has 2 cases + 1 co-sign", () => {
+  it("seed reduces: 8 cases, 6 open for T. Vogel, the member has 3 cases", () => {
     const S = reduce(SEED, logOf());
     expect(S.cases.length).toBe(8);
     expect(inboxOf(S, meOf("T. Vogel")).length).toBe(6);
     expect(mineOf(S, memberMe).length).toBe(3); // c3 open + c7 shipped + c8 building
-    expect(cosignedOf(S, memberMe).map((i) => i.id).join()).toBe("i1");
   });
 
   it("seed history: c7 shipped, c8 building, ages derived from raisedDay", () => {

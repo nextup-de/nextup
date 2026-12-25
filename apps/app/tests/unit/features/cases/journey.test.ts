@@ -5,10 +5,13 @@ import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/feature
 import { answerPromise } from "@/features/cases/promise";
 import { promiseText, owedLine } from "@/features/cases/promise-text";
 import { reduce, type ReduceSeed, type ReducedCase, type State } from "@/features/cases/reducer";
-import { journeySteps, mineRow, type MineLoop } from "@/features/cases/rows";
-import { affectedOn, journeyOf, type JourneyStage } from "@/features/cases/selectors";
+import { journeyOf, type JourneyStage } from "@/features/cases/journey";
+import { journeySteps } from "@/features/cases/mine/journey-steps";
+import { mineRow } from "@/features/cases/mine/mine-row";
+import type { MineLoop } from "@/features/cases/mine/row";
+import { affectedOn } from "@/features/cases/selectors";
 import { DEMO_CLOCK } from "@/features/clock";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import { projectOfCase } from "@/features/projects/selectors";
 import { createT } from "@/i18n";
 

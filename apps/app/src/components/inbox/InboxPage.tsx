@@ -5,7 +5,7 @@
 // other item goes to its own page. Same for every role, in the demo and on a company. Quiet (DESIGN_RULES
 // §9): the bar names the page, so its heading is for screen readers only; a row is its title and one fact.
 import { useEffect, useRef, useState } from "react";
-import { useDemo, useShellState } from "@/components/dashboard/DemoProvider";
+import { useLook, useShellState } from "@/components/workspace/contexts";
 import { inboxIdeas } from "@/components/dashboard/derive";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
@@ -13,7 +13,7 @@ import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
 import { SectionCard } from "@/components/ui/elements";
 import { followingOf } from "@/features/inbox/following";
 import { inboxItems, type InboxAsk, type InboxItem } from "@/features/inbox";
-import type { NoticeView } from "@/features/inbox/notices";
+import type { NoticeView } from "@/features/notify/notices";
 import { deskLoads } from "@/features/overload/load";
 import { triageFor } from "@/features/overload/bulk";
 import { projectDesk } from "@/features/inbox/sources/projects";
@@ -47,11 +47,11 @@ const ASK_TITLE: Record<InboxAsk, MessageKey> = { decide: "inbox.askDecide", con
 // case page (a link), not in this list's pane (features/inbox/walk.ts).
 
 export function InboxPage({ initialId, notices }: { initialId?: string; notices: NoticeView[] }) {
-  const ctx = useDemo();
+  const look = useLook();
+  const { S, me, ready } = look;
   const t = useT();
   const locale = useLocale();
   const { sheetOpen } = useShellState();
-  const { S, me, ready } = ctx;
   const [cid, setCid] = useState<string | null>(initialId ?? null);
   const phone = usePhone();
   const read = useNoticesRead(notices);
@@ -70,7 +70,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
 
   if (!ready) return <PageSkeleton kind="inbox" />;
 
-  const input = inboxInputOf(ctx);
+  const input = inboxInputOf(look);
   const items = inboxItems(input);
   const desk = projectDesk(input);
   // A case to decide on a desk may be selected; one desk at a time, the first selection fixes it.
@@ -84,12 +84,12 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const leaveSelecting = () => { setSelecting(false); setSelected(new Set()); };
   const pick = (id: string) => setCid(id);
   // Who raised each item to decide, the fact its row shows: the idea's proposer ("C. Ilg, Ops") or the case's raiser.
-  const ideaBy = new Map(inboxIdeas(ctx).map((x) => [x.id, x.proposedBy.split(", ")[0]]));
+  const ideaBy = new Map(inboxIdeas(look).map((x) => [x.id, x.proposedBy.split(", ")[0]]));
   const factOf = rowFact({ t, locale, desk, ideaBy, cases: S.cases });
   // The walk through the inbox beside the open item, and the open idea's pages under its row (features/inbox/walk.ts).
   const walk = inboxWalk(items);
   const openCase = cid !== null ? S.cases.find((c) => c.id === cid) : undefined;
-  const counts = openCase ? { files: raisedWith(openCase).attachments || undefined, chats: commentsOn(ctx.log, openCase.id).length || undefined } : {};
+  const counts = openCase ? { files: raisedWith(openCase).attachments || undefined, chats: commentsOn(look.log, openCase.id).length || undefined } : {};
 
   // What the list shows: every item, or those whose title, text or raiser holds the search; ideas to decide latest first on request.
   const caseOf = (i: InboxItem) => (i.ask === "decide" && i.caseId ? S.cases.find((c) => c.id === i.caseId) : undefined);
@@ -100,7 +100,7 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
     return [i.title, k?.body, k?.from, k?.fromDept].some((s) => s?.toLowerCase().includes(needle));
   };
   const listed = items.filter(matches);
-  const following = followingOf(S, me.userId, ctx.log.events);
+  const following = followingOf(S, me.userId, look.log.events);
   const onFollowing = following.length > 0 && (tab === "following" || (tab === null && items.length === 0));
   const inOrder = (list: InboxItem[]) => latestFirst
     ? [...list].sort((a, b) => (caseOf(b)?.raisedDay ?? -Infinity) - (caseOf(a)?.raisedDay ?? -Infinity))

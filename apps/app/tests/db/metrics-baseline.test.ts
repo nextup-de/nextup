@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
 import type { Baseline } from "@/features/metrics/types";

@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reduce } from "@/features/cases/reducer";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
-import { SCIM_ENTERPRISE } from "@/features/scim";
+import { toSeedJson } from "@/features/company/parse";
+import { SCIM_ENTERPRISE } from "@/features/scim/map";
 import { getDb } from "@/lib/db/client";
 import { loadSeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";

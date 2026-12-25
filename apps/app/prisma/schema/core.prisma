@@ -60,7 +60,7 @@ model Company {
   // (features/pilot/open.ts). Separate from the stage: Open comes first, sandbox to pilot after it.
   openedAt DateTime?
 
-  // One `Seed` (src/features/demo/types.ts), verbatim. Cloned from a template when the company is
+  // One `Seed` (src/features/company/types.ts), verbatim. Cloned from a template when the company is
   // created in /admin.
   seedJson Json
 

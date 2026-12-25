@@ -7,7 +7,7 @@ import type { SeedProject } from "@/features/projects/types";
 import { emptyLog, type CaseEvent, type EventLog } from "@/features/cases/events";
 import { isSampleId, sampleDataOn, withSampleData } from "@/features/demo/sample-data";
 import { isAddedSample } from "@/features/demo/sample-project";
-import type { Seed, SeedCase } from "@/features/demo/types";
+import type { Seed, SeedCase } from "@/features/company/types";
 import type { Persisted } from "@/lib/demo-log";
 import type { TenantInfo, ViewerInfo } from "./types";
 

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { bindDemoCompany } from "@/server/demo-identity";

@@ -1,4 +1,4 @@
-// reduce(seed, log) -> { day, cases, ideas, problems, ledger }. Port of legacy/demo/js/store.js.
+// reduce(seed, log) -> { day, cases, ideas, problems, ledger }.
 //
 // Nothing mutates the seed. Every count, clock and status on the page is derived from
 // seed + events at render time; a backend later just becomes another place the same events
@@ -14,7 +14,7 @@ import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalRoleInfo, type
 import type { CaseEvent, CaseKind, EventLog } from "./events";
 import type { AnyNoCategory } from "./no";
 import type { CaseStep } from "./steps";
-import type { Idea, Problem, Route, SeedCase, SeedRole } from "@/features/demo/types";
+import type { Idea, Problem, Route, SeedCase, SeedRole } from "@/features/company/types";
 import type { LoopRules } from "@/features/loop/rules";
 import { finishProjects } from "@/features/projects/finish";
 import { seedProject } from "@/features/projects/reduce";

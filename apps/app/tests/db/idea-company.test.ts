@@ -2,8 +2,8 @@
 // (server/ideas.ts loadIdeaCompany), for every person of a generated Musterwerk company, and the folder job's state.
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { reduce, type State } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import { seedFor } from "@/server/company-seed";
+import type { Seed } from "@/features/company/types";
 import { folderTasks } from "@/features/files/auto-folder";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog, loadLogAround } from "@/lib/db/events";

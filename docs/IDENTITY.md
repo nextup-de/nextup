@@ -53,7 +53,7 @@ The register rows of phase IDN (`docs/audit/gaps/product.md`, D16) and the task 
 Not moved to ids in IDN (D14): they show org data, they do not decide who someone is. Found with a grep over
 `apps/app/src` for comparisons of `.name`, `.from`, `.assignee`, `.lead`, `.by` outside `features/cases` and
 `features/projects`. Hits that are not people (`err.name`, Jira and connector `name` fields, `cookie.ts`, the
-`features/demo/identity.ts` binding used by the backfill, D9) are left out.
+`features/company/by-label.ts` lookup used by the backfill, D9) are left out.
 
 | File | Phase |
 |---|---|
@@ -65,7 +65,7 @@ Not moved to ids in IDN (D14): they show org data, they do not decide who someon
 | `features/org/index.ts` | MET |
 | `features/knowledge/index.ts` (`deptKeyByName`) | MET |
 | `server/brain.ts` (`roleOf`) | MET |
-| `components/dashboard/**` (`derive.ts`, `DemoProvider.tsx`, `leader/*`, `shared/*`, `team/*`) | MET |
+| `components/dashboard/**` (`derive.ts`, `leader/*`, `shared/*`, `team/*`) | MET |
 | `app/[company]/(app)/people/[name]/page.tsx`, `app/demo/(app)/people/[name]/page.tsx` | ADM |
 | `components/profile/ProfileView.tsx` | ADM |
 | `components/shell/LoopSheets.tsx`, `SimpleShell.tsx`, `TopBar.tsx` (role beside a name; "am I the author" for the handle) | open: D14 names no phase |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { contentOnly, templateWrites } from "@/features/demo/content";
-import { parseSeed, toSeedJson } from "@/features/demo/parse";
+import { templateWrites } from "@/features/demo/content";
+import { parseSeed, toSeedJson, contentOnly } from "@/features/company/parse";
 import { ROUTES, SEED } from "@/features/demo/seed";
 import { DEMO_RULES } from "@/features/demo/structure";
 import { NO_KNOWLEDGE } from "@/features/knowledge";

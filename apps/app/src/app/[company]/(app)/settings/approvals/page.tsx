@@ -1,7 +1,8 @@
 // Settings -> Approvals: the review of new ideas, the approval rules and the councils. Company admins only (companyAdminOf).
 // Without a database it shows sample values and saving is off.
 import { notFound } from "next/navigation";
-import { ApprovalsSettings, type CouncilView } from "@/components/settings/ApprovalsSettings";
+import { ApprovalsSettings } from "@/components/settings/ApprovalsSettings";
+import type { CouncilView } from "@/components/settings/useApprovalsForm";
 import { SAMPLE_APPROVAL_CONFIG, nextMeetingDay, roleOptionsOf } from "@/features/approvals/settings-form";
 import type { ApprovalConfig } from "@/features/approvals/types";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock";

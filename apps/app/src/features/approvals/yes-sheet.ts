@@ -4,7 +4,7 @@
 // the roles the desk added by hand from what the sheet sends, so nothing here is a right. Roles, not people.
 import { newId, type EventPayload } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
-import { RAISER_NOTE_MAX, type AcceptPerson } from "@/features/projects/accept";
+import { RAISER_NOTE_MAX, type AcceptPerson } from "@/features/cases/events/case";
 import { DEFAULT_LOCALE, translate, type Locale } from "@/i18n";
 import type { SeatRow } from "@/features/auth/identity";
 import { approverName, nameApprovers } from "./approvers";

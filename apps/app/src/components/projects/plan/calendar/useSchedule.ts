@@ -1,7 +1,7 @@
 "use client";
 // Giving a step its day on the Calendar: by dragging it, or in the small menu that asks for a date.
 import { useState, type DragEvent } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { dropOnDay } from "@/features/projects/calendar-view";
 import type { ReducedProject } from "@/features/projects/types";
 import type { useSend } from "../../parts";
@@ -13,7 +13,7 @@ type MenuPlace = "chip" | "drawer";
 type Options = { send: ReturnType<typeof useSend>; map: ReturnType<typeof useDayMap>; noWorkday: string };
 
 export function useSchedule(p: ReducedProject, { send, map, noWorkday }: Options) {
-  const { act } = useDemo();
+  const act = useAct();
   const [dragged, setDragged] = useState<string | null>(null);
   /** The date the dragged step is over. */
   const [over, setOver] = useState<string | null>(null);

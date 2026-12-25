@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import type { InboxAsk, InboxItem } from "@/features/inbox";
+import { readableLines } from "@/features/ideas/prompts";
 import { openIdOf as openId, opensInPlace } from "@/features/inbox/walk";
 import { useT } from "@/i18n/client";
 import styles from "./InboxPage.module.css";
@@ -24,7 +25,7 @@ type Props = {
 /** One row of an ask: a checkbox in selection mode, a button for an item that opens in place, else the link to its page. */
 export function InboxRow({ i, ask, cid, factText, choosable, blocked, checked, onToggle, pick }: Props) {
   const t = useT();
-  const { S, href, f } = useDemo();
+  const { S, href, f } = useWorkspace();
   const open = ask === "decide" && opensInPlace(i) && cid === openId(i);
   // An idea to decide reads as Paper's "To review" row: who raised it and where, the first lines of it, the day it came and
   // how long is left. Everything else keeps its one line.
@@ -41,7 +42,7 @@ export function InboxRow({ i, ask, cid, factText, choosable, blocked, checked, o
         <span className={styles.rowTitle} data-testid="inbox-row-title">{i.title}</span>
         <span className={styles.rowFrom}>{[kase.from, kase.fromDept].filter(Boolean).join(" · ")}</span>
         {i.cause && fact}
-        {kase.body.trim() && <span className={styles.rowText}>{kase.body.trim()}</span>}
+        {kase.body.trim() && <span className={styles.rowText}>{readableLines(kase.body.trim())}</span>}
       </span>
       <span className={styles.rowSide}>
         <span className={styles.rowDay}>{f(kase.raisedDay)}</span>

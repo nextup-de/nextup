@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import type { SeatRow } from "@/features/auth/identity";
 import { desksFor, otherDesks, type DeskInput } from "@/features/ideas/desks";
 

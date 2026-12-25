@@ -4,7 +4,7 @@
 // numbers give (shown when worse too), and the reward by the company's own rule.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { Pill } from "@/components/dashboard/shared/primitives";
 import { Fold } from "@/components/ui/elements";
 import { newId, type EventPayload } from "@/features/cases/events";
@@ -23,8 +23,10 @@ export { MeasurePanel } from "./MeasurePanel";
 export { RewardPanel } from "./RewardPanel";
 
 export function BaselinePanel({ p, hint }: { p: ReducedProject; hint: BaselineHint | null }) {
-  const ctx = useDemo();
-  const { act, f, S, serverMode, tenant, showToast } = ctx;
+  const viewer = useViewer();
+  const { f, S, serverMode, tenant } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
   const r = useRights(p);
@@ -32,7 +34,7 @@ export function BaselinePanel({ p, hint }: { p: ReducedProject; hint: BaselineHi
   const router = useRouter();
   const b = p.baseline;
   // Where a reward is possible the number waits for a second person before the start.
-  const bv = measureView(p, S, idViewerOf(ctx), S.day, locale).baseline;
+  const bv = measureView(p, S, idViewerOf(viewer), S.day, locale).baseline;
   const confirmBaseline = () => {
     const payload: EventPayload = bv.revisionId ? { baselineEventId: bv.revisionId } : {};
     send("project.baseline.confirmed", payload, () => {

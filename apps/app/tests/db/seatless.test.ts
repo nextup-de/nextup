@@ -1,7 +1,7 @@
 // FX3 against Postgres: a directory member (a department, a manager, no seat) has a unit for audiences and
 // metrics, and their leader gets their case in the stored access keys.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";

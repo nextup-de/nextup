@@ -7,12 +7,12 @@
 import type { Role } from "@/config/roles";
 import type { SeatRow } from "@/features/auth/identity";
 import { newId, type CaseEvent, type EventLog, type NewEvent, type SeedEvent } from "@/features/cases/events";
-import { FOLDER_ACTOR } from "@/features/files/folder-actor";
+import { FOLDER_ACTOR } from "@/lib/utils/folder-actor";
 import { projectFolder } from "@/features/files/link";
 import type { ZiRow } from "@/features/metrics/types";
 import type { ReducedProject, SeedProject } from "@/features/projects/types";
 import { DEMO_FOLDER } from "./files-demo";
-import type { Buddy, Dept, Idea, Initiative, Ledger, Metrics, OrgPerson, Outcome, Problem, Route, Seed, SeedCase, SeedGoal, SeedRole, SpendRule, Stall, WaitingOn } from "./types";
+import type { Buddy, Dept, Idea, Initiative, Ledger, Metrics, OrgPerson, Outcome, Problem, Route, Seed, SeedCase, SeedGoal, SeedRole, SpendRule, Stall, WaitingOn } from "@/features/company/types";
 
 export const SAMPLE_PREFIX = "sample-";
 

@@ -1,113 +1,171 @@
 "use client";
 // The Overview's one card on how the project stands (Overview): its health, the steps as one bar, the time left, the result,
-// this range's pace and the team.
+// this range's pace and the team. The words are pulseWords.ts.
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PersonFace } from "@/components/ui/elements";
-import { useDemo } from "@/components/dashboard/DemoProvider";
-import type { OverviewRange, overviewFacts, overviewHealth } from "@/features/projects/overview-view";
+import { useWorkspace } from "@/components/workspace/contexts";
+import type { OverviewHealth, OverviewRange, overviewFacts } from "@/features/projects/overview-view";
 import type { ProjectPage, ReducedProject, StepColumn } from "@/features/projects/types";
-import { euros, fmtNumber, movement, verdictWord } from "@/features/projects/views";
 import { ADDABLE_PAGES } from "@/features/projects/pages";
-import { nextLine, useRights } from "../../parts";
+import { useRights } from "../../parts";
 import { usePageActs } from "../../page/usePageActs";
 import { useFormat, useLocale, useT } from "@/i18n/client";
 import type { MoveKind } from "./NextMove";
+import { healthWordOf, resultOf, stepsLineOf, timeLeftOf } from "./pulseWords";
 import styles from "./Overview.module.css";
+
+type Facts = ReturnType<typeof overviewFacts>;
+type Health = OverviewHealth | null;
 
 /** The bar's order: what is done first, then what moves, what is stuck, and what has not started. */
 const BAR: StepColumn[] = ["done", "doing", "blocked", "todo"];
+const COLUMN_LABEL = {
+  todo: "projectHub.overviewToDo", doing: "projectHub.overviewDoing", blocked: "projectHub.overviewBlocked", done: "projectHub.overviewDone",
+} as const;
+const RANGE_LABEL = {
+  "7d": "projectHub.overviewRange7Days", "14d": "projectHub.overviewRange14Days", "30d": "projectHub.overviewRange30Days",
+  start: "projectHub.overviewRangeSinceStart",
+} as const;
 const FACES_SHOWN = 4;
+const STEPS_PAGE = ADDABLE_PAGES.find((x) => x.id === "steps") ?? null;
 
 export function OverviewPulse({ p, facts, health, range, moveKind, stepsPage, noSteps, allDone, boardLink }: {
-  p: ReducedProject; facts: ReturnType<typeof overviewFacts>; health: ReturnType<typeof overviewHealth>; range: OverviewRange;
+  p: ReducedProject; facts: Facts; health: Health; range: OverviewRange;
   moveKind: MoveKind | null; stepsPage: ProjectPage | null; noSteps: boolean; allDone: boolean; boardLink: ReactNode;
 }) {
-  const { S, f, href } = useDemo();
+  const { href } = useWorkspace();
   const rights = useRights(p);
-  const pageActs = usePageActs(p);
+  const newPage = useAddStepsPage(p);
   const t = useT();
-  const locale = useLocale();
-  const fmt = useFormat();
-  const router = useRouter();
-  const columnLabel: Record<StepColumn, string> = { todo: t("projectHub.overviewToDo"), doing: t("projectHub.overviewDoing"), blocked: t("projectHub.overviewBlocked"), done: t("projectHub.overviewDone") };
-  const rangeLabel: Record<OverviewRange, string> = { "7d": t("projectHub.overviewRange7Days"), "14d": t("projectHub.overviewRange14Days"), "30d": t("projectHub.overviewRange30Days"), start: t("projectHub.overviewRangeSinceStart") };
   const total = BAR.reduce((n, c) => n + facts.columns[c], 0);
-
-  const readySteps = ADDABLE_PAGES.find((x) => x.id === "steps") ?? null;
-  const [adding, setAdding] = useState(false);
-  const addStepsPage = async () => {
-    if (!readySteps) return;
-    setAdding(true);
-    const result = await pageActs.create({ pageId: readySteps.id, title: readySteps.title, icon: readySteps.icon, tools: readySteps.tools.map(({ kind }) => ({ kind })) });
-    setAdding(false);
-    if (result.ok) router.push(href(`/projects/${p.id}?page=${readySteps.id}`));
-  };
-
-  const latestMeasure = p.measures.filter((m) => !m.sentBack).at(-1) ?? null;
-  // Past running with no number yet, the result says where the project stands ("90-day check opens 5 Jan", "Stopped").
-  const stands = !p.reward && !latestMeasure && p.status !== "planning" && p.status !== "running";
-  const resultLine = p.reward ? (p.reward.amount !== null ? euros(p.reward.amount, locale) : p.reward.rule === "thanks" ? t("projects.ruleThanks") : p.reward.rule)
-    : latestMeasure ? movement(p.baseline, latestMeasure, locale) + (latestMeasure.confirmed ? " · " + verdictWord(latestMeasure.verdict, locale) : "")
-    : stands ? nextLine(p, S.day, f, false, t, locale)
-    : p.baseline ? (p.baseline.none ? t("projects.noNumberPossible") : fmtNumber(p.baseline.value, locale) + (p.baseline.unit ? " " + p.baseline.unit : ""))
-    : "";
-  const stepsLine = noSteps ? t("projectHub.overviewNoSteps") : allDone ? t("projectHub.overviewAllDone", { count: facts.columns.done })
-    : t("projects.stepsDoneOf", { done: facts.columns.done, total });
-  const healthWord = health && { ok: t("projectHub.overviewOnTrack"), attention: t("projectHub.overviewNeedsAttention"), late: t("projectHub.overviewBehind") }[health.tone];
-  // The head already names the done-by date; here only what is left of it (DESIGN_RULES §9, one fact once).
-  const timeLeft = health?.daysLeft == null ? null : health.daysLeft > 0 ? t("projectHub.overviewDaysLeft", { days: fmt.days(health.daysLeft) })
-    : health.daysLeft === 0 ? t("projectHub.overviewDueToday") : t("projectHub.overviewDaysLate", { days: fmt.days(-health.daysLeft) });
-  const people = [p.lead, ...p.members].filter(Boolean);
-  const addFirst = noSteps && moveKind !== "steps" && rights.addStep && (stepsPage
-    ? <Link className={styles.link} href={href(`/projects/${p.id}?page=${stepsPage.id}`)}>{t("projectHub.overviewAddFirstStep")}</Link>
-    : readySteps && <button type="button" className={styles.share} disabled={adding} onClick={() => void addStepsPage()}>{t("projectHub.overviewAddStepsPage")}</button>);
+  const stepsLine = stepsLineOf(facts.columns, total, noSteps, allDone, t);
+  const mayAddFirst = noSteps && moveKind !== "steps" && rights.addStep;
 
   return (
     <section className={styles.pulse} data-name="overview-steps" aria-label={stepsLine}>
-      {(healthWord || timeLeft) && <div className={styles.pulseTop}>
-        {healthWord && health && <span className={styles.health} data-tone={health.tone}><span className={styles.healthDot} aria-hidden="true" />{healthWord}</span>}
-        {timeLeft && <span className={styles.timeLeft} data-late={health && health.daysLeft !== null && health.daysLeft < 0 || undefined}>{timeLeft}</span>}
-      </div>}
-
-      {noSteps ? <div className={styles.progressHead}><h3 className={styles.progressLine}>{stepsLine}</h3>{addFirst}</div>
-        : <>
+      <PulseHealth health={health} />
+      {noSteps ? (
+        <div className={styles.progressHead}>
+          <h3 className={styles.progressLine}>{stepsLine}</h3>
+          {mayAddFirst && stepsPage && (
+            <Link className={styles.link} href={href(`/projects/${p.id}?page=${stepsPage.id}`)}>{t("projectHub.overviewAddFirstStep")}</Link>
+          )}
+          {mayAddFirst && !stepsPage && STEPS_PAGE && (
+            <button type="button" className={styles.share} disabled={newPage.adding} onClick={() => void newPage.add()}>
+              {t("projectHub.overviewAddStepsPage")}
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
           <div className={styles.progressHead}>
-            <h3 className={styles.progressLine}>{allDone ? stepsLine : facts.columns.done > 0
-              ? <><span className={styles.big}>{facts.columns.done}</span><span className={styles.of}>/{total}</span><span className={styles.ofLabel}>{t("projectHub.overviewDoneUnit")}</span></>
-              // Nothing done yet: no "0" (DESIGN_RULES §2); the count of steps, and the bar says where they stand.
-              : <><span className={styles.big}>{total}</span><span className={styles.ofLabel}>{t("projectHub.overviewStepsUnit", { count: total })}</span></>}</h3>
+            <h3 className={styles.progressLine}>{allDone ? stepsLine : <StepsCount done={facts.columns.done} total={total} />}</h3>
             {allDone && boardLink}
           </div>
-          {!allDone && <>
-            <div className={styles.bar} role="img" aria-label={BAR.filter((c) => facts.columns[c] > 0).map((c) => `${columnLabel[c]} ${facts.columns[c]}`).join(", ")}>
-              {BAR.filter((c) => facts.columns[c] > 0).map((c) => <span key={c} className={styles.seg} data-column={c} style={{ flexGrow: facts.columns[c] }} />)}
-            </div>
-            <ul className={styles.legend}>
-              {BAR.filter((c) => facts.columns[c] > 0).map((c) => <li key={c} data-column={c}><span className={styles.dot} data-column={c} aria-hidden="true" />{columnLabel[c]} <strong>{facts.columns[c]}</strong></li>)}
-            </ul>
-          </>}
-        </>}
-
-      <dl className={styles.stats}>
-        {/* No baseline, no number and no stage to name: a missing number is not shown (DESIGN_RULES §2); the move card asks for it. */}
-        {(p.reward || latestMeasure || stands || p.baseline) && <div className={styles.stat}>
-          <dt>{t("projectHub.overviewResult")}</dt>
-          <dd className={styles.statValue} data-testid={stands ? "overview-stands" : undefined}>{resultLine}</dd>
-        </div>}
-        {facts.tiles.doneInRange > 0 && <div className={styles.stat}>
-          <dt>{rangeLabel[range]}</dt>
-          <dd className={styles.statValue}>{facts.tiles.doneInRange} {t("projectHub.overviewDoneUnit")}</dd>
-        </div>}
-        <div className={styles.stat}>
-          <dt>{t("projects.teamTitle")}</dt>
-          <dd className={styles.statValue}>
-            <span className={styles.faces} title={people.join(", ")}>{people.slice(0, FACES_SHOWN).map((name, i) => <PersonFace key={name + i} name={name} size="sm" />)}</span>
-            <span className={styles.facesCount}>{t("projects.peopleCount", { count: people.length })}</span>
-          </dd>
-        </div>
-      </dl>
+          {!allDone && <StepsBar columns={facts.columns} />}
+        </>
+      )}
+      <PulseStats p={p} doneInRange={facts.tiles.doneInRange} range={range} />
     </section>
+  );
+}
+
+/** Adds the project's steps page and opens it. */
+function useAddStepsPage(p: ReducedProject) {
+  const { href } = useWorkspace();
+  const pageActs = usePageActs(p);
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const add = async () => {
+    if (!STEPS_PAGE) return;
+    const { id, title, icon, tools } = STEPS_PAGE;
+    setAdding(true);
+    const result = await pageActs.create({ pageId: id, title, icon, tools: tools.map(({ kind }) => ({ kind })) });
+    setAdding(false);
+    if (result.ok) router.push(href(`/projects/${p.id}?page=${id}`));
+  };
+  return { adding, add };
+}
+
+function PulseHealth({ health }: { health: Health }) {
+  const t = useT();
+  const fmt = useFormat();
+  if (!health) return null;
+  const timeLeft = timeLeftOf(health.daysLeft, t, fmt);
+  return (
+    <div className={styles.pulseTop}>
+      <span className={styles.health} data-tone={health.tone}><span className={styles.healthDot} aria-hidden="true" />{healthWordOf(health.tone, t)}</span>
+      {timeLeft && <span className={styles.timeLeft} data-late={(health.daysLeft !== null && health.daysLeft < 0) || undefined}>{timeLeft}</span>}
+    </div>
+  );
+}
+
+/** Nothing done yet: no "0" (DESIGN_RULES §2); the count of steps, and the bar says where they stand. */
+function StepsCount({ done, total }: { done: number; total: number }) {
+  const t = useT();
+  if (done === 0) return (
+    <>
+      <span className={styles.big}>{total}</span>
+      <span className={styles.ofLabel}>{t("projectHub.overviewStepsUnit", { count: total })}</span>
+    </>
+  );
+  return (
+    <>
+      <span className={styles.big}>{done}</span><span className={styles.of}>/{total}</span>
+      <span className={styles.ofLabel}>{t("projectHub.overviewDoneUnit")}</span>
+    </>
+  );
+}
+
+function StepsBar({ columns }: { columns: Facts["columns"] }) {
+  const t = useT();
+  const shown = BAR.filter((c) => columns[c] > 0);
+  return (
+    <>
+      <div className={styles.bar} role="img" aria-label={shown.map((c) => `${t(COLUMN_LABEL[c])} ${columns[c]}`).join(", ")}>
+        {shown.map((c) => <span key={c} className={styles.seg} data-column={c} style={{ flexGrow: columns[c] }} />)}
+      </div>
+      <ul className={styles.legend}>
+        {shown.map((c) => (
+          <li key={c} data-column={c}><span className={styles.dot} data-column={c} aria-hidden="true" />{t(COLUMN_LABEL[c])} <strong>{columns[c]}</strong></li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function PulseStats({ p, doneInRange, range }: { p: ReducedProject; doneInRange: number; range: OverviewRange }) {
+  const { S, f } = useWorkspace();
+  const t = useT();
+  const locale = useLocale();
+  // No baseline, no number and no stage to name: a missing number is not shown (DESIGN_RULES §2); the move card asks for it.
+  const result = resultOf(p, { t, locale, day: S.day, f });
+  const people = [p.lead, ...p.members].filter(Boolean);
+  return (
+    <dl className={styles.stats}>
+      {result && (
+        <div className={styles.stat}>
+          <dt>{t("projectHub.overviewResult")}</dt>
+          <dd className={styles.statValue} data-testid={result.stands ? "overview-stands" : undefined}>{result.line}</dd>
+        </div>
+      )}
+      {doneInRange > 0 && (
+        <div className={styles.stat}>
+          <dt>{t(RANGE_LABEL[range])}</dt>
+          <dd className={styles.statValue}>{doneInRange} {t("projectHub.overviewDoneUnit")}</dd>
+        </div>
+      )}
+      <div className={styles.stat}>
+        <dt>{t("projects.teamTitle")}</dt>
+        <dd className={styles.statValue}>
+          <span className={styles.faces} title={people.join(", ")}>
+            {people.slice(0, FACES_SHOWN).map((name, i) => <PersonFace key={name + i} name={name} size="sm" />)}
+          </span>
+          <span className={styles.facesCount}>{t("projects.peopleCount", { count: people.length })}</span>
+        </dd>
+      </div>
+    </dl>
   );
 }

@@ -64,7 +64,7 @@ import { BODY_MAX, readJson } from "@/server/request-body";
 import { clientKey, throttle } from "@/server/throttle";
 import { streamingFor } from "@/server/ai";
 import { DEFAULT_CEILING } from "@/features/assist/classify";
-import { policyFor } from "@/features/admin/stages";
+import { policyFor } from "@/config/stages";
 import { askBrainCoach, askBrainRead, brainConfigured } from "@/server/brain";
 
 export const dynamic = "force-dynamic";

@@ -74,7 +74,7 @@ export const projectMove = defineMessages({
     updateSend: "Send the update",
     updateLatest: "Last update, sent {date}:",
     updateAiDrafted: "Drafted with AI",
-    // The mails of the project events and the reminders of the clock's facts, built in features/loop/notice/project.ts and features/notify/areas/project.ts.
+    // The mails of the project events and the reminders of the clock's facts, built in features/notify/loop/project.ts and features/notify/areas/project.ts.
     handedOthersSubject: "{name} now leads {label}: {title}",
     handedOthersIntro: "{name} now leads {label}.",
     handedWhy: "Why: {why}",

@@ -24,9 +24,9 @@ vi.mock("@/i18n/server", () => ({ getT: async () => (k: string) => k }));
 
 import type { Viewer } from "@/features/auth/session";
 import { SESSION_COOKIE, verifySession } from "@/features/auth/cookie";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { templateWrites } from "@/features/demo/content";
-import { SCIM_ENTERPRISE } from "@/features/scim";
+import { SCIM_ENTERPRISE } from "@/features/scim/map";
 import { companyOrigin } from "@/features/tenant/urls";
 import { loadExportRun } from "@/lib/db/audit-export";
 import { writeStructure } from "@/lib/db/structure-writes";

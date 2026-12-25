@@ -4,7 +4,7 @@
 import type { Look } from "@/components/workspace/types";
 import { Pill } from "@/components/dashboard/shared/primitives";
 import { DeptChip } from "@/components/ui/elements";
-import type { Initiative, OrgPerson } from "@/features/demo/types";
+import type { Initiative, OrgPerson } from "@/features/company/types";
 import { coworkersOf, namedMembers, projectsOf } from "@/features/org";
 import { asInitiatives, visibleProjectsFor } from "@/features/projects/views";
 import { idViewerOf } from "@/components/projects/parts";

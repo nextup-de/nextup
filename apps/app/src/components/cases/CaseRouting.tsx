@@ -4,7 +4,7 @@ import { useT } from "@/i18n/client";
 import { routingTrail } from "@/features/cases/routing-trail";
 import { routingText } from "@/features/cases/promise-text";
 import type { ReducedCase } from "@/features/cases/reducer";
-import { useCaseNames } from "./useCaseNames";
+import { useCaseNames } from "@/components/workspace/useCaseNames";
 import styles from "./Panel.module.css";
 
 export function CaseRouting({ c }: { c: ReducedCase }) {

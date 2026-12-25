@@ -7,11 +7,11 @@ import { caseActs } from "@/components/workspace/acts/case-acts";
 import type { Act, CoreActs } from "@/components/workspace/types";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import { APPROVAL_EVENT_TYPES } from "@/features/cases/events/approval";
-import { APP_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
+import { APP_EVENT_TYPES } from "@/features/cases/persist";
 import type { State } from "@/features/cases/reducer";
 import { DUE_KINDS } from "@/features/clock/due";
 import { APPROVAL_DUE_KINDS, approvalAfterFacts, approvalDues, REVIEW_REMIND_DAYS } from "@/features/clock/kinds/approval";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { APPROVAL_DUTY_TEMPLATES, APPROVAL_FOLLOWS, APPROVAL_LOOP_TEMPLATES, APPROVAL_LOOP_TYPES, APPROVAL_REMINDER_AUDIENCE, APPROVAL_REMINDER_KINDS, APPROVAL_REMINDER_TEXTS } from "@/features/notify/areas/approval";
 import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";
@@ -21,10 +21,7 @@ import { FIXTURES, above, TODAY } from "../../helpers/clock-fixture";
 
 it("GAT scaffold lists the four approval events as app types", () => {
   expect([...APPROVAL_EVENT_TYPES]).toEqual(["case.reviewed", "case.costed", "case.provisional", "case.approval"]);
-  for (const t of APPROVAL_EVENT_TYPES) {
-    expect(APP_EVENT_TYPES as readonly string[], t).toContain(t);
-    expect(isAppEventType(t), t).toBe(true);
-  }
+  for (const t of APPROVAL_EVENT_TYPES) expect(APP_EVENT_TYPES as readonly string[], t).toContain(t);
   // The payload fields compile on the composed EventPayload (a type error here fails the typecheck, not the run).
   const reviewed: EventPayload = { outcome: "forward", routeId: "r1", auto: true };
   const costed: EventPayload = { eur: 12_000, basis: "Two quotes" };

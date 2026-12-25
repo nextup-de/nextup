@@ -8,11 +8,13 @@ import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { workdayOf } from "@/features/clock/calendar";
 import { DEMO_CLOCK, type CalendarSpec, type ClockSpec } from "@/features/clock";
 import type { Due } from "@/features/clock/due";
-import { BLOCKED_DAYS_DEFAULT, DONE_BY_DEFAULT_DAYS, LATE_LEAD_DAYS, PAUSE_MAX_DAYS, QUIET_DAYS, STALLED_DAYS, UPDATE_REMIND_DAYS, VACANT_DAYS } from "@/features/clock/kinds/project";
+import { DONE_BY_DEFAULT_DAYS, LATE_LEAD_DAYS, PAUSE_MAX_DAYS, QUIET_DAYS, STALLED_DAYS, UPDATE_REMIND_DAYS, VACANT_DAYS } from "@/features/clock/kinds/project";
 import { LOCAL_SEED } from "@/features/demo";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import { inboxItems, type InboxInput } from "@/features/inbox";
+import { inboxItems } from "@/features/inbox";
+import type { InboxInput } from "@/features/inbox/types";
 import { projectMoveItems } from "@/features/inbox/sources/project-move";
+import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import { DUTY_TEMPLATES, isDuty } from "@/features/notify/channels";
 import { followsTemplate, NOTIFY_GROUPS } from "@/features/notify/digest";
 import { LOOP_TYPES } from "@/features/notify/plan";
@@ -58,7 +60,7 @@ describe("MOV scaffold", () => {
   });
 
   it("the constants and the new types type-check as fixtures", () => {
-    expect([LATE_LEAD_DAYS, QUIET_DAYS, STALLED_DAYS, UPDATE_REMIND_DAYS, VACANT_DAYS, PAUSE_MAX_DAYS, DONE_BY_DEFAULT_DAYS, BLOCKED_DAYS_DEFAULT]).toEqual([2, 5, 3, 2, 5, 20, 30, 3]);
+    expect([LATE_LEAD_DAYS, QUIET_DAYS, STALLED_DAYS, UPDATE_REMIND_DAYS, VACANT_DAYS, PAUSE_MAX_DAYS, DONE_BY_DEFAULT_DAYS, LOOP_DEFAULTS.blockedDays]).toEqual([2, 5, 3, 2, 5, 20, 30, 3]);
     const move: DoneByMove = { day: 4, doneBy: 40, why: "Waiting for the part", byUserId: "u_lb", byLead: true };
     const stalled: ProjectEscalation = { to: "Sponsor", toSeatId: null, toRoleId: null, from: "L. Brandt", day: 9, live: true, what: "stalled", toUserId: "u_hs" };
     const payloads: EventPayload[] = [

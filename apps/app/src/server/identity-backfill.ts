@@ -4,7 +4,7 @@
 // seq or targetId is touched, and a set id is never overwritten. A second run writes nothing.
 // Every query names the company at the top level, so the tenant guard sees it.
 import type { EventPayload } from "@/features/cases/events";
-import { seatByLabel, userByLabel, type DemoUser } from "@/features/demo/identity";
+import { seatByLabel, userByLabel, type LabelUser } from "@/features/company/by-label";
 import type { SeatRow } from "@/features/auth/identity";
 import { getDb } from "@/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";
@@ -17,7 +17,7 @@ type Row = { id: string; type: string; actor: string; actorUserId: string | null
 const isPayload = (p: unknown): p is EventPayload => isRecord(p);
 
 /** The id fields the payload lacks and its labels name; empty when there is nothing to add. */
-function payloadIds(type: string, p: EventPayload, users: readonly DemoUser[], seats: readonly SeatRow[]): EventPayload {
+function payloadIds(type: string, p: EventPayload, users: readonly LabelUser[], seats: readonly SeatRow[]): EventPayload {
   const ids: EventPayload = {};
   const user = (label: unknown) => (typeof label === "string" ? userByLabel(users, label) : null);
   const seat = (label: unknown) => (typeof label === "string" ? seatByLabel(seats, label) : null);
@@ -55,7 +55,7 @@ export async function backfillIdentity(): Promise<{ slug: string; line: string }
     (page) => db.user.findMany({ where: { companyId: { in: companies.map((c) => c.id) } }, select: { id: true, name: true, handle: true, companyId: true }, orderBy: { id: "asc" }, ...page }),
     byId,
   );
-  const usersOf = new Map<string, DemoUser[]>();
+  const usersOf = new Map<string, LabelUser[]>();
   for (const { companyId, ...u } of everyone) usersOf.set(companyId, [...(usersOf.get(companyId) ?? []), u]);
   const out: { slug: string; line: string }[] = [];
   for (const company of companies) {

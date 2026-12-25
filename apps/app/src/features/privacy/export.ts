@@ -7,7 +7,7 @@ import { translate, type Locale, type MessageKey } from "@/i18n";
 import { textOrNull } from "@/lib/utils/guards";
 import type { ExportRows, Row } from "./types";
 
-export type { ExportRows, Row } from "./types";
+export type { ExportRows } from "./types";
 
 /** How long a ready export can be fetched. */
 export const EXPORT_TTL_DAYS = 7;

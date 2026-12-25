@@ -2,7 +2,7 @@
 // "Getting ready": the setup of a draft as status lines (design: Paper "Project draft · setup"): the five checks and the
 // start. The page shows one step at a time (Kevin, 13 Nov 2026); a line shows its step. The first open check is the next
 // one. Lead, goal and baseline are needed to start, template and team are optional (features/projects/draft).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { waitsForName } from "./waitsFor";
 import type { DraftView } from "@/features/projects/draft";
 import type { ReducedProject } from "@/features/projects/types";
@@ -19,7 +19,7 @@ const TEMPLATE_NAME: Record<string, MessageKey> = { "quick-win": "projectDraft.t
 
 /** `at`: the step shown under the lines, in blue; `onPick` shows another. */
 export function DraftProgress({ p, view, at, onPick }: { p: ReducedProject; view: DraftView; at: SetupStep; onPick: (k: SetupStep) => void }) {
-  const { f, S } = useDemo();
+  const { f, S } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const sub = (k: SetupStep): string => {

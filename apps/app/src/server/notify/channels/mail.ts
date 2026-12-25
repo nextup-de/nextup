@@ -2,7 +2,8 @@
 // the case, as server/case-notice.ts does, with idemKey notify:<eventId>. The planner puts `eventId` and `caseId`
 // into the row's data for that template.
 import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage, type NotifyResult } from "@nextup/contracts/public";
-import { NOTICE_ACTOR, noticeKey, noticeText } from "@/features/cases/notice";
+import { noticeKey, noticeText } from "@/features/cases/notice";
+import { NOTICE_ACTOR } from "@/lib/utils/notice-actor";
 import { appendEventRow } from "@/lib/db/events";
 import { mailConfigured, sendMail } from "@/server/mail";
 import { textOrNull } from "@/lib/utils/guards";

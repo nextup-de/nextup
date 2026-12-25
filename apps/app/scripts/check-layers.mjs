@@ -23,7 +23,7 @@ const ALLOWED = {
   "lib/db/case-lock.ts": [EVENT_STORE, ["features/cases/persist.ts"]],
   "lib/db/log-walk.ts": [EVENT_STORE, ["features/cases/persist.ts"]],
   "lib/db/projections/case-view.ts": [EVENT_STORE, [
-    "features/cases/persist.ts", "features/cases/reducer.ts", "features/cases/visibility.ts", "features/clock/calendar.ts", "features/demo/identity.ts",
+    "features/cases/persist.ts", "features/cases/reducer.ts", "features/cases/visibility.ts", "features/clock/calendar.ts",
   ]],
   "lib/db/pseudonymise.ts": [EVENT_STORE, ["features/cases/relabel.ts", "features/cases/stamp.ts", "features/privacy/pseudonymise.ts"]],
 
@@ -33,8 +33,8 @@ const ALLOWED = {
   "lib/db/sessions.ts": [RIGHTS, ["features/auth/cookie.ts"]],
   "features/auth/session.ts": [RIGHTS, ["next/headers", "lib/db/mode.ts", "lib/db/sessions.ts"]],
 
-  "lib/db/companies.ts": [SEED, ["features/demo/parse.ts"]],
-  "lib/db/structure-writes.ts": [SEED, ["features/demo/parse.ts", "features/knowledge/rules.ts"]],
+  "lib/db/companies.ts": [SEED, ["features/company/parse.ts"]],
+  "lib/db/structure-writes.ts": [SEED, ["features/company/parse.ts", "features/knowledge/rules.ts"]],
   "lib/db/structure-csv.ts": ["the plan's types sit next to the code that makes it", ["features/api/structure-csv.ts"]],
   "lib/db/approvals-config.ts": [ROWS, ["features/approvals/config.ts"]],
   "lib/db/calendar.ts": [ROWS, ["features/clock/index.ts"]],
@@ -43,7 +43,6 @@ const ALLOWED = {
   "lib/db/ai.ts": [AI, ["features/ai/settings.ts"]],
   "lib/db/ai-usage.ts": [AI, ["features/ai/budget.ts"]],
 
-  "features/demo/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
   "features/tenant/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
 };
 

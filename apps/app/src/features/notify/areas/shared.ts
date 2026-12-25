@@ -1,12 +1,11 @@
-// What the notify areas (case, project, agent, approval, overload) share: the shapes of a reminder's audience and text, and the
-// one helper two of them need. An area file imports values only from here and from modules outside notify, never from
-// plan.ts, templates.ts, digest.ts or channels.ts: those compose the areas when they load, so a value import back would be a
-// cycle. The composers re-export what they used to define.
+// What the notify areas (case, project, agent, approval, overload) share: the shapes of a reminder's audience and text.
+// An area file imports values only from modules outside notify, never from plan.ts, templates.ts, digest.ts or
+// channels.ts: those compose the areas when they load, so a value import back would be a cycle. The composers re-export
+// what they used to define.
 import type { CaseEvent } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
-import { createT, type Locale, type T } from "@/i18n";
-import { formatDate } from "@/i18n/format";
+import type { Locale, T } from "@/i18n";
 
 /** The event the planner reads (the planner's own PlanEvent is this type). */
 export type PlanEvent = Pick<CaseEvent, "id" | "ts" | "type" | "actor" | "actorUserId" | "target" | "payload">;
@@ -48,11 +47,6 @@ type ReminderVars = { title: string; when: string; days: number; url: string };
 
 /** The render entry of one reminder template. */
 export type ReminderTextFn = (input: TemplateInput, t: T, compose: Compose, vars: ReminderVars) => Rendered;
-
-/** When something is due, as a mail says it: the date, or the day number where a company has no calendar (the demo). */
-export function whenDue(locale: Locale, day: number, dueDate?: string | null): string {
-  return dueDate ? formatDate(locale, dueDate, "day") : createT(locale)("mail.dayNumber", { day });
-}
 
 // ── who gets a reminder ────────────────────────────────────────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@
 // grid (always a list on a phone), the keys ("/" finds, Escape closes), and what the rows share (RowCtx).
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import {
   deskItems, isShow, searchItems, showCounts, showItems, sortItems,
   type OverviewItem, type Show,
@@ -19,7 +19,7 @@ type View = "list" | "grid";
 export function useOverviewList(items: OverviewItem[]) {
   const t = useT();
   const locale = useLocale();
-  const { S, f, href, tenant } = useDemo();
+  const { S, f, href, tenant } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -77,7 +77,7 @@ export function useOverviewList(items: OverviewItem[]) {
     if (d === 1) return t("projects.ovYesterday");
     return d < 14 ? t("projects.ovDaysAgo", { count: d }) : f(day);
   };
-  const ctx: RowCtx = { t, f, today: S.day, locale, q, ago, href, pop, toggle, setPop, open, copy, copied, prefs, setPrefs, items, setPerson, personLink: (userId) => (userId && tenant.personLinks?.[userId] ? "/people/" + encodeURIComponent(userId) : null) };
+  const ctx: RowCtx = { t, f, locale, q, ago, href, pop, toggle, setPop, open, copy, copied, prefs, setPrefs, items, setPerson, personLink: (userId) => (userId && tenant.personLinks?.[userId] ? "/people/" + encodeURIComponent(userId) : null) };
 
   return { show, setShow, q, setQ, person, setPerson, setPrefs, searchRef, view, counts, shown, ctx };
 }

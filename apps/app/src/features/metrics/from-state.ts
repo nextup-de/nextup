@@ -2,7 +2,7 @@
 // seed's structure, for the static demo and local dev. Pure. The server builds the same shape from the database.
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { CaseEvent, EventLog } from "@/features/cases/events";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { overrideRate } from "@/features/routing/override";
 import { kpiProjectsOf } from "./impact";
 import { stalledOf } from "./stalled";

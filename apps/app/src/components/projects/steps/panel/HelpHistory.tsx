@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
-import { useCaseNames } from "@/components/cases/useCaseNames";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
+import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { newId } from "@/features/cases/events";
 import { helpView } from "@/features/projects/measure-view";
 import { HELP_TEXT_MAX } from "@/features/projects/result";
@@ -16,8 +16,10 @@ import styles from "./Panel.module.css";
 
 /** Same help rules and timeline as StepDetail; the legacy component stays untouched. */
 export function HelpHistory({ p, step }: { p: ReducedProject; step: Step }) {
-  const ctx = useDemo();
-  const { act, S, f, serverMode, tenant, showToast } = ctx;
+  const viewer = useViewer();
+  const { S, f, serverMode, tenant } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const router = useRouter();
   const names = useCaseNames();
   const t = useT();
@@ -25,7 +27,7 @@ export function HelpHistory({ p, step }: { p: ReducedProject; step: Step }) {
   const send = useSend(p);
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState("");
-  const help = helpView(p, step, S, idViewerOf(ctx), names.roleTitle, locale);
+  const help = helpView(p, step, S, idViewerOf(viewer), names.roleTitle, locale);
   const ids = new Set(p.history.filter((e) => e.payload?.stepId === step.id).map((e) => e.id));
   const story = timelineOf(p, locale).filter((l) => ids.has(l.id));
   return <>

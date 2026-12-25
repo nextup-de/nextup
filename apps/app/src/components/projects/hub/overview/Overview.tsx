@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Fold, PersonFace } from "@/components/ui/elements";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { DEFAULT_OVERVIEW_RANGE, overviewFacts, overviewHealth, parseOverviewRange, type OverviewRange } from "@/features/projects/overview-view";
 import type { ProjectPage, ReducedProject, ToolInstance } from "@/features/projects/types";
 import { timelineOf } from "@/features/projects/views";
@@ -30,8 +30,8 @@ const LATEST_SHOWN = 4;
  * `team`: the team block, drawn inside the People fold.
  */
 export function Overview({ p, page, tool, jiraSynced = false, team }: { p: ReducedProject; page: ProjectPage; tool: ToolInstance; jiraSynced?: boolean; team?: ReactNode }) {
-  const ctx = useDemo();
-  const { S, f, actorUserId, href, flag } = ctx;
+  const { S, f, href, flag } = useWorkspace();
+  const { actorUserId } = useViewer();
   const t = useT();
   const locale = useLocale();
   const router = useRouter();

@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import { APP_EVENT_TYPES, needsProjectsFlag } from "@/features/cases/persist";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
-import { DRAFT_UP_DAYS, INVITE_LAPSE_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, LEAD_RETURN_DAYS, type Due, type DueKind } from "@/features/clock/due";
+import { DRAFT_UP_DAYS, INVITE_REMIND_DAYS, LEAD_REMIND_DAYS, type Due, type DueKind } from "@/features/clock/due";
+import { INVITE_LAPSE_DAYS, LEAD_RETURN_DAYS } from "@/features/clock/kinds/project";
 import { LOCAL_SEED } from "@/features/demo";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { DUTY_TEMPLATES, isDuty } from "@/features/notify/channels";
@@ -12,7 +13,8 @@ import { followsTemplate, NOTIFY_GROUPS, prefChange } from "@/features/notify/di
 import { gateOf, NO_PREF } from "@/features/notify/gate";
 import { LOOP_TYPES } from "@/features/notify/plan";
 import { latestTemplate, TEMPLATES, templateSteps } from "@/features/templates/library";
-import type { Invite, ReducedProject, Step, StepRole } from "@/features/projects/types";
+import type { Invite, ReducedProject, Step } from "@/features/projects/types";
+import type { StepRole } from "@/features/templates/library";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
 

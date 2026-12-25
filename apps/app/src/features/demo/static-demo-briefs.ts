@@ -1,9 +1,9 @@
 // What the raise page worked out for the static demo's three raised ideas (d1-d3 in static-demo.ts): the
 // finalized document and the files, the five dials with what was checked across the company, who it
 // affects and why, who receives it. Opening one of them on the Projects page shows all of it, as it would
-// for an idea raised live (components/ideas/raised.ts). People and departments are the demo's own (full names), routes
+// for an idea raised live (components/workspace/raised.ts). People and departments are the demo's own (full names), routes
 // and figures follow each case's seed fields.
-import type { Block, Source, WrittenBrief } from "@/features/ideas/brief";
+import type { Block, Source, WrittenBrief } from "@/features/company/written-brief";
 
 const text = (h: string, p: string, c: string[]): Block => ({ t: "text", h, p, c });
 const facts = (items: [string, string, string[]][]): Block => ({ t: "facts", items: items.map(([k, v, c]) => ({ k, v, c })) });

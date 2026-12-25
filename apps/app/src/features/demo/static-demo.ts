@@ -11,7 +11,7 @@ import { localDemoSeed } from "./identity";
 import { SEED } from "./seed";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
 import { STATIC_DEMO_BRIEFS } from "./static-demo-briefs";
-import type { Seed, SeedCase } from "./types";
+import type { Seed, SeedCase } from "@/features/company/types";
 
 // The seed's "T. Vogel" style and anonymous handles read oddly in a demo: full names instead, the same
 // initials (avatars stay), mostly men's first names, and ones that fit the written texts ("he" for Neumann,

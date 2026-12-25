@@ -7,15 +7,21 @@
 // used, so a manager can ask "where did that come from?" and get an answer.
 import type { CaseKind, Visibility } from "@/features/cases/events";
 import type { CaseProposal } from "@/features/cases/events/case";
-import type { OrgPerson, Problem, RolePersona, Route, SeedGoal, SpendRule } from "@/features/demo/types";
+import type { OrgPerson, Problem, RolePersona, Route, SeedGoal, SpendRule } from "@/features/company/types";
 import { propose, ROUTER_VERSION } from "@/features/routing";
 import type { BrainProposal } from "@/features/routing/brain";
-import { scoreCase, type Score } from "@/features/scoring";
+import { scoreCase, type Score } from "@/features/cases/score";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
 
-export type EvalInput = { kind: CaseKind; text: string; context?: string; affected: string[]; attachments: number; who: { name: string; line: string; handle: string | null }; visibility?: Visibility; seenBy?: string[] };
+export type EvalInput = {
+  kind: CaseKind; text: string; context?: string; affected: string[]; attachments: number;
+  who: { name: string; line: string; handle: string | null }; visibility?: Visibility; seenBy?: string[];
+};
 export type KnownCase = { id?: string; title: string; from: string; age: number; open: boolean };
-export type EvalContext = { routes: readonly Route[]; people: readonly OrgPerson[]; personas: readonly RolePersona[]; problems: readonly Problem[]; cases: readonly KnownCase[]; promiseDays: number; goals: readonly SeedGoal[]; spend: SpendRule | null };
+export type EvalContext = {
+  routes: readonly Route[]; people: readonly OrgPerson[]; personas: readonly RolePersona[]; problems: readonly Problem[];
+  cases: readonly KnownCase[]; promiseDays: number; goals: readonly SeedGoal[]; spend: SpendRule | null;
+};
 type EvalStep = { id: string; title: string; detail: string };
 export type Evaluation = {
   steps: EvalStep[];
@@ -26,7 +32,10 @@ export type Evaluation = {
   similar: Problem | null; // a known problem it looks like
   sameAs: KnownCase | null; // a case someone already raised that reads like this one
   score: Score;
-  payload: { kind: CaseKind; title: string; body: string; upside: string; routeId: string | null; assignee: string; fromDept: string; reason: string; affected: string[]; attachments: number; proposal: CaseProposal; visibility?: Visibility; seenBy?: string[] };
+  payload: {
+    kind: CaseKind; title: string; body: string; upside: string; routeId: string | null; assignee: string; fromDept: string; reason: string;
+    affected: string[]; attachments: number; proposal: CaseProposal; visibility?: Visibility; seenBy?: string[];
+  };
 };
 
 // Words that say nothing about what a text is about, however often two texts share them.
@@ -60,61 +69,138 @@ export function goalOf<G extends { keys: readonly string[] }>(text: string, goal
   return best;
 }
 
+type Say = (key: MessageKey, params?: Record<string, string | number>) => string;
+/** What was found out about the input, before it is put into words. `full`: the one line and the optional context. */
+type Findings = Omit<Evaluation, "steps" | "payload"> & { full: string; goal: SeedGoal | null };
+
+// The route it is proposed for: the brain's answer when there is one, else the keyword router's.
+function proposedRoute(full: string, ctx: EvalContext, brain: BrainProposal | null): Pick<Evaluation, "route" | "confidence"> {
+  if (!brain) return propose(full, ctx.routes) ?? { route: null, confidence: 0 };
+  const route = ctx.routes.find((r) => r.id === brain.proposal.routeId) ?? null;
+  return { route, confidence: route ? brain.proposal.confidence : 0 };
+}
+
+// The first desk: the raiser's team lead, else (a company whose personas have no names) the owner of the route
+// it is proposed for, else the triage desk. An empty name is no desk: it showed as "?" in the studio.
+function firstDesk(who: EvalInput["who"], ctx: EvalContext, route: Route | null): Pick<Evaluation, "lead" | "leadIs"> {
+  const named = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
+  const me = ctx.people.find((p) => p.name === who.name);
+  const teamLead = named(me?.reportsTo) ?? named(ctx.personas.find((r) => r.id === "leader")?.who.name);
+  if (teamLead) return { lead: teamLead, leadIs: "lead" };
+  const routeDesk = route ? named(route.owner.name) ?? named(route.owner.role) : null;
+  if (routeDesk) return { lead: routeDesk, leadIs: "route" };
+  return { lead: "Triage desk", leadIs: "triage" }; // eslint-disable-line -- stored as the case assignee: data, not display text
+}
+
+// Was it raised before: a known problem it looks like, and a case that reads like it.
+function raisedBefore(title: string, full: string, ctx: EvalContext, brain: BrainProposal | null): Pick<Evaluation, "similar" | "sameAs"> {
+  if (brain) {
+    return {
+      similar: ctx.problems.find((p) => p.id === brain.sameAs) ?? null,
+      sameAs: ctx.cases.find((c) => c.id !== undefined && c.id === brain.sameAs) ?? null,
+    };
+  }
+  return {
+    similar: closest(full, ctx.problems, (p) => p.title + " " + p.sub),
+    sameAs: closest(full, ctx.cases.filter((c) => c.title !== title), (c) => c.title),
+  };
+}
+
+const SEP = " · ";
+
+function readDetail(t: Say, input: EvalInput, full: string): string {
+  const read = t("structure.evalReadDetail", { words: words(full).length, who: input.who.handle ?? input.who.name, line: input.who.line });
+  return input.attachments ? [read, t("structure.evalReadScreenshots", { count: input.attachments })].join(SEP) : read;
+}
+
+function orgDetail(t: Say, ctx: EvalContext, { lead, route }: Findings, brain: BrainProposal | null): string {
+  const leadRow = ctx.people.find((p) => p.name === lead);
+  const leads = leadRow ? t("structure.evalOrgLeadsRole", { lead, role: leadRow.role }) : t("structure.evalOrgLeads", { lead });
+  const owns = route ? t("structure.evalOrgOwns", { owner: route.owner.name, type: route.type }) : t("structure.evalOrgNoMatch");
+  return [leads, owns, ...(brain?.reason ? [brain.reason] : [])].join(SEP);
+}
+
+function budgetDetail(t: Say, ctx: EvalContext, full: string): string {
+  if (!/€|spend|buy|order|purchase|budget|cost|invoice/.test(full.toLowerCase())) return t("structure.evalBudgetNone");
+  return t("structure.evalBudgetSpend", { rule: ctx.spend ? ctx.spend.text : t("structure.evalBudgetNoRule") });
+}
+
+function historyDetail(t: Say, { sameAs, similar }: Findings): string {
+  if (sameAs) {
+    const when = sameAs.age === 0 ? t("structure.evalHistoryToday") : t("structure.evalHistoryDaysAgo", { age: sameAs.age });
+    return t(sameAs.open ? "structure.evalHistorySameOpen" : "structure.evalHistorySame", { title: sameAs.title, from: sameAs.from, when });
+  }
+  if (similar) return t("structure.evalHistoryLooks", { title: similar.title, people: similar.people, age: similar.age });
+  return t("structure.evalHistoryNone");
+}
+
+function affectedDetail(t: Say, affected: readonly string[]): string {
+  if (!affected.length) return t("structure.evalAffectedNone");
+  return t("structure.evalAffectedList", { names: affected.join(", "), total: affected.length + 1 });
+}
+
+/** What NextUp checked, one step per fact, in the order the page plays them. */
+function stepsOf(t: Say, input: EvalInput, ctx: EvalContext, found: Findings, brain: BrainProposal | null): EvalStep[] {
+  const { full, goal, score, lead, passesTo } = found;
+  const parts = score.parts.map((p) => p.label.toLowerCase()).join(", ") || t("structure.evalWorthBase");
+  const days = ctx.promiseDays;
+  return [
+    {
+      id: "read", title: t(input.kind === "idea" ? "structure.evalReadTitleIdea" : "structure.evalReadTitleProblem"),
+      detail: readDetail(t, input, full),
+    },
+    { id: "org", title: t("structure.evalOrgTitle"), detail: orgDetail(t, ctx, found, brain) },
+    {
+      id: "goals", title: t("structure.evalGoalsTitle"),
+      detail: goal ? t("structure.evalGoalsServes", { goal: goal.goal }) : t("structure.evalGoalsNone"),
+    },
+    { id: "budget", title: t("structure.evalBudgetTitle"), detail: budgetDetail(t, ctx, full) },
+    { id: "history", title: t("structure.evalHistoryTitle"), detail: historyDetail(t, found) },
+    { id: "affected", title: t("structure.evalAffectedTitle"), detail: affectedDetail(t, input.affected) },
+    { id: "worth", title: t("structure.evalWorthTitle"), detail: t("structure.evalWorthDetail", { score: score.value, parts }) },
+    {
+      id: "route", title: t("structure.evalRouteTitle"),
+      detail: passesTo ? t("structure.evalRoutePasses", { lead, next: passesTo, days }) : t("structure.evalRouteDetail", { lead, days }),
+    },
+  ];
+}
+
+/** The "raised before?" answer is kept: the case it looked like, and the brain's related case when it is a known one. */
+function proposalOf(ctx: EvalContext, { route, confidence, sameAs }: Findings, brain: BrainProposal | null): CaseProposal {
+  const routed = { routeId: route?.id ?? null, confidence };
+  return {
+    ...(brain ? { ...brain.proposal, ...routed } : { ...routed, source: "keywords" as const, version: ROUTER_VERSION }),
+    sameAs: sameAs?.id ?? null,
+    related: brain?.related && ctx.cases.some((k) => k.id === brain.related) ? [brain.related] : [],
+  };
+}
+
 // `brain`: the language model's proposal (features/routing/brain), when the stack has one and it
 // answered in time. It replaces the keyword row and the "raised before?" match; without it both
 // come from the keywords, as before.
 export function evaluate(input: EvalInput, ctx: EvalContext, brain: BrainProposal | null = null, locale: Locale = DEFAULT_LOCALE): Evaluation {
-  const t = (key: MessageKey, params?: Record<string, string | number>) => translate(locale, key, params);
-  const text = input.text.trim();
-  const context = (input.context ?? "").trim();
-  const full = context ? text + " " + context : text; // the one line is the title; the optional context only helps the matching
-  const lower = full.toLowerCase();
-  const keywords = brain ? null : propose(full, ctx.routes);
-  const route = brain ? ctx.routes.find((r) => r.id === brain.proposal.routeId) ?? null : keywords?.route ?? null;
-  const confidence = brain ? (route ? brain.proposal.confidence : 0) : keywords?.confidence ?? 0;
-  const me = ctx.people.find((p) => p.name === input.who.name);
-  // The first desk: the raiser's team lead, else (a company whose personas have no names) the owner of the route
-  // it is proposed for, else the triage desk. An empty name is no desk: it showed as "?" in the studio.
-  const named = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
-  const teamLead = named(me?.reportsTo) ?? named(ctx.personas.find((r) => r.id === "leader")?.who.name);
-  const routeDesk = route ? named(route.owner.name) ?? named(route.owner.role) : null;
-  const leadIs: Evaluation["leadIs"] = teamLead ? "lead" : routeDesk ? "route" : "triage";
-  const lead = teamLead ?? routeDesk ?? "Triage desk"; // eslint-disable-line -- stored as the case assignee: data, not display text
-  const leadRow = ctx.people.find((p) => p.name === lead);
-  const passesTo = route && route.owner.name !== lead ? route.owner.name : null;
-  const similar = brain ? ctx.problems.find((p) => p.id === brain.sameAs) ?? null : closest(full, ctx.problems, (p) => p.title + " " + p.sub);
-  const sameAs = brain ? ctx.cases.find((c) => c.id !== undefined && c.id === brain.sameAs) ?? null : closest(full, ctx.cases.filter((c) => c.title !== text), (c) => c.title);
+  const t: Say = (key, params) => translate(locale, key, params);
+  const title = input.text.trim();
+  const body = (input.context ?? "").trim();
+  const full = body ? title + " " + body : title; // the one line is the title; the optional context only helps the matching
+  const { affected, attachments } = input;
+  const { route, confidence } = proposedRoute(full, ctx, brain);
+  const routeId = route?.id ?? null;
+  const desk = firstDesk(input.who, ctx, route);
   const goal = goalOf(full, ctx.goals);
-  const spend = /€|spend|buy|order|purchase|budget|cost|invoice/.test(lower);
   // Scored exactly as the dashboard will score the stored case: the goal it serves is kept as its upside.
   const upside = goal ? goal.goal : "";
-  const score = scoreCase({ routeId: route?.id ?? null, upside, body: "", age: 0, open: true, affected: input.affected.length, evidence: input.attachments, routeSource: brain ? "llm" : "keywords" }, ctx.promiseDays, t);
-  const sep = " · ";
-  const shots = input.attachments ? [t("structure.evalReadScreenshots", { count: input.attachments })] : [];
-  const owns = route ? t("structure.evalOrgOwns", { owner: route.owner.name, type: route.type }) : t("structure.evalOrgNoMatch");
-  const when = sameAs ? (sameAs.age === 0 ? t("structure.evalHistoryToday") : t("structure.evalHistoryDaysAgo", { age: sameAs.age })) : "";
-
-  const steps: EvalStep[] = [
-    { id: "read", title: t(input.kind === "idea" ? "structure.evalReadTitleIdea" : "structure.evalReadTitleProblem"), detail: [t("structure.evalReadDetail", { words: words(full).length, who: input.who.handle ?? input.who.name, line: input.who.line }), ...shots].join(sep) },
-    { id: "org", title: t("structure.evalOrgTitle"), detail: [leadRow ? t("structure.evalOrgLeadsRole", { lead, role: leadRow.role }) : t("structure.evalOrgLeads", { lead }), owns, ...(brain?.reason ? [brain.reason] : [])].join(sep) },
-    { id: "goals", title: t("structure.evalGoalsTitle"), detail: goal ? t("structure.evalGoalsServes", { goal: goal.goal }) : t("structure.evalGoalsNone") },
-    { id: "budget", title: t("structure.evalBudgetTitle"), detail: spend ? t("structure.evalBudgetSpend", { rule: ctx.spend ? ctx.spend.text : t("structure.evalBudgetNoRule") }) : t("structure.evalBudgetNone") },
-    { id: "history", title: t("structure.evalHistoryTitle"), detail: sameAs ? t(sameAs.open ? "structure.evalHistorySameOpen" : "structure.evalHistorySame", { title: sameAs.title, from: sameAs.from, when })
-      : similar ? t("structure.evalHistoryLooks", { title: similar.title, people: similar.people, age: similar.age }) : t("structure.evalHistoryNone") },
-    { id: "affected", title: t("structure.evalAffectedTitle"), detail: input.affected.length ? t("structure.evalAffectedList", { names: input.affected.join(", "), total: input.affected.length + 1 }) : t("structure.evalAffectedNone") },
-    { id: "worth", title: t("structure.evalWorthTitle"), detail: t("structure.evalWorthDetail", { score: score.value, parts: score.parts.map((p) => p.label.toLowerCase()).join(", ") || t("structure.evalWorthBase") }) },
-    { id: "route", title: t("structure.evalRouteTitle"), detail: passesTo ? t("structure.evalRoutePasses", { lead, next: passesTo, days: ctx.promiseDays }) : t("structure.evalRouteDetail", { lead, days: ctx.promiseDays }) },
-  ];
-
+  const facts = { routeId, upside, body: "", age: 0, open: true, affected: affected.length, evidence: attachments };
+  const score = scoreCase({ ...facts, routeSource: brain ? "llm" : "keywords" }, ctx.promiseDays, t);
+  const passesTo = route && route.owner.name !== desk.lead ? route.owner.name : null;
+  const { similar, sameAs } = raisedBefore(title, full, ctx, brain);
+  const found: Findings = { full, goal, route, confidence, ...desk, passesTo, similar, sameAs, score };
   return {
-    steps, route, confidence, lead, leadIs, passesTo, similar, sameAs, score,
-    payload: { kind: input.kind, title: text, body: context, upside, routeId: route?.id ?? null, assignee: lead, fromDept: input.who.line, reason: route ? "triage" : "not responsible", affected: input.affected, attachments: input.attachments,
-      // The "raised before?" answer is kept: the case it looked like, and the brain's related case when it is a known one.
-      proposal: {
-        ...(brain ? { ...brain.proposal, routeId: route?.id ?? null, confidence } : { routeId: route?.id ?? null, confidence, source: "keywords" as const, version: ROUTER_VERSION }),
-        sameAs: sameAs?.id ?? null,
-        related: brain?.related && ctx.cases.some((k) => k.id === brain.related) ? [brain.related] : [],
-      },
-      ...(input.visibility ? { visibility: input.visibility } : {}), ...(input.visibility === "custom" ? { seenBy: input.seenBy ?? [] } : {}) },
+    steps: stepsOf(t, input, ctx, found, brain), route, confidence, ...desk, passesTo, similar, sameAs, score,
+    payload: {
+      kind: input.kind, title, body, upside, routeId, assignee: desk.lead, fromDept: input.who.line, reason: route ? "triage" : "not responsible",
+      affected, attachments, proposal: proposalOf(ctx, found, brain),
+      ...(input.visibility ? { visibility: input.visibility } : {}), ...(input.visibility === "custom" ? { seenBy: input.seenBy ?? [] } : {}),
+    },
   };
 }

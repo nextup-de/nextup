@@ -11,7 +11,7 @@
 import { writeFileSync } from "node:fs";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "../../../src/features/clock";
 import { templateWrites } from "../../../src/features/demo/content";
-import { toSeedJson } from "../../../src/features/demo/parse";
+import { toSeedJson } from "../../../src/features/company/parse";
 import type { Db } from "../../../src/lib/db/client";
 import { saveCalendar } from "../../../src/lib/db/calendar";
 import { replaceFlagOverrides } from "../../../src/lib/db/flags";

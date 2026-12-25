@@ -8,10 +8,8 @@ import { PASS_REASON_MIN } from "@/features/cases/no";
 import { CLOCK_REASONS, isClockReason } from "@/features/clock/actor";
 import type { Verdict } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
-import { isProjectId } from "@/features/projects/permissions";
-import { isTemplateStepId } from "@/features/templates/library";
-import { STEP_COLUMNS } from "@/features/projects/types";
 import { hash36 } from "@/lib/utils/hash";
+import { projectPayloadProblem, type Via } from "./project-payload";
 
 /**
  * What a system actor may append. Deliberately tiny.
@@ -23,7 +21,7 @@ import { hash36 } from "@/lib/utils/hash";
  * The five project events are what a connector (Jira, in the app or through n8n, docs/INTEGRATIONS.md)
  * needs to mirror a project's steps. Never the start, done, baseline, measure, reward, stop, team,
  * lead or sync: people decide those. `project.step.edited` is allowed for the step's text only (a
- * summary changed in the other tool): see projectPayloadProblem.
+ * summary changed in the other tool): see project-payload.ts.
  */
 export const SYSTEM_EVENT_TYPES = [
   "case.handed", "case.commented",
@@ -38,9 +36,6 @@ export type SystemEventType = (typeof SYSTEM_EVENT_TYPES)[number];
  */
 export const SYNC_ONLY_EVENT_TYPES = ["project.milestone.added", "project.milestone.edited"] as const;
 export type SyncOnlyEventType = (typeof SYNC_ONLY_EVENT_TYPES)[number];
-
-/** The tools a project can link to (docs/plans/2026-10-15_idea-to-project.md, step 6). */
-const LINK_SYSTEMS = ["jira", "azure", "planner", "teams", "sharepoint", "polarion", "codebeamer", "url"] as const;
 
 /** The scopes of the old events and knowledge routes. */
 export const OLD_SCOPES = ["events:read", "events:write", "knowledge:write"] as const;
@@ -105,8 +100,8 @@ const MAX_PAYLOAD_BYTES = 16 * 1024;
  * the milestone events and change a step's milestone. A `via` in the request body is ignored, so the public API cannot
  * forge it. Default: "api".
  */
-export function parseInbound(body: unknown, idempotencyKey?: string | null, opts?: { via?: "api" | "sync" }): ParseResult {
-  const via = opts?.via === "sync" ? "sync" : "api";
+export function parseInbound(body: unknown, idempotencyKey?: string | null, opts?: { via?: Via }): ParseResult {
+  const via: Via = opts?.via === "sync" ? "sync" : "api";
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return { ok: false, error: "Body must be a JSON object." };
   }
@@ -168,90 +163,6 @@ export function parseInbound(body: unknown, idempotencyKey?: string | null, opts
     ok: true,
     event: { type: b.type as Inbound["type"], target: b.target, payload: payload as EventPayload, idempotencyKey: key },
   };
-}
-
-/** A step that is already on the board: one a person or connector minted (isProjectId), or one a template put there (t:quick-win:1:0). */
-const isStepRef = (v: unknown): v is string => isProjectId(v) || isTemplateStepId(v);
-const words = (v: unknown, max: number): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
-// Links end up as <a href> on the board, so only http(s) - never javascript: or data:.
-const webUrl = (v: unknown): v is string => typeof v === "string" && v.length <= 1000 && /^https?:\/\/[^\s]+$/i.test(v);
-
-/** What is wrong with a project event's payload, or null. The facts each sentence is built from. */
-function projectPayloadProblem(type: string, p: Record<string, unknown>, via: "api" | "sync"): string | null {
-  switch (type) {
-    case "project.step.added": {
-      if (!isProjectId(p.stepId)) return "project.step.added needs payload.stepId (letters, digits, - and _).";
-      if (!words(p.text, 500)) return "project.step.added needs payload.text (up to 500 characters).";
-      if (p.owner !== undefined && !words(p.owner, 120)) return "payload.owner must be a name.";
-      if (p.dueDay !== undefined && !Number.isInteger(p.dueDay)) return "payload.dueDay must be a whole day number.";
-      if (p.external === undefined) return null;
-      const x = p.external as Record<string, unknown> | null;
-      if (typeof x !== "object" || x === null || Array.isArray(x) || !words(x.system, 40) || !words(x.key, 100)) {
-        return "payload.external must be { system, key, url? }.";
-      }
-      return x.url === undefined || webUrl(x.url) ? null : "payload.external.url must be an http(s) address.";
-    }
-    case "project.step.moved":
-      if (!isStepRef(p.stepId)) return "project.step.moved needs payload.stepId.";
-      if (!(STEP_COLUMNS as readonly unknown[]).includes(p.to)) return `payload.to must be one of ${STEP_COLUMNS.join(", ")}.`;
-      return p.why === undefined || words(p.why, 500) ? null : "payload.why must be text.";
-    case "project.step.edited": {
-      if (!isStepRef(p.stepId)) return "project.step.edited needs payload.stepId.";
-      // Text only. Owner, due day, details and removal are people's: a connector never reassigns or deletes.
-      // The Jira sync may also set the step's milestone: a fix version changed in Jira.
-      const allowed = via === "sync" ? ["stepId", "text", "milestoneId"] : ["stepId", "text"];
-      const extra = Object.keys(p).filter((k) => !allowed.includes(k));
-      if (extra.length) return `A system actor may only change a step's ${via === "sync" ? "text and milestone" : "text"}, not ${extra.join(", ")}.`;
-      if (via === "sync" && p.milestoneId !== undefined) {
-        if (p.milestoneId !== null && !isProjectId(p.milestoneId)) return "payload.milestoneId must be a milestone id or null.";
-        if (p.text === undefined) return null;
-      }
-      return words(p.text, 500) ? null : "project.step.edited needs payload.text (up to 500 characters).";
-    }
-    case "project.linked":
-      if (!(LINK_SYSTEMS as readonly unknown[]).includes(p.system)) return `payload.system must be one of ${LINK_SYSTEMS.join(", ")}.`;
-      if (!webUrl(p.url)) return "project.linked needs payload.url, an http(s) address.";
-      if (p.key !== undefined && !words(p.key, 100)) return "payload.key must be text.";
-      return p.stepId === undefined || isStepRef(p.stepId) ? null : "payload.stepId is not a step id.";
-    case "project.milestone.added":
-    case "project.milestone.edited":
-      return milestoneProblem(type, p);
-    case "project.commented":
-      return words(p.text, 2000) ? null : "project.commented needs payload.text (up to 2000 characters).";
-    default:
-      return null;
-  }
-}
-
-const FIELDS_ADDED = ["milestoneId", "title", "startDay", "dueDay", "note", "external", "sync"];
-const FIELDS_EDITED = ["milestoneId", "title", "startDay", "dueDay", "note", "shipped", "removed", "external", "sync"];
-
-/** What is wrong with a milestone event the sync sends, or null. Shape only; the state is checked in maySystemAppend. */
-function milestoneProblem(type: string, p: Record<string, unknown>): string | null {
-  const added = type === "project.milestone.added";
-  const extra = Object.keys(p).filter((k) => !(added ? FIELDS_ADDED : FIELDS_EDITED).includes(k));
-  if (extra.length) return `${type} may not carry ${extra.join(", ")}.`;
-  if (!isProjectId(p.milestoneId)) return `${type} needs payload.milestoneId (letters, digits, - and _, up to 64).`;
-  if (added ? !words(p.title, 80) : p.title !== undefined && !words(p.title, 80)) return "payload.title must be 1-80 characters.";
-  if (added ? !Number.isInteger(p.dueDay) : p.dueDay !== undefined && !Number.isInteger(p.dueDay)) return "payload.dueDay must be a whole day number.";
-  if (p.startDay !== undefined && p.startDay !== null && !Number.isInteger(p.startDay)) return "payload.startDay must be a whole day number or null.";
-  if (typeof p.startDay === "number" && typeof p.dueDay === "number" && p.startDay > p.dueDay) return "payload.startDay may not be after payload.dueDay.";
-  if (p.note !== undefined && (typeof p.note !== "string" || p.note.length > 1000)) return "payload.note must be text of up to 1000 characters.";
-  if (p.shipped !== undefined && typeof p.shipped !== "boolean") return "payload.shipped must be true or false.";
-  if (p.removed !== undefined && typeof p.removed !== "boolean") return "payload.removed must be true or false.";
-  if (p.external !== undefined) {
-    const x = p.external as Record<string, unknown> | null;
-    if (typeof x !== "object" || x === null || Array.isArray(x) || x.system !== "jira" || !words(x.key, 100) || !webUrl(x.url) || (x.mode !== "owned" && x.mode !== "imported")) {
-      return 'payload.external must be { system: "jira", key, url, mode: "owned" | "imported" }.';
-    }
-  }
-  if (p.sync !== undefined && p.sync !== null) {
-    const y = p.sync as Record<string, unknown>;
-    if (typeof y !== "object" || Array.isArray(y) || (y.state !== "pending" && y.state !== "failed") || !(["create", "update", "archive", "fixVersion"] as unknown[]).includes(y.op) || (y.why !== undefined && !words(y.why, 300))) {
-      return 'payload.sync must be { state: "pending" | "failed", op, why? } or null.';
-    }
-  }
-  return null;
 }
 
 /**

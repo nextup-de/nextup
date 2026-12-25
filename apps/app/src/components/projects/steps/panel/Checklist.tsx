@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { newId } from "@/features/cases/events";
 import { checkEvent, type CheckPress } from "@/features/projects/step-panel";
 import type { ReducedProject, Step } from "@/features/projects/types";
@@ -10,7 +10,7 @@ import { useRights, useSend } from "../../parts";
 import styles from "./Panel.module.css";
 
 export function Checklist({ p, step }: { p: ReducedProject; step: Step }) {
-  const { act } = useDemo();
+  const act = useAct();
   const send = useSend(p);
   const rights = useRights(p);
   const t = useT();

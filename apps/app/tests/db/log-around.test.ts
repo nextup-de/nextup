@@ -3,8 +3,8 @@
 // baselines and measures, the clock's deadline facts) plus one case that joins a project another case opened.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reduce, type State } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import { seedFor } from "@/server/company-seed";
+import type { Seed } from "@/features/company/types";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow, loadLog, loadLogAround } from "@/lib/db/events";
 import { generateMusterwerk } from "../../prisma/generators/musterwerk";

@@ -2,13 +2,8 @@
 // line to the raiser. Title, template, team, goal, baseline and first steps belong to the draft. Pure: what the
 // yes sheet, the demo shortcut and the Teams card all send, so the three write the same event.
 import { newId, type EventPayload } from "@/features/cases/events";
+import { RAISER_NOTE_MAX, type AcceptPerson } from "@/features/cases/events/case";
 import type { ReducedProject } from "./types";
-
-/** The raiser line is one short line (the rules refuse more). */
-export const RAISER_NOTE_MAX = 300;
-
-/** A person by user id, with the label that rides along on the event. */
-export type AcceptPerson = { userId: string | null; name: string };
 
 export type AcceptInput = {
   /** The case's title: the draft starts under it. */

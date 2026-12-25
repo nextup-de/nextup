@@ -2,7 +2,7 @@
 // in the same transaction. A refused raise leaves the draft open and editable; a published draft always has its case.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { addTurns, createDraft } from "@/lib/db/ideas";

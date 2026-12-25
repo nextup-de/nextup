@@ -1,6 +1,6 @@
 "use client";
 // Activity in the card style of the redesign: what was said and what happened, newest first, under day headers.
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -8,7 +8,7 @@ import { useActivity, type FeedItem } from "../../useActivity";
 import styles from "./Team.module.css";
 
 export function Activity({ p }: { p: ReducedProject }) {
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   const { shown, summary, moreLabel, toggleMore, text, setText, submit } = useActivity(p);
   const days = shown.reduce<{ day: number; items: FeedItem[] }[]>((acc, x) => {

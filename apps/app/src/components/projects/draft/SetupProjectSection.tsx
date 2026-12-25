@@ -1,14 +1,14 @@
 "use client";
 // The Set up window's first section: the draft's name and its start day (SetupDialog).
 import { START_MOVE_DAYS } from "@/features/projects/permissions";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import styles from "./SetupDialog.module.css";
 import type { SetupState } from "./useSetupDialog";
 
 export function SetupProjectSection({ p, s }: { p: ReducedProject; s: SetupState }) {
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   const t = useT();
   const { mayName, mayStart, title, setTitle, startIso, setStartIso, why, setWhy, startDay, days, moved, startBad, isoOf, change } = s;
   return (

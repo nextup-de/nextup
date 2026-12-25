@@ -1,7 +1,7 @@
 "use client";
 // The reward by the company's own rule, once one is due: recorded by a manager, then claimed by the raiser.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { Pill } from "@/components/dashboard/shared/primitives";
 import { Fold } from "@/components/ui/elements";
 import { suggestedReward } from "@/features/loop/rules";
@@ -14,8 +14,10 @@ import { num } from "./measureInput";
 import styles from "./Projects.module.css";
 
 export function RewardPanel({ p }: { p: ReducedProject }) {
-  const ctx = useDemo();
-  const { act, S, f, persona, actorUserId } = ctx;
+  const viewer = useViewer();
+  const { persona, actorUserId } = viewer;
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const r = useRights(p);
@@ -35,7 +37,7 @@ export function RewardPanel({ p }: { p: ReducedProject }) {
   const handle = persona.who.handle;
   const anon = handle !== null && actorUserId !== null && p.authorUserIds.includes(actorUserId);
   // While a reward is due, recognition is due by a date: the one due line.
-  const recognitionDay = measureView(p, S, idViewerOf(ctx), S.day).recognitionDueDay;
+  const recognitionDay = measureView(p, S, idViewerOf(viewer), S.day).recognitionDueDay;
   const record = (e: React.FormEvent) => {
     e.preventDefault();
     send("project.rewarded", {}, () => act.project.reward(p.id, rule.kind, shownAmount ?? undefined, note.trim() || undefined));

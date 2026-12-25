@@ -1,7 +1,7 @@
 "use client";
 // The state of the open step's panel, what it sends, and how the keyboard and the focus behave in it.
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { keepTabInside } from "@/components/ui/dialogKeys";
 import type { ReducedProject, Step, StepColumn } from "@/features/projects/types";
 import { useRights, useSend } from "../../parts";
@@ -9,7 +9,7 @@ import { useRights, useSend } from "../../parts";
 export type StepPanelState = ReturnType<typeof useStepPanel>;
 
 export function useStepPanel(p: ReducedProject, step: Step, panel: RefObject<HTMLDivElement | null>, onClose: () => void) {
-  const { act } = useDemo();
+  const act = useAct();
   const rights = useRights(p);
   const send = useSend(p);
   const [openMenu, setOpenMenu] = useState<"status" | "actions" | null>(null);

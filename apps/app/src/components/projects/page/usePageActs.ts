@@ -1,5 +1,5 @@
 "use client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { PageChange, PageInput, ToolChange } from "@/components/workspace/acts/project-acts";
 import { newId, type EventPayload } from "@/features/cases/events";
 import type { ReducedProject, ToolKind } from "@/features/projects/types";
@@ -9,7 +9,7 @@ export type PageActOutcome = { ok: true } | { ok: false; error: string };
 
 /** Like useSend, but returns the refusal to the control that sent the change. */
 export function usePageActs(p: ReducedProject) {
-  const { act } = useDemo();
+  const act = useAct();
   const { check } = useRights(p);
   const page = act.project.page;
   const send = async (type: string, payload: EventPayload, go: () => unknown): Promise<PageActOutcome> => {

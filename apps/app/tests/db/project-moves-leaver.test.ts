@@ -6,7 +6,7 @@ import type { DirectoryEntry, DirectoryPage } from "@nextup/contracts/public";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { applyDirectoryDelta, deactivateUser } from "@/server/directory/apply";
 import { appendEventRow } from "@/lib/db/events";

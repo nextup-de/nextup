@@ -4,7 +4,7 @@ import ui from "./ui.module.css";
 
 export type Tone = "accent" | "ink" | "ok" | "grey" | "soft" | "ghost" | "none" | "purple";
 
-// Status pill tone, as the legacy statusStyle() decided it.
+// Status pill tone.
 // The words are the data's own (English) status values; statusText shows them in the reader's language.
 const STATUS_TONE: Record<string, Tone> = {
   "Awaiting decision": "accent", Sent: "accent", "Question for you": "accent",
@@ -22,7 +22,6 @@ const WORD_KEY: Record<string, MessageKey> = {
   "As promised": "dashboard.wordAsPromised", "Beat it": "dashboard.verdictBeatIt", Short: "dashboard.verdictShort", Running: "dashboard.wordRunning",
 };
 export const wordText = (t: T, word: string): string => (WORD_KEY[word] ? t(WORD_KEY[word]) : word);
-export const reasonTone = (r: string): Tone => (r === "wrong department" || r === "not responsible" ? "accent" : "soft");
 
 export function Pill({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return <span className={[ui.pill, className].filter(Boolean).join(" ")} data-tone={tone}>{children}</span>;

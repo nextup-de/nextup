@@ -7,9 +7,10 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { DEFAULT_CALENDAR, DEMO_CLOCK, type ClockSpec } from "@/features/clock";
 import { DUE_KINDS, dueNow, type Due, type DueKind, type SeatAbove } from "@/features/clock/due";
-import { BLOCKED_DAYS_DEFAULT, hasProjectFact, projectDues, projectIdemKey, QUIET_DAYS, STALLED_DAYS, UPDATE_REMIND_DAYS, VACANT_DAYS } from "@/features/clock/kinds/project";
+import { hasProjectFact, projectDues, projectIdemKey, QUIET_DAYS, STALLED_DAYS, UPDATE_REMIND_DAYS, VACANT_DAYS } from "@/features/clock/kinds/project";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
+import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import { checkInDayOf } from "@/features/projects/rhythm";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import { clockDuePayload } from "@/server/scheduler/writers/shared";
@@ -93,8 +94,8 @@ describe("MOV clock", () => {
 
   it("a blocked step tells the lead after blocked_days, counted from the release day when the block is older, once per block", () => {
     const s = running({ steps: [step("s1", { column: "blocked", movedDay: 30, why: "waiting for parts" })] });
-    expect(of(s, 30 + BLOCKED_DAYS_DEFAULT - 1, "blocked")).toEqual([]);
-    expect(brief(of(s, 30 + BLOCKED_DAYS_DEFAULT, "blocked"))).toEqual([{ kind: "blocked", dueDay: 33, stepId: "s1", userId: "u_lb" }]);
+    expect(of(s, 30 + LOOP_DEFAULTS.blockedDays - 1, "blocked")).toEqual([]);
+    expect(brief(of(s, 30 + LOOP_DEFAULTS.blockedDays, "blocked"))).toEqual([{ kind: "blocked", dueDay: 33, stepId: "s1", userId: "u_lb" }]);
     expect(of(running({ steps: [step("s1", { column: "blocked", movedDay: 30 })] }, [], { blockedDays: 5 }), 34, "blocked")).toEqual([]);
     expect(of(running({ steps: [step("s1", { column: "blocked", movedDay: 30 })] }, [], { blockedDays: 5 }), 35, "blocked")).toHaveLength(1);
     // blocked from before the release day: the count starts there

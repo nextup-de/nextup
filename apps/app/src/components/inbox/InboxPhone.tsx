@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { IdeaDetail } from "@/components/dashboard/leader/IdeaDetail";
 import { FeedCard } from "@/components/cases/FeedCard";
 import { HistoryCard } from "@/components/cases/HistoryCard";
@@ -25,7 +25,7 @@ type Props = {
 export function InboxPhone({ walk, cid, detail, openCase, pick, onClose }: Props) {
   const t = useT();
   const router = useRouter();
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   // Paper "Phone · Inbox idea": a bar on top - back to the Inbox, where this idea stands among those to review, and up and down to the next.
   const at = walk.findIndex((w) => w.id === cid);
   const go = (w: (typeof walk)[number] | undefined) => { if (w) { if (w.inPlace) pick(w.id); else router.push(href(w.href)); } };

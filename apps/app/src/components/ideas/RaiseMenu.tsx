@@ -6,7 +6,7 @@
 // Props in; the visibility choice waits in raisePreview.ts and goes with the case when it is raised.
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Dept, OrgPerson } from "@/features/demo/types";
+import type { Dept, OrgPerson } from "@/features/company/types";
 import { useLocale, useT } from "@/i18n/client";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
 import { RAISE_ACTIONS } from "@/features/ideas/raise-actions";

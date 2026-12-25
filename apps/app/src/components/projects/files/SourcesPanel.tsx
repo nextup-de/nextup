@@ -1,11 +1,11 @@
 "use client";
 // What the project grew from, in the Files page's Sources sheet (frame 7.2): the files raised with its ideas and
 // problems, and the links back to them. Before the gear this stacked under the file browser (FilesTool).
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { extOf } from "@/features/ideas/brief";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { loadRaised } from "@/components/ideas/raised";
+import { loadRaised } from "@/components/workspace/raised";
 import { loadShots } from "@/lib/shots";
 import { FilesPanel } from "../ProjectOrigin";
 import s from "../hub/content/content.module.css";
@@ -13,7 +13,7 @@ import styles from "../Projects.module.css";
 
 /** The files raised with the project's sources: brief attachments and screenshots, with who raised them and when. */
 export function useRaisedFiles(p: ReducedProject) {
-  const { S, seed, tenant, f } = useDemo();
+  const { S, seed, tenant, f } = useWorkspace();
   const briefs = { ...seed.briefs, ...loadRaised(tenant.slug) };
   return p.sources.flatMap((id) => {
     const source = S.cases.find((c) => c.id === id);

@@ -1,7 +1,6 @@
 // Shared types and constants of the MET plan (wait ledger, dashboards, pilot report). Types only; no logic.
 
-/** Every unit or role result is hidden below this many active people. */
-export const MIN_GROUP = 5;
+export { MIN_GROUP } from "@/lib/utils/min-group";
 
 /** Day numbers, inclusive on both ends. */
 export type Period = { from: number; to: number };

@@ -5,9 +5,9 @@
 // components/ideas/Raise.tsx); the author's own copy is the last look's Export (RaiseExport.tsx). Pure.
 import { stripTags } from "@/features/assist/check";
 import type { Turn } from "@/features/assist/draft";
-import type { Dept, OrgPerson } from "@/features/demo/types";
+import type { Dept, OrgPerson } from "@/features/company/types";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
-import type { Source, WrittenBrief } from "./brief";
+import type { Source, WrittenBrief } from "@/features/company/written-brief";
 import type { CompanyFact } from "./company-read";
 import { type Advice, type AdviceId, type Dial, type DialKey, levelOf, splitUpdate } from "./raise";
 import { wordsUpTo } from "@/lib/utils/text";

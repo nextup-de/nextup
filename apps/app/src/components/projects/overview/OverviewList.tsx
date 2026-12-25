@@ -1,9 +1,9 @@
 "use client";
-// The Projects Overview (Paper "Overview · final + interactions", A list and B grid): every idea still moving and every
-// project this person may see, in one list. Pills (All, Ideas, Projects, Your move - kept in the address as ?show=),
+// The Projects Overview (Paper "Overview · final + interactions", A list and B grid): every project this person
+// may see, in one list. Pills (All, Your move - kept in the address as ?show=),
 // search, a sort from the column headers, list or grid (remembered per browser), and per item a ⋯ menu, a status chip
 // that explains itself and the person on the desk. The items are facts from features/overview/items; this draws them.
-// Remind and Follow are stand-ins until their events exist (overviewListPrefs.ts, OVERVIEW-LIST-FOR-KEVIN.txt).
+// Remind and Follow are stand-ins: they are only noted in this browser and nobody is told (overviewListPrefs.ts says what is missing).
 import { SHOWS, type OverviewItem } from "@/features/overview/items";
 import { useT } from "@/i18n/client";
 import { NoMatch } from "./NoMatch";
@@ -22,8 +22,7 @@ export function OverviewList({ items }: { items: OverviewItem[] }) {
 
   const footer = q ? t("projects.ovFooterSearch", { count: shown.length, q })
     : person ? t("projects.ovFooterPerson", { shown: shown.length, total: items.length, name: person })
-    : show === "move" ? t("projects.ovFooterMove", { shown: shown.length, total: items.length })
-    : show !== "all" ? t("projects.ovFooterShown", { shown: shown.length, total: items.length }) : null;
+    : show === "move" ? t("projects.ovFooterMove", { shown: shown.length, total: items.length }) : null;
   const reset = q ? { label: t("projects.ovClearSearch"), go: () => setQ("") } : { label: t("projects.ovShowAll"), go: () => { setPerson(null); setShow("all"); } };
 
   return (
@@ -31,7 +30,7 @@ export function OverviewList({ items }: { items: OverviewItem[] }) {
       {/* One row of controls (DESIGN_RULES §1, §9): no heading that repeats the area, and no "New idea" under Projects (§8). */}
       <div className={s.filters}>
         <div className={s.pills} role="tablist" aria-label={t("projects.ovTitle")}>
-          {SHOWS.filter((k) => k !== "ideas" && k !== "projects").map((k) => ( // projects only: All and Your move
+          {SHOWS.map((k) => (
             <button key={k} type="button" role="tab" aria-selected={show === k} className={s.pill} onClick={() => setShow(k)}>
               {t(("projects.ovShow_" + k) as "projects.ovShow_all")} <span className={s.pillCount} data-move={k === "move" && counts.move > 0 ? "true" : undefined}>{counts[k]}</span>
             </button>

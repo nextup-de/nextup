@@ -5,7 +5,7 @@ import { noCategoryOf, noReasonOf } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { DayFmt } from "@/features/cases/rows";
 import { projectOfCase } from "@/features/projects/selectors";
-import type { SeedRole } from "./types";
+import type { SeedRole } from "@/features/company/types";
 
 type Filters = { period: DecisionPeriod; answer: "" | "yes" | "no"; project: "" | "with" | "without"; q: string };
 

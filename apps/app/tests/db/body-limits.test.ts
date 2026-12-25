@@ -6,6 +6,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-real-ip":
 
 import { POST as postAssist } from "@/app/api/[company]/assist/route";
 import { POST as postIdeaTurn } from "@/app/api/[company]/ideas/turn/route";
+import { POST as postRelay } from "@/app/api/[company]/ingest/[...path]/route";
 import { POST as postJira } from "@/app/api/[company]/integrations/jira/webhook/route";
 import { POST as postTeams } from "@/app/api/[company]/teams/messages/route";
 import { POST as postClientError } from "@/app/api/client-errors/route";
@@ -19,6 +20,7 @@ const db = getDb();
 const SLUG = "body-limits";
 const ctx = { params: Promise.resolve({ company: SLUG }) };
 const CHUNK = 4096;
+const upstream = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("{}"));
 
 /** Valid JSON of `size` bytes in chunks and without a length; `pulled` counts the chunks the route asked for. */
 function chunked(size: number, headers: Record<string, string> = {}) {
@@ -42,12 +44,15 @@ const ROUTES: Route[] = [
   { name: "an idea turn", max: BODY_MAX.ideaTurn, post: (r) => postIdeaTurn(r, ctx), under: 400 },
   { name: "the assistant", max: BODY_MAX.assist, post: (r) => postAssist(r, ctx), under: 400 },
   { name: "browser errors", max: CLIENT_REPORT_MAX_BYTES, headers: { "sec-fetch-site": "same-origin" }, post: postClientError, under: 400 },
+  { name: "the analytics relay", max: BODY_MAX.relay, post: (r) => postRelay(r, { params: Promise.resolve({ company: SLUG, path: ["e"] }) }), under: 200 },
   { name: "pilot requests", max: BODY_MAX.pilot, headers: { authorization: "Bearer intake" }, post: postPilot, under: 422 },
 ];
 
 beforeAll(async () => {
   vi.stubEnv("PILOT_INTAKE_TOKEN", "intake");
   vi.stubEnv("AUTH_SECRET", "");
+  vi.stubEnv("POSTHOG_KEY", "phc_test");
+  vi.stubGlobal("fetch", upstream); // PostHog, which the relay asks
   await db.company.deleteMany({ where: { slug: SLUG } });
   await db.company.create({ data: { slug: SLUG, name: "Limits", seedJson: {} } });
 });
@@ -56,6 +61,7 @@ beforeEach(async () => {
 });
 afterAll(async () => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   await db.rateCounter.deleteMany({});
   await db.company.deleteMany({ where: { slug: SLUG } });
   await db.$disconnect();
@@ -71,4 +77,16 @@ describe.each(ROUTES)("a chunked body to $name", ({ max, headers, post, under })
   it("under the limit is read and answered as before", async () => {
     expect((await post(chunked(max - 100, headers).request)).status).toBe(under);
   });
+});
+
+it("the analytics relay passes a compressed body on byte for byte, and nothing of one over the limit", async () => {
+  const bytes = Uint8Array.from({ length: 3000 }, (_, i) => (i * 7) % 256); // no valid text
+  const relay = (body: BodyInit) =>
+    postRelay(new Request("http://localhost:3000/api", { method: "POST", body, headers: { "content-type": "text/plain" } }), { params: Promise.resolve({ company: SLUG, path: ["s"] }) });
+  upstream.mockClear();
+  expect((await relay(bytes)).status).toBe(200);
+  expect(Buffer.from(upstream.mock.calls[0][1].body as Uint8Array).equals(Buffer.from(bytes))).toBe(true);
+  upstream.mockClear();
+  expect((await relay(new Uint8Array(BODY_MAX.relay + 1))).status).toBe(413);
+  expect(upstream).not.toHaveBeenCalled();
 });

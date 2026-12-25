@@ -2,7 +2,7 @@
 // The weekly update: from the check-in day the lead finds the offline draft built from the board since the previous
 // check-in, edits it and sends it as one project.update; the latest update stays below. No model is asked.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { Fold } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import type { CaseEvent } from "@/features/cases/events";
@@ -21,7 +21,7 @@ export function isAiDrafted(p: Pick<ReducedProject, "latestUpdate" | "history">)
 
 /** `folded`: on the Overview it is one line that opens (DESIGN_RULES §9): ready to send, or when the last one went. */
 export function WeeklyUpdate({ p, folded = false }: { p: ReducedProject; folded?: boolean }) {
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   const v = useMoveView(p);
   const latest = p.latestUpdate;
@@ -45,7 +45,7 @@ export function WeeklyUpdate({ p, folded = false }: { p: ReducedProject; folded?
 }
 
 function UpdateForm({ p, week, draft }: { p: ReducedProject; week: number; draft: string }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const [text, setText] = useState(draft);
@@ -63,7 +63,7 @@ function UpdateForm({ p, week, draft }: { p: ReducedProject; week: number; draft
 }
 
 function LatestUpdate({ text, day, ai }: { text: string; day: number; ai: boolean }) {
-  const { f } = useDemo();
+  const { f } = useWorkspace();
   const t = useT();
   return (
     <div className={styles.stack} data-testid="latest-update">

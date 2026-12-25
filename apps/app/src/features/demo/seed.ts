@@ -1,4 +1,4 @@
-// The demo company's seed - a 1:1 port of legacy/demo/js/data.js. Nothing here changes at
+// The demo company's seed. Nothing here changes at
 // runtime: what happens in the browser is an event (features/cases/events.ts) and the page renders
 // reduce(seed, events). Rows may carry `seedEvents` - history that happened before day 0.
 //
@@ -9,11 +9,12 @@
 // Linking rules: idea.problem -> problem.id; problem.ideas -> [idea.id]; case.routeId -> route.id;
 // signal.by / proposedBy / members[].name are the names the contributors list counts.
 import { DEMO_CLOCK } from "@/features/clock";
+import { VIEWS } from "@/features/company/empty";
 import type { SeedProject } from "@/features/projects/types";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
 import type {
-  Buddy, Dept, Idea, Initiative, Ledger, Metrics, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase, Stall, ViewCopy, WaitingOn,
-} from "./types";
+  Buddy, Dept, Idea, Initiative, Ledger, Metrics, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase, Stall, WaitingOn,
+} from "@/features/company/types";
 
 // The two promises the whole page is built around: days to a first answer,
 // and days after launch until the outcome is measured. Change them here only.
@@ -185,7 +186,7 @@ export const OUTCOMES: Outcome[] = [
 ];
 
 // ── Roles ────────────────────────────────────────────────────────────────
-// Three roles, three home screens (PRODUCT_CONCEPT_ORG_OS.md §8):
+// Three roles, three home screens:
 //   employee  → "what happened to what I sent" + one field to raise something
 //   lead      → "one list: open items addressed to me, sorted by age, one action each"
 //   manager   → the ledger: what is waiting, how the system moves, what it costs
@@ -202,7 +203,7 @@ export const ROLES: RolePersona[] = [
 // so a case can be followed from desk to desk (dev panel → "inbox of") and never leaves view.
 export const LEADERS: string[] = ['T. Vogel', 'M. Roth', 'H. Sander'];
 
-// The routing table (PRODUCT_CONCEPT_ORG_OS.md §19): recurring request type →
+// The routing table: recurring request type →
 // owning role · deputy · buddy in the neighbouring department. Filled in once
 // by a department head. The intake box matches typed text against `keys` and
 // *proposes* the row — it never decides (§11.2). Owner and deputy are always
@@ -243,7 +244,7 @@ export const ROUTES: Route[] = [
 // day 0 (today); age is derived. `reason` is the stall reason the system
 // *proposes* for why it is still open (the four from board 2: triage · no
 // time · wrong department · not responsible). `seedEvents` is history that
-// already happened — see js/store.js for the event types.
+// already happened — see features/cases/events.ts for the event types.
 export const CASES: SeedCase[] = [
   // ── open, addressed to T. Vogel (the team leader persona) ──
   { id: 'c1', title: 'Rework on the 4-series housing is back — new batch of castings', from: 'Anonymous #2210', fromDept: 'Production, Line 2',
@@ -312,7 +313,7 @@ const STALL: Stall[] = [
   { reason: 'Is it important', days: 8, share: 0.13, note: 'the receiver could not rank it against their own work' }
 ];
 
-// The two December numbers (CONCEPT_CHECK_SEP13.md §4.1, step 5).
+// The two December numbers.
 const LEDGER: Ledger = {
   firstAnswer: '26 h', firstAnswerWas: 'was 9 d', withinPromise: '84%', withinPromiseWas: 'was 31%',
   escalated: 9, handedOver: 7, overrides: '6 of 54', overridesNote: 'proposed owners were overruled — the map is right 9 times in 10'
@@ -341,16 +342,6 @@ const METRICS: Metrics = {
   you: { medianWait: '2 d' },
   // Team leader → inbox stats.
   lead: { medianAnswer: '2 d', withinPromise: '10 / 12' }
-};
-
-const VIEWS: Record<string, ViewCopy> = {
-  mine: { title: 'What happened to what you sent', sub: 'Every problem or idea you raised, who is answering it, when they owe you that answer, and what it changed once it shipped.' },
-  inbox: { title: 'Inbox', sub: '' },
-  overview: { title: 'Overview', sub: '' },
-  problems: { title: 'Problems named by employees', sub: 'Root problems clustered from {signals} signals. People choose whether to sign their name.' },
-  ideas: { title: 'Ideas from the organisation', sub: 'Each idea is tagged on three case criteria — strategic fit, urgency and the manager KPI it moves. No score, no ranking of people.' },
-  network: { title: 'Collaboration across departments', sub: 'Every project, the people on it, and where in the company it is waiting. Click a project or a person.' },
-  progress: { title: 'Does the system actually move', sub: 'Twelve months of flow, where ideas stall, and whether people got an answer.' }
 };
 
 // ── Projects (docs/plans/2026-10-15_idea-to-project.md) ─────────────────

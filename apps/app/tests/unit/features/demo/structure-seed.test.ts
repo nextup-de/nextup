@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
 import { BUDDIES, DEPTS, LEADERS, PEOPLE, ROLES, ROUTES, SEED } from "@/features/demo/seed";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { NO_KNOWLEDGE, rowsFromSeed, structureSeed } from "@/features/knowledge";

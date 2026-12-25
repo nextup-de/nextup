@@ -5,6 +5,7 @@ import { actorOf } from "@/components/projects/parts";
 import { diffWords, type DiffPart } from "@/features/cases/diff";
 import { mayAppend } from "@/features/cases/permissions";
 import type { ReducedCase, Version } from "@/features/cases/reducer";
+import { readableLines } from "@/features/ideas/prompts";
 import { useLocale, useT } from "@/i18n/client";
 import styles from "./IdeaSide.module.css";
 
@@ -26,7 +27,7 @@ export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: numb
   }, [onClose]);
   const a = c.versions[left - 1], b = c.versions[right - 1];
   if (!a || !b) return null;
-  const titles = diffWords(a.title, b.title), bodies = diffWords(a.body, b.body);
+  const titles = diffWords(a.title, b.title), bodies = diffWords(readableLines(a.body), readableLines(b.body));
   const changed = [a.title !== b.title && t("inbox.sidePartTitle"), a.body !== b.body && t("inbox.sidePartText")].filter((x): x is string => typeof x === "string");
   // Restoring saves the older one as the next version; only who may revise the idea, and never the version that is already current.
   const mayRestore = left !== n && mayAppend(actorOf(viewer), { type: "case.revised", target: c.id, payload: { body: a.body } }, S, locale).ok;

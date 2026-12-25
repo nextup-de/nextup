@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useLook } from "@/components/workspace/contexts";
 import type { ReducedProject, Step, StepWaitingOnInput } from "@/features/projects/types";
 import { blockedValid } from "@/features/projects/step-panel";
 import { useT } from "@/i18n/client";
@@ -12,9 +12,9 @@ import styles from "./panel/Panel.module.css";
 export function MarkBlockedForm({ p, step, onDone, onCancel }: {
   p: ReducedProject; step: Step; onDone: () => void; onCancel: () => void;
 }) {
-  const ctx = useDemo();
-  const { act } = ctx;
-  const people = panelPeople(ctx);
+  const look = useLook();
+  const act = useAct();
+  const people = panelPeople(look);
   const send = useSend(p);
   const t = useT();
   const id = useId();

@@ -22,9 +22,10 @@ import {
   SYSTEM_ACTOR,
   hasScope,
 } from "@/features/integrations";
+import { isBetweenTwo } from "@/features/cases/between-two";
 import { cursorOf, logFromRows, needsProjectsFlag } from "@/features/cases/persist";
 import { reduce } from "@/features/cases/reducer";
-import { seedFor } from "@/features/demo";
+import { seedFor } from "@/server/company-seed";
 import { isEnabled } from "@/server/flags";
 import { BODY_MAX, readJson } from "@/server/request-body";
 import { RULES } from "@/server/throttle";
@@ -77,9 +78,10 @@ export async function GET(request: Request, { params }: Ctx) {
   const rows = await eventsAfter(row.id, since, limit);
 
   await markTokenUsed(auth.token.id, auth.token.companyId);
-  // A case whose raiser chose who sees it stays inside the app. The cursor still moves past its events.
+  // A case whose raiser chose who sees it stays inside the app, and so does a conversation between two people: a token is
+  // neither of them. The cursor still moves past their events.
   const closed = await closedTargets(row.id);
-  const open = rows.filter((r) => !(r.targetId && closed.has(r.targetId)));
+  const open = rows.filter((r) => !(r.targetId && closed.has(r.targetId)) && !isBetweenTwo(r));
   // The user id only finds the pseudonym: it does not go out.
   const named = (await relabelRows(row.id, open)).map((r) => ({ ...r, actorUserId: null }));
   const log = logFromRows(named, row.demoDay);

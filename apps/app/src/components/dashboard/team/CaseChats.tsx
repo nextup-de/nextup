@@ -10,6 +10,7 @@ import type { ReducedCase } from "@/features/cases/reducer";
 import type { DashRow } from "@/features/cases/rows";
 import { chatsSeen, commentsOn } from "@/features/cases/selectors";
 import { deskThread } from "@/features/cases/thread";
+import { readableLines } from "@/features/ideas/prompts";
 import { OverviewChats, type OverviewChatsProps } from "./OverviewChats";
 import type { MessageDelivery } from "./useMessageDelivery";
 
@@ -50,14 +51,14 @@ export function CaseChats({ c, row, yourMove, talk, canAnswer, feed, messages, p
           aside: stepSub(cv.step),
           opening: {
             line: t("team.chatsStepStarted", { by: cv.step.by }), day: cv.step.day,
-            card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: c.body, by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
+            card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: readableLines(c.body), by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
           },
         } : {
           // A conversation someone started about the idea: the idea went along as its first message (Paper "Messages · interactions" 8).
           aside: t("team.chatsWith"),
           opening: {
             line: cv.lines[0]?.byUserId === me.userId ? t("team.chatsYouStarted") : t("team.chatsStartedBy", { by: cv.lines[0]?.by ?? cv.name }), day: cv.lines[0]?.day ?? 0,
-            card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: c.body, by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
+            card: { kicker: t("team.chatsIdeaVersion", { v: c.versions.length }), title: c.title, text: readableLines(c.body), by: [c.from, c.fromDept].filter(Boolean).join(" · "), href: ideaPath + "?id=" + encodeURIComponent(c.id) },
           },
         }),
         onSend: (text: string, via?: "teams" | "mail") => (cv.kind === "step" ? act.stepComment(c.id, cv.step.id, text, via) : act.talk(c.id, cv.userId, text, via)),

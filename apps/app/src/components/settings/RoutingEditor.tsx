@@ -22,23 +22,20 @@ import r from "./RoutingEditor.module.css";
 export { KeywordInput } from "./KeywordInput";
 
 /** `approvals`: the company's review settings; without it the triage role and the review column are not shown. */
-type Props = { slug: string; knowledge: Knowledge; demo?: boolean; showHead?: boolean; approvals?: ApprovalConfig };
+type Props = { slug: string; knowledge: Knowledge; demo?: boolean; approvals?: ApprovalConfig };
 
-export function RoutingEditor({ slug, knowledge: k, demo, showHead = true, approvals }: Props) {
+export function RoutingEditor({ slug, knowledge: k, demo, approvals }: Props) {
   const t = useT();
   const v = useRoutingEditor({ slug, knowledge: k });
   const { error, open, deleting, rules, openDrawer } = v;
   const sum = routingSummary(k);
-  const addButton = <button type="button" className={s.save} onClick={() => openDrawer("new")} data-testid="settings-routing-open-new">{t("settingsOrg.addRoute")}</button>;
 
   return (
     <div className={s.page} data-testid="settings-routing">
-      {showHead ? (
-        <div className={s.headRow}>
-          <SettingsHead title={t("settingsOrg.routingTitle")} lede={t("settingsOrg.routeSummary", { routes: String(sum.routes), vacant: String(sum.vacantOwners), noDeputy: String(sum.noDeputy) })} />
-          {addButton}
-        </div>
-      ) : <div className={r.inlineAdd}>{addButton}</div>}
+      <div className={s.headRow}>
+        <SettingsHead title={t("settingsOrg.routingTitle")} lede={t("settingsOrg.routeSummary", { routes: String(sum.routes), vacant: String(sum.vacantOwners), noDeputy: String(sum.noDeputy) })} />
+        <button type="button" className={s.save} onClick={() => openDrawer("new")} data-testid="settings-routing-open-new">{t("settingsOrg.addRoute")}</button>
+      </div>
       {demo ? <p className={s.cardHint} data-testid="settings-demo-note">{t("settingsCompany.demoData")}</p> : null}
       {error && !open ? <p className={s.fieldError} role="alert" data-testid="settings-routing-error">{t(error)}</p> : null}
 

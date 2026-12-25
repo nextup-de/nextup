@@ -46,7 +46,7 @@ export function OpenCase({ c, ideaProps, chats, pop, pageParam, ideaPages, inPag
                   <OverviewIdea key={c.id} {...ideaProps} />
                   {/* The idea's one page (Kevin, 16 Nov 2026): under the card, what only the case view had - the approval line,
                       routing, cost and the history. */}
-                  <CaseDetailView key={"case-" + c.id} caseId={c.id} raiserInactive={raiserInactive} embedded />
+                  <CaseDetailView key={"case-" + c.id} caseId={c.id} raiserInactive={raiserInactive} />
                   <CasePlanPanel caseId={c.id} />
                 </div>
                 <aside className={s.ideaSide}><IdeaMove key={"move-" + c.id} c={c} desk={deskItem} /></aside>

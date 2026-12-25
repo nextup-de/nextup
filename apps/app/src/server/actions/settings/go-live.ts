@@ -3,7 +3,7 @@
 // never the form's. The checks run again on the server before a move: the page's last result is not trusted.
 // A refusal is a reason, not a text: the page picks the message.
 import { revalidatePath } from "next/cache";
-import type { Stage } from "@/features/admin/stages";
+import type { Stage } from "@/config/stages";
 import type { GoLiveCheck } from "@/features/pilot/go-live";
 import { companyPrefix } from "@/features/tenant/urls";
 import { runGoLiveChecks, moveStage, type GoLiveDeps } from "@/server/read-models/go-live";

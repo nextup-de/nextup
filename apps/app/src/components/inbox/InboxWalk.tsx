@@ -5,14 +5,14 @@
 // opened in the inbox (/inbox?id=) and beside an idea's page (/idea?id=), so an idea has one layout. Draws nothing
 // while the side view is hidden or on a phone (AreaSideSlot).
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { AreaSideSlot } from "@/components/shell/AreaFrame";
 import type { WalkItem } from "@/features/inbox/walk";
 import { ideaPath } from "@/features/ideas/page-path";
 import { useT } from "@/i18n/client";
 import styles from "./InboxWalk.module.css";
 
-/** An idea's own pages: the idea itself, its files, its chats (features/projects/sidebar.ts IDEA_TABS + IDEA_EXTRA_TABS). */
+/** An idea's own pages: the idea itself, its files, its chats. */
 export type IdeaPageKey = "overview" | "files" | "chats";
 const PAGES: readonly IdeaPageKey[] = ["overview", "files", "chats"];
 const LABEL = { overview: "projects.idea_overview", files: "projects.idea_files", chats: "projects.idea_chats" } as const;
@@ -26,7 +26,7 @@ export function InboxWalk({ items, openId, page, counts, onPick }: {
   items: readonly WalkItem[]; openId: string; page: IdeaPageKey;
   counts: Partial<Record<IdeaPageKey, number>>; onPick?: (id: string) => void;
 }) {
-  const { href } = useDemo();
+  const { href } = useWorkspace();
   const t = useT();
   const pageHref = (r: WalkItem, k: IdeaPageKey) => href(k === "overview" ? r.href : ideaPath(r.id) + "&page=" + k);
   return (

@@ -4,7 +4,7 @@
 // project that has started, where the draft page is gone but a sponsor can still be named. An inbox link lands on the
 // response itself (#invite-<id>).
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import { pendingInviteOf } from "@/features/projects/draft";
 import type { InviteRole, ReducedProject } from "@/features/projects/types";
@@ -18,7 +18,9 @@ const ROLES: readonly InviteRole[] = ["sponsor", "colead", "member", "contributo
 
 /** `bare`: inside a team block that has its own title: no second heading and no line about nobody invited yet. */
 export function InvitePanel({ p, bare = false }: { p: ReducedProject; bare?: boolean }) {
-  const { act, seed, S, actorUserId } = useDemo();
+  const { seed, S } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const r = useRights(p);
   const send = useSend(p);

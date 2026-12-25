@@ -3,7 +3,7 @@
 // then one event the draft page could send too, asked of the server's rules first.
 import { useRef, useState } from "react";
 import { START_MOVE_DAYS } from "@/features/projects/permissions";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { addablePages, pagesOf } from "@/features/projects/pages";
 import { dayOfDate } from "@/features/cases/sheets";
 import { dateOfWorkday } from "@/features/clock/calendar";
@@ -17,7 +17,9 @@ import { PROPOSED, type Guest, type SetupPage } from "./setupWindow";
 export type SetupState = ReturnType<typeof useSetupDialog>;
 
 export function useSetupDialog(p: ReducedProject, onClose: () => void) {
-  const { act, flag, showToast, S } = useDemo();
+  const { flag, S } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const { check } = useRights(p);
   const send = useSend(p);

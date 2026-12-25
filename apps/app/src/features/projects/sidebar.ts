@@ -73,36 +73,9 @@ const ICON_OF: Record<PageKind, PageIcon> = { page: "doc", checklist: "checklist
 type CheckItem = { id: string; text: string; done: boolean };
 /** A page the team added. `body` (page), `items` (checklist), `rows` (table, first row = the header), `url` (link). */
 export type CustomPage = { id: string; kind: PageKind; title: string; icon: PageIcon; body: string; items: CheckItem[]; rows: string[][]; url: string };
-/**
- * One project's pages: the custom ones and the order of everything (standard tab keys and custom ids mixed).
- * `tabs`: the standard pages the team added on top of the ones every idea has (Chats).
- */
-export type PagesState = { order: string[]; pages: CustomPage[]; tabs?: string[] };
+/** One project's pages: the custom ones and the order of everything (standard tab keys and custom ids mixed). */
+export type PagesState = { order: string[]; pages: CustomPage[] };
 export const NO_PAGES: PagesState = { order: [], pages: [] };
-
-/**
- * An idea's standard pages: its Idea ("overview", the key old links use) and its Files, the same two a project starts
- * with. The rest its people add themselves: IDEA_EXTRA_TABS, and pages of their own.
- */
-export const IDEA_TABS = ["overview", "files"] as const;
-export const IDEA_EXTRA_TABS = ["chats"] as const;
-
-/** The standard pages shown: the ones every idea has, then the extra ones its people added. */
-export function shownTabs(s: PagesState, base: readonly string[], extra: readonly string[]): string[] {
-  return [...base, ...extra.filter((k) => s.tabs?.includes(k))];
-}
-
-/** Add one of the extra standard pages (Chats) at the end; nothing when it is there already. */
-export function addTab(s: PagesState, key: string, tabs: readonly string[]): PagesState {
-  if (s.tabs?.includes(key)) return s;
-  return { ...s, order: [...pageList(s, tabs).map(keyOf), key], tabs: [...(s.tabs ?? []), key] };
-}
-
-/** Take an added standard page away again; its content (the chats) stays where it lives. */
-export function removeTab(s: PagesState, key: string): PagesState {
-  if (!s.tabs?.includes(key)) return s;
-  return { ...s, order: s.order.filter((k) => k !== key), tabs: s.tabs.filter((k) => k !== key) };
-}
 
 /** One entry of layer 2's list: a standard page by its key, or one the team added. */
 export type PageEntry = { kind: "tab"; key: string } | { kind: "custom"; page: CustomPage };

@@ -16,4 +16,3 @@
 .addLink:hover { text-decoration: underline; }
 .files { display: flex; flex-direction: column; gap: var(--nh-gap); min-width: 0; }
 .files ul { list-style: none; margin: 0; padding: 0; }
-.remove { flex: none; }

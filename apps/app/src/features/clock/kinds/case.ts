@@ -7,7 +7,7 @@ import { answerDues, vacantDeskDue } from "../case/deadline";
 import { questionDue, triageDue, viewDue } from "../case/waiting";
 import type { Due, SeatAbove } from "../due";
 
-export { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS, TRIAGE_REMIND_DAYS } from "../case/waiting";
+export { QUESTION_REMIND_DAYS, QUESTION_RETURN_DAYS } from "../case/waiting";
 
 /**
  * revisit: a no comes back on its day; appeal: the second look is due (check 2: the seat above is brought in);

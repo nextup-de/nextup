@@ -11,7 +11,7 @@ import { rowsFromSeed } from "@/features/knowledge";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
 import { companyBySlug, companyIdBySlug, findCompanyByEmailDomain, findCompanyBySlug, loadSeed } from "@/lib/db/companies";
 import { seedTemplate } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 import { emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";

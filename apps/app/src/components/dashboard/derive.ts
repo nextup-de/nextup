@@ -1,7 +1,11 @@
 // Lists derived from the demo context that more than one component needs (rail counts, the
 // decisions dropdown, the inbox and My cases views). Pure over the context value.
-import { invitedTo, scoreVersions, versionReader, type VersionScore } from "@/features/cases/discussion";
-import { cosignRow, mineRow, raisedWith, type MineRow } from "@/features/cases/rows";
+import { invitedTo } from "@/features/cases/discussion";
+import { scoreVersions, versionReader, type VersionScore } from "@/features/ideas/discussion";
+import { cosignRow } from "@/features/cases/mine/cosign-row";
+import { mineRow } from "@/features/cases/mine/mine-row";
+import type { MineRow } from "@/features/cases/mine/row";
+import { raisedWith } from "@/features/cases/rows";
 import { affectedOn, onDeskOf } from "@/features/cases/selectors";
 import { ideaContext } from "@/features/ideas/drafts";
 import { followingOf } from "@/features/inbox/following";
@@ -39,7 +43,8 @@ export const followingTotal = (look: Look): number => followingOf(look.S, look.m
  * with nothing in their inbox, whose bar has no Inbox) in the Ideas side view under Mine, beside their own ideas.
  */
 export const ideaHomeOf = (look: Look): "inbox" | "mine" =>
-  visibleSimpleNav(look.role, look.flag, { inbox: inboxTotal(look), decisions: 0, following: followingTotal(look) }).some((n) => n.href === "/inbox") ? "inbox" : "mine";
+  visibleSimpleNav(look.role, look.flag, { inbox: inboxTotal(look), decisions: 0, following: followingTotal(look) })
+    .some((n) => n.href === "/inbox") ? "inbox" : "mine";
 
 // My cases: what I raised plus the ideas I co-signed, newest first. "I" is my user id (look.me): the
 // cases whose raiser it is, the ideas it co-signed. The names on the rows are labels, only shown.
@@ -49,14 +54,21 @@ export function mineRows(look: Look): MineRow[] {
   // With the loop on, each row follows the case past the decision: the discussion, the project it became.
   const loop = look.flag("discussion") || look.flag("projects");
   return look.D.cases.filter((c) => me.userId !== null && c.fromUserId === me.userId)
-    .map((c) => mineRow(c, look.S.day, look.f, promiseDays, outcomeDays, loop ? { rules: look.S.rules, project: projectOfCase(look.S, c) ?? null } : undefined, look.locale))
-    .concat(look.D.ideas.filter((i) => me.userId !== null && i.cosigners.some((x) => x.userId === me.userId)).map((i) => cosignRow(i, look.S.day, look.f, me, promiseDays, look.locale)))
+    .map((c) => {
+      const life = loop ? { rules: look.S.rules, project: projectOfCase(look.S, c) ?? null } : undefined;
+      return mineRow(c, look.S.day, look.f, promiseDays, outcomeDays, life, look.locale);
+    })
+    .concat(look.D.ideas
+      .filter((i) => me.userId !== null && i.cosigners.some((x) => x.userId === me.userId))
+      .map((i) => cosignRow(i, look.S.day, look.f, me, promiseDays, look.locale)))
     .sort((a, b) => b.sortDay - a.sortDay);
 }
 
 // Who sees which case in the lists, and who may open one by its link: one rule, by ids
 // (features/cases/visibility). The lists show exactly the cases a viewer may open.
-const visCtx = (look: Look) => ({ seats: look.seed.seats, roles: look.seed.roles ?? [], projects: look.S.projects, members: look.seed.members, approvals: look.S.approvals });
+const visCtx = (look: Look) => ({
+  seats: look.seed.seats, roles: look.seed.roles ?? [], projects: look.S.projects, members: look.seed.members, approvals: look.S.approvals,
+});
 export const canOpen = (look: Look, c: ReducedCase) =>
   canOpenCase(c, { me: look.me, role: look.role, unitIds: unitsOf(look.me, visCtx(look)) }, visCtx(look));
 export const visibleTo = (look: Look, c: ReducedCase): boolean => canOpen(look, c);
@@ -69,7 +81,8 @@ export function standingOn(look: Look, c: ReducedCase): string[] {
 
 // Every version of a case, scored by the idea benchmarks (v1 as raised, then each revision), with the ▲.
 export function versionsOf(look: Look, c: ReducedCase): VersionScore[] {
-  const read = versionReader(ideaContext(look.seed.routes, look.seed.goals, look.S.cases, look.seed.spend), c.id, { affected: standingOn(look, c), attachments: raisedWith(c).attachments });
+  const context = ideaContext(look.seed.routes, look.seed.goals, look.S.cases, look.seed.spend);
+  const read = versionReader(context, c.id, { affected: standingOn(look, c), attachments: raisedWith(c).attachments });
   return scoreVersions(c.versions, read);
 }
 

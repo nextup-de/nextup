@@ -48,7 +48,7 @@ export const mail = defineMessages({
     noticeBy: "NextUp",
     noticeUntitled: "Untitled",
 
-    // ── features/loop/notice.ts
+    // ── features/notify/loop.ts
     inToday: "today",
     inTomorrow: "tomorrow",
     inDays: "in {n} days",

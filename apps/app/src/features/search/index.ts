@@ -1,8 +1,8 @@
-// The search engine behind the top bar (⌘K). Port of the search half of legacy/demo/js/dashboard.js.
+// The search engine behind the top bar (⌘K).
 // Every token has to appear somewhere in the item's text ("hay"); title matches rank above body
 // matches. Highlighting reuses the same tokens. Pure.
 import type { ReducedCase, ReducedIdea, ReducedProblem } from "@/features/cases/reducer";
-import type { Dept } from "@/features/demo/types";
+import type { Dept } from "@/features/company/types";
 import { deptName } from "@/lib/utils/format";
 
 export const normalizeSearch = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

@@ -1,8 +1,9 @@
 "use client";
 // Goal, done-when, an optional done-by and an optional brief. The sponsor may set the goal too; everyone else reads it.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedCase } from "@/features/cases/reducer";
+import { readableLines } from "@/features/ideas/prompts";
 import type { DraftView } from "@/features/projects/draft";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -12,9 +13,16 @@ import styles from "./Draft.module.css";
 /** The brief field takes up to this many characters (project.goal). */
 const BRIEF_MAX = 1200;
 
+/** The body's details as sentences: a "*Label* text" line reads "Label: text", and it and the line before it end with a full stop. */
+const sentences = (body: string): string => {
+  const lines = body.split("\n").map((l) => l.trim()).filter(Boolean);
+  const isDetail = (l: string | undefined) => !!l && /^\*[^*]+\*/.test(l);
+  return lines.map((l, i) => readableLines(l) + ((isDetail(l) || isDetail(lines[i + 1])) && !/[.!?:…]$/.test(l) ? "." : "")).join(" ");
+};
+
 /** The idea's text as one paragraph for the brief: its body (else its title), blanks collapsed, cut at a word break when it runs past the limit. */
 export function briefOfIdea(c: Pick<ReducedCase, "title" | "body">): string {
-  const text = (c.body.trim() || c.title.trim()).replace(/\s+/g, " ");
+  const text = (sentences(c.body) || c.title.trim()).replace(/\s+/g, " ");
   if (text.length <= BRIEF_MAX) return text;
   const cut = text.slice(0, BRIEF_MAX - 1);
   return cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).trimEnd() + "…";
@@ -32,7 +40,8 @@ export function initialBrief(p: Pick<ReducedProject, "id" | "goal">, cases: read
 
 /** `onSaved`: the setup moves on to its next open step once the goal is saved. */
 export function DraftGoal({ p, view, onSaved }: { p: ReducedProject; view: DraftView; onSaved?: () => void }) {
-  const { act, S, f } = useDemo();
+  const { S, f } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const send = useSend(p);
   const g = p.goal;

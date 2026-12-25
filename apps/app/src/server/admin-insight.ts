@@ -6,7 +6,7 @@ import { SEED } from "@/features/demo/seed";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { companyBrief, NO_KNOWLEDGE, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";
 import { decisionRows, type DecisionRow } from "@/features/admin/decisions";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
 import { decisionInputs } from "@/server/read-models/admin-decisions";

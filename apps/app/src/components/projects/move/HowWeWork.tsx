@@ -2,7 +2,7 @@
 // How we work: the weekday of the weekly check-in and a short note. The lead and managers set it, on the draft and on a
 // running project; everyone else reads it. One project.howwework event.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import { Fold } from "@/components/ui/elements";
 import type { MessageKey } from "@/i18n";
 import type { ReducedProject } from "@/features/projects/types";
@@ -15,8 +15,8 @@ const DAYS = [1, 2, 3, 4, 5] as const;
 const dayKey = (d: number) => `projectMove.weekday${d}` as MessageKey;
 
 /** `folded`: on the Overview it is one line that opens, with the check-in day as its answer (DESIGN_RULES §9). */
-export function HowWeWork({ p, className, folded = false }: { p: ReducedProject; className?: string; folded?: boolean }) {
-  const { act } = useDemo();
+export function HowWeWork({ p, folded = false }: { p: ReducedProject; folded?: boolean }) {
+  const act = useAct();
   const t = useT();
   const r = useRights(p);
   const v = useMoveView(p);
@@ -63,7 +63,7 @@ export function HowWeWork({ p, className, folded = false }: { p: ReducedProject;
     </div>
   );
   return (
-    <section className={`${styles.block} ${className ?? ""}`} aria-labelledby={"how-" + p.id} data-testid="how-we-work">
+    <section className={styles.block} aria-labelledby={"how-" + p.id} data-testid="how-we-work">
       <h2 id={"how-" + p.id} className={styles.title}>{t("projectMove.howTitle")}</h2>
       {body}
     </section>

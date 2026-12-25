@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { newId } from "@/features/cases/events";
 import { folderLink, requestIssue, requestable, requestSteps, rt, type Person, type RequestKey, type RequestMode } from "@/features/files/request";
@@ -19,7 +19,9 @@ export function RequestDialog({ state, actions }: FilesPartProps) {
 function Form({ state, actions }: FilesPartProps) {
   const t = useT();
   const locale = useLocale();
-  const { act, seed, showToast } = useDemo();
+  const { seed } = useWorkspace();
+  const act = useAct();
+  const { showToast } = useShell();
   const { p, folder } = state;
   const send = useSend(p);
   const map = useDayMap();

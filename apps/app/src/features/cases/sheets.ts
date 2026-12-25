@@ -7,7 +7,7 @@ import type { EventPayload } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { workdayOf, isWorkday } from "@/features/clock/calendar";
 import type { ClockSpec } from "@/features/clock";
-import type { Route, SeedRole } from "@/features/demo/types";
+import type { Route, SeedRole } from "@/features/company/types";
 import type { LoopRules } from "@/features/loop/rules";
 import { noViewYet } from "./discussion";
 import type { Comment } from "./selectors";

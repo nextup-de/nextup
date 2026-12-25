@@ -1,18 +1,19 @@
 "use server";
 // Absence and the seat above's share of a loaded desk. Every action loads the viewer, the company's seed, the log and the
-// reduced state the way appendEventAction does, resolves its target on the server (a user by id among the company's active members, a span by its awayId in the
-// company's own state), checks the rights of features/overload/rights.ts against what it resolved, and appends with appendEventRow. The six overload events do not come
-// through appendEventAction (server/actions/append/overload.ts), so these actions, the clock and the directory are their only writers.
+// reduced state the way appendEventAction does, resolves its target on the server (a user by id among the company's active members, a
+// span by its awayId in the company's own state), checks the rights of features/overload/rights.ts against what it resolved, and
+// appends with appendEventRow. The six overload events do not come through appendEventAction (server/actions/append/overload.ts), so
+// these actions, the clock and the directory are their only writers.
 import { revalidatePath } from "next/cache";
 import { meFor, type Actor } from "@/features/auth/identity";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
 import { mayAppend } from "@/features/cases/permissions";
-import { reduce, type State } from "@/features/cases/reducer";
+import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
 import type { SeatAbove } from "@/features/clock/due";
-import { seedFor } from "@/features/demo";
-import type { Seed } from "@/features/demo/types";
+import { seedFor } from "@/server/company-seed";
+import type { Seed } from "@/features/company/types";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { seatAbove } from "@/features/knowledge";
 import { seatPresent } from "@/features/overload/away";
@@ -32,8 +33,12 @@ import { type ActionResult, fail, ok } from "./result";
 type Ctx = { viewer: Viewer; seed: Seed; state: State; log: Awaited<ReturnType<typeof loadLog>>; above: SeatAbove; t: T; locale: Locale };
 type Begun = { ok: true; ctx: Ctx } | { ok: false; error: string };
 
-/** The viewer, the seed, the log and the reduced state, as appendEventAction loads them. `around`: the cases the action is about; none = only the events without a target (the absence), "company" = the whole log (the load of the desks). */
-async function begin(slug: string, around: readonly string[] | "company"): Promise<Begun> {
+/**
+ * The viewer, the seed, the log and the reduced state, as appendEventAction loads them. `around`: the cases the action is about;
+ * none = only the events without a target (the absence), "company" = the whole log (the load of the desks).
+ */
+async function begin(input: { slug: string }, around: readonly string[] | "company"): Promise<Begun> {
+  const slug = typeof input?.slug === "string" ? input.slug : "";
   const locale = await getLocale();
   const t = createT(locale);
   if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
@@ -61,6 +66,18 @@ async function memberOf(companyId: string, userId: unknown): Promise<{ userId: s
   return row ? { userId: row.id, active: row.active } : null;
 }
 
+type Entry = Omit<Parameters<typeof appendEventRow>[1], "day" | "targetId"> & { targetId?: string };
+/** Appends one event of today's: in the viewer's name, or in nobody's (`by` null) when the app writes it. */
+const append = (viewer: Viewer, entry: Entry, by: string | null = viewer.userId) =>
+  appendEventRow(viewer.companyId, { targetId: null, ...entry, day: 0 }, { actorUserId: by });
+
+const MAX_CASES = 200;
+/** The case ids of a bulk action: only plausible ids, and at most MAX_CASES of them. */
+function caseIdsOf(input: { caseIds: string[] }): string[] {
+  const plausible = (id: unknown): id is string => typeof id === "string" && id !== "" && id.length <= 64;
+  return Array.isArray(input?.caseIds) ? input.caseIds.filter(plausible).slice(0, MAX_CASES) : [];
+}
+
 const SET_AWAY_KEYS = ["slug", "userId", "from", "to"];
 
 // Shape only: the person, the days, the span, the desk and the seat are resolved and judged by each action below.
@@ -68,46 +85,52 @@ const SetAwayInput = z.tuple([z.object({ slug: z.string(), userId: z.string(), f
 const EndAwayInput = z.tuple([z.object({ slug: z.string(), awayId: z.string() })]);
 const TakeBackInput = z.tuple([z.object({ slug: z.string(), caseIds: z.array(z.string()) })]);
 const ListInput = z.tuple([z.object({ slug: z.string() })]);
-const PassInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), caseIds: z.array(z.string()), toSeatId: z.string(), why: z.string() })]);
+const PassInput = z.tuple([
+  z.object({ slug: z.string(), roleId: z.string(), caseIds: z.array(z.string()), toSeatId: z.string(), why: z.string() }),
+]);
 const CoverInput = z.tuple([z.object({ slug: z.string(), roleId: z.string(), seatId: z.string() })]);
 
-/** Sets an absence of a person: themselves, a company admin, or the holder of the seat directly above them. No reason is asked and none is kept. */
+/**
+ * Sets an absence of a person: themselves, a company admin, or the holder of the seat directly above them. No reason is asked and
+ * none is kept.
+ */
 export async function setAway(input: { slug: string; userId: string; from: number; to: number }): Promise<AwayOutcome> {
   if (!parseInput(SetAwayInput, [input])) return fail(await badInputSentence());
-  const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
+  const begun = await begin(input, []);
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
   // A payload key beyond these is refused: the event carries a person and two days, nothing else.
-  if (typeof input !== "object" || input === null || !Object.keys(input).every((k) => SET_AWAY_KEYS.includes(k))) return fail(t("cases.actionBadEvent"));
+  const onlyKnownKeys = typeof input === "object" && input !== null && Object.keys(input).every((k) => SET_AWAY_KEYS.includes(k));
+  if (!onlyKnownKeys) return fail(t("cases.actionBadEvent"));
   const target = await memberOf(viewer.companyId, input.userId);
   const rights = maySetAway(viewer, target, state, above);
   if (!rights.ok) return fail(sentence(t, rights));
-  const span = checkSpan(input.from, input.to, state.day);
-  if (!span.ok) return fail(sentence(t, span));
+  const days = checkSpan(input.from, input.to, state.day);
+  if (!days.ok) return fail(sentence(t, days));
   const id = `e_away_${crypto.randomUUID()}`;
   // `to` is a day number here and a hand-over's label (a string) in the core payload: the cast is the one place the two meet.
-  const payload = { userId: target!.userId, from: input.from, to: input.to, awayId: id, setBy: viewer.userId } as unknown as EventPayload;
-  const written = await appendEventRow(viewer.companyId, { id, day: 0, type: "person.away", actor: viewer.name, targetId: null, payload }, { actorUserId: viewer.userId });
+  const span = { userId: target!.userId, from: input.from, to: input.to, awayId: id, setBy: viewer.userId };
+  const written = await append(viewer, { id, type: "person.away", actor: viewer.name, payload: span as unknown as EventPayload });
   if (!written.ok) return fail(written.error);
   refresh(input.slug);
   return ok();
 }
 
-/** Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as setting it. */
+/**
+ * Ends an absence today. The span is found by its awayId in this company's state and the person is the span's own; the same rights as
+ * setting it.
+ */
 export async function endAway(input: { slug: string; awayId: string }): Promise<AwayOutcome> {
   if (!parseInput(EndAwayInput, [input])) return fail(await badInputSentence());
-  const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
+  const begun = await begin(input, []);
   if (!begun.ok) return begun;
   const { viewer, state, above, t } = begun.ctx;
   const span = typeof input.awayId === "string" ? overloadOf(state).away.find((s) => s.awayId === input.awayId) : undefined;
   if (!span || span.endedDay !== null || span.to < state.day) return fail(t("overload.err.notAway"));
   const rights = maySetAway(viewer, await memberOf(viewer.companyId, span.userId), state, above);
   if (!rights.ok) return fail(sentence(t, rights));
-  const written = await appendEventRow(
-    viewer.companyId,
-    { id: `e_back_${crypto.randomUUID()}`, day: 0, type: "person.back", actor: viewer.name, targetId: null, payload: { userId: span.userId, awayId: span.awayId } },
-    { actorUserId: viewer.userId },
-  );
+  const payload = { userId: span.userId, awayId: span.awayId };
+  const written = await append(viewer, { id: `e_back_${crypto.randomUUID()}`, type: "person.back", actor: viewer.name, payload });
   if (!written.ok) return fail(written.error);
   refresh(input.slug);
   return ok();
@@ -115,16 +138,19 @@ export async function endAway(input: { slug: string; awayId: string }): Promise<
 
 type Refused = { caseId: string; key: MessageKey; error?: string };
 export type ShareOutcome = { done: string[]; refused: Refused[]; error?: string };
+/** The action stopped before any case: nothing done, one sentence why. */
+const stopped = (error: string, refused: Refused[] = []): ShareOutcome => ({ done: [], refused, error });
 
 /**
- * Takes back the cases the clock handed away from the viewer's seat while they were away and nobody has touched since. One case.handed per case to the
- * seat it was handed away from, why 'takeback', written as system:cover with the person in `takenBy`, so it is no pass of anybody (the reasoned no counts people's only).
+ * Takes back the cases the clock handed away from the viewer's seat while they were away and nobody has touched since. One case.handed
+ * per case to the seat it was handed away from, why 'takeback', written as system:cover with the person in `takenBy`, so it is no pass
+ * of anybody (the reasoned no counts people's only).
  */
 export async function takeBack(input: { slug: string; caseIds: string[] }): Promise<ShareOutcome> {
-  if (!parseInput(TakeBackInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
-  const ids = Array.isArray(input?.caseIds) ? input.caseIds.filter((id): id is string => typeof id === "string" && id !== "" && id.length <= 64).slice(0, 200) : [];
-  const begun = await begin(typeof input?.slug === "string" ? input.slug : "", ids);
-  if (!begun.ok) return { done: [], refused: [], error: begun.error };
+  if (!parseInput(TakeBackInput, [input])) return stopped(await badInputSentence());
+  const ids = caseIdsOf(input);
+  const begun = await begin(input, ids);
+  if (!begun.ok) return stopped(begun.error);
   const { viewer, state, log } = begun.ctx;
   const out: ShareOutcome = { done: [], refused: [] };
   for (const caseId of ids) {
@@ -138,11 +164,9 @@ export async function takeBack(input: { slug: string; caseIds: string[] }): Prom
       continue;
     }
     // One take-back per hand-over: a second click finds the row there already.
-    const written = await appendEventRow(
-      viewer.companyId,
-      { id: `e_takeback_${handedId}`, day: 0, type: "case.handed", actor: "system:cover", targetId: caseId, payload: { ...handPayload(state.seats, seat.id, "takeback"), takenBy: viewer.userId } as EventPayload },
-      { actorUserId: null },
-    );
+    const payload = { ...handPayload(state.seats, seat.id, "takeback"), takenBy: viewer.userId } as EventPayload;
+    const entry = { id: `e_takeback_${handedId}`, type: "case.handed" as const, actor: "system:cover", targetId: caseId, payload };
+    const written = await append(viewer, entry, null);
     if (written.ok) out.done.push(caseId);
     else out.refused.push({ caseId, key: "overload.inbox.refused", error: written.error });
   }
@@ -152,76 +176,98 @@ export async function takeBack(input: { slug: string; caseIds: string[] }): Prom
 
 export type AwayTarget = { userId: string; name: string; span: { awayId: string; from: number; to: number } | null };
 
-/** The people the viewer may set away, each with the current or next span and nothing else about them: a company admin sees every active member, a seat holder the people directly below. */
+/**
+ * The people the viewer may set away, each with the current or next span and nothing else about them: a company admin sees every active
+ * member, a seat holder the people directly below.
+ */
 export async function listAwayTargets(input: { slug: string }): Promise<AwayTarget[]> {
   if (!parseInput(ListInput, [input])) return [];
-  const begun = await begin(typeof input?.slug === "string" ? input.slug : "", []);
+  const begun = await begin(input, []);
   if (!begun.ok) return [];
   const { viewer, state, above } = begun.ctx;
-  const rows = await readAll((page) => getDb().user.findMany({ where: { companyId: viewer.companyId, active: true }, orderBy: { id: "asc" }, select: { id: true, name: true, active: true }, ...page }), byId);
+  const activeMembers = {
+    where: { companyId: viewer.companyId, active: true }, orderBy: { id: "asc" as const }, select: { id: true, name: true, active: true },
+  };
+  const rows = await readAll((page) => getDb().user.findMany({ ...activeMembers, ...page }), byId);
   return awayTargets(viewer, rows.map((r) => ({ userId: r.id, name: r.name, active: r.active })), state, above)
     .map((m) => ({ userId: m.userId, name: m.name, span: currentOrNextSpan(state, m.userId, state.day) }));
 }
 
+/** May the viewer share this desk's load: the seat above it, or a company admin. */
+const mayShare = ({ viewer, state, above }: Ctx, roleId: unknown): Verdict =>
+  typeof roleId === "string" ? mayShareLoad(viewer, roleId, state, state.day, above) : { ok: false, key: "overload.err.notAbove" };
+
 /**
- * The seat above an overloaded desk (or a company admin) passes some of its cases on: one case.handed per case under the viewer's name, only for cases that are
- * on this desk and open or in a discussion; each runs through the existing mayAppend with the viewer treated as the manager for that one hand-over (so the seat, status,
- * clock-reason and the reasoned no's pass rules apply unchanged) and through the case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
+ * One case off the desk, in the viewer's name: null when it is written, else why not. The existing mayAppend judges it with the viewer
+ * as the manager for this one hand-over, then the case area's append hook runs, as in appendEventAction.
+ */
+async function passCase({ viewer, seed, state, locale }: Ctx, kase: ReducedCase, wanted: EventPayload): Promise<string | null> {
+  const who: Actor = { role: "manager", userId: viewer.userId, me: meFor(viewer.userId, seed.seats), name: viewer.name, handle: viewer.handle };
+  const event = { type: "case.handed" as const, target: kase.id };
+  const verdict = mayAppend(who, { ...event, payload: wanted }, state, locale);
+  if (!verdict.ok) return verdict.error;
+  const by = { userId: viewer.userId, role: viewer.role };
+  const hook = await prepareCaseAppend({ companyId: viewer.companyId, viewer: by, ...event, payload: wanted, state, seed, locale });
+  if (!hook.ok) return hook.error;
+  const { payload } = hook;
+  const actor = eventLabel(viewer, { type: event.type, payload }, kase, seed.postAs ?? DEFAULT_POST_AS);
+  const written = await append(viewer, { id: `e_pass_${crypto.randomUUID()}`, type: event.type, actor, targetId: kase.id, payload });
+  return written.ok ? null : written.error;
+}
+
+/**
+ * The seat above an overloaded desk (or a company admin) passes some of its cases on: one case.handed per case under the viewer's name,
+ * only for cases that are on this desk and open or in a discussion; each runs through the existing mayAppend with the viewer treated as
+ * the manager for that one hand-over (so the seat, status, clock-reason and the reasoned no's pass rules apply unchanged) and through the
+ * case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
  */
 export async function passForDesk(input: { slug: string; roleId: string; caseIds: string[]; toSeatId: string; why: string }): Promise<ShareOutcome> {
-  if (!parseInput(PassInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
-  const ids = Array.isArray(input?.caseIds) ? input.caseIds.filter((id): id is string => typeof id === "string" && id !== "" && id.length <= 64).slice(0, 200) : [];
-  const begun = await begin(typeof input?.slug === "string" ? input.slug : "", "company");
-  if (!begun.ok) return { done: [], refused: [], error: begun.error };
-  const { viewer, seed, state, above, t, locale } = begun.ctx;
+  if (!parseInput(PassInput, [input])) return stopped(await badInputSentence());
+  const ids = caseIdsOf(input);
+  const begun = await begin(input, "company");
+  if (!begun.ok) return stopped(begun.error);
+  const { ctx } = begun;
+  const rights = mayShare(ctx, input.roleId);
+  if (!rights.ok) return stopped(ctx.t(rights.key), ids.map((caseId) => ({ caseId, key: rights.key })));
+  const toSeatId = typeof input.toSeatId === "string" ? input.toSeatId : "";
+  const why = typeof input.why === "string" ? input.why : "";
   const out: ShareOutcome = { done: [], refused: [] };
-  const rights = typeof input.roleId === "string" ? mayShareLoad(viewer, input.roleId, state, state.day, above) : ({ ok: false, key: "overload.err.notAbove" } as Verdict);
-  if (!rights.ok) return { done: [], refused: ids.map((caseId) => ({ caseId, key: rights.key })), error: t(rights.key) };
-  const who: Actor = { role: "manager", userId: viewer.userId, me: meFor(viewer.userId, seed.seats), name: viewer.name, handle: viewer.handle };
   for (const caseId of ids) {
-    const kase = state.cases.find((c) => c.id === caseId);
-    if (!kase || kase.assigneeRoleId !== input.roleId || !(kase.status === "open" || kase.status === "discussion")) {
+    const kase = ctx.state.cases.find((c) => c.id === caseId);
+    const undecided = kase?.status === "open" || kase?.status === "discussion";
+    if (!kase || !undecided || kase.assigneeRoleId !== input.roleId) {
       out.refused.push({ caseId, key: "overload.err.notOnDesk" });
       continue;
     }
-    const refuse = (error: string) => out.refused.push({ caseId, key: "overload.inbox.refused", error });
-    let payload: EventPayload = handPayload(seed.seats, typeof input.toSeatId === "string" ? input.toSeatId : "", typeof input.why === "string" ? input.why : "");
-    const verdict = mayAppend(who, { type: "case.handed", target: caseId, payload }, state, locale);
-    if (!verdict.ok) { refuse(verdict.error); continue; }
-    const hook = await prepareCaseAppend({ companyId: viewer.companyId, viewer: { userId: viewer.userId, role: viewer.role }, type: "case.handed", target: caseId, payload, state, seed, locale });
-    if (!hook.ok) { refuse(hook.error); continue; }
-    payload = hook.payload;
-    const actor = eventLabel(viewer, { type: "case.handed", payload }, kase, seed.postAs ?? DEFAULT_POST_AS);
-    const written = await appendEventRow(viewer.companyId, { id: `e_pass_${crypto.randomUUID()}`, day: 0, type: "case.handed", actor, targetId: caseId, payload }, { actorUserId: viewer.userId });
-    if (written.ok) out.done.push(caseId);
-    else refuse(written.error);
+    const error = await passCase(ctx, kase, handPayload(ctx.seed.seats, toSeatId, why));
+    if (error === null) out.done.push(caseId);
+    else out.refused.push({ caseId, key: "overload.inbox.refused", error });
   }
   if (out.done.length > 0) refresh(input.slug);
   return out;
 }
 
 /**
- * The seat above an overloaded desk (or a company admin) appoints a cover seat for it: a seat of another role whose person is active and present. The
- * result names the seat in `done`; a refusal names it in `refused` (the field is called caseId for both actions). Adding a holder stays in Settings, Org.
+ * The seat above an overloaded desk (or a company admin) appoints a cover seat for it: a seat of another role whose person is active and
+ * present. The result names the seat in `done`; a refusal names it in `refused` (the field is called caseId for both actions). Adding a
+ * holder stays in Settings, Org.
  */
 export async function appointCover(input: { slug: string; roleId: string; seatId: string }): Promise<ShareOutcome> {
-  if (!parseInput(CoverInput, [input])) return { done: [], refused: [], error: await badInputSentence() };
-  const begun = await begin(typeof input?.slug === "string" ? input.slug : "", "company");
-  if (!begun.ok) return { done: [], refused: [], error: begun.error };
-  const { viewer, seed, state, above, t } = begun.ctx;
+  if (!parseInput(CoverInput, [input])) return stopped(await badInputSentence());
+  const begun = await begin(input, "company");
+  if (!begun.ok) return stopped(begun.error);
+  const { viewer, seed, state, t } = begun.ctx;
   const seatId = typeof input.seatId === "string" ? input.seatId : "";
-  const rights = typeof input.roleId === "string" ? mayShareLoad(viewer, input.roleId, state, state.day, above) : ({ ok: false, key: "overload.err.notAbove" } as Verdict);
-  if (!rights.ok) return { done: [], refused: [{ caseId: seatId, key: rights.key }], error: t(rights.key) };
+  const rights = mayShare(begun.ctx, input.roleId);
+  if (!rights.ok) return stopped(t(rights.key), [{ caseId: seatId, key: rights.key }]);
   const seat = seed.seats.find((s) => s.id === seatId);
   const person = seat?.userId == null ? null : await memberOf(viewer.companyId, seat.userId);
-  if (!seat || seat.roleId === input.roleId || !person?.active || !seatPresent(state, seat.id, state.day)) {
-    return { done: [], refused: [{ caseId: seatId, key: "overload.err.nothing" }], error: t("overload.err.nothing") };
-  }
-  const written = await appendEventRow(
-    viewer.companyId,
-    { id: `e_cover_${crypto.randomUUID()}`, day: 0, type: "desk.covered", actor: viewer.name, targetId: input.roleId, payload: { roleId: input.roleId, seatId } },
-    { actorUserId: viewer.userId },
-  );
+  const canCover = seat !== undefined && seat.roleId !== input.roleId && person?.active === true && seatPresent(state, seat.id, state.day);
+  if (!canCover) return stopped(t("overload.err.nothing"), [{ caseId: seatId, key: "overload.err.nothing" }]);
+  const payload = { roleId: input.roleId, seatId };
+  const written = await append(viewer, {
+    id: `e_cover_${crypto.randomUUID()}`, type: "desk.covered", actor: viewer.name, targetId: input.roleId, payload,
+  });
   if (!written.ok) return { done: [], refused: [{ caseId: seatId, key: "overload.inbox.refused", error: written.error }] };
   refresh(input.slug);
   return { done: [seatId], refused: [] };

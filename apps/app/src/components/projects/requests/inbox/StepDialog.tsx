@@ -1,7 +1,7 @@
 "use client";
 // Make it a step: one project.request.stepped, and the dialog stays busy until it has gone.
 import { useMemo, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
 import { stepDraft, type RequestRow } from "@/features/projects/requests-view";
@@ -18,7 +18,10 @@ const COLUMNS: StepColumn[] = ["todo", "doing", "done"];
 type Props = { p: ReducedProject; row: RequestRow; name: string; onClose: () => void; onDone: () => void };
 
 export function StepDialog({ p, row, name, onClose, onDone }: Props) {
-  const { act, S, seed, actorUserId, showToast } = useDemo();
+  const { S, seed } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
+  const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
   const { text } = useText();

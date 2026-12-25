@@ -6,8 +6,6 @@ export const projectDraft = defineMessages({
     title: "Draft",
     beingSetUp: "Accepted · being set up by {role}, start expected {date}",
     // The draft page
-    checkLead: "Lead has taken it",
-    checkGoal: "Goal and done-when set",
     checkBaseline: "Baseline taken",
     checkDone: "Done",
     checkOpen: "Open",
@@ -134,8 +132,6 @@ export const projectDraft = defineMessages({
   de: {
     title: "Entwurf",
     beingSetUp: "Angenommen · wird von {role} aufgesetzt, Start geplant am {date}",
-    checkLead: "Leitung hat übernommen",
-    checkGoal: "Ziel und Fertig-wenn gesetzt",
     checkBaseline: "Ausgangswert erhoben",
     checkDone: "Erledigt",
     checkOpen: "Offen",

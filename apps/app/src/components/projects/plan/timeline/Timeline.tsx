@@ -2,7 +2,7 @@
 // The Timeline tool: the project's steps as bars over the days. The names are in TimelineNames, the days and bars in
 // TimelineGrid and TimelineBar, dragging in useBarDrag, sending and taking back in useDateEdits.
 import { useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { timelineRows, type TimelineGroupBy, type TimelineScale } from "@/features/projects/timeline-view";
 import type { ProjectPage, ReducedProject, ToolInstance } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
@@ -25,7 +25,7 @@ import styles from "./Timeline.module.css";
 const COLUMN_PX = 160;
 
 export function Timeline({ p, jira, page, tool }: { p: ReducedProject; jira: JiraRow; page: ProjectPage; tool: ToolInstance }) {
-  const { S, f, seed } = useDemo();
+  const { S, f, seed } = useWorkspace();
   const t = useT();
   const rights = useRights(p);
   const [groupBy, setGroupBy] = useState<TimelineGroupBy>("milestone");

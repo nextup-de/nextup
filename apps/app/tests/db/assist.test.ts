@@ -3,7 +3,7 @@
 // guard covers the new tables, and retention deletes old turns.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEED } from "@/features/demo/seed";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb, TenantScopeError } from "@/lib/db/client";
 import { assistStats, purgeAssistTurns, recordTurns, searchDocuments, tsQuery, upsertDocuments } from "@/lib/db/assist";
 import { WHOLE_DOC_CHARS } from "@/features/assist/types";

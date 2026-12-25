@@ -1,7 +1,8 @@
 // The email a route owner gets when a case is raised. buildRaisedNotice and composeNoticeMail are
 // pure, so this needs no server and no mail relay.
 import { describe, expect, it } from "vitest";
-import { bodyBelowTitle, buildRaisedNotice, composeNoticeMail, NOTICE_ACTOR, noticeKey, readableComment } from "@/features/cases/notice";
+import { bodyBelowTitle, buildRaisedNotice, composeNoticeMail, noticeKey, readableComment } from "@/features/cases/notice";
+import { NOTICE_ACTOR } from "@/lib/utils/notice-actor";
 import { commentsOn } from "@/features/cases/selectors";
 import type { EventLog } from "@/features/cases/events";
 import { createT } from "@/i18n";

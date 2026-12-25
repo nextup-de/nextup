@@ -1,60 +1,16 @@
-// The seed, scoped by company. From Company.seedJson when there is a database, from the built-in
-// acme seed when there is not (build, tests, and `npm run dev` before the first migration).
-//
-// Async now that it can come from Postgres. Both callers are already async server components.
-import { orDemo } from "@/lib/db/client";
-import { loadSeed } from "@/lib/db/companies";
+// The built-in demo company, and the template a new company is created from. Pure: a company's own content is loaded by
+// server/company-seed.ts.
+import { EMPTY_SEED } from "@/features/company/empty";
+import type { Seed } from "@/features/company/types";
 import { localDemoSeed } from "./identity";
-import { ROLES, SEED } from "./seed";
-import type { Ledger, Metrics, Movement, Persona, RolePersona, Seed } from "./types";
-
-const NEUTRAL_WHO: Persona = { name: "", ini: "", line: "", handle: null };
-
-/** The three home-screen personas with no person behind them: the labels only. */
-export const NEUTRAL_PERSONAS: RolePersona[] = ROLES.map((r) => ({ id: r.id, label: r.label, dept: "", who: { ...NEUTRAL_WHO } }));
-
-const EMPTY_LEDGER: Ledger = {
-  firstAnswer: "—", firstAnswerWas: "—", withinPromise: "—", withinPromiseWas: "—",
-  escalated: 0, handedOver: 0, overrides: "—", overridesNote: "—",
-};
-
-const NO_MOVEMENT: Movement = { now: "—", was: "—", spark: [] };
-
-const EMPTY_METRICS: Metrics = {
-  discovery: { round: 0, interviewed: 0, note: "—" },
-  signals: 0,
-  ideaToDecision: { ...NO_MOVEMENT },
-  valueBooked: { ...NO_MOVEMENT, delta: "—", sub: "—" },
-  waitingDaysSaved: { now: "—", spark: [] },
-  shippedWas: "—", shippedSpark: [],
-  noOwnerWas: "—", noOwnerSpark: [],
-  contributing: { ...NO_MOVEMENT },
-  stoppedEarly: 0,
-  nextCall: "—",
-  answered: { replied: "—", median: "—", credited: 0 },
-  you: { medianWait: "—" },
-  lead: { medianAnswer: "—", withinPromise: "—" },
-};
-
-/** A bare install: no acme content, no structure. Built without spreading SEED. */
-export const EMPTY_SEED: Seed = {
-  ...SEED, seats: [], goals: [], spend: null, depts: [], people: [], problems: [], ideas: [], initiatives: [], outcomes: [], cases: [], waitingOn: [], stall: [],
-  personas: NEUTRAL_PERSONAS, leaders: [], routes: [], buddies: [], ledger: EMPTY_LEDGER, metrics: EMPTY_METRICS, projects: [],
-};
+import { SEED } from "./seed";
 
 /** The built-in seed with its structure as rows and its content on seat and user ids. */
 export const LOCAL_SEED: Seed = localDemoSeed(SEED);
-
-export async function seedFor(slug: string): Promise<Seed> {
-  return orDemo(
-    async () => (await loadSeed(slug)) ?? EMPTY_SEED,
-    () => (slug === "acme" ? LOCAL_SEED : EMPTY_SEED),
-  );
-}
 
 /** The content a brand-new company starts from. `demo` clones acme; `empty` is a bare install. */
 export function seedTemplate(kind: "demo" | "empty"): Seed {
   return kind === "demo" ? SEED : EMPTY_SEED;
 }
 
-export type { Seed } from "./types";
+export type { Seed } from "@/features/company/types";

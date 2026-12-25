@@ -5,12 +5,12 @@ import type { ActDeps } from "@/components/workspace/acts/act-deps";
 import { caseActs } from "@/components/workspace/acts/case-acts";
 import { appendEvent, emptyLog, type CaseEventType } from "@/features/cases/events";
 import { CASE_EVENT_TYPES } from "@/features/cases/events/case";
-import { APP_EVENT_TYPES, isAppEventType } from "@/features/cases/persist";
+import { APP_EVENT_TYPES } from "@/features/cases/persist";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { CASE_DUE_KINDS } from "@/features/clock/kinds/case";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import type { InboxKind } from "@/features/inbox/types";
 import { DUTY_TEMPLATES } from "@/features/notify/channels";
 import { FOLLOWS, LOOP_TEMPLATES } from "@/features/notify/digest";
@@ -26,7 +26,7 @@ describe("NOR scaffold", () => {
     for (const t of NEW_TYPES) {
       expect(CASE_EVENT_TYPES, t).toContain(t);
       expect(APP_EVENT_TYPES, t).toContain(t);
-      expect(isAppEventType(t), t).toBe(true);
+      expect(APP_EVENT_TYPES).toContain(t);
     }
   });
 

@@ -1,7 +1,7 @@
 // Where an idea can be raised: a desk is a role that owns a route, its holders second.
 // Suggestions and reasons are facts about the route and the role only - no score, no person. Pure.
 import type { RouteProposal } from "@/features/cases/events";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { seatsOfRole, type SeatRow } from "@/features/auth/identity";
 import { DEFAULT_LOCALE, translate, type Locale } from "@/i18n";
 import { formatEuro } from "@/i18n/format";

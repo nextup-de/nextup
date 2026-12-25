@@ -1,7 +1,7 @@
 // TMS-G1 (D5, D16, D17): the TeamsConversation table and its helpers.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { EMPTY_SEED } from "@/features/company/empty";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { conversationOf, saveConversation, teamsUserIds } from "@/lib/db/teams";
 import { SETTINGS_SECTIONS } from "@/features/settings/sections";

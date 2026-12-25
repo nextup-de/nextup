@@ -1,7 +1,7 @@
 "use client";
 // The projects run across units, with the units as a column.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { DataTable, DeptChip, ShowAll, useCapped } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -9,7 +9,7 @@ import { ref } from "./projectRef";
 import styles from "./Area.module.css";
 
 export function AcrossUnits({ rows }: { rows: { project: ReducedProject; units: string[] }[] }) {
-  const { href, deptName } = useDemo();
+  const { href, deptName } = useWorkspace();
   const t = useT();
   const capped = useCapped(rows);
   return (

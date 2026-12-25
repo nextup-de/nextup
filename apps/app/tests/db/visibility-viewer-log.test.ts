@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { workdayOf, dateOfWorkday } from "@/features/clock/calendar";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { loadCalendar } from "@/lib/db/calendar";
 import { loadSeed } from "@/lib/db/companies";

@@ -4,7 +4,7 @@ import { usersOfRole } from "@/features/auth/identity";
 import { stampEvent } from "@/features/cases/stamp";
 import { prefChange } from "@/features/notify/digest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { saveCalendar } from "@/lib/db/calendar";
 import { saveConversation } from "@/lib/db/teams";
 import { companySeed } from "@/lib/db/companies";

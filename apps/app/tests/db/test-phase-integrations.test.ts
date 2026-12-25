@@ -41,7 +41,7 @@ import type { EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { integrationContext, seal, vaultContext } from "@/features/connectors/vault";
 import { SF_SELECT } from "@/features/directory/successfactors";
-import { SCIM_ENTERPRISE } from "@/features/scim";
+import { SCIM_ENTERPRISE } from "@/features/scim/map";
 import { companyOrigin } from "@/features/tenant/urls";
 import { JIRA_ACTOR } from "@/features/integrations";
 import { getDb } from "@/lib/db/client";

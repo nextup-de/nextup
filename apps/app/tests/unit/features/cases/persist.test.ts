@@ -1,6 +1,6 @@
 // Rows <-> EventLog. Pure, no database - this is the mapping the whole server-backed log rests on.
 import { describe, expect, it } from "vitest";
-import { cursorOf, isAppEventType, logFromRows, type EventRow } from "@/features/cases/persist";
+import { APP_EVENT_TYPES, cursorOf, logFromRows, type EventRow } from "@/features/cases/persist";
 import { reduce } from "@/features/cases/reducer";
 import { SEED } from "@/features/demo/seed";
 
@@ -68,21 +68,21 @@ describe("cursorOf", () => {
   });
 });
 
-describe("isAppEventType", () => {
+describe("APP_EVENT_TYPES", () => {
   it("accepts what the UI emits", () => {
     for (const t of ["case.raised", "case.decided", "idea.cosigned", "day.advanced"]) {
-      expect(isAppEventType(t)).toBe(true);
+      expect(APP_EVENT_TYPES).toContain(t);
     }
   });
 
   it("rejects seed-history-only types", () => {
     // These only ever appear inside Company.seedJson, describing what happened before day 0.
-    expect(isAppEventType("case.building")).toBe(false);
-    expect(isAppEventType("case.shipped")).toBe(false);
+    expect(APP_EVENT_TYPES).not.toContain("case.building");
+    expect(APP_EVENT_TYPES).not.toContain("case.shipped");
   });
 
   it("rejects nonsense", () => {
-    expect(isAppEventType("case.deleted")).toBe(false);
-    expect(isAppEventType("")).toBe(false);
+    expect(APP_EVENT_TYPES).not.toContain("case.deleted");
+    expect(APP_EVENT_TYPES).not.toContain("");
   });
 });

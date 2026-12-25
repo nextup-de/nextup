@@ -2,7 +2,7 @@
 // The map of the collaboration page, worked out on each render: who is lit, the lines between them, the
 // org tree laid out in pixels, and the satellites of the mind map around the pick.
 import type { Look } from "@/components/workspace/types";
-import type { Initiative, OrgPerson } from "@/features/demo/types";
+import type { Initiative, OrgPerson } from "@/features/company/types";
 import { chainEdges, type coworkersOf, layoutTree, namedMembers, pairs, visiblePeople } from "@/features/org";
 import type { T } from "@/i18n";
 import { ACCENT, AWAITING, TPX, TPY, TX, TY, edgeLook, wrap2 } from "./collaboration";

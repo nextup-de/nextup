@@ -3,8 +3,8 @@
 // on, one already on stays on, one no longer wanted is switched off; an empty list switches everyone off.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { EMPTY_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { EMPTY_SEED } from "@/features/company/empty";
+import { toSeedJson } from "@/features/company/parse";
 
 let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));

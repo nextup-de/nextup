@@ -1,7 +1,7 @@
 // LOOP-H1 against a real Postgres: a breached answer date hands the case to the deputy seat once.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { reduce } from "@/features/cases/reducer";
 import { getDb } from "@/lib/db/client";
 import { companySeed } from "@/lib/db/companies";
@@ -33,7 +33,7 @@ async function company(slug: string, handover: boolean) {
       create: { companyId: c.id, key: "deadline_handover", value: { on: false } },
       update: { value: { on: false } },
     });
-    // The second level would hand the case on after all; it has its own test (clk-escalation.test.ts).
+    // The second level would hand the case on after all; it has its own test (clock-escalation.test.ts).
     await db.companyRule.create({ data: { companyId: c.id, key: "escalation_days", value: { days: 0 } } });
   }
   const ref = { id: c.id, seedJson: c.seedJson, stage: "sandbox" };

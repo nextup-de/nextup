@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import type { ProjectsTabKey } from "@/config/nav";
 import { SectionTabs } from "@/components/shell/SectionTabs";
 import { useT } from "@/i18n/client";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ProjectsSidebar } from "./ProjectsSidebar";
 import { ProjectAi } from "./ai/ProjectAi";
 import { useProjectAiOpen } from "./ai/projectAiPreview";
@@ -25,7 +25,7 @@ export function ProjectsFrame({ area, projectId, children }: { area: ProjectsTab
   const t = useT();
   const sb = useSyncExternalStore(subscribeSb, readSb, () => "hidden" as const);
   // The NextUp AI side chat, on a project's own pages only (flag projectAi). An idea's pages are not in this frame.
-  const { flag } = useDemo();
+  const { flag } = useWorkspace();
   const ai = projectId !== null && flag("projectAi");
   const [aiOpen, setAiOpen] = useProjectAiOpen();
   const set = (v: "open" | "hidden") => { try { window.localStorage.setItem(KEY, v); } catch { /* storage off */ } listeners.forEach((fn) => fn()); };

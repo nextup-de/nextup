@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { ADDABLE_PAGES, pagesOf } from "@/features/projects/pages";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
@@ -12,7 +12,7 @@ import styles from "./Overview.module.css";
 
 /** A running project without steps: add the first one, on the page that holds the board (or add that page). */
 export function FirstStepMove({ p }: { p: ReducedProject }) {
-  const { href, flag } = useDemo();
+  const { href, flag } = useWorkspace();
   const t = useT();
   const router = useRouter();
   const pageActs = usePageActs(p);

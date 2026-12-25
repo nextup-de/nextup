@@ -11,13 +11,13 @@
 // Once the feature is on for everyone, delete the entry and the `if` around the code.
 // Keys are camelCase (the stack sends them to admin, which stores them as they are).
 import type { TeamName } from "@nextup/contracts";
-import type { Stage } from "@/features/admin/stages";
+import type { Stage } from "./stages";
 
 export type FlagDef = {
   /** What turning it on changes, in one sentence admin can show next to the switch. */
   description: string;
   owner: TeamName;
-  /** What a company of each stage gets while admin has not set the flag for it. `demo` is always true (registryProblems). */
+  /** What a company of each stage gets while admin has not set the flag for it. `demo` is always true (tests/unit/features/flags/flags.test.ts checks it). */
   defaults: Record<Stage, boolean>;
   /** YYYY-MM-DD */
   added: string;

@@ -1,6 +1,6 @@
 // A hand-over names a seat: the seat id decides where the case goes, the seat's label rides along as `to`.
 import type { SeatRow } from "@/features/auth/identity";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import type { EventPayload } from "./events";
 
 export function handPayload(seats: readonly SeatRow[], seatId: string, why?: string): EventPayload {

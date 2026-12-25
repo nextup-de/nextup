@@ -1,8 +1,7 @@
 // Everything counted from the rows: rail counts, people, search helpers. No per-person ranking.
 // Pure functions over seed + reduced state. Nothing here touches React or the database.
-// Port of the counting half of legacy/demo/js/dashboard.js renderVals().
 import type { ReducedCase, ReducedIdea, ReducedProblem, State } from "@/features/cases/reducer";
-import type { Buddy, Initiative, Outcome, OrgPerson, Seed, Stall, WaitingOn } from "@/features/demo/types";
+import type { Buddy, Initiative, Outcome, OrgPerson, Seed, Stall, WaitingOn } from "@/features/company/types";
 
 export function median(values: readonly number[]): number | null {
   if (values.length === 0) return null;

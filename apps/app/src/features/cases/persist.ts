@@ -100,7 +100,3 @@ export const needsProjectsFlag = (type: string, payload: { projectId?: unknown }
   type.startsWith("project.") || (type === "case.decided" && payload.projectId != null);
 
 export type AppEventType = (typeof APP_EVENT_TYPES)[number];
-
-export function isAppEventType(t: string): t is AppEventType {
-  return (APP_EVENT_TYPES as readonly string[]).includes(t);
-}

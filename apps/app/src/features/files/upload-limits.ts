@@ -4,5 +4,3 @@
  */
 export const SMALL = 800 * 1024;
 export const CHUNK_SIZE = 640 * 1024;
-/** Next's default Server Action body limit, in bytes. */
-export const ACTION_BODY_LIMIT = 1024 * 1024;

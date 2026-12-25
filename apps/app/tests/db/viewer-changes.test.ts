@@ -1,13 +1,14 @@
 // The change mark (lib/db/viewer-changes.ts): another one after everything a viewer's log would show anew, the same one
 // after anything they may not open, and never one of another company's.
+import { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { templateWrites } from "@/features/demo/content";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { getDb } from "@/lib/db/client";
 import { appendEventRow } from "@/lib/db/events";
 import { rebuildProjections } from "@/lib/db/projections/case-view";
-import { changeMarkFor } from "@/lib/db/viewer-changes";
+import { changeMarkFor, draftTally } from "@/lib/db/viewer-changes";
 import { loadLogFor } from "@/lib/db/viewer-log";
 
 const session = vi.hoisted(() => ({ viewer: null as null | { userId: string; companyId: string; companySlug: string } }));
@@ -89,6 +90,13 @@ describe("the change mark", () => {
     expect(draft.mark).toEqual(expect.arrayContaining(draft.log));
     expect(draft.mark).toContain("ben");
     expect(draft.mark).not.toContain("ann");
+  });
+
+  it("looks a draft's events up without a join, so its time never hangs on how well Postgres has counted the rows", async () => {
+    const plan = await db.$queryRaw<{ "QUERY PLAN": string }[]>(Prisma.sql`EXPLAIN ${draftTally(companyId, [ids.ben])}`);
+    const text = plan.map((row) => row["QUERY PLAN"]).join("\n");
+    expect(text.match(/hashed SubPlan/g)).toHaveLength(2);
+    expect(text).not.toMatch(/Nested Loop|Join/);
   });
 
   it("tells everybody about what everybody gets", async () => {

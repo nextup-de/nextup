@@ -1,7 +1,7 @@
 "use client";
 // The List tool: the project's steps as a table that sorts by its heads and is changed in its cells. A row is in ListRow.
 import { useCallback, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { DEFAULT_SORT, listRows, type ListColumn, type ListSort } from "@/features/projects/list-view";
 import { isFiltering, NO_FILTER, stepFilter, type StepFilter } from "@/features/projects/step-filter";
 import { useT } from "@/i18n/client";
@@ -34,7 +34,9 @@ function useOpenCell() {
 }
 
 export function List({ p, jira, page, tool }: ToolProps) {
-  const { S, seed, actorUserId, act } = useDemo();
+  const { S, seed } = useWorkspace();
+  const { actorUserId } = useViewer();
+  const act = useAct();
   const t = useT();
   const rights = useRights(p);
   const send = useSend(p);

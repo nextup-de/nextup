@@ -10,16 +10,15 @@
 // the migrate container) gets the same demo people and content under its own slug and name, so
 // every test company opens with something to click. Without those variables it is acme, as before.
 //
-// It ports src/features/demo/seed.ts (itself the port of legacy/demo/js/data.js): the demo content
+// It ports src/features/demo/seed.ts: the demo content
 // goes into acme's seedJson, its structure, goals and rules into the tables (D5), and it creates that company's people from the demo table - each with a personal login
 // code (printed once). Set SEED_NEW_CODES=true to replace codes people already have.
 import { generateLoginCode, hashLoginCode } from "../src/features/auth/login-code";
 import { DEMO_COMPANIES } from "../src/features/tenant/demo-companies";
 import type { DemoCompany } from "../src/features/tenant/types";
 import { seedTemplate } from "../src/features/demo";
-import { toSeedJson } from "../src/features/demo/parse";
+import { toSeedJson, contentOnly } from "../src/features/company/parse";
 import { DEMO_GOALS, DEMO_RULES } from "../src/features/demo/structure";
-import { contentOnly } from "../src/features/demo/content";
 import { rowsFromSeed } from "../src/features/knowledge";
 import { getDb } from "../src/lib/db/client";
 import { bindDemoCompany } from "@/server/demo-identity";

@@ -1,0 +1,4391 @@
+{
+  "src/app/[company]/(app)/idea/page.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/[company]/(app)/layout.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/[company]/(app)/settings/api-tokens/page.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/[company]/(app)/settings/layout.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/app/[company]/(app)/settings/pilot-report/load.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/[company]/(app)/settings/rules/page.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/[company]/floor/sent/page.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/[company]/login/page.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/app/[company]/setup/step-page.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/app/admin/layout.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/api/[company]/assist/route.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/app/api/[company]/changes/route.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/app/api/[company]/ideas/turn/route.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/app/api/health/route.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/admin/AdminNav.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/admin/AssistSettingsForm.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/admin/AssistantAdmin.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/admin/AssistantDocuments.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/admin/DataOverview.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/admin/DecisionLog.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/admin/IdeaStudioAdmin.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/admin/KnowledgeRoles.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/admin/KnowledgeView.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/admin/PeopleAccess.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/admin/connectors/AiBlock.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/admin/connectors/M365Block.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/admin/connectors/Switch.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/admin/peopleColumns.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/agent/CasePlanDraft.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/agent/CasePlanPanel.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/agent/ReasonHint.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/ApprovalsBlock.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/ApproverLine.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/CaseRelations.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/cases/CompareDialog.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/CostField.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/FeedCard.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/cases/HistoryCard.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/cases/IdeaStepAdd.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/IdeaStepMenu.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/IdeaStepRule.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/IdeaStepStages.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/IdeaStepsBack.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/NoBlock.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/RaiserStatus.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/cases/ReviewBlock.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/SecondLook.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/cases/stepKinds.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/leader/AiBrief.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/leader/Blocks.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/leader/Clamped.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/leader/DeptChip.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/dashboard/leader/FeedBody.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/leader/IdeaDetail.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/leader/IdeaParts.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/leader/PersonChip.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/leader/Sources.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/leader/ideaIcons.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/shared/BaselineDialog.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/shared/BoardClose.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/shared/BoardControls.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/dashboard/shared/BreakdownCard.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/shared/CaseLoop.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/shared/CollabMapCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/shared/CollabMindMap.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/dashboard/shared/CollabOrgTree.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/dashboard/shared/CollabPeopleCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/dashboard/shared/CollabProjectsCard.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/shared/DashboardBoard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/shared/PageSkeleton.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/shared/ProgressView.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/shared/SavedOverlay.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/shared/TrendFold.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/shared/collabMap.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/shared/collabModel.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/shared/collaboration.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/shared/primitives.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/shared/useCanvas.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/shared/useCollaboration.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/AiFound.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/dashboard/team/Block.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/team/CaseChats.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/dashboard/team/ChannelPicker.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/dashboard/team/ChatComposer.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/ChatHead.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/dashboard/team/DashboardMenus.tsx": {
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/dashboard/team/DashboardRow.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/dashboard/team/DashboardView.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 10
+    }
+  },
+  "src/components/dashboard/team/DeliveryLine.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/DeskThread.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/team/EvalOrb.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/FeedCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/team/FeedDeptChips.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/dashboard/team/FeedFilterMenu.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/team/FeedThread.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/team/FeedView.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/IdeaExtras.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/IdeaHead.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/IdeaModeBar.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/MineBubble.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/OpenCase.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/OtherThread.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/OverviewChats.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/OverviewPhone.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/dashboard/team/ScoreDials.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/team/SentView.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/StartThread.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/caseIdeaProps.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/dashboard/team/chatIcons.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/dashboard/team/chatLine.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/dashboardList.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/dashboard/team/feedItems.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/feedMarks.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/useChats.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/dashboard/team/useDashboardCase.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/useFeed.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/dashboard/team/useIdeaDraft.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/dashboard/team/useMessageDelivery.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/decisions/DecisionFilters.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/decisions/DecisionLog.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/decisions/SampleDecisions.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/floor/FloorKeypad.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/floor/RaiseForm.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/floor/SentView.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/floor/StatusView.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/AnalysisBody.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/ideas/ChatOpenCount.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/ChatRail.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/ideas/DeskFinding.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/DialGauge.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/ideas/Evaluating.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/IdeaCard.tsx": {
+    "max-len": {
+      "count": 13
+    }
+  },
+  "src/components/ideas/IdeaSheet.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/MenuFilePanel.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/MenuPicker.tsx": {
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/ideas/MenuVisPanel.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/ideas/MineView.tsx": {
+    "max-len": {
+      "count": 10
+    }
+  },
+  "src/components/ideas/PromptAsk.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/ideas/PublishPreview.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/ideas/Raise.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/ideas/RaiseActions.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/RaiseChat.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/ideas/RaiseComposer.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/ideas/RaiseDock.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/RaiseExport.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/ideas/RaiseMain.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/ideas/RaiseMenu.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/ideas/RaisePerson.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/ideas/RaisePrompts.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/ideas/RaisePublish.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/RaiseSidebar.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/ideas/RaiseStart.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/ScoreStrip.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/ideas/SheetFrame.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/SidebarCard.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/SidebarList.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/ai/IdeaAiPanel.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/ideas/ai/useAssist.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/exportIcons.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/raiseAnalysis.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/ideas/raiseHandlers.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/raiseIcons.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/ideas/raisePreview.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/raisePublishing.ts": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/ideas/raiseSideData.ts": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/ideas/studio/localDrafts.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/studio/studioTurn.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/ideas/studio/useIdeaStudio.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/ideas/useRaiseDemo.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/useRaiseDerived.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ideas/useRaiseNav.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ideas/useRaiseState.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/inbox/FollowingList.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/inbox/InboxNotices.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/inbox/InboxPage.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/inbox/InboxPhone.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/inbox/InboxRow.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/inbox/InboxToolbar.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/inbox/YourMove.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/inbox/YourMoveMore.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/inbox/YourMovePhoneBar.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/inbox/rowFact.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/metrics/KpisView.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/overload/AwayCard.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/overload/AwayDialog.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/overload/AwayForOthers.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/overload/BulkBar.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/overload/DeskLoadCard.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/overload/DeskShare.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/people/PersonView.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/profile/LanguageSwitch.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/profile/M365Card.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/profile/ProfileView.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/ActivityPanel.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/BaselineForm.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/BoardFilters.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/CheckDetails.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/CheckRecord.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/CustomPageView.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/DueBadge.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/Glide.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/IdeaAffects.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/IdeaContextSection.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/IdeaFiles.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/IdeaPage.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/IdeaPartBits.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/IdeaSections.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/JiraControls.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/JiraLinkForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/MeasureCheck.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/MeasurePanel.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/MemberActions.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/PageChecklist.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/PageLayer.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/PageMenu.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/PageTable.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/ProjectBoard.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/ProjectCard.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/ProjectHeader.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/ProjectInfo.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ProjectMeasure.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/ProjectMovement.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/ProjectNext.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/ProjectOrigin.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ProjectPageView.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/ProjectPages.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ProjectSummary.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/ProjectTeam.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/ProjectsFrame.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ProjectsSidebar.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/RewardPanel.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/SidebarList.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/StepCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/projects/StepComposer.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/StepDetail.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/StepFields.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/StepHints.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/StepMore.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 10
+    }
+  },
+  "src/components/projects/StepMoveField.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/TabView.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ToolChips.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ToolLinkForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/ToolRow.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/ToolsPanel.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/agent/AgentCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/agent/useAgentTab.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/ai/ProjectAiPanel.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/area/AcrossUnits.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/area/CollabRequests.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/draft/ApprovalSteps.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/draft/DraftGoal.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/draft/DraftInvites.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/draft/DraftLate.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/draft/DraftLead.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/draft/DraftProgress.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/draft/DraftTemplate.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/draft/InviteRow.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/draft/SetupDialog.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/draft/SetupPeopleSection.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/projects/draft/SetupProjectSection.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/draft/setupWindow.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/draft/useProjectHints.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/draft/useSetupDialog.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/files/DeleteDialog.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/files/DropZone.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/files/FileGrid.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/files/FileList.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/files/FilePanel.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/projects/files/FileStates.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/files/FilesSettings.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/projects/files/FolderPanel.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/projects/files/FolderPicker.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/files/HistoryPanel.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/files/IdeaFilesView.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/files/JiraAttachments.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/files/LinkStepDialog.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/files/RequestDialog.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/files/RowMenu.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/files/SourcePopover.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/files/UploadMenu.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/files/UploadProgress.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/files/head.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/files/source.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/files/uploadRun.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/head/ProjectMenu.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/hub/content/SaveStatus.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/hub/overview/FirstStepMove.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/hub/overview/NextMove.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/hub/overview/Overview.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/hub/overview/RangeMenu.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/hub/results/Results.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/hub/team/Activity.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/hub/team/Team.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/hub/useToolContent.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/ideaIcons.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/move/DoneByForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/move/HowWeWork.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/move/NoLeadBanner.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/move/PauseForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/move/PausePanel.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/move/WeeklyUpdate.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/overview/Chip.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/overview/ChipPop.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/overview/Desk.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/overview/Face.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/overview/GlideTitle.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/overview/More.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/overview/OverviewList.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/overview/SortHead.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/overview/overviewIcons.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/overview/useOverviewList.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/page/AddToolMenu.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/page/BrowserPagesImport.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/page/MergeDialog.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/page/PageView.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/page/ToolMenu.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/page/ToolSection.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/plan/milestones/CreateDialog.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/projectPagesPreview.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/requests/answer/AnswerPage.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/projects/requests/answer/DemoAnswer.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/requests/answer/text.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/requests/builder/FormBuilder.tsx": {
+    "max-len": {
+      "count": 10
+    }
+  },
+  "src/components/projects/requests/builder/Question.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/projects/requests/inbox/FormsPanel.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/requests/inbox/Inbox.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/requests/inbox/RequestCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/requests/inbox/StepDialog.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/result/DoneSheet.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/result/StopChoice.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/sidebarIcons.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/steps/CreateStepDialog.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/steps/MarkBlockedForm.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/steps/StepFilterRow.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/steps/panel/Checklist.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/steps/panel/CommentComposer.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/steps/panel/Comments.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/steps/panel/HelpHistory.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/tools/ChecklistTool.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/tools/DocTool.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/tools/HeadSlot.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/tools/LinksTool.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/tools/OverviewTool.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/tools/TableTool.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/tools/heads.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/projects/useActivity.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/useBaselineForm.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/useIdeaEditor.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/useMeasureCheck.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/usePageDrag.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/useStepDetail.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/useTeam.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/report/ReportButton.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/report/ReportForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/report/ReportsView.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/AgreementForm.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/settings/Agreements.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/ApiTokens.tsx": {
+    "max-len": {
+      "count": 11
+    }
+  },
+  "src/components/settings/AreaPoster.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/AreasSettings.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/settings/AuditFilters.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/CalendarDateList.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/CalendarForm.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/settings/CalendarHolidays.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/ChipField.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/CompanyForm.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/settings/FallbackRoleForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/FloorDeviceDrawer.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/FloorDeviceList.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/FloorSecretCard.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/GoLiveCheckGroup.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/GoLiveHead.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/GoLiveHistory.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/GoLiveStageCard.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/GoLiveSwitch.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/GoalsEditor.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/ImportExport.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/KeywordInput.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/MeasureDays.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/MemberAddDrawer.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/MemberEditDialog.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/MemberListRow.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/MemberNotices.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/MemberRemoveDialog.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/MemberRowMenu.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/settings/MemberSeatsDialog.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/MembersView.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/settings/NoticeChannels.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/NotificationsSettings.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/OrgEditor.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/OrgRoleCard.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/OrgRoleDrawer.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/OrgSeatEditor.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/OrgUnitDetail.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/OrgUnitDrawer.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/settings/OrgUnitTree.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/PersonExportDialog.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/PilotBaselineCard.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/PilotHead.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/PilotSelectedWeek.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/PilotTiles.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/Principles.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/PrivacyAgreementCard.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/PrivacyConfirmDialog.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/PrivacyDeliveredDialog.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/PrivacyExportsCard.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/settings/PrivacyRetentionForm.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/PrivacySettings.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/PseudonymiseDialog.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/RouteDrawer.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/RoutingEditor.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/RoutingProbe.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/RoutingReviewForm.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/RoutingRoleCell.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/RoutingRow.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/RulesAnswerCard.tsx": {
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/settings/RulesFlowCard.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/RulesForm.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/RulesNum.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/RulesSpendCard.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/SettingsMenu.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/SettingsParts.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/SignInCopyRow.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/SignInLogExportCard.tsx": {
+    "max-len": {
+      "count": 12
+    }
+  },
+  "src/components/settings/SignInOidcCard.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/settings/SignInSamlCard.tsx": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/components/settings/SignInScimCard.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/settings/SignInSettings.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/settings/SignInStatus.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/SignInTestLine.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/SupportAccess.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/SupportDialog.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/SupportLogCard.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/SupportNowCard.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/TeamsSettings.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/WebhookDeliveriesCard.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/WebhookDrawer.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/settings/WebhookSecretBox.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/WebhookSubsCard.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/settings/Webhooks.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/pilotLabels.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/useGoLive.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/useIsoFormat.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/useOrgEditor.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/usePrivacySettings.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/settings/useRoutingEditor.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/ContextConnected.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/ContextPanel.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/setup/ContextProposal.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/ContextReview.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/ContextStart.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/MembersStep.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/setup/OpenStep.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/setup/RolesStep.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/setup/RoutesStep.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/SetupDecline.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/setup/SetupDone.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/SetupFooter.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/setup/SetupOverview.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/setup/SetupProgress.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/SetupRow.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/setup/UnitsStep.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/shell/AcceptSheet.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 11
+    }
+  },
+  "src/components/shell/AreaFrame.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/shell/AreaIcons.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/shell/CheckinSheet.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/shell/DevPanel.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 10
+    }
+  },
+  "src/components/shell/DiscussSheet.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/shell/Frame.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/shell/InviteSheet.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/shell/MergeSheet.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/shell/ModelSheet.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/shell/NoSheet.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/shell/NoticeBell.tsx": {
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/shell/PeoplePicker.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/shell/navbarIndex.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/shell/useNavSearch.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ui/elements/ConfirmDialog.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ui/elements/EditDrawer.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ui/elements/PageHead.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/ui/elements/ProgressBar.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ui/elements/SecretOnce.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/ui/elements/capped.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/workspace/WorkspaceProvider.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/workspace/acts/case-acts.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/workspace/acts/project-acts.ts": {
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/workspace/providerHelpers.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/workspace/types.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/workspace/useAccessAndRefresh.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/workspace/usePersona.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/workspace/usePersonaSwitch.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/workspace/useShellUi.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/config/flags.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/config/nav.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/admin/connections.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/admin/decisions.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/admin/environment.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/admin/health.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/admin/jira-admin.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/admin/platform-jobs.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/agent/accept.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/agent/contract.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/agent/plan-view.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/agent/select.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/features/ai/budget-mail.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ai/gate.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/ai/names.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ai/settings.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/api/structure-csv.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/features/approvals/approvers.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/approvals/case-view.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/approvals/config.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/approvals/rights.ts": {
+    "max-len": {
+      "count": 13
+    }
+  },
+  "src/features/approvals/rules.ts": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/features/approvals/status.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/approvals/steps.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/approvals/types.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/approvals/yes-sheet.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/assist/documents.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/assist/idea.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/assist/index.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/assist/mock.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/assist/prompt.ts": {
+    "max-len": {
+      "count": 11
+    }
+  },
+  "src/features/assist/tools.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/features/auth/cookie.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/auth/request.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/cases/case-actions.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/cases/conversations.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/cases/coverFit.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/diff.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/discussion.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/features/cases/events.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/events/agent.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/cases/events/approval.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/cases/events/case.ts": {
+    "max-len": {
+      "count": 14
+    }
+  },
+  "src/features/cases/events/overload.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/events/project.ts": {
+    "max-len": {
+      "count": 14
+    }
+  },
+  "src/features/cases/feed.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/cases/handlers/approval-runs.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/cases/handlers/desk.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/handlers/discussion.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/cases/handlers/raise.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/cases/handlers/steps.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/links.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/no.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/notice.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/cases/permissions.ts": {
+    "complexity": {
+      "count": 6
+    },
+    "max-len": {
+      "count": 20
+    }
+  },
+  "src/features/cases/promise-text.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/raiser-box.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/reducer.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/features/cases/rows.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/cases/rule-steps.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/score.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/sheets.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/cases/stamp.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/cases/thread.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/cases/thumbs.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/cases/visibility.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/clock/due.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/clock/kinds/project.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/company/parse.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/company/types.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/connectors/vault.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/demo/files-demo.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/demo/identity.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/demo/life/approval.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/demo/life/catalog.ts": {
+    "max-len": {
+      "count": 64
+    }
+  },
+  "src/features/demo/life/plan.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-len": {
+      "count": 13
+    }
+  },
+  "src/features/demo/life/result.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/demo/life/steps.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/demo/sample-data.ts": {
+    "max-len": {
+      "count": 71
+    }
+  },
+  "src/features/demo/sample-project.ts": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/features/demo/seed.ts": {
+    "max-len": {
+      "count": 47
+    }
+  },
+  "src/features/demo/static-demo-briefs.ts": {
+    "max-len": {
+      "count": 23
+    }
+  },
+  "src/features/demo/static-demo.ts": {
+    "max-len": {
+      "count": 18
+    }
+  },
+  "src/features/directory/apply.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/directory/successfactors.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/errors/index.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/files/picker.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/files/request.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ideas/brief-demo.ts": {
+    "max-len": {
+      "count": 48
+    }
+  },
+  "src/features/ideas/coach.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/features/ideas/demo-script.ts": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/features/ideas/desks.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/ideas/drafts.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ideas/edits.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ideas/export.ts": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/features/ideas/finalize.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/ideas/idea-export.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ideas/progress.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ideas/prompts.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/ideas/raise.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/ideas/reading.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/ideas/replies.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/ideas/status.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/identity/oidc.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/identity/saml-metadata.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/inbox/following.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/inbox/index.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/inbox/order.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/inbox/sources/approvals.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/inbox/sources/cases.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/features/inbox/sources/comments.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/inbox/sources/project-move.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/inbox/sources/project-result.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/inbox/types.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/integrations/index.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/integrations/jira/adf.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/integrations/jira/plan.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/features/integrations/jira/settings.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/integrations/jira/types.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/knowledge/index.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/knowledge/rules.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/loop/rules.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/metrics/baseline.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/metrics/csv.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/metrics/dashboard.ts": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/features/metrics/impact.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/metrics/types.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/notify/areas/approval.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/features/notify/areas/case.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/notify/areas/overload.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/notify/areas/shared.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/notify/digest.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/notify/gate.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/notify/loop.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/notify/loop/agent.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/notify/loop/approval.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/features/notify/loop/overload.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/notify/notices.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/notify/plan.ts": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/features/notify/public-events.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/org/index.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/overload/answer.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/overload/away.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/overload/bulk.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/overload/reduce.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/overload/rights.ts": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/features/pilot/agreements.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/pilot/go-live-view.ts": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/features/pilot/go-live.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/pilot/report-mail.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/privacy/export.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/privacy/retention-health.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/privacy/retention.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/brain.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/calendar-view.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/close.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/collab-view.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/confirm.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/projects/draft.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/finish.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/projects/form-builder.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/features/projects/handlers/draft.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/handlers/milestones.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/projects/handlers/requests.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/projects/handlers/running.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/handlers/steps.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/handlers/team.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/list-view.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/measure-import.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/projects/measure-source.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/measure-view.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/projects/overview-view.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/projects/page-undo.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/page-wizard.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/projects/pages.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/projects/permissions.ts": {
+    "complexity": {
+      "count": 10
+    },
+    "max-len": {
+      "count": 16
+    }
+  },
+  "src/features/projects/progress-view.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/project-fixture.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/reduce.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/projects/requests-view.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/result-view.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/result.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/projects/step-filter.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/projects/stop-choice.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/features/projects/timeline-view.ts": {
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/features/projects/tool-content.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/features/projects/types.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/features/projects/views.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 18
+    }
+  },
+  "src/features/scim/patch.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/search/index.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/settings/context-draft.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/settings/demo.ts": {
+    "max-len": {
+      "count": 12
+    }
+  },
+  "src/features/settings/org-view.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/settings/sections.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/features/settings/setup-phases.ts": {
+    "max-len": {
+      "count": 8
+    }
+  },
+  "src/features/teams/cards.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/features/testing/analytics.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/avatar.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/agent-text.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/ai-usage.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/lib/db/ai.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/audit-write.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/case-lock.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/client.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/companies.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/flags.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/former.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/holders.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/ideas.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/lib/db/integrations.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/knowledge.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/lib/db/notices.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/org-edit.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/lib/db/outbox-retry.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/outbox.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/pilot-report-mail.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/lib/db/projections/case-view.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/lib/db/pseudonymise.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/lib/db/retention.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/lib/db/support-grants.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/teams.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/tickets.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/tokens.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/users.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/vault-reseal.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/lib/db/viewer-changes.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/db/viewer-log.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/lib/demo-log.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/lib/shots.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/proxy.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/actions/admin.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/server/actions/agent-hint.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/agent-plan.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/actions/agent.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/actions/append/overload.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/append/project.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/approvals.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/actions/assist-admin.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/actions/brain.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/actions/console-connectors.ts": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/server/actions/directory-admin.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/events.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/actions/ideas-admin.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/ideas.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/members.ts": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/server/actions/privacy-export.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/privacy-person.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/project-stop.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/server/actions/settings/approvals.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/actions/settings/import-export.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/settings/org.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/actions/settings/pilot-report.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/server/actions/settings/privacy.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/actions/settings/sign-in.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/actions/settings/totp-reset.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/actions/settings/webhooks.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/actions/successfactors-admin.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/actions/support-access.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/admin-insight.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/agent/brain.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/agent/daily.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/agent/ledger.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/agent/lock.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/ai/index.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/ai/openai.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/ai/record-call.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/api/read.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/assist-search.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/audience.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/bootstrap-company.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/brain-transport.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/brain.ts": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/server/clock-backfill.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/connections.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/connectors/jira.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/demo-identity.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/directory/apply.ts": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/server/directory/successfactors/client.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/files/access.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/files/auto-folder.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/files/graph-files.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/server/files/remove.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/files/upload.ts": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/server/floor/raise.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/ideas.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/server/identity-backfill.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/identity/accounts.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/identity/saml.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/jira-sync.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/jira/attachments.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/jira/dc.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/jira/rest.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/jira/round-pull.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/jira/round-push.ts": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/server/jira/round-shared.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/jira/round-versions.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/server/jira/round.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/microsoft-login.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/notify/ai-budget.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/notify/deliver.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/notify/digest.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/server/notify/dispatch.ts": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/server/notify/pilot-report.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/platform-jobs-sync.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/server/read-models/go-live.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/read-models/idea-draft.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/read-models/people.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/read-models/pilot-report.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/routing.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/scheduler/context-run.ts": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/scheduler/life.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/scheduler/writers/approval.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/scheduler/writers/case.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/scheduler/writers/overload.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/scheduler/writers/project.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/scheduler/writers/shared.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/scim/users.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/server/setup-context.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/setup-open.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/setup-page.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/server/teams/auth.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/teams/bot.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/server/teams/channel.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/server/teams/extension.ts": {
+    "max-len": {
+      "count": 1
+    }
+  }
+}

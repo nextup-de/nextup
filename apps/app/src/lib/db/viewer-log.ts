@@ -4,6 +4,7 @@
 import { cache } from "react";
 import type { Role } from "@/config/roles";
 import { meFor, type SeatRow } from "@/features/auth/identity";
+import { mayReceive } from "@/features/cases/between-two";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import { logFromRows, projectIdOf, type EventRow } from "@/features/cases/persist";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
@@ -11,7 +12,7 @@ import { canOpen, membersForViewer, unitsOf, viewerKeys, type VisMember } from "
 import type { ReducedProject } from "@/features/projects/types";
 import { approverOfDraft, confirmsDraftBaseline, isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
-import type { Seed, SeedCase } from "@/features/demo/types";
+import type { Seed, SeedCase } from "@/features/company/types";
 import type { SeedProject } from "@/features/projects/types";
 import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
@@ -62,8 +63,13 @@ function seedOf(companyId: string): Promise<Seed> {
   });
 }
 
-/** The events of these cases and of the projects they opened or joined, in seq order; `shared` adds the idea.* and untargeted ones. */
-async function eventsOf(companyId: string, caseIds: string[], seed: Seed, shared: boolean): Promise<{ rows: EventRow[]; projectIds: string[] }> {
+/**
+ * The events of these cases and of the projects they opened or joined, in seq order, without other people's conversations; `shared` adds
+ * the idea.* and untargeted ones.
+ */
+async function eventsOf(
+  companyId: string, viewer: LogViewer, caseIds: string[], seed: Seed, shared: boolean,
+): Promise<{ rows: EventRow[]; projectIds: string[] }> {
   const db = getDb();
   const where = shared
     ? { companyId, OR: [{ targetId: { in: caseIds } }, { targetId: null }, { type: { startsWith: "idea." } }] }
@@ -73,7 +79,7 @@ async function eventsOf(companyId: string, caseIds: string[], seed: Seed, shared
   const projectIds = [...new Set([...own.flatMap((r) => projectIdOf(r.payload) ?? []), ...seedIds])].filter((p) => !caseIds.includes(p));
   const more: EventRow[] = projectIds.length === 0 ? [] : await db.caseEvent.findMany({ where: { companyId, targetId: { in: projectIds } }, select: SELECT });
   const seen = new Set(own.map((r) => r.id));
-  const rows = [...own, ...more.filter((r) => !seen.has(r.id))].sort((a, b) => a.seq - b.seq);
+  const rows = [...own, ...more.filter((r) => !seen.has(r.id))].filter((r) => mayReceive(r, viewer.userId)).sort((a, b) => a.seq - b.seq);
   return { rows: [...await relabelRows(companyId, rows)], projectIds };
 }
 
@@ -213,7 +219,7 @@ async function withRelationsCut(companyId: string, viewer: LogViewer, rows: Even
 
 /**
  * The log for one viewer. A company without CaseView rows (not projected yet) gets the
- * full log, so nothing disappears before the first rebuild. A caller that already holds the company seed passes it,
+ * full log but for other people's conversations, so nothing disappears before the first rebuild. A caller that already holds the company seed passes it,
  * so the structure is not read twice in one request.
  */
 export async function loadLogFor(companyId: string, viewer: LogViewer, now: Date = new Date(), seed?: Seed): Promise<ViewerLog> {
@@ -223,12 +229,15 @@ export async function loadLogFor(companyId: string, viewer: LogViewer, now: Date
     memo("stage", companyId, () => db.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } })),
     keysOf(companyId, viewer),
   ]);
-  if (shipped === 0) return { log: await loadLog(companyId, now), caseIds: null, projectIds: null };
+  if (shipped === 0) {
+    const whole = await loadLog(companyId, now);
+    return { log: { ...whole, events: whole.events.filter((e) => mayReceive(e, viewer.userId)) }, caseIds: null, projectIds: null };
+  }
   const cal = company.stage === "demo" ? null : await loadCalendar(companyId);
   const day = cal ? companyDay(company, cal, now) : company.demoDay;
   const caseIds = await visibleCaseIds(companyId, keys, { sinceDay: day - WINDOW_DAYS, limit: WINDOW_CASES });
   const full = seed ?? (await seedOf(companyId));
-  const { rows, projectIds } = await eventsOf(companyId, caseIds, full, true);
+  const { rows, projectIds } = await eventsOf(companyId, viewer, caseIds, full, true);
   const cut = await withRelationsCut(companyId, viewer, await cutDrafts(companyId, viewer, rows, full, day), new Set(caseIds));
   return { log: logFromRows(cut, day), caseIds, projectIds };
 }
@@ -253,7 +262,7 @@ export async function loadCaseFor(companyId: string, viewer: LogViewer, caseId: 
   const mine = new Set(await keysOf(companyId, viewer));
   if (!row.accessKeys.some((k) => mine.has(k))) return null;
   const seed = await seedOf(companyId);
-  const { rows, projectIds } = await eventsOf(companyId, [caseId], seed, false);
+  const { rows, projectIds } = await eventsOf(companyId, viewer, [caseId], seed, false);
   const company = await memo("stage", companyId, () => getDb().company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } }));
   const day = company.stage === "demo" ? company.demoDay : companyDay(company, await loadCalendar(companyId), new Date());
   return {

@@ -6,13 +6,15 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiV1, ApiV1Error, WebhookEnvelope, parseSignatureHeader, signaturePayload } from "@nextup/contracts/public";
 import type { Viewer } from "@/features/auth/session";
-import { buildOpenApi, validateOpenApi } from "@/features/api/openapi";
-import { EMPTY_SEED, LOCAL_SEED } from "@/features/demo";
-import { toSeedJson } from "@/features/demo/parse";
+import { buildOpenApi } from "@/features/api/openapi";
+import { LOCAL_SEED } from "@/features/demo";
+import { EMPTY_SEED } from "@/features/company/empty";
+import { toSeedJson } from "@/features/company/parse";
 import { rowsFromSeed } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 import { signBody } from "@/server/notify/sign";
+import { validateOpenApi } from "../helpers/openapi";
 
 let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async (slug: string) => (viewer && viewer.companySlug === slug ? viewer : null)) }));

@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useShell, useShellState, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { avatarTone } from "@/lib/avatar";
-import { needsYou, type NoticeView } from "@/features/inbox/notices";
+import { needsYou, type NoticeView } from "@/features/notify/notices";
 import { useT } from "@/i18n/client";
 import { markNoticesReadAction } from "@/server/actions/notices";
 import styles from "./NoticeBell.module.css";

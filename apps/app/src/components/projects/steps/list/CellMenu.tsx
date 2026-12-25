@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { cellEdit } from "@/features/projects/list-view";
 import { statusOptions } from "@/features/projects/step-panel";
 import type { ReducedProject, Step } from "@/features/projects/types";
@@ -20,7 +20,8 @@ const QUICK_DUE = [
 export function CellMenu({ p, step, column, jira, team, onClose }: {
   p: ReducedProject; step: Step; column: "status" | "owner" | "due"; jira: JiraRow; team: Person[]; onClose: () => void;
 }) {
-  const { act, S, seed } = useDemo();
+  const { S, seed } = useWorkspace();
+  const act = useAct();
   const send = useSend(p);
   const t = useT();
   const locale = useLocale();

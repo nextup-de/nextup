@@ -2,7 +2,7 @@
 // The card the list and the desk use: the project's label and verdict, title, lead and team, its board in one
 // line, the next thing that happens to it and when it is due.
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { ProgressBar } from "@/components/ui/elements";
 import { board, nextMove, projectLabel } from "@/features/projects/selectors";
 import type { ReducedProject } from "@/features/projects/types";
@@ -13,8 +13,9 @@ import { nextLine } from "./nextLine";
 import { VerdictChip } from "./VerdictChip";
 import styles from "./Projects.module.css";
 
-export function ProjectCard({ p, note }: { p: ReducedProject; note?: string }) {
-  const { S, f, href, actorUserId, role } = useDemo();
+export function ProjectCard({ p }: { p: ReducedProject }) {
+  const { S, f, href } = useWorkspace();
+  const { actorUserId, role } = useViewer();
   const t = useT();
   const locale = useLocale();
   // The lead's move is theirs to read; a manager records the reward.
@@ -30,7 +31,7 @@ export function ProjectCard({ p, note }: { p: ReducedProject; note?: string }) {
       <span className={styles.cardMeta}>{t("projects.cardLead", { name: p.lead })}{p.members.length ? " · " + t("projects.peopleCount", { count: p.members.length + 1 }) : ""}</span>
       {p.steps.length > 0 && <StepsBar p={p} />}
       <span className={styles.cardFoot}>
-        <span className={styles.next} data-mine={mine ? "true" : undefined}>{note ?? (mine ? t("projects.yourMove") + ": " : "") + nextLine(p, S.day, f, lead, t, locale)}</span>
+        <span className={styles.next} data-mine={mine ? "true" : undefined}>{(mine ? t("projects.yourMove") + ": " : "") + nextLine(p, S.day, f, lead, t, locale)}</span>
         <DueBadge p={p} />
       </span>
     </Link>
@@ -39,7 +40,7 @@ export function ProjectCard({ p, note }: { p: ReducedProject; note?: string }) {
 
 /** The board in one line: done, doing, blocked and to do as one bar, with the count. */
 function StepsBar({ p }: { p: ReducedProject }) {
-  const { S } = useDemo();
+  const { S } = useWorkspace();
   const t = useT();
   const locale = useLocale();
   const by = board(p);

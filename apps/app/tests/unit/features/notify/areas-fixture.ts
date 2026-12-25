@@ -1,12 +1,12 @@
 // REG-C1 (D5): a fixed State, people, subscriptions and events for the notify planner, written as literals. Nothing here is
 // built with reduce() or from a seed run through the reducer, so a phase that merges later (SET, INB, MOV, NOR) cannot change
 // what the golden of tests/unit/features/notify/areas.test.ts records. Shapes follow the helpers of tests/unit/features/notify/plan.test.ts and
-// tests/unit/features/loop/notice/project-draft.test.ts.
+// tests/unit/features/notify/loop/project-draft.test.ts.
 import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import type { SeatRow } from "@/features/auth/identity";
 import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import type { PlanCtx, PlanEvent, PlanPerson } from "@/features/notify/plan";
 import type { Measure, ReducedProject } from "@/features/projects/types";

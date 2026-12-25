@@ -2,7 +2,7 @@
 // src/server/actions/admin.ts; everything that can be decided without a database is here so it
 // can be tested without one.
 import type { Role } from "@/config/roles";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 
 export type NewPerson = { name: string; email: string; role: Role; dept?: string; handle?: string };
 

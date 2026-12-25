@@ -22,8 +22,6 @@
 .ctx { margin: 0 calc(-1 * var(--nh-sp-8)); padding: var(--nh-sp-6) var(--nh-sp-8); min-height: 48px; border: none; border-radius: var(--radius-sm, 10px); outline: none; resize: none; field-sizing: content; background: transparent; font-family: inherit; transition: background 160ms ease; font-size: var(--nh-fs-md); line-height: 1.55; color: var(--nh-ink); }
 .title:hover, .desc:hover, .ctx:hover { background: var(--nh-surface); }
 .title:focus, .desc:focus, .ctx:focus { background: var(--nh-surface); box-shadow: 0 0 0 1.5px var(--nh-ink); }
-
-.cell { display: flex; flex-direction: column; gap: var(--nh-sp-8); min-width: 0; }
 .section { display: flex; flex-direction: column; gap: var(--nh-sp-8); padding-top: var(--nh-sp-14); border-top: 1px solid var(--nh-line-soft); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--nh-sp-6); }
 
@@ -102,7 +100,7 @@
 
 /* Phones: the window fills the screen, the footer wraps under its hint, fields at 16px. */
 @media (max-width: 760px) {
-  .wrap { padding: var(--nh-sp-12); }
+  .wrap { padding: var(--nh-sp-12); bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
   .panel { max-height: calc(var(--nh-screen-h) - 24px); border-radius: var(--radius-md, 20px); }
   .head { padding: var(--nh-sp-18) var(--nh-sp-16) var(--nh-sp-12) var(--nh-sp-18); }
   .body { padding: 0 var(--nh-sp-10) var(--nh-sp-12); }

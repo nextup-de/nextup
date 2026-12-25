@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
 
 let viewer: Viewer | null = null;
@@ -17,7 +17,8 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": forwardedFor }),
 }));
 
-import { FLOOR_DEVICE_COOKIE, readSignedValue, hashDeviceToken } from "@/features/floor/codes";
+import { readSignedValue, hashDeviceToken } from "@/features/floor/codes";
+import { FLOOR_DEVICE_COOKIE } from "@/features/floor/cookies";
 import { getDb } from "@/lib/db/client";
 import { hashFloor } from "@/lib/db/floor";
 import { pairDeviceAction } from "@/server/actions/floor-pair";

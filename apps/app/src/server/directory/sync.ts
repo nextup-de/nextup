@@ -21,7 +21,7 @@ import {
   saveDirectoryCursor,
 } from "@/lib/db/directory-run";
 import { DIRECTORY_ACTOR, recordAudit } from "@/server/audit/record";
-import { successFactorsFor } from "@/server/connectors/directory";
+import { successFactorsFor } from "@/server/directory/successfactors/source";
 import { graphDirectory } from "@/server/directory/graph";
 import { intervalOf } from "@/lib/utils/interval";
 

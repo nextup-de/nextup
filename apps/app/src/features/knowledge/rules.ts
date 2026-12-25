@@ -1,7 +1,7 @@
 // The values of the CompanyRule rows: one key per rule, a JSON value checked here (pure, no database).
 // A missing key or a value that fails its check gives the default for that key.
-import type { SpendRule } from "@/features/demo/types";
-import { DEFAULT_POST_AS, postAsOf, type PostAs } from "@/features/ideas/posting";
+import type { SpendRule, PostAs } from "@/features/company/types";
+import { DEFAULT_POST_AS, postAsOf } from "@/features/ideas/posting";
 import { isRecord } from "@/lib/utils/guards";
 
 export const COMPANY_RULE_KEYS = ["promise_days", "outcome_days", "spend", "deadline_handover", "escalation_days", "loop_steps", "posting", "project_start_days", "blocked_days", "no_reason_min", "appeal_days", "question_days", "overload_at", "hour_cost"] as const;

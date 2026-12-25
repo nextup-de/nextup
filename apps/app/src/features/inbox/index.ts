@@ -1,5 +1,5 @@
 // The one inbox: every role's items in three asks and one order.
-import { pinItems } from "@/features/overload/pinned";
+import { pinItems } from "./pinned";
 import { markDue, orderItems } from "./order";
 import { agentItems } from "./sources/agent";
 import { approvalItems } from "./sources/approvals";
@@ -12,8 +12,7 @@ import { projectItems } from "./sources/projects";
 import { stepItems } from "./sources/steps";
 import type { InboxItem } from "./types";
 
-export type { InboxAsk, InboxInput, InboxItem, InboxKind } from "./types";
-export type { InboxSourceInput } from "./sources/cases";
+export type { InboxAsk, InboxItem, InboxKind } from "./types";
 export type { CommentsInboxInput } from "./sources/comments";
 
 /**

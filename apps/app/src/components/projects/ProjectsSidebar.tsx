@@ -9,7 +9,7 @@
 // place, and rename, re-icon or delete the added ones. The added pages are a stand-in (projectPagesPreview.ts).
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { sectionTabsFor, type ProjectsTabKey } from "@/config/nav";
 import { visibleProjectsFor } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
@@ -19,18 +19,18 @@ import { SidebarList } from "./SidebarList";
 import { AreaIcon, Svg } from "./sidebarIcons";
 import s from "./ProjectsSidebar.module.css";
 
-export { LoggedProjectPages } from "./LoggedProjectPages";
 
 export function ProjectsSidebar({ area, projectId, onHide }: { area: ProjectsTabKey | null; projectId: string | null; onHide: () => void }) {
-  const ctx = useDemo();
+  const viewer = useViewer();
+  const { role } = viewer;
+  const { S, demo, href, serverMode } = useWorkspace();
   const t = useT();
-  const { S, demo, href, role, serverMode } = ctx;
   const [query, setQuery] = useState("");
   // Layer 2 shows while a project is open; "‹ back" (or a search) goes back to layer 1 without leaving the page.
   const openId = projectId;
   const [listFor, setListFor] = useState<string | null>(null); // what was open when the list was asked for
   const listOpen = openId !== null && listFor === openId;
-  const projects = visibleProjectsFor(S, idViewerOf(ctx), demo);
+  const projects = visibleProjectsFor(S, idViewerOf(viewer), demo);
   const project = projectId ? projects.find((p) => p.id === projectId) ?? null : null;
   const layer2 = !listOpen && !query && project;
   const nav = sectionTabsFor("projects", { role, serverMode });

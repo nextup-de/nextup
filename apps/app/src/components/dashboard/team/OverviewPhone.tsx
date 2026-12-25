@@ -1,5 +1,5 @@
 "use client";
-// One case on a phone - the same pattern as the inbox's IdeaDetailPhone. Not the desktop page
+// One case on a phone - the same pattern as the inbox. Not the desktop page
 // stacked into a column: a full-screen view that slides in over the table, in three pages you swipe
 // (or tap) between - Idea and Chat - under a bar that holds back, the page switch and ↑/↓ to the
 // next case. The Idea page has the desktop Idea | AI slider; on AI the five scores are rings, and a

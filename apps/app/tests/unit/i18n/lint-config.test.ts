@@ -35,7 +35,7 @@ describe("LNG lint rule registered", () => {
       "src/components/**/*.{ts,tsx}",
       "src/app/**/*.{ts,tsx}",
       "src/features/cases/{notice,permissions,rows,discussion}.ts",
-      "src/features/loop/notice.ts",
+      "src/features/notify/loop.ts",
       "src/features/ideas/{raise,receivers,replies,finalize,benchmarks,company-read}.ts",
       "src/features/projects/{permissions,views}.ts",
       "src/server/case-notice.ts",

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { importPlan, importedPageId } from "@/features/projects/page-undo";
 import type { PageInput, ToolChange } from "@/components/workspace/acts/project-acts";
 import type { PageIconKey, ReducedProject, ToolKind } from "@/features/projects/types";
@@ -25,7 +25,7 @@ function writeDone(key: string, ids: string[]) {
 /** Offers a team member the pages this browser kept. Copies them one by one; the browser's own pages stay. */
 export function BrowserPagesImport({ p, editor }: BrowserPagesImportProps) {
   const t = useT();
-  const { tenant } = useDemo();
+  const { tenant } = useWorkspace();
   const acts = usePageActs(p);
   const from = p.sources[0] ? ideaPagesId(p.sources[0]) : null;
   const [browser] = useProjectPages(tenant.slug, p.id, from);

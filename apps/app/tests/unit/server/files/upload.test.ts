@@ -3,10 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const token = vi.hoisted(() => ({ value: "tok-SECRET-1" as string | null }));
 vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => token.value) }));
 
-import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, sessionUrlOk, uploadLarge, uploadSmall } from "@/server/files/upload";
+import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, sessionUrlOk, uploadSmall } from "@/server/files/upload";
+import { uploadSteps } from "@/server/files/upload-steps";
 
 const viewer = { companyId: "c1", userId: "u1" };
 const SHARE = "u!aHR0cHM6Ly90";
+/** The steps the upload actions run, for somebody who may write into the folder. */
+const steps = uploadSteps("test", async () => ({ ...viewer, shareId: SHARE }));
+const chunk = (start: number, size: number, total: number) => {
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ uploadUrl: SESSION, start, total })) form.set(k, String(v));
+  form.set("chunk", new Blob([new Uint8Array(size)]));
+  return steps.chunk("p1", form);
+};
 const SESSION = "https://acme.sharepoint.com/sites/x/_api/v2.0/drives/b!d/items/i/uploadSession?guid=SECRET-SESSION";
 const item = (name: string) => ({ id: "i1", name, size: 3, webUrl: "https://acme.sharepoint.com/x/" + encodeURIComponent(name), file: {}, parentReference: { path: "/drives/b!d/root:/Supplier data" } });
 let calls: { url: string; method: string; headers: Headers; bytes: number }[] = [];
@@ -54,17 +63,18 @@ describe("FIL graph upload", () => {
     expect(CHUNK % (320 * 1024)).toBe(0);
     const total = CHUNK * 2 + 10;
     fake({ status: 200, json: { uploadUrl: SESSION } }, { status: 202 }, { status: 202 }, { status: 201, json: item("big.bin") });
-    const reads: number[][] = [];
-    const answer = await uploadLarge(viewer, SHARE, "Sub", "big.bin", total, async (s, e) => { reads.push([s, e]); return new Uint8Array(e - s); });
-    expect(answer).toMatchObject({ state: "ok", row: { name: "big.bin" } });
-    expect(reads).toEqual([[0, CHUNK], [CHUNK, CHUNK * 2], [CHUNK * 2, total]]);
+    expect(await steps.start("p1", "Sub", "big.bin")).toEqual({ state: "ok", uploadUrl: SESSION });
+    expect(await chunk(0, CHUNK, total)).toEqual({ state: "more", next: CHUNK });
+    expect(await chunk(CHUNK, CHUNK, total)).toEqual({ state: "more", next: CHUNK * 2 });
+    expect(await chunk(CHUNK * 2, 10, total)).toMatchObject({ state: "ok", row: { name: "big.bin" } });
+    expect(calls.map((c) => c.bytes).slice(1)).toEqual([CHUNK, CHUNK, 10]);
     expect(calls[0].method).toBe("POST");
     expect(calls[0].url).toBe(`https://graph.microsoft.com/v1.0/shares/${encodeURIComponent(SHARE)}/root:/Sub/big.bin:/createUploadSession`);
     expect(calls.slice(1).map((c) => c.headers.get("content-range"))).toEqual([`bytes 0-${CHUNK - 1}/${total}`, `bytes ${CHUNK}-${CHUNK * 2 - 1}/${total}`, `bytes ${CHUNK * 2}-${total - 1}/${total}`]);
     expect(calls.slice(1).every((c) => c.method === "PUT" && c.url === SESSION && c.headers.get("authorization") === null)).toBe(true);
   });
 
-  it("FIL graph upload: a failure answers no-access or offline without throwing, and a failed chunk cancels the session", async () => {
+  it("FIL graph upload: a failure answers no-access or offline without throwing, and the session of a failed chunk can be cancelled", async () => {
     for (const [status, state] of [[403, "no-access"], [404, "no-access"], [409, "no-access"], [401, "not-connected"], [500, "offline"], [503, "offline"]] as const) {
       fake({ status });
       expect(await uploadSmall(viewer, SHARE, "", "a.pdf", new Uint8Array(1))).toEqual({ state });
@@ -81,7 +91,9 @@ describe("FIL graph upload", () => {
     token.value = "tok-SECRET-1";
     calls = [];
     fake({ status: 200, json: { uploadUrl: SESSION } }, { status: 500 }, { status: 204 });
-    expect(await uploadLarge(viewer, SHARE, "", "big.bin", CHUNK + 1, async (s, e) => new Uint8Array(e - s))).toEqual({ state: "offline" });
+    expect(await steps.start("p1", "", "big.bin")).toEqual({ state: "ok", uploadUrl: SESSION });
+    expect(await chunk(0, CHUNK, CHUNK + 1)).toEqual({ state: "offline" });
+    await steps.cancel("p1", SESSION);
     expect(calls.map((c) => c.method)).toEqual(["POST", "PUT", "DELETE"]);
   });
 
@@ -99,7 +111,8 @@ describe("FIL graph upload", () => {
 
   it("FIL graph upload: logs carry counts and timings only, never a name, a path, a session URL or a token", async () => {
     fake({ status: 200, json: { uploadUrl: SESSION } }, { status: 201, json: item("Secret name.pdf") });
-    await uploadLarge(viewer, SHARE, "Secret folder", "Secret name.pdf", 4, async (s, e) => new Uint8Array(e - s));
+    await steps.start("p1", "Secret folder", "Secret name.pdf");
+    expect(await chunk(0, 4, 4)).toMatchObject({ state: "ok" });
     fake({ status: 500 });
     await uploadSmall(viewer, SHARE, "Secret folder", "Secret name.pdf", new Uint8Array(1)).catch(() => undefined);
     const text = logs.join("\n");

@@ -10,7 +10,7 @@ import {
   PASS_MIN_DAYS, PASS_REASON_MIN, passDueDay, REASON_MAX, revisitAllowed, revisitRequired, REVISIT_MAX_AHEAD, type AnyNoCategory,
 } from "@/features/cases/no";
 import type { Appeal, Decision, ReducedCase } from "@/features/cases/reducer";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { translate } from "@/i18n";
 
 describe("NOR no helpers", () => {

@@ -12,7 +12,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { isSystemActor } from "@/features/integrations";
 import type { ReducedProject } from "@/features/projects/types";
 import { epicKeyOf, isOpenProject, issueKeyOf, summaryOf, syncMode } from "./map";
-import { epicLabel, stepLabel } from "./settings";
+import { epicLabel, isIssueKey, stepLabel } from "./settings";
 import type { Job, JiraSettings } from "./types";
 
 /** A log event with its sequence number (the Integration.pushedSeq cursor counts these). */
@@ -95,22 +95,24 @@ function eventJobs(p: ReducedProject, events: readonly SeqEvent[]): Job[] {
   }
 
   const jobs: Job[] = [];
+  // The key goes into an address in Jira: a stored one that is no issue key has no issue to change.
+  const keyOf = (stepId: string) => { const key = issueKeyOf(p, stepId); return isIssueKey(key) ? key : null; };
   const after = (id: string, e: SeqEvent) => e.seq > (linkedAt.get(id) ?? 0);
   for (const [stepId, e] of lastMove) {
     const step = p.steps.find((s) => s.id === stepId);
-    const issueKey = issueKeyOf(p, stepId);
+    const issueKey = keyOf(stepId);
     // The LAST move decides: if the sync's own pull moved it after the person did, Jira already knows.
     if (!step || !issueKey || isSystemActor(e.actor) || !after(stepId, e)) continue;
     jobs.push({ kind: "transition", seq: e.seq, projectId: p.id, stepId, issueKey, to: step.column });
   }
   for (const [stepId, e] of lastEdit) {
     const step = p.steps.find((s) => s.id === stepId);
-    const issueKey = issueKeyOf(p, stepId);
+    const issueKey = keyOf(stepId);
     if (!step || !issueKey || !after(stepId, e)) continue;
     jobs.push({ kind: "summary", seq: e.seq, projectId: p.id, stepId, issueKey, summary: summaryOf(step.text) });
   }
   for (const [stepId, e] of removed) {
-    const issueKey = issueKeyOf(p, stepId);
+    const issueKey = keyOf(stepId);
     if (issueKey && after(stepId, e)) jobs.push({ kind: "remove", seq: e.seq, projectId: p.id, stepId, issueKey });
   }
   return jobs;

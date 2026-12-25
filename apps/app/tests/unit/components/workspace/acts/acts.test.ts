@@ -6,7 +6,7 @@ import { caseActs } from "@/components/workspace/acts/case-acts";
 import { projectActs } from "@/components/workspace/acts/project-acts";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
-import type { Seed } from "@/features/demo/types";
+import type { Seed } from "@/features/company/types";
 import { SAMPLE_PREFIX } from "@/features/demo/sample-data";
 import { DEMO_JIRA_KEY, DEMO_JIRA_SITE } from "@/features/projects/views";
 
@@ -54,7 +54,6 @@ const only = (run: (d: ActDeps) => void, over: Partial<ActDeps> = {}) => {
   expect(calls).toHaveLength(1);
   return calls[0];
 };
-const id = (prefix: string) => expect.stringMatching(new RegExp("^" + prefix + "_[a-z0-9]+$"));
 
 beforeEach(() => { stored.calls.length = 0; stored.before = { events: [], day: 0 }; });
 

@@ -17,7 +17,12 @@ these holds:
 
 People are matched by user id, seat id, role id and org unit id, never by display name.
 
-A case with `private` or `custom` stays inside the app: not in API v1, not in a webhook, not in `GET /api/[company]/events`; the same goes for the project it became. Only someone who may open a case may comment on it or back it. A raise page's "Who sees it" goes with the case; the server turns the names into ids, and a name it cannot match is dropped.
+A case with `private` or `custom` stays inside the app: not in API v1, not in a webhook, not in `GET /api/[company]/events`; the same goes for the project it became. Its title is not in the list of earlier cases a model gets when someone publishes an idea (`server/brain.ts`). Three model calls still read it: the idea studio of someone who may open the case, the check-in draft on the case itself and the agent of its project. Only someone who may open a case may comment on it or back it. A raise page's "Who sees it" goes with the case; the server turns the names into ids, and a name it cannot match is dropped.
+
+A conversation about an idea between two people (`case.commented` with `withUserId`) goes to its writer and to the person it
+names, whoever else may open the idea; the mark of how far someone has read it goes to that reader only. Neither leaves through
+`GET /api/[company]/events`. The rule is `mayReceive` in `features/cases/between-two.ts`. A step's own chat (`stepId`) goes to
+everyone who may open the idea.
 
 ## The keys
 
@@ -54,7 +59,8 @@ rebuild.
 
 ## Q1: the token-based events GET
 
-`GET /api/[company]/events` (n8n and other tokens) still returns every event of the company. A token is an integration
+`GET /api/[company]/events` (n8n and other tokens) returns the company's events, but none of a case whose raiser
+chose who sees it (above) and none of a conversation between two people. A token is an integration
 acting for the company, not a person. Phase API decides scopes such as private cases for v1.
 
 ## The proof

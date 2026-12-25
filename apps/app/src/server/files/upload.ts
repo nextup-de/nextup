@@ -91,16 +91,3 @@ export async function cancelSession(uploadUrl: string): Promise<void> {
   if (!sessionUrlOk(uploadUrl)) return;
   try { await fetch(uploadUrl, { method: "DELETE", cache: "no-store", signal: AbortSignal.timeout(5_000) }); } catch { /* the session lapses by itself */ }
 }
-
-/** A big file through one session, `read(start, end)` giving the bytes of each chunk. */
-export async function uploadLarge(v: Viewer, shareId: string, path: string, name: string, total: number, read: (start: number, end: number) => Promise<Uint8Array>): Promise<UploadAnswer> {
-  const session = await createSession(v, shareId, path, name);
-  if (session.state !== "ok") return { state: session.state };
-  for (let start = 0; start < total; start += CHUNK) {
-    const bytes = await read(start, Math.min(start + CHUNK, total));
-    const answer = await putChunk(session.uploadUrl, start, bytes, total);
-    if (answer.state === "ok") return answer;
-    if (answer.state !== "more") { await cancelSession(session.uploadUrl); return { state: answer.state }; }
-  }
-  return { state: "offline" };
-}

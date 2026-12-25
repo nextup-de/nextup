@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyPatch, operationsOf, parseFilter, scimError, ScimFailure, SCIM_ENTERPRISE, SERVICE_PROVIDER_CONFIG,
+  applyPatch, operationsOf, parseFilter, scimError, ScimFailure, SERVICE_PROVIDER_CONFIG,
   toDirectoryEntry, toScimUser, type ScimDoc,
 } from "@/features/scim";
+import { SCIM_ENTERPRISE } from "@/features/scim/map";
 
 // Shaped like what Entra provisioning sends on create.
 const ENTRA_USER = {

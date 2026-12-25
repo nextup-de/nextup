@@ -8,32 +8,17 @@
 // every sentence on the page still traces back to something in the seed. A model can replace
 // either later without changing this shape.
 import { profileOf } from "@/features/demo/profiles";
-import type { Dept, Idea, OrgPerson } from "@/features/demo/types";
+import type { Dept, Idea, OrgPerson } from "@/features/company/types";
+import {
+  SCORE_LABELS, type Block, type BriefCiteField, type DecisionKey, type ScoreLabel, type Source, type SourceKind, type WrittenBrief,
+} from "@/features/company/written-brief";
 import { createT, type MessageKey, type T } from "@/i18n";
 import { BRIEFS } from "./brief-demo";
-
-// ── what a written brief contains ──
-
-type SourceKind = "PDF" | "XLSX" | "CSV" | "DOCX" | "PPTX" | "PNG" | "DATA" | "IDEA" | "WEB";
-export type Source = { name: string; where: string; ext: SourceKind };
-
-// Reasoning blocks. `c` lists source keys; they become numbered citations in numberBlocks().
-export type Block =
-  | { t: "text"; h: string; p: string; c: string[] }
-  | { t: "facts"; items: { k: string; v: string; c: string[] }[] }
-  | { t: "steps"; items: { label: string; owner: string; dur: string }[]; c: string[] }
-  | { t: "compare"; title: string; rows: { label: string; value: number; display: string; us?: boolean }[]; c: string[] }
-  | { t: "quote"; h: string; q: string; who: string; role: string; c: string[] }
-  | { t: "split"; ups: { t: string; c: string[] }[]; downs: { t: string; c: string[] }[] };
-
-export const SCORE_LABELS = ["Value", "Feasibility", "Cost", "Fit", "Risk"] as const;
-type ScoreLabel = (typeof SCORE_LABELS)[number];
 
 // One button in the decision card. An idea offers DECISIONS; a case offers its own four, all live.
 export type Action = { key: string; label: string; live: boolean; danger?: boolean };
 // The five decisions on an idea. Only approve and info have events today (idea.approved,
 // idea.asked); the other three wait on new event types.
-type DecisionKey = "approve" | "pilot" | "info" | "route" | "decline";
 const DECISIONS: { key: DecisionKey; label: MessageKey; live: boolean; danger?: boolean }[] = [
   { key: "approve", label: "brief.decisionApprove", live: true },
   { key: "pilot", label: "brief.decisionPilot", live: false },
@@ -46,34 +31,6 @@ const IDEA_SCORE_LABEL: Record<ScoreLabel, MessageKey> = {
   Value: "brief.scoreValue", Feasibility: "brief.scoreFeasibility", Cost: "brief.scoreCost", Fit: "brief.scoreFit", Risk: "brief.scoreRisk",
 };
 const EN = createT("en");
-
-type BriefCiteField = "summary" | "lead" | "bars" | "after" | "rec" | "pattern" | "similar";
-
-export type WrittenBrief = {
-  description: string;
-  context?: string;
-  prompts: { label: string; text: string }[];
-  files: { name: string; size: string }[];
-  categories: string[];
-  affects: { depts: string[]; people: string[]; ai: string[]; why: Record<string, string> };
-  scores: { value: number; note: string; blocks: Block[] }[]; // one per SCORE_LABELS entry, value 0-100
-  summary: string;
-  lead: string;
-  bars?: { title: string; rows: { label: string; value: number; display: string }[]; note: string };
-  after: string;
-  rec: DecisionKey;
-  recText: string;
-  next: string;
-  by: string;
-  timeline?: { title: string; steps: { when: string; what: string; now?: boolean }[] };
-  questions: string[];
-  pattern: string;
-  similar: { title: string; where: string; status: string; match: number | null; note?: string }[];
-  routing: { name: string; role: string; why: string }[];
-  cites: Partial<Record<BriefCiteField, string[]>>;
-  sources: Record<string, Source>;
-  feed: { supporters: number; sentiment: string; comments: { name: string; role: string; text: string; daysAgo: number }[] };
-};
 
 // ── what the inbox renders ──
 
@@ -102,7 +59,7 @@ export type IdeaBrief = {
   depts: AffectedDept[];
   people: AffectedPerson[];
   scores: { label: string; value: number; note: string; blocks: NumberedBlock[]; sources: Numbered[] }[];
-  /** The case's score out of 100 (features/scoring), the one the summary names; null when the brief was written without one. */
+  /** The case's score out of 100 (features/cases/score), the one the summary names; null when the brief was written without one. */
   score: number | null;
   summary: string;
   lead: string | null;

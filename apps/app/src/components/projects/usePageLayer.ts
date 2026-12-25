@@ -1,29 +1,27 @@
 "use client";
 // The state of the sidebar's older page layer (ideas and flag-off projects): its stored pages, the open menu, the row
-// being renamed and the row being dragged, and what adding, moving, hiding and deleting a page do.
+// being renamed and the row being dragged, and what adding, moving and deleting a page do.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import {
-  addTab, removeTab, shownTabs, addPage, movePage, pageList, removePage, updatePage,
+  addPage, movePage, pageList, removePage, updatePage,
   type PageEntry, type PageIcon, type PageKind,
 } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
 import { newPageId, useProjectPages } from "./projectPagesPreview";
 
-export type Menu = { kind: "add" } | { kind: "page"; id: string; icons: boolean; sure: boolean } | { kind: "tab"; id: string; sure: boolean };
+export type Menu = { kind: "add" } | { kind: "page"; id: string; icons: boolean; sure: boolean };
 export type TabInfo = { label: string; icon: React.ReactNode; count?: number };
 
-export function usePageLayer({ storeId, from, baseTabs, extraTabs, base, pageUrl, current, tabUrl }: {
-  storeId: string; from: string | null; baseTabs: readonly string[]; extraTabs: readonly string[]; base: string; pageUrl: (id: string) => string; current: string;
+export function usePageLayer({ storeId, from, tabs, base, pageUrl, current, tabUrl }: {
+  storeId: string; from: string | null; tabs: readonly string[]; base: string; pageUrl: (id: string) => string; current: string;
   tabUrl: (key: string) => string;
 }) {
-  const { tenant } = useDemo();
+  const { tenant } = useWorkspace();
   const t = useT();
   const router = useRouter();
   const [pages, setPages] = useProjectPages(tenant.slug, storeId, from);
-  const tabs = shownTabs(pages, baseTabs, extraTabs);
-  const addable = extraTabs.filter((k) => !tabs.includes(k));
   const entries = pageList(pages, tabs);
   const currentKey = pages.pages.some((x) => x.id === current) || tabs.includes(current) ? current : tabs[0];
   const [menu, setMenu] = useState<(Menu & { x: number; y: number }) | null>(null);
@@ -49,11 +47,6 @@ export function usePageLayer({ storeId, from, baseTabs, extraTabs, base, pageUrl
     setRenaming(id);
     router.push(pageUrl(id));
   };
-  const addStandard = (key: string) => {
-    setPages((st) => addTab(st, key, tabs));
-    setMenu(null);
-    router.push(tabUrl(key));
-  };
   const drop = () => {
     if (!drag?.over) return setDrag(null);
     const keys = entries.map(keyOf);
@@ -61,11 +54,6 @@ export function usePageLayer({ storeId, from, baseTabs, extraTabs, base, pageUrl
     const before = drag.before ? drag.over : keys[at + 1] ?? null;
     setPages((st) => movePage(st, drag.id, before === drag.id ? keys[at + 2] ?? null : before, tabs));
     setDrag(null);
-  };
-  const hideTab = (id: string) => {
-    setPages((st) => removeTab(st, id));
-    setMenu(null);
-    if (currentKey === id) router.push(base);
   };
   const deletePage = (id: string) => {
     setPages((st) => removePage(st, id));
@@ -75,5 +63,5 @@ export function usePageLayer({ storeId, from, baseTabs, extraTabs, base, pageUrl
   const rename = (id: string, title: string | null) => { if (title !== null) setPages((st) => updatePage(st, id, { title })); setRenaming(null); };
   const setIcon = (id: string, icon: PageIcon) => { setPages((st) => updatePage(st, id, { icon })); setMenu(null); };
 
-  return { addable, entries, currentKey, menu, setMenu, renaming, setRenaming, drag, setDrag, urlOf, keyOf, openMenu, add, addStandard, drop, hideTab, deletePage, rename, setIcon };
+  return { entries, currentKey, menu, setMenu, renaming, setRenaming, drag, setDrag, urlOf, keyOf, openMenu, add, drop, deletePage, rename, setIcon };
 }

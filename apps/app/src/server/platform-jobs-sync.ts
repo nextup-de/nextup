@@ -15,11 +15,11 @@ import {
   PlatformJobResult,
   PlatformJobsResponse,
 } from "@nextup/contracts";
-import { isStage, signsOutOnMove } from "@/features/admin/stages";
+import { isStage, signsOutOnMove } from "@/config/stages";
 import { checkPlatformJob, type PlatformJobCheck, type PlatformJobInput } from "@/features/admin/platform-jobs";
 import type { TenantMode } from "@/features/auth/request";
 import { generateLoginCode, hashLoginCode } from "@/features/auth/login-code";
-import { toSeedJson } from "@/features/demo/parse";
+import { toSeedJson } from "@/features/company/parse";
 import { templateWrites } from "@/features/demo/content";
 import { initialsOf, markFor } from "@/features/tenant/create";
 import { companyUrl, tenantMode } from "@/features/tenant/urls";

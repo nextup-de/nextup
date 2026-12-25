@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { SectionCard } from "@/components/ui/elements";
 import type { InboxItem } from "@/features/inbox";
-import { noticesBesideItems, type NoticeView } from "@/features/inbox/notices";
+import { noticesBesideItems, type NoticeView } from "@/features/notify/notices";
 import { useT } from "@/i18n/client";
 import type { useNoticesRead } from "./useNoticesRead";
 import styles from "./InboxPage.module.css";
@@ -11,7 +11,7 @@ import styles from "./InboxPage.module.css";
 /** The notices: below the lists, only when there are any. Not under an open item: the item is what is in front of you. */
 export function InboxNotices({ notices, items, read }: { notices: NoticeView[]; items: InboxItem[]; read: ReturnType<typeof useNoticesRead> }) {
   const t = useT();
-  const { href, serverMode } = useDemo();
+  const { href, serverMode } = useWorkspace();
   const { readIds, failed, pending, markAll, markOne } = read;
   // A notice about a row of the list above is that row's echo: the row is where to act, so the notice waits until it is gone.
   const shown = noticesBesideItems(notices, items);

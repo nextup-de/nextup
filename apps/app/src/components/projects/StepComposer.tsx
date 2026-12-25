@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject, StepColumn } from "@/features/projects/types";
 import { columnLabel } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
@@ -9,7 +9,8 @@ import styles from "./Projects.module.css";
 
 /** A new step at the foot of a column: Enter adds it and keeps the box open for the next one. */
 export function StepComposer({ p, col, team, focus, onClose }: { p: ReducedProject; col: StepColumn; team: Person[]; focus: boolean; onClose: () => void }) {
-  const { act, S } = useDemo();
+  const { S } = useWorkspace();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const send = useSend(p);

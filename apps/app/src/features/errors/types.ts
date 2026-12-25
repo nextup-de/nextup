@@ -8,7 +8,7 @@ export type ErrorEvent = { source: ErrorSource; name: string; message: string; f
 /** Every occurrence of one error, counted. `frame` is where it was seen last - shown, never compared. */
 export type ErrorGroup = Omit<ErrorEvent, "at"> & { fingerprint: string; count: number; firstSeen: number; lastSeen: number };
 
-/** An ErrorGroup row as the send needs it (prisma/schema.prisma). */
+/** An ErrorGroup row as the send needs it (prisma/schema/ops.prisma). */
 export type StoredErrorGroup = {
   fingerprint: string;
   source: string;

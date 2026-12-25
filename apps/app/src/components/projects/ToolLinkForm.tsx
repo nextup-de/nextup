@@ -2,7 +2,7 @@
 // Connect a tool by its address or ticket key, for the whole project or one step. The address decides the tool
 // when it clearly names one.
 import { useState } from "react";
-import { useDemo } from "@/components/dashboard/DemoProvider";
+import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { safeUrl, systemFrom, toolName, toolOf, type ToolId } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
@@ -11,7 +11,7 @@ import { placeholder } from "./toolLinks";
 import styles from "./Projects.module.css";
 
 export function ToolLinkForm({ p, adding, onDone, onCancel }: { p: ReducedProject; adding: ToolId; onDone: () => void; onCancel: () => void }) {
-  const { act } = useDemo();
+  const act = useAct();
   const t = useT();
   const locale = useLocale();
   const send = useSend(p);

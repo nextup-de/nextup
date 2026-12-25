@@ -24,7 +24,7 @@ export type SourceCard = {
 /** Where the knowledge rows came from, as admin-insight's knowledgeView() reports it. */
 export type KnowledgeFrom = "tables" | "demo" | "none";
 
-/** Documents grouped by source and TISAX class - lib/db/assist.ts documentCounts(). */
+/** Documents grouped by source and TISAX class - server/read-models/inventory.ts. */
 export type DocumentGroup = { source: string; classification: string; count: number; updatedAt: Date | null };
 
 export type InventoryFacts = {

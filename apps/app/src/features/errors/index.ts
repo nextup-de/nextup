@@ -11,8 +11,6 @@ import { z } from "zod";
 import { ERRORS_CONTRACT_VERSION, type ErrorBatch } from "@nextup/contracts";
 import type { ErrorEvent, ErrorGroup, ErrorSource, StoredErrorGroup } from "./types";
 
-const ERROR_SOURCES = ["server", "client"] as const satisfies readonly ErrorSource[];
-
 export const ERROR_LIMITS = { name: 80, message: 300, frame: 200, route: 200, stack: 4000, groups: 200 } as const;
 
 // ── Scrubbing ─────────────────────────────────────────────────────────────────────────────────────
