@@ -15,7 +15,6 @@ const SEED = "a company's content is built from its rows here, because the event
 const RIGHTS = "rights and sign-in code, only changed by Kevin (CLAUDE.md › Ownership)";
 const ROWS = "turns stored rows into the feature's shape and back, in the company's memo; the seed above needs it";
 const AI = "the AI gate's settings and budget; a visibility test pins both files where they are";
-const DEMO = "asks the database and falls back to the built-in company; many callers, a move to server/ is its own change";
 
 /** file -> [reason, the files it may import against the direction]. Paths under src/. */
 const ALLOWED = {
@@ -42,8 +41,6 @@ const ALLOWED = {
 
   "lib/db/ai.ts": [AI, ["features/ai/settings.ts"]],
   "lib/db/ai-usage.ts": [AI, ["features/ai/budget.ts"]],
-
-  "features/tenant/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
 };
 
 /** The folder rule a path falls under: its first folder, with lib/db on its own. */

@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { SentView } from "@/components/floor/SentView";
 import { FLOOR_SENT_COOKIE, verifyFloorCookie } from "@/features/floor/cookies";
 import { companyOrigin, companyPrefix } from "@/features/tenant/urls";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { getT } from "@/i18n/server";
 import { floorSecret } from "@/server/floor/raise";
 
