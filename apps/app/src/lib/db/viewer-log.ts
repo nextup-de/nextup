@@ -18,7 +18,7 @@ import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
 import { companySeed } from "./companies";
-import { companyDay, loadLog } from "./events";
+import { companyDay, loadLog, loadLogAround } from "./events";
 import { loadSeats as readSeats } from "./holders";
 import { loadKnowledge as readKnowledge, loadMembers as readMembers } from "./knowledge";
 import { caseView, visibleCaseIds } from "./projections/readers";
@@ -281,10 +281,17 @@ export async function caseFilterFor(companyId: string, viewer: LogViewer, projec
   return (c) => canOpen(c, who, ctx);
 }
 
-/** May this viewer open this case? null when the case has no row (not projected), so the caller cannot tell. */
+/** May this viewer open this case? A case without a row (not projected) is judged by the rule itself, from its events; null: no such case. */
 export async function mayOpen(companyId: string, viewer: LogViewer, caseId: string): Promise<boolean | null> {
   const row = await caseView(companyId, caseId);
-  if (!row) return null;
+  if (!row) return mayOpenUnprojected(companyId, viewer, caseId);
   const mine = new Set(await keysOf(companyId, viewer));
   return row.accessKeys.some((k) => mine.has(k));
+}
+
+async function mayOpenUnprojected(companyId: string, viewer: LogViewer, caseId: string): Promise<boolean | null> {
+  const seed = await seedOf(companyId);
+  const state = reduce(seed, await loadLogAround(companyId, seed, [caseId]));
+  const kase = state.cases.find((c) => c.id === caseId);
+  return kase ? (await caseFilterFor(companyId, viewer, state.projects))(kase) : null;
 }
