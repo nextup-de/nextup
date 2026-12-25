@@ -17,6 +17,10 @@ describe("LNG lint rule registered", () => {
   it.each([
     "src/app/[company]/(app)/page.tsx",
     "src/features/cases/rows.ts",
+    "src/features/tenant/members.ts",
+    "src/server/actions/ideas.ts",
+    "src/server/actions/members.ts",
+    "src/server/actions/tickets.ts",
   ])("is an error for %s", async (file) => {
     expect(await severity(file)).toBe(2);
   }, 60_000);
@@ -39,7 +43,8 @@ describe("LNG lint rule registered", () => {
       "src/features/ideas/{raise,receivers,replies,finalize,benchmarks,company-read}.ts",
       "src/features/projects/{permissions,views}.ts",
       "src/server/case-notice.ts",
-      "src/server/actions/events.ts",
+      "src/server/actions/{events,ideas,members,tickets}.ts",
+      "src/features/tenant/members.ts",
     ]);
     const hits = results.flatMap((r) => r.messages.filter((m) => m.ruleId === RULE).map((m) => `${r.filePath}:${m.line}`));
     expect(hits).toEqual([]);
