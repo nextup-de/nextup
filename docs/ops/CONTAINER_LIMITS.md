@@ -1,6 +1,6 @@
 # Proposal: limits and hardening for every container of a stack
 
-**Status: open, Kevin decides.** Nothing in `stack/compose.yml` has changed. Written on 22 December 2026 after the code review.
+**Status: step 1 done for demo stacks (26 Dec 2026, 64 MB, `SIZING.md`); the rest is open, Kevin decides.** Written on 22 December 2026 after the code review.
 
 ## What is missing today
 
@@ -72,7 +72,7 @@ An existing database volume was not tried either. Test it with `backup.sh <slug>
 
 ## Kevin's decisions
 
-- [ ] Step 1: yes or no, and is 256 MB right for the shared box?
+- [x] Step 1: yes, 64 MB for demo stacks on the shared box. A real stack there (musterwerk) still has 4 GB: open.
 - [ ] The limits of the 16 GB column, or other numbers?
 - [ ] ollama: 32 GB VM, or only `--brain-cloud` for customers?
 

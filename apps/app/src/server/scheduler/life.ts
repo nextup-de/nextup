@@ -18,6 +18,7 @@ import { companySeed } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { byId as rowId, readAll } from "@/lib/db/paged";
+import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
 
 const LIFE_COMPANY_NAME = "Musterwerk GmbH";
@@ -104,15 +105,11 @@ async function runLifeOnce(now: Date = new Date()): Promise<{ slug: string; writ
   return out;
 }
 
-const globalForLife = globalThis as unknown as { __nextupLife?: ReturnType<typeof setInterval> };
-
-const tick = (): void => {
-  void runLifeOnce().catch((e) => console.warn(`[life] run: ${e instanceof Error ? e.message : String(e)}`));
-};
+const round = (): Promise<unknown> =>
+  runLifeOnce().catch((e) => console.warn(`[life] run: ${e instanceof Error ? e.message : String(e)}`));
 
 /** Start the loop from instrumentation.ts. Idempotent; a no-op without a database or with LIFE_OFF=1. */
 export function startLife(): void {
-  if (!hasDatabase() || process.env.LIFE_OFF === "1" || globalForLife.__nextupLife) return;
-  globalForLife.__nextupLife = setInterval(tick, intervalMs());
-  tick();
+  if (!hasDatabase() || process.env.LIFE_OFF === "1") return;
+  startLoop({ key: "__nextupLife", everyMs: intervalMs(), round });
 }

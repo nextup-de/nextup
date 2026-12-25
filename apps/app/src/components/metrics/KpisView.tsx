@@ -10,6 +10,7 @@ import { useLocale, useT } from "@/i18n/client";
 import type { KpisData, KpiPeriodKind } from "@/features/metrics/types";
 import { exportKpisCsvAction, loadKpisAction } from "@/server/actions/kpis";
 import { kpiView } from "@/features/metrics/kpi-view";
+import { downloadCsv } from "@/lib/utils/download-csv";
 import styles from "./KpisView.module.css";
 
 const PERIODS = [
@@ -17,15 +18,6 @@ const PERIODS = [
   ["lastYear", "kpis.periodLastYear"],
   ["golive", "kpis.periodGolive"],
 ] as const;
-
-function download(name: string, body: string) {
-  const url = URL.createObjectURL(new Blob(["﻿" + body], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 export function KpisView({ slug, initial }: { slug: string; initial: KpisData }) {
   const t = useT();
@@ -56,7 +48,7 @@ export function KpisView({ slug, initial }: { slug: string; initial: KpisData })
       if (!r.ok) setError("export");
       else {
         setError(null);
-        download(r.data.name, r.data.body);
+        downloadCsv(r.data.name, r.data.body);
       }
     });
 
