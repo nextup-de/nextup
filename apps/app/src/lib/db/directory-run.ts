@@ -1,9 +1,10 @@
 // A company's directory sync row (DirectoryRun, phase DIR): the switch, the source, the cursor and
-// the lease that keeps one runner per company. Same pattern as integrations.ts (claimLease, recordRun).
+// the lease that keeps one runner per company (lease.ts).
 import type { Prisma } from "@prisma/client";
 import { sourceKind, type DirectoryCounts, type DirectorySourceKind, type DirectoryStatus } from "@/features/directory";
 import { getDb, type Db } from "./client";
 import type { Tx } from "./integrations";
+import { claimCompanyLease, releaseCompanyLease } from "./lease";
 
 /** A failed round records its reason; cut so one bad response cannot fill the row. */
 const MAX_ERROR = 500;
@@ -21,19 +22,13 @@ export async function setDirectoryOn(companyId: string, on: boolean, source: Dir
   await client.directoryRun.upsert({ where: where(companyId), create: { companyId, ...data }, update: data });
 }
 
-/** Take the lease for `ms`. True only for the one winner, also across processes (one conditional UPDATE). */
+/** Take the lease for `ms`. True only for the one winner, also across processes. */
 export async function claimDirectoryLease(companyId: string, ms: number, now = new Date()): Promise<boolean> {
-  const db = getDb();
-  await db.directoryRun.createMany({ data: [{ companyId }], skipDuplicates: true });
-  const r = await db.directoryRun.updateMany({
-    where: { companyId, OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }] },
-    data: { leaseUntil: new Date(now.getTime() + ms), lastRunAt: now },
-  });
-  return r.count === 1;
+  return claimCompanyLease(getDb().directoryRun, companyId, ms, now);
 }
 
 export async function releaseDirectoryLease(companyId: string): Promise<void> {
-  await getDb().directoryRun.updateMany({ where: where(companyId), data: { leaseUntil: null } });
+  await releaseCompanyLease(getDb().directoryRun, companyId);
 }
 
 /** Keep the source's cursor (the Graph deltaLink) for the next round. */
