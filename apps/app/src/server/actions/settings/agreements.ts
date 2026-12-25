@@ -9,7 +9,7 @@ import { recordAgreement } from "@/server/settings/agreements";
 import { revalidateSetup } from "@/server/setup-paths";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./guard";
 
 export type AgreementResult = ActionResult<null, AgreementError | "forbidden" | "failed"> | BadInput;

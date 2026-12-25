@@ -2,7 +2,7 @@
 // /settings/company: name, mark and the profile. Props in, the action out; no fetching here.
 // The principles chips are Principles.tsx.
 import { useActionState, useState } from "react";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useFormat, useT } from "@/i18n/client";
 import type { CompanyForm as Values } from "@/features/settings/company-forms";
 import type { LastSaved } from "@/features/settings/last-saved";

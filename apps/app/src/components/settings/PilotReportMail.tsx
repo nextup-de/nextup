@@ -3,7 +3,7 @@
 // mail to yourself. Props in, JSX out. Recipients are chosen by user id; the names are only labels.
 import { useActionState } from "react";
 import { SectionCard } from "@/components/ui/elements";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import type { SettingsFormState } from "@/server/actions/settings/company";
 import { savePilotReportRecipientsAction, sendMeThisWeekAction } from "@/server/actions/settings/pilot-report";

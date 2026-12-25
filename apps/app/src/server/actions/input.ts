@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { createT } from "@/i18n";
 import { getLocale } from "@/i18n/server";
-import { fail, type ActionFail } from "./result";
+import { fail, type ActionFail } from "@/lib/action-result";
 
 /** The one refusal for input that does not have the shape the action takes. */
 export const BAD_INPUT = "errors.badInput";

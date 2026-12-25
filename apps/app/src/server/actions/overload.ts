@@ -28,7 +28,7 @@ import { loadKnowledge } from "@/lib/db/knowledge";
 import { prepareCaseAppend } from "./append/case";
 import { z } from "zod";
 import { badInputSentence, parseInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 type Ctx = { viewer: Viewer; seed: Seed; state: State; log: Awaited<ReturnType<typeof loadLog>>; above: SeatAbove; t: T; locale: Locale };
 type Begun = { ok: true; ctx: Ctx } | { ok: false; error: string };

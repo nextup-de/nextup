@@ -15,7 +15,7 @@ import { dashboardData, type DashboardInput } from "@/server/read-models/metrics
 import { recordAudit } from "@/server/audit/record";
 import { z } from "zod";
 import { badInput, parseInput, textForm, type BadInput } from "./input";
-import { type ActionFail, type ActionResult, fail, ok } from "./result";
+import { type ActionFail, type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./settings/guard";
 import { formTrimmed } from "@/lib/utils/form";
 

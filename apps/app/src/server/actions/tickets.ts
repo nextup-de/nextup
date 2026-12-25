@@ -21,7 +21,7 @@ import { consoleWriteRefusal } from "@/server/console-write";
 import { policyFor } from "@/config/stages";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type ReportResult = ActionResult<{ label: string }, string> | BadInput;
 

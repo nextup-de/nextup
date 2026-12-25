@@ -13,7 +13,7 @@ import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 import { z } from "zod";
 import { badInput, parseInput } from "../input";
-import { type ActionResult, ok, fail } from "../result";
+import { type ActionResult, ok, fail } from "@/lib/action-result";
 
 export type WebhookResult = ActionResult<{ id?: string; secret?: string }>;
 

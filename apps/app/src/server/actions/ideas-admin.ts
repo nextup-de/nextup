@@ -10,7 +10,7 @@ import { getDb, hasDatabase } from "@/lib/db/client";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
 import { formArgs, parseInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 type IdeaSettingsCode = "not-allowed" | "support-read-only" | "no-database" | "invalid";
 export type IdeaSettingsState = ActionResult<null, IdeaSettingsCode>;

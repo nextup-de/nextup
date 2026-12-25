@@ -30,7 +30,7 @@ import { recordAudit, settingsActor } from "@/server/audit/record";
 import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
 import { sameText } from "@/lib/db/exact-match";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { z } from "zod";
 import { formArgs, parseInput } from "./input";
 

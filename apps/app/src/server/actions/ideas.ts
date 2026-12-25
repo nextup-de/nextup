@@ -17,7 +17,7 @@ import { getDraft } from "@/server/read-models/idea-draft";
 import { loadAssistSettings } from "@/lib/db/assist";
 import { draftToPublish, serverIdeaContext, type Audience } from "@/server/ideas";
 import { suggestReplies, type Reply } from "@/features/ideas/replies";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 const Slug = z.string().min(1).max(64);
 const Id = z.string().min(1).max(64);

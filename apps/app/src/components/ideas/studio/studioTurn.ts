@@ -17,7 +17,7 @@ import type { Coach, Phase, Progress, Timings } from "@/features/ideas/progress"
 import { DEFAULT_TIMINGS, finished, learn, startProgress } from "@/features/ideas/progress";
 import { readEvents } from "@/components/ideas/readEvents";
 import { localDrafts } from "@/components/ideas/studio/localDrafts";
-import { dataOrNull } from "@/server/actions/result";
+import { dataOrNull } from "@/lib/action-result";
 import { createIdeaDraftAction, discardIdeaDraftAction, saveIdeaDraftAction } from "@/server/actions/ideas";
 import type { EvalRun, Live, Recovered, Sending, Sent } from "@/components/ideas/studio/useIdeaStudio";
 

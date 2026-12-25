@@ -6,7 +6,7 @@ import { Banner, DataTable, SectionCard } from "@/components/ui/elements";
 import type { NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
 import type { FailedRow, OptOutCount } from "@/features/settings/notifications";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { retryOutboxAction, saveNotificationsSwitchAction } from "@/server/actions/settings/notifications";

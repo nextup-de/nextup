@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { normalizeDots, type Dots } from "@/features/design/dots";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 // normalizeDots() judges each value; here only that they come as one plain object.
 const DotsInput = z.tuple([z.record(z.string(), z.unknown())]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dataOrNull, fail, ok, refusalOf, type ActionResult } from "@/server/actions/result";
+import { dataOrNull, fail, ok, refusalOf, type ActionResult } from "@/lib/action-result";
 
-// The one shape every server action returns (src/server/actions/result.ts).
+// The one shape every server action returns (src/lib/action-result.ts).
 describe("action result", () => {
   it("ok carries the data, or null when there is none", () => {
     expect(ok()).toEqual({ ok: true, data: null });

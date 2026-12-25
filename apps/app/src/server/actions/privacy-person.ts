@@ -9,7 +9,7 @@ import { pseudonymiseUser, type Pseudonymised } from "@/lib/db/pseudonymise";
 import { settingsActor } from "@/server/audit/record";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { audited } from "./settings/audited";
 import { companyAdminOf } from "./settings/guard";
 

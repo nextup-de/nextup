@@ -25,7 +25,7 @@ import { loadMembers } from "@/lib/db/knowledge";
 import { projectCases } from "@/lib/db/projections/case-view";
 import { kickJira } from "@/server/jira-sync";
 import { prepareCaseAppend } from "./append/case";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { prepareProjectAppend } from "./append/project";
 
 const Input = z.object({
