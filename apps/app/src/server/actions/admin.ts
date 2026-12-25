@@ -133,7 +133,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
   if (!check.ok) return { error: check.limited ?? t("adminAccess.totpWrong") };
 
   forgive("adminLogin", who);
-  await issueAdminSession(user.name, false, "stack-admin");
+  await issueAdminSession(user.name, false, "stack-admin", undefined, user.id);
   redirect(adminHome() || "/");
 }
 

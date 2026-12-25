@@ -9,7 +9,7 @@ import { meFor, type Actor } from "@/features/auth/identity";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
-import { mayAppend } from "@/features/cases/permissions";
+import { mayWrite } from "@/features/cases/permissions";
 import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
 import type { SeatAbove } from "@/features/clock/due";
 import { seedFor } from "@/server/company-seed";
@@ -198,13 +198,13 @@ const mayShare = ({ viewer, state, above }: Ctx, roleId: unknown): Verdict =>
   typeof roleId === "string" ? mayShareLoad(viewer, roleId, state, state.day, above) : { ok: false, key: "overload.err.notAbove" };
 
 /**
- * One case off the desk, in the viewer's name: null when it is written, else why not. The existing mayAppend judges it with the viewer
+ * One case off the desk, in the viewer's name: null when it is written, else why not. The existing mayWrite judges it with the viewer
  * as the manager for this one hand-over, then the case area's append hook runs, as in appendEventAction.
  */
 async function passCase({ viewer, seed, state, locale }: Ctx, kase: ReducedCase, wanted: EventPayload): Promise<string | null> {
   const who: Actor = { role: "manager", userId: viewer.userId, me: meFor(viewer.userId, seed.seats), name: viewer.name, handle: viewer.handle };
   const event = { type: "case.handed" as const, target: kase.id };
-  const verdict = mayAppend(who, { ...event, payload: wanted }, state, locale);
+  const verdict = mayWrite(who, { ...event, payload: wanted }, state, locale);
   if (!verdict.ok) return verdict.error;
   const by = { userId: viewer.userId, role: viewer.role };
   const hook = await prepareCaseAppend({ companyId: viewer.companyId, viewer: by, ...event, payload: wanted, state, seed, locale });
@@ -217,7 +217,7 @@ async function passCase({ viewer, seed, state, locale }: Ctx, kase: ReducedCase,
 
 /**
  * The seat above an overloaded desk (or a company admin) passes some of its cases on: one case.handed per case under the viewer's name,
- * only for cases that are on this desk and open or in a discussion; each runs through the existing mayAppend with the viewer treated as
+ * only for cases that are on this desk and open or in a discussion; each runs through the existing mayWrite with the viewer treated as
  * the manager for that one hand-over (so the seat, status, clock-reason and the reasoned no's pass rules apply unchanged) and through the
  * case area's append hook, as appendEventAction runs them. It counts as a pass like any person's.
  */

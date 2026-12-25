@@ -17,6 +17,8 @@ export const BODY_MAX = {
   assist: 512 * 1024,
   /** The pilot request form: about 5000 characters. */
   pilot: 64 * 1024,
+  /** A SAML answer: 1,400,000 characters at most (server/identity/saml.ts), with room for escapes and line breaks. */
+  saml: 2 * 1024 * 1024,
   /** User-test analytics on their way to PostHog: a batch is under 1 MB, one large picture of a page up to 7 MB. */
   relay: 8 * 1024 * 1024,
 } as const;

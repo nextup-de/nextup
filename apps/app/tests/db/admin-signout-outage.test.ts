@@ -44,7 +44,7 @@ const env = { ...process.env };
 const memory = globalThis as unknown as { __nextupAdminRevokedAt?: number };
 const fresh = (secondsAgo = 0) => {
   vi.useFakeTimers({ toFake: ["Date"], now: Date.now() - secondsAgo * 1000 });
-  const signed = signAdmin(Math.floor(Date.now() / 1000) + 3600, SECRET, "Kim", false, "stack-admin");
+  const signed = signAdmin(Math.floor(Date.now() / 1000) + 3600, SECRET, "Kim", false, "entra");
   vi.useRealTimers();
   return signed;
 };
