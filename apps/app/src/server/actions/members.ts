@@ -24,7 +24,7 @@ import { hasVerifiedEmail } from "@/features/privacy/export";
 import { linkSeat } from "@/lib/db/org-edit";
 import { loadOpenedAt, mailInvitation } from "@/server/setup-open";
 import { getLocale } from "@/i18n/server";
-import { createT, type MessageKey } from "@/i18n";
+import { createT } from "@/i18n";
 import { fromDirectory, memberEditProblem } from "@/features/tenant/member-edit";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { audited } from "./settings/audited";
@@ -32,7 +32,7 @@ import { companyAdminOf } from "./settings/guard";
 import { sameText } from "@/lib/db/exact-match";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { z } from "zod";
-import { formArgs, parseInput } from "./input";
+import { formArgs, parseInput, say } from "./input";
 
 // The forms' text fields, every one this file reads; a refusal is the state's own error (or problem), errors.badInput in the request's language.
 const SlugInput = z.tuple([z.string()]);
@@ -42,11 +42,6 @@ const AddInput = formArgs("slug", "name", "email", "role", "dept");
 const SeatInput = formArgs("slug", "userId", "seatId", "intent");
 const UserInput = formArgs("slug", "userId");
 const DetailsInput = formArgs("slug", "userId", "name", "email");
-
-/** A message of this file's actions, in the language of the request. */
-async function say(key: MessageKey, params?: Record<string, string | number>): Promise<string> {
-  return createT(await getLocale())(key, params);
-}
 
 export type SeatLabel = { id: string; label: string };
 export type MemberRow = Member & {
@@ -185,7 +180,7 @@ export async function setMemberRoleAction(_prev: RoleState | null, form: FormDat
   if (await isConsoleAdmin(manager.companyId, userId)) return fail(await say("settings.memberConsoleAdmin"));
 
   const members = await membersOf(manager.companyId);
-  const problem = roleChangeProblem(members, manager.userId, userId, role);
+  const problem = roleChangeProblem(members, manager.userId, userId, role, createT(await getLocale()));
   if (problem) return fail(problem);
 
   // A user who becomes a member gets a handle if they have none; an existing handle never changes.
@@ -200,7 +195,7 @@ export async function setMemberRoleAction(_prev: RoleState | null, form: FormDat
   if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return ok(`${members.find((m) => m.id === userId)?.name} is now a ${role}. It applies from their next login.`);
+  return ok(await say("settings.memberRoleChanged", { name: members.find((m) => m.id === userId)?.name ?? "", role }));
 }
 
 /** A refusal lists every problem with the form, each a sentence to show. */
@@ -216,7 +211,7 @@ async function createMember(manager: Scope & { userId: string }, form: FormData,
     role: String(form.get("role") ?? "member") as Member["role"],
     dept: String(form.get("dept") ?? "").trim(),
   };
-  const problems = validateNewMember(person, await membersOf(manager.companyId));
+  const problems = validateNewMember(person, await membersOf(manager.companyId), createT(await getLocale()));
   if (problems.length) return fail("refused", { problems });
 
   const company = await getDb().company.findUnique({ where: { id: manager.companyId }, select: { id: true, seedJson: true } });
@@ -349,7 +344,7 @@ export async function deactivateMemberAction(_prev: RemoveState | null, form: Fo
   if (failed) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return ok(`${user.name} is deactivated. Their open cases were handed on where someone else holds the role.`);
+  return ok(await say("settings.memberDeactivated", { name: user.name }));
 }
 
 /**
@@ -364,7 +359,7 @@ export async function reactivateMemberAction(_prev: RemoveState | null, form: Fo
   const userId = String(form.get("userId") ?? "");
   const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
   const pseudonymised = (await pseudonymOf(manager.companyId, [userId])).has(userId);
-  const problem = reactivateProblem(user && { ...user, pseudonymised }, userId === manager.userId);
+  const problem = reactivateProblem(user && { ...user, pseudonymised }, userId === manager.userId, createT(await getLocale()));
   if (problem || !user) return fail(problem ?? await say("settings.memberNoSuchPerson"));
   const saved = await audited(
     manager.companyId,
@@ -377,7 +372,7 @@ export async function reactivateMemberAction(_prev: RemoveState | null, form: Fo
   if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return ok(`${user.name} is active again. Their old login code no longer works: issue a new one, and link their seats in Org.`);
+  return ok(await say("settings.memberReactivated", { name: user.name }));
 }
 
 /** Removes an inactive person. Their events stay with the label; the link to the user is cleared (SetNull). */
@@ -401,7 +396,7 @@ export async function deleteMemberAction(_prev: RemoveState | null, form: FormDa
   if (!saved.ok) return fail(await say("settings.memberAuditFailed"));
   revalidatePath(`/${manager.slug}/settings/members`);
   revalidateSetup();
-  return ok(`${user.name} is deleted.`);
+  return ok(await say("settings.memberDeleted", { name: user.name }));
 }
 
 export type EditState = ActionResult<null, string>;

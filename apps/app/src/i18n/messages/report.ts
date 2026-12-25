@@ -57,6 +57,11 @@ export const report = defineMessages({
     shotSentWith: "Screenshot sent with {label}",
     replyFrom: "NextUp team",
     unhandledRejection: "Unhandled promise rejection",
+    errIncomplete: "That report is not complete.",
+    errSession: "Your session ended. Log in again, then send the report.",
+    errAdminLogin: "Log in to the admin area first.",
+    errAdminStack: "Reports from /admin need a single-company stack.",
+    errAdminNoCompany: "There is no company \"{slug}\" yet - create it first.",
   },
   de: {
     kindBug: "Etwas ist kaputt",
@@ -113,5 +118,10 @@ export const report = defineMessages({
     shotSentWith: "Mit {label} gesendeter Screenshot",
     replyFrom: "NextUp-Team",
     unhandledRejection: "Nicht behandelte Promise-Ablehnung",
+    errIncomplete: "Diese Meldung ist nicht vollständig.",
+    errSession: "Ihre Sitzung ist beendet. Melden Sie sich erneut an und senden Sie die Meldung dann ab.",
+    errAdminLogin: "Melden Sie sich zuerst im Admin-Bereich an.",
+    errAdminStack: "Meldungen aus /admin brauchen einen Stack mit nur einer Firma.",
+    errAdminNoCompany: "Die Firma „{slug}“ gibt es noch nicht. Legen Sie sie zuerst an.",
   },
 });
