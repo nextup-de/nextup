@@ -9,10 +9,8 @@ import { accessKeys, type VisCtx } from "@/features/cases/visibility";
 import { workdayOf } from "@/features/clock/calendar";
 import { userByLabel, type LabelUser } from "@/features/company/by-label";
 import type { Seed } from "@/features/company/types";
-import { loadCalendar } from "../calendar";
 import { getDb } from "../client";
 import { companySeed } from "../companies";
-import { loadSeats } from "../holders";
 import { loadKnowledge, loadMembers } from "../knowledge";
 
 type Row = { id: string; seq: number; day: number; ts: Date; type: string; actor: string; actorUserId: string | null; targetId: string | null; payload: unknown };
@@ -24,19 +22,18 @@ const ANSWER_TYPES = new Set(["case.asked", "case.answered", "case.handed", "cas
 
 type Base = { seed: Seed; ctx: VisCtx; day: number };
 
-/** What every projection needs: the company's reduce seed, its seats and roles, and today. */
+/** What every projection needs: the company's reduce seed, its seats and roles, and today. Each table is read once: the seed has the seats and the calendar. */
 async function loadBase(companyId: string, now: Date): Promise<Base> {
   const db = getDb();
-  const company = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { id: true, seedJson: true, stage: true, demoDay: true } });
-  const [seed, seats, knowledge, cal] = await Promise.all([
-    companySeed(company),
-    loadSeats(companyId),
+  const [company, knowledge] = await Promise.all([
+    db.company.findUniqueOrThrow({ where: { id: companyId }, select: { id: true, seedJson: true, stage: true, demoDay: true } }),
     loadKnowledge(companyId),
-    company.stage === "demo" ? Promise.resolve(null) : loadCalendar(companyId),
   ]);
-  const day = cal ? workdayOf(now, cal) : company.demoDay;
+  const [seed, members] = await Promise.all([companySeed(company, knowledge), loadMembers(companyId, knowledge)]);
+  const seats = seed.seats ?? [];
+  const day = seed.clock?.mode === "workdays" ? workdayOf(now, seed.clock.calendar) : company.demoDay;
   const roles = knowledge.roles.map((r) => ({ id: r.id, orgUnitId: r.orgUnitId, reportsToId: r.reportsToId }));
-  return { seed: { ...seed, seats }, ctx: { seats, roles, projects: [], members: await loadMembers(companyId), approvals: seed.approvals }, day };
+  return { seed: { ...seed, seats }, ctx: { seats, roles, projects: [], members, approvals: seed.approvals }, day };
 }
 
 type CaseViewData = {
@@ -75,11 +72,10 @@ async function writeRows(companyId: string, rows: { caseId: string; data: CaseVi
   }
 }
 
-async function lastSeqs(companyId: string, caseIds: string[]): Promise<Map<string, number>> {
+/** The last event of each target among these rows, which are in log order. */
+function lastSeqs(rows: readonly Row[]): Map<string, number> {
   const out = new Map<string, number>();
-  if (caseIds.length === 0) return out;
-  const groups = await getDb().caseEvent.groupBy({ by: ["targetId"], where: { companyId, targetId: { in: caseIds } }, _max: { seq: true } });
-  for (const g of groups) if (g.targetId !== null && g._max.seq !== null) out.set(g.targetId, g._max.seq);
+  for (const r of rows) if (r.targetId !== null) out.set(r.targetId, r.seq);
   return out;
 }
 
@@ -111,7 +107,7 @@ export async function projectCases(companyId: string, caseIds: string[], now: Da
   const ctx: VisCtx = { ...base.ctx, projects: state.projects };
   const wanted = new Set(targets);
   const mine = state.cases.filter((c) => wanted.has(c.id));
-  const seqs = await lastSeqs(companyId, mine.map((c) => c.id));
+  const seqs = lastSeqs(rows); // every event of these cases is among the rows
   await writeRows(companyId, mine.map((c) => ({ caseId: c.id, data: rowOf(c, ctx, seqs.get(c.id) ?? 0) })));
 }
 
@@ -139,8 +135,7 @@ export async function rebuildProjections(companyId: string, now: Date = new Date
   await backfillAudience(companyId, rows);
   const state = reduce(base.seed, logFromRows(rows, base.day));
   const ctx: VisCtx = { ...base.ctx, projects: state.projects };
-  const seqs = new Map<string, number>();
-  for (const r of rows) if (r.targetId !== null) seqs.set(r.targetId, r.seq);
+  const seqs = lastSeqs(rows);
   await writeRows(companyId, state.cases.map((c) => ({ caseId: c.id, data: rowOf(c, ctx, seqs.get(c.id) ?? 0) })));
   await db.caseView.deleteMany({ where: { companyId, caseId: { notIn: state.cases.map((c) => c.id) } } });
   return state.cases.length;
