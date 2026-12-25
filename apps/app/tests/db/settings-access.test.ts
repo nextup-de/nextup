@@ -139,7 +139,7 @@ describe("ADM admin access", () => {
     vi.setSystemTime(later);
     const ok = await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, later) })).catch((e: Error) => e.message);
     expect(ok).toMatch(/^REDIRECT/);
-    expect(issueAdminSession).toHaveBeenCalledWith("stackAdmin", false, "stack-admin");
+    expect(issueAdminSession).toHaveBeenCalledWith("stackAdmin", false, "stack-admin", undefined, expect.any(String));
     expect((await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, later) }))).error).toBeTruthy();
     expect(issueAdminSession).toHaveBeenCalledTimes(1);
   });
