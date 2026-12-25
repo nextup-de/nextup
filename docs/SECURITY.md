@@ -132,6 +132,8 @@ static files by their extension, not every path with a dot, so a person's page
    unchanged - a stage move bumps it, so demo sessions end when real people move in - and no
    login code issued since the cookie was signed, `User.loginCodeAt`). Issuing someone a new code
    ends every session they had, Microsoft ones included; "New demo codes" ends a demo's sessions.
+   Signing out ends that one session on the server, also for a copied cookie (`src/lib/db/sessions.ts`);
+   the person's sessions on other devices go on.
    Offboarding is deleting the person.
 3. **Admin as people, not a shared code.** One `ADMIN_ACCESS_CODE` for everyone means no audit of
    who did what. Done for the company stack: a Microsoft account with the Entra app role `NextUp.Admin` opens `/admin`, and so does a person with
