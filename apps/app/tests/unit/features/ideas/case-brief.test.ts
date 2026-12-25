@@ -1,5 +1,6 @@
 // The whole brief of a case, situation by situation: what the desk reads, what the raiser reads, and what a case without
 // a route, a worth or a picture says instead. Written before briefForCase was split, so the parts have to add up to it.
+import { profileOf } from "@/features/demo/profiles";
 import { describe, expect, it } from "vitest";
 import type { Me } from "@/features/auth/identity";
 import type { ReducedCase } from "@/features/cases/reducer";
@@ -9,7 +10,7 @@ import { SEED } from "@/features/demo/seed";
 import { briefForCase } from "@/features/ideas/case-brief";
 import type { CaseFacts } from "@/features/ideas/case-facts";
 
-const ctx = { people: SEED.people, depts: SEED.depts, ideas: SEED.ideas };
+const ctx = { people: SEED.people, depts: SEED.depts, ideas: SEED.ideas, profileOf };
 const seeded = reduce(SEED, emptyLog()).cases.find((c) => c.route !== null && c.upside)!;
 const reader = (userId: string, ...seatIds: string[]): Me => ({ userId, seatIds, roleIds: [] }) as unknown as Me;
 

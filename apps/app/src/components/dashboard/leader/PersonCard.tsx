@@ -34,7 +34,7 @@ export function PersonCard({ p, why, userId }: { p: Person; why?: string | null;
       <dl className={styles.popGrid}>
         {p.dept ? <><dt>{t("leader.department")}</dt><dd><DeptChip name={p.dept} /></dd></> : null}
         {p.location ? <><dt>{t("leader.location")}</dt><dd>{p.location}</dd></> : null}
-        <dt>{t("leader.email")}</dt><dd><a className={styles.mail} href={"mailto:" + p.email}>{p.email}</a></dd>
+        {p.email ? <><dt>{t("leader.email")}</dt><dd><a className={styles.mail} href={"mailto:" + p.email}>{p.email}</a></dd></> : null}
       </dl>
       {why && <div className={styles.aiWhy}><Sparkle /><span>{why}</span></div>}
       {profile && <Link className={styles.profileBtn} href={href(profile)}>

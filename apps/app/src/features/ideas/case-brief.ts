@@ -2,13 +2,12 @@
 // parts features/cases/score uses, the routing map and the promise clock. Nothing is invented; every row cites the case, the map
 // or the promise. The scores are in case-scores.ts, what to do about the case in case-advice.ts.
 import type { ReducedCase } from "@/features/cases/reducer";
-import { profileOf } from "@/features/demo/profiles";
 import type { Route } from "@/features/company/types";
 import { scoreCase } from "@/features/cases/score";
 import { createT } from "@/i18n";
 import { isHandle } from "@/lib/utils/format";
 import {
-  fromWritten, numberBlocks, personFor, personOf, splitBody,
+  fromWritten, NO_PROFILE, numberBlocks, personFor, personOf, splitBody,
   type AffectedPerson, type BriefContext, type IdeaBrief, type Numbered, type Person,
 } from "./brief";
 import { adviceFor, type Advice } from "./case-advice";
@@ -20,8 +19,8 @@ const EN = createT("en");
 /** Who raised it: a handle stays a handle, and somebody not on the org chart shows what the case knows. */
 function authorOf(c: ReducedCase, ctx: BriefContext): Person {
   const asPosted = { name: c.from, role: c.fromDept, dept: c.fromDept };
-  if (isHandle(c.from)) return { ...asPosted, location: "", email: "", anonymous: true };
-  return personFor(c.from, ctx) ?? { ...asPosted, ...profileOf(c.from) };
+  if (isHandle(c.from)) return { ...asPosted, ...NO_PROFILE, anonymous: true };
+  return personFor(c.from, ctx) ?? { ...asPosted, ...(ctx.profileOf?.(c.from) ?? NO_PROFILE) };
 }
 
 /** The people behind the case who are on the org chart; the AI added none of them. */

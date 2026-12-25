@@ -17,7 +17,7 @@ const spies = { openSheet: vi.fn(), showToast: vi.fn(), accept: vi.fn(() => "p-n
 
 function open(c: Partial<ReducedCase>, { projects = true, viewing = false } = {}) {
   const look = {
-    seed: LOCAL_SEED, S, log: emptyLog(), role: "leader", me: { userId: ME, seatIds: [], roleIds: ["r-desk"] },
+    seed: LOCAL_SEED, tenant: { demoTools: true }, S, log: emptyLog(), role: "leader", me: { userId: ME, seatIds: [], roleIds: ["r-desk"] },
     actor: "Desk", actorUserId: ME, f: (day: number) => `day ${day}`, href: (path: string) => "/acme" + path,
     flag: (key: string) => key === "discussion" || (key === "projects" && projects),
   } as unknown as OpenItemContext["look"];

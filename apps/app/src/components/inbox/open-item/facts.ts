@@ -1,6 +1,7 @@
 // What an open inbox item says in every state: its head with the badge, the people on the org chart, one line of advice.
 import type { Act, Look, Shell } from "@/components/workspace/types";
 import type { FeedEntry, IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import { demoProfiles } from "@/features/demo/profiles";
 import { badgeTone, personFor, type IdeaBrief } from "@/features/ideas/brief";
 import { raisedPhrase } from "@/features/inbox/raised";
 import type { Locale, T } from "@/i18n";
@@ -8,8 +9,8 @@ import type { Locale, T } from "@/i18n";
 /** The company as the reader sees it, what an item can do and how to say it; `now` is the time the page opened. */
 export type OpenItemContext = Pick<Shell, "openSheet" | "showToast"> & { look: Look; act: Act; t: T; locale: Locale; now: Date };
 
-export const briefContextOf = ({ look: { seed }, t }: OpenItemContext) =>
-  ({ people: seed.people, depts: seed.depts, ideas: seed.ideas, briefs: seed.briefs, t });
+export const briefContextOf = ({ look: { seed, tenant }, t }: OpenItemContext) =>
+  ({ people: seed.people, depts: seed.depts, ideas: seed.ideas, briefs: seed.briefs, profileOf: demoProfiles(tenant), t });
 
 export const isViewer = ({ look: { me } }: OpenItemContext, userId: string | null | undefined): boolean =>
   me.userId !== null && userId === me.userId;
