@@ -5,6 +5,7 @@ import { isIssueKey, jiraIssueUrl } from "@/features/integrations/jira/settings"
 import type { ReducedProject } from "@/features/projects/types";
 import type { JiraRow } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
+import { LinkFormActions, LinkStepSelect } from "./LinkFormParts";
 import { useSend } from "./parts";
 import styles from "./Projects.module.css";
 
@@ -29,17 +30,11 @@ export function JiraLinkForm({ p, jira, onDone }: { p: ReducedProject; jira: Jir
       <div className={styles.formHead}>{t("projects.linkJiraIssue")}</div>
       <span className={styles.inline}>
         <input className={`nh-input ${styles.input} ${styles.grow}`} value={key} onChange={(e) => setKey(e.target.value)} placeholder={t("projects.issueKeyPlaceholder", { example })} aria-label={t("projects.jiraIssueKey")} aria-invalid={bad ? "true" : undefined} autoFocus />
-        <select className={`nh-input nh-select ${styles.input} ${styles.grow}`} value={stepId} onChange={(e) => setStepId(e.target.value)} aria-label={t("projects.forWhichStep")}>
-          <option value="">{t("projects.wholeProject")}</option>
-          {p.steps.map((s) => <option key={s.id} value={s.id}>{s.text}</option>)}
-        </select>
+        <LinkStepSelect p={p} value={stepId} onChange={setStepId} />
       </span>
       {bad && <span className="nh-error">{t("projects.jiraKeyLooksLike", { example })}</span>}
       <span className={styles.hint}>{t("projects.stepTakesStatus")}</span>
-      <span className={styles.actionRow}>
-        <button type="submit" className="nh-btn nh-btn-ghost nh-btn-sm" disabled={!isIssueKey(k)}>{t("projects.linkIssue")}</button>
-        <button type="button" className={styles.quiet} onClick={onDone}>{t("common.cancel")}</button>
-      </span>
+      <LinkFormActions submit={t("projects.linkIssue")} disabled={!isIssueKey(k)} onCancel={onDone} />
     </form>
   );
 }

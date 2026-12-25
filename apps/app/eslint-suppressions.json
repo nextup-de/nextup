@@ -1077,11 +1077,6 @@
       "count": 1
     }
   },
-  "src/components/projects/Glide.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/projects/IdeaAffects.tsx": {
     "max-len": {
       "count": 2
@@ -1119,7 +1114,7 @@
   },
   "src/components/projects/JiraLinkForm.tsx": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/projects/MeasureCheck.tsx": {
@@ -1223,7 +1218,7 @@
   },
   "src/components/projects/ProjectTeam.tsx": {
     "max-len": {
-      "count": 4
+      "count": 1
     }
   },
   "src/components/projects/ProjectsFrame.tsx": {
@@ -1305,7 +1300,7 @@
   },
   "src/components/projects/ToolLinkForm.tsx": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/projects/ToolRow.tsx": {
@@ -1573,11 +1568,6 @@
       "count": 1
     }
   },
-  "src/components/projects/hub/team/Team.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/components/projects/hub/useToolContent.ts": {
     "max-len": {
       "count": 2
@@ -1586,11 +1576,6 @@
   "src/components/projects/ideaIcons.tsx": {
     "max-len": {
       "count": 4
-    }
-  },
-  "src/components/projects/move/DoneByForm.tsx": {
-    "max-len": {
-      "count": 3
     }
   },
   "src/components/projects/move/HowWeWork.tsx": {
@@ -1602,11 +1587,6 @@
     }
   },
   "src/components/projects/move/NoLeadBanner.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/components/projects/move/PauseForm.tsx": {
     "max-len": {
       "count": 3
     }
@@ -1639,11 +1619,6 @@
   "src/components/projects/overview/Face.tsx": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/projects/overview/GlideTitle.tsx": {
-    "max-len": {
-      "count": 2
     }
   },
   "src/components/projects/overview/More.tsx": {
