@@ -6,6 +6,7 @@
 // Not a "use server" module.
 import { retentionDue } from "@/features/privacy/retention";
 import { getDb, hasDatabase } from "@/lib/db/client";
+import { claimCompanyLease, releaseCompanyLease } from "@/lib/db/lease";
 import { runRetention } from "@/lib/db/retention";
 import { intervalOf } from "@/lib/utils/interval";
 
@@ -14,17 +15,6 @@ const LEASE_MS = 10 * 60_000;
 const MAX_ERROR = 500;
 
 const intervalMs = () => intervalOf(process.env.RETENTION_INTERVAL_MS, 3_600_000);
-
-/** Take the lease: an update guarded on the row's old lease value, so one runner wins. */
-async function claim(companyId: string, now: Date): Promise<boolean> {
-  const db = getDb();
-  await db.retentionRun.createMany({ data: [{ companyId }], skipDuplicates: true });
-  const r = await db.retentionRun.updateMany({
-    where: { companyId, OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }] },
-    data: { leaseUntil: new Date(now.getTime() + LEASE_MS), lastRunAt: now },
-  });
-  return r.count === 1;
-}
 
 /** One pass over every non-demo company. Never throws. Returns the slugs that ran. */
 export async function runRetentionOnce(now: Date = new Date()): Promise<string[]> {
@@ -39,7 +29,7 @@ export async function runRetentionOnce(now: Date = new Date()): Promise<string[]
     for (const company of companies) {
       try {
         if (!retentionDue(lastOk.get(company.id) ?? null, now)) continue;
-        if (!(await claim(company.id, now))) continue;
+        if (!(await claimCompanyLease(db.retentionRun, company.id, LEASE_MS, now))) continue;
       } catch (e) {
         console.warn(`[retention] ${company.slug}: ${e instanceof Error ? e.message : String(e)}`);
         continue;
@@ -58,7 +48,7 @@ export async function runRetentionOnce(now: Date = new Date()): Promise<string[]
           .catch(() => undefined);
       } finally {
         // sequential: the company's own lease row, held by this run
-        await db.retentionRun.updateMany({ where: { companyId: company.id }, data: { leaseUntil: null } }).catch(() => undefined);
+        await releaseCompanyLease(db.retentionRun, company.id).catch(() => undefined);
       }
     }
   } catch (e) {
