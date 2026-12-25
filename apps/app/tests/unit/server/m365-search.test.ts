@@ -1,11 +1,11 @@
-// src/server/m365-search.ts with Graph faked: what is asked of Microsoft, and what comes back. The point:
+// src/server/connectors/m365-search.ts with Graph faked: what is asked of Microsoft, and what comes back. The point:
 // only graph.microsoft.com is called, a query Graph refuses is retried once without our stem prefixes,
 // folders never reach the model and no more than `size` hits do.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => "token-x") }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: vi.fn(async () => "token-x") }));
 
-import { searchM365 } from "@/server/m365-search";
+import { searchM365 } from "@/server/connectors/m365-search";
 
 const viewer = { companyId: "c1", userId: "u1", ceiling: "internal" as const };
 const hit = (name: string, extra: Record<string, unknown> = {}) => ({

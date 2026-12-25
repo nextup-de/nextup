@@ -2,7 +2,7 @@
 // site's recycle bin. Never throws; counts and timings only in logs, never a name, a path or a token.
 //
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
-import { graphAccessToken } from "@/server/graph-token";
+import { graphAccessToken } from "@/server/connectors/graph-token";
 import { textOr } from "@/lib/utils/guards";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";

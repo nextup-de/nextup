@@ -8,7 +8,7 @@ import { setupStep } from "@/features/settings/sections";
 import type { BrainState } from "@/features/ai/types";
 import { windowOpen, type BreakGlassWindow } from "@/features/admin/break-glass";
 import { readBreakGlassWindow } from "@/server/break-glass-window";
-import { brainHealth } from "@/server/brain-health";
+import { brainHealth } from "@/server/ai/brain-health";
 import { readRestoreStatus } from "@/server/restore-status";
 import { settingsActor, recordAudit } from "@/server/audit/record";
 import { listAudit } from "@/lib/db/audit";
@@ -26,7 +26,7 @@ const PILOT_REPORT_TEMPLATE = "pilot.report";
 export type GoLiveDeps = {
   mailStatus: () => Promise<{ configured: boolean; reachable: boolean | null }>;
   readBackupStatus: () => Promise<{ at: Date; offbox: boolean } | null>;
-  /** The stack's brain, asked only when the company chose the model on this stack. Left out: server/brain-health.ts. */
+  /** The stack's brain, asked only when the company chose the model on this stack. Left out: server/ai/brain-health.ts. */
   brainStatus?: () => Promise<BrainState>;
   /** The last restore test that passed. Left out: server/restore-status.ts reads the file the restore test writes. */
   readRestoreStatus?: () => Promise<{ at: Date; seconds: number } | null>;

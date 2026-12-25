@@ -33,7 +33,7 @@ import { searchDocumentsFor } from "@/server/assist-search";
 import { BODY_MAX, readJson } from "@/server/request-body";
 import { clientKey, throttle } from "@/server/throttle";
 import { streamingFor } from "@/server/ai";
-import { brainTarget } from "@/server/brain-health";
+import { brainTarget } from "@/server/ai/brain-health";
 import { ideaBriefFor } from "@/server/assist-idea";
 import { MAX_IDEA } from "@/features/assist/idea";
 

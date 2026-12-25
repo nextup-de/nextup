@@ -7,8 +7,8 @@ import { z } from "zod";
 import type { FileRow } from "@/features/files/items";
 import { safeName, safePath } from "@/features/files/upload";
 import { parseInput, textForm } from "@/server/actions/input";
-import { orWhenFailing, type Folder, type WriteRefusal } from "./access";
-import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, uploadSmall } from "./upload";
+import { orWhenFailing, type Folder, type WriteRefusal } from "@/server/files/access";
+import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, uploadSmall } from "@/server/files/upload";
 
 type Refusal = WriteRefusal | "offline";
 export type AccessAnswer = { state: "ok" } | { state: Refusal };

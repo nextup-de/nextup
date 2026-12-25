@@ -11,7 +11,7 @@ const rights = vi.hoisted(() => ({ linked: true }));
 vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ showToast: () => {}, serverMode: false })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ check: () => ({ ok: rights.linked }) }) }));
 vi.mock("@/server/actions/project-files-remove", () => ({ deleteFileAction: async () => ({ state: "ok" }) }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => "tok-SECRET") }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: vi.fn(async () => "tok-SECRET") }));
 
 import { DeleteDialog } from "@/components/projects/files/DeleteDialog";
 import { RowMenu } from "@/components/projects/files/RowMenu";

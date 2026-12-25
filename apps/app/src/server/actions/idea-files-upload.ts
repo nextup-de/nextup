@@ -5,7 +5,7 @@
 // Every call re-checks the viewer, the idea, that right and a grant that can write (ideaWriter, server/files/access.ts). A path or name that
 // would leave the folder is refused. Never throws.
 import { ideaWriter } from "@/server/files/access";
-import { uploadSteps, type AccessAnswer, type ChunkResult, type SessionResult, type UploadResult } from "@/server/files/upload-steps";
+import { uploadSteps, type AccessAnswer, type ChunkResult, type SessionResult, type UploadResult } from "./upload-steps";
 
 const steps = uploadSteps("[files] idea upload check", ideaWriter);
 

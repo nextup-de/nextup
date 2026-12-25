@@ -19,7 +19,7 @@ import { brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/f
 import { findTenant } from "@/features/tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
-import { brainTarget } from "@/server/brain-health";
+import { brainTarget } from "@/server/ai/brain-health";
 import { callBrain, type Counted } from "@/server/brain-transport";
 import { loadCompanyLog, type IdeaCompany } from "@/server/ideas";
 

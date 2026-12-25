@@ -83,7 +83,7 @@ describe("search_documents with a Microsoft 365 hit", () => {
 const mocks = vi.hoisted(() => ({ local: vi.fn(), on: vi.fn(), m365: vi.fn() }));
 vi.mock("@/lib/db/assist", () => ({ searchDocuments: mocks.local }));
 vi.mock("@/lib/db/connections", () => ({ m365SearchOn: mocks.on }));
-vi.mock("@/server/m365-search", () => ({ searchM365: mocks.m365 }));
+vi.mock("@/server/connectors/m365-search", () => ({ searchM365: mocks.m365 }));
 
 describe("searchDocumentsFor", () => {
   const viewer = { companyId: "c1", userId: "u1" };

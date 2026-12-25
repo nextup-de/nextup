@@ -6,7 +6,7 @@ import { aiSettings, type AiSettings } from "@/features/ai/settings";
 import type { AiGate } from "@/features/ai/gate";
 import { askBrainAgent, askBrainHint, askBrainPlanV2, redactAgentRequest, type AgentCompany } from "@/server/agent/brain";
 import { agentGateOf, BEDROCK_MODEL_WORDS } from "@/server/agent/gate";
-import type { Estimate, Ledger, Reservation, Settlement } from "@/server/agent/ledger";
+import type { Estimate, Ledger, Reservation, Settlement } from "@/server/ai/ledger";
 
 const policy = { patterns: [], ceiling: "confidential" as const };
 const open: AiGate = { on: true, settings: aiSettings(null, {}, "demo") };
