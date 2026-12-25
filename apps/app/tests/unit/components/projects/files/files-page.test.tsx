@@ -1,6 +1,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { SAMPLES } from "@/components/demo/samples";
 import { FileIcon } from "@/components/projects/files/FileIcon";
 import { FilesView } from "@/components/projects/files/FilesView";
 import { filesHead } from "@/components/projects/files/head";
@@ -12,7 +13,7 @@ import { I18nProvider } from "@/i18n/client";
 import { projectFiles } from "@/i18n/messages/projectFiles";
 
 // The filled states read the demo context (the address prefix, the acts); the scaffold test has no provider.
-vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ f: () => "", href: (p: string) => p, S: { day: 0 }, serverMode: false, persona: { who: { name: "L. Brandt" } }, showToast: () => {}, seed: { seats: [] }, act: { project: { link: () => {} } } })));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ f: () => "", href: (p: string) => p, S: { day: 0 }, samples: SAMPLES, serverMode: false, persona: { who: { name: "L. Brandt" } }, showToast: () => {}, seed: { seats: [] }, act: { project: { link: () => {} } } })));
 vi.mock("@/components/projects/parts", () => ({ teamOf: () => [], useSend: () => () => true }));
 
 const KINDS: FileKind[] = ["sheet", "pdf", "doc", "slides", "image", "folder", "other"];

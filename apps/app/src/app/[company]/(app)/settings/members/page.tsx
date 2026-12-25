@@ -4,7 +4,7 @@
 import { loadMembers } from "@/server/actions/members";
 import { MembersView } from "@/components/settings/MembersView";
 import { SettingsHead } from "@/components/settings/SettingsParts";
-import { SAMPLE_FREE_SEATS, SAMPLE_ME, SAMPLE_MEMBER_ROWS } from "@/features/settings/demo";
+import { SAMPLE_FREE_SEATS, SAMPLE_ME, SAMPLE_MEMBER_ROWS } from "@/server/sample-company";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
