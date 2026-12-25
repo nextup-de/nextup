@@ -3,13 +3,12 @@
 // coach, then reload the draft. Also the messages on their way, which outlive the page that sent them, and the
 // one a reload lost.
 import type { Dispatch, RefObject, SetStateAction } from "react";
-import type { BenchmarkContext, BenchmarkPart } from "@/features/ideas/benchmarks";
+import type { BenchmarkPart } from "@/features/ideas/benchmarks";
 import { DEFAULT_PUBLISH_THRESHOLD, deltas } from "@/features/ideas/benchmarks";
 import type { KnownCase } from "@/features/evaluate";
 import type { Reply } from "@/features/ideas/replies";
 import type { DraftView } from "@/features/ideas/drafts";
 import { coachMock, ideaFromTurns } from "@/features/ideas/coach";
-import { SCRIPT_THINK_MS, scriptReply } from "@/features/ideas/demo-script";
 import { scoreDraft } from "@/features/ideas/drafts";
 import { withoutSkipped } from "@/features/ideas/raise";
 import type { Reading } from "@/features/ideas/reading";
@@ -19,7 +18,7 @@ import { readEvents } from "@/components/ideas/readEvents";
 import { localDrafts } from "@/components/ideas/studio/localDrafts";
 import { dataOrNull } from "@/lib/action-result";
 import { createIdeaDraftAction, discardIdeaDraftAction, saveIdeaDraftAction } from "@/server/actions/ideas";
-import type { EvalRun, Live, Recovered, Sending, Sent } from "@/components/ideas/studio/useIdeaStudio";
+import type { EvalRun, Live, LocalCoach, Recovered, Sending, Sent } from "@/components/ideas/studio/useIdeaStudio";
 
 // How long each phase took here before, so the orb's bars and "seconds left" follow this company's real waits.
 const TIMINGS_KEY = "nextup:eval-timings";
@@ -71,7 +70,7 @@ export function recoverLost(
 
 /** What one message needs from the studio: its state when it was sent, the refs it shares and the setters. */
 export type TurnCtx = {
-  draft: DraftView | null; sending: Sending; slug: string; serverMode: boolean; local: BenchmarkContext | null; mine: string;
+  draft: DraftView | null; sending: Sending; slug: string; serverMode: boolean; local: LocalCoach | null; mine: string;
   refresh: () => Promise<void>; load: (id: string) => Promise<DraftView | null>;
   learned: RefObject<Timings | null>; opened: RefObject<string | null>; abort: RefObject<AbortController | null>;
   setError: Dispatch<SetStateAction<string>>; setEvalRun: Dispatch<SetStateAction<EvalRun | null>>;
@@ -169,17 +168,17 @@ function evalTracker({ learned, opened, setEvalRun }: TurnCtx) {
 }
 
 // The static demo: scored here, answered after a short pause, so it reads like a reply being written. Null: paused.
-async function localReply({ setLive }: TurnCtx, local: BenchmarkContext, a: { t: string; history: History; meta: TurnMeta; ctl: AbortController; tr: Tracker }): Promise<Answer | null> {
+async function localReply({ setLive }: TurnCtx, { bench, script }: LocalCoach, a: { t: string; history: History; meta: TurnMeta; ctl: AbortController; tr: Tracker }): Promise<Answer | null> {
   const { t, history, meta, ctl, tr } = a;
-  const prev = history.some((x) => x.role === "user") ? scoreDraft({ turns: history, affected: meta.affected, attachments: meta.attachments }, local) : null;
-  const now = scoreDraft({ turns: [...history, { role: "user", text: t }], affected: meta.affected, attachments: meta.attachments }, local);
+  const prev = history.some((x) => x.role === "user") ? scoreDraft({ turns: history, affected: meta.affected, attachments: meta.attachments }, bench) : null;
+  const now = scoreDraft({ turns: [...history, { role: "user", text: t }], affected: meta.affected, attachments: meta.attachments }, bench);
   const scores = { overall: now.overall, parts: now.parts, sameAs: now.sameAs, threshold: DEFAULT_PUBLISH_THRESHOLD, delta: prev ? deltas(prev, now) : null };
   setLive({ parts: now.parts, overall: now.overall, delta: scores.delta, sameAs: now.sameAs, replies: [], reading: null });
   tr.begin("coach", { coach: "offline", overall: now.overall, threshold: DEFAULT_PUBLISH_THRESHOLD, similar: now.sameAs?.title ?? null });
-  await new Promise((done) => setTimeout(done, SCRIPT_THINK_MS));
+  await new Promise((done) => setTimeout(done, script.thinkMs));
   if (ctl.signal.aborted) return null;
   tr.answered();
-  return { scores, reply: scriptReply(history, t) ?? coachMock(prev, withoutSkipped(now, meta.skip ?? []), DEFAULT_PUBLISH_THRESHOLD, t, 0) };
+  return { scores, reply: script.reply(history, t) ?? coachMock(prev, withoutSkipped(now, meta.skip ?? []), DEFAULT_PUBLISH_THRESHOLD, t, 0) };
 }
 
 // The server: the turn route streams the scores, which coach answers, its suggested answers and the reply.

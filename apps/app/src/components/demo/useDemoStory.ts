@@ -3,13 +3,13 @@
 // the restart.
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import { getOpenCase, noOpenCase, subscribeOpenCase } from "@/components/inbox/openCase";
 import { useAct, useDemoTools, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { DEMO_IDEA } from "@/features/ideas/demo-script";
+import { DEMO_IDEA } from "@/features/demo/idea-script";
 import { projectOfCase } from "@/features/projects/selectors";
 import {
-  getInboxCase, getRaiseHooks, getRun, getServerRun, noInboxCase, noRaiseHooks, RUN_PARAM, setRun, subscribeInboxCase, subscribeRaiseHooks,
-  subscribeRun,
-} from "@/lib/demo-controls";
+  getRaiseHooks, getRun, getServerRun, noRaiseHooks, RUN_PARAM, setRun, subscribeRaiseHooks, subscribeRun,
+} from "./storyState";
 import { demoSteps, nextStep, stepToLeave, type Story, type StoryMoves } from "./demoSteps";
 
 export function useDemoStory() {
@@ -22,7 +22,7 @@ export function useDemoStory() {
   const pathname = usePathname();
   const hooks = useSyncExternalStore(subscribeRaiseHooks, getRaiseHooks, noRaiseHooks);
   const run = useSyncExternalStore(subscribeRun, getRun, getServerRun); // this page load's run
-  const inboxCase = useSyncExternalStore(subscribeInboxCase, getInboxCase, noInboxCase); // the case open in the leader's inbox
+  const inboxCase = useSyncExternalStore(subscribeOpenCase, getOpenCase, noOpenCase); // the case open in the leader's inbox
   // Remember how far the script got: while NextUp answers the page offers nothing, and `at` reads -1.
   useEffect(() => { if (hooks.at > run.reached) setRun({ reached: hooks.at }); }, [hooks.at, run.reached]);
 
@@ -81,7 +81,7 @@ export function useDemoStory() {
     canGoBack: leave >= 0,
     goBack: () => { if (leave < 0) return; setRun({ done: leave - 1 }); steps[leave].undo?.(); },
     // Start from the seed: the raise page loads again (components/demo/StaticDemo.tsx wipes what the last run
-    // added), and the run there begins at Fill sample idea (lib/demo-controls.ts RUN_PARAM).
+    // added), and the run there begins at Fill sample idea (components/demo/storyState.ts RUN_PARAM).
     restart: () => window.location.assign(href("/raise") + "?" + RUN_PARAM),
   };
 }

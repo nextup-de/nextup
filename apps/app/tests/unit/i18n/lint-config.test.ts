@@ -24,7 +24,7 @@ describe("LNG lint rule registered", () => {
   it.each([
     "src/components/admin/AdminNav.tsx",
     "src/app/api/health/route.ts",
-    "src/components/shell/DevPanel.tsx",
+    "src/components/demo/DevPanel.tsx",
     "src/i18n/messages/common.ts",
   ])("is off for %s", async (file) => {
     expect(await severity(file)).toBe(0);

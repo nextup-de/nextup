@@ -213,7 +213,7 @@ it: made-up data (`features/demo/static-demo.ts`: the built-in seed plus what is
 company, no login, no database, no model. It opens on `/demo/raise`; the bar's Dashboard goes to
 `/demo/dashboard`, where a published idea shows up.
 
-- **The script** (`features/ideas/demo-script.ts`): one prepared idea and two prepared answers. While
+- **The script** (`features/demo/idea-script.ts`): one prepared idea and two prepared answers. While
   the composer is empty, a gold button on its right puts the next one in the field ("Prepared idea",
   "Next answer", "Last answer"); Send works as usual. The coach answers each with a prepared reply
   after about 2.5 s; anything else typed gets the offline coach (`coachMock`). The rail walks with it:
@@ -221,7 +221,7 @@ company, no login, no database, no model. It opens on `/demo/raise`; the bar's D
   reads "Ready to publish" and the chat offers Publish now. The first answer stays in the chat instead
   of opening the analysis.
 - **The dials once, on top.** A reply shows only what the answer moved; the five dials stand above the
-  chat. All of it is the benchmark's own, computed in the browser. `tests/unit/features/ideas/demo-script.test.ts` checks that what the replies say (goal, decider, over
+  chat. All of it is the benchmark's own, computed in the browser. `tests/unit/features/demo/idea-script.test.ts` checks that what the replies say (goal, decider, over
   the line, the two points that stay open without blocking it) and the rail's steps are still true.
 - **The published case carries the main points** (`DEMO_CASE`): one sentence as the idea, the context,
   then `*Label* text` lines (Goal, First step, Cost, Then, Still open) that the case view lists as facts

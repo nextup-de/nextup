@@ -1,7 +1,7 @@
-// The static demo's steps and the one its button takes next (components/shell/demoSteps.ts).
+// The static demo's steps and the one its button takes next (components/demo/demoSteps.ts).
 import { expect, it } from "vitest";
-import { demoSteps, nextStep, stepToLeave, type Story, type StoryMoves } from "@/components/shell/demoSteps";
-import type { RaiseHooks } from "@/lib/demo-controls";
+import { demoSteps, nextStep, stepToLeave, type Story, type StoryMoves } from "@/components/demo/demoSteps";
+import type { RaiseHooks } from "@/components/demo/storyState";
 
 const noop = () => {};
 const MOVES: StoryMoves = { raise: noop, inbox: noop, openCase: noop, accept: noop, openProject: noop, backToProject: noop, manager: noop };

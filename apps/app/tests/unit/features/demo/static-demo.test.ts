@@ -10,7 +10,7 @@ import { deskThread } from "@/features/cases/thread";
 import { STATIC_DEMO_SEED, staticDemoDrafts } from "@/features/demo/static-demo";
 import { DEMO_GOALS } from "@/features/demo/structure";
 import { splitBody } from "@/features/ideas/brief";
-import { DEMO_CASE, DEMO_SCRIPT } from "@/features/ideas/demo-script";
+import { DEMO_CASE, DEMO_SCRIPT } from "@/features/demo/idea-script";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";
 
 const log = emptyLog();

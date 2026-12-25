@@ -1,11 +1,11 @@
-// The demo controls (components/shell/DemoControls.tsx) and the raise page, without importing each other:
-// the raise page registers what it can do for the script right now (components/shell/devFill.ts does the same for the
+// The demo controls (components/demo/DemoControls.tsx) and the raise page, without importing each other:
+// the raise page registers what it can do for the script right now (components/demo/devFill.ts does the same for the
 // dev panel's one row), and the controls remember whether the demo was started and which step was taken last.
 
 // What the raise page offers the controls; null where that step cannot be taken right now. Each one is a
 // click the presenter would otherwise make on the page: the controls make it, so the demo needs no other.
 export type RaiseHooks = {
-  at: number; // where the conversation stands in the script (features/ideas/demo-script.ts scriptStep)
+  at: number; // where the conversation stands in the script (features/demo/idea-script.ts scriptStep)
   fillIdea: (() => void) | null; // the start view is open: fill it with the sample idea
   fillAnswer: (() => void) | null; // NextUp asked: put the script's next answer in the composer
   send: (() => void) | null; // the start view holds an idea, or the composer an answer: send it
@@ -27,18 +27,6 @@ export function registerRaiseHooks(next: RaiseHooks): () => void {
 export const subscribeRaiseHooks = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const getRaiseHooks = () => hooks;
 export const noRaiseHooks = () => NONE;
-
-// The case open in the team leader's inbox (components/inbox/InboxPage.tsx), so the controls pass
-// "Open the idea" over when the presenter opened it on the page. Returns the clear function, for an effect.
-let inboxCase: string | null = null;
-const caseSubs = new Set<() => void>();
-export function showInboxCase(id: string | null): () => void {
-  inboxCase = id; caseSubs.forEach((f) => f());
-  return () => { if (inboxCase === id) { inboxCase = null; caseSubs.forEach((f) => f()); } };
-}
-export const subscribeInboxCase = (f: () => void) => { caseSubs.add(f); return () => { caseSubs.delete(f); }; };
-export const getInboxCase = () => inboxCase;
-export const noInboxCase = () => null;
 
 // ── this tab's run of the demo ──
 // In memory, like the demo itself: every page load starts the demo over from the seed (components/demo/

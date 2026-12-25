@@ -1,31 +1,17 @@
 "use client";
 // What fills the raise page (Raise.tsx) from outside: the follow-up's start, the dev panel's sample idea
-// (shell/devFill.ts) and the demo controls (lib/demo-controls.ts), which make the click the script needs next.
+// (devFill.ts) and the demo controls (components/demo/storyState.ts), which make the click the script needs next.
 import { useEffect, useRef } from "react";
 import { newId } from "@/features/cases/events";
-import { followDraft } from "@/features/cases/links";
 import { segsContext, splitSegs } from "@/features/ideas/prompts";
-import { DEMO_SCRIPT, FILLED_ANSWERS } from "@/features/ideas/demo-script";
+import { DEMO_SCRIPT, FILLED_ANSWERS } from "@/features/demo/idea-script";
 import type { Desk } from "@/features/ideas/desks";
-import { registerRaiseHooks } from "@/lib/demo-controls";
-import { DEV_SAMPLES, registerDevFill } from "@/components/shell/devFill";
-import type { RaiseDerived } from "./useRaisePage";
-import type { RaiseState } from "./useRaiseState";
+import { registerRaiseHooks } from "./storyState";
+import { DEV_SAMPLES, registerDevFill } from "./devFill";
+import type { RaiseDerived } from "@/components/ideas/useRaisePage";
+import type { RaiseState } from "@/components/ideas/useRaiseState";
 
-/** The follow-up starts with the old title as its line and the editable context about the answer, while both are empty. */
-function useFollowUpStart({ follows, stage, startText, setStartText, segs, setSegs, t }: RaiseState) {
-  const followed = useRef<string | null>(null); // the follow-up whose start was filled in: once, so a person's own edits are never overwritten
-  useEffect(() => {
-    if (!follows || followed.current === follows.id || stage !== "start") return;
-    followed.current = follows.id;
-    if (startText.trim() || segsContext(segs).trim()) return;
-    const start = followDraft(follows, t);
-    setStartText(start.text);
-    setSegs(splitSegs(start.context));
-  }, [follows, stage, startText, segs, t, setStartText, setSegs]);
-}
-
-/** The dev panel's "Fill a sample idea", offered while the start view is open (shell/devFill.ts). */
+/** The dev panel's "Fill a sample idea", offered while the start view is open (devFill.ts). */
 function useSampleFill(st: RaiseState) {
   const { stage, seed, preview, setStartText, setSegs, caretRef, setStartAff, setMenu, setFiles, slot, fillRef } = st;
   useEffect(() => (stage === "start" ? registerDevFill(() => fillRef.current()) : undefined), [stage, fillRef]);
@@ -68,7 +54,7 @@ function scriptClicks(st: RaiseState, d: RaiseDerived): ScriptClicks {
 }
 
 /**
- * The demo controls (lib/demo-controls.ts): the click the script needs next, made from the controls - fill, Ask NextUp, each answer filled
+ * The demo controls (components/demo/storyState.ts): the click the script needs next, made from the controls - fill, Ask NextUp, each answer filled
  * and sent, the last look, Choose a desk. The handlers are this render's (see Sync in Raise.tsx).
  */
 function useScriptClicks(st: RaiseState, d: RaiseDerived) {
@@ -102,7 +88,6 @@ function useAutoPick(pubStep: RaiseState["pubStep"]) {
 }
 
 export function useRaiseDemo(st: RaiseState, d: RaiseDerived) {
-  useFollowUpStart(st);
   useSampleFill(st);
   const scriptRef = useScriptClicks(st, d);
   return { scriptRef, ...useAutoPick(st.pubStep) };

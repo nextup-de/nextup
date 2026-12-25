@@ -5,7 +5,7 @@
 //
 //   sidebar   search, the open draft and its actions, the ideas list        RaiseSidebar
 //   main      start | chat (+ progress rail) | idea | analysis             RaiseStart, RaiseChat, RaiseSheets
-//   state     the hooks, in order (useRaisePage.ts)                         useRaiseState, useRaiseNav, useRaiseDerived, useRaiseSync, useRaiseDemo
+//   state     the hooks, in order (useRaisePage.ts)                         useRaiseState, useRaiseNav, useRaiseDerived, useRaiseSync, useFollowUpStart
 //   per render what the views show and the handlers                          raiseChatView, raiseAnalysis, raiseLook, raiseSideData, raiseHandlers, raisePublishing
 //   sections  the main column and the dock under the chat                    RaiseMain, RaiseDock
 //
@@ -14,10 +14,8 @@
 // (raisePreview.ts). The receiver is a desk chosen in the publish window (RaisePublish.tsx). What is open here - the conversation, the view, unsent text -
 // is kept per company and person (lib/use-kept.ts): a visit to the dashboard and back finds it as it was.
 //
-// `script`: the static demo (app/demo, no company behind it) - the demo controls fill the demo script's
-// idea and answers (features/ideas/demo-script.ts, lib/demo-controls.ts), the coach answers each with its
-// prepared reply, the rail shows the script's eight topics, and nothing leaves the browser. The company's
-// /raise never sets it.
+// `script` (raiseScript.ts): the static demo's prepared conversation, no company behind it - the coach answers each step with its
+// prepared reply, the rail shows the script's topics, and nothing leaves the browser. The company's /raise never sets it.
 import { Suspense, useEffect } from "react";
 import { preload } from "react-dom";
 import { isSampleId } from "@/lib/utils/sample-id";
@@ -43,6 +41,7 @@ import { raiseHandlers } from "./raiseHandlers";
 import { raisePublishing } from "./raisePublishing";
 import { cardOf, chipsOf, rowsOf } from "./raiseSideData";
 import type { Menu } from "./raisePage";
+import type { RaiseScript } from "./raiseScript";
 import { useRaisePage } from "./useRaisePage";
 import s from "./Raise.module.css";
 import { ideaPath } from "@/features/ideas/page-path";
@@ -52,14 +51,14 @@ import { sectionTabsFor } from "@/config/nav";
 function Sync({ run }: { run: () => void }) { useEffect(run); return null; }
 
 // useSearchParams needs a Suspense boundary above it; the skeleton is what shows until the URL is read.
-export function Raise(p: { script?: boolean }) {
+export function Raise(p: { script?: RaiseScript }) {
   // RaisePage waits for every language's texts (useCatalogs below), not only the page's: start those fetches with the
   // HTML, as the root layout does for the page's own language, so the page is not held back by a second round trip.
   for (const l of LOCALES) preload(catalogUrl(l), { as: "fetch", crossOrigin: "anonymous" });
   return <Suspense fallback={<PageSkeleton kind="raise" delay />}><RaisePage {...p} /></Suspense>;
 }
 
-function RaisePage({ script = false }: { script?: boolean }) {
+function RaisePage({ script = null }: { script?: RaiseScript | null }) {
   const r = useRaisePage(script);
   if (!r.ready) return <PageSkeleton kind="raise" />;
   const { t, locale, seed, role, href, router, serverMode, studio, preview, draft, who, view, looking, looks, stage, menu, setMenu, sb, setSb,

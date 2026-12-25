@@ -2,11 +2,11 @@
 // (app/demo - no company, no login, nothing leaves the browser). One prepared idea - the "reporting screen"
 // sample - and one prepared answer for each of the three topics the coach works through, with the coach's
 // prepared reply to each: the same story every time, with no model in the loop. The presenter drives it
-// from the demo controls (components/shell/DemoControls.tsx): fill the idea, fill the first two answers
+// from the demo controls (components/demo/DemoControls.tsx): fill the idea, fill the first two answers
 // one by one, then the rest of the conversation in one go. The replies carry no numbers: the scores stay
 // on the side (the analysis), computed by the benchmark as for any idea. Pure.
 import { stripTags } from "@/features/assist/check";
-import { splitUpdate, type Dial, type DialKey, type Move, type Topic } from "./raise";
+import { splitUpdate, type Dial, type DialKey, type Move, type Topic } from "@/features/ideas/raise";
 
 type Turn = { role: "user" | "assistant"; text: string };
 export type ScriptStep = { label: string; say: string; reply: string };
