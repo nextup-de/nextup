@@ -1,4 +1,4 @@
-// The session cookie and the access code. Pure crypto - no database, no Next.
+// The session cookie and the admin cookie. Pure crypto - no database, no Next.
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
@@ -10,7 +10,6 @@ import {
   verifySession,
   type SessionClaims,
 } from "@/features/auth/cookie";
-import { generateAccessCode, hashAccessCode, verifyAccessCode } from "@/features/auth/access-code";
 
 const SECRET = "test-secret-not-a-real-one";
 const NOW = 1_800_000_000;
@@ -97,29 +96,6 @@ describe("admin cookie", () => {
 
   it("a session cookie is not an admin cookie", () => {
     expect(verifyAdmin(signSession(claims(), SECRET), SECRET, NOW)).toBe(false);
-  });
-});
-
-describe("access code", () => {
-  it("verifies the right code and rejects the wrong one", () => {
-    const stored = hashAccessCode("acme-7f3k-92xd");
-    expect(verifyAccessCode("acme-7f3k-92xd", stored)).toBe(true);
-    expect(verifyAccessCode("acme-7f3k-92xe", stored)).toBe(false);
-    expect(verifyAccessCode("", stored)).toBe(false);
-  });
-
-  it("salts, so the same code hashes differently every time", () => {
-    expect(hashAccessCode("same")).not.toBe(hashAccessCode("same"));
-  });
-
-  it("returns false rather than throwing on a malformed stored value", () => {
-    for (const bad of ["", "nonsense", "scrypt$zz", "bcrypt$aa$bb", "scrypt$$"]) {
-      expect(verifyAccessCode("x", bad)).toBe(false);
-    }
-  });
-
-  it("generates a code that carries the slug", () => {
-    expect(generateAccessCode("acme")).toMatch(/^acme-[0-9a-f]{4}-[0-9a-f]{4}$/);
   });
 });
 
