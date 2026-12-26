@@ -13,7 +13,7 @@ import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { sectionTabsFor, type ProjectsTabKey } from "@/config/nav";
 import { visibleProjectsFor } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
-import { idViewerOf } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
 import { ProjectPages } from "./ProjectPages";
 import { SidebarList } from "./SidebarList";
 import { Svg } from "@/components/team-pages/PageGlyph";

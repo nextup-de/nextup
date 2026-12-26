@@ -7,7 +7,7 @@ import { DeptChip } from "@/components/ui/elements";
 import type { Initiative, OrgPerson } from "@/features/company/types";
 import { coworkersOf, namedMembers, projectsOf } from "@/features/org";
 import { asInitiatives, visibleProjectsFor } from "@/features/projects/views";
-import { idViewerOf } from "../parts";
+import { idViewerOf } from "@/components/workspace/viewer";
 import type { T } from "@/i18n";
 import { mapOf } from "./collabMap";
 import { PEOPLE_PAGE, PROJECT_PAGE, STATUS_ORDER, isNamed, waitDays, whyOf, type PeopleScope } from "./collaboration";

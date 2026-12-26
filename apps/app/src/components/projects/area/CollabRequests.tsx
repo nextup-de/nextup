@@ -6,7 +6,7 @@ import { useWorkspace } from "@/components/workspace/contexts";
 import { ShowAll, useCapped } from "@/components/ui/elements";
 import type { IncomingRequest } from "@/features/projects/collab-view";
 import { useT } from "@/i18n/client";
-import { peopleOf } from "../parts";
+import { peopleOf } from "@/components/workspace/viewer";
 import { ref } from "./projectRef";
 import styles from "./Area.module.css";
 

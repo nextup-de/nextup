@@ -1,5 +1,5 @@
 import type { Workspace } from "@/components/workspace/types";
-import { peopleOf } from "../../parts";
+import { peopleOf } from "@/components/workspace/viewer";
 
 /** Seats and available company users are joined by id, never by their label. */
 export function panelPeople(workspace: Pick<Workspace, "seed" | "tenant">) {

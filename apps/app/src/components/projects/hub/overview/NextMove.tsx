@@ -15,7 +15,8 @@ import { useLocale, useT } from "@/i18n/client";
 import { BaselinePanel, MeasurePanel, RewardPanel } from "../../ProjectMeasure";
 import { useProjectHints } from "../../draft/useProjectHints";
 import { DoneSheet } from "../../result/DoneSheet";
-import { idViewerOf, useRights, useSend } from "../../parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { useRights, useSend } from "../../parts";
 import { FirstStepMove } from "./FirstStepMove";
 import styles from "./Overview.module.css";
 
