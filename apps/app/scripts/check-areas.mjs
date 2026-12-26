@@ -1,7 +1,7 @@
 // Circles between areas: `npm run areas -w @nextup/app`, also run by `npm run lint`, so by the required `app` check.
 //
 // check-cycles.mjs keeps files from importing each other round a loop. Areas can still do it without a single file cycle:
-// cases/permissions.ts reads projects/permissions.ts, projects/accept.ts reads cases/events.ts, and neither area can be read,
+// cases/permissions.ts reads projects/permissions.ts, projects/permissions.ts reads cases/visibility.ts, and neither area can be read,
 // tested or moved alone. An area is a folder of features/, components/ or server/, or a file that lies there on its own.
 // Counted as in check-cycles.mjs: value imports, re-exports and `import()`; not `import type`.
 //

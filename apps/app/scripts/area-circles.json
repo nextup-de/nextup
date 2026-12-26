@@ -15,8 +15,7 @@
       "projects"
     ],
     "approvals": [
-      "auth",
-      "cases"
+      "auth"
     ],
     "assist": [
       "cases"
@@ -32,32 +31,11 @@
       "projects"
     ],
     "demo": [
-      "approvals",
-      "assist",
-      "auth",
-      "cases",
-      "files",
       "ideas",
-      "integrations",
-      "knowledge",
-      "projects",
-      "tenant"
-    ],
-    "evaluate": [
-      "cases"
-    ],
-    "files": [
-      "projects"
+      "knowledge"
     ],
     "ideas": [
-      "approvals",
-      "assist",
-      "auth",
-      "cases",
-      "demo",
-      "evaluate",
-      "overview",
-      "projects"
+      "demo"
     ],
     "integrations": [
       "cases",
@@ -71,15 +49,11 @@
       "auth",
       "projects"
     ],
-    "overview": [
-      "projects"
-    ],
     "projects": [
       "agent",
       "approvals",
       "auth",
       "cases",
-      "ideas",
       "integrations"
     ],
     "tenant": [
@@ -91,14 +65,13 @@
       "workspace"
     ],
     "cases": [
-      "projects",
       "workspace"
     ],
     "dashboard": [
       "agent",
       "cases",
       "overload",
-      "projects",
+      "team-pages",
       "workspace"
     ],
     "demo": [
@@ -128,6 +101,7 @@
     "projects": [
       "dashboard",
       "shell",
+      "team-pages",
       "workspace"
     ],
     "shell": [
@@ -136,6 +110,9 @@
       "dashboard",
       "demo",
       "projects",
+      "workspace"
+    ],
+    "team-pages": [
       "workspace"
     ],
     "workspace": [
