@@ -6,7 +6,8 @@ import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import { Banner } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { peopleOf, teamOf, useSend, withIds, type Person } from "../parts";
+import { peopleOf, type Person } from "@/components/workspace/viewer";
+import { teamOf, useSend, withIds } from "../parts";
 import styles from "./Move.module.css";
 import { useMoveView } from "./useMoveView";
 

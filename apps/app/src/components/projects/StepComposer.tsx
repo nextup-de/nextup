@@ -4,7 +4,8 @@ import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject, StepColumn } from "@/features/projects/types";
 import { columnLabel } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
-import { useSend, type Person } from "./parts";
+import type { Person } from "@/components/workspace/viewer";
+import { useSend } from "./parts";
 import styles from "./Projects.module.css";
 
 /** A new step at the foot of a column: Enter adds it and keeps the box open for the next one. */

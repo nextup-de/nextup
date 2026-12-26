@@ -1,7 +1,7 @@
 // The idea of the raise page (Raise.tsx) laid out as the case will carry it: the last look (PublishPreview.tsx) and
 // the Idea view (IdeaCard.tsx). Pure.
 import { finishTitle } from "@/features/ideas/coach";
-import { splitBody } from "@/features/ideas/brief";
+import { splitBody } from "@/features/cases/body";
 import { splitPrompts } from "@/features/ideas/prompts";
 import { splitIdea } from "@/features/ideas/raise";
 import type { Look } from "./PublishPreview";

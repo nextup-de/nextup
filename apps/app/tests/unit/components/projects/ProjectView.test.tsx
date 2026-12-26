@@ -15,8 +15,8 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(m
 vi.mock("@/components/projects/agent/useAgentTab", () => ({ useAgentTab: () => ({ view: null, failed: false }) }));
 vi.mock("@/components/projects/page/PageView", () => ({ PageView: ({ page }: { page: ProjectPage }) => h("div", { "data-page": page.id }, page.title) }));
 vi.mock("@/components/projects/draft/useProjectHints", () => ({ useProjectHints: () => ({ stepHints: [], baseHint: null }) }));
-vi.mock("@/components/projects/projectPagesPreview", () => ({ ideaPagesId: (id: string) => "case:" + id, useProjectPages: () => { mocks.browserReads(); return [{ pages: [{ id: "browser", title: "Browser notes" }] }]; } }));
-vi.mock("@/components/projects/CustomPageView", () => ({ CustomPageView: () => h("div", null, "Browser notes body") }));
+vi.mock("@/components/team-pages/projectPagesPreview", () => ({ ideaPagesId: (id: string) => "case:" + id, useProjectPages: () => { mocks.browserReads(); return [{ pages: [{ id: "browser", title: "Browser notes" }] }]; } }));
+vi.mock("@/components/team-pages/CustomPageView", () => ({ CustomPageView: () => h("div", null, "Browser notes body") }));
 vi.mock("@/components/projects/parts", async (load) => ({ ...await load<typeof import("@/components/projects/parts")>(), useRights: () => ({ addStep: true, check: () => ({ ok: true }) }), useSend: () => vi.fn() }));
 vi.mock("@/features/projects/result-view", () => ({ resultView: () => ({ panel: mocks.panel ? {} : null, done: null, stop: null }) }));
 vi.mock("@/features/projects/views", async (load) => ({ ...await load<typeof import("@/features/projects/views")>(), visibleProjectsFor: (s: ReturnType<typeof reduce>) => s.projects }));

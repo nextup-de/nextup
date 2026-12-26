@@ -11,7 +11,8 @@ import { appendEventAction } from "@/server/actions/events";
 import type { ReducedProject, Step, StepColumn } from "@/features/projects/types";
 import { safeUrl, timelineOf, toolOf } from "@/features/projects/views";
 import { useLocale } from "@/i18n/client";
-import { idViewerOf, teamOf, useRights, useSend, withIds } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { teamOf, useRights, useSend, withIds } from "./parts";
 
 export type StepDetailState = ReturnType<typeof useStepDetail>;
 

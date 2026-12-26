@@ -3,7 +3,7 @@ import { meFor, meOfSeat, NOBODY, type Actor } from "@/features/auth/identity";
 import type { CaseEvent } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
-import { fallbackSeat } from "@/features/cases/fallback-seat";
+import { fallbackSeat } from "@/features/company/fallback-seat";
 import { stampEvent } from "@/features/cases/stamp";
 import { LOCAL_SEED } from "@/features/demo";
 import { createT } from "@/i18n";

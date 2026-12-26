@@ -10,7 +10,7 @@ import { logFromRows, projectIdOf, type EventRow } from "@/features/cases/persis
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { canOpen, membersForViewer, unitsOf, viewerKeys, type VisMember } from "@/features/cases/visibility";
 import type { ReducedProject } from "@/features/projects/types";
-import { approverOfDraft, confirmsDraftBaseline, isOpenDraft, mayReadDraft } from "@/features/projects/views";
+import { approverOfDraft, confirmsDraftBaseline, isHeldDraft, mayReadDraft } from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
 import type { Seed, SeedCase } from "@/features/company/types";
 import type { SeedProject } from "@/features/projects/types";
@@ -44,7 +44,8 @@ export type LogViewer = { userId: string; role: Role };
 /** The log a browser gets, with the ids it was cut to; `caseIds`/`projectIds` are null when it is the full log (no CaseView rows). */
 export type ViewerLog = { log: EventLog; caseIds: string[] | null; projectIds: string[] | null };
 
-async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
+/** The keys this viewer opens cases with. */
+export async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
   const [seats, knowledge, members] = await Promise.all([loadSeats(companyId), loadKnowledge(companyId), loadMembers(companyId)]);
   const me = meFor(viewer.userId, seats);
   return viewerKeys(me, viewer.role, unitsOf(me, { roles: knowledge.roles, members }));
@@ -89,9 +90,12 @@ const DRAFT_SUMMARY: Record<string, readonly string[]> = {
   "project.handed": ["to", "toUserId"],
   "project.lead.answered": ["take", "lapsed", "askId"],
   "project.start.moved": ["dueDay"],
+  "project.stopped": [], // that it was stopped, and no more: the reason stays with the people on it
 };
-/** ... and the raiser of the case, not on the draft, also keeps what the lead wrote down of the goal. */
-const RAISER_SUMMARY: Record<string, readonly string[]> = { ...DRAFT_SUMMARY, "project.goal": ["goal", "doneWhen", "doneBy", "brief"] };
+/** ... and the raiser of the case, not on the draft, also keeps what the lead wrote down of the goal, and why it was stopped (the mail tells them too). */
+const RAISER_SUMMARY: Record<string, readonly string[]> = {
+  ...DRAFT_SUMMARY, "project.goal": ["goal", "doneWhen", "doneBy", "brief"], "project.stopped": ["why"],
+};
 
 const pick = (payload: unknown, keys: readonly string[]): EventPayload => {
   const from = (payload ?? {}) as Record<string, unknown>;
@@ -112,7 +116,7 @@ function holdsDraftEscalation(p: ReducedProject, viewer: LogViewer, seats: reado
  * The boundary of a draft: a viewer who may open the idea but is not on the draft does not receive the
  * draft's steps, invitations, comments or any other event of it, only the summary events above. The reducer then rebuilds
  * a draft that visibleProjectsFor hides and the case page describes as "being set up". Pure over the rows; the case
- * events themselves are untouched, so a project that has started, and every legacy project, passes unchanged.
+ * events themselves are untouched, so a project that has started (also one stopped later), and every legacy project, passes unchanged.
  */
 async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[], seed: Seed, day: number): Promise<EventRow[]> {
   // A draft opens with a yes that carries `draft: true`, or with a provisional yes, whose project is the one it names or p_<its event id>.
@@ -128,7 +132,7 @@ async function cutDrafts(companyId: string, viewer: LogViewer, rows: EventRow[],
   const me = meFor(viewer.userId, seats);
   const cut = new Map<string, readonly string[]>();
   for (const p of state.projects) {
-    if (!drafts.has(p.id) || !isOpenDraft(p)) continue;
+    if (!drafts.has(p.id) || !isHeldDraft(p)) continue;
     const cases = state.cases.filter((c) => p.sources.includes(c.id));
     if (mayReadDraft(p, viewer, cases.some(isPrivateIdea), approverOfDraft(cases, { role: viewer.role, userId: viewer.userId, me }, state), confirmsDraftBaseline(p, { role: viewer.role, userId: viewer.userId, me }, state)) || holdsDraftEscalation(p, viewer, seats)) continue;
     cut.set(p.id, cases.some((c) => c.fromUserId === viewer.userId) ? Object.keys(RAISER_SUMMARY) : Object.keys(DRAFT_SUMMARY));
