@@ -37,7 +37,8 @@ real user ids; when a log and a seed leave for a browser, `veilFor` (`apps/app/s
 
 - **The label beside an id decides.** Beside `Anonymous #…` the id becomes `anon_…`, an HMAC of company, idea and user with `AUTH_SECRET`:
   the same on every reload, another one on every idea, for the raiser and for everybody who comments under a handle. Beside a real name
-  the id stays. The viewer's own id is never replaced.
+  the id stays. The viewer's own id is never replaced. An id somebody wrote about a colleague without a label goes out as they wrote it, and
+  a real id sent beside a handle is refused: otherwise a guess, sent into the idea, would come back confirmed.
 - **A project** shows each author under the id of the idea they raised, and anybody else under a handle by one id for the project. With
   several source ideas it therefore never says that two of them have the same raiser. Someone who joins the project by name is on its team
   with their own id; nothing in the data says that they are also its author.
@@ -55,7 +56,8 @@ carries the id of its idea too.
 
 What a colleague can still conclude: the handle is the same on all of a person's ideas; when something was written, from which department
 and in which style; that whoever does the work of a desk under a handle probably holds it; a leader who may open an idea without a choice
-knows the raiser works in their line; the raiser cannot be asked to approve their own idea, so the refusal gives a hint. Webhooks and
+knows the raiser works in their line. One way to be sure is left: the raiser may not approve their own idea, so whoever holds its desk can
+ask one person after another for an approval and see who is refused (only people with a seat). Closing it means changing that right. Webhooks and
 `GET /api/[company]/events` (integrations), company admin exports and the database keep the real ids.
 
 ## The keys

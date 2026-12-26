@@ -166,7 +166,8 @@ static files by their extension, not every path with a dot, so a person's page
    [VISIBILITY.md](VISIBILITY.md). Still open:
    - ~~An anonymous idea hides the name, not the raiser's user id.~~ Done: a browser gets another id for a person under a handle on every
      idea ([VISIBILITY.md](VISIBILITY.md), "Handles"). The handle itself is still the same on all ideas of a person, so whoever learns it
-     once knows them all, and small teams, times and writing style can give someone away. Promise that the name and the id are hidden from
+     once knows them all, small teams, times and writing style can give someone away, and the holder of an idea's desk can find a raiser
+     with a seat by asking people for an approval one by one (the raiser is refused). Promise that the name and the id are hidden from
      colleagues, not that nobody can guess. Changing `AUTH_SECRET` changes these ids; nothing stored depends on them.
    - The events of a started project reach the browser of everyone who may open one of its ideas; for a member who is not on the
      project, only the page leaves it out.
