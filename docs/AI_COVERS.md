@@ -54,6 +54,8 @@ Avoid: any text, words, letters, numbers, labels, tags, badges, UI screens with 
 
 ## Step 3 — Check and place (app)
 
+Not in the code today: the generator is off. A first version of 3a and 3b (`features/cases/coverFit.ts`, never called) is in git history before 26 Dec 2026.
+
 ### 3a. Safe-zone check (automatic, before saving)
 Downscale the image to 160×90 and compare each pixel to the backdrop `#eef4fd` (ΔE < 8 = "empty").
 - **Top band:** rows 0–36% (≥ 97% empty) — author row lives here.
