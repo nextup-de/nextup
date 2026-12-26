@@ -5,7 +5,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { byFolderJob } from "@/lib/utils/folder-actor";
 import { lastReadOf } from "./FileStates";
 import type { FilesPartProps } from "./types";
-import styles from "./States.module.css";
+import styles from "@/components/files/States.module.css";
 
 /** The site and folders of a SharePoint address, as the popover shows them: the path of the link, readable. */
 export function folderPathOf(url: string): string {
