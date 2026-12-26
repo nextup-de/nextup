@@ -17,7 +17,7 @@ export const NAV: NavItem[] = [
   { label: "Settings", href: "/settings", roles: ["manager"] },
 ];
 
-// The simple shell (SHELL[role] === "simple"): two or three places and a profile button, per role.
+// The simple shell (SimpleShell), the same for every role: two or three places and a profile button, per role.
 // hrefs relative to /[company]. `count` names what the badge next to the label counts.
 // `unlessFlag`: shown only while that flag is off (the Overview, once Projects carries it as a tab).
 // `hideWhenEmpty`: shown only while its count is above 0 (a member sees the Inbox only while something waits for them), and the Inbox also
