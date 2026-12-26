@@ -2,7 +2,7 @@
 // page is drawn from the workspace's log and seed, and gets what is new for it with the answer (server/shell-news.ts).
 
 /** Pages drawn from the workspace alone. tests/unit/components/workspace/own-data.test.ts looks into each of them. */
-export const DRAWN_HERE: readonly RegExp[] = [
+const DRAWN_HERE: readonly RegExp[] = [
   /^\/$/, /^\/cases\/[^/]+$/, /^\/collaboration$/, /^\/feed$/, /^\/ideas?$/, /^\/inbox$/, /^\/leader$/, /^\/manager$/, /^\/problems$/, /^\/progress$/,
   /^\/projects$/, /^\/projects\/[^/]+$/, /^\/raise$/, /^\/team$/,
 ];
