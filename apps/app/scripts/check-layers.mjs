@@ -58,8 +58,6 @@ const ALLOWED = {
   "components/shell/SimpleShell.tsx": ["the dev panel's place in the shell; it shows nothing in a company with real people", ["components/demo/DevPanel.tsx"]],
   "components/ideas/useRaisePage.ts": ["the dev panel and the demo controls fill the open raise page, which needs its live state", ["components/demo/useRaiseDemo.ts"]],
   "features/ideas/brief.ts": ["the written briefs of the demo seed's ideas, by idea id; stored demo companies carry none of their own", ["features/demo/briefs.ts"]],
-  "features/projects/permissions.ts": [RIGHTS, ["features/demo/types.ts"]],
-  "features/projects/views.ts": [RIGHTS, ["features/demo/types.ts"]],
   "server/sample-company.ts": [NO_DATABASE, [
     "features/demo/admin.ts", "features/demo/companies.ts", "features/demo/index.ts", "features/demo/seed.ts", "features/demo/settings.ts",
     "features/demo/structure.ts",
