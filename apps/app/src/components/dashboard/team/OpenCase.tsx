@@ -1,17 +1,17 @@
 "use client";
 // The case open on the dashboard, on a wide screen (DashboardView): the idea with its moves and history, or the
 // idea's page the projects sidebar picked (its files, its chats, one its people added), and the chats beside it.
-import { IdeaFolderView } from "@/components/projects/files/IdeaFolderView";
+import { IdeaFolderView } from "@/components/files/IdeaFolderView";
 import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { useT } from "@/i18n/client";
 import type { ReducedCase } from "@/features/cases/reducer";
 import s from "./Overview.module.css";
 import { OverviewIdea, type OverviewIdeaProps } from "./OverviewIdea";
-import { CustomPageView } from "@/components/projects/CustomPageView";
-import { IdeaFilesView } from "@/components/projects/files/IdeaFilesView";
+import { CustomPageView } from "@/components/team-pages/CustomPageView";
+import { IdeaFilesView } from "@/components/files/IdeaFilesView";
 import { CaseDetailView } from "@/components/dashboard/shared/CaseDetailView";
 import { CasePlanPanel } from "@/components/agent/CasePlanPanel";
-import { ideaPagesId, type useProjectPages } from "@/components/projects/projectPagesPreview";
+import { ideaPagesId, type useProjectPages } from "@/components/team-pages/projectPagesPreview";
 import { mayEditIdeaPages } from "@/features/projects/sidebar";
 import type { IdeaProps } from "@/components/cases/IdeaParts";
 import { IdeaMove } from "@/components/cases/IdeaMove";

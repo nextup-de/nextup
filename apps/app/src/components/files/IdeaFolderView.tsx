@@ -15,7 +15,7 @@ import {
   ideaCancelUploadAction, ideaStartUploadAction, ideaUploadAccessAction, ideaUploadChunkAction, ideaUploadSmallAction,
 } from "@/server/actions/idea-files-upload";
 import { FileIcon } from "./FileIcon";
-import { formatSize, kindKey } from "./FileList";
+import { formatSize, kindKey } from "./fileWords";
 import files from "./Files.module.css";
 import list from "./List.module.css";
 import panel from "./Panel.module.css";

@@ -11,7 +11,8 @@ import type { ReducedProject, Step } from "@/features/projects/types";
 import { timelineOf } from "@/features/projects/views";
 import { appendEventAction } from "@/server/actions/events";
 import { useLocale, useT } from "@/i18n/client";
-import { idViewerOf, useSend } from "../../parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { useSend } from "../../parts";
 import styles from "./Panel.module.css";
 
 /** Same help rules and timeline as StepDetail; the legacy component stays untouched. */

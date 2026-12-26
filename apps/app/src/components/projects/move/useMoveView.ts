@@ -3,7 +3,7 @@ import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { moveView, type MoveView } from "@/features/projects/move-view";
 import type { ReducedProject } from "@/features/projects/types";
 import { useLocale } from "@/i18n/client";
-import { actorOf } from "../parts";
+import { actorOf } from "@/components/workspace/viewer";
 
 export function useMoveView(p: ReducedProject): MoveView {
   const viewer = useViewer();

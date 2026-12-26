@@ -1,49 +1,24 @@
 "use client";
-// Small pieces every project view shares: who is looking, what they may do (the server's own rules,
+// Small pieces every project view shares: what the person looking may do (the server's own rules,
 // features/projects/permissions, so a button shows only when the event would go through), the
 // state chips and the card the list and the desk use.
 import Link from "next/link";
 import type { SeatRow } from "@/features/auth/identity";
 import { useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import type { Viewer } from "@/components/workspace/types";
+import { actorOf, type Person } from "@/components/workspace/viewer";
 import { PageHeader } from "@/components/ui/elements";
 import type { EventPayload } from "@/features/cases/events";
-import type { Actor } from "@/features/cases/permissions";
 import { updateWeekOf } from "@/features/projects/move-view";
 import { mayAppendProject } from "@/features/projects/permissions";
 import { openStepsOf } from "@/features/projects/result";
 import { stopChoice } from "@/features/projects/stop-choice";
 import type { ReducedProject, Step } from "@/features/projects/types";
-import type { IdViewer } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
 import styles from "./Projects.module.css";
 
 export { VerdictChip } from "./VerdictChip";
 export { DueBadge } from "./DueBadge";
 export { ProjectCard } from "./ProjectCard";
-
-/** Who is looking, by id: the role, the user id and the seats (never the name). */
-export const idViewerOf = (viewer: Pick<Viewer, "role" | "actorUserId" | "me">): IdViewer =>
-  ({ role: viewer.role, userId: viewer.actorUserId, me: viewer.me });
-
-/** The Actor the server rules are asked with: ids decide, name and handle only label. */
-export const actorOf = (viewer: Pick<Viewer, "role" | "persona" | "actorUserId" | "me">): Actor =>
-  ({ role: viewer.role, userId: viewer.actorUserId, me: viewer.me, name: viewer.persona.who.name, handle: viewer.persona.who.handle });
-
-/** A person a project can name: a user id and the label to show. */
-export type Person = { userId: string; name: string };
-
-/** The people the pickers offer: seats that a user holds (from seed.seats), once per user. */
-export function peopleOf(seats: readonly SeatRow[]): Person[] {
-  const seen = new Set<string>();
-  const out: Person[] = [];
-  for (const s of [...seats].sort((a, b) => a.sort - b.sort)) {
-    if (s.userId === null || seen.has(s.userId)) continue;
-    seen.add(s.userId);
-    out.push({ userId: s.userId, name: s.label });
-  }
-  return out;
-}
 
 /** The people on a team that have a user id: only those can be named by id (owner, hand-over). */
 export const withIds = (team: { userId: string | null; name: string }[]): Person[] =>

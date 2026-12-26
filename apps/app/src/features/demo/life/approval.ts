@@ -37,7 +37,7 @@ const WITHDRAW_NOTE = "Ich nehme die Idee erst einmal zur√ºck und bringe sie sp√
 /** At most this many approval runs per idea: the third return is taken back by its raiser. */
 const MAX_RUNS = 3;
 
-/** The yes the desk gives: who leads the draft and what it is called (as the yes sheet sends it, features/projects/accept.ts). */
+/** The yes the desk gives: who leads the draft and what it is called (as the yes sheet sends it, features/cases/accept.ts). */
 export type DeskYes = { projectId: string; lead: LifePerson; title: string; raiserNote: string };
 
 /**

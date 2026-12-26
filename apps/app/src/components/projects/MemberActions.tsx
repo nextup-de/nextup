@@ -4,7 +4,8 @@
 import { useAct } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { useRights, useSend, type Person } from "./parts";
+import type { Person } from "@/components/workspace/viewer";
+import { useRights, useSend } from "./parts";
 import styles from "./MemberActions.module.css";
 
 /** On the team, and took the lead's invitation as co-lead. */

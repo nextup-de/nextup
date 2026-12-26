@@ -2,7 +2,7 @@
 // Idea | AI on the dashboard's idea card (OverviewIdea), and beside it the editing controls: the raise card's in the
 // projects frame, else Cancel and Save while editing, or the pencil.
 import { useT } from "@/i18n/client";
-import { EditControls, type IdeaEditor } from "@/components/projects/IdeaPage";
+import { EditControls, type IdeaEditor } from "@/components/cases/idea-edit/IdeaPage";
 import s from "./Overview.module.css";
 import type { OverviewIdeaProps } from "./OverviewIdea";
 import type { IdeaDraft } from "./useIdeaDraft";

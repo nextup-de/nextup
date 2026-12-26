@@ -7,7 +7,7 @@ import type { State } from "@/features/cases/reducer";
 import { translate, DEFAULT_LOCALE, type Locale, type MessageKey } from "@/i18n";
 import { maySeeAgentTab } from "@/features/agent/permissions";
 import { holdsRole, seatsOfRole, type Me } from "@/features/auth/identity";
-import type { Route } from "@/features/demo/types";
+import type { Route } from "@/features/company/types";
 import { unmetApprovals } from "@/features/approvals/rights";
 import { stepLabel } from "@/features/approvals/steps";
 import { byClock } from "@/features/clock/actor";
