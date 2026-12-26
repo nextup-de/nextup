@@ -107,16 +107,18 @@ export function accessKeys(c: ReducedCase, ctx: VisCtx): string[] {
     for (const id of unitIds) keys.add("n:" + id);
   }
   if (visibility !== "private") keys.add("m");
-  if (visibility === null && c.fromUserId !== null) {
-    // No choice: the roles the raiser's seats report to see it.
-    const mine = new Set(ctx.seats.filter((s) => s.userId === c.fromUserId).map((s) => s.roleId));
-    for (const r of ctx.roles) if (mine.has(r.id)) role(r.reportsToId);
-    // No seat to report from: their manager, or the head of their unit.
-    const member = mine.size === 0 ? ctx.members?.find((m) => m.userId === c.fromUserId) : undefined;
-    if (member?.managerId) user(member.managerId);
-    else if (member?.unitId) for (const r of headRoles(member.unitId, ctx.roles)) role(r.id);
-  }
+  if (visibility === null && c.fromUserId !== null) for (const key of lineKeys(c.fromUserId, ctx)) keys.add(key);
   return [...keys];
+}
+
+/** The raiser's line, whose keys open a case without a choice: the roles their seats report to, or, without a seat, their manager or their unit's head. */
+export function lineKeys(raiserId: string, ctx: Pick<VisCtx, "seats" | "roles" | "members">): string[] {
+  const mine = new Set(ctx.seats.filter((s) => s.userId === raiserId).map((s) => s.roleId));
+  if (mine.size > 0) return ctx.roles.flatMap((r) => (mine.has(r.id) && r.reportsToId ? ["r:" + r.reportsToId] : []));
+  // No seat to report from: their manager, or the head of their unit.
+  const member = ctx.members?.find((m) => m.userId === raiserId);
+  if (member?.managerId) return ["u:" + member.managerId];
+  return member?.unitId ? headRoles(member.unitId, ctx.roles).map((r) => "r:" + r.id) : [];
 }
 
 /** Every key this viewer carries. */

@@ -13,8 +13,9 @@ import type { OverloadState } from "@/features/overload/types";
 import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalRoleInfo, type CaseApprovals, type CaseCost, type CaseReview } from "@/features/approvals/types";
 import type { CaseEvent, CaseKind, EventLog } from "./events";
 import type { AnyNoCategory } from "./no";
+import type { RuleApproval } from "./rule-steps";
 import type { CaseStep } from "./steps";
-import type { Idea, Problem, Route, SeedCase, SeedRole } from "@/features/company/types";
+import type { Idea, Problem, Route, SeedCase, SeedRole, ViewerFacts } from "@/features/company/types";
 import type { LoopRules } from "@/features/loop/rules";
 import { finishProjects } from "@/features/projects/finish";
 import { seedProject } from "@/features/projects/reduce";
@@ -126,6 +127,8 @@ export type State = {
   overload?: OverloadState;
   /** The user ids with the app role manager, as the seed carried them (companySeed); absent without a database. */
   managerUserIds?: readonly string[];
+  /** Whom the rules ask on an idea whose raiser this browser does not get the id of, as the server worked it out (server/veil.ts). Never on the server. */
+  ruleApprovals?: Readonly<Record<string, RuleApproval[]>>;
 };
 
 export type ReduceSeed = {
@@ -134,6 +137,7 @@ export type ReduceSeed = {
   roles?: readonly SeedRole[]; // the org chart, read for the fallback desk of a reopened case and, with their title and spend limit, by the approvals
   approvals?: ApprovalConfig; // the company's review and approval settings; missing = the empty config
   managerUserIds?: readonly string[]; // the active people with the app role manager (companySeed); missing = unknown
+  viewerFacts?: ViewerFacts; // what the server worked out for one browser (server/veil.ts)
   clock?: ClockSpec; // missing = demo (render-time escalation); workdays = escalation only from clock.due facts
 };
 
@@ -191,6 +195,7 @@ export function reduce(seed: ReduceSeed, log: EventLog): State {
     clock: ctx.clock,
     overload: ctx.overload,
     ...(seed.managerUserIds ? { managerUserIds: seed.managerUserIds } : {}),
+    ...(seed.viewerFacts ? { ruleApprovals: seed.viewerFacts.ruleApprovals } : {}),
     approvals: { ...(seed.approvals ?? EMPTY_APPROVAL_CONFIG), roles: (seed.roles ?? []).map((r) => ({ id: r.id, title: r.title ?? "", reportsToId: r.reportsToId, spendLimitEur: r.spendLimitEur ?? null })) },
   };
 }

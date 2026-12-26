@@ -29,6 +29,37 @@ names, whoever else may open the idea; the mark of how far someone has read it g
 `GET /api/[company]/events`. The rule is `mayReceive` in `features/cases/between-two.ts`. A step's own chat (`stepId`) goes to
 everyone who may open the idea.
 
+## Handles: whose id a browser gets
+
+Someone may open an idea and still not learn who raised it under a handle (Kevin, 26 Dec 2026). The database and the server keep the
+real user ids; when a log and a seed leave for a browser, `veilFor` (`apps/app/src/server/veil.ts`, the rules in
+`features/cases/veil/`) replaces the ids of people who stand there under a handle:
+
+- **The label beside an id decides.** Beside `Anonymous #…` the id becomes `anon_…`, an HMAC of company, idea and user with `AUTH_SECRET`:
+  the same on every reload, another one on every idea, for the raiser and for everybody who comments under a handle. Beside a real name
+  the id stays. The viewer's own id is never replaced. An id somebody wrote about a colleague without a label goes out as they wrote it, and
+  a real id sent beside a handle is refused: otherwise a guess, sent into the idea, would come back confirmed.
+- **A project** shows each author under the id of the idea they raised, and anybody else under a handle by one id for the project. With
+  several source ideas it therefore never says that two of them have the same raiser. Someone who joins the project by name is on its team
+  with their own id; nothing in the data says that they are also its author.
+- **An act that says itself who did it goes out by that person's name**, not under the handle: taking on a step in one's own name,
+  answering an invitation, a step or an approval that names one, leading a project, the sponsor's help. A handle beside it would give
+  away every idea that carries it. What anybody could have written keeps the handle. A new project event is put on one side in
+  `NAMED_PROJECT_ACTS`; a test fails until it is.
+- **Written to by name, one answers by name.** A private line keeps whether it went to the handle (`withHandle`, never sent out).
+- **What a browser can no longer work out** it is told (`seed.viewerFacts`): which ideas without a choice are open to this viewer because
+  the raiser works in their line, and whom the company's rules ask to approve where that depends on the raiser.
+
+On the way back `namesPeople` turns such an id into the person's own before anything is checked or stored, for that idea only. An id from
+another idea, a made-up one and an unknown person are refused alike ("No such person in this company"). The private reply on a Teams card
+carries the id of its idea too.
+
+What a colleague can still conclude: the handle is the same on all of a person's ideas; when something was written, from which department
+and in which style; that whoever does the work of a desk under a handle probably holds it; a leader who may open an idea without a choice
+knows the raiser works in their line. One way to be sure is left: the raiser may not approve their own idea, so whoever holds its desk can
+ask one person after another for an approval and see who is refused (only people with a seat). Closing it means changing that right. Webhooks and
+`GET /api/[company]/events` (integrations), company admin exports and the database keep the real ids.
+
 ## The keys
 
 Each case has `accessKeys` (table `CaseView`, one row per case); each viewer has `viewerKeys`. A viewer may open a

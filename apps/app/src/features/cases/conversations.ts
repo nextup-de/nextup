@@ -31,7 +31,8 @@ export function conversationsOf(c: ReducedCase, log: EventLog, me: string | null
       const writerId = e.actorUserId ?? null;
       const other = writerId === me ? w : w === me ? writerId : null;
       if (other === null) continue;
-      const name = (writerId === other ? e.actor : null) ?? nameOf(other) ?? "";
+      // The raiser under a handle has an id of their own here (veil/), which the org chart does not know.
+      const name = (writerId === other ? e.actor : null) ?? nameOf(other) ?? (other === c.fromUserId ? c.from : "");
       const cur = withs.get(other) ?? { kind: "with", id: "with:" + other, userId: other, name, lines: [] };
       if (!cur.name && name) cur.name = name;
       cur.lines.push(line(e));

@@ -14,7 +14,7 @@ import { findTenant, peopleOf, personOf } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { getViewerFor } from "@/features/auth/session";
 import { changeMarkFor } from "@/lib/db/viewer-changes";
-import { loadLogFor, membersOfViewer, seedForViewer } from "@/lib/db/viewer-log";
+import { shellDataFor } from "@/server/shell-data";
 import { hasDatabase, orDemo } from "@/lib/db/client";
 import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
@@ -50,20 +50,11 @@ export default async function AppLayout({
     redirect(prefixFor(tenant.slug) + "/login");
   }
 
-  // Server mode ships only what this viewer may open inside the window; the rest of a case
-  // loads on its own page. No CaseView rows yet = the full log and the full seed.
+  // Server mode ships only what this viewer may open (server/shell-data.ts).
   const who = viewer;
   // Read before the log, never with it: what is written in between must look new to the tab's first poll.
   const changeMark = who ? await orDemo(() => changeMarkFor(who.companyId, who.userId), () => undefined) : undefined;
-  const [shipped, members] = who
-    ? await Promise.all([
-        orDemo(() => loadLogFor(who.companyId, { userId: who.userId, role: who.role }, new Date(), fullSeed), () => null),
-        orDemo(() => membersOfViewer(who.companyId, who.userId), () => []),
-      ])
-    : [null, []];
-  const initialLog = shipped?.log ?? null;
-  const cut = shipped?.caseIds && shipped.projectIds ? seedForViewer(fullSeed, shipped.caseIds, shipped.projectIds) : fullSeed;
-  const seed = members.length ? { ...cut, members } : cut;
+  const { log: initialLog, seed } = who ? await shellDataFor(who, fullSeed) : { log: null, seed: fullSeed };
   // Postgres went away between the checks above and this read: show the demo, not a 500.
   if (!hasDatabase()) viewer = null;
 
