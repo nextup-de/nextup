@@ -14,12 +14,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const RIGHTS = "rights and sign-in code, only changed by Kevin (CLAUDE.md › Ownership)";
 const RESET = "empties a cache or the demo's files between two tests; the module keeps it private otherwise";
-const JIRA_TRACKER = "waits for the pull request that opens the company's Jira connection in one place, then goes";
 
 /** "file" for a whole file, "file#name" for an export. Paths under apps/app. */
 const ALLOWED = {
-  "src/server/connectors/jira.ts": JIRA_TRACKER,
-  "src/server/connectors/work.ts": JIRA_TRACKER,
   "src/config/nav.ts#NAV": "the old rail's places; a pull request of its own removes them",
   "src/features/auth/session.ts#getSession": RIGHTS,
   "src/features/auth/totp.ts#verifyTotp": RIGHTS,

@@ -1,6 +1,6 @@
 // CNX acceptance on the proof database: Microsoft 365 search is switchable per company and passes the 21
 // ground-truth questions (D9), and the in-app Jira sync creates and pulls issues against the fake Jira for Cloud
-// and for Data Center, with the work tracker reachable through workTrackerFor. Own company, own users, no live call.
+// and for Data Center, with the connection opened as the sync opens it (jiraOrNull). Own company, own users, no live call.
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { reduce } from "@/features/cases/reducer";
 import { integrationContext, seal, vaultContext } from "@/features/connectors/vault";
@@ -13,7 +13,7 @@ import { m365SearchOn, saveConnection, setM365Search } from "@/lib/db/connection
 import { loadLog } from "@/lib/db/events";
 import { getIntegration, JIRA, saveIntegration, setIntegrationOn } from "@/lib/db/integrations";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
-import { workTrackerFor } from "@/server/connectors/work";
+import { jiraOrNull } from "@/server/jira/connection";
 import { syncCompany } from "@/server/jira-sync";
 import { startFakeJira, EPIC_TYPE, TASK_TYPE } from "../fake-jira/fake-jira";
 import { ceilingFor, checkGroundTruth, loadQuestions, loadResponse, PERSONA_GROUPS } from "../fixtures/graph/fixtures";
@@ -61,7 +61,7 @@ afterAll(async () => {
 });
 
 describe("CNX acceptance: ground truth 21 of 21 and Jira Cloud and Data Center sync", () => {
-  it("is switchable: Microsoft 365 search per company, and no work tracker before a Jira row exists", async () => {
+  it("is switchable: Microsoft 365 search per company, and no Jira connection before a Jira row exists", async () => {
     expect(await m365SearchOn(company.id)).toBe(false);
     await setM365Search(company.id, false);
     expect(await knowledgeSourcesFor(company.id)).toEqual([]);
@@ -72,7 +72,7 @@ describe("CNX acceptance: ground truth 21 of 21 and Jira Cloud and Data Center s
     expect(await knowledgeSourcesFor(company.id)).toEqual([]);
 
     expect(await getIntegration(company.id, JIRA)).toBeNull();
-    expect(await workTrackerFor(company.id)).toBeNull();
+    expect(await jiraOrNull(company.id)).toBeNull();
   });
 
   it("passes ground truth 21 of 21 (D9), each person's search using only their own Graph token", async () => {
@@ -208,9 +208,7 @@ describe("CNX acceptance: ground truth 21 of 21 and Jira Cloud and Data Center s
         const project = state.projects.find((p) => p.id === projectId);
         expect(project?.steps.find((s) => s.id === "s1")?.column).toBe("doing");
 
-        const tracker = await workTrackerFor(jc.id);
-        expect(tracker?.info.id).toBe(flavor === "dc" ? "jira-dc" : "jira-cloud");
-
+        expect((await jiraOrNull(jc.id))?.settings.flavor).toBe(flavor);
       } finally {
         await jira.close();
         await db.company.delete({ where: { id: jc.id } });
