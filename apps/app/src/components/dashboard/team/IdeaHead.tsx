@@ -3,7 +3,7 @@
 // desk it is on and how much of the promise is used - or what came back to the raiser - and the steps before the yes.
 import { faceInitials } from "@/lib/utils/format";
 import { useT } from "@/i18n/client";
-import { IdeaTitle, type IdeaEditor } from "@/components/projects/IdeaPage";
+import { IdeaTitle, type IdeaEditor } from "@/components/cases/idea-edit/IdeaPage";
 import s from "./Overview.module.css";
 import { avatarTone } from "@/lib/avatar";
 import type { OverviewIdeaProps } from "./OverviewIdea";

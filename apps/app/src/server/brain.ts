@@ -15,7 +15,7 @@ import type { Seed } from "@/features/company/types";
 import type { Locale } from "@/i18n";
 import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
-import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/projects/brain";
+import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/cases/checkin";
 import { BRAIN_MAX_KNOWN, brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
 import { findTenant, peopleOf } from "./tenant";
 import { hasDatabase } from "@/lib/db/client";

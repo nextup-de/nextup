@@ -1,9 +1,8 @@
 // The yes that opens a project draft: who sets it up, a new draft or an open project joined, and one
 // line to the raiser. Title, template, team, goal, baseline and first steps belong to the draft. Pure: what the
 // yes sheet, the demo shortcut and the Teams card all send, so the three write the same event.
-import { newId, type EventPayload } from "@/features/cases/events";
-import { RAISER_NOTE_MAX, type AcceptPerson } from "@/features/cases/events/case";
-import type { ReducedProject } from "./types";
+import { newId, type EventPayload } from "./events";
+import { RAISER_NOTE_MAX, type AcceptPerson } from "./events/case";
 
 export type AcceptInput = {
   /** The case's title: the draft starts under it. */
@@ -32,11 +31,4 @@ export function acceptPayload(i: AcceptInput): EventPayload {
     title: i.caseTitle,
     ...(note ? { raiserNote: note } : {}),
   };
-}
-
-/** The open projects a yes may join: the decider leads them or is on the team. */
-export function joinableProjects(projects: readonly ReducedProject[], userId: string | null, demo = true): ReducedProject[] {
-  if (userId === null) return [];
-  return projects.filter((p) =>
-    (demo || !p.seed) && p.status !== "stopped" && p.status !== "recognised" && (p.leadUserId === userId || p.memberUserIds.includes(userId)));
 }

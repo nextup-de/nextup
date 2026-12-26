@@ -7,7 +7,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { reduce, type State } from "@/features/cases/reducer";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import type { Seed } from "@/features/company/types";
-import { roundSaid } from "@/features/projects/brain";
+import { roundSaid } from "@/features/cases/checkin";
 import { getDb } from "@/lib/db/client";
 import { seedFor } from "@/server/company-seed";
 import { generateMusterwerk } from "../../prisma/generators/musterwerk";
