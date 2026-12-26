@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { actorOf } from "@/components/projects/parts";
+import { actorOf } from "@/components/workspace/viewer";
 import { diffWords, type DiffPart } from "@/features/cases/diff";
 import { mayAppend } from "@/features/cases/permissions";
 import type { ReducedCase, Version } from "@/features/cases/reducer";

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { Btn } from "@/components/dashboard/shared/primitives";
-import { peopleOf } from "@/components/projects/parts";
+import { peopleOf } from "@/components/workspace/viewer";
 import { yesSheetModel } from "@/features/approvals/yes-sheet";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { missingRuleApprovals, onStepsWay } from "@/features/cases/rule-steps";
