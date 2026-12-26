@@ -155,6 +155,10 @@ model CaseEvent {
   // order-sensitive (a hand-over then an answer is not the same as the reverse).
   @@index([companyId, seq])
   @@index([companyId, targetId])
+  // By kind. The migration writes `type` with text_pattern_ops, so `startsWith` uses it too; Prisma cannot read that back, and
+  // named here it would drop and make the index again in every new migration. The index on the project a yes names is in the
+  // migration SQL only (CaseEvent_yes_projectId_idx): Prisma has no index on a part of the payload.
+  @@index([companyId, type, seq])
   // Postgres treats NULLs as distinct, so the many rows with no idemKey do not collide.
   @@unique([companyId, idemKey])
 }
