@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { meFor, type Actor } from "@/features/auth/identity";
 import { choosesPosting, DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
-import { getViewerFor } from "@/features/auth/session";
+import { getViewerFor, type Viewer } from "@/features/auth/session";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { APP_EVENT_TYPES, DISCUSSION_EVENT_TYPES, needsProjectsFlag } from "@/features/cases/persist";
 import { isEnabled } from "@/server/flags";
@@ -40,7 +40,7 @@ import { kickJira } from "@/server/jira-sync";
 import { kickFolders } from "@/server/files/auto-folder";
 import { proposeOnRaise } from "@/server/routing";
 import { getLocale } from "@/i18n/server";
-import { createT } from "@/i18n";
+import { createT, type MessageKey, type T } from "@/i18n";
 import { badInput, parseInput } from "./input";
 
 // Same ceiling as the integration endpoint (features/integrations MAX_PAYLOAD_BYTES): one event
@@ -186,17 +186,31 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   return { ok: true };
 }
 
-/** Dev panel: put this company back to its seed. Shared - it resets for everyone. */
-export async function resetCompanyAction(slug: string): Promise<AppendOutcome> {
-  if (!parseInput(SlugInput, [slug])) return badInput();
+type DevPanelViewer = { ok: true; viewer: Viewer; t: T } | { ok: false; error: string };
+
+/** What every action of the dev panel asks first: a database, then a session for this company. */
+async function devPanelViewer(slug: string): Promise<DevPanelViewer> {
   const t = createT(await getLocale());
   if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
   const viewer = await getViewerFor(slug);
-  if (!viewer) return { ok: false, error: t("cases.actionSessionExpired") };
-  if (!isDemoOwner(viewer.role)) return { ok: false, error: t("cases.actionResetManager") };
-  if (!(await mayRewriteHistory(viewer.companyId))) return { ok: false, error: t("cases.actionRealCompany") };
+  return viewer ? { ok: true, viewer, t } : { ok: false, error: t("cases.actionSessionExpired") };
+}
 
-  await resetCompanyLog(viewer.companyId);
+/** The dev panel's viewer when they may also rewrite the history: a manager (`onlyManager` refuses the others), in a demo company. */
+async function historyOwner(slug: string, onlyManager: MessageKey): Promise<DevPanelViewer> {
+  const by = await devPanelViewer(slug);
+  if (!by.ok) return by;
+  if (!isDemoOwner(by.viewer.role)) return { ok: false, error: by.t(onlyManager) };
+  return (await mayRewriteHistory(by.viewer.companyId)) ? by : { ok: false, error: by.t("cases.actionRealCompany") };
+}
+
+/** Dev panel: put this company back to its seed. Shared - it resets for everyone. */
+export async function resetCompanyAction(slug: string): Promise<AppendOutcome> {
+  if (!parseInput(SlugInput, [slug])) return badInput();
+  const by = await historyOwner(slug, "cases.actionResetManager");
+  if (!by.ok) return by;
+
+  await resetCompanyLog(by.viewer.companyId);
   revalidatePath("/" + slug, "layout");
   revalidatePath("/", "layout");
   return { ok: true };
@@ -205,14 +219,10 @@ export async function resetCompanyAction(slug: string): Promise<AppendOutcome> {
 /** Dev panel: drop the cases raised during this demo, keeping the seed ones. */
 export async function deleteAddedAction(slug: string, caseIds: string[]): Promise<AppendOutcome> {
   if (!parseInput(DeleteAddedInput, [slug, caseIds])) return badInput();
-  const t = createT(await getLocale());
-  if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
-  const viewer = await getViewerFor(slug);
-  if (!viewer) return { ok: false, error: t("cases.actionSessionExpired") };
-  if (!isDemoOwner(viewer.role)) return { ok: false, error: t("cases.actionDeleteManager") };
-  if (!(await mayRewriteHistory(viewer.companyId))) return { ok: false, error: t("cases.actionRealCompany") };
+  const by = await historyOwner(slug, "cases.actionDeleteManager");
+  if (!by.ok) return by;
 
-  await deleteEventsForTargets(viewer.companyId, caseIds.slice(0, 500));
+  await deleteEventsForTargets(by.viewer.companyId, caseIds.slice(0, 500));
   revalidatePath("/" + slug, "layout");
   revalidatePath("/", "layout");
   return { ok: true };
@@ -221,10 +231,9 @@ export async function deleteAddedAction(slug: string, caseIds: string[]): Promis
 /** Dev panel, demo stage only: become one of this company's other people. */
 export async function switchUserAction(slug: string, userId: string): Promise<AppendOutcome> {
   if (!parseInput(SwitchUserInput, [slug, userId])) return badInput();
-  const t = createT(await getLocale());
-  if (!hasDatabase()) return { ok: false, error: t("cases.actionNoDatabase") };
-  const viewer = await getViewerFor(slug);
-  if (!viewer) return { ok: false, error: t("cases.actionSessionExpired") };
+  const by = await devPanelViewer(slug);
+  if (!by.ok) return by;
+  const { t } = by;
 
   const company = await companyBySlug(slug, { id: true, stage: true });
   if (!company || !policyFor(company.stage).switchPerson) {

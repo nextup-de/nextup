@@ -36,9 +36,17 @@ import { formArgs, parseInput, textForm } from "./input";
 // The row shapes live in features/admin/rows.ts, next to the demo rows that mirror them.
 export type { CompanyRow };
 
-/** True when the console is asked to touch any company but this stack's own. */
-function foreignCompany(slug: string): boolean {
-  return slug !== singleCompany();
+/**
+ * What every form of the console asks before it does anything: a signed-in admin, a database, a session that may write
+ * (support may not) and this stack's own company. The company the form names, or the sentence that refuses it.
+ */
+async function consoleFormCompany(form: FormData): Promise<{ slug: string } | { error: string }> {
+  if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
+  if (!hasDatabase()) return { error: "No database is configured." };
+  const refused = await consoleWriteRefusal();
+  if (refused) return { error: refused };
+  const slug = String(form.get("slug") ?? "");
+  return slug === singleCompany() ? { slug } : { error: "No such company." };
 }
 
 /** Compared as digests, so neither the code's content nor its length leaks through timing. */
@@ -132,7 +140,7 @@ export async function adminSignIn(_prev: AdminLoginState, form: FormData): Promi
   const check = await checkTotp(user, plain, totp, Date.now());
   if (!check.ok) return { error: check.limited ?? t("adminAccess.totpWrong") };
 
-  forgive("adminLogin", who);
+  await forgive("adminLogin", who);
   await issueAdminSession(user.name, false, "stack-admin", undefined, user.id);
   redirect(adminHome() || "/");
 }
@@ -213,13 +221,9 @@ export type LoginCodeState = { codes?: { id: string; name: string; code: string 
  */
 export async function issueLoginCodesAction(_prev: LoginCodeState, form: FormData): Promise<LoginCodeState> {
   if (!parseInput(SlugUsersInput, [_prev, form])) return { error: "No such person in this company." };
-  if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
-  if (!hasDatabase()) return { error: "No database is configured." };
-  const refused = await consoleWriteRefusal();
-  if (refused) return { error: refused };
-
-  const slug = String(form.get("slug") ?? "");
-  if (foreignCompany(slug)) return { error: "No such company." };
+  const at = await consoleFormCompany(form);
+  if ("error" in at) return at;
+  const { slug } = at;
   const ids = selectedIds(form);
   const company = await companyBySlug(slug, { id: true });
   // bounded: the people selected in the form
@@ -248,17 +252,13 @@ export type StackAdminState = { saved?: boolean; error?: string };
 /**
  * Lets the selected people open /admin with their own code and authenticator (or takes it away). Only
  * an admin sets it, never the person; the shared code is not enough to hand it out on the platform
- * stack's behalf of another company (foreignCompany).
+ * stack's behalf of another company (consoleFormCompany).
  */
 export async function setStackAdminAction(_prev: StackAdminState, form: FormData): Promise<StackAdminState> {
   if (!parseInput(StackAdminInput, [_prev, form])) return { error: "No such person in this company." };
-  if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
-  if (!hasDatabase()) return { error: "No database is configured." };
-  const refused = await consoleWriteRefusal();
-  if (refused) return { error: refused };
-
-  const slug = String(form.get("slug") ?? "");
-  if (foreignCompany(slug)) return { error: "No such company." };
+  const at = await consoleFormCompany(form);
+  if ("error" in at) return at;
+  const { slug } = at;
   const ids = selectedIds(form);
   const on = form.get("stackAdmin") === "on";
   const company = await companyBySlug(slug, { id: true });
@@ -282,13 +282,9 @@ export type TenantState = { slug?: string; saved?: boolean; error?: string };
 /** Turns "Continue with Microsoft" on for a company (its Entra tenant ID), or off (empty). */
 export async function setEntraTenantAction(_prev: TenantState, form: FormData): Promise<TenantState> {
   if (!parseInput(TenantInput, [_prev, form])) return { error: "No such company." };
-  if (!(await isAdmin())) return { error: "Not signed in to the admin area." };
-  if (!hasDatabase()) return { error: "No database is configured." };
-  const refused = await consoleWriteRefusal();
-  if (refused) return { error: refused };
-
-  const slug = String(form.get("slug") ?? "");
-  if (foreignCompany(slug)) return { error: "No such company." };
+  const at = await consoleFormCompany(form);
+  if ("error" in at) return at;
+  const { slug } = at;
   const raw = String(form.get("tenantId") ?? "").trim().toLowerCase();
   if (raw && !isTenantId(raw)) {
     return { slug, error: "That isn't an Entra tenant ID. It looks like 72f988bf-86f1-41af-91ab-2d7cd011db47 (Entra admin center → Overview)." };
