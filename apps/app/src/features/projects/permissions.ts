@@ -107,7 +107,7 @@ function projectCheck(
   no: (key: MessageKey, params?: Record<string, string | number>) => Verdict,
 ) {
   const uid = actor.userId ?? null;
-  const isMe: IsMe = (userId) => uid !== null && userId === uid;
+  const isMe = (who: string | null) => uid !== null && who === uid;
   const holds: HoldsRole = (roleId) => actor.me !== undefined && holdsRole(actor.me, roleId);
 
   const isManager = actor.role === "manager";
