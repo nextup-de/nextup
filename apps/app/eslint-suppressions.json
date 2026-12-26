@@ -276,7 +276,7 @@
   },
   "src/components/dashboard/leader/AiBrief.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/leader/Blocks.tsx": {
@@ -444,7 +444,7 @@
   },
   "src/components/dashboard/team/AiFound.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/dashboard/team/Block.tsx": {
@@ -860,7 +860,7 @@
   },
   "src/components/ideas/ai/IdeaAiPanel.tsx": {
     "max-len": {
-      "count": 5
+      "count": 2
     }
   },
   "src/components/ideas/ai/useAssist.ts": {
@@ -1205,7 +1205,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/projects/ProjectPages.tsx": {
@@ -1290,14 +1290,6 @@
       "count": 1
     }
   },
-  "src/components/projects/TabView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/projects/ToolChips.tsx": {
     "max-len": {
       "count": 1
@@ -1329,11 +1321,6 @@
   "src/components/projects/agent/useAgentTab.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/projects/ai/ProjectAiPanel.tsx": {
-    "max-len": {
-      "count": 2
     }
   },
   "src/components/projects/area/AcrossUnits.tsx": {
