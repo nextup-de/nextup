@@ -14,11 +14,13 @@ import { APP_EVENT_TYPES, DISCUSSION_EVENT_TYPES, needsProjectsFlag } from "@/fe
 import { isEnabled } from "@/server/flags";
 import { closedTo, mayWrite, onExistingCase } from "@/features/cases/permissions";
 import { reduce } from "@/features/cases/reducer";
+import { answersByName } from "@/features/cases/veil/facts";
 import { seedFor } from "@/server/company-seed";
 import { recheckLocked } from "@/lib/db/case-lock";
 import { appendEventRow, deleteEventsForTargets, loadLogAround, resetCompanyLog } from "@/lib/db/events";
 import { markPublished } from "@/lib/db/ideas";
 import type { Tx } from "@/lib/db/integrations";
+import { namesPeople } from "@/server/veil";
 import { draftToPublish } from "@/server/ideas";
 import { stampAudience } from "@/server/audience";
 import { getDb, hasDatabase } from "@/lib/db/client";
@@ -114,6 +116,10 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   const state = reduce(seed, log);
   // Asked before the hooks too: they read the case, and their answer would tell a private one from none.
   if (closedTo(who, { type, target, payload }, state, access)) return { ok: false, error: t("cases.permNoCase") };
+  // An id the browser got for somebody under a handle becomes theirs again, for this idea only; a person nobody knows is refused alike.
+  const named = await namesPeople(viewer.companyId, viewer.userId, target, payload, log.events, seed);
+  if (named === null) return { ok: false, error: t("cases.actionNoPerson") };
+  payload = named;
   let second: SecondCase | undefined;
   // Composer (docs/process/README.md): a phase checks or stamps its events in append/<area>.ts, never here.
   for (const prepare of [prepareCaseAppend, prepareProjectAppend, prepareAgentAppend, prepareApprovalAppend, prepareOverloadAppend]) {
@@ -134,9 +140,11 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
 
   // The actor is derived here, never taken from the client: a member posts under their handle, or by name when they
   // chose so for this raise; everyone else by name. On their own case a raiser keeps the label they
-  // raised it with, so a handle and a name never meet on one case (features/ideas/posting.ts).
+  // raised it with, so a handle and a name never meet on one case (features/ideas/posting.ts). Whom somebody wrote to by
+  // name answers by name: only those two read it, and under the handle it would say whose handle it is.
   const own = target ? state.cases.find((c) => c.id === target) : undefined;
-  const actor = eventLabel(viewer, { type, payload }, own, seed.postAs ?? DEFAULT_POST_AS);
+  const byName = target !== null && typeof payload.withUserId === "string" && answersByName(log.events, seed, target, viewer.userId, payload.withUserId);
+  const actor = byName ? viewer.name : eventLabel(viewer, { type, payload }, own, seed.postAs ?? DEFAULT_POST_AS);
 
   // The seat a raise lands on is the server's call, whatever the client sent (features/cases/stamp.ts).
   let stored = await stampAudience(viewer.companyId, type, stampEvent(type, payload, seed, { raiserUserId: viewer.userId, today: state.day }));
