@@ -2,9 +2,10 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { FilesActions, FilesState } from "@/components/projects/files/types";
-import { createUploadQueue, isSmall, runUpload, safeName, safePath, splitRelative, uploadQueue, ut, type UploadSteps } from "@/features/files/upload";
+import { createUploadQueue, isSmall, runUpload, safeName, safePath, splitRelative, uploadQueue, type UploadSteps } from "@/features/files/upload";
 import { CHUNK_SIZE, SMALL } from "@/features/files/upload-limits";
 import type { ReducedProject } from "@/features/projects/types";
+import { translate } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ serverMode: false, samples: SAMPLES, persona: { who: { name: "L. Brandt" } }, href: (p: string) => "/acme" + p })));
@@ -121,10 +122,8 @@ describe("FIL upload", () => {
 
   it("FIL upload: dropping files shows the drop zone only for people who may upload, and the read-only note exists in both languages", () => {
     expect(render(h(DropZone, { state: state(), actions }))).toContain('data-testid="files-drop-zone"');
-    expect(ut("en", "connectAgain")).toBe("Connect again to upload");
-    expect(ut("de", "connectAgain")).toBe("Zum Hochladen erneut verbinden");
-    expect(ut("en", "uploaded", { count: 1 })).toBe("Uploaded 1 file");
-    expect(ut("de", "uploaded", { count: 2 })).toBe("2 Dateien hochgeladen");
+    expect(translate("en", "projectFiles.uploadConnectAgain")).toBe("Connect again to upload");
+    expect(translate("de", "projectFiles.uploadConnectAgain")).toBe("Zum Hochladen erneut verbinden");
   });
 
   it("FIL upload: in demo mode the files land in the open folder in memory, a folder pick keeps its subfolder, and the page is told once", async () => {

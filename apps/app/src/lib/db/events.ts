@@ -52,17 +52,18 @@ export async function loadLog(companyId: string, now: Date = new Date(), unread:
  * with the company's seed it gives the same state for each target as the whole log does - the rule appendEventAction
  * checks a new event against - at the cost of the target's own events instead of the company's history. One field
  * differs: a project's `number` counts the company's projects in opening order, so here it counts only the ones loaded.
- * It is a label on screen; no rule reads it, and a caller that shows it needs the whole log.
- * Which events those are: walkLog (log-walk.ts).
+ * It is a label; no rule reads it, and a caller that shows it takes it from projectNumbers (project-numbers.ts).
+ * Which events those are: walkLog (log-walk.ts). `unread`: types the caller does without.
  */
 export async function loadLogAround(
   companyId: string,
   seed: WalkSeed,
   targets: readonly (string | null | undefined)[],
   now: Date = new Date(),
+  unread: readonly CaseEventType[] = [],
 ): Promise<EventLog> {
   const day = await dayOfCompany(companyId, now);
-  const rows = await walkLog(getDb(), companyId, seed, targets);
+  const rows = await walkLog(getDb(), companyId, seed, targets, unread);
   return logFromRows(await relabelRows(companyId, rows), day);
 }
 
@@ -96,6 +97,11 @@ export function eventsAfter(companyId: string, since: number, limit: number) {
       type: true, actor: true, actorUserId: true, targetId: true, payload: true,
     },
   });
+}
+
+/** The sequence number of the company's newest event; 0 without one. */
+export async function newestSeq(companyId: string): Promise<number> {
+  return (await getDb().caseEvent.aggregate({ where: { companyId }, _max: { seq: true } }))._max.seq ?? 0;
 }
 
 /** Has this company already stored an event under this integration idempotency key? */

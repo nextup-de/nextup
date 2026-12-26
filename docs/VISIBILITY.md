@@ -29,6 +29,10 @@ names, whoever else may open the idea; the mark of how far someone has read it g
 `GET /api/[company]/events`. The rule is `mayReceive` in `features/cases/between-two.ts`. A step's own chat (`stepId`) goes to
 everyone who may open the idea.
 
+A project draft is for the people on it (`mayReadDraft` in `features/projects/views.ts`). Everybody else who may open its idea learns who
+leads it and when it should start. A draft stopped before it started stays that way (Kevin, 26 Dec 2026): others learn that it was stopped, the
+raiser also why, and whoever stopped it keeps reading it.
+
 ## Handles: whose id a browser gets
 
 Someone may open an idea and still not learn who raised it under a handle (Kevin, 26 Dec 2026). The database and the server keep the

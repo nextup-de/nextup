@@ -1,12 +1,10 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { Banner, Tabs as TabBar } from "@/components/ui/elements";
-import { holdsRole } from "@/features/auth/identity";
-import { nextMove } from "@/features/projects/selectors";
+import { useWorkspace } from "@/components/workspace/contexts";
+import { Tabs as TabBar } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
-import { moveLabel, type JiraRow } from "@/features/projects/views";
-import { useLocale, useT } from "@/i18n/client";
+import type { JiraRow } from "@/features/projects/views";
+import { useT } from "@/i18n/client";
 import { PROJECT_TABS, tabQuery, type ProjectTab } from "@/features/projects/tabs";
 import { AgentTab } from "./agent/AgentTab";
 import { useAgentTab } from "./agent/useAgentTab";
@@ -14,6 +12,7 @@ import { HowWeWork } from "./move/HowWeWork";
 import { WeeklyUpdate } from "./move/WeeklyUpdate";
 import { useProjectHints } from "./draft/useProjectHints";
 import { ProjectBoard } from "./ProjectBoard";
+import { MoveBanner } from "./MoveBanner";
 import { NextPanel } from "./ProjectNext";
 import { ProjectSummary } from "./ProjectSummary";
 import { FilesPanel, OriginPanel } from "./ProjectOrigin";
@@ -27,20 +26,14 @@ import styles from "./Projects.module.css";
 
 /** The pilot-rc1 body, including browser-only pages, stays behind the company flag. */
 export function TabView({ p, jira: row, asked }: { p: ReducedProject; jira: JiraRow; asked: ProjectTab }) {
-  const { S, tenant } = useWorkspace();
-  const { actorUserId, me } = useViewer();
+  const { tenant } = useWorkspace();
   const t = useT();
-  const locale = useLocale();
   const r = useRights(p);
   const planning = p.status === "planning";
   const { stepHints, baseHint } = useProjectHints(p);
   // The Agent tab is there for who may see it; a ?tab=agent that is not theirs opens the Overview.
   const agent = useAgentTab(p, asked === "agent");
   const tab: ProjectTab = asked === "agent" && agent.view === null ? "overview" : asked;
-  const move = nextMove(p, S.day);
-  // The lead's own move (a manager may act as lead too, but it is not on their desk), or a reward a manager records.
-  const mine = move !== null && (move === "reward" ? r.reward : actorUserId !== null && p.leadUserId === actorUserId);
-  const escalatedToMe = holdsRole(me, p.escalated?.toRoleId ?? null);
   // A page the team added (?page=, from the sidebar) takes the place of the tabs' content.
   const pageId = useSearchParams().get("page");
   const pagesFrom = p.sources[0] ? ideaPagesId(p.sources[0]) : null; // a project starts with the pages its idea had
@@ -56,14 +49,7 @@ export function TabView({ p, jira: row, asked }: { p: ReducedProject; jira: Jira
       {shown === "overview" && (
         <div className={styles.tabLayout}>
           <div className={styles.tabCards}>
-            {(mine || escalatedToMe) && move && (
-              <div role="status">
-                <Banner tone="info">
-                  <span className={styles.yourMoveLabel}>{escalatedToMe && !mine ? t("projects.movedToYou") : t("projects.yourMove")}</span>{" "}
-                  {escalatedToMe && !mine ? (p.escalated?.what === "start" ? t("projects.lateStartOnDesk") : t("projects.lateMeasureOnDesk")) : moveLabel(move, locale)}
-                </Banner>
-              </div>
-            )}
+            <MoveBanner p={p} />
             <ProjectSummary p={p} />
             {/* While planned, the start waits for the baseline: it sits where the move says so. */}
             {planning && <BaselinePanel p={p} hint={baseHint} />}
