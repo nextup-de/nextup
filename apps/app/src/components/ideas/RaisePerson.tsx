@@ -8,6 +8,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { createPortal } from "react-dom";
 import { useWorkspace } from "@/components/workspace/contexts";
 import type { Dept, OrgPerson } from "@/features/company/types";
+import { demoProfiles } from "@/features/demo/profiles";
 import { personFor, type Person } from "@/features/ideas/brief";
 import { initials } from "@/features/ideas/raise";
 import { useT } from "@/i18n/client";
@@ -22,7 +23,8 @@ const W = 280, GAP = 8; // W: the widest the card gets (monitors); laptops draw 
 export function PersonButton({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
   const t = useT();
   const { people, depts } = useContext(RaisePeople);
-  const person = personFor(name, { people, depts, ideas: [] });
+  const { tenant } = useWorkspace();
+  const person = personFor(name, { people, depts, ideas: [], profileOf: demoProfiles(tenant) });
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState<{ x: number; y: number; up: boolean } | null>(null);
   const [host, setHost] = useState<HTMLElement | null>(null); // the page root the card is drawn into
@@ -78,7 +80,8 @@ function MiniProfile({ p }: { p: Person }) {
       <div className={s.mpGrid}>
         <span className={s.mpKey}>{t("ideas.personDepartment")}</span><span className={s.mpVal}>{p.dept || "—"}</span>
         <span className={s.mpKey}>{t("ideas.personLocation")}</span><span className={s.mpVal}>{p.location || "—"}</span>
-        <span className={s.mpKey}>{t("ideas.personEmail")}</span><a className={s.mpMail} href={"mailto:" + p.email}>{p.email}</a>
+        <span className={s.mpKey}>{t("ideas.personEmail")}</span>
+        {p.email ? <a className={s.mpMail} href={"mailto:" + p.email}>{p.email}</a> : <span className={s.mpVal}>—</span>}
       </div>
       {!tenant.hiddenPeople?.includes(p.name) && profileHref && <Link className={s.mpBtn} href={href(profileHref)}>
         {t("ideas.personViewProfile")}<svg width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="var(--nh-on-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 1l5 5-5 5" /></svg>

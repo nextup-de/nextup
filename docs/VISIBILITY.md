@@ -29,11 +29,6 @@ names, whoever else may open the idea; the mark of how far someone has read it g
 `GET /api/[company]/events`. The rule is `mayReceive` in `features/cases/between-two.ts`. A step's own chat (`stepId`) goes to
 everyone who may open the idea.
 
-A conversation about an idea between two people (`case.commented` with `withUserId`) goes to its writer and to the person it
-names, whoever else may open the idea; the mark of how far someone has read it goes to that reader only. Neither leaves through
-`GET /api/[company]/events`. The rule is `mayReceive` in `features/cases/between-two.ts`. A step's own chat (`stepId`) goes to
-everyone who may open the idea.
-
 ## Handles: whose id a browser gets
 
 Someone may open an idea and still not learn who raised it under a handle (Kevin, 26 Dec 2026). The database and the server keep the
