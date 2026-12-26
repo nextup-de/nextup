@@ -1,9 +1,12 @@
 // A person answers or hands over a case from its card in Teams. The submit data is the card's
 // (parseSubmit); the person is the active user behind the Entra object id. Everything goes through the
 // same checks as the app: mayWrite against the reduced log, then appendEventRow with source 'teams'.
-import { actorLabel, meFor } from "@/features/auth/identity";
+import { meFor } from "@/features/auth/identity";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import { closedTo, mayWrite } from "@/features/cases/permissions";
+import { underHandle } from "@/features/cases/stamp";
+import { answersByName } from "@/features/cases/veil/facts";
+import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { reduce, type State } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
@@ -11,6 +14,7 @@ import { confirmCard, decidedAt, parseSubmit, textCard, type Card, type Submit }
 import { createT, INTL_LOCALE, type Locale } from "@/i18n";
 import { recheckLocked } from "@/lib/db/case-lock";
 import { loadMembers } from "@/lib/db/knowledge";
+import { namesPeople } from "@/server/veil";
 import { appendEventRow, hasIdemKey, loadLogAround } from "@/lib/db/events";
 import { companyBaseUrl } from "@/server/case-notice";
 import { kickJira } from "@/server/jira-sync";
@@ -31,17 +35,34 @@ type Submitted = {
   idemKey: string | null; locale: Locale;
 };
 
+/**
+ * The label the app would store it under (features/ideas/posting.ts): a raiser keeps the one of their raise, and whoever was written to by
+ * name answers by name.
+ */
+function labelOf(who: Submitted["who"], state: State, caseId: string, byName = false): string {
+  if (byName) return who.name;
+  const poster = { role: who.role, name: who.name, handle: who.handle, userId: who.userId ?? null };
+  return eventLabel(poster, { type: "case.answered", payload: {} }, state.cases.find((c) => c.id === caseId), DEFAULT_POST_AS);
+}
+
 /** A reply from a message's card: the same case.commented the idea's conversation writes, into the same conversation. */
 async function messageReply(
-  { company, person, who, state, access, submit, idemKey, locale }: Submitted, title: string,
+  { company, person, who, seed, log, state, access, submit, idemKey, locale }: Submitted, title: string,
 ): Promise<Card | null> {
   const t = createT(locale);
-  const payload: EventPayload = { text: submit.text ?? "", ...(submit.stepId ? { stepId: submit.stepId } : { withUserId: submit.withUserId }) };
+  const sent: EventPayload = { text: submit.text ?? "", ...(submit.stepId ? { stepId: submit.stepId } : { withUserId: submit.withUserId }) };
+  const payload = await namesPeople(company.id, person.id, submit.caseId, sent, log.events, seed);
+  if (payload === null) return refusal(t("teams.refused", { reason: t("cases.actionNoPerson") }), locale);
+  // A card sent before the ids were made per idea still has the writer's own: their line says under which label they wrote.
+  const other = payload.withUserId;
+  const theirs = log.events.findLast((e) => e.target === submit.caseId && e.actorUserId === other && e.payload.withUserId === person.id);
+  if (other !== undefined && underHandle(theirs?.actor ?? "")) payload.withHandle = true;
+  const byName = other !== undefined && answersByName(log.events, seed, submit.caseId, person.id, other);
   const verdict = mayWrite(who, { type: "case.commented", target: submit.caseId, payload }, state, locale, access);
   if (!verdict.ok) return refusal(t("teams.refused", { reason: verdict.error }), locale);
   const result = await appendEventRow(
     company.id,
-    { id: crypto.randomUUID(), day: 0, type: "case.commented", actor: actorLabel(who), targetId: submit.caseId, payload },
+    { id: crypto.randomUUID(), day: 0, type: "case.commented", actor: labelOf(who, state, submit.caseId, byName), targetId: submit.caseId, payload },
     { actorUserId: person.id, source: "teams", idemKey },
   );
   if (!result.ok) return refusal(t("teams.refused", { reason: result.error }), locale);
@@ -111,7 +132,7 @@ async function writeAnswer(
   const id = crypto.randomUUID();
   return appendEventRow(
     company.id,
-    { id, day: 0, type, actor: actorLabel(who), targetId: submit.caseId, payload },
+    { id, day: 0, type, actor: labelOf(who, state, submit.caseId), targetId: submit.caseId, payload },
     {
       actorUserId: person.id, source: "teams", idemKey,
       // Somebody may have answered in the app since: checked again under the case's lock, like the app's own events.

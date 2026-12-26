@@ -7,6 +7,7 @@ import type { NoticeChannel } from "./notice";
 import { byNotice } from "@/lib/utils/notice-actor";
 import type { CaseEvent, EventLog } from "./events";
 import type { ReducedCase, State } from "./reducer";
+import { isVeiled } from "./veil/id";
 
 // By id: a case sits on one seat; everyone who holds that seat's role (or the escalated-to role) has it.
 export const onDeskOf = (c: ReducedCase, me: Me): boolean => holdsRole(me, c.assigneeRoleId) || holdsRole(me, c.escalated?.toRoleId ?? null);
@@ -72,6 +73,9 @@ export function followedBy(log: { readonly events: readonly CaseEvent[] }, userI
   return out;
 }
 
+/** One person: the same id, or the same handle where each idea shows an id of its own (veil.ts). */
+const samePerson = (a: Affected, b: Affected): boolean => a.userId === b.userId || (isVeiled(a.userId) && isVeiled(b.userId) && a.name === b.name);
+
 type MergedIn = { id: string; userId: string | null; day: number };
 type MergedRaiser = MergedIn & { name: string };
 
@@ -115,7 +119,7 @@ export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly Me
   const out = saidAffected(log, caseId);
   const raiserOf = (id: string) => log.events.find((e) => e.type === "case.raised" && e.target === id)?.actor ?? "";
   const merged = mergedIn?.map((m) => ({ ...m, name: raiserOf(m.id) })) ?? mergedRaisers(log, caseId);
-  for (const m of merged) if (m.userId !== null && !out.some((a) => a.userId === m.userId)) out.push({ name: m.name, userId: m.userId, day: m.day });
+  for (const { name, userId, day } of merged) if (userId !== null && !out.some((a) => samePerson(a, { name, userId, day }))) out.push({ name, userId, day });
   return out;
 }
 
