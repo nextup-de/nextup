@@ -13,7 +13,7 @@
 //          done  {turnId, text, sources, unsourced, blocked, reason}
 //          error {message}
 import { z } from "zod";
-import { findTenant } from "@/server/tenant";
+import { findTenant, peopleOf } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { companyBrief, hasKnowledge, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";
 import { getViewerFor } from "@/features/auth/session";
@@ -113,7 +113,7 @@ export async function POST(request: Request, { params }: Ctx) {
   const profile: Profile | null = audited ? await loadProfile(viewer.companyId) : null;
   const people = [
     ...seed.people.map((p) => ({ name: p.name, role: p.role })),
-    ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" })),
+    ...(await peopleOf(tenant)).map((u) => ({ name: u.name, role: "a colleague" })),
   ];
   const redaction = { people, patterns: settings.patterns };
   const provider = streamingFor(gate.settings, ai.key);

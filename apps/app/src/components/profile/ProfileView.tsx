@@ -4,7 +4,7 @@
 // nav, so nothing here links to what you sent; an empty block is not drawn.
 import Link from "next/link";
 import { useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { profileOf } from "@/features/demo/profiles";
+import { demoProfiles } from "@/features/demo/profiles";
 import { personHref } from "@/features/people/links";
 import styles from "./ProfileView.module.css";
 import { M365Card } from "./M365Card";
@@ -44,8 +44,9 @@ export function ProfileView({ m365, mailPrefs }: { m365?: M365CardData | null; m
   const role = org?.role ?? persona.role.label;
   const deptId = org?.dept ?? persona.role.dept;
   const dept = seed.depts.find((d) => d.id === deptId)?.name ?? deptId;
-  const email = viewer.email ?? (tenant.demoTools ? profileOf(name).email : null);
-  const location = tenant.demoTools ? profileOf(name).location : null;
+  const madeUp = demoProfiles(tenant)?.(name);
+  const email = viewer.email ?? madeUp?.email ?? null;
+  const location = madeUp?.location ?? null;
   const anonymous = viewer.actor !== name;
 
   // A public profile only shows attributed work. Anonymous submissions never get joined to a person.

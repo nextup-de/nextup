@@ -7,7 +7,6 @@
 // were designed for. An idea without one gets a short brief built from its own seed fields, so
 // every sentence on the page still traces back to something in the seed. A model can replace
 // either later without changing this shape.
-import { profileOf } from "@/features/demo/profiles";
 import type { Dept, Idea, OrgPerson } from "@/features/company/types";
 import {
   SCORE_LABELS, type Block, type BriefCiteField, type DecisionKey, type ScoreLabel, type Source, type SourceKind, type WrittenBrief,
@@ -43,8 +42,12 @@ export type NumberedBlock =
   | { t: "quote"; h: string; q: string; who: string; role: string; cites: number[] }
   | { t: "split"; ups: { t: string; cites: number[] }[]; downs: { t: string; cites: number[] }[] };
 
+/** Where somebody sits and their work address; empty: not known, and then not shown. */
+export type Profile = { location: string; email: string };
+export const NO_PROFILE: Profile = { location: "", email: "" };
+
 /** anonymous: raised under a handle - no name, no details. */
-export type Person = { name: string; role: string; dept: string; location: string; email: string; anonymous?: boolean };
+export type Person = Profile & { name: string; role: string; dept: string; anonymous?: boolean };
 export type AffectedDept = { id: string; name: string; ai: boolean; why: string | null; members: Person[] };
 export type AffectedPerson = Person & { ai: boolean; why: string | null };
 
@@ -86,6 +89,8 @@ export type BriefContext = {
   depts: readonly Dept[];
   ideas: readonly Idea[];
   briefs?: Readonly<Record<string, WrittenBrief>>;
+  /** The demo's made-up details of a person (features/demo/profiles.ts); a real company passes none. */
+  profileOf?: (name: string) => Profile;
 };
 
 // ── small pure helpers the page also uses ──
@@ -144,7 +149,7 @@ const proposerOf = (idea: Pick<Idea, "proposedBy">) => idea.proposedBy.split(", 
 export function personOf(name: string, ctx: BriefContext, fallbackRole = ""): Person {
   const p = ctx.people.find((x) => x.name === name);
   const dept = p ? ctx.depts.find((d) => d.id === p.dept)?.name ?? p.dept : "";
-  return { name, role: p?.role ?? fallbackRole, dept, ...profileOf(name) };
+  return { name, role: p?.role ?? fallbackRole, dept, ...(ctx.profileOf?.(name) ?? NO_PROFILE) };
 }
 
 // Someone on the org chart, as a profile card shows them; null for anyone who is not (a handle, "You").

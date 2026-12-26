@@ -70,6 +70,8 @@ const visCtx = (look: Look) => ({
   seats: look.seed.seats, roles: look.seed.roles ?? [], projects: look.S.projects, members: look.seed.members, approvals: look.S.approvals,
 });
 export const canOpen = (look: Look, c: ReducedCase) =>
+  // Whether a raiser under a handle works in the viewer's line: the server's answer, as their id is not sent (features/cases/veil/).
+  look.seed.viewerFacts?.lineCases.includes(c.id) === true ||
   canOpenCase(c, { me: look.me, role: look.role, unitIds: unitsOf(look.me, visCtx(look)) }, visCtx(look));
 export const visibleTo = (look: Look, c: ReducedCase): boolean => canOpen(look, c);
 

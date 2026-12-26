@@ -35,17 +35,19 @@ async function readKnowledge(companyId: string): Promise<Knowledge> {
 /**
  * The active people without a seat, for the visibility rule and the metric cohorts. Their unit is the
  * one their department names, by key or name like the directory matches it; a manager who has left counts as none.
+ * `known`: the caller has just read the company's knowledge, so its units and seats are not read again.
  */
-export function loadMembers(companyId: string): Promise<VisMember[]> {
-  return memo("members", companyId, () => readMembers(companyId));
+export function loadMembers(companyId: string, known?: Pick<Knowledge, "units" | "holders">): Promise<VisMember[]> {
+  return memo("members", companyId, () => readMembers(companyId, known));
 }
 
-async function readMembers(companyId: string): Promise<VisMember[]> {
+async function readMembers(companyId: string, known?: Pick<Knowledge, "units" | "holders">): Promise<VisMember[]> {
   const db = getDb();
   const [users, units, holders] = await Promise.all([
     readAll((page) => db.user.findMany({ where: { companyId, active: true }, select: { id: true, dept: true, managerId: true }, orderBy: { id: "asc" }, ...page }), byId),
-    db.orgUnit.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, key: true, name: true } }), // small table: one company's units
-    readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { id: true, userId: true }, orderBy: { id: "asc" }, ...page }), byId),
+    // small table: one company's units
+    known?.units ?? db.orgUnit.findMany({ where: { companyId }, orderBy: { sort: "asc" }, select: { id: true, key: true, name: true } }),
+    known?.holders ?? readAll((page) => db.orgRoleHolder.findMany({ where: { companyId, userId: { not: null } }, select: { id: true, userId: true }, orderBy: { id: "asc" }, ...page }), byId),
   ]);
   const seated = new Set(holders.map((h) => h.userId));
   const active = new Set(users.map((u) => u.id));

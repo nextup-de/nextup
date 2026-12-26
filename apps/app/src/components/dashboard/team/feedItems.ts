@@ -5,7 +5,7 @@ import { latestActivity, isMe as isBacker, type Activity, type Backer } from "@/
 import type { ReducedCase } from "@/features/cases/reducer";
 import { dashboardRow, raisedWith } from "@/features/cases/rows";
 import { affectedOn, commentsOn } from "@/features/cases/selectors";
-import { profileOf } from "@/features/demo/profiles";
+import { demoProfiles } from "@/features/demo/profiles";
 import type { T } from "@/i18n";
 import { isHandle } from "@/lib/utils/format";
 
@@ -26,7 +26,7 @@ export function feedItems(look: Look) {
   const personOf = (name: string) => seed.people.find((p) => p.name === name);
   const deptNameOf = (name: string) => { const id = personOf(name)?.dept; return seed.depts.find((d) => d.id === id)?.name ?? ""; };
   const unitIdOf = (c: ReducedCase) => seed.depts.find((d) => d.name === c.fromDept)?.id ?? null;
-  const siteOf = (name: string) => (isHandle(name) ? null : profileOf(name).location);
+  const siteOf = (name: string) => (isHandle(name) ? null : demoProfiles(tenant)?.(name).location ?? null);
 
   const myDept = deptNameOf(look.persona.who.name); // the reader's own unit: its ideas weigh a little more (feedRelevance)
   const itemOf = (c: ReducedCase): FeedItem => {

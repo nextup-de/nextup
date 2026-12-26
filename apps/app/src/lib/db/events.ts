@@ -73,6 +73,18 @@ export async function loadLogForSlug(slug: string, now: Date = new Date(), unrea
   return loadLog(company.id, now, unread);
 }
 
+/** `take` raises of the company after the first `skip`, the last day first and each day's in log order: which case, and when. */
+export async function raisesPage(companyId: string, skip: number, take: number): Promise<{ targetId: string; day: number }[]> {
+  const rows = await getDb().caseEvent.findMany({
+    where: { companyId, type: "case.raised", targetId: { not: null } },
+    orderBy: [{ day: "desc" }, { seq: "asc" }],
+    skip,
+    take,
+    select: { targetId: true, day: true },
+  });
+  return rows.flatMap((r) => (r.targetId === null ? [] : [{ targetId: r.targetId, day: r.day }]));
+}
+
 /** Up to `limit` events of the company after the sequence number `since`, oldest first: the public events API. */
 export function eventsAfter(companyId: string, since: number, limit: number) {
   return getDb().caseEvent.findMany({

@@ -10,11 +10,11 @@
 // is routing, not a security boundary, and this layout is what actually hands over the data.
 import { notFound, redirect } from "next/navigation";
 import { companyPrefix } from "@/features/tenant/urls";
-import { findTenant } from "@/server/tenant";
+import { findTenant, peopleOf, personOf } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { getViewerFor } from "@/features/auth/session";
 import { changeMarkFor } from "@/lib/db/viewer-changes";
-import { loadLogFor, membersOfViewer, seedForViewer } from "@/lib/db/viewer-log";
+import { shellDataFor } from "@/server/shell-data";
 import { hasDatabase, orDemo } from "@/lib/db/client";
 import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
@@ -50,22 +50,23 @@ export default async function AppLayout({
     redirect(prefixFor(tenant.slug) + "/login");
   }
 
-  // Server mode ships only what this viewer may open inside the window; the rest of a case
-  // loads on its own page. No CaseView rows yet = the full log and the full seed.
+  // Server mode ships only what this viewer may open (server/shell-data.ts).
   const who = viewer;
   // Read before the log, never with it: what is written in between must look new to the tab's first poll.
   const changeMark = who ? await orDemo(() => changeMarkFor(who.companyId, who.userId), () => undefined) : undefined;
-  const [shipped, members] = who
-    ? await Promise.all([
-        orDemo(() => loadLogFor(who.companyId, { userId: who.userId, role: who.role }, new Date(), fullSeed), () => null),
-        orDemo(() => membersOfViewer(who.companyId, who.userId), () => []),
-      ])
-    : [null, []];
-  const initialLog = shipped?.log ?? null;
-  const cut = shipped?.caseIds && shipped.projectIds ? seedForViewer(fullSeed, shipped.caseIds, shipped.projectIds) : fullSeed;
-  const seed = members.length ? { ...cut, members } : cut;
+  const { log: initialLog, seed } = who ? await shellDataFor(who, fullSeed) : { log: null, seed: fullSeed };
   // Postgres went away between the checks above and this read: show the demo, not a 500.
   if (!hasDatabase()) viewer = null;
+
+  // A demo company's people are ours, and the dev panel needs all of them to switch between. A
+  // real company's staff list and addresses stay in the database: the browser gets the viewer only.
+  const demoTools = policyFor(tenant.stage ?? "demo").switchPerson;
+  const viewerId = viewer?.userId;
+  const people = await orDemo(async () => {
+    if (demoTools) return peopleOf(tenant);
+    const own = viewerId ? await personOf(tenant, viewerId) : null;
+    return own ? [own] : [];
+  }, () => (demoTools ? peopleOf({ ...tenant, id: undefined }) : [])); // without a database: the built-in demo's people
 
   const viewerInfo: ViewerInfo | null = viewer
     ? {
@@ -73,14 +74,9 @@ export default async function AppLayout({
         name: viewer.name,
         handle: viewer.handle,
         role: viewer.role,
-        line: tenant.users.find((u) => u.id === viewer.userId)?.dept,
+        line: people.find((u) => u.id === viewer.userId)?.dept,
       }
     : null;
-
-  // A demo company's people are ours, and the dev panel needs all of them to switch between. A
-  // real company's staff list and addresses stay on the server: the browser gets the viewer only.
-  const demoTools = policyFor(tenant.stage ?? "demo").switchPerson;
-  const people = demoTools ? tenant.users : tenant.users.filter((u) => u.id === viewer?.userId);
 
   // Who has a person page: user id -> display label. Empty without a database or a viewer.
   // Former members: user id -> pseudonym, so old events show the label they have now.

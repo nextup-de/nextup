@@ -8,11 +8,11 @@ vi.mock("@/server/ideas", async (original) => {
   const real = await original<typeof import("@/server/ideas")>();
   return {
     ...real,
-    loadCompanyLog: async (slug: string) => {
-      const co = await real.loadCompanyLog(slug);
-      const as = (id: string, title: string, visibility?: string) => ({ ...co.state.cases[0], id, title, history: [{ type: "case.raised", payload: visibility ? { visibility } : {} }] });
-      const more = [as("x1", "Hidden from everyone", "private"), as("x2", "For two people only", "custom"), as("x3", "Shown to all", "everyone"), as("x4", "Nothing chosen")];
-      return { ...co, state: { ...co.state, cases: [...co.state.cases, ...more] } };
+    raisedBefore: async function* (...args: Parameters<typeof real.raisedBefore>) {
+      for await (const cases of real.raisedBefore(...args)) {
+        const as = (id: string, title: string, visibility?: string) => ({ ...cases[0], id, title, history: [{ type: "case.raised", payload: visibility ? { visibility } : {} }] });
+        yield [...cases, as("x1", "Hidden from everyone", "private"), as("x2", "For two people only", "custom"), as("x3", "Shown to all", "everyone"), as("x4", "Nothing chosen")];
+      }
     },
   };
 });

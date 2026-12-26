@@ -11,17 +11,19 @@ import { maskAddressed } from "@/features/ai/names";
 import { hasClosedAudience } from "@/features/cases/visibility";
 import type { Level } from "@/features/assist/classify";
 import type { Turn } from "@/features/assist/draft";
+import type { Seed } from "@/features/company/types";
 import type { Locale } from "@/i18n";
 import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
 import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/projects/brain";
-import { brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
-import { findTenant } from "./tenant";
+import { BRAIN_MAX_KNOWN, brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
+import { findTenant, peopleOf } from "./tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { brainTarget } from "@/server/ai/brain-health";
 import { callBrain, type Counted } from "@/server/brain-transport";
-import { loadCompanyLog, type IdeaCompany } from "@/server/ideas";
+import { seedFor } from "@/server/company-seed";
+import { caseWithLog, raisedBefore, type IdeaCompany } from "@/server/ideas";
 
 // On a CPU-only server the model takes tens of seconds; past this the person should not wait.
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -54,30 +56,40 @@ export function brainConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
 // and text marked above the company's ceiling does not go out at all.
 export type BrainPolicy = { patterns: readonly string[]; ceiling: Level };
 
+/**
+ * What a call reads besides the company itself. `idea`: the studio, where the answer goes straight back to the author; the turn loaded
+ * it once, and only the cases the author may open go out. `raised`: routing at publish, the company's earlier cases, except those whose
+ * raiser chose who sees them (private, or picked people): there nobody's right to open them was checked, so their titles go to no model.
+ * `caseId`: one case with what was said on it. Nothing given: no case is read.
+ */
+type Reads = { idea?: IdeaCompany; raised?: boolean; caseId?: string };
+
 // Every failure is null, this one too: without the company there is no request to make.
-export async function companyFor(slug: string, policy: BrainPolicy, idea?: IdeaCompany) {
+export async function companyFor(slug: string, policy: BrainPolicy, reads: Reads = {}) {
   try {
-    return await loadCompany(slug, policy, idea);
+    return await loadCompany(slug, policy, reads);
   } catch (err) {
     console.error("[brain]", slug, "company not loaded", err instanceof Error ? err.name : "failed");
     return null;
   }
 }
 
-// What every call sends along: the company's name, its routing map, its goals and what was raised
-// before - newest cases first, then the known problems - with the redaction for that company. A goal
-// or an earlier item marked above the ceiling stays home. With `idea` (the studio, where the
-// answer goes straight back to the author; the turn loaded it once) only the cases the author may open go out, and there is no state or log;
-// without it (routing at publish, a project's plan and check-in) the whole company's, except the cases whose raiser chose who sees them
-// (private, or picked people): there nobody's right to open them was checked, so their titles go to no model.
-async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany) {
+type EarlierCase = Pick<IdeaCompany["cases"][number], "id" | "title" | "status">;
+
+/** The earlier cases of a request, the last raised first, page by page, each only when it is asked for. */
+async function* earlierCases(slug: string, seed: Seed, reads: Reads): AsyncGenerator<readonly EarlierCase[]> {
+  if (reads.idea) yield [...reads.idea.cases].sort((a, b) => b.raisedDay - a.raisedDay);
+  else for await (const page of raisedBefore(slug, seed)) yield page.filter((c) => !hasClosedAudience(c));
+}
+
+// What every call sends along: the company's name, its routing map, its goals and, when asked for, what was raised
+// before - newest cases first, then the known problems, as many as a request holds - with the redaction for that company. A goal
+// or an earlier item marked above the ceiling stays home.
+async function loadCompany(slug: string, policy: BrainPolicy, reads: Reads) {
   const tenant = await findTenant(slug);
   if (!tenant) return null;
-  const whole = idea ? null : await loadCompanyLog(slug);
-  const { seed } = whole ?? idea!;
-  const raised = whole ? whole.state.cases.filter((c) => !hasClosedAudience(c)) : idea!.cases;
-  const cases = [...raised].sort((a, b) => b.raisedDay - a.raisedDay);
-  const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" }))];
+  const seed = reads.idea?.seed ?? (await seedFor(slug));
+  const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...(await peopleOf(tenant)).map((u) => ({ name: u.name, role: "a colleague" }))];
   // Directory names first ("Herr Thomas Becker" -> "Herr [role]"), then any surname after a form of address.
   const clean = (text: string) => {
     const r = redact(text, { people, patterns: policy.patterns });
@@ -87,13 +99,21 @@ async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany
     const r = clean(text);
     return isAboveCeiling(r, policy.ceiling) ? null : r.text;
   };
-  const known: BrainItem[] = [
-    ...cases.map((c) => ({ id: c.id, title: c.title, status: c.status })),
-    ...seed.problems.map((p) => ({ id: p.id, title: p.title + " - " + p.sub, status: "known problem" })),
-  ].flatMap((k) => {
-    const title = allowed(k.title);
-    return title === null ? [] : [{ ...k, title }];
-  });
+  const known: BrainItem[] = [];
+  const add = (items: readonly BrainItem[]) => {
+    for (const k of items) {
+      if (known.length >= BRAIN_MAX_KNOWN) return;
+      const title = allowed(k.title);
+      if (title !== null) known.push({ id: k.id, title, status: k.status });
+    }
+  };
+  if (reads.idea || reads.raised) {
+    for await (const page of earlierCases(slug, seed, reads)) {
+      add(page);
+      if (known.length >= BRAIN_MAX_KNOWN) break;
+    }
+    add(seed.problems.map((p) => ({ id: p.id, title: p.title + " - " + p.sub, status: "known problem" })));
+  }
   const goals = seed.goals.flatMap((g) => {
     const goal = allowed(g.goal);
     return goal === null ? [] : [{ ...g, goal }];
@@ -103,7 +123,7 @@ async function loadCompany(slug: string, policy: BrainPolicy, idea?: IdeaCompany
     const r = texts.map(clean);
     return r.some((x) => isAboveCeiling(x, policy.ceiling)) ? null : r.map((x) => x.text);
   };
-  return { tenant, seed, known, goals, cleanAll, clean, state: whole?.state ?? null, log: whole?.log ?? null };
+  return { tenant, seed, known, goals, cleanAll, one: reads.caseId === undefined ? null : await caseWithLog(slug, seed, reads.caseId) };
 }
 
 // What a call needs besides the gate: the company's API key (azure-openai, openai-compatible, anthropic) and,
@@ -168,7 +188,7 @@ export function post<T extends Counted>(slug: string, purpose: Purpose, path: st
 // At publish: the routing row that owns the idea and whether it was raised before.
 export async function askBrain(gate: AiGate, slug: string, idea: { title: string; body: string }, policy: BrainPolicy, opts: BrainOptions = {}): Promise<BrainProposal | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy);
+  const co = await companyFor(slug, policy, { raised: true });
   const text = co?.cleanAll([idea.title, idea.body]);
   if (!co || !text) return null;
   const req = brainRequest(co.tenant.name, { title: text[0], body: text[1] }, co.seed.routes, co.seed.depts, co.known);
@@ -185,7 +205,7 @@ export async function askBrainRead(
   policy: BrainPolicy, signal?: AbortSignal, opts: BrainOptions = {},
 ): Promise<Reading | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy, input.company);
+  const co = await companyFor(slug, policy, { idea: input.company });
   const text = co?.cleanAll([input.idea.title, input.idea.body, ...input.skip]);
   if (!co || !text) return null;
   const req = readRequest(co.tenant.name, { title: text[0], body: text[1] }, co.seed.routes, co.seed.depts, co.known, {
@@ -207,7 +227,7 @@ export async function askBrainCoach(
   policy: BrainPolicy, signal?: AbortSignal, opts: BrainOptions = {},
 ): Promise<CoachAnswer | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy, input.company);
+  const co = await companyFor(slug, policy, { idea: input.company });
   const text = co?.cleanAll([input.idea.title, input.idea.body, ...input.turns.map((t) => t.text)]);
   const reading = co ? maskedReading(input.reading, co.cleanAll) : null;
   if (!co || !text || !reading) return null;
@@ -222,11 +242,11 @@ export async function askBrainCoach(
 // app's analysis still finds weak, by name.
 export async function askBrainCheckin(gate: AiGate, slug: string, caseId: string, weak: readonly string[], policy: BrainPolicy, opts: BrainOptions = {}): Promise<CheckinProposal | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const co = await companyFor(slug, policy);
-  const c = co?.state?.cases.find((x) => x.id === caseId);
-  if (!co?.log || !c?.discussion) return null;
+  const co = await companyFor(slug, policy, { caseId });
+  const c = co?.one?.found;
+  if (!co?.one || !c?.discussion) return null;
   const roleOf = (name: string) => co.seed.people.find((p) => p.name === name)?.role ?? null;
-  const said = roundSaid(c, co.log, roleOf);
+  const said = roundSaid(c, co.one.log, roleOf);
   const text = co.cleanAll([c.title, c.body, c.discussion.missing, ...said.map((s) => s.text)]);
   if (!text) return null;
   const clean = { ...c, title: text[0], body: text[1], discussion: { ...c.discussion, missing: text[2] } };
