@@ -53,11 +53,8 @@
     }
   },
   "src/app/api/[company]/assist/route.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 3
+      "count": 1
     }
   },
   "src/app/api/[company]/changes/route.ts": {
@@ -67,10 +64,10 @@
   },
   "src/app/api/[company]/ideas/turn/route.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/app/api/health/route.ts": {
