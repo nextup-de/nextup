@@ -1,5 +1,5 @@
-// Lists derived from the demo context that more than one component needs (rail counts, the
-// decisions dropdown, the inbox and My cases views). Pure over the context value.
+// Lists derived from the demo context that more than one component needs (the bar's counts, the
+// inbox and the item it opens). Pure over the context value.
 import { invitedTo } from "@/features/cases/discussion";
 import { scoreVersions, versionReader, type VersionScore } from "@/features/ideas/discussion";
 import { cosignRow } from "@/features/cases/mine/cosign-row";
@@ -18,8 +18,8 @@ import { inboxCounts, inboxItems, type CommentsInboxInput } from "@/features/inb
 import { agentForInbox } from "@/features/inbox/sources/agent";
 import { visibleSimpleNav } from "@/config/nav";
 
-// Live cases on someone's desk (open) - the number the rail shows as "Inbox" and the dev panel
-// shows next to each leader; the desk including those paused on a question.
+// Live cases on someone's desk (open) - where the inbox looks for the case that is open (useOpenItem);
+// the desk including those paused on a question. The Inbox badge counts `inboxTotal` below.
 export const deskCases = (look: Look) => look.D.cases.filter((c) => onDeskOf(c, look.me) && (c.open || c.status === "asked"));
 
 // A manager's inbox also holds the ideas waiting on their decision (the Overview's "Waiting on

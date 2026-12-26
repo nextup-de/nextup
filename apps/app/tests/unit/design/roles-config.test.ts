@@ -1,8 +1,8 @@
-// DESIGN_RULES.md, section 4: the shell is chosen per role, and roles, homes and nav are config (ROLE_HOME, SHELL, NAV), never hard-coded in a page.
+// DESIGN_RULES.md, section 4: the shell is chosen per role, and roles, homes and nav are config (ROLE_HOME, SHELL, NAV_SIMPLE), never hard-coded in a page.
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { NAV, NAV_SIMPLE } from "@/config/nav";
+import { NAV_SIMPLE } from "@/config/nav";
 import { ROLE_HOME, ROLES, SHELL } from "@/config/roles";
 import { againstAllowList, filesUnder, read, ROOT } from "./guard";
 
@@ -42,12 +42,8 @@ describe("DESIGN shell and roles", () => {
   });
 
   it("every home and every nav target is a page that exists", () => {
-    const hrefs = new Set([...Object.values(ROLE_HOME), ...NAV.map((n) => n.href), ...ROLES.flatMap((r) => NAV_SIMPLE[r].map((n) => n.href))]);
+    const hrefs = new Set([...Object.values(ROLE_HOME), ...ROLES.flatMap((r) => NAV_SIMPLE[r].map((n) => n.href))]);
     expect([...hrefs].filter((h) => !routeExists(h)).sort()).toEqual([]);
-  });
-
-  it("every nav entry names the roles that see it, and a role only sees what it has access to", () => {
-    for (const item of NAV) expect(item.roles.length, item.href).toBeGreaterThan(0);
   });
 
   it("no page or layout under src/app compares the signed-in role with a role name", () => {

@@ -1,5 +1,6 @@
-// Step 3 of a Feed cover (docs/AI_COVERS.md): image models do not always keep the text zones empty,
-// so every picture is checked and, if needed, placed safely before a card shows it. Text must never
+// Step 3 of a Feed cover (docs/AI_COVERS.md): image models do not always keep the text zones empty, so a
+// generated picture is checked and, if needed, placed safely before a card shows it. The generator is switched off
+// and nothing calls this today; the pictures in thumbs.ts carry the fit measured when each was added. Text must never
 // overlap an object. Pure: works on a small RGB sample of the picture (160×90), so it runs wherever
 // the pixels can be read (a script for the library, the server for generated covers).
 //
