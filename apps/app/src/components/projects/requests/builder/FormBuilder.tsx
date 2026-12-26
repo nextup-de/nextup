@@ -1,6 +1,6 @@
 "use client";
 // The form builder, full width inside the Requests tool when ?form=<id> (or ?form=new) is set.
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { newId } from "@/features/cases/events";
 import { builderReducer, canSave, canShare, draftJson, draftKey, FIELD_KINDS, FORM_LIMITS, initialBuilder, isDirty, KIND_TEXT, parseDraft, PROBLEM_TEXT, problemsOf, toFormSaved } from "@/features/projects/form-builder";
@@ -8,18 +8,24 @@ import type { FormFieldKind, ReducedProject } from "@/features/projects/types";
 import { useSend } from "../../parts";
 import { formLink } from "../inbox/FormsPanel";
 import { Question } from "./Question";
+import { useGoToForm } from "./useGoToForm";
 import { useText } from "./useText";
 import styles from "./Builder.module.css";
-
 
 const read = (key: string): string | null => { try { return window.sessionStorage.getItem(key); } catch { return null; } };
 const write = (key: string, value: string | null): void => {
   try { if (value === null) window.sessionStorage.removeItem(key); else window.sessionStorage.setItem(key, value); } catch { /* storage is off: the draft just stays in memory */ }
 };
 
+/** The new form this person began in this tab and never saved, if its draft is still there: "+ New form" goes on with it. */
+const unsavedForm = (projectId: string): string | null => {
+  const id = read(draftKey(projectId, "new"));
+  return id !== null && read(draftKey(projectId, id)) !== null ? id : null;
+};
+
 /** `formId` is an existing form's id, or "new". */
 export function FormBuilder({ p, formId }: { p: ReducedProject; formId: string }) {
-  const [mintedId] = useState(() => newId("f"));
+  const [mintedId] = useState(() => unsavedForm(p.id) ?? newId("f"));
   const form = formId === "new" ? null : p.forms.find((x) => x.id === formId) ?? null;
   const id = form?.id ?? mintedId;
   return <BuilderView key={id} p={p} id={id} form={form} />;
@@ -31,14 +37,17 @@ function BuilderView({ p, id, form }: { p: ReducedProject; id: string; form: Red
   const { showToast } = useShell();
   const text = useText();
   const send = useSend(p);
+  const goToForm = useGoToForm();
   const key = draftKey(p.id, id);
   // The draft the person left behind wins over the saved form until Save.
   const [state, dispatch] = useReducer(builderReducer, null, () => (typeof window === "undefined" ? null : parseDraft(read(key), id)) ?? initialBuilder(form, id));
   const [previewing, setPreviewing] = useState(false);
   const dirty = isDirty(state);
   const problems = problemsOf(state);
-  const stateRef = useRef(state);
-  useEffect(() => { stateRef.current = state; write(key, isDirty(state) ? draftJson(state) : null); }, [state, key]);
+  useEffect(() => {
+    write(key, isDirty(state) ? draftJson(state) : null);
+    if (!state.saved) write(draftKey(p.id, "new"), id);
+  }, [state, key, p.id, id]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
@@ -48,9 +57,8 @@ function BuilderView({ p, id, form }: { p: ReducedProject; id: string; form: Red
 
   const leave = () => {
     if (dirty && !window.confirm(text("leaveAsk"))) return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("form");
-    window.location.assign(url.pathname + url.search);
+    write(key, null); // leaving without saving was confirmed: the draft goes with it
+    goToForm(null);
   };
   const save = (shared: boolean): boolean => {
     if (!canSave(state)) return false;
@@ -60,6 +68,7 @@ function BuilderView({ p, id, form }: { p: ReducedProject; id: string; form: Red
     if (!send("project.form.saved", payload, () => { act.project.form.save(p.id, input, id); })) return false;
     dispatch({ type: "shared", value: shared });
     dispatch({ type: "saved" });
+    goToForm(id, "replace"); // a new form has an address of its own from now on: a reload opens it again, not an empty one
     return true;
   };
   const share = async () => {
