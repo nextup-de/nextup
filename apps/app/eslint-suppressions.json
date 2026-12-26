@@ -2773,11 +2773,6 @@
       "count": 2
     }
   },
-  "src/features/cases/coverFit.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/cases/diff.ts": {
     "max-len": {
       "count": 1
