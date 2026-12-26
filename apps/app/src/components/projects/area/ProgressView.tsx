@@ -7,8 +7,8 @@ import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
 import { visibleProjectsFor } from "@/features/projects/views";
 import { idViewerOf } from "@/components/workspace/viewer";
-import { ProjectMovement } from "@/components/projects/ProjectMovement";
-import { ProgressSteps } from "@/components/projects/area/ProgressSteps";
+import { ProjectMovement } from "../ProjectMovement";
+import { ProgressSteps } from "./ProgressSteps";
 import { useT } from "@/i18n/client";
 import styles from "./ProgressView.module.css";
 
