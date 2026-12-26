@@ -3,7 +3,7 @@
 // recomputes every row (org changes, a new rule, a bug fix), projectCases keeps single rows current.
 // Every query names the company at the top level.
 import type { EventPayload } from "@/features/cases/events";
-import { logFromRows, projectIdOf } from "@/features/cases/persist";
+import { logFromRows } from "@/features/cases/persist";
 import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { accessKeys, type VisCtx } from "@/features/cases/visibility";
 import { workdayOf } from "@/features/clock/calendar";
@@ -12,6 +12,7 @@ import type { Seed } from "@/features/company/types";
 import { getDb } from "../client";
 import { companySeed } from "../companies";
 import { loadKnowledge, loadMembers } from "../knowledge";
+import { namedProject } from "../log-walk";
 
 type Row = { id: string; seq: number; day: number; ts: Date; type: string; actor: string; actorUserId: string | null; targetId: string | null; payload: unknown };
 
@@ -102,7 +103,7 @@ export async function projectCases(companyId: string, caseIds: string[], now: Da
   const targets = [...new Set([...ids, ...joined.flatMap((j) => (j.targetId === null ? [] : [j.targetId])), ...seedSources])];
 
   const own: Row[] = await db.caseEvent.findMany({ where: { companyId, OR: [{ targetId: { in: targets } }, { targetId: null }] }, orderBy: { seq: "asc" }, select: SELECT });
-  const projectIds = [...new Set(own.flatMap((r) => projectIdOf(r.payload) ?? []))].filter((p) => !targets.includes(p));
+  const projectIds = [...new Set(own.flatMap((r) => namedProject(r) ?? []))].filter((p) => !targets.includes(p));
   const more: Row[] = projectIds.length === 0 ? [] : await db.caseEvent.findMany({ where: { companyId, targetId: { in: projectIds } }, select: SELECT });
   const rows = [...own, ...more].sort((a, b) => a.seq - b.seq);
 
