@@ -64,3 +64,60 @@ test("another person's idea shows on an open page within the poll, and a quiet p
   await expect(page.getByText(TITLE).filter({ visible: true }).first()).toBeVisible({ timeout: 11_000 });
   expect(seen.refreshes).toBe(1);
 });
+
+/** Every later load of a page of the app by its own address, and the polls. */
+function watch(page: Page): { polls: number; loads: string[] } {
+  const seen = { polls: 0, loads: [] as string[] };
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    if (url.pathname === `/api/${SLUG}/changes`) seen.polls++;
+    if (r.method() === "GET" && url.searchParams.has("_rsc") && r.headers()["next-router-prefetch"] === undefined) seen.loads.push(url.pathname);
+  });
+  return seen;
+}
+/** Opens the talk everybody has on the first idea, on its own page. */
+async function openTalk(page: Page): Promise<void> {
+  await page.goto(`/${SLUG}/idea?id=${SLUG}-first&page=chats`);
+  await page.getByRole("button", { name: "Switch chat" }).click();
+  await page.getByRole("dialog", { name: "Chats" }).getByRole("button", { name: /^From the feed/ }).click();
+}
+/** Writes a comment on the open idea; the text of the server's answer. */
+async function comment(page: Page, text: string): Promise<string> {
+  const answer = page.waitForResponse((r) => r.request().method() === "POST" && r.request().headers()["next-action"] !== undefined && (r.request().postData() ?? "").includes(text));
+  await page.getByLabel("Add a comment", { exact: true }).fill(text);
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+  return (await answer).text();
+}
+
+test("one's own write brings only what is new, and the page is not loaded again for it", async ({ browser }) => {
+  await raise(`${SLUG}-other`, "Nothing to do with it");
+  const page = await signIn(browser, BEN);
+  await openTalk(page);
+  const seen = watch(page);
+  for (const text of ["Seen it myself on Monday.", "And again today."]) {
+    const answer = await comment(page, text);
+    await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
+    expect(answer).toContain(text);
+    expect(answer).not.toContain("Nothing to do with it"); // no other idea, so not the whole log
+  }
+  // The tab stands at the mark of its own writes, so the poll finds nothing new.
+  const before = seen.polls;
+  await expect.poll(() => seen.polls, { timeout: 30_000 }).toBeGreaterThanOrEqual(before + 2);
+  expect(seen.loads).toEqual([]);
+
+  await openTalk(page);
+  for (const text of ["Seen it myself on Monday.", "And again today."]) await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
+});
+
+test("a page with data of its own is read again when one goes back to it after a write", async ({ browser }) => {
+  const page = await signIn(browser, BEN);
+  await page.goto(`/${SLUG}/decisions`);
+  await page.locator(`a[href="/${SLUG}/feed"]`).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/feed$/);
+  await page.getByText("The first one, there from the start").filter({ visible: true }).first().click();
+  await comment(page, "One more, then back.");
+  await expect(page.getByText("One more, then back.").filter({ visible: true }).first()).toBeVisible();
+  const seen = watch(page);
+  while (!page.url().endsWith("/decisions")) await page.goBack();
+  await expect.poll(() => seen.loads).toContain(`/${SLUG}/decisions`);
+});

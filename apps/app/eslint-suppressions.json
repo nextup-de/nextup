@@ -2565,11 +2565,6 @@
       "count": 1
     }
   },
-  "src/components/workspace/useAccessAndRefresh.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/workspace/usePersona.ts": {
     "max-len": {
       "count": 2
@@ -3787,11 +3782,6 @@
   "src/lib/db/vault-reseal.ts": {
     "max-len": {
       "count": 5
-    }
-  },
-  "src/lib/db/viewer-changes.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/lib/db/viewer-log.ts": {

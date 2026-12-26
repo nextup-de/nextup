@@ -29,6 +29,7 @@ import type { Role } from "@/config/roles";
 import { FLAGS, type FlagKey } from "@/config/flags";
 import type { EventLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
+import type { ShellHeld } from "@/features/cases/shell-news";
 import { dayFormatter, type DayFmt } from "@/features/cases/rows";
 import type { Seed } from "@/features/company/types";
 import { normalizeDots, type Dots } from "@/features/design/dots";
@@ -47,6 +48,7 @@ import { ActCtx, DemoToolsCtx, SearchCtx, SheetCtx, ShellActsCtx, ShellStateCtx,
 import { rememberDays, roleFromPath } from "./providerHelpers";
 import type { Act, CoreActs, DemoTools, Shell, TenantInfo, Viewer, ViewerInfo, Workspace } from "./types";
 import { useAccessAndRefresh } from "./useAccessAndRefresh";
+import { useAppend } from "./useAppend";
 import { useCompanyLog } from "./useCompanyLog";
 import { useEmit } from "./useEmit";
 import { useLogout } from "./useLogout";
@@ -61,14 +63,14 @@ type Props = {
   initialLog?: EventLog;
   /** Server mode: who is signed in. Absent means the localStorage demo. */
   viewer?: ViewerInfo | null;
-  /** Server mode: what the log stood at when it was read (lib/db/viewer-changes.ts); the poll refreshes on another one. */
-  changeMark?: string;
+  /** Server mode: what the log and the rest stood at when they were read (server/shell-news.ts); the poll refreshes on another mark. */
+  held?: ShellHeld;
   children: React.ReactNode;
 };
 
 const noChange = () => () => {};
 
-export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewer, changeMark, children }: Props) {
+export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewer, held, children }: Props) {
   const serverMode = Boolean(viewer);
   const router = useRouter();
   const pathname = usePathname();
@@ -94,8 +96,8 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
 
   const sample = useSampleLayer({ tenant, shippedSeed, day: initialLog?.day ?? 0, viewer, role });
   const { sampleData } = sample;
-  const { seed, log, setPending, loadCase } = useCompanyLog({
-    slug, serverMode, shippedSeed, initialLog, localLog: keptLog, keepsHere: sample.keepsHere, sampleSeed: sample.sampleSeed,
+  const { seed, log, setPending, loadCase, tab } = useCompanyLog({
+    slug, serverMode, shippedSeed, initialLog, held, localLog: keptLog, keepsHere: sample.keepsHere, sampleSeed: sample.sampleSeed,
   });
 
   // A seat id; an old stored name is not a seat of this company, so it reads as none.
@@ -109,7 +111,8 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const { motion, roundCorners, blackAccent, dots, dotsCustom } = usePageLook(prefs);
 
   const [today] = useState(() => new Date()); // views render dates only once `ready`, so server/client never disagree on screen
-  const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, slug, serverMode, changeMark });
+  const leavingRef = useAccessAndRefresh({ ready, role, appPath, router, prefix, slug, serverMode, tab });
+  const append = useAppend({ appPath, tab, refresh: router.refresh });
   const { q, sheet, shell, setQ, setPop, togglePop, setSheet, openSheet, closeSheet, patchSheet, setDev, showToast, closeAll } = useShellUi();
 
   const S = useMemo(() => reduce(seed, log), [seed, log]);
@@ -121,7 +124,7 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const locale = useLocale();
   const deptName = useCallback((id: string) => deptNameOf(seed.depts, id), [seed.depts]);
   const { persona, actor, actorUserId, me, email } = usePersona({ seed, role, leadAs, deptName, viewer, t, tenant });
-  const emit = useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, showToast, setPending, startTransition });
+  const emit = useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, showToast, setPending, startTransition, append });
 
   // Composer (docs/process/README.md): a phase adds acts to acts/<area>-acts.ts, never here.
   const act = useMemo<Act>(() => {
