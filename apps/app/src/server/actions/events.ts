@@ -33,6 +33,7 @@ import { prepareCaseAppend } from "./append/case";
 import { prepareOverloadAppend } from "./append/overload";
 import { prepareProjectAppend } from "./append/project";
 import type { SecondCase } from "./append/shared";
+import { storable } from "./append/storable";
 import { entryFor } from "@/server/setup-open";
 import { policyFor } from "@/config/stages";
 import { stampDept, stampEvent, underHandle } from "@/features/cases/stamp";
@@ -129,6 +130,9 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   }
   const verdict = mayWrite(who, { type, target, payload }, state, locale, access);
   if (!verdict.ok) return verdict;
+  if (!storable(seed, log, { id, type, target, payload, actor: viewer.name, actorUserId: viewer.userId })) {
+    return { ok: false, error: t("cases.actionBadEvent") };
+  }
 
   if (type === "day.advanced" && !(await mayRewriteHistory(viewer.companyId))) {
     return { ok: false, error: t("cases.actionRealCompany") };

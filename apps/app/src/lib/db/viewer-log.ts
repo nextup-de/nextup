@@ -21,6 +21,7 @@ import { companySeed } from "./companies";
 import { companyDay, loadLog, loadLogAround } from "./events";
 import { loadSeats as readSeats } from "./holders";
 import { loadKnowledge as readKnowledge, loadMembers as readMembers } from "./knowledge";
+import { namedProject } from "./log-walk";
 import { caseView, visibleCaseIds } from "./projections/readers";
 import { relabelRows } from "./pseudonymise";
 
@@ -76,7 +77,7 @@ async function eventsOf(
     : { companyId, targetId: { in: caseIds } };
   const own: EventRow[] = await db.caseEvent.findMany({ where, orderBy: { seq: "asc" }, select: SELECT });
   const seedIds = (seed.projects ?? []).filter((p) => (p.sources ?? []).some((c) => caseIds.includes(c))).map((p) => p.id);
-  const projectIds = [...new Set([...own.flatMap((r) => projectIdOf(r.payload) ?? []), ...seedIds])].filter((p) => !caseIds.includes(p));
+  const projectIds = [...new Set([...own.flatMap((r) => namedProject(r) ?? []), ...seedIds])].filter((p) => !caseIds.includes(p));
   const more: EventRow[] = projectIds.length === 0 ? [] : await db.caseEvent.findMany({ where: { companyId, targetId: { in: projectIds } }, select: SELECT });
   const seen = new Set(own.map((r) => r.id));
   const rows = [...own, ...more.filter((r) => !seen.has(r.id))].filter((r) => mayReceive(r, viewer.userId)).sort((a, b) => a.seq - b.seq);
