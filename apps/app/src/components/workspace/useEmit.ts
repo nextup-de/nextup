@@ -9,15 +9,16 @@ import type { Seed } from "@/features/company/types";
 import { DEFAULT_POST_AS, eventLabel } from "@/features/ideas/posting";
 import { updateLog } from "@/lib/local-log";
 import { trackCaseEvent } from "@/components/testing/track";
-import { appendEventAction, type AppendOutcome } from "@/server/actions/events";
+import type { AppendInput, AppendOutcome } from "@/server/actions/events";
 import type { Viewer } from "./types";
 
 type Args = {
   serverMode: boolean; slug: string; S: State; persona: Viewer["persona"]; seed: Seed; actorUserId: string | null; log: EventLog;
   showToast: (msg: string) => void; setPending: Dispatch<SetStateAction<CaseEvent[]>>; startTransition: TransitionStartFunction;
+  append: (input: AppendInput) => Promise<AppendOutcome>;
 };
 
-export function useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, showToast, setPending, startTransition }: Args) {
+export function useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, showToast, setPending, startTransition, append }: Args) {
   // One append. Local mode writes straight to localStorage; server mode renders the event
   // optimistically (synchronously, so act.raise can return its id) and then persists it.
   // Resolves with the server's answer once it has one (at once in local mode); most callers do not wait for it.
@@ -50,7 +51,7 @@ export function useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, 
     return new Promise<AppendOutcome>((resolve) => startTransition(async () => {
       let res: AppendOutcome = { ok: false, error: "" };
       try {
-        res = await appendEventAction({ slug, id: ev.id, type, target, payload: ev.payload, draftId });
+        res = await append({ slug, id: ev.id, type, target, payload: ev.payload, draftId });
         if (!res.ok) {
           setPending((p) => p.filter((x) => x.id !== ev.id));
           showToast(res.error);
@@ -59,5 +60,5 @@ export function useEmit({ serverMode, slug, S, persona, seed, actorUserId, log, 
         resolve(res);
       }
     }));
-  }, [serverMode, slug, S.cases, persona, seed.postAs, actorUserId, log.day, showToast, setPending, startTransition]);
+  }, [serverMode, slug, S.cases, persona, seed.postAs, actorUserId, log.day, showToast, setPending, startTransition, append]);
 }
