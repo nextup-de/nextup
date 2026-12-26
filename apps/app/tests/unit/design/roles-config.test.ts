@@ -1,10 +1,10 @@
-// DESIGN_RULES.md, section 4: the shell is chosen per role, and roles, homes and nav are config (ROLE_HOME, SHELL, NAV), never hard-coded in a page.
+// DESIGN_RULES.md, section 4: every role has the same simple shell, and roles, homes and nav are config (ROLE_HOME, NAV), never hard-coded in a page.
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { NAV, NAV_SIMPLE } from "@/config/nav";
-import { ROLE_HOME, ROLES, SHELL } from "@/config/roles";
-import { againstAllowList, filesUnder, read, ROOT } from "./guard";
+import { ROLE_HOME, ROLES } from "@/config/roles";
+import { filesUnder, read, ROOT } from "./guard";
 
 const APP = "src/app/[company]/(app)";
 
@@ -19,26 +19,16 @@ function routeExists(href: string): boolean {
   return existsSync(path.join(dir, "page.tsx"));
 }
 
-/** What the rule says each role gets. */
-const SHELL_RULE = { member: "simple", leader: "rail", manager: "rail" } as const;
-/** Shells that differ from the rule. */
-const SHELL_ALLOWED: Record<string, string> = {
-  "SHELL.leader": "config/roles.ts: the rail 'is not used in the demo'; every role has the simple shell for now",
-  "SHELL.manager": "config/roles.ts: the rail 'is not used in the demo'; every role has the simple shell for now",
-};
-
 describe("DESIGN shell and roles", () => {
-  it("every role has a home, a shell and a simple nav", () => {
+  it("every role has a home and a simple nav", () => {
     for (const role of ROLES) {
       expect(ROLE_HOME[role], `ROLE_HOME.${role}`).toMatch(/^\//);
-      expect(["simple", "rail"], `SHELL.${role}`).toContain(SHELL[role]);
       expect(NAV_SIMPLE[role].length, `NAV_SIMPLE.${role}`).toBeGreaterThan(0);
     }
   });
 
-  it("members get the simple bar; leaders and managers the rail, unless the shell is listed as not yet moved", () => {
-    const found = ROLES.filter((r) => SHELL[r] !== SHELL_RULE[r]).map((r) => `SHELL.${r}`);
-    expect(againstAllowList(found, SHELL_ALLOWED)).toEqual({ fresh: [], fixed: [] });
+  it("every role gets the same shell: the app's layout renders SimpleShell for whoever is signed in", () => {
+    expect(read(`${APP}/layout.tsx`)).toMatch(/<SimpleShell\b/);
   });
 
   it("every home and every nav target is a page that exists", () => {
