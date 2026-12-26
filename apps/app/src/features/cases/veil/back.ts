@@ -1,7 +1,8 @@
 // The way back: an id a browser got for somebody under a handle (veil/out.ts) becomes the person's own again before the server checks or stores
 // anything, for that idea only and only for people who stand under a handle on it. Pure.
 import type { CaseEvent, EventPayload } from "../events";
-import { factsOf, fields, otherOf, PAIRS, scopeFor, setOther, text, type Facts, type Fields, type IdFor, type VeilSeed } from "./facts";
+import { underHandle } from "../stamp";
+import { factsOf, fields, otherOf, pairsOf, PAIRS, scopeFor, setOther, text, type Facts, type Fields, type IdFor, type VeilSeed } from "./facts";
 import { isVeiled, mentionsVeiled } from "./id";
 
 /** The user ids an event from a browser names. */
@@ -26,6 +27,13 @@ function peopleOn(f: Facts, target: string, idFor: IdFor): Map<string, Person> {
 /** Does anything in it still hold an id made for an idea? */
 const left = (v: unknown): boolean =>
   typeof v === "string" ? isVeiled(v) || isVeiled(otherOf({ chat: v })) : v !== null && typeof v === "object" && Object.values(v).some(left);
+
+/**
+ * Does it put a person's own id beside a handle? No screen sends that: whoever knows a handle has the id made for the idea. Taken, it would
+ * tell the sender whether the two belong together. A person's own handle and id are theirs to send.
+ */
+export const ties = (payload: EventPayload, me: string): boolean =>
+  pairsOf(payload as Fields).some(([label, id]) => underHandle(label) && id !== me && !isVeiled(id));
 
 /**
  * The payload a browser sent about `target` with the people's own ids; null when an id in it is nobody's under a handle here. The label beside

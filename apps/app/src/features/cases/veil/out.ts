@@ -5,6 +5,8 @@
 // - Scope: one idea. In a project the raiser of a source keeps the id of the idea they raised; anybody else under a handle gets one id for the
 //   project. With several sources each author keeps their own idea's id, so an id never says that two ideas have the same raiser.
 // - What decides is the label beside the id: a handle hides the id, a name shows it. The viewer's own id is never swapped.
+// - An id without a label: the system's is judged by where the person stands, a person's own goes as they go, and one they wrote about somebody
+//   else stays as they wrote it. Otherwise whoever sends a colleague's id into an idea would see from what comes back whether they raised it.
 // - An act that says who did it (naming its own actor, or one only the named lead may do) goes out by that name, never under the handle: the
 //   handle beside it would name the raiser of every idea that carries it. What anyone could have written stays under the handle.
 //
@@ -71,21 +73,23 @@ type Ctx = {
 /** What one viewer sees of an id and of an event. */
 function facesFor(f: Facts, ctx: Ctx) {
   const swap = (target: string, id: string): string => (id === ctx.viewerId ? id : ctx.idFor(scopeFor(f, target, id), id));
-  /** The id as it goes out: `label` is what stands beside it, null when nothing does. */
-  const face = <T>(target: string, id: T, label: string | null): T | string =>
-    typeof id === "string" && (label !== null ? underHandle(label) : hiddenAt(f, target, id)) ? swap(target, id) : id;
+  /** The id as it goes out: `label` is what stands beside it, `bare` whether to hide it when nothing does. */
+  const face = <T>(target: string, id: T, label: string | null, bare = (x: string) => hiddenAt(f, target, x)): T | string =>
+    typeof id === "string" && (label !== null ? underHandle(label) : bare(id)) ? swap(target, id) : id;
 
-  const inside = (v: unknown, target: string): unknown => {
-    if (Array.isArray(v)) return v.map((x) => inside(x, target));
-    if (v === null || typeof v !== "object") return face(target, v, null);
-    const o = v as Fields;
-    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, LABEL_OF.has(k) ? face(target, x, text(o[LABEL_OF.get(k)!])) : inside(x, target)]));
-  };
-
-  const payloadOf = (e: CaseEvent): EventPayload => {
-    const target = e.target ?? "", was = e.payload, pl = inside(was, target) as EventPayload;
+  /** `hidden`: the writer goes out under the handle, so their own id does too. */
+  const payloadOf = (e: CaseEvent, hidden: boolean): EventPayload => {
+    const target = e.target ?? "", was = e.payload, writer = e.actorUserId ?? null;
+    const bare = writer === null ? undefined : (id: string) => hidden && id === writer;
+    const inside = (v: unknown): unknown => {
+      if (Array.isArray(v)) return v.map(inside);
+      if (v === null || typeof v !== "object") return face(target, v, null, bare);
+      const o = v as Fields;
+      return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, LABEL_OF.has(k) ? face(target, x, text(o[LABEL_OF.get(k)!]), bare) : inside(x)]));
+    };
+    const pl = inside(was) as EventPayload;
     const labels = was.invited ?? [], ids = was.invitedUserIds ?? [];
-    if (ids.length > 0 && ids.length === labels.length) pl.invitedUserIds = ids.map((id, i) => face(target, id, text(labels[i])));
+    if (ids.length > 0 && ids.length === labels.length) pl.invitedUserIds = ids.map((id, i) => face(target, id, text(labels[i]), bare));
     // The clock's reminder names whom the step asks, as the step does.
     const step = f.asked.get(was.stepId ?? "");
     if (step && was.userId === step.userId) pl.userId = step.byName ? was.userId : swap(target, step.userId);
@@ -96,10 +100,10 @@ function facesFor(f: Facts, ctx: Ctx) {
   };
 
   const eventOf = (e: CaseEvent): CaseEvent => {
-    const payload = payloadOf(e), me = e.actorUserId ?? null;
-    if (me === null || me === ctx.viewerId || !underHandle(e.actor)) return { ...e, payload };
+    const me = e.actorUserId ?? null;
+    if (me === null || me === ctx.viewerId || !underHandle(e.actor)) return { ...e, payload: payloadOf(e, false) };
     const real = saysWho(f, e, me, ctx.seated) ? ctx.nameOf(me) : null;
-    return real !== null ? { ...e, actor: real, payload } : { ...e, actorUserId: swap(e.target ?? "", me), payload };
+    return real !== null ? { ...e, actor: real, payload: payloadOf(e, false) } : { ...e, actorUserId: swap(e.target ?? "", me), payload: payloadOf(e, true) };
   };
   return { face, eventOf };
 }

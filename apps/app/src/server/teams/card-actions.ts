@@ -51,7 +51,7 @@ async function messageReply(
 ): Promise<Card | null> {
   const t = createT(locale);
   const sent: EventPayload = { text: submit.text ?? "", ...(submit.stepId ? { stepId: submit.stepId } : { withUserId: submit.withUserId }) };
-  const payload = await namesPeople(company.id, submit.caseId, sent, log.events, seed);
+  const payload = await namesPeople(company.id, person.id, submit.caseId, sent, log.events, seed);
   if (payload === null) return refusal(t("teams.refused", { reason: t("cases.actionNoPerson") }), locale);
   // A card sent before the ids were made per idea still has the writer's own: their line says under which label they wrote.
   const other = payload.withUserId;

@@ -7,7 +7,7 @@ import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { ruleApprovals } from "@/features/cases/rule-steps";
 import { underHandle } from "@/features/cases/stamp";
-import { idsNamed, unveilPayload } from "@/features/cases/veil/back";
+import { idsNamed, ties, unveilPayload } from "@/features/cases/veil/back";
 import type { IdFor, VeilSeed } from "@/features/cases/veil/facts";
 import { veil } from "@/features/cases/veil/out";
 import { veiledId } from "@/features/cases/veil/id";
@@ -66,11 +66,13 @@ export const cardIdFor = (companyId: string, caseId: string, userId: string): st
 
 /**
  * The payload of an event from a browser or a card, with the ids made for its idea turned back into the people's own. Null when it names
- * somebody nobody knows: a made-up id, another company's, one from another idea, or that of a person who is not under a handle here.
+ * somebody nobody knows (a made-up id, another company's, one from another idea, or that of a person who is not under a handle here), and
+ * when it puts a real id beside a handle.
  */
 export async function namesPeople(
-  companyId: string, target: string | null, payload: EventPayload, events: readonly CaseEvent[], seed: VeilSeed,
+  companyId: string, me: string, target: string | null, payload: EventPayload, events: readonly CaseEvent[], seed: VeilSeed,
 ): Promise<EventPayload | null> {
+  if (ties(payload, me)) return null;
   const real = target === null ? payload : unveilPayload(payload, target, events, seed, idFor(companyId));
   if (real === null) return null;
   const ids = [...new Set(idsNamed(real))];

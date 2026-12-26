@@ -116,7 +116,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   // Asked before the hooks too: they read the case, and their answer would tell a private one from none.
   if (closedTo(who, { type, target, payload }, state, access)) return { ok: false, error: t("cases.permNoCase") };
   // An id the browser got for somebody under a handle becomes theirs again, for this idea only; a person nobody knows is refused alike.
-  const named = await namesPeople(viewer.companyId, target, payload, log.events, seed);
+  const named = await namesPeople(viewer.companyId, viewer.userId, target, payload, log.events, seed);
   if (named === null) return { ok: false, error: t("cases.actionNoPerson") };
   payload = named;
   let second: SecondCase | undefined;

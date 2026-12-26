@@ -113,6 +113,24 @@ describe("somebody written to by name", () => {
   });
 });
 
+describe("a guess is never confirmed", () => {
+  // Whoever suspects somebody sends their real id into the idea and looks whether it comes back as the raiser's.
+  const GUESSES: [string, Type, (id: string) => EventPayload][] = [
+    ["beside the handle", "case.step.added", (id) => ({ stepKind: "check", title: "Is it him?", toUserId: id, to: HANDLE })],
+    ["beside a name", "case.step.added", (id) => ({ stepKind: "check", title: "Is it him?", toUserId: id, to: "Whoever" })],
+    ["without a label", "case.step.added", (id) => ({ stepKind: "check", title: "Is it him?", toUserId: id })],
+    ["as the text of a comment", "case.commented", (id) => ({ text: id })],
+    ["in a private line", "case.commented", (id) => ({ text: "Is it you?", withUserId: id })],
+    ["in the mark of what was read", "case.chat.seen", (id) => ({ chat: "with:" + id, upTo: "x" })],
+  ];
+  it.each(GUESSES)("%s", async (_how, type, payload) => {
+    const mine = crypto.randomUUID();
+    await send("lars", type, "c-two", payload(co.user.jonas), mine); // stored or refused: both are fine
+    const got = await events("lars");
+    expect(JSON.stringify(got.filter((e) => e.id === mine))).not.toContain(await raiserIn("lars", "c-two"));
+  });
+});
+
 describe("refused like a person nobody knows", () => {
   const FIELDS: [string, Type, (id: string) => EventPayload][] = [
     ["a private conversation", "case.commented", (id) => ({ text: "Hello", withUserId: id })],
