@@ -40,6 +40,20 @@ const yesFor = (p: string): Prisma.CaseEventWhereInput[] => [
   ...(p.startsWith("p_") ? [{ type: "case.provisional", id: p.slice(2) }] : []),
 ];
 
+/** From here on the yes of each project is looked up in one list: a condition for each would cost more to write and to plan than to answer. */
+const MANY = 40;
+
+/** The yes and provisional yes that open or join any of these projects. */
+async function yesForAll(db: Tx | ReturnType<typeof getDb>, companyId: string, projects: readonly string[]): Promise<Prisma.CaseEventWhereInput[]> {
+  if (projects.length < MANY) return projects.flatMap(yesFor);
+  // The expression of the index CaseEvent_yes_projectId_idx, as in the condition above.
+  const named = await db.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "CaseEvent" WHERE "companyId" = ${companyId} AND "type" IN ('case.decided', 'case.provisional')
+      AND ("payload" #> '{projectId}'::text[]) = ANY(${projects.map((p) => JSON.stringify(p))}::text[]::jsonb[])`;
+  const opened = projects.flatMap((p) => (p.startsWith("p_") ? [p.slice(2)] : []));
+  return [{ id: { in: named.map((r) => r.id) } }, { type: "case.provisional", id: { in: opened } }];
+}
+
 /** The part of the seed that links cases to projects. */
 export type WalkSeed = Pick<Seed, "projects"> & Partial<Pick<Seed, "cases">>;
 
@@ -78,13 +92,14 @@ export async function walkLog(
     newIds.forEach((id) => doneIds.add(id));
     newProjects.forEach((p) => doneProjects.add(p));
 
+    const yes = await yesForAll(db, companyId, newProjects); // sequential: each round follows what the last one found
     const found: EventRow[] = await db.caseEvent.findMany({
       where: {
         ...read,
         OR: [
           ...(newIds.length > 0 ? [{ targetId: { in: newIds } }] : []),
           ...(round === 0 ? [{ targetId: null }] : []),
-          ...newProjects.flatMap(yesFor),
+          ...yes,
         ],
       },
       select: EVENT_SELECT,
