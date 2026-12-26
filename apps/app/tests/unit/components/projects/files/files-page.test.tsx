@@ -2,7 +2,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SAMPLES } from "@/components/demo/samples";
-import { FileIcon } from "@/components/projects/files/FileIcon";
+import { FileIcon } from "@/components/files/FileIcon";
 import { FilesView } from "@/components/projects/files/FilesView";
 import { filesHead } from "@/components/projects/files/head";
 import { PageHead } from "@/components/ui/elements/PageHead";

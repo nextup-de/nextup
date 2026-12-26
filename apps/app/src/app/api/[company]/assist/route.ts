@@ -13,27 +13,21 @@
 //          done  {turnId, text, sources, unsourced, blocked, reason}
 //          error {message}
 import { z } from "zod";
-import { findTenant, peopleOf } from "@/server/tenant";
+import { peopleOf } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { companyBrief, hasKnowledge, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";
-import { getViewerFor } from "@/features/auth/session";
 import { assist, ASSIST_PROMPT_VERSION, MAX_HISTORY, MAX_QUESTION, type Source } from "@/features/assist";
 import { storedSource } from "@/features/assist/tools";
 import { DEFAULT_CEILING } from "@/features/assist/classify";
-import { aiGate } from "@/features/ai/gate";
-import { aiSettings } from "@/features/ai/settings";
 import { stripTags } from "@/features/assist/check";
 import { hasDatabase } from "@/lib/db/client";
 import { loadKnowledge, loadProfile } from "@/lib/db/knowledge";
-import { loadAiSettings } from "@/lib/db/ai";
-import { loadAiBudget } from "@/lib/db/ai-usage";
 import { recordAiCall } from "@/server/ai/record-call";
-import { loadAssistSettings, purgeAssistTurns, recordTurns, type AssistSettings } from "@/lib/db/assist";
+import { purgeAssistTurns, recordTurns, type AssistSettings } from "@/lib/db/assist";
 import { searchDocumentsFor } from "@/server/assist-search";
-import { BODY_MAX, readJson } from "@/server/request-body";
-import { clientKey, throttle } from "@/server/throttle";
+import { BODY_MAX } from "@/server/request-body";
 import { streamingFor } from "@/server/ai";
-import { brainTarget } from "@/server/ai/brain-health";
+import { answersFor, askedOf, eventStream, json } from "@/server/ai/assistant-route";
 import { ideaBriefFor } from "@/server/assist-idea";
 import { MAX_IDEA } from "@/features/assist/idea";
 
@@ -52,8 +46,6 @@ const Body = z.object({
 
 const LOCAL: AssistSettings = { enabled: false, ceiling: DEFAULT_CEILING, retentionDays: 90, dpaSignedAt: null, patterns: [], rules: "" };
 
-const json = (body: Record<string, unknown>, status: number) => Response.json(body, { status });
-
 // Retention runs here, at most hourly per company: no scheduler to forget, and a company that
 // never asks anything has nothing to delete.
 const PURGE_EVERY_MS = 60 * 60_000;
@@ -64,44 +56,31 @@ function purgeSoon(companyId: string, retentionDays: number) {
   lastPurge.set(companyId, now);
   purgeAssistTurns(companyId, retentionDays).catch((e) => console.error("[assist] purge", e instanceof Error ? e.message : e));
 }
-const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 const shown = (s: Source[]) => s.map(storedSource);
 
 export async function POST(request: Request, { params }: Ctx) {
   const { company } = await params;
-  const tenant = await findTenant(company);
-  if (!tenant) return json({ error: "Unknown company." }, 404);
-
-  // Server mode (and so an audit trail) only with a database AND a session for this company -
-  // the same line the app layout draws. Signed out with auth configured is a 401.
-  const viewer = hasDatabase() ? await getViewerFor(tenant.slug) : null;
-  if (hasDatabase() && process.env.AUTH_SECRET && !viewer) return json({ error: "Sign in first." }, 401);
+  const asked = await askedOf(request, company, {
+    tries: ["assistAsk", "assistAskAll"], maxBytes: BODY_MAX.assist, shape: Body,
+    says: { tooLong: "This question is too long.", unreadable: "Ask a question of a few words." },
+  });
+  if (asked instanceof Response) return asked;
+  // Server mode, and so an audit trail, only with a viewer.
+  const { tenant, viewer, body } = asked;
   const audited = viewer !== null;
-
-  const who = viewer?.userId ?? (await clientKey());
-  const slow = (await throttle("assistAsk", tenant.slug + ":" + who)) ?? (await throttle("assistAskAll", tenant.slug));
-  if (slow) return json({ error: slow }, 429);
-
-  const sent = await readJson(request, BODY_MAX.assist);
-  if (!sent.ok && sent.reason === "too-large") return json({ error: "This question is too long." }, 413);
-  const parsed = Body.safeParse(sent.ok ? sent.value : null);
-  if (!parsed.success) return json({ error: "Ask a question of a few words." }, 400);
-  const { question, sessionId, history, caseId } = parsed.data;
+  const { question, sessionId, history, caseId } = body;
   let idea: string | undefined;
   if (caseId) {
     if (audited) {
       const brief = await ideaBriefFor(tenant.slug, viewer, caseId);
       if (!brief) return json({ error: "This idea is not open to you." }, 404);
       idea = brief;
-    } else if (!hasDatabase()) idea = parsed.data.idea;
+    } else if (!hasDatabase()) idea = body.idea;
     else return json({ error: "Sign in first." }, 401);
   }
 
-  const settings = audited ? await loadAssistSettings(viewer.companyId) : LOCAL;
-  const stage = tenant.stage ?? "demo";
-  const ai = audited ? await loadAiSettings(viewer.companyId, stage) : { settings: aiSettings(null, process.env, stage), key: null };
-  const budget = audited ? await loadAiBudget(viewer.companyId) : null;
-  const gate = aiGate({ stage, hasDatabase: audited, settings: ai.settings, dpaSignedAt: settings.dpaSignedAt, purpose: "assist", assistantOn: settings.enabled, aiRouting: false, budget, stackBrain: brainTarget() !== null });
+  const { settings: own, ai, gate } = await answersFor(tenant, viewer, "assist");
+  const settings = own ?? LOCAL;
   if (!gate.on) return json({ error: gate.why, off: true }, 403);
 
   const seed = await seedFor(tenant.slug);
@@ -119,59 +98,45 @@ export async function POST(request: Request, { params }: Ctx) {
   const provider = streamingFor(gate.settings, ai.key);
 
   const started = Date.now();
-  const encoder = new TextEncoder();
-  const body = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const send = (event: string, data: unknown) => controller.enqueue(encoder.encode(sse(event, data)));
-      try {
-        const out = await assist({
-          question,
-          history,
-          ...(idea ? { idea } : {}),
-          ctx: {
-            knowledge: knowledge!,
-            profile,
-            ceiling: settings.ceiling,
-            searchDocuments: audited ? searchDocumentsFor(viewer, settings.ceiling) : async () => [],
-          },
-          prompt: { companyName: tenant.name, brief: companyBrief(knowledge!, profile), rules: settings.rules },
-          redaction,
-          provider,
-          onChecked: (c) => send("text", { text: c.text, sources: shown(c.cited) }),
-          signal: request.signal,
-        });
+  const stream = { log: "[assist]", slug: tenant.slug, failed: "The assistant could not answer just now. You can still raise it." };
+  return eventStream(request, stream, async (send, signal) => {
+    const out = await assist({
+      question,
+      history,
+      ...(idea ? { idea } : {}),
+      ctx: {
+        knowledge: knowledge!,
+        profile,
+        ceiling: settings.ceiling,
+        searchDocuments: audited ? searchDocumentsFor(viewer, settings.ceiling) : async () => [],
+      },
+      prompt: { companyName: tenant.name, brief: companyBrief(knowledge!, profile), rules: settings.rules },
+      redaction,
+      provider,
+      onChecked: (c) => send("text", { text: c.text, sources: shown(c.cited) }),
+      signal,
+    });
 
-        let turnId: string | null = null;
-        const retentionDays = audited ? settings.retentionDays : 0;
-        if (audited) {
-          purgeSoon(viewer.companyId, settings.retentionDays);
-          turnId = await recordTurns(viewer.companyId, out.blocked
-            ? [{ userId: viewer.userId, sessionId, role: "user", text: out.question, redactions: out.hits, blocked: true, promptVersion: ASSIST_PROMPT_VERSION }]
-            : [
-                { userId: viewer.userId, sessionId, role: "user", text: out.question, redactions: out.hits, promptVersion: ASSIST_PROMPT_VERSION },
-                {
-                  userId: viewer.userId, sessionId, role: "assistant", text: stripTags(out.answer.text), sources: out.answer.cited.map(storedSource),
-                  redactions: out.answer.hits, unsourced: out.answer.unsourced, model: out.model, promptVersion: ASSIST_PROMPT_VERSION,
-                  latencyMs: Date.now() - started, tokensIn: out.tokensIn, tokensOut: out.tokensOut,
-                },
-              ]);
-          // The same answer as a call without person or text: retention and pseudonymising delete the turn, the month's
-          // budget must still count it. Stamped with the start, so it lies before its turn (lib/db/ai-usage.ts aiUsage).
-          if (!out.blocked) recordAiCall(viewer.companyId, { purpose: "assist", model: out.model, tokensIn: out.tokensIn, tokensOut: out.tokensOut, latencyMs: Date.now() - started, at: new Date(started) });
-        }
-        send("done", out.blocked
-          ? { turnId, blocked: true, reason: out.reason, text: "", sources: [], unsourced: true, retentionDays }
-          : { turnId, blocked: false, text: out.answer.text, sources: shown(out.answer.cited), unsourced: out.answer.unsourced, retentionDays });
-      } catch (err) {
-        console.error("[assist]", tenant.slug, err instanceof Error ? err.message : err);
-        send("error", { message: "The assistant could not answer just now. You can still raise it." });
-      } finally {
-        controller.close();
-      }
-    },
-  });
-
-  return new Response(body, {
-    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" },
+    let turnId: string | null = null;
+    const retentionDays = audited ? settings.retentionDays : 0;
+    if (audited) {
+      purgeSoon(viewer.companyId, settings.retentionDays);
+      turnId = await recordTurns(viewer.companyId, out.blocked
+        ? [{ userId: viewer.userId, sessionId, role: "user", text: out.question, redactions: out.hits, blocked: true, promptVersion: ASSIST_PROMPT_VERSION }]
+        : [
+            { userId: viewer.userId, sessionId, role: "user", text: out.question, redactions: out.hits, promptVersion: ASSIST_PROMPT_VERSION },
+            {
+              userId: viewer.userId, sessionId, role: "assistant", text: stripTags(out.answer.text), sources: out.answer.cited.map(storedSource),
+              redactions: out.answer.hits, unsourced: out.answer.unsourced, model: out.model, promptVersion: ASSIST_PROMPT_VERSION,
+              latencyMs: Date.now() - started, tokensIn: out.tokensIn, tokensOut: out.tokensOut,
+            },
+          ]);
+      // The same answer as a call without person or text: retention and pseudonymising delete the turn, the month's
+      // budget must still count it. Stamped with the start, so it lies before its turn (lib/db/ai-usage.ts aiUsage).
+      if (!out.blocked) recordAiCall(viewer.companyId, { purpose: "assist", model: out.model, tokensIn: out.tokensIn, tokensOut: out.tokensOut, latencyMs: Date.now() - started, at: new Date(started) });
+    }
+    send("done", out.blocked
+      ? { turnId, blocked: true, reason: out.reason, text: "", sources: [], unsourced: true, retentionDays }
+      : { turnId, blocked: false, text: out.answer.text, sources: shown(out.answer.cited), unsourced: out.answer.unsourced, retentionDays });
   });
 }

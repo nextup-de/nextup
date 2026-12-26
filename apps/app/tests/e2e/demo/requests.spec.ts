@@ -1,4 +1,4 @@
-// REQ acceptance (plan REQ): in demo mode a member outside the project answers a shared form, the lead makes the answer
+// REQ acceptance (plan REQ): in demo mode the lead builds and shares a form, a member outside the project answers it, the lead makes the answer
 // a step that shows on the board, declines a second answer and undoes the decline; the member then sees 'Made into a step' on their requests page.
 // One browser plays every person via the dev panel, on acme's seeded P-2 (D. Ferraro's); the Manager has the lead's rights.
 import type { Page } from "@playwright/test";
@@ -16,7 +16,8 @@ const FIRST_ANSWER = "Line 2, same suppliers as Line 3";
 const SECOND_ANSWER = "Line 4 as well";
 const STEP = "Add Line 2 to the pilot";
 
-test("REQ acceptance: a member answers a form and the lead makes it a step", async ({ page }) => {
+test("REQ acceptance: a member answers a form and the lead makes it a step", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]); // Share link copies the form's address
   await page.goto("/acme");
   await viewAs(page, "Manager");
   await addPages(page, "/acme/projects/pj2", ["Requests", "Steps"]);
@@ -27,17 +28,32 @@ test("REQ acceptance: a member answers a form and the lead makes it a step", asy
     await expect(page.getByRole("button", { name: "+ New form" })).toBeVisible();
   });
 
-  const formId = "f_seed";
-  // A form cannot be built on screen, so it is put into the demo's own stored log, exactly as project.form.saved writes it.
-  await test.step("the lead's shared form is listed", async () => {
-    await page.evaluate(({ id, fields, title }) => {
-      const key = "nextup.acme.log.v1";
-      const log = JSON.parse(localStorage.getItem(key) ?? '{"events":[],"day":0}') as { events: unknown[]; day: number };
-      log.events.push({ id: "e_form_seed", ts: Date.now(), day: log.day, type: "project.form.saved", actor: "Lead", target: "pj2", payload: { formId: id, title, intro: "", fields, shared: true } });
-      localStorage.setItem(key, JSON.stringify(log));
-    }, { id: formId, title: FORM, fields: [{ id: "q1", kind: "short", label: QUESTION, required: true }] });
-    await page.reload();
+  let formId = "";
+  await test.step("the lead builds a form with one required question, saves it and shares its link", async () => {
+    await page.getByRole("button", { name: "+ New form" }).click();
+    await page.getByRole("textbox", { name: "Form title" }).fill(FORM);
+    // Back in the browser does not lose what was typed: "+ New form" goes on with it.
+    await page.goBack();
+    await page.getByRole("button", { name: "+ New form" }).click();
+    await expect(page.getByRole("textbox", { name: "Form title" })).toHaveValue(FORM);
+    await page.getByRole("button", { name: "Short answer" }).first().click();
+    await page.getByRole("textbox", { name: "Question" }).fill(QUESTION);
+    await page.getByRole("button", { name: "Save form" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/form=f_/); // the saved form has its own address
+    await page.getByRole("button", { name: "Share link" }).click();
+    await expect(page.getByText("Link copied")).toBeVisible();
+    formId = new URL(page.url()).searchParams.get("form")!;
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("/acme/forms/" + formId);
+  });
+
+  await test.step("the form is in the list, and Edit opens it again with its question", async () => {
+    await page.getByRole("button", { name: "‹ Requests" }).click();
+    await expect(page.locator("#requests-pj2")).toBeVisible();
     await expect(page.getByText(FORM)).toBeVisible();
+    await page.getByRole("button", { name: "Edit", exact: true }).last().click();
+    await expect(page.getByRole("textbox", { name: "Form title" })).toHaveValue(FORM);
+    await expect(page.getByText(QUESTION)).toBeVisible();
   });
 
   await test.step("a member outside the project answers it on its own page", async () => {

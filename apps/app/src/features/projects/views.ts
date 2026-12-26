@@ -8,8 +8,8 @@ import type { CaseEvent } from "@/features/cases/events";
 import { approverRoleIds, approverUserIds } from "@/features/approvals/rights";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { isPrivateIdea } from "@/features/cases/visibility";
-import type { Initiative, InitiativeStatus } from "@/features/demo/types";
-import { splitBody } from "@/features/ideas/brief";
+import type { Initiative, InitiativeStatus } from "@/features/company/types";
+import { splitBody } from "@/features/cases/body";
 import { DEFAULT_LOCALE, translate, type Locale, type T } from "@/i18n";
 import type { MeasureImpact } from "./measure-source";
 import type { LoopRules } from "@/features/loop/rules";
@@ -63,16 +63,26 @@ export function confirmsDraftBaseline(p: ReducedProject, v: IdViewer, state: Pic
 }
 
 /**
- * A draft is only for the people on it, the holder of the seat it was escalated to, whoever its baseline waits for and, unless the idea is
+ * A draft is only for the people on it, whoever stopped it, the holder of the seat it was escalated to, whoever its baseline waits for and, unless the idea is
  * private, managers and the approvers of its yes (D13, D16, GAT D24). `privateIdea`: the raiser made the idea private. `approver`: see
  * approverOfDraft. `confirmer`: see confirmsDraftBaseline.
  */
 export function mayReadDraft(p: ReducedProject, v: IdViewer, privateIdea: boolean, approver = false, confirmer = false): boolean {
-  return onDraft(p, v.userId) || escalatedToViewer(p, v) || confirmer || ((v.role === "manager" || approver) && !privateIdea);
+  return onDraft(p, v.userId) || stoppedIt(p, v.userId) || escalatedToViewer(p, v) || confirmer || ((v.role === "manager" || approver) && !privateIdea);
 }
 
-/** A draft that has not started: the only kind D13 hides. A legacy project and a started one are as before. */
+/** A draft that is still being set up. */
 export const isOpenDraft = (p: ReducedProject): boolean => p.draft && p.status === "planning";
+
+/**
+ * A draft that has not started, or was stopped before it did: only mayReadDraft opens it, so stopping one shows it to nobody new
+ * (Kevin, 26 Dec 2026). A project that started, stopped or not, and a legacy one are not drafts any more.
+ */
+export const isHeldDraft = (p: ReducedProject): boolean => isOpenDraft(p) || (p.draft && p.status === "stopped" && p.startedDay === null);
+
+/** Whoever stopped the project: they held the draft when they did, and keep reading what they stopped. */
+const stoppedIt = (p: ReducedProject, userId: string | null): boolean =>
+  userId !== null && p.stopped !== null && p.history.some((e) => e.type === "project.stopped" && e.actorUserId === userId);
 
 /** The projects this person may see: a member sees the projects they lead, are on, or whose idea they raised; a draft only who is on it (D13). */
 export function visibleProjectsFor(state: Pick<State, "projects"> & { cases?: State["cases"]; seats?: State["seats"]; approvals?: State["approvals"]; rules?: State["rules"]; routes?: State["routes"] }, v: IdViewer, demo = true): ReducedProject[] {
@@ -84,11 +94,12 @@ export function visibleProjectsFor(state: Pick<State, "projects"> & { cases?: St
   // Whoever the draft's baseline waits for reads it too (D16); without the company's rules, routes and seats nobody is known to.
   const confirmer = (p: ReducedProject) => state.seats !== undefined && state.rules !== undefined && state.routes !== undefined
     && confirmsDraftBaseline(p, v, { rules: state.rules, routes: state.routes, seats: state.seats });
-  const open = all.filter((p) => !isOpenDraft(p) || mayReadDraft(p, v, privateIdea(p), approver(p), confirmer(p)));
+  const open = all.filter((p) => !isHeldDraft(p) || mayReadDraft(p, v, privateIdea(p), approver(p), confirmer(p)));
   if (v.role !== "member") return open;
   const id = v.userId;
   if (id === null) return [];
-  return open.filter((p) => p.leadUserId === id || p.memberUserIds.includes(id) || p.authorUserIds.includes(id) || onDraft(p, id) || (isOpenDraft(p) && (escalatedToViewer(p, v) || confirmer(p) || (!privateIdea(p) && approver(p)))));
+  // A held draft is in `open` only when this member may read it.
+  return open.filter((p) => isHeldDraft(p) || p.leadUserId === id || p.memberUserIds.includes(id) || p.authorUserIds.includes(id) || onDraft(p, id));
 }
 
 /** The line a viewer who may not read a draft gets (D13): the lead's seat role and the start day; `roleTitle` says a role's label. */

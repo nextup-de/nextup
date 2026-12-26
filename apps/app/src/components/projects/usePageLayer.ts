@@ -9,7 +9,7 @@ import {
   type PageEntry, type PageIcon, type PageKind,
 } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
-import { newPageId, useProjectPages } from "./projectPagesPreview";
+import { newPageId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
 
 export type Menu = { kind: "add" } | { kind: "page"; id: string; icons: boolean; sure: boolean };
 export type TabInfo = { label: string; icon: React.ReactNode; count?: number };

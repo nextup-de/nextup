@@ -8,10 +8,12 @@
 //
 // Not a "use server" module.
 import type { Prisma } from "@prisma/client";
-import type { CaseEvent } from "@/features/cases/events";
-import { logFromRows } from "@/features/cases/persist";
+import { emptyLog, type CaseEvent, type EventPayload } from "@/features/cases/events";
+import { logFromRows, type EventRow } from "@/features/cases/persist";
+import type { Seed } from "@/features/company/types";
 import { relabelRows } from "@/lib/db/pseudonymise";
-import { reduce } from "@/features/cases/reducer";
+import { reduce, type State } from "@/features/cases/reducer";
+import { OVERLOAD_LOOP_TYPES } from "@/features/notify/areas/overload";
 import { planNotices, type PlanCtx, type PlanPerson } from "@/features/notify/plan";
 import { DEFAULT_LOCALE, resolveRecipientLocale } from "@/i18n";
 import { loadCalendar } from "@/lib/db/calendar";
@@ -20,8 +22,10 @@ import { getDb } from "@/lib/db/client";
 import { dateOfCompanyDay, companyDay } from "@/lib/db/events";
 import { getIntegration } from "@/lib/db/integrations";
 import { releaseCompanyLease, takeCompanyLease } from "@/lib/db/lease";
+import { EVENT_SELECT, namedProject, walkLog, yesProject } from "@/lib/db/log-walk";
 import { prefsOf } from "@/lib/db/notify-prefs";
 import { byId, readAll } from "@/lib/db/paged";
+import { projectNumbers } from "@/lib/db/project-numbers";
 import { teamsUserIds } from "@/lib/db/teams";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { companyBaseUrl } from "@/server/case-notice";
@@ -43,29 +47,50 @@ async function ensureCursor(companyId: string): Promise<void> {
   await db.notifyCursor.createMany({ data: [{ companyId, seq: newest._max.seq ?? 0 }], skipDuplicates: true });
 }
 
+/** The notices of a desk's load count the open work of every desk. */
+const ASKS_ABOUT_ALL: ReadonlySet<string> = new Set(OVERLOAD_LOOP_TYPES);
+/** The case a merge closed into: its raiser hears it too. */
+const mergedInto = (r: EventRow): string | null => (r.type === "case.merged" ? (r.payload as EventPayload | null)?.into ?? null : null);
+
+/**
+ * The part of the log the notices of these new events are planned from, up to the last of them: the events that decide their targets
+ * (walkLog), or the whole log when one of them asks about all of it. Every event is planned against the state of the log up to itself
+ * (planCompany), and relabelRows changes each row on its own, so later rows never change what is planned.
+ * tests/db/notify-part.test.ts compares with the whole log.
+ */
+async function logOfBatch(companyId: string, seed: Seed, batch: readonly EventRow[]): Promise<EventRow[]> {
+  const db = getDb();
+  const last = batch[batch.length - 1].seq;
+  if (batch.some((r) => ASKS_ABOUT_ALL.has(r.type))) {
+    return readAll((page) => db.caseEvent.findMany({ where: { companyId, seq: { lte: last } }, orderBy: { seq: "asc" }, select: EVENT_SELECT, ...page }), byId);
+  }
+  const named = batch.flatMap((r) => [r.targetId, namedProject(r), mergedInto(r)]);
+  return (await walkLog(db, companyId, seed, named)).filter((r) => r.seq <= last);
+}
+
+/** Gives the projects of a state from this part of the log the numbers they have in all of it: the notices name them (P-14). */
+async function numbersFor(companyId: string, seed: Seed, part: readonly EventRow[]): Promise<(state: State) => State> {
+  const seeded = reduce(seed, emptyLog()).projects.map((p) => p.id);
+  if (seeded.length === 0 && !part.some((r) => yesProject(r) !== null)) return (state) => state;
+  const numbers = await projectNumbers(companyId, seeded);
+  return (state) => ({ ...state, projects: state.projects.map((p) => ({ ...p, number: numbers.get(p.id) ?? p.number })) });
+}
+
 /** One company's run, lease already held. Returns what it planned. */
 async function planCompany(company: { id: string; slug: string; stage: string; demoDay: number; seedJson: unknown; entraTenantId: string | null }, now: Date): Promise<{ events: number; rows: number }> {
   const db = getDb();
   const cursor = await db.notifyCursor.findUniqueOrThrow({ where: { companyId: company.id }, select: { seq: true } });
   // This run plans the first PLAN_BATCH events after the cursor. Most runs find none: then the log is not read at all.
-  // Otherwise only the log up to the last of them is read: every event is planned against the state of the log up
-  // to itself (below), and relabelRows changes each row on its own, so later rows never change what is planned.
-  const batch = await db.caseEvent.findMany({
+  const batch: EventRow[] = await db.caseEvent.findMany({
     where: { companyId: company.id, seq: { gt: cursor.seq } },
     orderBy: { seq: "asc" },
     take: PLAN_BATCH,
-    select: { seq: true },
+    select: EVENT_SELECT,
   });
   if (batch.length === 0) return { events: 0, rows: 0 };
-  const rows = await readAll((page) => db.caseEvent.findMany({
-    where: { companyId: company.id, seq: { lte: batch[batch.length - 1].seq } },
-    orderBy: { seq: "asc" },
-    select: { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true, source: true },
-    ...page,
-  }), byId);
-  const firstNew = rows.findIndex((r) => r.seq > cursor.seq);
-  if (firstNew === -1) return { events: 0, rows: 0 };
-  const upto = Math.min(rows.length, firstNew + PLAN_BATCH);
+  const last = batch[batch.length - 1].seq;
+  const seed = await companySeed(company);
+  const rows = await logOfBatch(company.id, seed, batch);
 
   // Teams works for the company: the app is set up, the switch is on, the tenant is known.
   const integration = teamsApp() ? await getIntegration(company.id, TEAMS_SYSTEM) : null;
@@ -96,19 +121,21 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
     dateOfDay: (n: number) => dateOfCompanyDay(company, calendar, n),
   };
 
-  const seed = await companySeed(company);
   const calendar = await loadCalendar(company.id);
   const day = companyDay(company, calendar, now);
   const drafts: (Prisma.OutboxMessageCreateManyInput)[] = [];
   const named = await relabelRows(company.id, rows);
+  const numbered = await numbersFor(company.id, seed, rows);
   let failure: string | null = null;
-  for (let i = firstNew; i < upto; i++) {
+  const planned = new Set(batch.map((r) => r.id));
+  for (let i = 0; i < rows.length; i++) {
+    if (!planned.has(rows[i].id)) continue;
     const log = logFromRows(named.slice(0, i + 1), day);
     const ev: CaseEvent = log.events[i];
     // Musterwerk's simulated day (server/scheduler/life.ts) stays inside the app: the in-app copy only, no mail, no Teams.
     const inAppOnly = rows[i].source === LIFE_SOURCE;
     try {
-      const planCtx: PlanCtx = { ...ctx, state: reduce(seed, log) };
+      const planCtx: PlanCtx = { ...ctx, state: numbered(reduce(seed, log)) };
       // The in-app copy never leaves: written as sent, now.
       for (const d of planNotices(ev, planCtx)) if (!inAppOnly || d.channel === "inapp") drafts.push({ ...d, companyId: company.id, ...(d.status === "sent" ? { sentAt: now } : {}) });
     } catch (e) {
@@ -118,13 +145,12 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
     }
   }
 
-  const last = rows[upto - 1].seq;
   const written = await db.$transaction(async (tx) => {
     const r = drafts.length ? await tx.outboxMessage.createMany({ data: drafts, skipDuplicates: true }) : { count: 0 };
     await tx.notifyCursor.update({ where: { companyId: company.id }, data: { seq: last, lastError: failure?.slice(0, MAX_ERROR) ?? null } });
     return r.count;
   });
-  return { events: upto - firstNew, rows: written };
+  return { events: batch.length, rows: written };
 }
 
 /** One pass over every company. */

@@ -1,5 +1,6 @@
 // The shapes of one company's content, real or demo: its people, routes, cases, rules and figures. Every count on a page is
 // derived from these. A real company's rows are read into them (lib/db/companies.ts), the demo's are written in features/demo.
+import type { RuleApproval } from "@/features/cases/rule-steps";
 import type { VisMember } from "@/features/cases/visibility";
 import type { Role } from "@/config/roles";
 import type { ApprovalConfig } from "@/features/approvals/types";
@@ -104,6 +105,14 @@ export type SeedGoal = { goal: string; keys: string[] };
 /** `spendLimitEur`: the cost up to which the role's holders approve alone; null or missing = no limit stored. */
 export type SeedRole = { id: string; orgUnitId: string; reportsToId: string | null; title?: string; spendLimitEur?: number | null };
 
+/** What a browser cannot work out because it does not get the id of whoever raised an idea under a handle (features/cases/veil/): the server's answers. */
+export type ViewerFacts = {
+  /** The ideas this viewer may open because the raiser works in their line. */
+  lineCases: string[];
+  /** Whom the company's rules ask to approve an idea, where leaving out the raiser changes it. */
+  ruleApprovals: Record<string, RuleApproval[]>;
+};
+
 export type Seed = {
   promiseDays: number; outcomeDays: number;
   /** What an hour of work costs the demo company (rule hour_cost on a real company): prices the hours a result saves. */
@@ -113,6 +122,7 @@ export type Seed = {
   seats: SeatRow[]; // filled from the OrgRoleHolder rows by structureSeed(), never from seedJson
   roles?: SeedRole[]; // the roles' unit and boss by id, filled by structureSeed() for the visibility rule; missing = none
   members?: VisMember[]; // the people without a seat this viewer's lists need, added per viewer by the app layout
+  viewerFacts?: ViewerFacts; // added per viewer by the app layout; missing = nothing is hidden from this browser
   goals: SeedGoal[]; // filled from the Goal table by companySeed(), never from seedJson
   spend: SpendRule | null; // filled from the CompanyRule table by companySeed(), never from seedJson
   postAs?: PostAs; // who a member's raise is preselected as (CompanyRule "posting"); missing = the handle

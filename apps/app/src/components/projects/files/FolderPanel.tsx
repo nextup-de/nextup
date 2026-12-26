@@ -8,10 +8,10 @@ import type { T } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
 import { teamOf } from "../parts";
 import { useWorkspace } from "@/components/workspace/contexts";
-import { FileIcon } from "./FileIcon";
+import { FileIcon } from "@/components/files/FileIcon";
 import { useFilesSource } from "./source";
 import type { FilesPartProps } from "./types";
-import styles from "./Panel.module.css";
+import styles from "@/components/files/Panel.module.css";
 
 const KB = 1024;
 /** "240 KB", "1.2 MB", "14 MB": the size the way the frames write it. */

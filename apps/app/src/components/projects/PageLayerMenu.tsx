@@ -4,7 +4,7 @@
 import { PAGE_KINDS } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
 import { PageMenu } from "./PageMenu";
-import { PageGlyph } from "./sidebarIcons";
+import { PageGlyph } from "@/components/team-pages/PageGlyph";
 import type { Menu, usePageLayer } from "./usePageLayer";
 import s from "./ProjectsSidebar.module.css";
 

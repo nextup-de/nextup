@@ -129,18 +129,19 @@ it("REQ scaffold the event budget holds for forms, answers and steps", () => {
   expect(team(log(saved(), answered()), "project.request.stepped", { requestId: "q1", step: { stepId: "s_b", text: "t", column: "todo", note: big } }).ok).toBe(false);
 });
 
-it("REQ scaffold the acts append their four events and return the minted ids", async () => {
+it("REQ scaffold the acts append the five events and return the minted ids", async () => {
   const emit = vi.fn<ActDeps["emit"]>().mockResolvedValue({ ok: true });
   const act = projectActs({ emit } as unknown as ActDeps);
-  const requestId = act.form.answer("p", "fm", 1, { f_what: "x" });
+  const formId = act.form.save("p", { title: "Ask", intro: "", fields: FIELDS, shared: true });
+  const requestId = act.form.answer("p", formId, 1, { f_what: "x" });
   const outcome = await act.request.step("p", requestId, { text: "Do", column: "todo" });
   expect(outcome).toEqual({ ok: true, stepId: expect.any(String) });
   const stepId = outcome.stepId;
   act.request.decline("p", requestId, "no");
   act.request.reopen("p", requestId);
-  expect(emit.mock.calls.map((c) => c[0])).toEqual(["project.form.answered", "project.request.stepped", "project.request.declined", "project.request.reopened"]);
-  expect(emit.mock.calls[0][2]).toEqual({ formId: "fm", formRev: 1, requestId, answers: { f_what: "x" } });
-  expect(emit.mock.calls[1][2]).toEqual({ requestId, step: { stepId, text: "Do", column: "todo" } });
+  expect(emit.mock.calls.map((c) => c[0])).toEqual(["project.form.saved", "project.form.answered", "project.request.stepped", "project.request.declined", "project.request.reopened"]);
+  expect(emit.mock.calls[1][2]).toEqual({ formId, formRev: 1, requestId, answers: { f_what: "x" } });
+  expect(emit.mock.calls[2][2]).toEqual({ requestId, step: { stepId, text: "Do", column: "todo" } });
 });
 
 it("REQ scaffold a pre-REQ log replays unchanged: no forms, no requests, steps as before", () => {
@@ -153,7 +154,7 @@ it("REQ scaffold a pre-REQ log replays unchanged: no forms, no requests, steps a
 
 it("REQ scaffold strings: German has every English key and keeps its placeholders", () => {
   const { en, de } = projectRequests;
-  expect(Object.keys(en).length).toBeGreaterThan(70);
+  expect(Object.keys(en).length).toBeGreaterThan(80);
   for (const key of Object.keys(en) as (keyof typeof en)[]) {
     const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
     expect(holes(de[key]), key).toBe(holes(en[key]));

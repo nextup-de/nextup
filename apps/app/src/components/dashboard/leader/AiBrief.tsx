@@ -4,10 +4,18 @@ import styles from "./IdeaDetail.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
+import { BriefQuestions } from "../shared/BriefQuestions";
+import { BriefSimilar } from "../shared/BriefSimilar";
+import type { BriefListStyles } from "../shared/briefListStyles";
 import { Bar } from "./Bar";
 import { Cites } from "./Cites";
 import { PanelRow } from "./PanelRow";
 import { Sources } from "./Sources";
+
+const LIST: BriefListStyles = {
+  section: styles.section, label: styles.label, list: styles.group, row: styles.gRow, num: styles.gNum, main: styles.gMain,
+  text: styles.gText, title: styles.gTitle, sub: styles.gSub, end: styles.gEnd, status: styles.status,
+};
 
 // What the AI found, in a fixed order: the finding and its numbers (and `children`: the scores), the timeline, then
 // what to follow up on (questions, similar ideas, reviewers), the pattern, and the sources folded.
@@ -41,34 +49,9 @@ export function AiBrief({ brief, srcId, children }: { brief: IdeaBrief; srcId: s
           </div>
         </div>
       )}
-      {questions.length > 0 && (
-        <div className={styles.section}>
-          <span className={styles.label}>{t("leader.worthAsking", { name: brief.author.name })}</span>
-          <ol className={styles.group}>
-            {questions.map((q, i) => <li key={i} className={styles.gRow}><span className={styles.gNum}>{i + 1}</span><span className={`${styles.gMain} ${styles.gText}`}>{q}</span></li>)}
-          </ol>
-        </div>
-      )}
-      {brief.similar.length > 0 && (
-        <div className={styles.section}>
-          <span className={styles.label}>{t("leader.similarIdeas")}</span>
-          <ul className={styles.group}>
-            {brief.similar.map((m) => (
-              <li key={m.title} className={styles.gRow}>
-                <span className={styles.gMain}>
-                  <span className={styles.gTitle}>{m.title}</span>
-                  <span className={styles.gSub}>{m.where}</span>
-                  {m.note && <span className={styles.gSub}>{m.note}<Cites ns={brief.cites.similar} to={srcId} /></span>}
-                </span>
-                <span className={styles.gEnd}>
-                  <span className={styles.status}>{m.status}</span>
-                  {m.match != null && <span>{t("leader.matchPct", { pct: m.match })}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <BriefQuestions title={t("leader.worthAsking", { name: brief.author.name })} questions={questions} c={LIST} />
+      <BriefSimilar title={t("leader.similarIdeas")} ideas={brief.similar} matchText={(pct) => t("leader.matchPct", { pct })} c={LIST}
+        note={(m) => m.note && <span className={styles.gSub}>{m.note}<Cites ns={brief.cites.similar} to={srcId} /></span>} />
       {brief.routing.length > 0 && (
         <div className={styles.section}>
           <span className={styles.label}>{t("leader.suggestedReviewers")}</span>

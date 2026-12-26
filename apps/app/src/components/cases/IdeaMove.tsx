@@ -18,7 +18,7 @@ import { followHref } from "@/features/cases/links";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import { affectedOn, followedBy } from "@/features/cases/selectors";
 import { isPrivateIdea } from "@/features/cases/visibility";
-import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
+import { isHeldDraft, mayReadDraft } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
 import { ApproverMove } from "./ApproverMove";
 import { MoveForm, useMoveForm } from "./IdeaMoveForms";
@@ -96,5 +96,5 @@ function projectToOpen(c: ReducedCase, S: State, viewer: Parameters<typeof mayRe
   const project = projectId ? S.projects.find((p) => p.id === projectId) : undefined;
   if (!project) return null;
   const fromPrivate = S.cases.some((x) => project.sources.includes(x.id) && isPrivateIdea(x));
-  return isOpenDraft(project) && !mayReadDraft(project, viewer, fromPrivate) ? null : project.id;
+  return isHeldDraft(project) && !mayReadDraft(project, viewer, fromPrivate) ? null : project.id;
 }

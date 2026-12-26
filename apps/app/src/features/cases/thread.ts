@@ -7,6 +7,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { EventLog } from "./events";
 import type { ReducedCase } from "./reducer";
 import { commentsOn } from "./selectors";
+import { isVeiled } from "./veil/id";
 
 export type ThreadEntry =
   | { t: "asked" | "answered" | "said"; id: string; by: string; byUserId: string | null; text: string; day: number; via?: "teams" }
@@ -23,7 +24,8 @@ export type DeskPerson = { userId: string; name: string };
 export function deskPeople(c: ReducedCase, seats: readonly SeatRow[] = []): DeskPerson[] {
   const out: DeskPerson[] = [];
   const add = (userId: string | null | undefined, name: string) => {
-    if (!userId || userId === c.fromUserId || out.some((p) => p.userId === userId)) return;
+    // Somebody under a handle is not named as a holder: the seat already names who holds the desk.
+    if (!userId || isVeiled(userId) || userId === c.fromUserId || out.some((p) => p.userId === userId)) return;
     out.push({ userId, name });
   };
   const seat = (id: string | null) => { const s = id === null ? undefined : seats.find((x) => x.id === id); if (s) add(s.userId, s.label); };

@@ -204,6 +204,29 @@ describe("SET draft visibility", () => {
     }
   });
 
+  it("stopping a draft shows it to nobody new: others learn that it was stopped, the raiser also why", async () => {
+    const append = async (id: string, type: string, actor: string, targetId: string, payload: Record<string, unknown>) => {
+      const r = await appendEventRow(companyId, { id, day: 0, type, actor, targetId, payload } as never, { actorUserId: user[actor], now });
+      if (!r.ok) throw new Error(r.error);
+    };
+    const { seedJson } = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { seedJson: true } });
+    const route = (await companySeed({ id: companyId, seedJson, stage: "sandbox" })).routes.find((r) => r.ownerSeatId)!;
+    await append("v-s-raised", "case.raised", "J. Schmidt", "v-s-case", { kind: "idea", title: "Idea s", routeId: route.id, visibility: "everyone" });
+    await append("v-s-yes", "case.decided", "T. Vogel", "v-s-case",
+      { answer: "yes", projectId: "p_s", lead: "K. Lead", leadUserId: user["K. Lead"], title: "Project s", draft: true });
+    await append("v-s-step", "project.step.added", "K. Lead", "p_s", { text: "SECRET STEP" });
+    await append("v-s-stop", "project.stopped", "T. Vogel", "p_s", { why: "WHY IT STOPPED" });
+    const outsider = await projectEvents(viewer("O. Outsider"), "p_s");
+    expect(outsider.map((e) => [e.type, e.payload])).toEqual([["project.stopped", {}]]);
+    expect((await projectEvents(viewer("J. Schmidt"), "p_s")).map((e) => [e.type, e.payload])).toEqual([["project.stopped", { why: "WHY IT STOPPED" }]]);
+    for (const name of ["O. Outsider", "J. Schmidt"]) {
+      expect(everything((await loadCaseFor(companyId, viewer(name), "v-s-case"))!.events), name).not.toContain("SECRET");
+    }
+    for (const name of ["K. Lead", "T. Vogel", "B. Hartmann"]) {
+      expect((await projectEvents(viewer(name), "p_s")).map((e) => e.type), name).toEqual(["project.step.added", "project.stopped"]);
+    }
+  });
+
   it("another company's viewer gets nothing of it", async () => {
     const v: LogViewer = { userId: other.userId, role: "manager" };
     expect(await loadCaseFor(other.companyId, v, "v-d-case")).toBeNull();

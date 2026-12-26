@@ -3,7 +3,7 @@
 // events stay in this browser (isSampleId) whether the Demo data switch is on or not. Pure; made-up content only.
 import type { EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
-import { acceptPayload } from "@/features/projects/accept";
+import { acceptPayload } from "@/features/cases/accept";
 import { SAMPLE_PREFIX } from "@/lib/utils/sample-id";
 
 const ADDED_SAMPLE_PREFIX = SAMPLE_PREFIX + "add-";

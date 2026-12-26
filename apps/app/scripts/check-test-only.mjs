@@ -20,7 +20,6 @@ const JIRA_TRACKER = "waits for the pull request that opens the company's Jira c
 const ALLOWED = {
   "src/server/connectors/jira.ts": JIRA_TRACKER,
   "src/server/connectors/work.ts": JIRA_TRACKER,
-  "src/config/nav.ts#NAV": "the old rail's places; a pull request of its own removes them",
   "src/features/auth/session.ts#getSession": RIGHTS,
   "src/features/auth/totp.ts#verifyTotp": RIGHTS,
   "src/features/projects/views.ts#isHandle": RIGHTS,

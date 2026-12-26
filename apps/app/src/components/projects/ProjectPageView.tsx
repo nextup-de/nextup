@@ -2,12 +2,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { Banner, PageHeader } from "@/components/ui/elements";
-import { holdsRole } from "@/features/auth/identity";
-import { nextMove } from "@/features/projects/selectors";
+import { PageHeader } from "@/components/ui/elements";
 import type { ReducedProject } from "@/features/projects/types";
-import { isOpenDraft, moveLabel, type JiraRow } from "@/features/projects/views";
-import { useLocale, useT } from "@/i18n/client";
+import { isOpenDraft, type JiraRow } from "@/features/projects/views";
+import { useT } from "@/i18n/client";
 import { pendingInviteOf } from "@/features/projects/draft";
 import { pagesOf } from "@/features/projects/pages";
 import { pageIdFor } from "@/features/projects/page-route";
@@ -15,6 +13,7 @@ import { IdeaTool } from "./tools/IdeaTool";
 import { PageView } from "./page/PageView";
 import { useAgentTab } from "./agent/useAgentTab";
 import { InvitePanel } from "./draft/DraftInvites";
+import { MoveBanner } from "./MoveBanner";
 import { ProjectHeader } from "./ProjectHeader";
 import { useRights } from "./parts";
 import styles from "./Projects.module.css";
@@ -49,28 +48,10 @@ export function ProjectPageView({ p, jira }: { p: ReducedProject; jira: JiraRow 
           : <div className={styles.hero}><Link href={href("/projects")} className={styles.back}>{t("projects.backToAll")}</Link></div>}
     </div>
     {page && <>
-      {home && !onOverview && <PageMove p={p} overviewId={overview?.id ?? null} />}
+      {home && !onOverview && <MoveBanner p={p} overviewId={overview?.id ?? null} />}
       {answerHere && <InvitePanel p={p} />}
       {ideaOnly ? <IdeaTool p={p} tool={page.tools[0]} page={page} jira={jira} editor={false} hints={[]} />
         : <PageView key={p.id + ":" + page.id} p={p} page={page} jira={jira} agent={agent.view !== null} titled={!(home && page.tools[0]?.kind === "overview")} />}
     </>}
   </>;
-}
-
-/** On the Idea page, the viewer's next move as one line that leads to the Overview, where its button is. */
-function PageMove({ p, overviewId }: { p: ReducedProject; overviewId: string | null }) {
-  const { S, href } = useWorkspace();
-  const { actorUserId, me } = useViewer();
-  const r = useRights(p);
-  const t = useT();
-  const locale = useLocale();
-  const move = nextMove(p, S.day);
-  const mine = move !== null && (move === "reward" ? r.reward : actorUserId !== null && p.leadUserId === actorUserId);
-  const escalatedToMe = holdsRole(me, p.escalated?.toRoleId ?? null);
-  if ((!mine && !escalatedToMe) || !move) return null;
-  return <div role="status"><Banner tone="info">
-    <span className={styles.yourMoveLabel}>{escalatedToMe && !mine ? t("projects.movedToYou") : t("projects.yourMove")}</span>{" "}
-    {escalatedToMe && !mine ? (p.escalated?.what === "start" ? t("projects.lateStartOnDesk") : t("projects.lateMeasureOnDesk"))
-      : overviewId ? <Link href={href(`/projects/${p.id}?page=${overviewId}`)} className={styles.link}>{moveLabel(move, locale)} →</Link> : moveLabel(move, locale)}
-  </Banner></div>;
 }

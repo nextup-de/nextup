@@ -12,7 +12,7 @@ import type { Knowledge } from "@/features/knowledge/types";
 import { loadApprovalConfig } from "./approvals-config";
 import { loadCalendar } from "./calendar";
 import { getDb, type Db } from "./client";
-import { memo } from "./company-memo";
+import { memo, memoBySlug } from "./company-memo";
 import { loadKnowledge } from "./knowledge";
 import { loadCompanyRules, loadMovSinceDay } from "./rules";
 import { loadLoopRules } from "./loop";
@@ -28,7 +28,11 @@ type PersonRow = { id: string; name: string; email: string; role: string; dept: 
 const toPerson = ({ handle, role, ...u }: PersonRow): DemoUser => ({ ...u, role: role as Role, ...(handle ? { handle } : {}) });
 
 export function findCompanyBySlug(slug: string): Promise<CompanyRecord | null> {
-  return memo("tenant", slug, () => getDb().company.findUnique({ where: { slug }, select: RECORD }));
+  return memoBySlug("tenant", slug, async (isOf) => {
+    const row = await getDb().company.findUnique({ where: { slug }, select: RECORD });
+    if (row) isOf(row.id);
+    return row;
+  });
 }
 
 /** Everybody of the company, by name. */
@@ -96,8 +100,9 @@ export async function findCompanyByEmailDomain(email: string): Promise<CompanyRe
  * none, whatever its blob holds.
  */
 export function loadSeed(slug: string): Promise<Seed | null> {
-  return memo("seed", slug, async () => {
+  return memoBySlug("seed", slug, async (isOf) => {
     const row = await companyBySlug(slug, { id: true, seedJson: true, stage: true });
+    if (row) isOf(row.id);
     return row ? companySeed(row) : null;
   });
 }
