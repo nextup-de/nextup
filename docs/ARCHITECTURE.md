@@ -84,6 +84,9 @@ asks the database; layouts, pages and actions check again. The full list of rout
 - **No dead code:** `npm run lint` runs `knip` (`apps/app/knip.ts`) and fails on a file nothing imports and on an
   export nobody imports. Used only in its own file: drop the `export`. Used nowhere: delete it. A file that must stay
   without an importer (a script run by hand, a feature not wired yet) goes into `knip.ts` with a comment saying why.
+- **No code only tests use:** `npm run lint` also runs `scripts/check-test-only.mjs`, the same check without the tests. It
+  fails on a file or an export that only a test imports: delete both, or point the test at the code the product runs. The
+  few that stay are listed in the script with the reason; that list only gets shorter.
 - **No import cycles:** `npm run lint` runs `scripts/check-cycles.mjs` and fails when files import each other round a
   loop (value imports, re-exports and `import()`; `import type` does not count). Break one by moving the shared piece
   down into its own file. The few that stay, in files the check may not change alone, are listed in the script.
