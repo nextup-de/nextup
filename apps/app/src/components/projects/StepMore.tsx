@@ -30,7 +30,8 @@ export function StepMore({ p, s, jira, sd }: { p: ReducedProject; s: Step; jira:
           if (badUrl) return;
           const url = linkUrl.trim();
           const k = linkKey.trim();
-          if (send("project.linked", { url, key: k }, () => act.project.link(p.id, url, systemFrom(url, k), k || undefined, s.id))) { setLinkUrl(""); setLinkKey(""); }
+          const system = systemFrom(url, k);
+          if (send("project.linked", { system, url, key: k }, () => act.project.link(p.id, url, system, k || undefined, s.id))) { setLinkUrl(""); setLinkKey(""); }
         }}>
           <input className={`nh-input ${styles.input} ${styles.grow}`} value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder={t("projects.ticketAddressPlaceholder")} aria-label={t("projects.ticketAddress")} aria-invalid={badUrl ? "true" : undefined} />
           <input className={`nh-input ${styles.input} ${styles.keyInput}`} value={linkKey} onChange={(e) => setLinkKey(e.target.value)} placeholder={t("projects.ticketKeyPlaceholder14")} aria-label={t("projects.ticketKey")} />

@@ -2,7 +2,8 @@
 // segment, so a link that carries the slug answers 404. The page hands in companyPrefix(), never the slug.
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DecisionLog, type DecisionLine } from "@/components/decisions/DecisionLog";
+import { DecisionLog } from "@/components/decisions/DecisionLog";
+import type { DecisionLine } from "@/features/cases/decision-log";
 import { companyPrefix } from "@/features/tenant/urls";
 import { createT } from "@/i18n";
 

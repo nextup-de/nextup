@@ -5,7 +5,7 @@
 Phase additions after REG: see [docs/process/](process/README.md). The event types are declared per area in `apps/app/src/features/cases/events/` (`case`, `project`, `agent`, `approval`, `overload`).
 
 Everything is scoped by company. Today (Phase 1) the only store is
-`src/features/tenant/demo-companies.ts`: `slug, name, mark, anonymousHandles, users[]` with
+`src/features/demo/companies.ts`: `slug, name, mark, anonymousHandles, users[]` with
 users `id, name, email, role (manager|leader|member), dept, handle?`. The TypeScript types live with
 their feature (`src/features/*/types.ts`, the reducer's `Reduced*` types).
 

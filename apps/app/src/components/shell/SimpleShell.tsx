@@ -4,12 +4,12 @@
 // Holds the overlays too (input sheet, toast, dev panel) so every action still works.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { DevPanel } from "@/components/demo/DevPanel";
 import { ProjectsFrame } from "@/components/projects/ProjectsFrame";
 import { useLook, useShell, useShellState } from "@/components/workspace/contexts";
 import { SITE } from "@/config/site";
 import type { NoticeView } from "@/features/notify/notices";
 import { AreaFrame } from "./AreaFrame";
-import { DevPanel } from "./DevPanel";
 import { Ground } from "./Ground";
 import { InputSheet } from "./InputSheet";
 import { MainNav } from "./MainNav";

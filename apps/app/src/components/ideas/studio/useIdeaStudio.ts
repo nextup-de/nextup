@@ -5,7 +5,7 @@
 // in this browser (localDrafts.ts), per person like the database (`owner`). Either way the
 // benchmark comes from the server route -
 // except on the static demo (app/demo), which passes `local`: there nothing leaves the browser, the
-// benchmark runs here and the coach is the demo script (features/ideas/demo-script) or the offline one.
+// benchmark runs here and the coach is its script (raiseScript.ts) or the offline one.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BenchmarkContext, BenchmarkId, BenchmarkPart } from "@/features/ideas/benchmarks";
 import { DEFAULT_PUBLISH_THRESHOLD } from "@/features/ideas/benchmarks";
@@ -13,12 +13,12 @@ import type { KnownCase } from "@/features/evaluate";
 import type { Reply } from "@/features/ideas/replies";
 import type { DraftSummary, DraftView } from "@/features/ideas/drafts";
 import { ideaFromTurns } from "@/features/ideas/coach";
-import { scoreDraft } from "@/features/ideas/drafts";
 import { latestReading, type Reading } from "@/features/ideas/reading";
 import type { Progress, Timings } from "@/features/ideas/progress";
 import type { BrainProposal } from "@/features/routing/brain";
 import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { flights, recoverLost, sendTurn, watching, type Flight } from "@/components/ideas/studio/studioTurn";
+import type { RaiseScript } from "@/components/ideas/raiseScript";
 import { brainProposalAction } from "@/server/actions/brain";
 import { dataOrNull } from "@/lib/action-result";
 import {
@@ -32,10 +32,13 @@ export type Meta = { title?: string; affected?: string[]; attachments?: number }
 export type Sent = "ok" | "failed" | "dropped"; // what became of a message; failed: it was not stored
 export type Recovered = { text: string; first: boolean }; // first: it was the idea itself, so its draft is gone too
 
+/** The static demo's coach, all in this browser: what the benchmark scores against, and the prepared conversation. */
+export type LocalCoach = { bench: BenchmarkContext; script: RaiseScript };
+
 // The evaluation while a message is on its way: what has happened so far, and the phase times this browser expects.
 export type EvalRun = { progress: Progress; timings: Timings };
 
-export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, local: BenchmarkContext | null = null) {
+export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, local: LocalCoach | null = null) {
   const mine = draftScope(slug, owner); // this browser's drafts are their author's alone, as in the database
   const [drafts, setDrafts] = useState<DraftSummary[]>([]);
   const [threshold, setThreshold] = useState(DEFAULT_PUBLISH_THRESHOLD);
@@ -126,26 +129,6 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
     setError, setEvalRun, setSending, setLive, setDraft, setThreshold,
   }, text, meta), [draft, sending, slug, serverMode, local, mine, refresh, load]);
 
-  // The static demo only: prepared turns added to the open draft in one go, each reply scored as if the
-  // conversation had been had one message at a time (the demo controls' "Full conversation").
-  const addScripted = useCallback((steps: readonly { say: string; reply: string }[]) => {
-    if (!local || serverMode || !draft || sending || !steps.length) return;
-    const meta = { affected: draft.affected, attachments: draft.attachments };
-    const history = draft.turns.map(({ role, text }) => ({ role, text }));
-    const added: { role: "user" | "assistant"; text: string; overall?: number }[] = [];
-    let b = scoreDraft({ turns: history, ...meta }, local);
-    for (const s of steps) {
-      history.push({ role: "user", text: s.say });
-      b = scoreDraft({ turns: history, ...meta }, local);
-      history.push({ role: "assistant", text: s.reply });
-      added.push({ role: "user", text: s.say }, { role: "assistant", text: s.reply, overall: b.overall });
-    }
-    localDrafts.addTurns(mine, draft.id, added, { title: draft.title || ideaFromTurns(history).title, overall: b.overall, scores: b.parts });
-    const d = localDrafts.get(mine, draft.id);
-    setDraft(d); setLive(fromView(d));
-    void refresh();
-  }, [local, serverMode, draft, sending, mine, refresh]);
-
   const save = useCallback(async (meta: Meta) => {
     if (!draft) return true;
     const ok = serverMode ? (await saveIdeaDraftAction({ slug, id: draft.id, ...meta })).ok : localDrafts.saveMeta(mine, draft.id, meta);
@@ -184,5 +167,5 @@ export function useIdeaStudio(slug: string, serverMode: boolean, owner: string, 
   }, [draft, slug, serverMode, local, mine, refresh]);
 
   const overall = live?.overall ?? draft?.overall ?? 0;
-  return { drafts, threshold, draft, live, sending, evalRun, error, loaded, overall, recovered, setRecovered, open, startNew, send, addScripted, save, discard, publish, setError };
+  return { drafts, threshold, draft, live, sending, evalRun, error, loaded, overall, recovered, setRecovered, open, startNew, send, save, discard, publish, setError };
 }

@@ -4,7 +4,7 @@ import { meFor } from "@/features/auth/identity";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
 import { reduce, type State } from "@/features/cases/reducer";
-import { ev, logOf, raised, SEATS, SEED, stateOf } from "@/features/projects/project-fixture";
+import { ev, logOf, raised, SEATS, SEED, stateOf } from "../../helpers/project-fixture";
 
 const DAY = 20;
 const by = (userId: string, type: CaseEvent["type"], payload: EventPayload, day = 11): CaseEvent => ({ ...ev(type, userId, "p_one", payload, day), actorUserId: userId });

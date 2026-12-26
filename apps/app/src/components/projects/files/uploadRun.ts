@@ -1,11 +1,11 @@
 // Starting uploads from the page: puts the picked or dropped files in the queue and moves them one after the other
 // through the server actions, or into the demo tree in memory. Calls `landed` once when a batch has finished.
-import { addDemoFile } from "@/features/demo/files-demo";
+import type { SampleFiles } from "@/components/workspace/samples";
 import { cancelUploadAction, startUploadAction, uploadChunkAction, uploadSmallAction } from "@/server/actions/project-files-upload";
 import { CHUNK_SIZE } from "@/features/files/upload-limits";
 import { runUpload, splitRelative, uploadQueue, type UploadSteps } from "@/features/files/upload";
 
-export type UploadContext = { projectId: string; path: string; demo: boolean; by: string; landed: () => void };
+export type UploadContext = { projectId: string; path: string; demo: SampleFiles | null; by: string; landed: () => void };
 type Picked = File & { webkitRelativePath?: string };
 
 const cancelled = new Set<number>();
@@ -38,7 +38,7 @@ export async function startUploads(files: readonly Picked[], ctx: UploadContext)
     if (!item) continue;
     if (ctx.demo) {
       uploadQueue.update(id, { state: "uploading" });
-      addDemoFile(item.path, { name: item.name, size: file.size, by: ctx.by });
+      ctx.demo.add(item.path, { name: item.name, size: file.size, by: ctx.by });
       uploadQueue.update(id, { state: "done", sent: file.size });
       any = true;
       continue;

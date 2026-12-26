@@ -127,6 +127,42 @@ describe("FX4 the token endpoint", () => {
     expect(events.every((e) => e.actorUserId === undefined || e.actorUserId === null)).toBe(true);
   });
 
+  it("hands out nothing of a project a private or custom idea became or joined, however it did", async () => {
+    const seed = await db.company.findUniqueOrThrow({ where: { id: ids.company }, select: { seedJson: true } });
+    const parsed = seed.seedJson as { cases: Record<string, unknown>[]; projects: Record<string, unknown>[] };
+    // Two seed cases a raiser kept private: one the seed's project lists as its source, one whose yes in the history opened a project.
+    const old = (id: string, more: object[]) => ({
+      ...parsed.cases[0], id, linkedIdea: undefined,
+      seedEvents: [{ type: "case.raised", day: -9, actor: "Raiser", payload: { visibility: "private" } }, ...more],
+    });
+    const yes = { type: "case.decided", day: -3, actor: "Desk Lead", payload: { answer: "yes", projectId: "p-seed-yes", lead: "Desk Lead" } };
+    await db.company.update({
+      where: { id: ids.company },
+      data: { seedJson: {
+        ...parsed, cases: [...parsed.cases, old("c-seed-listed", []), old("c-seed-yes", [yes])],
+        projects: [...parsed.projects, { ...parsed.projects[0], id: "p-seed-listed", sources: ["c-seed-listed"], seedEvents: undefined }],
+      } as object },
+    });
+    const put = async (type: string, targetId: string, payload: object, id = crypto.randomUUID()) => {
+      await db.caseEvent.create({ data: { id, companyId: ids.company, day: 0, type, actor: "Desk Lead", targetId, payload } });
+      return id;
+    };
+    const step = { kind: "budget", roleId: null };
+    for (const c of ["c-yes", "c-prov", "c-prov-unnamed"]) await raise(c, { visibility: "private" });
+    await raise("c-prov-custom", { visibility: "custom", seenBy: ["Mate Picked"] });
+    await raise("c-open-prov", { visibility: "everyone" });
+    await put("case.decided", "c-yes", { answer: "yes", projectId: "p-yes" });
+    await put("case.provisional", "c-prov", { answer: "yes", projectId: "p-prov", approvals: [step] });
+    const unnamed = "p_" + (await put("case.provisional", "c-prov-unnamed", { answer: "yes", approvals: [step] }));
+    await put("case.provisional", "c-prov-custom", { answer: "yes", projectId: "p-prov-custom", approvals: [step] });
+    const open = "p_" + (await put("case.provisional", "c-open-prov", { answer: "yes", approvals: [step] }));
+    const closed = ["p-yes", "p-prov", unnamed, "p-prov-custom", "p-seed-listed", "p-seed-yes"];
+    for (const p of [...closed, open]) await put("project.commented", p, { text: "What the private idea is about" });
+    const targets = new Set((await poll()).events.map((e) => e.target));
+    expect(closed.filter((p) => targets.has(p))).toEqual([]);
+    expect(targets.has(open)).toBe(true);
+  });
+
   it("still moves its cursor past what it held back, and counts what it returned", async () => {
     const all = await db.caseEvent.findMany({ where: { companyId: ids.company }, orderBy: { seq: "asc" }, select: { seq: true } });
     const page = await poll();

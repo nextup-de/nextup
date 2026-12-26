@@ -30,6 +30,7 @@ import { loadKnowledge } from "@/lib/db/knowledge";
 import { companyOf, askBrainAgent, type AgentBrainOptions } from "./brain";
 import { agentGateFor } from "./gate";
 import { withCompanyLock } from "./lock";
+import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
 
 const AGENT_ACTOR = "system:agent";
@@ -242,23 +243,16 @@ async function runAgentsOnce(now: Date = new Date(), opts: AgentRunOptions = {})
 
 const intervalMs = () => intervalOf(process.env.AGENT_INTERVAL_MS, AGENT_INTERVAL_MS);
 
-const g = globalThis as unknown as { __nextupAgent?: ReturnType<typeof setInterval>; __nextupAgentBusy?: boolean };
-
-async function tick(): Promise<void> {
-  if (g.__nextupAgentBusy) return;
-  g.__nextupAgentBusy = true;
+async function round(): Promise<void> {
   try {
     await runAgentsOnce();
   } catch (err) {
     console.warn("[agent] run:", err instanceof Error ? err.name : "error");
-  } finally {
-    g.__nextupAgentBusy = false;
   }
 }
 
 /** Start the loop from instrumentation.ts. Idempotent (dev reloads this module); a no-op without a database. */
 export function startAgentRuns(): void {
-  if (!hasDatabase() || g.__nextupAgent) return;
-  g.__nextupAgent = setInterval(() => void tick(), intervalMs());
-  void tick();
+  if (!hasDatabase()) return;
+  startLoop({ key: "__nextupAgent", everyMs: intervalMs(), round });
 }

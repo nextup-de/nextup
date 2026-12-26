@@ -2,7 +2,6 @@
 // the Idea view (IdeaCard.tsx). Pure.
 import { finishTitle } from "@/features/ideas/coach";
 import { splitBody } from "@/features/ideas/brief";
-import { DEMO_CASE } from "@/features/ideas/demo-script";
 import { splitPrompts } from "@/features/ideas/prompts";
 import { splitIdea } from "@/features/ideas/raise";
 import type { Look } from "./PublishPreview";
@@ -22,7 +21,7 @@ export function lookOf(r: RaiseCtx): Look {
   // What the case will say: the demo script's main points, or the idea as the conversation has it - its
   // first paragraph the description, "*Label* text" lines the details, the rest context (without the
   // former receiver, colleague and meeting lines of an older draft).
-  const outgoing = scripted ? DEMO_CASE : { body: idea.body, upside: ev?.payload.upside ?? "" };
+  const outgoing = scripted ?? { body: idea.body, upside: ev?.payload.upside ?? "" };
   const parts = splitBody(outgoing.body);
   // The first message's first paragraph only: idea.text joins later answers with a single newline, so its first
   // paragraph would swallow them and the context below would say them a second time.

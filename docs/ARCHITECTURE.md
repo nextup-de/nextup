@@ -19,6 +19,7 @@ src/server/actions server actions: validate (zod) -> session + role -> features/
 src/server/read-models  reads that combine queries with feature logic (dashboard, pilot report, ...).
 src/lib/           infrastructure: db client, utils. lib/db holds the queries; a read that needs feature logic
                    goes to server/read-models. Outside lib/db only small helpers: no server action, no feature flow.
+                   What a browser keeps per company: browser-prefs.ts (preferences), local-log.ts (event log).
 src/config/        roles, nav, site constants. Data, not code - most product rules live here as tables.
 src/styles/        design tokens (CSS variables).
 ```
@@ -32,11 +33,13 @@ server         ->  features, lib              (server/actions may use the rest o
 features       ->  lib outside lib/db         (no React, no Next)
 lib            ->  a feature file that brings no other code with it: a types.ts, constants, a small helper
 everything     ->  config, types, styles
+the demo       ->  the product, never back    (app/demo, components/demo, features/demo)
 ```
 
 `npm run lint` runs `scripts/check-layers.mjs` and fails on an import against it, `import type` included. A read that
 needs feature logic goes to `server/read-models`; a shape that a feature shares with the database goes to the
-feature's `types.ts`. What still breaks a rule is listed in the script with the reason, by file; that list only gets shorter.
+feature's `types.ts`. A screen that shows sample content takes it from the workspace (`components/workspace/samples.ts`);
+a page or server file that runs without a database takes it from `server/sample-company.ts`. What still breaks a rule is listed in the script with the reason, by file; that list only gets shorter.
 
 This keeps the domain testable with plain vitest and portable if the framework ever changes.
 
@@ -109,7 +112,19 @@ canonical model and the connector interfaces; nothing in the app imports it yet)
 extended, never broken; see `packages/contracts/README.md`. Architecture decisions are recorded in `docs/adr/`
 (index: `docs/adr/README.md`).
 
-## Where the demo went
+## The demo
+
+The click-through demo and the dev panel live in three folders, and nothing of them anywhere else:
+
+- `app/demo/` its routes, on the app's own pages.
+- `components/demo/` its frame (`StaticDemo`), the dev panel and the demo controls, the raise page with its script
+  (`DemoRaise`), and `workspace.ts`, the one file `WorkspaceProvider` takes the demo's parts from.
+- `features/demo/` its content: the acme company, the sample data, the script, Musterwerk's working day.
+
+The product knows none of it; `scripts/check-layers.mjs` lists the few files that may import it, with the reason. The
+ids of sample data (`lib/utils/sample-id.ts`) and what a browser remembers (`lib/browser-prefs.ts`) are the product's.
+
+### The old static dashboard
 
 The old static dashboard (`legacy/demo/`) was ported and then deleted on 23 Sep 2026. Its
 `js/data.js` became `prisma/seed`, `js/store.js` became `features/cases/reducer.ts` and

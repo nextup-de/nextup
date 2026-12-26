@@ -117,7 +117,7 @@ export type Seed = {
   spend: SpendRule | null; // filled from the CompanyRule table by companySeed(), never from seedJson
   postAs?: PostAs; // who a member's raise is preselected as (CompanyRule "posting"); missing = the handle
   stall: Stall[]; ledger: Ledger; metrics: Metrics; views: Record<string, ViewCopy>;
-  briefs?: Record<string, WrittenBrief>; // written AI briefs per idea id, instead of features/ideas/brief-demo (the static demo's renamed copy)
+  briefs?: Record<string, WrittenBrief>; // written AI briefs per idea id, instead of features/demo/briefs (the static demo's renamed copy)
   projects?: SeedProject[]; // accepted ideas being worked on, in every state (features/projects)
   clock: ClockSpec; // demo = the simulated day; set by companySeed() from the stage and the calendar, never from seedJson
   approvals?: ApprovalConfig; // the company's review and approval settings from the CompanyRule rows, set by companySeed(); missing = the empty config (the demo)

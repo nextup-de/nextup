@@ -6,7 +6,7 @@
 // page shares, so they cost no extra read.
 import type { Metadata } from "next";
 import Image from "next/image";
-import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
+import { DEMO_COMPANIES } from "@/server/sample-company";
 import { dashboardUrl, landingUrl, singleCompany } from "@/features/tenant/urls";
 import { getLocale, getT } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";

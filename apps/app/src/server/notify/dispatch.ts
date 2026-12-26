@@ -19,12 +19,13 @@ import { companySeed } from "@/lib/db/companies";
 import { getDb } from "@/lib/db/client";
 import { dateOfCompanyDay, companyDay } from "@/lib/db/events";
 import { getIntegration } from "@/lib/db/integrations";
+import { releaseCompanyLease, takeCompanyLease } from "@/lib/db/lease";
 import { prefsOf } from "@/lib/db/notify-prefs";
 import { byId, readAll } from "@/lib/db/paged";
 import { teamsUserIds } from "@/lib/db/teams";
 import { TEAMS_SYSTEM, teamsApp } from "@/features/teams/config";
 import { companyBaseUrl } from "@/server/case-notice";
-import { LIFE_SOURCE } from "@/features/demo/life/plan";
+import { LIFE_SOURCE } from "@/lib/utils/life-source";
 
 /** A run that dies without releasing loses its lease after this. */
 const LEASE_MS = 5 * 60_000;
@@ -40,14 +41,6 @@ async function ensureCursor(companyId: string): Promise<void> {
   if (await db.notifyCursor.findUnique({ where: { companyId }, select: { companyId: true } })) return;
   const newest = await db.caseEvent.aggregate({ where: { companyId }, _max: { seq: true } });
   await db.notifyCursor.createMany({ data: [{ companyId, seq: newest._max.seq ?? 0 }], skipDuplicates: true });
-}
-
-async function claim(companyId: string, now: Date): Promise<boolean> {
-  const r = await getDb().notifyCursor.updateMany({
-    where: { companyId, OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }] },
-    data: { leaseUntil: new Date(now.getTime() + LEASE_MS), lastRunAt: now },
-  });
-  return r.count === 1;
 }
 
 /** One company's run, lease already held. Returns what it planned. */
@@ -143,7 +136,7 @@ export async function dispatchOnce(now: Date = new Date()): Promise<DispatchCoun
   for (const company of companies) {
     try {
       await ensureCursor(company.id);
-      if (!(await claim(company.id, now))) {
+      if (!(await takeCompanyLease(db.notifyCursor, company.id, LEASE_MS, now))) {
         count.skipped++;
         continue;
       }
@@ -159,7 +152,7 @@ export async function dispatchOnce(now: Date = new Date()): Promise<DispatchCoun
         await db.notifyCursor.updateMany({ where: { companyId: company.id }, data: { lastError: why.slice(0, MAX_ERROR) || "failed" } });
       } finally {
         // sequential: the company's own lease row, held by this run
-        await db.notifyCursor.updateMany({ where: { companyId: company.id }, data: { leaseUntil: null } }).catch(() => undefined);
+        await releaseCompanyLease(db.notifyCursor, company.id).catch(() => undefined);
       }
     } catch (e) {
       console.warn(`[notify] ${company.slug}: ${e instanceof Error ? e.message : String(e)}`);

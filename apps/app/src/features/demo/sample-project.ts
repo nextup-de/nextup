@@ -4,7 +4,7 @@
 import type { EventPayload } from "@/features/cases/events";
 import type { AppEventType } from "@/features/cases/persist";
 import { acceptPayload } from "@/features/projects/accept";
-import { SAMPLE_PREFIX } from "./sample-data";
+import { SAMPLE_PREFIX } from "@/lib/utils/sample-id";
 
 const ADDED_SAMPLE_PREFIX = SAMPLE_PREFIX + "add-";
 

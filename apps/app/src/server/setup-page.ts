@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import type { CompanyForm as CompanyValues } from "@/features/settings/company-forms";
 import type { Knowledge } from "@/features/knowledge";
 import type { MemberOption } from "@/features/settings/types";
-import { SAMPLE_COMPANY, SAMPLE_FREE_SEATS, SAMPLE_KNOWLEDGE, SAMPLE_ME, SAMPLE_MEMBER_ROWS, SAMPLE_MEMBERS } from "@/features/settings/demo";
+import { SAMPLE_COMPANY, SAMPLE_FREE_SEATS, SAMPLE_KNOWLEDGE, SAMPLE_ME, SAMPLE_MEMBER_ROWS, SAMPLE_MEMBERS } from "@/server/sample-company";
 import { setupStep, type SetupStep } from "@/features/settings/sections";
 import { setupDoneFacts, type SetupDoneFacts } from "@/features/settings/setup-done";
 import { DEFAULT_CALENDAR } from "@/features/clock";

@@ -4,7 +4,7 @@ import { meFor } from "@/features/auth/identity";
 import type { CaseEvent } from "@/features/cases/events";
 import { STEP_REMIND_DAYS } from "@/features/cases/steps";
 import { stepItems } from "@/features/inbox/sources/steps";
-import { ev, raised, SEATS, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, SEATS, stateOf } from "../../../helpers/project-fixture";
 
 const DAY = 20;
 const step = (id: string, kind: string, to: string, day = 12): CaseEvent =>

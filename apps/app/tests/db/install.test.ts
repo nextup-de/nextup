@@ -198,7 +198,7 @@ describe("Q8.1 the first person on a closed company comes from Entra", () => {
 
 describe("Q8.6 the hand-over on /admin/setup", () => {
   let companyId = "";
-  const as = (via: "entra" | "stack-admin" | "support") => jar.set(ADMIN_COOKIE, signAdmin(Math.floor(Date.now() / 1000) + 3600, SECRET, "Kim", false, via));
+  const as = (via: "entra" | "stack-admin", uid?: string) => jar.set(ADMIN_COOKIE, signAdmin(Math.floor(Date.now() / 1000) + 3600, SECRET, "Kim", false, via, uid));
   const server = async () => (await loadConsoleSetupOverview({ companyId, slug: SLUG })).phases?.find((p) => p.key === "server");
 
   beforeEach(async () => {
@@ -217,7 +217,8 @@ describe("Q8.6 the hand-over on /admin/setup", () => {
   });
 
   it("is confirmed once by IT, and shows when and how", async () => {
-    as("stack-admin");
+    const kim = await db.user.create({ data: { companyId, name: "Kim", email: "kim@stack-admin.example", role: "manager", isStackAdmin: true } });
+    as("stack-admin", kim.id);
     expect((await server())?.status).toBe("done");
     const first = await confirmHandOverAction();
     expect(first.ok).toBe(true);

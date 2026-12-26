@@ -300,12 +300,19 @@ case "$action" in
     [[ "$tag" =~ ^[0-9a-f]{7}$ ]] || { echo "stage: a 7-char commit sha" >&2; exit 2; }
     take_lock
     echo "$(date -u +%FT%TZ) stage $tag by ${by%% *}" >> "$log"
-    pull_images "sha-$tag" || { echo "$(date -u +%FT%TZ) stage $tag failed: no images" >> "$log"; exit 1; }
+    # Asked before the pull: with staging stopped, every merge to main left ~3 GB of images that nobody pruned (24 Dec: disk full).
+    if ! grep -q ' main$' < <(stacks); then
+      echo "!! no main-track stack is running - nothing pulled, nothing staged (RUNBOOK, \"Staging and the release track\")"
+      echo "$(date -u +%FT%TZ) stage $tag failed: no main-track stack" >> "$log"
+      prune_images; exit 1
+    fi
+    pull_images "sha-$tag" || { echo "$(date -u +%FT%TZ) stage $tag failed: no images" >> "$log"; prune_images; exit 1; }
     failed=0
     move_main_track "$tag" || failed=1
     if [ "$moved" -eq 0 ]; then
       echo "!! no main-track stack is installed - nothing staged (RUNBOOK, \"Staging and the release track\")"
-      echo "$(date -u +%FT%TZ) stage $tag failed: no main-track stack" >> "$log"; exit 1
+      echo "$(date -u +%FT%TZ) stage $tag failed: no main-track stack" >> "$log"
+      prune_images; exit 1
     fi
     prune_images
     [ "$failed" -eq 0 ] && note "$staged_list" "$tag"

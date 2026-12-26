@@ -28,6 +28,11 @@ Set in `stack/compose.yml`, service `db` (`command`). Image and volumes are unch
 | `max_connections` | 100 | The app pool (`DATABASE_POOL_MAX`, default 10) plus migrate, backup and 10 spare, with room for a second app instance. Instances times pool size must stay under this. |
 | `random_page_cost` | 1.1 | SSD: random reads cost almost what sequential ones do. |
 
+**Demo stacks on a shared machine** (`--behind-proxy`, stage `demo`) get `DB_SHARED_BUFFERS=64MB` and `DB_EFFECTIVE_CACHE=256MB` in their
+`.env`; `install.sh` adds the two lines once, also to an existing stack at its next release. Their data is about 10 MB, and Postgres
+pays for the size of the cache, not only for its use: idle, one database takes 130 MB with 4 GB, 44 MB with 256 MB and 27 MB with
+64 MB (postgres:17.11, 26 Dec 2026). To give one stack another size, change the lines in its `.env` and run `ctl.sh <slug> up -d`.
+
 There is no connection pooler (G-240, VIS). `stack/tests/postgres-settings.test.sh` checks the values in a running
 container and that `max_connections` covers the pool.
 

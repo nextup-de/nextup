@@ -14,7 +14,7 @@
 // goes into acme's seedJson, its structure, goals and rules into the tables (D5), and it creates that company's people from the demo table - each with a personal login
 // code (printed once). Set SEED_NEW_CODES=true to replace codes people already have.
 import { generateLoginCode, hashLoginCode } from "../src/features/auth/login-code";
-import { DEMO_COMPANIES } from "../src/features/tenant/demo-companies";
+import { DEMO_COMPANIES } from "../src/features/demo/companies";
 import type { DemoCompany } from "../src/features/tenant/types";
 import { seedTemplate } from "../src/features/demo";
 import { toSeedJson, contentOnly } from "../src/features/company/parse";

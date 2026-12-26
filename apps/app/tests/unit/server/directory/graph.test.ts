@@ -38,6 +38,13 @@ describe("DIR Graph directory", () => {
     expect(body.get("client_id")).toBe("client-id");
   });
 
+  it("gives every request a time limit, so one that hangs cannot hold up the sync loop", async () => {
+    const s = serve();
+    await graphDirectory({ tenantId: TENANT, app: APP, fetch: s.fetch }).delta({ companyId: "c", cursor: null });
+    expect(s.calls).toHaveLength(2);
+    for (const call of s.calls) expect(call.init?.signal, call.url).toBeInstanceOf(AbortSignal);
+  });
+
   it("pages through a full round and exposes the deltaLink", async () => {
     const s = serve();
     const src = graphDirectory({ tenantId: TENANT, app: APP, fetch: s.fetch });

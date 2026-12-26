@@ -11,7 +11,7 @@ const NO_GUARD_ALLOWED: Record<string, string> = {
   "src/app/admin/admin.module.css": "short state transitions, no reduced-motion rule",
   "src/components/settings/settings.module.css": "short state transitions, no reduced-motion rule",
   "src/components/settings/OrgEditor.module.css": "one short transition, no reduced-motion rule",
-  "src/components/shell/DemoControls.module.css": "one short transition, no reduced-motion rule",
+  "src/components/demo/DemoControls.module.css": "one short transition, no reduced-motion rule",
   "src/components/projects/Projects.module.css": "keyframe animation and transitions, no reduced-motion rule",
   "src/components/admin/connectors/Connectors.module.css": "short state transitions, no reduced-motion rule",
   "src/components/profile/NotifySettings.module.css": "short state transitions, no reduced-motion rule",

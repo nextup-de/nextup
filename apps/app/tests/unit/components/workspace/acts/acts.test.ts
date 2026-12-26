@@ -7,12 +7,12 @@ import { projectActs } from "@/components/workspace/acts/project-acts";
 import type { EventLog, EventPayload } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { Seed } from "@/features/company/types";
-import { SAMPLE_PREFIX } from "@/features/demo/sample-data";
+import { SAMPLE_PREFIX } from "@/lib/utils/sample-id";
 import { DEMO_JIRA_KEY, DEMO_JIRA_SITE } from "@/features/projects/views";
 
 // The local-mode affect writes through updateLog: record the log it would store instead of touching localStorage.
 const stored = vi.hoisted(() => ({ calls: [] as { slug: string; next: unknown }[], before: { events: [] as unknown[], day: 0 } }));
-vi.mock("@/lib/demo-log", () => ({
+vi.mock("@/lib/local-log", () => ({
   updateLog: (slug: string, fn: (prev: typeof stored.before) => unknown) => { stored.calls.push({ slug, next: fn(stored.before) }); },
 }));
 

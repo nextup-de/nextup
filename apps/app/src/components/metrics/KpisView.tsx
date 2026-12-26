@@ -6,11 +6,11 @@
 import { useState, useTransition } from "react";
 import { Banner, DeptChip, Fold, PageHeader, SectionCard } from "@/components/ui/elements";
 import { useShell, useWorkspace } from "@/components/workspace/contexts";
-import { SAMPLE_KPIS } from "@/features/demo/sample-data";
 import { useLocale, useT } from "@/i18n/client";
 import type { KpisData, KpiPeriodKind } from "@/features/metrics/types";
 import { exportKpisCsvAction, loadKpisAction } from "@/server/actions/kpis";
 import { kpiView } from "@/features/metrics/kpi-view";
+import { downloadCsv } from "@/lib/utils/download-csv";
 import styles from "./KpisView.module.css";
 
 const PERIODS = [
@@ -19,23 +19,14 @@ const PERIODS = [
   ["golive", "kpis.periodGolive"],
 ] as const;
 
-function download(name: string, body: string) {
-  const url = URL.createObjectURL(new Blob(["﻿" + body], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 export function KpisView({ slug, initial }: { slug: string; initial: KpisData }) {
   const t = useT();
   const locale = useLocale();
-  const { sampleData, serverMode } = useWorkspace();
+  const { sampleData, samples, serverMode } = useWorkspace();
   const { showToast } = useShell();
   const [served, setData] = useState<KpisData>(initial);
   // The Demo data switch: sample figures, in this browser only.
-  const data: KpisData = sampleData ? { ...served, available: true, zi: SAMPLE_KPIS, projectsOn: true, baselineSource: "counted", fromDate: null, toDate: null } : served;
+  const data: KpisData = sampleData ? { ...served, available: true, zi: samples.kpis, projectsOn: true, baselineSource: "counted", fromDate: null, toDate: null } : served;
   const [error, setError] = useState<"load" | "export" | null>(null);
   const [pending, start] = useTransition();
   const view = kpiView(data.zi, t, data.projectsOn, locale);
@@ -57,7 +48,7 @@ export function KpisView({ slug, initial }: { slug: string; initial: KpisData })
       if (!r.ok) setError("export");
       else {
         setError(null);
-        download(r.data.name, r.data.body);
+        downloadCsv(r.data.name, r.data.body);
       }
     });
 

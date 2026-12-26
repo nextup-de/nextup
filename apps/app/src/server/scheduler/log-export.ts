@@ -8,6 +8,7 @@ import { hasDatabase } from "@/lib/db/client";
 import { companiesWithIntegrationOn } from "@/lib/db/integrations";
 import { LOGSINK, logSinkFor } from "@/server/logsink";
 import { toLogRecord } from "@/server/logsink/record";
+import { startLoop } from "@/server/loop";
 
 const LEASE_MS = 120_000;
 const BATCH = 500;
@@ -61,21 +62,8 @@ export async function runLogExportOnce(now: Date = new Date()): Promise<ExportRe
   return out;
 }
 
-const g = globalThis as unknown as { __nextupLogExport?: ReturnType<typeof setInterval>; __nextupLogExportBusy?: boolean };
-
-async function tick(): Promise<void> {
-  if (g.__nextupLogExportBusy) return;
-  g.__nextupLogExportBusy = true;
-  try {
-    await runLogExportOnce();
-  } finally {
-    g.__nextupLogExportBusy = false;
-  }
-}
-
 /** Start the loop from instrumentation.ts. Idempotent; a no-op without a database. */
 export function startLogExport(): void {
-  if (!hasDatabase() || g.__nextupLogExport) return;
-  g.__nextupLogExport = setInterval(() => void tick(), INTERVAL_MS);
-  void tick();
+  if (!hasDatabase()) return;
+  startLoop({ key: "__nextupLogExport", everyMs: INTERVAL_MS, round: () => runLogExportOnce() });
 }
