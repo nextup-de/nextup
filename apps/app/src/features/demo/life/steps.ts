@@ -96,7 +96,7 @@ export function stepsDay(c: ReducedCase, state: State, owner: LifePerson, ctx: D
   if (blocked === null && missingRuleApprovals(c, state).length === 0) at(`${c.id}:s${round}:yes`, "case.decided", owner, c.id, yesPayload(yes()));
 }
 
-/** The desk's yes that opens the draft (as the yes sheet sends it, features/projects/accept.ts). */
+/** The desk's yes that opens the draft (as the yes sheet sends it, features/cases/accept.ts). */
 export const yesPayload = (yes: DeskYes): EventPayload => ({ answer: "yes", draft: true, projectId: yes.projectId, lead: yes.lead.name, leadUserId: yes.lead.id, title: yes.title, raiserNote: yes.raiserNote });
 
 /** A rejected idea of the simulation: its raiser waits two to four days, adds to it and sends it again; a second reject stays. */

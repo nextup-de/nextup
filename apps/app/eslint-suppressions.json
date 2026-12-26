@@ -3424,11 +3424,6 @@
       "count": 1
     }
   },
-  "src/features/projects/brain.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/features/projects/calendar-view.ts": {
     "max-len": {
       "count": 1

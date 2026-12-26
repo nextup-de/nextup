@@ -4,7 +4,7 @@ import { appendEvent, newId, type EventPayload } from "@/features/cases/events";
 import { handPayload } from "@/features/cases/hand";
 import { affectedOn, followedBy } from "@/features/cases/selectors";
 import { isSampleId, SAMPLE_PREFIX } from "@/lib/utils/sample-id";
-import { acceptPayload } from "@/features/projects/accept";
+import { acceptPayload } from "@/features/cases/accept";
 import type { AcceptPerson } from "@/features/cases/events/case";
 import { updateLog } from "@/lib/local-log";
 import type { AppendOutcome } from "@/server/actions/events";
@@ -34,7 +34,7 @@ export type CaseActs = {
   invite: (caseId: string, invited: string[], invitedUserIds: string[]) => void;
   revise: (caseId: string, body: string, title?: string, overall?: number) => void;
   checkin: (caseId: string, next: "round" | "decide", open: string[], note: string) => void;
-  // "Yes, do it" that opens a draft (features/projects/accept) - or adds the idea to the open project `join`.
+  // "Yes, do it" that opens a draft (features/cases/accept) - or adds the idea to the open project `join`.
   // The deciding person, the case title and a new project id are filled in here. Returns the project id.
   accept: (caseId: string, p: { lead?: AcceptPerson; join?: string; raiserNote?: string }) => string;
   // The reasoned no: thin wrappers, the sheets build the payloads (features/cases/no.ts, hand.ts).
