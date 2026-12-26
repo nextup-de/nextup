@@ -1712,16 +1712,6 @@
       "count": 1
     }
   },
-  "src/components/projects/requests/builder/FormBuilder.tsx": {
-    "max-len": {
-      "count": 10
-    }
-  },
-  "src/components/projects/requests/builder/Question.tsx": {
-    "max-len": {
-      "count": 8
-    }
-  },
   "src/components/projects/requests/inbox/FormsPanel.tsx": {
     "max-len": {
       "count": 1
@@ -3475,14 +3465,6 @@
   "src/features/projects/finish.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/projects/form-builder.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 8
     }
   },
   "src/features/projects/handlers/draft.ts": {

@@ -71,7 +71,7 @@ export type Milestone = {
 type MilestoneTombstone = { id: string; title: string; external: MilestoneExternal | null; day: number };
 
 /** A question of a form as saved. `options` only for a choice. */
-export type FormFieldKind = "short" | "long" | "choice" | "date";
+type FormFieldKind = "short" | "long" | "choice" | "date";
 export type FormField = { id: string; kind: FormFieldKind; label: string; required: boolean; options?: string[] };
 export type FormFieldInput = FormField;
 /** A form the team publishes; every save counts `rev` up and keeps that revision's fields, so an answer reads with the questions it was given on. */
