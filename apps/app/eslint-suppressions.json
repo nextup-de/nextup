@@ -4118,17 +4118,12 @@
       "count": 1
     }
   },
-  "src/server/jira-sync.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/server/jira/attachments.ts": {
     "complexity": {
       "count": 1
     },
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/server/jira/dc.ts": {
