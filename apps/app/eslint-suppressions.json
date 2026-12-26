@@ -653,6 +653,11 @@
       "count": 1
     }
   },
+  "src/components/files/IdeaFilesView.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
   "src/components/floor/FloorKeypad.tsx": {
     "max-len": {
       "count": 2
@@ -1048,11 +1053,6 @@
       "count": 3
     }
   },
-  "src/components/projects/CustomPageView.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/components/projects/DueBadge.tsx": {
     "max-len": {
       "count": 1
@@ -1083,11 +1083,6 @@
       "count": 3
     }
   },
-  "src/components/projects/PageChecklist.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/components/projects/PageLayer.tsx": {
     "complexity": {
       "count": 1
@@ -1099,11 +1094,6 @@
   "src/components/projects/PageMenu.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/projects/PageTable.tsx": {
-    "max-len": {
-      "count": 3
     }
   },
   "src/components/projects/ProjectBoard.tsx": {
@@ -1472,11 +1462,6 @@
       "count": 3
     }
   },
-  "src/components/projects/files/IdeaFilesView.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/components/projects/files/JiraAttachments.tsx": {
     "max-len": {
       "count": 3
@@ -1681,11 +1666,6 @@
       "count": 4
     }
   },
-  "src/components/projects/projectPagesPreview.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/projects/requests/answer/AnswerPage.tsx": {
     "max-len": {
       "count": 8
@@ -1746,7 +1726,7 @@
   },
   "src/components/projects/sidebarIcons.tsx": {
     "max-len": {
-      "count": 6
+      "count": 2
     }
   },
   "src/components/projects/steps/CreateStepDialog.tsx": {
@@ -2501,6 +2481,31 @@
     }
   },
   "src/components/shell/useNavSearch.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/team-pages/CustomPageView.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/team-pages/PageChecklist.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/team-pages/PageGlyph.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/team-pages/PageTable.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/team-pages/projectPagesPreview.ts": {
     "max-len": {
       "count": 1
     }

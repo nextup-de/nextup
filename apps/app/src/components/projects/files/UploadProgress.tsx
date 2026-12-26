@@ -4,7 +4,7 @@ import { cancelUpload } from "@/components/projects/files/uploadRun";
 import { uploadQueue } from "@/features/files/upload";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
-import { formatSize } from "./FileList";
+import { formatSize } from "@/components/files/fileWords";
 import type { FilesPartProps } from "./types";
 import styles from "./Upload.module.css";
 

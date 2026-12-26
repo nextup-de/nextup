@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { linkedSteps } from "@/features/files/view";
 import { useLocale, useT } from "@/i18n/client";
-import { changedText, formatSize } from "./FileList";
-import { FileIcon } from "./FileIcon";
+import { formatSize } from "@/components/files/fileWords";
+import { changedText } from "./FileList";
+import { FileIcon } from "@/components/files/FileIcon";
 import type { FilesPartProps } from "./types";
-import styles from "./List.module.css";
+import styles from "@/components/files/List.module.css";
 
 /** The same rows as tiles: the folders as a strip, the files as cards with a big icon. */
 export function FileGrid({ state, actions }: FilesPartProps) {

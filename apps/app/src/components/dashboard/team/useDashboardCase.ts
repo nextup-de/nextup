@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDemoTools, useLook } from "@/components/workspace/contexts";
 import { useIdInUrl, useUrlId } from "@/lib/use-url-id";
-import { ideaPagesId, useProjectPages } from "@/components/projects/projectPagesPreview";
+import { ideaPagesId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
 import { isOpenDraft, onDraft, visibleProjectsFor } from "@/features/projects/views";
 import { idViewerOf } from "@/components/projects/parts";
 import { useIdeaEdits } from "./ideaEditsPreview";
