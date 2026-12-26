@@ -34,13 +34,11 @@
 //          done   {text, overall}
 //          error  {message}
 import { z } from "zod";
-import { findTenant, peopleOf, type Tenant } from "@/server/tenant";
-import { getViewerFor, type Viewer } from "@/features/auth/session";
+import { peopleOf, type Tenant } from "@/server/tenant";
+import type { Viewer } from "@/features/auth/session";
 import type { Locale } from "@/i18n";
 import { getLocale } from "@/i18n/server";
 import { assist } from "@/features/assist";
-import { aiGate } from "@/features/ai/gate";
-import { aiSettings } from "@/features/ai/settings";
 import { stripTags } from "@/features/assist/check";
 import { companyBrief, hasKnowledge, rowsFromSeed, type Knowledge } from "@/features/knowledge";
 import { DEFAULT_PUBLISH_THRESHOLD, deltas, type Benchmark, type BenchmarkContext } from "@/features/ideas/benchmarks";
@@ -50,19 +48,16 @@ import { withoutSkipped } from "@/features/ideas/raise";
 import { MAX_TURN, MAX_TURNS, scoreDraft } from "@/features/ideas/drafts";
 import { newestReading, overallDelta, readingBrief, readingReply, type Reading } from "@/features/ideas/reading";
 import { suggestReplies } from "@/features/ideas/replies";
-import { hasDatabase } from "@/lib/db/client";
-import { loadAssistSettings, type AssistSettings } from "@/lib/db/assist";
-import { loadAiSettings, type LoadedAi } from "@/lib/db/ai";
-import { loadAiBudget } from "@/lib/db/ai-usage";
+import type { AssistSettings } from "@/lib/db/assist";
 import { recordAiCall } from "@/server/ai/record-call";
 import { addTurns, loadPublishThreshold } from "@/lib/db/ideas";
 import { getDraft } from "@/server/read-models/idea-draft";
 import { loadKnowledge, loadProfile } from "@/lib/db/knowledge";
 import { searchDocumentsFor } from "@/server/assist-search";
 import { benchmarksOf, loadIdeaCompany, type IdeaCompany } from "@/server/ideas";
-import { BODY_MAX, readJson } from "@/server/request-body";
-import { clientKey, throttle } from "@/server/throttle";
+import { BODY_MAX } from "@/server/request-body";
 import { streamingFor } from "@/server/ai";
+import { answersFor, askedOf, eventStream, json, type Send } from "@/server/ai/assistant-route";
 import { DEFAULT_CEILING } from "@/features/assist/classify";
 import { policyFor } from "@/config/stages";
 import { askBrainCoach, askBrainRead, brainConfigured } from "@/server/brain";
@@ -83,11 +78,7 @@ const Body = z.object({
   skip: z.array(z.string().min(1).max(300)).max(20).default([]),
 });
 
-const json = (body: Record<string, unknown>, status: number) => Response.json(body, { status });
-const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-
 type Input = z.infer<typeof Body>;
-type Send = (event: string, data: unknown) => void;
 
 /** The idea as it stands before this message: the stored draft in server mode, what the browser sent in the local demo. */
 type Before = { before: Turn[]; affected: string[]; attachments: number; threshold: number; previous: Reading | null };
@@ -109,11 +100,7 @@ async function ideaBefore(viewer: Viewer | null, body: Input): Promise<Before | 
 
 /** Who may coach: a model only where the assistant is allowed to answer for this company, with its audit trail; the brain per its gate. */
 async function coaches(tenant: Tenant, viewer: Viewer | null) {
-  const settings = viewer ? await loadAssistSettings(viewer.companyId) : null;
-  const stage = tenant.stage ?? "demo";
-  const ai: LoadedAi = viewer ? await loadAiSettings(viewer.companyId, stage) : { settings: aiSettings(null, process.env, stage), key: null };
-  const budget = viewer ? await loadAiBudget(viewer.companyId) : null;
-  const gate = aiGate({ stage, hasDatabase: viewer !== null, settings: ai.settings, dpaSignedAt: settings?.dpaSignedAt ?? null, purpose: "coach", assistantOn: settings?.enabled ?? false, aiRouting: false, budget, stackBrain: brainConfigured() });
+  const { settings, ai, gate } = await answersFor(tenant, viewer, "coach");
   const useModel = viewer !== null && settings !== null && settings.enabled && gate.on && gate.settings.choice !== "mock" && gate.settings.choice !== "off";
   // The company's switch in /admin/knowledge turns the brain off. Real people (a real stage) need a
   // database and the switch on, like the assistant's gate.
@@ -227,21 +214,12 @@ async function runTurn(t: TurnRun, send: Send, signal: AbortSignal) {
 
 export async function POST(request: Request, { params }: Ctx) {
   const { company } = await params;
-  const tenant = await findTenant(company);
-  if (!tenant) return json({ error: "Unknown company." }, 404);
-
-  const viewer = hasDatabase() ? await getViewerFor(tenant.slug) : null;
-  if (hasDatabase() && process.env.AUTH_SECRET && !viewer) return json({ error: "Sign in first." }, 401);
-
-  const who = viewer?.userId ?? (await clientKey());
-  const slow = (await throttle("ideaTurn", tenant.slug + ":" + who)) ?? (await throttle("ideaTurnAll", tenant.slug));
-  if (slow) return json({ error: slow }, 429);
-
-  const sent = await readJson(request, BODY_MAX.ideaTurn);
-  if (!sent.ok && sent.reason === "too-large") return json({ error: "This message is too long." }, 413);
-  const parsed = Body.safeParse(sent.ok ? sent.value : null);
-  if (!parsed.success) return json({ error: "Write a few words about the idea." }, 400);
-  const body = parsed.data;
+  const asked = await askedOf(request, company, {
+    tries: ["ideaTurn", "ideaTurnAll"], maxBytes: BODY_MAX.ideaTurn, shape: Body,
+    says: { tooLong: "This message is too long.", unreadable: "Write a few words about the idea." },
+  });
+  if (asked instanceof Response) return asked;
+  const { tenant, viewer, body } = asked;
 
   const was = await ideaBefore(viewer, body);
   if (was instanceof Response) return was;
@@ -260,25 +238,6 @@ export async function POST(request: Request, { params }: Ctx) {
   const replies = suggestReplies({ text: ideaFromTurns(after).text, affected, attachments }, now, ctx, locale);
   const run: TurnRun = { ...was, ...(await coaches(tenant, viewer)), tenant, viewer, body, locale, company: ideaCompany, ctx, after, prev, now, askNow, brief, replies };
 
-  const encoder = new TextEncoder();
-  const left = new AbortController(); // the author is gone: no more model calls and nothing more to send
-  const signal = AbortSignal.any([request.signal, left.signal]);
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const send = (event: string, data: unknown) => { if (!signal.aborted) controller.enqueue(encoder.encode(sse(event, data))); };
-      try {
-        await runTurn(run, send, signal);
-      } catch (err) {
-        console.error("[ideas]", tenant.slug, err instanceof Error ? err.message : err);
-        send("error", { message: "The coach could not answer just now. Your idea is still here." });
-      } finally {
-        if (!left.signal.aborted) controller.close();
-      }
-    },
-    cancel() { left.abort(); },
-  });
-
-  return new Response(stream, {
-    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" },
-  });
+  const stream = { log: "[ideas]", slug: tenant.slug, failed: "The coach could not answer just now. Your idea is still here." };
+  return eventStream(request, stream, (send, signal) => runTurn(run, send, signal));
 }

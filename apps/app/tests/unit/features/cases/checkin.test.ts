@@ -1,10 +1,10 @@
-// What the app sends the brain after a decision (features/projects/brain.ts): the round's comments with
+// What the app sends the brain after a decision (features/cases/checkin.ts): the round's comments with
 // roles instead of names, clipped to the brain's limits.
 import { describe, expect, it } from "vitest";
 import type { CaseEvent, CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { reduce, type ReduceSeed } from "@/features/cases/reducer";
 import { CASES, IDEAS, PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import { checkinRequest, roundSaid } from "@/features/projects/brain";
+import { checkinRequest, roundSaid } from "@/features/cases/checkin";
 
 const SEED: ReduceSeed = { cases: CASES, ideas: IDEAS, problems: PROBLEMS, routes: ROUTES, promiseDays: PROMISE_DAYS };
 let n = 0;

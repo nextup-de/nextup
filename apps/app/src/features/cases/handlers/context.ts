@@ -8,7 +8,7 @@ import type { Route } from "@/features/company/types";
 import { loopRules, type LoopRules } from "@/features/loop/rules";
 import { newBook } from "@/features/projects/reduce";
 import type { CaseEvent, CaseKind, EventLog, EventPayload } from "../events";
-import { fallbackSeat } from "../fallback-seat";
+import { fallbackSeat } from "@/features/company/fallback-seat";
 import type { ReduceSeed, ReducedCase, ReducedIdea, ReducedProblem } from "../reducer";
 
 type Reopen = ReducedCase["reopens"][number];
