@@ -4,7 +4,7 @@
 import { EDIT_IDEA_EVENT } from "@/features/cases/raiser-box";
 import { useEffect, useEffectEvent, useState } from "react";
 import { changesOf, type IdeaChanges } from "@/features/ideas/edits";
-import type { IdeaEditor } from "@/components/projects/IdeaPage";
+import type { IdeaEditor } from "@/components/cases/idea-edit/IdeaPage";
 import type { OverviewIdeaProps } from "./OverviewIdea";
 
 export function useIdeaDraft(p: OverviewIdeaProps, affects: string[], ed: IdeaEditor) {
