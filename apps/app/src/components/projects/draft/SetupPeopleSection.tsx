@@ -7,7 +7,7 @@ import { hasClosedAudience } from "@/features/cases/visibility";
 import { affectedOn } from "@/features/cases/selectors";
 import type { InviteRole, ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { peopleOf } from "../parts";
+import { peopleOf } from "@/components/workspace/viewer";
 import { ROLES } from "./setupWindow";
 import styles from "./SetupDialog.module.css";
 import type { SetupState } from "./useSetupDialog";

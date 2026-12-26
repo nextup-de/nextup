@@ -9,11 +9,6 @@ export const ROLE_HOME: Record<Role, string> = {
   member: "/raise", // Raise a problem or an idea
 };
 
-// Which chrome a role gets. "simple" = logo + two or three places + profile, nothing else;
-// "rail" = the full left rail + top bar (kept for the wider app, not used in the demo).
-export type Shell = "simple" | "rail";
-export const SHELL: Record<Role, Shell> = { manager: "simple", leader: "simple", member: "simple" };
-
 // Who may open what. Path prefixes relative to /[company]. Anything not listed = any signed-in role.
 export const ROLE_ACCESS: Record<string, readonly Role[]> = {
   "/dashboard": ["manager"],

@@ -123,7 +123,7 @@ export const FILLED_ANSWERS = 2;
 
 // The case the script publishes: what the conversation found, as the main points - the case view shows
 // the first paragraph as the idea, the second as its context, and every "*Label*" line as a fact
-// (features/ideas/brief.ts splitBody). `upside` is what the case says it is worth.
+// (features/cases/body.ts splitBody). `upside` is what the case says it is worth.
 export const DEMO_CASE = {
   upside: "≈ 4 h of line time a week",
   body: "A tablet at each assembly station: an operator reports a recurring problem in three taps, it goes to a fixed owner for that kind of problem, " +

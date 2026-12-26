@@ -10,7 +10,8 @@ import { projectLabel } from "@/features/projects/selectors";
 import { betterText, changeText, fmtNumber, measuredProjects, movement, projectWaits, visibleProjectsFor, type WaitStat } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
 import type { Locale, T } from "@/i18n";
-import { VerdictChip, idViewerOf } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { VerdictChip } from "./parts";
 import ui from "@/components/dashboard/shared/ui.module.css";
 import styles from "./Projects.module.css";
 

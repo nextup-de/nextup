@@ -11,4 +11,5 @@ React only. Receive view models as props, render, emit events. No data fetching,
 - `dashboard/{leader,team,shared}` the older role views and what they share
 - `demo/` the click-through demo's frame, the dev panel and the demo controls (its data: `src/features/demo/`). Other
   folders do not import from it; `scripts/check-layers.mjs` lists the few files that may
+- `files/` and `team-pages/` what an idea's page and a project's page both show: file icons and lists, and the pages a team adds
 - one folder per area of the app: `ideas/`, `cases/`, `projects/`, `inbox/`, `settings/`, `setup/`, `floor/`, `admin/`, ...

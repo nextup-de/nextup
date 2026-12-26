@@ -9,7 +9,7 @@ import { SectionCard } from "@/components/ui/elements";
 import { crossUnitProjects, incomingRequests, worksOn, type TeamPerson } from "@/features/projects/collab-view";
 import { visibleProjectsFor } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
-import { idViewerOf, peopleOf } from "../parts";
+import { idViewerOf, peopleOf } from "@/components/workspace/viewer";
 import { AcrossUnits } from "./AcrossUnits";
 import { CollabRequests } from "./CollabRequests";
 import { WorksOn } from "./WorksOn";

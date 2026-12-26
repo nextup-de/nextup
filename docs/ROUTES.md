@@ -38,10 +38,9 @@
 | `/api/health` | `api/health/route.ts` | - | - | Uptime check |
 | `/api/client-errors` | `api/client-errors/route.ts` | - | - | A browser's script error (`navigator.sendBeacon` from `components/report/error-reporter.ts`), counted by kind with the server's errors (`server/errors.ts`). Same origin only, 8 KB, 204 |
 
-Role rules are data in `src/config/roles.ts` (`ROLE_HOME`, `ROLE_ACCESS`, `canAccess()`, `SHELL`) and nav
-per role in `src/config/nav.ts`. `SHELL` gives every role (manager, leader and member) the simple shell (`SimpleShell`: logo, the nav and the profile in a
-top bar); the rail plus top bar (`"rail"`) exists in the config only and no role uses it, and `(app)/layout.tsx` always renders `SimpleShell`. Enforcement
-is `src/proxy.ts` and the `(app)` layout, per request, from the session.
+Role rules are data in `src/config/roles.ts` (`ROLE_HOME`, `ROLE_ACCESS`, `canAccess()`) and nav
+per role in `src/config/nav.ts`. `(app)/layout.tsx` gives every role (manager, leader and member) the same simple shell (`SimpleShell`: logo, the nav and
+the profile in a top bar). Enforcement is `src/proxy.ts` and the `(app)` layout, per request, from the session.
 
 Layouts nest: `app/layout.tsx` (html, fonts) ->
 `[company]/layout.tsx` (resolve tenant, 404) -> `(app)/layout.tsx` (`SimpleShell`)

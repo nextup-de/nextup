@@ -3,13 +3,19 @@ import { useState } from "react";
 import { useAct, useShell, useWorkspace } from "@/components/workspace/contexts";
 import { PersonFace } from "@/components/ui/elements";
 import { newId } from "@/features/cases/events";
-import { folderLink, requestIssue, requestable, requestSteps, rt, type Person, type RequestKey, type RequestMode } from "@/features/files/request";
-import { useLocale, useT } from "@/i18n/client";
+import { folderLink, requestIssue, requestable, requestSteps, type Person, type RequestIssue, type RequestMode } from "@/features/files/request";
+import type { MessageKey } from "@/i18n";
+import { useT } from "@/i18n/client";
 import { teamOf, useSend, withIds } from "../parts";
 import { useDayMap } from "../plan/calendar/days";
 import { trailOf } from "./Breadcrumb";
 import type { FilesPartProps } from "./types";
 import styles from "./Request.module.css";
+
+/** What the dialog says when the request cannot be sent yet. */
+const ISSUES: Record<RequestIssue, MessageKey> = {
+  people: "projectFiles.reqIssuePeople", what: "projectFiles.reqIssueWhat", folder: "projectFiles.reqIssueFolder", notMember: "projectFiles.reqIssueNotMember",
+};
 
 /** Request files (5.4): ask project members; it creates a step per person (or one shared step) with the folder linked. */
 export function RequestDialog({ state, actions }: FilesPartProps) {
@@ -18,7 +24,6 @@ export function RequestDialog({ state, actions }: FilesPartProps) {
 
 function Form({ state, actions }: FilesPartProps) {
   const t = useT();
-  const locale = useLocale();
   const { seed } = useWorkspace();
   const act = useAct();
   const { showToast } = useShell();
@@ -30,20 +35,19 @@ function Form({ state, actions }: FilesPartProps) {
   const [what, setWhat] = useState("");
   const [by, setBy] = useState("");
   const [mode, setMode] = useState<RequestMode>("each");
-  const [issue, setIssue] = useState<RequestKey | null>(null);
+  const [issue, setIssue] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const x = (key: RequestKey, params?: Record<string, string | number>) => rt(locale, key, params);
   const folderName = state.path.at(-1) ?? trailOf(folder?.url).at(-1) ?? "";
   const free = everyone.filter((person) => !chosen.some((c) => c.userId === person.userId));
 
   const submit = () => {
     const dueDay = by ? map.dayOf(by) : null;
-    if (by && dueDay === null) { setIssue("badDay"); return; }
+    if (by && dueDay === null) { setIssue("projectFiles.reqBadDay"); return; }
     const input = { people: chosen, what, dueDay, mode, folder: folderName };
     const problem = requestIssue(p, input);
-    if (problem) { setIssue(problem === "people" ? "issuePeople" : problem === "what" ? "issueWhat" : problem === "folder" ? "issueFolder" : "issueNotMember"); return; }
+    if (problem) { setIssue(ISSUES[problem]); return; }
     setBusy(true);
-    const payloads = requestSteps(input, (w, f) => x("stepTitle", { what: w, folder: f }), (names) => x("sharedNote", { names }), (prefix) => newId(prefix));
+    const payloads = requestSteps(input, (w, f) => t("projectFiles.reqStepTitle", { what: w, folder: f }), (names) => t("projectFiles.reqSharedNote", { names }), (prefix) => newId(prefix));
     let made = 0;
     for (const pl of payloads) {
       const went = send("project.step.added", pl, () => {
@@ -55,7 +59,7 @@ function Form({ state, actions }: FilesPartProps) {
     }
     setBusy(false);
     if (made === 0) return;
-    showToast(x("toast", { count: made }));
+    showToast(t("projectFiles.reqToast", { count: made }));
     actions.closeDialog();
   };
 
@@ -75,28 +79,28 @@ function Form({ state, actions }: FilesPartProps) {
           <div className={styles.people}>
             {chosen.map((person) => <span key={person.userId} className={styles.person}>
               <PersonFace name={person.name} size="sm" />{person.name}
-              <button type="button" aria-label={x("remove", { name: person.name })} onClick={() => setChosen(chosen.filter((c) => c.userId !== person.userId))}>×</button>
+              <button type="button" aria-label={t("projectFiles.reqRemove", { name: person.name })} onClick={() => setChosen(chosen.filter((c) => c.userId !== person.userId))}>×</button>
             </span>)}
-            <select className="nh-input" aria-label={x("pickLabel")} value="" onChange={(e) => { const next = free.find((person) => person.userId === e.target.value); if (next) { setChosen([...chosen, next]); setIssue(null); } }} disabled={free.length === 0}>
-              <option value="">{x("pickPeople")}</option>
+            <select className="nh-input" aria-label={t("projectFiles.reqPickLabel")} value="" onChange={(e) => { const next = free.find((person) => person.userId === e.target.value); if (next) { setChosen([...chosen, next]); setIssue(null); } }} disabled={free.length === 0}>
+              <option value="">{t("projectFiles.reqPickPeople")}</option>
               {free.map((person) => <option key={person.userId} value={person.userId}>{person.name}</option>)}
             </select>
           </div>
         </fieldset>
         <label className={styles.field}><span>{t("projectFiles.requestWhat")}</span>
-          <textarea className="nh-input" rows={3} maxLength={400} value={what} placeholder={x("whatPlaceholder")} onChange={(e) => { setWhat(e.target.value); setIssue(null); }} />
+          <textarea className="nh-input" rows={3} maxLength={400} value={what} placeholder={t("projectFiles.reqWhatPlaceholder")} onChange={(e) => { setWhat(e.target.value); setIssue(null); }} />
         </label>
         <div className={styles.pair}>
           <label className={styles.field}><span>{t("projectFiles.reqBy")}</span><input className="nh-input" type="date" value={by} onChange={(e) => { setBy(e.target.value); setIssue(null); }} /></label>
           <label className={styles.field}><span>{t("projectFiles.reqShowAs")}</span>
             <select className="nh-input" value={mode} onChange={(e) => setMode(e.target.value as RequestMode)}>
               <option value="each">{t("projectFiles.reqStepEach")}</option>
-              <option value="shared">{x("sharedStep")}</option>
+              <option value="shared">{t("projectFiles.reqSharedStep")}</option>
             </select>
           </label>
         </div>
         <p className={styles.note}>{t("projectFiles.reqNote")}</p>
-        {issue && <p className={styles.error} role="alert">{issue === "badDay" ? x("badDay") : x(issue)}</p>}
+        {issue && <p className={styles.error} role="alert">{t(issue)}</p>}
       </div>
       <footer className={styles.foot}>
         <button type="button" className="nh-btn" disabled={busy} onClick={actions.closeDialog}>{t("projectFiles.cancel")}</button>

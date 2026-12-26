@@ -7,7 +7,7 @@ import type { PickerAnswer, PickerFolder } from "@/features/files/picker";
 import { childFoldersAction, searchFoldersAction } from "@/server/actions/folder-picker";
 import { useSend } from "../parts";
 import type { FilesPartProps } from "./types";
-import styles from "./States.module.css";
+import styles from "@/components/files/States.module.css";
 
 /** The event that makes a folder the project's: the folder's address, system sharepoint, no step. */
 export const folderEvent = (url: string) => ({ url: url.trim(), system: "sharepoint", key: "" });

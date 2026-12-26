@@ -13,10 +13,9 @@
 import type { CaseEventType } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 import { logFromRows } from "@/features/cases/persist";
-import { open, integrationContext, vaultKey } from "@/features/connectors/vault";
 import { seedFor } from "@/server/company-seed";
 import { JIRA_ACTOR, JIRA_SOURCE } from "@/features/integrations";
-import { jiraAccountOf, parseJiraSettings } from "@/features/integrations/jira/settings";
+import { jiraAccountOf } from "@/features/integrations/jira/settings";
 import { JiraError } from "@/features/integrations/jira/types";
 import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
@@ -24,9 +23,9 @@ import { byId, readAll } from "@/lib/db/paged";
 import { companyBySlug } from "@/lib/db/companies";
 import { appendEventRow, loadLog } from "@/lib/db/events";
 import {
-  claimLease, companiesWithIntegrationOn, getIntegration, integrationSecrets, JIRA, recordRun, releaseLease,
+  claimLease, companiesWithIntegrationOn, JIRA, recordRun, releaseLease,
 } from "@/lib/db/integrations";
-import { jiraApiFor } from "@/server/jira/flavors";
+import { openJira, type ClosedJira } from "@/server/jira/connection";
 import { runRound, type RoundStore } from "@/server/jira/round";
 import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
@@ -68,6 +67,13 @@ function dbStore(company: { id: string; slug: string }): RoundStore {
   };
 }
 
+/** Why a company's Jira did not open, for its admin. */
+function notOpened(jira: Exclude<ClosedJira, { closed: "off" }>): string {
+  if (jira.closed === "settings") return "Settings: " + jira.error;
+  // eslint-disable-next-line -- shown on /admin only
+  return jira.closed === "vault-key" ? "The vault key is not set on this server." : "The API token cannot be read. Enter it again.";
+}
+
 const lastReconcile = new Map<string, number>();
 /** Companies Jira asked us to leave alone for a while (429). */
 const backoffUntil = new Map<string, number>();
@@ -81,21 +87,15 @@ export async function syncCompany(company: { id: string; slug: string }, now = n
     if ((backoffUntil.get(company.id) ?? 0) > now.getTime()) return;
     if (!(await claimLease(company.id, JIRA, LEASE_MS, now))) return;
     try {
-      const row = await getIntegration(company.id, JIRA);
-      if (!row || !row.on) return;
-      const parsed = parseJiraSettings(row.settings);
-      if (!parsed.ok) return void (await recordRun(company.id, JIRA, { error: "Settings: " + parsed.errors[0] }));
-      const key = vaultKey();
-      const sealed = (await integrationSecrets(company.id, JIRA))?.secretSealed ?? null;
-      const token = key && sealed ? open(sealed, key, integrationContext(company.id, JIRA)) : null;
-      if (!token) {
-        // eslint-disable-next-line -- shown on /admin only
-        return void (await recordRun(company.id, JIRA, { error: key ? "The API token cannot be read. Enter it again." : "The vault key is not set on this server." }));
+      const jira = await openJira(company.id);
+      if ("closed" in jira) {
+        if (jira.closed === "off") return;
+        return void (await recordRun(company.id, JIRA, { error: notOpened(jira) }));
       }
-      const api = jiraApiFor(parsed.settings, token);
+      const { row, settings, api } = jira;
       const reconcile = row.pulledAt === null || now.getTime() - (lastReconcile.get(company.id) ?? 0) >= RECONCILE_EVERY_MS;
       const r = await runRound(api, dbStore(company), {
-        settings: parsed.settings, enabledAt: row.enabledAt, pushedSeq: row.pushedSeq, pulledAt: row.pulledAt,
+        settings, enabledAt: row.enabledAt, pushedSeq: row.pushedSeq, pulledAt: row.pulledAt,
         account: jiraAccountOf(row.account), reconcile, now, calendar: await loadCalendar(company.id),
       });
       if (reconcile) lastReconcile.set(company.id, now.getTime());
