@@ -7,6 +7,7 @@
 // here to, with the events on them, every yes and provisional yes that names them, and so their other source cases, so a
 // join is reduced in the order it happened. Links are followed until nothing new turns up.
 import type { Prisma } from "@prisma/client";
+import type { CaseEventType } from "@/features/cases/events";
 import { projectIdOf, type EventRow } from "@/features/cases/persist";
 import type { Seed } from "@/features/company/types";
 import type { getDb } from "./client";
@@ -51,10 +52,15 @@ export const seedLinks = (seed: WalkSeed): { id: string; sources: string[] }[] =
   })),
 ];
 
-/** The events that decide these targets, plus every event with no target, in log order. The whole log when the chain does not end. */
+/**
+ * The events that decide these targets, plus every event with no target, in log order. The whole log when the chain does not end.
+ * `unread`: types the caller does without.
+ */
 export async function walkLog(
   db: Tx | ReturnType<typeof getDb>, companyId: string, seed: WalkSeed, targets: readonly (string | null | undefined)[],
+  unread: readonly CaseEventType[] = [],
 ): Promise<EventRow[]> {
+  const read = unread.length > 0 ? { companyId, type: { notIn: [...unread] } } : { companyId };
   const ids = new Set(targets.filter((t): t is string => typeof t === "string" && t.length > 0));
   // A target may be a project: the yes that opened it names it, so look every target up as one (a case id names none).
   const projects = new Set(ids);
@@ -74,7 +80,7 @@ export async function walkLog(
 
     const found: EventRow[] = await db.caseEvent.findMany({
       where: {
-        companyId,
+        ...read,
         OR: [
           ...(newIds.length > 0 ? [{ targetId: { in: newIds } }] : []),
           ...(round === 0 ? [{ targetId: null }] : []),
@@ -91,5 +97,5 @@ export async function walkLog(
     }
   }
   // A chain longer than any the product makes. The whole log is slower but never wrong.
-  return db.caseEvent.findMany({ where: { companyId }, orderBy: { seq: "asc" }, select: EVENT_SELECT });
+  return db.caseEvent.findMany({ where: read, orderBy: { seq: "asc" }, select: EVENT_SELECT });
 }

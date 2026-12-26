@@ -78,7 +78,7 @@ type EarlierCase = Pick<IdeaCompany["cases"][number], "id" | "title" | "status">
 
 /** The earlier cases of a request, the last raised first, page by page, each only when it is asked for. */
 async function* earlierCases(slug: string, seed: Seed, reads: Reads): AsyncGenerator<readonly EarlierCase[]> {
-  if (reads.idea) yield [...reads.idea.cases].sort((a, b) => b.raisedDay - a.raisedDay);
+  if (reads.idea) yield* reads.idea.earlier();
   else for await (const page of raisedBefore(slug, seed)) yield page.filter((c) => !hasClosedAudience(c));
 }
 

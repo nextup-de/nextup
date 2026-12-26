@@ -53,16 +53,17 @@ export async function loadLog(companyId: string, now: Date = new Date(), unread:
  * checks a new event against - at the cost of the target's own events instead of the company's history. One field
  * differs: a project's `number` counts the company's projects in opening order, so here it counts only the ones loaded.
  * It is a label on screen; no rule reads it, and a caller that shows it needs the whole log.
- * Which events those are: walkLog (log-walk.ts).
+ * Which events those are: walkLog (log-walk.ts). `unread`: types the caller does without.
  */
 export async function loadLogAround(
   companyId: string,
   seed: WalkSeed,
   targets: readonly (string | null | undefined)[],
   now: Date = new Date(),
+  unread: readonly CaseEventType[] = [],
 ): Promise<EventLog> {
   const day = await dayOfCompany(companyId, now);
-  const rows = await walkLog(getDb(), companyId, seed, targets);
+  const rows = await walkLog(getDb(), companyId, seed, targets, unread);
   return logFromRows(await relabelRows(companyId, rows), day);
 }
 
