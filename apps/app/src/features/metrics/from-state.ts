@@ -2,6 +2,7 @@
 // seed's structure, for the static demo and local dev. Pure. The server builds the same shape from the database.
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { CaseEvent, EventLog } from "@/features/cases/events";
+import { isVeiled } from "@/features/cases/veil/id";
 import type { Seed } from "@/features/company/types";
 import { overrideRate } from "@/features/routing/override";
 import { kpiProjectsOf } from "./impact";
@@ -37,7 +38,7 @@ function ledgerCase(c: ReducedCase, unitOfRole: Map<string, string>, unitOfDept:
     dueDay: c.dueDay,
     lastDay: c.history.reduce((m, e) => Math.max(m, e.day | 0), c.raisedDay),
     escalatedDay: c.escalated ? c.escalated.day : null,
-    raiserKey: c.fromUserId,
+    raiserKey: isVeiled(c.fromUserId) ? c.from : c.fromUserId, // the handle counts a person once; their id differs per idea
     raiserUnitId: unitOfDept(c.fromDept),
   };
 }

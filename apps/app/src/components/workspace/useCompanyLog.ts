@@ -4,10 +4,15 @@
 import { useCallback, useMemo, useState } from "react";
 import type { SeedProject } from "@/features/projects/types";
 import { emptyLog, type CaseEvent, type EventLog } from "@/features/cases/events";
-import type { Seed, SeedCase } from "@/features/company/types";
+import type { Seed, SeedCase, ViewerFacts } from "@/features/company/types";
 import { loadCaseLog } from "@/server/actions/case-log";
 
-type Loaded = { events: CaseEvent[]; cases: SeedCase[]; projects: SeedProject[] };
+type Loaded = { events: CaseEvent[]; cases: SeedCase[]; projects: SeedProject[]; facts: ViewerFacts };
+const NO_FACTS: ViewerFacts = { lineCases: [], ruleApprovals: {} };
+/** Both together; where they differ, the second is the newer. */
+const withFacts = (a: ViewerFacts, b: ViewerFacts): ViewerFacts =>
+  ({ lineCases: [...new Set([...a.lineCases, ...b.lineCases])], ruleApprovals: { ...a.ruleApprovals, ...b.ruleApprovals } });
+
 type Args = {
   slug: string; serverMode: boolean; shippedSeed: Seed; initialLog?: EventLog;
   /** The log this browser keeps, and with a server which of its events count (sample data's). */
@@ -32,17 +37,18 @@ export function useCompanyLog({ slug, serverMode, shippedSeed, initialLog, local
   }
 
   // Cases loaded on their own page. Kept in state, so the 8 s refreshes of the same page do not drop them.
-  const [loaded, setLoaded] = useState<Loaded>({ events: [], cases: [], projects: [] });
+  const [loaded, setLoaded] = useState<Loaded>({ events: [], cases: [], projects: [], facts: NO_FACTS });
 
   const seed = useMemo<Seed>(() => {
     if (sampleSeed) return sampleSeed;
-    if (loaded.cases.length + loaded.projects.length === 0) return shippedSeed;
+    if (loaded.events.length + loaded.cases.length + loaded.projects.length === 0) return shippedSeed;
     const cases = new Set(shippedSeed.cases.map((c) => c.id));
     const projects = new Set((shippedSeed.projects ?? []).map((p) => p.id));
     return {
       ...shippedSeed,
       cases: shippedSeed.cases.concat(loaded.cases.filter((c) => !cases.has(c.id))),
       projects: (shippedSeed.projects ?? []).concat(loaded.projects.filter((p) => !projects.has(p.id))),
+      viewerFacts: withFacts(loaded.facts, shippedSeed.viewerFacts ?? NO_FACTS),
     };
   }, [shippedSeed, loaded, sampleSeed]);
 
@@ -70,6 +76,7 @@ export function useCompanyLog({ slug, serverMode, shippedSeed, initialLog, local
         events: cur.events.concat(got.events.filter((e) => !have.has(e.id))),
         cases: got.seedCase && !cur.cases.some((c) => c.id === got.seedCase?.id) ? cur.cases.concat(got.seedCase) : cur.cases,
         projects: cur.projects.concat(got.seedProjects.filter((p) => !cur.projects.some((x) => x.id === p.id))),
+        facts: withFacts(cur.facts, got.facts),
       };
     });
     return true;

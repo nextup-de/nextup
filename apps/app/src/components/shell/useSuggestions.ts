@@ -5,6 +5,7 @@ import { inviteSuggestions, type InviteSuggestion } from "@/features/cases/discu
 import type { EventLog } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { affectedOn } from "@/features/cases/selectors";
+import { isVeiled } from "@/features/cases/veil/id";
 import { closest } from "@/features/evaluate";
 
 // Who said it affects them: label and user id from the log.
@@ -14,7 +15,7 @@ const affectedPeople = (log: EventLog, c: ReducedCase) => affectedOn(log, c.id).
 export function useSuggestions(c: ReducedCase): InviteSuggestion[] {
   const look = useLook();
   const { S, seed, me } = look;
-  const others = S.cases.filter((k) => k.id !== c.id && k.fromUserId !== c.fromUserId && canOpen(look, k));
+  const others = S.cases.filter((k) => k.id !== c.id && k.fromUserId !== c.fromUserId && !(isVeiled(k.fromUserId) && k.from === c.from) && canOpen(look, k));
   const close: { fromUserId: string | null; title: string }[] = [];
   let pool = others;
   for (let i = 0; i < 2; i++) { // the two closest by shared words

@@ -37,7 +37,8 @@ export async function makeCompany(slug: string): Promise<Company> {
   }
   const seat = async (who: keyof Company["seat"], title: string, reportsToId: string | null) => {
     const role = await db.orgRole.create({ data: { companyId: id, orgUnitId: unit, title, reportsToId } });
-    co.seat[who] = (await db.orgRoleHolder.create({ data: { companyId: id, roleId: role.id, name: PEOPLE[who].name, userId: co.user[who] } })).id;
+    const data = { companyId: id, roleId: role.id, name: PEOPLE[who].name, userId: co.user[who] };
+    co.seat[who] = (await db.orgRoleHolder.create({ data })).id;
     return role.id;
   };
   const top = await seat("mira", "Plant manager", null);
