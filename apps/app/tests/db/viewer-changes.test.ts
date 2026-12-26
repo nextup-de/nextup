@@ -95,7 +95,9 @@ describe("the change mark", () => {
   it("looks a draft's events up without a join, so its time never hangs on how well Postgres has counted the rows", async () => {
     const plan = await db.$queryRaw<{ "QUERY PLAN": string }[]>(Prisma.sql`EXPLAIN ${draftTally(companyId, [ids.ben])}`);
     const text = plan.map((row) => row["QUERY PLAN"]).join("\n");
-    expect(text.match(/hashed SubPlan/g)).toHaveLength(2);
+    // The drafts first (an InitPlan, run once), the viewer's cases hashed.
+    expect(text).toMatch(/InitPlan/);
+    expect(text.match(/hashed SubPlan/g)).toHaveLength(1);
     expect(text).not.toMatch(/Nested Loop|Join/);
   });
 

@@ -1,11 +1,9 @@
-// What the app sends the brain after a decision (services/brain, brain/plan.py) and what it keeps of the
-// answers: the first steps and the metric for an accepted idea, and the draft of a discussion's
-// check-in. Pure - server/brain.ts posts them, redacted like every model call. Every answer is only a
-// proposal: the lead adds the steps they want, the desk holder edits the check-in, nobody's number
-// comes from the model.
-import type { ReducedCase } from "@/features/cases/reducer";
-import type { EventLog } from "@/features/cases/events";
-import { commentsOn } from "@/features/cases/selectors";
+// What the app sends the brain after a decision to discuss (services/brain, brain/plan.py) and what it keeps of the answer: the
+// draft of a discussion's check-in. Pure - server/brain.ts posts it, redacted like every model call. The answer is only a
+// proposal: the desk holder edits the check-in, nobody's number comes from the model.
+import type { ReducedCase } from "./reducer";
+import type { EventLog } from "./events";
+import { commentsOn } from "./selectors";
 import { ellipsize } from "@/lib/utils/text";
 
 export type CheckinRequest = {
@@ -38,16 +36,4 @@ export function checkinRequest(company: string, c: ReducedCase, said: { who: str
     weak: weak.slice(0, 10).map((w) => ellipsize(w, 200)),
     round: Math.min(20, Math.max(1, c.discussion?.round ?? 1)),
   };
-}
-
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim();
-
-/**
- * The brief's own step suggestions plus the brain's, labelled "AI" - minus what is on the board or
- * already suggested. The brief's lines come first: they are the author's words.
- */
-export function withBrainSteps<H extends { label: string; text: string }>(hints: readonly H[], brain: readonly string[], board: readonly { text: string }[]): (H | { label: string; text: string })[] {
-  const seen = new Set([...board.map((s) => norm(s.text)), ...hints.map((h) => norm(h.text))]);
-  const extra = brain.filter((t) => { const k = norm(t); if (!k || seen.has(k)) return false; seen.add(k); return true; });
-  return [...hints, ...extra.map((text) => ({ label: "AI", text }))];
 }

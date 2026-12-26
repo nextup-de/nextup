@@ -6,7 +6,8 @@ import { ringOf, sidebarProjects } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { Glide } from "./Glide";
-import { RingMark, Svg } from "./sidebarIcons";
+import { Svg } from "@/components/team-pages/PageGlyph";
+import { RingMark } from "./sidebarIcons";
 import s from "./ProjectsSidebar.module.css";
 
 const MAX_ROWS = 8; // layer 1 shows this many projects; "All n projects" opens the rest

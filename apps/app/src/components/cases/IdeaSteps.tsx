@@ -5,7 +5,7 @@
 // the company's rules ask for are offered until they are steps. Who may do what is asked of the rights code (features/cases/permissions.ts).
 import { useState } from "react";
 import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { actorOf, peopleOf } from "@/components/projects/parts";
+import { actorOf, peopleOf } from "@/components/workspace/viewer";
 import { backFrom } from "@/features/cases/back";
 import type { EventPayload } from "@/features/cases/events";
 import { mayAppend } from "@/features/cases/permissions";

@@ -1,5 +1,5 @@
 // Shared view. Movement since baseline: funnel, outcomes, stalled, answered. A tab of Projects.
-import { ProgressView } from "@/components/dashboard/shared/ProgressView";
+import { ProgressView } from "@/components/projects/area/ProgressView";
 import { ProjectsPage } from "@/components/projects/ProjectsTabs";
 import { getT } from "@/i18n/server";
 export async function generateMetadata() {

@@ -5,11 +5,11 @@ import type { FileKind, FileRow } from "@/features/files/items";
 import { linkedSteps } from "@/features/files/view";
 import type { MessageKey } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
-import { FileIcon } from "./FileIcon";
+import { FileIcon } from "@/components/files/FileIcon";
 import { sizeText, whoWhen } from "./FolderPanel";
 import { useFilesSource } from "./source";
 import type { FilesPartProps } from "./types";
-import styles from "./Panel.module.css";
+import styles from "@/components/files/Panel.module.css";
 
 const APP: Partial<Record<FileKind, { name: MessageKey; scheme: string }>> = {
   sheet: { name: "projectFiles.appExcel", scheme: "ms-excel" },

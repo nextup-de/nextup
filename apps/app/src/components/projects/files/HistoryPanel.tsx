@@ -5,7 +5,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { sizeText, whoWhen } from "./FolderPanel";
 import { useFilesSource } from "./source";
 import type { FilesPartProps } from "./types";
-import styles from "./Panel.module.css";
+import styles from "@/components/files/Panel.module.css";
 
 const SHOWN = 4;
 

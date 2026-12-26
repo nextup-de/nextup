@@ -12,7 +12,7 @@ import type { OverviewStep } from "@/features/cases/rows";
 import type { DeskLabel } from "@/features/overview/rows";
 import type { IdeaBrief } from "@/features/ideas/brief";
 import type { IdeaChanges, IdeaContent, PageChanges } from "@/features/ideas/edits";
-import { IdeaSections, useIdeaEditor, type IdeaWho } from "@/components/projects/IdeaPage";
+import { IdeaSections, useIdeaEditor, type IdeaWho } from "@/components/cases/idea-edit/IdeaPage";
 import s from "./Overview.module.css";
 import { useIdeaDraft } from "./useIdeaDraft";
 import { IdeaHead } from "./IdeaHead";
@@ -56,7 +56,7 @@ export type OverviewIdeaProps = {
   edit?: { onSave: (changes: IdeaChanges) => void } | null;
   /**
    * In the projects frame (Paper "Idea · editing"): the idea's parts in the raise card's order, Who last and
-   * read only, edited the raise card's way (components/projects/IdeaPage). Everything else stays as it is.
+   * read only, edited the raise card's way (components/cases/idea-edit/IdeaPage). Everything else stays as it is.
    */
   page?: { content: IdeaContent; who: IdeaWho; depts: readonly string[]; nextVersion: number; onSave: ((changes: PageChanges) => void) | null } | null;
 };

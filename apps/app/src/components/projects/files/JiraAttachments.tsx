@@ -9,8 +9,8 @@ import type { ReducedProject } from "@/features/projects/types";
 import { formatDate } from "@/i18n/format";
 import { useLocale, useT } from "@/i18n/client";
 import { projectAttachmentsAction } from "@/server/actions/project-attachments";
-import { FileIcon } from "./FileIcon";
-import { formatSize } from "./FileList";
+import { FileIcon } from "@/components/files/FileIcon";
+import { formatSize } from "@/components/files/fileWords";
 import { useFilesSource } from "./source";
 import styles from "./Jira.module.css";
 

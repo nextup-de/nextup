@@ -5,7 +5,7 @@ import { importPlan, importedPageId } from "@/features/projects/page-undo";
 import type { PageInput, ToolChange } from "@/components/workspace/acts/project-acts";
 import type { PageIconKey, ReducedProject, ToolKind } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { ideaPagesId, useProjectPages } from "../projectPagesPreview";
+import { ideaPagesId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
 import { usePageActs } from "./usePageActs";
 import s from "./BrowserPagesImport.module.css";
 
