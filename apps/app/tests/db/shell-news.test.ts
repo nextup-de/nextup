@@ -167,19 +167,6 @@ describe("a small company with a member under a handle", () => {
     expect((await click(kim, seen, "case.commented", "c-kim", { text: "d" })).did).toBe("load");
   });
 
-  it("loads the page when the write takes the idea out of the writer's sight", async () => {
-    // Raised for a department only; the desk passes it on to a seat outside its own line.
-    const mira = viewerOf(co, "mira");
-    await click(viewerOf(co, "jonas"), await fullLoad(viewerOf(co, "jonas")), "case.raised", "c-hand", raise("For the desk"));
-    const before = reduce((await fullLoad(mira)).seed, (await fullLoad(mira)).log).cases.map((c) => c.id);
-    expect(before).toContain("c-hand");
-    const lars = viewerOf(co, "lars"), had = await fullLoad(lars);
-    const r = await click(lars, had, "case.handed", "c-hand", { to: "Dana Vogel", toRoleHolderId: co.seat.dana, why: "This belongs to your desk" });
-    expect(r.why).toBeUndefined();
-    const still = r.now.log.events.some((e) => e.target === "c-hand");
-    expect(r.did).toBe(still ? "news" : "load");
-  });
-
   it("never puts another person's idea into somebody's news", async () => {
     const kim = viewerOf(co, "kim");
     viewer = kim;
@@ -225,6 +212,7 @@ describe("a generated company", () => {
     ];
   }
 
+  const casesOf = (b: Browser) => b.log.events.filter((e) => e.type === "case.raised").map((e) => e.target).sort();
   it.each(["member", "leader", "manager"] as const)("gives a %s the news of every kind of write, equal to a full load", async (role) => {
     const people = await db.user.findMany({ where: { companyId, role, active: true }, orderBy: { id: "asc" } });
     const seen = { news: 0, load: 0, refused: 0 }, types = new Set<string>();
@@ -235,11 +223,13 @@ describe("a generated company", () => {
       for (const [type, target, payload] of tries(has, i, u.id)) {
         const r = await click(who, has, type, target, payload);
         seen[r.did]++;
+        // The page is loaded only for a write that took a case out of this person's sight.
+        if (r.did === "load") expect(casesOf(r.now).length, `${type} on ${target}`).toBeLessThan(casesOf(has).length);
         if (r.did === "news") types.add(type);
         has = r.now;
       }
     }
-    if (process.env.SHOW) console.log(role, JSON.stringify(seen), [...types].join(" "));
+    if (role === "leader") expect(seen.load, "a leader who hands a case on no longer sees it").toBeGreaterThan(0);
     expect(types.size, JSON.stringify(seen)).toBeGreaterThan(3);
     expect(seen.news, JSON.stringify(seen)).toBeGreaterThan(seen.load * 3);
   }, 300_000);
