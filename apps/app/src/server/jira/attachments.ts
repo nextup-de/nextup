@@ -2,14 +2,11 @@
 // linked issues, an answer kept for 60 seconds. Reading never throws. Logs carry counts and timings only: never a file name, an issue key,
 // a site or a token. The bytes of an attachment are never fetched. Not a "use server" module: nothing here checks who is asking, the action
 // does that first, and so does `readAttachments` for everything that decides what may be returned (connection, sync, links).
-import { integrationContext, open, vaultKey } from "@/features/connectors/vault";
 import { syncMode } from "@/features/integrations/jira/map";
 import { attachmentRows, linkedIssues } from "@/features/integrations/jira/attachments";
-import { parseJiraSettings } from "@/features/integrations/jira/settings";
 import { JiraError, type AttachmentsAnswer, type JiraApi, type JiraIssue, type JiraSettings } from "@/features/integrations/jira/types";
 import type { ReducedProject } from "@/features/projects/types";
-import { getIntegration, integrationSecrets, JIRA } from "@/lib/db/integrations";
-import { jiraApiFor } from "./flavors";
+import { jiraOrNull } from "./connection";
 
 const TTL_MS = 60_000;
 const BATCH = 50;
@@ -22,21 +19,10 @@ const cache = new Map<string, { at: number; answer: AttachmentsAnswer }>();
 /** For tests: forget every cached answer. */
 export const clearAttachmentCache = (): void => cache.clear();
 
-/** The company's current Jira connection, built the way the sync builds its client; null when Jira is not configured, switched off or its token cannot be read. */
+/** The company's current Jira connection; null when Jira is not configured, switched off or cannot be opened. */
 export async function jiraConnFor(companyId: string): Promise<JiraConn | null> {
-  try {
-    const row = await getIntegration(companyId, JIRA);
-    if (!row || !row.on) return null;
-    const parsed = parseJiraSettings(row.settings);
-    if (!parsed.ok) return null;
-    const key = vaultKey();
-    const sealed = (await integrationSecrets(companyId, JIRA))?.secretSealed ?? null;
-    const token = key && sealed ? open(sealed, key, integrationContext(companyId, JIRA)) : null;
-    if (!token) return null;
-    return { settings: parsed.settings, enabledAt: row.enabledAt, revision: row.updatedAt.toISOString(), api: jiraApiFor(parsed.settings, token) };
-  } catch {
-    return null;
-  }
+  const jira = await jiraOrNull(companyId);
+  return jira && { settings: jira.settings, enabledAt: jira.row.enabledAt, revision: jira.row.updatedAt.toISOString(), api: jira.api };
 }
 
 const chunks = <T>(list: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
