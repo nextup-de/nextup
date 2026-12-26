@@ -1,4 +1,4 @@
-// The import graph of src/, read once for the two checks that need it: check-cycles.mjs and check-layers.mjs.
+// The import graph of src/, read once for the checks that need it: check-cycles.mjs, check-areas.mjs and check-layers.mjs.
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,4 +56,39 @@ export function importsOf(file) {
   };
   visit(sf);
   return out;
+}
+
+/** Tarjan: the groups of more than one node of `graph` (node -> the nodes it needs) that reach each other round a loop. */
+export function circles(graph) {
+  let next = 0;
+  const index = new Map();
+  const low = new Map();
+  const stack = [];
+  const onStack = new Set();
+  const groups = [];
+  function connect(v) {
+    index.set(v, next);
+    low.set(v, next);
+    next++;
+    stack.push(v);
+    onStack.add(v);
+    for (const w of graph.get(v)) {
+      if (!index.has(w)) {
+        connect(w);
+        low.set(v, Math.min(low.get(v), low.get(w)));
+      } else if (onStack.has(w)) low.set(v, Math.min(low.get(v), index.get(w)));
+    }
+    if (low.get(v) === index.get(v)) {
+      const group = [];
+      let w;
+      do {
+        w = stack.pop();
+        onStack.delete(w);
+        group.push(w);
+      } while (w !== v);
+      if (group.length > 1) groups.push(group);
+    }
+  }
+  for (const v of graph.keys()) if (!index.has(v)) connect(v);
+  return groups;
 }
