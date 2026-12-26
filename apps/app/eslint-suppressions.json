@@ -272,6 +272,46 @@
       "count": 4
     }
   },
+  "src/components/cases/idea-edit/IdeaAffects.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/idea-edit/IdeaContextSection.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/cases/idea-edit/IdeaFiles.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/idea-edit/IdeaPage.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/idea-edit/IdeaPartBits.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/idea-edit/IdeaSections.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/idea-edit/ideaIcons.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/cases/idea-edit/useIdeaEditor.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
   "src/components/cases/stepKinds.ts": {
     "max-len": {
       "count": 2
@@ -1085,36 +1125,6 @@
       "count": 1
     }
   },
-  "src/components/projects/IdeaAffects.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/projects/IdeaContextSection.tsx": {
-    "max-len": {
-      "count": 4
-    }
-  },
-  "src/components/projects/IdeaFiles.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/components/projects/IdeaPage.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/projects/IdeaPartBits.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/projects/IdeaSections.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/projects/JiraControls.tsx": {
     "max-len": {
       "count": 1
@@ -1581,11 +1591,6 @@
       "count": 2
     }
   },
-  "src/components/projects/ideaIcons.tsx": {
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/components/projects/move/HowWeWork.tsx": {
     "complexity": {
       "count": 1
@@ -1841,11 +1846,6 @@
   "src/components/projects/useBaselineForm.ts": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/projects/useIdeaEditor.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/projects/useMeasureCheck.ts": {
