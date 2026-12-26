@@ -32,7 +32,7 @@ Write, Collect and Project):
 | results | result cards with time per column | `hub/results` |
 | files | the project's SharePoint folder, and its Jira attachments as read-only links | `files/` |
 | doc, checklist, table, links | content saved with revisions | `hub/content` |
-| requests | an inbox of requests and the list of forms; a form cannot be built on screen yet, so "New form" and "Edit" only reload the page | `requests/inbox` |
+| requests | an inbox of requests and a form builder | `requests/inbox`, `requests/builder` |
 | team, activity | who is on it, and what happened | `hub/team` |
 | agent | the project agent, only for people who pass `maySeeAgentTab` | `agent/AgentTab` |
 

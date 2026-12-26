@@ -2,8 +2,9 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { FilesActions, FilesState } from "@/components/projects/files/types";
-import { folderLink, requestIssue, requestable, requestSteps, rt } from "@/features/files/request";
+import { folderLink, requestIssue, requestable, requestSteps } from "@/features/files/request";
 import type { ReducedProject } from "@/features/projects/types";
+import { translate } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ act: { project: {} }, seed: { seats: [] }, showToast: () => {}, S: { day: 0 } })));
@@ -51,10 +52,10 @@ describe("FIL request", () => {
   });
 
   it("FIL request: the texts exist in German and English, with a plural toast", () => {
-    expect(rt("en", "toast", { count: 1 })).toBe("Requested files in 1 step");
-    expect(rt("en", "toast", { count: 3 })).toBe("Requested files in 3 steps");
-    expect(rt("de", "toast", { count: 2 })).toBe("Dateien in 2 Schritten angefragt");
-    expect(rt("de", "sharedStep")).toBe("Ein gemeinsamer Schritt");
+    expect(translate("en", "projectFiles.reqToast", { count: 1 })).toBe("Requested files in 1 step");
+    expect(translate("en", "projectFiles.reqToast", { count: 3 })).toBe("Requested files in 3 steps");
+    expect(translate("de", "projectFiles.reqToast", { count: 2 })).toBe("Dateien in 2 Schritten angefragt");
+    expect(translate("de", "projectFiles.reqSharedStep")).toBe("Ein gemeinsamer Schritt");
   });
 
   it("FIL request: the dialog is closed until asked for, then shows who, what, by, show as and the note, and lists only members", () => {

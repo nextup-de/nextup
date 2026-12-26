@@ -17,7 +17,6 @@ const RESET = "empties a cache or the demo's files between two tests; the module
 
 /** "file" for a whole file, "file#name" for an export. Paths under apps/app. */
 const ALLOWED = {
-  "src/config/nav.ts#NAV": "the old rail's places; a pull request of its own removes them",
   "src/features/auth/session.ts#getSession": RIGHTS,
   "src/features/auth/totp.ts#verifyTotp": RIGHTS,
   "src/features/projects/views.ts#isHandle": RIGHTS,

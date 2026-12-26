@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useShell } from "@/components/workspace/contexts";
-import { rowMenuItems, rx, type MenuItem } from "@/features/files/remove";
-import { useLocale, useT } from "@/i18n/client";
+import { rowMenuItems, type MenuItem } from "@/features/files/remove";
+import { useT } from "@/i18n/client";
 import { useRights } from "../parts";
 import type { FilesPartProps } from "./types";
 import styles from "./Menu.module.css";
@@ -14,7 +14,6 @@ export function RowMenu({ state, actions }: FilesPartProps) {
 
 function Menu({ state, actions, row }: FilesPartProps & { row: import("@/features/files/items").FileRow }) {
   const t = useT();
-  const locale = useLocale();
   const { showToast } = useShell();
   const rights = useRights(state.p);
   const panel = useRef<HTMLDivElement>(null);
@@ -51,7 +50,7 @@ function Menu({ state, actions, row }: FilesPartProps & { row: import("@/feature
   };
   const out = (item: MenuItem) => item === "openInBrowser" || item === "rename" || item === "move";
   return <div className={styles.scrim} onPointerDown={(e) => { if (e.target === e.currentTarget) actions.closeDialog(); }}>
-    <div ref={panel} className={styles.menu} role="menu" aria-label={rx(locale, "menuLabel", { name: row.name })} onKeyDown={(e) => {
+    <div ref={panel} className={styles.menu} role="menu" aria-label={t("projectFiles.rowMenu", { name: row.name })} onKeyDown={(e) => {
       if (e.key === "Escape") { e.preventDefault(); actions.closeDialog(); return; }
       const all = [...(panel.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
       const at = all.indexOf(document.activeElement as HTMLElement);

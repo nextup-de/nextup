@@ -14,7 +14,8 @@ import { hasDatabase } from "@/lib/db/client";
 import { companyIdBySlug } from "@/lib/db/companies";
 import { loadLogAround, loadLogForSlug, raisesPage } from "@/lib/db/events";
 import { getDraft } from "@/server/read-models/idea-draft";
-import { caseFilterFor, type LogViewer } from "@/lib/db/viewer-log";
+import { openCaseIds, visibleRaisesPage } from "@/lib/db/projections/readers";
+import { caseFilterFor, keysOf, type LogViewer } from "@/lib/db/viewer-log";
 
 // Who an idea's comparison is for. A title they could not open must not come back to them, not in a
 // hint and not through a model. Null: nobody signed in, so only the local demo's own seed counts.
@@ -34,9 +35,10 @@ const newestFirst = (cases: readonly ReducedCase[]) => [...cases].sort((a, b) =>
  * The company's cases as they stand, the last raised first, page by page: each page reads only the events around its own
  * cases, so a caller that stops early leaves the rest of the log in the database. The order is the whole log's: the last day
  * first, and within one day the seed's cases before the raised ones, those in the order they were raised.
- * tests/db/brain-reads.test.ts compares with the whole log.
+ * tests/db/brain-reads.test.ts compares with the whole log. `mine`: only the cases this viewer may open, found by their CaseView rows
+ * and judged by the rule itself.
  */
-export async function* raisedBefore(slug: string, seed: Seed): AsyncGenerator<ReducedCase[]> {
+export async function* raisedBefore(slug: string, seed: Seed, mine?: { viewer: NonNullable<Audience>; keys: string[] }): AsyncGenerator<ReducedCase[]> {
   const companyId = hasDatabase() ? await companyIdBySlug(slug) : null;
   if (companyId === null) {
     yield newestFirst(reduce(seed, emptyLog()).cases);
@@ -44,15 +46,18 @@ export async function* raisedBefore(slug: string, seed: Seed): AsyncGenerator<Re
   }
   const done = new Set<string>();
   for (let page = 0; ; page++) {
-    const raises = await raisesPage(companyId, page * RAISES_PAGE, RAISES_PAGE); // sequential: the next page only when this one was not enough
+    const from = page * RAISES_PAGE;
+    // sequential: the next page only when this one was not enough
+    const raises = await (mine ? visibleRaisesPage(companyId, mine.keys, from, RAISES_PAGE) : raisesPage(companyId, from, RAISES_PAGE));
     const last = raises.length < RAISES_PAGE;
     const until = last ? -Infinity : raises[raises.length - 1].day;
     const seeded = seed.cases.filter((c) => (c.raisedDay ?? 0) >= until).map((c) => c.id);
     const ids = new Set([...seeded, ...raises.map((r) => r.targetId)].filter((id) => !done.has(id)));
     ids.forEach((id) => done.add(id));
     if (ids.size > 0) {
-      const state = reduce(seed, await loadLogAround(companyId, seed, [...ids])); // sequential: this page's own cases
-      yield newestFirst(state.cases.filter((c) => ids.has(c.id)));
+      const state = reduce(seed, await loadLogAround(companyId, seed, [...ids], undefined, mine ? UNREAD : [])); // sequential: this page's own cases
+      const cases = mine ? await casesFor(state, mine.viewer) : state.cases;
+      yield newestFirst(cases.filter((c) => ids.has(c.id)));
     }
     if (last) return;
   }
@@ -85,14 +90,51 @@ const UNREAD: readonly CaseEventType[] = [
 
 /** What an idea is compared by. */
 type IdeaCase = Pick<ReducedCase, "id" | "title" | "from" | "age" | "status" | "open" | "raisedDay">;
-/** The company as one author's idea is compared with it: `cases` are the ones they may open. Loaded once per request and passed on. */
-export type IdeaCompany = { seed: Seed; cases: IdeaCase[] };
+/**
+ * The company as one author's idea is compared with it. `cases`: the open ones they may open, which the benchmarks ask "has this been said
+ * before?". `earlier`: every case they may open, the last raised first, page by page, for a model that takes only the newest; what one caller
+ * has read, the next gets without reading it again. Loaded once per request and passed on.
+ */
+export type IdeaCompany = { seed: Seed; cases: IdeaCase[]; earlier: () => AsyncGenerator<readonly IdeaCase[]> };
 
+const ideaCase = ({ id, title, from, age, status, open, raisedDay }: ReducedCase): IdeaCase => ({ id, title, from, age, status, open, raisedDay });
+
+/** The same pages for every caller, each read once and only when somebody asks for it. */
+function shared<T>(source: AsyncGenerator<T>): () => AsyncGenerator<T> {
+  const read: Promise<IteratorResult<T>>[] = [];
+  return async function* () {
+    for (let i = 0; ; i++) {
+      const next = await (read[i] ??= source.next()); // sequential: page by page
+      if (next.done) return;
+      yield next.value;
+    }
+  };
+}
+
+async function* earlierOf(slug: string, seed: Seed, viewer: NonNullable<Audience>, keys: string[]): AsyncGenerator<IdeaCase[]> {
+  for await (const page of raisedBefore(slug, seed, { viewer, keys })) yield page.map(ideaCase);
+}
+async function* onePage(cases: readonly ReducedCase[]): AsyncGenerator<IdeaCase[]> {
+  yield newestFirst(cases).map(ideaCase);
+}
+
+/** Reads the events around the open cases this person may open, not the company's log; tests/db/idea-company.test.ts compares with that. */
 export async function loadIdeaCompany(slug: string, audience: Audience): Promise<IdeaCompany> {
   const seed = await seedFor(slug);
-  const log = (hasDatabase() ? await loadLogForSlug(slug, new Date(), UNREAD) : null) ?? emptyLog();
+  if (audience && hasDatabase()) {
+    const { companyId } = audience, keys = await keysOf(companyId, audience);
+    const ids = await openCaseIds(companyId, keys);
+    if (ids !== null) {
+      const mine = new Set([...ids, ...seed.cases.map((c) => c.id)]);
+      const state = reduce(seed, await loadLogAround(companyId, seed, [...mine], undefined, UNREAD));
+      const cases = (await casesFor(state, audience)).filter((c) => c.open && mine.has(c.id));
+      return { seed, cases: cases.map(ideaCase), earlier: shared(earlierOf(slug, seed, audience, keys)) };
+    }
+  }
+  // Nobody signed in, or a company without CaseView rows yet: from the whole log.
+  const log = (audience && hasDatabase() ? await loadLogForSlug(slug, new Date(), UNREAD) : null) ?? emptyLog();
   const cases = await casesFor(reduce(seed, log), audience);
-  return { seed, cases: cases.map(({ id, title, from, age, status, open, raisedDay }) => ({ id, title, from, age, status, open, raisedDay })) };
+  return { seed, cases: cases.filter((c) => c.open).map(ideaCase), earlier: shared(onePage(cases)) };
 }
 
 export const benchmarksOf = ({ seed, cases }: IdeaCompany): BenchmarkContext => ideaContext(seed.routes, seed.goals, cases, seed.spend);

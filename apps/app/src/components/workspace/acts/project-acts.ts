@@ -4,7 +4,7 @@ import { newId, type EventPayload } from "@/features/cases/events";
 import { stopChoice, type StopPick } from "@/features/projects/stop-choice";
 import type { AppendOutcome } from "@/server/actions/events";
 import type { MilestoneInput } from "@/features/projects/milestones-view";
-import type { InviteRole, PageIconKey, StepChecklistOp, StepColumn, StepWaitingOnInput, SyncSystem, ToolKind } from "@/features/projects/types";
+import type { FormField, InviteRole, PageIconKey, StepChecklistOp, StepColumn, StepWaitingOnInput, SyncSystem, ToolKind } from "@/features/projects/types";
 import { DEMO_JIRA_KEY, DEMO_JIRA_SITE } from "@/features/projects/views";
 import type { TemplateKey } from "@/features/templates/library";
 import type { ActDeps } from "./act-deps";
@@ -12,6 +12,7 @@ import type { ActDeps } from "./act-deps";
 /** A change to a step: only the fields given change. owner "" and dueDay null clear them; removed takes it off the board. */
 type StepChange = { text?: string; owner?: string; ownerUserId?: string | null; dueDay?: number | null; startDay?: number | null; milestoneId?: string | null; note?: string; removed?: boolean };
 
+type FormInput = { title: string; intro: string; fields: FormField[]; shared: boolean };
 type RequestStep = { text: string; column: StepColumn; ownerUserId?: string | null; dueDay?: number | null; note?: string };
 
 type MilestoneChange = { title?: string; startDay?: number | null; dueDay?: number; note?: string; shipped?: boolean; removed?: boolean };
@@ -60,6 +61,8 @@ export type ProjectAct = {
     edit: (projectId: string, milestoneId: string, change: MilestoneChange) => void;
   };
   form: {
+    /** Saves a form: `formId` names an existing one (a new revision) or is minted when missing. Returns the id. */
+    save: (projectId: string, input: FormInput, formId?: string) => string;
     /** Answers the form's current revision; returns the request's id. */
     answer: (projectId: string, formId: string, formRev: number, answers: Record<string, string>) => string;
   };
@@ -175,6 +178,7 @@ export function projectActs(d: ActDeps): ProjectAct {
     stepComment: (id, stepId, text, replyTo) => emit("project.step.commented", id, { stepId, text, ...(replyTo !== undefined ? { replyTo } : {}) }),
     editStep: (id, stepId, change) => emit("project.step.edited", id, { stepId, ...change }),
     form: {
+      save: (id, input, formId = newId("f")) => { emit("project.form.saved", id, { formId, ...input }); return formId; },
       answer: (id, formId, formRev, answers) => { const requestId = newId("q"); emit("project.form.answered", id, { formId, formRev, requestId, answers }); return requestId; },
     },
     request: {
