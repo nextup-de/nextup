@@ -8,7 +8,7 @@ import type { ReducedProject, Step } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { useSend } from "../parts";
 import type { FilesPartProps } from "./types";
-import styles from "./Panel.module.css";
+import styles from "@/components/files/Panel.module.css";
 
 /** The open steps of the project a file can be linked to, the ones whose words appear in the file's name first. */
 export function stepChoices(p: Pick<ReducedProject, "steps" | "links">, row: Pick<FileRow, "name" | "webUrl">): { suggested: Step[]; others: Step[] } {

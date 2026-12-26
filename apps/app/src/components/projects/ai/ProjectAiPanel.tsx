@@ -1,6 +1,9 @@
 "use client";
 // The project's own AI chat column (ProjectAi), UI only: the suggestions, Attach and Send do nothing yet.
 import { useT } from "@/i18n/client";
+import { AiIntro } from "./AiIntro";
+import { AiPanel } from "./AiPanel";
+import { AiSend } from "./AiSend";
 import s from "./ProjectAi.module.css";
 
 /** The open chat column. */
@@ -9,21 +12,9 @@ export function ProjectAiPanel({ onClose }: { onClose: () => void }) {
   const acts = [t("projects.aiActUpdate"), t("projects.aiActChase"), t("projects.aiActFile")];
 
   return (
-    <section className={s.panel} aria-label={t("projects.aiTitle")} data-testid="project-ai-panel"
-      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-      <header className={s.head}>
-        <span className={s.logo} aria-hidden="true" />
-        <h2 className={s.title}>{t("projects.aiTitle")}</h2>
-        <button type="button" className={s.close} onClick={onClose} title={t("projects.aiClose")} aria-label={t("projects.aiClose")}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-        </button>
-      </header>
-
+    <AiPanel testId="project-ai-panel" onClose={onClose}>
       <div className={s.body}>
-        <div className={s.intro}>
-          <p className={s.heading}>{t("projects.aiHeading")}</p>
-          <p className={s.lead}>{t("projects.aiLead")}</p>
-        </div>
+        <AiIntro heading={t("projects.aiHeading")} lead={t("projects.aiLead")} />
         <ul className={s.acts}>
           {acts.map((a) => (
             <li key={a}><button type="button" className={s.act}>{a}</button></li>
@@ -43,12 +34,10 @@ export function ProjectAiPanel({ onClose }: { onClose: () => void }) {
               </svg>
               {t("projects.aiAttach")}
             </button>
-            <button type="submit" className={s.send} disabled tabIndex={-1} aria-label={t("projects.aiSend")} title={t("projects.aiSend")}>
-              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
+            <AiSend disabled tabIndex={-1} />
           </div>
         </div>
       </form>
-    </section>
+    </AiPanel>
   );
 }

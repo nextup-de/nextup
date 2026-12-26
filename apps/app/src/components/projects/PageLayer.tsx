@@ -5,7 +5,7 @@ import type { CustomPage } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
 import { Glide } from "./Glide";
 import { PageLayerMenu } from "./PageLayerMenu";
-import { PageGlyph, Svg } from "./sidebarIcons";
+import { PageGlyph, Svg } from "@/components/team-pages/PageGlyph";
 import { usePageLayer, type TabInfo } from "./usePageLayer";
 import s from "./ProjectsSidebar.module.css";
 

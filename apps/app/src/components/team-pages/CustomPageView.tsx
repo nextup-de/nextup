@@ -4,7 +4,7 @@
 import { useWorkspace } from "@/components/workspace/contexts";
 import { updatePage, type CustomPage } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
-import { PageGlyph } from "./sidebarIcons";
+import { PageGlyph } from "./PageGlyph";
 import { useProjectPages } from "./projectPagesPreview";
 import { PageChecklist } from "./PageChecklist";
 import { PageTable } from "./PageTable";

@@ -4,7 +4,7 @@ import { useWorkspace } from "@/components/workspace/contexts";
 import { useLocale, useT } from "@/i18n/client";
 import { FileList } from "./FileList";
 import type { FilesPartProps } from "./types";
-import styles from "./States.module.css";
+import styles from "@/components/files/States.module.css";
 
 const STEPS = [
   ["projectFiles.ncStep1Title", "projectFiles.ncStep1Hint"],

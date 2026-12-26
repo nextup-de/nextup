@@ -53,11 +53,8 @@
     }
   },
   "src/app/api/[company]/assist/route.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 3
+      "count": 1
     }
   },
   "src/app/api/[company]/changes/route.ts": {
@@ -67,10 +64,10 @@
   },
   "src/app/api/[company]/ideas/turn/route.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/app/api/health/route.ts": {
@@ -272,6 +269,46 @@
       "count": 4
     }
   },
+  "src/components/cases/idea-edit/IdeaAffects.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/idea-edit/IdeaContextSection.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/cases/idea-edit/IdeaFiles.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/cases/idea-edit/IdeaPage.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/idea-edit/IdeaPartBits.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/cases/idea-edit/IdeaSections.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/cases/idea-edit/ideaIcons.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/cases/idea-edit/useIdeaEditor.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
   "src/components/cases/stepKinds.ts": {
     "max-len": {
       "count": 2
@@ -279,7 +316,7 @@
   },
   "src/components/dashboard/leader/AiBrief.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/leader/Blocks.tsx": {
@@ -383,7 +420,7 @@
   },
   "src/components/dashboard/team/AiFound.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/dashboard/team/Block.tsx": {
@@ -616,6 +653,11 @@
       "count": 1
     }
   },
+  "src/components/files/IdeaFilesView.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
   "src/components/floor/FloorKeypad.tsx": {
     "max-len": {
       "count": 2
@@ -799,7 +841,7 @@
   },
   "src/components/ideas/ai/IdeaAiPanel.tsx": {
     "max-len": {
-      "count": 5
+      "count": 2
     }
   },
   "src/components/ideas/ai/useAssist.ts": {
@@ -1011,42 +1053,7 @@
       "count": 3
     }
   },
-  "src/components/projects/CustomPageView.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/components/projects/DueBadge.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/projects/IdeaAffects.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/projects/IdeaContextSection.tsx": {
-    "max-len": {
-      "count": 4
-    }
-  },
-  "src/components/projects/IdeaFiles.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/components/projects/IdeaPage.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/projects/IdeaPartBits.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/projects/IdeaSections.tsx": {
     "max-len": {
       "count": 1
     }
@@ -1076,11 +1083,6 @@
       "count": 3
     }
   },
-  "src/components/projects/PageChecklist.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/components/projects/PageLayer.tsx": {
     "complexity": {
       "count": 1
@@ -1092,11 +1094,6 @@
   "src/components/projects/PageMenu.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/projects/PageTable.tsx": {
-    "max-len": {
-      "count": 3
     }
   },
   "src/components/projects/ProjectBoard.tsx": {
@@ -1144,7 +1141,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/projects/ProjectPages.tsx": {
@@ -1229,14 +1226,6 @@
       "count": 1
     }
   },
-  "src/components/projects/TabView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/projects/ToolChips.tsx": {
     "max-len": {
       "count": 1
@@ -1268,11 +1257,6 @@
   "src/components/projects/agent/useAgentTab.ts": {
     "max-len": {
       "count": 1
-    }
-  },
-  "src/components/projects/ai/ProjectAiPanel.tsx": {
-    "max-len": {
-      "count": 2
     }
   },
   "src/components/projects/area/AcrossUnits.tsx": {
@@ -1478,11 +1462,6 @@
       "count": 3
     }
   },
-  "src/components/projects/files/IdeaFilesView.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/components/projects/files/JiraAttachments.tsx": {
     "max-len": {
       "count": 3
@@ -1579,11 +1558,6 @@
   "src/components/projects/hub/useToolContent.ts": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/projects/ideaIcons.tsx": {
-    "max-len": {
-      "count": 4
     }
   },
   "src/components/projects/move/HowWeWork.tsx": {
@@ -1692,11 +1666,6 @@
       "count": 4
     }
   },
-  "src/components/projects/projectPagesPreview.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/projects/requests/answer/AnswerPage.tsx": {
     "max-len": {
       "count": 8
@@ -1757,7 +1726,7 @@
   },
   "src/components/projects/sidebarIcons.tsx": {
     "max-len": {
-      "count": 6
+      "count": 2
     }
   },
   "src/components/projects/steps/CreateStepDialog.tsx": {
@@ -1841,11 +1810,6 @@
   "src/components/projects/useBaselineForm.ts": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/projects/useIdeaEditor.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/projects/useMeasureCheck.ts": {
@@ -2521,6 +2485,31 @@
       "count": 1
     }
   },
+  "src/components/team-pages/CustomPageView.tsx": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/team-pages/PageChecklist.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/team-pages/PageGlyph.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/team-pages/PageTable.tsx": {
+    "max-len": {
+      "count": 3
+    }
+  },
+  "src/components/team-pages/projectPagesPreview.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
   "src/components/ui/elements/ConfirmDialog.tsx": {
     "max-len": {
       "count": 1
@@ -2782,11 +2771,6 @@
   "src/features/cases/conversations.ts": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/features/cases/coverFit.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/features/cases/diff.ts": {
@@ -4134,17 +4118,12 @@
       "count": 1
     }
   },
-  "src/server/jira-sync.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/server/jira/attachments.ts": {
     "complexity": {
       "count": 1
     },
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/server/jira/dc.ts": {

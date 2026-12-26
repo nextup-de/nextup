@@ -2,7 +2,7 @@
 import { projectFolder } from "@/features/files/link";
 import { useT } from "@/i18n/client";
 import type { FilesPartProps } from "./types";
-import styles from "./List.module.css";
+import styles from "@/components/files/List.module.css";
 
 /** FilesView mounts this ahead of the toolbar; the toolbar draws the trail in its own row, so this mount draws nothing. */
 export function Breadcrumb(props: FilesPartProps) {
