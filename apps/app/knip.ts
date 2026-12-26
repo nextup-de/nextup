@@ -12,13 +12,14 @@ import type { KnipConfig } from "knip";
 // address to test. Any address will do for reading which spec files it runs.
 process.env.INTERVIEW_URL ??= "http://localhost:3000/acme";
 
-// A trailing `!` marks what ships or runs outside the tests: `npx knip --production` then lists the code only tests
-// keep alive (not part of the check; the cleanup of 20 Dec 2026 left some on purpose, see its PRs).
+// A trailing `!` marks what ships or runs outside the tests. The second check, `npm run test-only`, starts from those
+// alone (knip.production.ts) and so finds the code only tests keep alive.
 const config: KnipConfig = {
   entry: [
     // Scripts people and the stack run by hand or with tsx (docs/ADMIN.md, stack/compose.yml, prisma/README.md).
     "prisma/*.ts!",
     "prisma/generators/*/run*.ts!",
+    "prisma/generators/musterwerk-docs/ask.ts!",
     "prisma/generators/pilot/report.ts!",
     "prisma7.config.ts!",
     "scripts/**/*.mjs!",
@@ -28,8 +29,8 @@ const config: KnipConfig = {
     "tests/fake-*/**/*.{ts,mjs}",
     "tests/fixtures/**/*.mjs",
     "vitest.*.ts",
-    // Kept on purpose though nothing imports it yet: the Requests tool's form builder (docs/PROJECTS.md).
-    "src/components/projects/requests/builder/FormBuilder.tsx!"
+    // The configuration of the check without tests, read by scripts/check-test-only.mjs.
+    "knip.production.ts"
   ],
   project: ["**/*.{ts,tsx,mts,mjs}!"],
   playwright: { "config": ["playwright.config.ts", "playwright.db.config.ts", "playwright.visual.config.ts"] },

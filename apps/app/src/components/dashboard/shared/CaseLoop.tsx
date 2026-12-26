@@ -22,7 +22,9 @@ import { onDeskOf } from "@/features/cases/selectors";
 import { ideaContext } from "@/features/ideas/drafts";
 import { readableLines } from "@/features/ideas/prompts";
 import { projectLabel, projectOfCase } from "@/features/projects/selectors";
-import { beingSetUpLine, isOpenDraft, mayReadDraft, raiserDraftPanel, type RaiserDraftPanel as RaiserDraftPanelData } from "@/features/projects/views";
+import {
+  beingSetUpLine, isHeldDraft, isOpenDraft, mayReadDraft, raiserDraftPanel, type RaiserDraftPanel as RaiserDraftPanelData,
+} from "@/features/projects/views";
 import { isPrivateIdea } from "@/features/cases/visibility";
 import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { Fold, PersonFace, SectionCard } from "@/components/ui/elements";
@@ -77,7 +79,7 @@ export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: bo
   const when = rel === 0 || rel === -1 ? f(dec.day) : t("dashboard.loopWhenOn", { day: f(dec.day) });
   const draft = p && isOpenDraft(p) ? p : undefined;
   const viewer = { role, userId: actorUserId };
-  const hidden = draft !== undefined && !mayReadDraft(draft, viewer, S.cases.some((x) => draft.sources.includes(x.id) && isPrivateIdea(x)));
+  const hidden = p !== undefined && isHeldDraft(p) && !mayReadDraft(p, viewer, S.cases.some((x) => p.sources.includes(x.id) && isPrivateIdea(x)));
   const line = draft && hidden ? beingSetUpLine(draft, seed.seats, names.roleTitle) : null;
   const panel = draft ? raiserDraftPanel(draft, actorUserId, c.fromUserId) : null;
   if (quiet && dec.answer === "yes" && c.fromUserId !== null && c.fromUserId === actorUserId) {
@@ -101,7 +103,7 @@ export function ArchiveBanner({ c, quiet = false }: { c: ReducedCase; quiet?: bo
         <span>
           {draft ? t("projectDraft.title") : t("dashboard.loopAccepted", { when, by: dec.by })}
           {p ? <>
-            {" → "}<Link href={href("/projects/" + p.id)} className={styles.bannerLink}>{projectLabel(p)} {p.title}</Link>
+            {!hidden && <>{" → "}<Link href={href("/projects/" + p.id)} className={styles.bannerLink}>{projectLabel(p)} {p.title}</Link></>}
             {" · "}{projectStatus(p.status, locale)}
           </> : null}
         </span>

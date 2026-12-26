@@ -1,5 +1,5 @@
 // Opening a company's Jira connection: the Integration row for "jira", its settings and its token from the vault.
-// The sync, the attachments of the Files tool and the work tracker all go through here. Logs carry the kind of a
+// The sync and the attachments of the Files tool go through here. Logs carry the kind of a
 // failure only: never a token, a setting or the text of an error. Not a "use server" module.
 import { integrationContext, open, vaultKey } from "@/features/connectors/vault";
 import { parseJiraSettings } from "@/features/integrations/jira/settings";

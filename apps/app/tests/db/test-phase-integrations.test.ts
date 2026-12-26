@@ -55,7 +55,7 @@ import { loadKnowledge } from "@/lib/db/knowledge";
 import { createToken } from "@/lib/db/tokens";
 import { samlAcsUrl, samlEntityId } from "@/server/identity/saml";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
-import { workTrackerFor } from "@/server/connectors/work";
+import { jiraOrNull } from "@/server/jira/connection";
 import { runDirectoryOnce } from "@/server/directory/sync";
 import { signBody } from "@/server/notify/sign";
 import { deliverOnce } from "@/server/notify/deliver";
@@ -209,7 +209,7 @@ describe("TST integrations", () => {
       expect(pulled.some((e) => e.type === "project.commented" && String(e.payload.text).includes("Parts arrive Friday."))).toBe(true);
       const project = (await reduced()).projects.find((p) => p.id === projectId);
       expect(project?.steps.find((s) => s.id === "s1")?.column).toBe("doing");
-      expect((await workTrackerFor(companyId))?.info.id).toBe("jira-cloud");
+      expect((await jiraOrNull(companyId))?.settings.flavor).toBe("cloud");
     } finally {
       await setIntegrationOn(companyId, JIRA, false, "tst-i1").catch(() => undefined);
       await jira.close();
@@ -547,7 +547,7 @@ describe("TST integrations", () => {
     await setIntegrationOn(companyId, JIRA, false, "tst-i1");
     expect((await getIntegration(companyId, JIRA))?.on).toBe(false);
     expect(await knowledgeSourcesFor(companyId)).toEqual([]);
-    expect(await workTrackerFor(companyId)).toBeNull();
+    expect(await jiraOrNull(companyId)).toBeNull();
 
     const calls: string[] = [];
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {

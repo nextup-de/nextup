@@ -20,7 +20,7 @@ import { isMeasureSource, readImpact } from "./measure-source";
 import { untouchedStepOf } from "./reduce";
 import { checkInDayOf, previousCheckInDayOf } from "./rhythm";
 import { hasClosedAudience } from "@/features/cases/visibility";
-import { STEP_COLUMNS, SYNC_SYSTEMS, type InviteRole, type ReducedProject, type ToolKind, type ToolInstance } from "./types";
+import { STEP_COLUMNS, SYNC_SYSTEMS, type CheckDue, type InviteRole, type Measure, type ReducedProject, type ToolKind, type ToolInstance } from "./types";
 
 import { canAddTool, fitsEvent, LIMITS, PAGE_ICON_KEYS, pagesOf, SINGLE_KINDS, TOOL_KINDS } from "./pages";
 
@@ -36,10 +36,11 @@ const jiraKeyFits = (link: { system?: string; key?: unknown }): boolean =>
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** The columns a new step may start in: Blocked needs its reason, so a step only moves there. */
 const STARTS: readonly string[] = ["todo", "doing", "done"];
+const whole = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
 const FIELD_KINDS = ["short", "long", "choice", "date"] as const;
 
 const INVITE_ROLES: readonly InviteRole[] = ["sponsor", "colead", "member", "contributor", "follower"];
-/** A line of `min` to `max` characters once trimmed (the goal and its done-when, D17). */
+/** A line of `min` to `max` characters once trimmed (the goal and its done-when). */
 const lineOf = (v: unknown, min: number, max: number): v is string => typeof v === "string" && v.trim().length >= min && v.length <= max;
 const templateExists = (key: unknown, version: unknown): boolean =>
   typeof key === "string" && Object.prototype.hasOwnProperty.call(TEMPLATES, key) && Number.isInteger(version) &&
@@ -48,13 +49,13 @@ const templateExists = (key: unknown, version: unknown): boolean =>
 /** Ids a client mints for a project or a step (features/cases/events newId). */
 export const isProjectId = (v: unknown): v is string => typeof v === "string" && ID.test(v);
 
-/** True only for the accepted sponsor of the project (plan MOV, D13); nobody when it has none. */
+/** True only for the accepted sponsor of the project; nobody when it has none. */
 export function isSponsor(p: Pick<ReducedProject, "sponsorUserId">, userId: string | null): boolean {
   return userId !== null && p.sponsorUserId === userId;
 }
 
 /**
- * The check-in day an update may be for: the latest check-in of the project that has arrived (D21). The current week's when its
+ * The check-in day an update may be for: the latest check-in of the project that has arrived. The current week's when its
  * day is today or past, else the nearest earlier week's; null before the start or when there is none.
  */
 function dueCheckInDay(p: ReducedProject, state: State): number | null {
@@ -64,7 +65,7 @@ function dueCheckInDay(p: ReducedProject, state: State): number | null {
 }
 
 /**
- * Who may name a new lead for a project that has none (D14, D31): its accepted sponsor (a sponsor who leads it counts as none, D26),
+ * Who may name a new lead for a project that has none: its accepted sponsor (a sponsor who leads it counts as none),
  * a holder of the route's owner or deputy role (the desk that said yes), the decider, a manager, and the holder of the seat the
  * vacant fact (clock.due kind vacant, written after the lead left) escalated to. The project.lead.changed rule and the inbox item
  * both ask here, so no one is shown an action they cannot append.
@@ -92,57 +93,93 @@ export function mayAppendProject(actor: Actor, ev: { type: string; target: strin
   return (PROJECT_RULES.get(ev.type) ?? notAllowed)(projectCheck(actor, ev, state, p, no));
 }
 
+/** Is this user id the person who asks? By id, never by name (docs/IDENTITY.md); nobody without one. */
+type IsMe = (userId: string | null) => boolean;
+/** Does the person who asks hold a seat in this role? */
+type HoldsRole = (roleId: string | null) => boolean;
+
 /** What every project rule asks: the event, the project and who the actor is to it, worked out once per event. */
 type ProjectCheck = ReturnType<typeof projectCheck>;
 type ProjectRule = (c: ProjectCheck) => Verdict;
 
-function projectCheck(actor: Actor, ev: { type: string; target: string | null; payload: EventPayload }, state: State, p: ReducedProject, no: (key: MessageKey, params?: Record<string, string | number>) => Verdict) {
-  const pl = ev.payload;
-  const isManager = actor.role === "manager";
-  // Who someone is: the user id, never the label (IDN/D2).
+function projectCheck(
+  actor: Actor, ev: { type: string; target: string | null; payload: EventPayload }, state: State, p: ReducedProject,
+  no: (key: MessageKey, params?: Record<string, string | number>) => Verdict,
+) {
   const uid = actor.userId ?? null;
   const isMe = (who: string | null) => uid !== null && who === uid;
-  // A manager acts as the lead only on a project that is theirs (Kevin, 16 Nov 2026): they decided it, sponsor it, hold the desk
-  // (owner or deputy role) of the route that said yes, are on its team, or accepted an invitation to work on it. Being a manager
-  // lets them see every project (views.ts), not change it. The company-wide safety nets below stay with every manager: moving an
-  // overdue draft's start, confirming a baseline nobody else can, confirming results (Q6.15), rewards and naming a missing lead.
-  const route = (state.routes ?? []).find((r) => r.id === p.routeId);
-  const holdsDesk = actor.me !== undefined && route !== undefined && (holdsRole(actor.me, route.ownerRoleId ?? null) || holdsRole(actor.me, route.deputyRoleId ?? null));
-  const invited = (p.invites ?? []).some((i) => isMe(i.userId) && i.state === "accepted" && i.role !== "follower");
-  const managerInCharge = isManager && (isMe(p.deciderUserId) || isMe(p.sponsorUserId) || holdsDesk || (p.memberUserIds.some(isMe) && !(p.addedByCoLeadUserIds ?? []).some(isMe)) || invited);
+  const holds: HoldsRole = (roleId) => actor.me !== undefined && holdsRole(actor.me, roleId);
+
+  const isManager = actor.role === "manager";
+  const managerInCharge = isManager && isInCharge(p, state, isMe, holds);
   const isLead = isMe(p.leadUserId) || managerInCharge;
-  const live = p.status !== "stopped" && p.status !== "recognised";
-  // The project draft (plan SET): a project a yes with draft: true opened. A legacy project keeps today's rules below.
-  const draft = p.draft;
-  const planning = p.status === "planning";
-  // The decider sets the draft up until the lead has taken it (D17); then it is the lead's.
-  const decider = draft && p.leadState === "pending" && isMe(p.deciderUserId);
-  // A co-lead: the lead asked them, they took it (project.invited as colead). On a running project they add people, move any step, pause
-  // and resume. Everything else of the lead stays with the lead: stop, invitations, numbers, done, hand-over, removing others' steps.
-  const isCoLead = (userId: string | null | undefined) => typeof userId === "string" && p.memberUserIds.includes(userId) && (p.coLeadUserIds ?? []).includes(userId);
-  const coLead = p.status === "running" && isCoLead(uid);
-  const askedAs = (userId: string, role: InviteRole) => (p.invites ?? []).some((i) => i.userId === userId && i.role === role && (i.state === "pending" || i.state === "accepted"));
-  const sponsorOrAsked = (userId: string) => p.sponsorUserId === userId || askedAs(userId, "sponsor");
-  const coLeadOrAsked = (userId: string) => isCoLead(userId) || askedAs(userId, "colead");
+  // The decider sets a draft up until the lead has taken it; then it is the lead's.
+  const decider = p.draft && p.leadState === "pending" && isMe(p.deciderUserId);
+  // On a running project a co-lead adds people, moves any step, pauses and resumes. Everything else of the lead stays with the lead:
+  // stop, invitations, numbers, done, hand-over, removing others' steps.
+  const coLead = p.status === "running" && isCoLead(p, uid);
   const onTeam = isLead || p.memberUserIds.some(isMe) || decider;
-  // The seat holder the draft was escalated to may keep, hand on or stop it while the escalation is live (D15).
-  const escalatedSeat = draft && planning && p.escalated !== null && p.escalated.what === "draft" && p.escalated.live ? p.escalated.toSeatId : null;
-  const escalatedHolder = escalatedSeat !== null && isMe(state.seats.find((s) => s.id === escalatedSeat)?.userId ?? null);
-  const clock = byClock({ actor: actor.name, actorUserId: uid });
-  // A project that keeps moving (plan MOV). A sponsor who is also the lead counts as no sponsor (D26); a stalled escalation
-  // that stands gives its seat's role the sponsor's rights (D13).
+  // A sponsor who also leads the project counts as no sponsor.
   const sponsor = isSponsor(p, uid) && p.sponsorUserId !== p.leadUserId;
-  const holds = (roleId: string | null) => actor.me !== undefined && holdsRole(actor.me, roleId);
-  const upSeat = p.escalated !== null && p.escalated.what === "stalled" && p.escalated.live && holds(p.escalated.toRoleId);
-  const answers = isLead || sponsor || upSeat;
-  const paused = p.pausedUntil !== null && state.day <= p.pausedUntil;
-  const whole = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
+  const upSeat = holdsStalledSeat(p, holds);
+
   return {
-    actor, ev, state, no, p, pl, isManager, uid, isMe, route, holdsDesk, invited, managerInCharge, isLead, live, draft, planning,
-    decider, isCoLead, coLead, askedAs, sponsorOrAsked, coLeadOrAsked, onTeam, escalatedSeat, escalatedHolder, clock, sponsor,
-    holds, upSeat, answers, paused, whole,
+    actor, ev, state, no, p, pl: ev.payload, uid, isMe, holds,
+    isManager, managerInCharge, isLead, decider, coLead, onTeam, sponsor, upSeat,
+    escalatedHolder: holdsEscalatedDraft(p, state, isMe),
+    // Who answers for a running project: may hand it over or stop it.
+    answers: isLead || sponsor || upSeat,
+    clock: byClock({ actor: actor.name, actorUserId: uid }),
+    // A draft is a project that a yes with draft: true opened; a project from before drafts has draft false.
+    draft: p.draft,
+    planning: p.status === "planning",
+    live: p.status !== "stopped" && p.status !== "recognised",
+    paused: p.pausedUntil !== null && state.day <= p.pausedUntil,
   };
 }
+
+/**
+ * Is this project the manager's own (Kevin, 16 Nov 2026)? Only then they act as its lead: they decided it, sponsor it, hold the desk of
+ * the route that said yes, are on its team, or accepted an invitation to work on it. Being a manager lets them see every project
+ * (views.ts), not change it. The company-wide safety nets stay with every manager: moving an overdue draft's start, confirming a
+ * baseline nobody else can, confirming results, rewards and naming a missing lead.
+ */
+function isInCharge(p: ReducedProject, state: State, isMe: IsMe, holds: HoldsRole): boolean {
+  return isMe(p.deciderUserId) || isMe(p.sponsorUserId) || holdsRouteDesk(p, state, holds) || joinedWithoutCoLead(p, isMe) || acceptedToWork(p, isMe);
+}
+
+/** Does the person hold the owner or the deputy role of the project's route? */
+function holdsRouteDesk(p: ReducedProject, state: State, holds: HoldsRole): boolean {
+  const route = (state.routes ?? []).find((r) => r.id === p.routeId);
+  return route !== undefined && (holds(route.ownerRoleId ?? null) || holds(route.deputyRoleId ?? null));
+}
+
+/** Is the person on the team, and not only because a co-lead added them? A co-lead cannot put a manager in charge. */
+const joinedWithoutCoLead = (p: ReducedProject, isMe: IsMe): boolean =>
+  p.memberUserIds.some(isMe) && !(p.addedByCoLeadUserIds ?? []).some(isMe);
+
+/** Did the person accept an invitation to work on the project? Following it is not working on it. */
+const acceptedToWork = (p: ReducedProject, isMe: IsMe): boolean =>
+  (p.invites ?? []).some((i) => isMe(i.userId) && i.state === "accepted" && i.role !== "follower");
+
+/** Is this person a co-lead: the lead asked them, they took it, and they are still on the team? */
+const isCoLead = (p: ReducedProject, userId: string | null | undefined): boolean =>
+  typeof userId === "string" && p.memberUserIds.includes(userId) && (p.coLeadUserIds ?? []).includes(userId);
+
+/** Was this person invited in this role, and did they accept or not answer yet? */
+const askedAs = (p: ReducedProject, userId: string, role: InviteRole): boolean =>
+  (p.invites ?? []).some((i) => i.userId === userId && i.role === role && (i.state === "pending" || i.state === "accepted"));
+
+/** Does the person sit in the seat a late draft was escalated to? While that stands they may keep it, hand it on or stop it. */
+function holdsEscalatedDraft(p: ReducedProject, state: State, isMe: IsMe): boolean {
+  const up = p.escalated;
+  if (!p.draft || p.status !== "planning" || up === null || up.what !== "draft" || !up.live || up.toSeatId === null) return false;
+  return isMe(state.seats.find((s) => s.id === up.toSeatId)?.userId ?? null);
+}
+
+/** Does the person hold the role a stalled project was escalated to? While that stands they may stop it, hand it over and move its done-by day. */
+const holdsStalledSeat = (p: ReducedProject, holds: HoldsRole): boolean =>
+  p.escalated !== null && p.escalated.what === "stalled" && p.escalated.live && holds(p.escalated.toRoleId);
 
 const notAllowed: ProjectRule = ({ no }) => no("projects.permNotAllowed");
 
@@ -312,7 +349,7 @@ const PAGE_RULES = new Map<string, (c: PageCheck) => Verdict>([
 ]);
 
 function onCommented({ no, p, pl, isMe, draft, planning, onTeam }: ProjectCheck): Verdict {
-  // A draft in planning is read by the others; the raiser of its case may still comment (Q5.15, D20).
+  // A draft in planning is read by the others; the raiser of its case may still comment.
   if (draft && planning && !(onTeam || isMe(p.sponsorUserId) || p.followerUserIds.some(isMe) || p.authorUserIds.some(isMe))) return no("projects.permDraftCommentWho");
   return text(pl.text) ? OK : no("projects.permCommentText");
 }
@@ -321,7 +358,7 @@ function onLeadAnswered({ no, p, pl, isMe, draft, planning, clock }: ProjectChec
   if (!draft || !planning) return no("projects.permNotAllowed");
   if (p.leadState !== "pending") return no("projects.permLeadNotPending");
   if (pl.lapsed !== undefined && typeof pl.lapsed !== "boolean") return no("projects.permNotAllowed");
-  // Nobody answered: only the clock writes that, and only as a decline (D11).
+  // Nobody answered: only the clock writes that, and only as a decline.
   if (pl.lapsed) return clock && pl.take === false ? OK : no("projects.permLapsedClock");
   if (!isMe(p.leadUserId)) return no("projects.permLeadAnswerWho");
   if (typeof pl.take !== "boolean") return no("projects.permTakeOrDecline");
@@ -329,24 +366,24 @@ function onLeadAnswered({ no, p, pl, isMe, draft, planning, clock }: ProjectChec
   return text(pl.reason, 500) ? OK : no("projects.permDeclineWhy");
 }
 
-function onInvited({ state, no, p, pl, isLead, live, draft, sponsorOrAsked, coLeadOrAsked }: ProjectCheck): Verdict {
+function onInvited({ state, no, p, pl, isLead, live, draft }: ProjectCheck): Verdict {
   if (!draft) return no("projects.permNotAllowed");
   if (!isLead) return no("projects.permInviteLead");
   if (!live) return no("projects.permClosed");
   if (typeof pl.userId !== "string" || pl.userId === "") return no("projects.permInviteWhom");
   if (!(INVITE_ROLES as readonly unknown[]).includes(pl.role)) return no("projects.permInviteRole");
   // Nobody is sponsor and co-lead at once: the sponsor may stop and hand over.
-  if (pl.role === "colead" && sponsorOrAsked(pl.userId)) return no("projects.permCoLeadSponsor");
+  if (pl.role === "colead" && (p.sponsorUserId === pl.userId || askedAs(p, pl.userId, "sponsor"))) return no("projects.permCoLeadSponsor");
   // A manager on the team is in charge already, and taking the role back would not change that.
   if (pl.role === "colead" && (state.managerUserIds ?? []).includes(pl.userId)) return no("projects.permCoLeadManager");
-  if (pl.role === "sponsor" && coLeadOrAsked(pl.userId)) return no("projects.permCoLeadSponsor");
+  if (pl.role === "sponsor" && (isCoLead(p, pl.userId) || askedAs(p, pl.userId, "colead"))) return no("projects.permCoLeadSponsor");
   return pl.userId === p.leadUserId ? no("projects.permInviteLeadSelf") : OK;
 }
 
 function onInviteAnswered({ no, p, pl, isManager, isMe, live, draft, clock }: ProjectCheck): Verdict {
   if (!draft) return no("projects.permNotAllowed");
   if (!live) return no("projects.permClosed");
-  // The answer names the invitation (G1's inviteId): the person invited, once, while it is pending.
+  // The answer names the invitation: the person invited, once, while it is pending.
   const invite = typeof pl.inviteId === "string" ? p.invites.find((i) => i.id === pl.inviteId) : undefined;
   if (!invite) return no("projects.permNoInvite");
   if (invite.state !== "pending") return no("projects.permInviteDone");
@@ -398,20 +435,20 @@ function onStartMoved({ state, no, p, pl, isManager, isLead, draft, planning, es
   return text(pl.why) ? OK : no("projects.permStartMovedWhy");
 }
 
-function onMember({ state, no, p, pl, isMe, isLead, live, isCoLead, coLead }: ProjectCheck): Verdict {
+function onMember({ state, no, p, pl, isMe, isLead, live, coLead }: ProjectCheck): Verdict {
   if (pl.coLead !== undefined) {
     // Only ever taken back: it is given by an accepted invitation. By the lead, or by the co-lead who puts it down.
     if (!(isLead || isMe(pl.userId ?? null))) return no("projects.permLeadOnly");
     if (!live) return no("projects.permClosed");
     if (pl.coLead !== false || pl.on !== undefined || pl.unassign !== undefined) return no("projects.permNotAllowed");
-    return isCoLead(pl.userId) ? OK : no("projects.permCoLeadNone");
+    return isCoLead(p, pl.userId) ? OK : no("projects.permCoLeadNone");
   }
   if (!(isLead || coLead)) return no("projects.permLeadOnly");
   // Being on the team opens the idea: on a private or custom one only the lead adds people.
   if (!isLead && pl.on !== false && state.cases.some((c) => p.sources.includes(c.id) && hasClosedAudience(c))) return no("projects.permCoLeadClosed");
   // A co-lead takes off only who a co-lead added (nobody the lead put there, so no manager in charge), or leaves. With unassign, so the lead is told.
   if (!isLead && pl.on === false) {
-    const added = (p.addedByCoLeadUserIds ?? []).includes(pl.userId ?? "") && !isCoLead(pl.userId) && pl.userId !== p.sponsorUserId;
+    const added = (p.addedByCoLeadUserIds ?? []).includes(pl.userId ?? "") && !isCoLead(p, pl.userId) && pl.userId !== p.sponsorUserId;
     if (!(isMe(pl.userId ?? null) || added) || pl.unassign !== true) return no("projects.permCoLeadRemove");
   }
   return typeof pl.userId === "string" && pl.userId !== "" ? OK : no("projects.permMemberWhom");
@@ -434,10 +471,10 @@ function onBaseline({ no, p, pl, isLead, decider }: ProjectCheck): Verdict {
 function onStarted({ state, no, p, isLead, draft }: ProjectCheck): Verdict {
   if (!isLead) return no("projects.permLeadOnly");
   if (p.status !== "planning") return no("projects.permAlreadyStarted");
-  // A draft starts only once the lead has taken it, the goal is set and the baseline is taken (D17).
+  // A draft starts only once the lead has taken it, the goal is set and the baseline is taken.
   if (draft && p.leadState === "pending") return no("projects.permStartLeadPending");
   if (draft && !p.goal) return no("projects.permStartNeedsGoal");
-  // Approvals (plan GAT, D21, D33): the draft waits for its run, and the requirements are recomputed now - a higher cost, a changed limit, a new rule
+  // Approvals: the draft waits for its run, and the requirements are recomputed now - a higher cost, a changed limit, a new rule
   // or a refused supplement leave a step unmet, and a rule that names a role or council that is gone cannot be met by anyone.
   if (p.waitsForApproval ?? false) return no("approvals.permStartWaits");
   const opener = state.cases.find((c) => c.decided?.answer === "yes" && c.decided.projectId === p.id);
@@ -452,7 +489,7 @@ function onStarted({ state, no, p, isLead, draft }: ProjectCheck): Verdict {
     }
   }
   if (!p.baseline) return no("projects.permStartNeedsBaseline");
-  // Where a reward is possible a number baseline waits for a second person first (plan RES, D16).
+  // Where a reward is possible a number baseline waits for a second person first.
   return baselineNeedsConfirm(p, state.rules) ? no("projectResult.permStartNeedsConfirm") : OK;
 }
 
@@ -486,13 +523,14 @@ function onStepChecklistOrComment({ ev, no, p, pl, isMe, live, onTeam }: Project
   return OK;
 }
 
-function onStepMoved({ no, p, pl, isMe, isLead, coLead, onTeam }: ProjectCheck): Verdict {
+function onStepMoved({ no, p, pl, isMe, isLead, coLead, onTeam, live }: ProjectCheck): Verdict {
   const step = p.steps.find((s) => s.id === pl.stepId);
   if (!step) return no("projects.permNoStep");
   // An unowned step is the team's: anyone on it may pick it up and move it. Seeing a project is not working on it (Kevin, 16 Nov 2026).
   if (!(isLead || coLead || isMe(step.ownerUserId ?? null) || ((step.ownerUserId ?? null) === null && onTeam))) return no("projects.permStepMoveOwner");
+  if (!live) return no("projects.permClosed");
   if (pl.before != null && !p.steps.some((s) => s.id === pl.before)) return no("projects.permNoStepAbove");
-  // F5 (D18): a step goes to Blocked with its reason, whoever moves it.
+  // A step goes to Blocked with its reason, whoever moves it.
   const column = pl.to;
   if (column === "blocked" && !text(pl.why, 400)) return no("projectMove.permBlockedWhy");
   if (column === "blocked" && pl.waitingOn !== undefined) {
@@ -504,7 +542,7 @@ function onStepMoved({ no, p, pl, isMe, isLead, coLead, onTeam }: ProjectCheck):
   return typeof pl.to === "string" && (STEP_COLUMNS as readonly string[]).includes(pl.to) ? OK : no("projects.permMoveWhere");
 }
 
-function onStepEdited({ no, p, pl, isMe, isLead, live, onTeam, whole }: ProjectCheck): Verdict {
+function onStepEdited({ no, p, pl, isMe, isLead, live, onTeam }: ProjectCheck): Verdict {
   const step = p.steps.find((s) => s.id === pl.stepId);
   if (!step) return no("projects.permNoStep");
   if (!onTeam) return no("projects.permStepTeamChange");
@@ -520,13 +558,13 @@ function onStepEdited({ no, p, pl, isMe, isLead, live, onTeam, whole }: ProjectC
   return OK;
 }
 
-function onMilestone({ ev, no, p, pl, live, onTeam, whole }: ProjectCheck): Verdict {
+function onMilestone({ ev, no, p, pl, live, onTeam }: ProjectCheck): Verdict {
   if (!onTeam) return no("projectPlan.permMilestoneTeam");
   if (!live) return no("projectPlan.permClosed");
   const added = ev.type === "project.milestone.added";
   const current = p.milestones.find((m) => m.id === pl.milestoneId);
   if (added ? !isProjectId(pl.milestoneId) || current : !current) return no(added ? "projectPlan.permMilestoneIdUnusable" : "projectPlan.permNoMilestone");
-  // The Jira link, its owner and a pending write are the sync's alone (plan JSY D9, D20, D22): a person can neither set nor clear them.
+  // The Jira link, its owner and a pending write are the sync's alone: a person can neither set nor clear them.
   if (pl.external !== undefined || pl.sync !== undefined) return no("projectJsy.permMilestoneExternal");
   if (!added && pl.removed) return OK;
   // An imported milestone is a read-only view of a Jira version: its fields change in Jira (its steps stay editable).
@@ -564,7 +602,7 @@ function onFormSaved({ no, pl, live, onTeam }: ProjectCheck): Verdict {
 }
 
 function onFormAnswered({ actor, no, p, pl, live }: ProjectCheck): Verdict {
-  // Anyone signed in to the company may answer a shared form (REQ D3); the server takes who from the session. Nothing else of the project opens up.
+  // Anyone signed in to the company may answer a shared form; the server takes who from the session. Nothing else of the project opens up.
   if (actor.userId === null || actor.userId === undefined) return no("projectRequests.permAnswerWho");
   if (!live) return no("projectRequests.permClosed");
   if (!fitsEvent(pl)) return no("projectRequests.permEventTooLong");
@@ -630,7 +668,7 @@ function onSync({ no, pl, isLead, live }: ProjectCheck): Verdict {
 function onDone({ no, p, pl, isLead }: ProjectCheck): Verdict {
   if (!isLead) return no("projects.permLeadOnly");
   if (p.status !== "running") return no("projects.permOnlyRunningDone");
-  // Every step not in Done is finished or dropped on the Done sheet (plan RES, D13): each listed once, none unknown. A step that
+  // Every step not in Done is finished or dropped on the Done sheet: each listed once, none unknown. A step that
   // appeared after the sheet loaded is missing from the list, so a stale payload is refused.
   const open = openStepsOf(p);
   const listed = pl.openSteps;
@@ -649,10 +687,8 @@ function onMeasured({ state, no, p, pl, isLead }: ProjectCheck): Verdict {
   if (!isLead) return no("projects.permLeadOnly");
   const check = p.checks.find((c) => c.check === pl.check);
   if (!check) return no("projects.permNoCheck");
-  // A sent-back check may be entered once more (plan RES, D14), for the revision that was sent back; any other recorded check is closed.
-  const sentBack = p.measures.find((m) => m.check === check.check && m.sentBack && !m.reentered);
-  if (sentBack && !revisionMatches(pl.measureEventId, sentBack.eventId)) return no("projectResult.permReenterOnce");
-  if (check.measured && !sentBack) return no(p.measures.some((m) => m.check === check.check && m.reentered) ? "projectResult.permReenterOnce" : "projects.permCheckRecorded");
+  const closed = whyCheckClosed(p, check, pl.measureEventId);
+  if (closed !== null) return no(closed);
   if (state.day < check.opensDay) return no("projects.permCheckOpens");
   if (!(typeof pl.value === "number" && Number.isFinite(pl.value))) return no("projects.permMeasureNumber");
   // A string is an old-style typed source; an object must be valid and never a client-made system source.
@@ -664,46 +700,70 @@ function onMeasured({ state, no, p, pl, isLead }: ProjectCheck): Verdict {
   return OK;
 }
 
-function onMeasureConfirmed({ actor, state, no, p, pl, isManager, uid, isMe }: ProjectCheck): Verdict {
-  const m = p.measures.find((x) => x.check === pl.check);
-  // A sent-back result waits for the lead, and a confirmation names the revision it saw: a replaced number is never confirmed by it (RES review).
-  if (!m || m.confirmed || m.sourceKind === "system" || m.sentBack || !revisionMatches(pl.measureEventId, m.eventId)) return no("projects.permNothingToConfirm");
-  if (isMe(p.leadUserId) || isMe(m.byUserId)) return no("projects.permConfirmSecondPerson");
-  const deputyRoleId = state.routes.find((r) => r.id === p.routeId)?.deputyRoleId ?? null;
-  // A stopped project waits for nobody (unconfirmedOf), but its number can still be confirmed as before.
-  const waiting = unconfirmedOf(p).find((x) => x.check === m.check) ?? { check: m.check, measure: m, dueDay: m.day, upSeatId: null };
-  return mayConfirm(p, waiting, { userId: uid, manager: isManager, me: actor.me }, deputyRoleId, state.seats) ? OK : no("projects.permConfirmWho");
+/**
+ * Why no number may be entered on this check; null while one may. A check takes one number. When that was sent back it takes one more,
+ * and an event that names a number (`named`) must name the one that was sent back.
+ */
+function whyCheckClosed(p: ReducedProject, check: CheckDue, named: string | undefined): MessageKey | null {
+  const results = p.measures.filter((m) => m.check === check.check);
+  const sentBack = results.find((m) => m.sentBack && !m.reentered);
+  if (sentBack) return revisionMatches(named, sentBack.eventId) ? null : "projectResult.permReenterOnce";
+  if (!check.measured) return null;
+  return results.some((m) => m.reentered) ? "projectResult.permReenterOnce" : "projects.permCheckRecorded";
 }
 
-function onMeasureQuestioned({ actor, state, no, p, pl, isManager, uid }: ProjectCheck): Verdict {
-  // Sending a typed result back (plan RES, D14): by someone who may confirm it, at most twice, never a result a manager alone confirms.
+function onMeasureConfirmed(c: ProjectCheck): Verdict {
+  const { no, p, pl, isMe } = c;
   const m = p.measures.find((x) => x.check === pl.check);
-  if (!m || m.confirmed || m.sourceKind !== "typed" || m.sentBack || !revisionMatches(pl.measureEventId, m.eventId)) return no("projectResult.permQuestionNothing");
+  if (!m || m.sourceKind === "system" || !waitsForSecondPerson(m, pl.measureEventId)) return no("projects.permNothingToConfirm");
+  if (isMe(p.leadUserId) || isMe(m.byUserId)) return no("projects.permConfirmSecondPerson");
+  return mayConfirmResult(c, m) ? OK : no("projects.permConfirmWho");
+}
+
+function onMeasureQuestioned(c: ProjectCheck): Verdict {
+  // Sending a typed result back: by someone who may confirm it, at most twice, never a result a manager alone confirms.
+  const { no, p, pl } = c;
+  const m = p.measures.find((x) => x.check === pl.check);
+  if (!m || m.sourceKind !== "typed" || !waitsForSecondPerson(m, pl.measureEventId)) return no("projectResult.permQuestionNothing");
   if (m.managerOnly) return no("projectResult.permManagerOnly");
   if (m.questions.length >= 2) return no("projectResult.permQuestionTwice");
   if (!text(pl.why, QUESTION_WHY_MAX)) return no("projectResult.permQuestionWhy");
-  const deputyRoleId = state.routes.find((r) => r.id === p.routeId)?.deputyRoleId ?? null;
-  const waiting = unconfirmedOf(p).find((x) => x.check === m.check) ?? { check: m.check, measure: m, dueDay: m.day, upSeatId: null };
-  return mayConfirm(p, waiting, { userId: uid, manager: isManager, me: actor.me }, deputyRoleId, state.seats) ? OK : no("projectResult.permQuestionWho");
+  return mayConfirmResult(c, m) ? OK : no("projectResult.permQuestionWho");
 }
 
+/**
+ * Does this result still wait for a second person? Not once it is confirmed, and not while it is sent back: then it waits for the lead.
+ * An event that names the number it saw (`named`) never confirms or sends back another one that replaced it since.
+ */
+const waitsForSecondPerson = (m: Measure, named: string | undefined): boolean => !m.confirmed && !m.sentBack && revisionMatches(named, m.eventId);
+
+/** May this person confirm this result (confirm.ts)? A stopped project waits for nobody (unconfirmedOf), but its number can still be confirmed. */
+function mayConfirmResult({ actor, state, p, isManager, uid }: ProjectCheck, m: Measure): boolean {
+  const waiting = unconfirmedOf(p).find((x) => x.check === m.check) ?? { check: m.check, measure: m, dueDay: m.day, upSeatId: null };
+  return mayConfirm(p, waiting, { userId: uid, manager: isManager, me: actor.me }, deputyRoleOf(p, state), state.seats);
+}
+
+/** The deputy role of the project's route; null without one. */
+const deputyRoleOf = (p: ReducedProject, state: State): string | null => state.routes.find((r) => r.id === p.routeId)?.deputyRoleId ?? null;
+
 function onBaselineConfirmed({ state, no, p, pl, isManager, isMe, live, sponsor, holds }: ProjectCheck): Verdict {
-  // A second person confirms the baseline number before the start (D16): the accepted sponsor or the route's deputy, managers when neither exists (a deputy desk whose holders are all the lead or the typist counts as none, D30).
+  // A second person confirms the baseline number before the start: the accepted sponsor or the route's deputy, a manager when neither exists.
   const b = p.baseline;
   if (b === null || b.none || b.confirmed || p.status !== "planning" || !live || !revisionMatches(pl.baselineEventId, b.eventId)) return no("projectResult.permBaselineNothing");
-  if (isMe(p.leadUserId) || isMe(b.byUserId ?? null)) return no("projectResult.permBaselineConfirmWho");
-  const deputyRoleId = state.routes.find((r) => r.id === p.routeId)?.deputyRoleId ?? null;
+  const typedBy = b.byUserId ?? null;
+  if (isMe(p.leadUserId) || isMe(typedBy)) return no("projectResult.permBaselineConfirmWho");
+  const deputyRoleId = deputyRoleOf(p, state);
   if (sponsor || holds(deputyRoleId)) return OK;
-  // A deputy desk counts as empty when none of its holders may confirm: each is the lead or who typed the baseline (D30). Then a manager does.
-  const deputyStaffed = deputyRoleId !== null
-    && seatsOfRole(state.seats, deputyRoleId).some((x) => x.userId !== null && x.userId !== p.leadUserId && x.userId !== (b.byUserId ?? null));
-  // An accepted sponsor who leads it counts as none (D26).
-  const hasSponsor = p.sponsorUserId !== null && p.sponsorUserId !== p.leadUserId;
-  return isManager && !hasSponsor && !deputyStaffed ? OK : no("projectResult.permBaselineConfirmWho");
+  // A deputy desk counts as empty when each of its holders is the lead or who typed the baseline: none of them may confirm.
+  const deputyCould = deputyRoleId !== null
+    && seatsOfRole(state.seats, deputyRoleId).some((x) => x.userId !== null && x.userId !== p.leadUserId && x.userId !== typedBy);
+  // An accepted sponsor who leads the project counts as none.
+  const sponsorCould = p.sponsorUserId !== null && p.sponsorUserId !== p.leadUserId;
+  return isManager && !sponsorCould && !deputyCould ? OK : no("projectResult.permBaselineConfirmWho");
 }
 
 function onHelpAsked({ no, p, pl, onTeam }: ProjectCheck): Verdict {
-  // The lead or a member asks the sponsor for help on a step that is still open (D19).
+  // The lead or a member asks the sponsor for help on a step that is still open.
   if (!onTeam) return no("projectResult.permHelpTeam");
   if (p.status !== "running") return no("projectResult.permRunningOnly");
   const step = p.steps.find((x) => x.id === pl.stepId);
@@ -727,8 +787,8 @@ function onStopped({ no, pl, live, escalatedHolder, answers }: ProjectCheck): Ve
   return text(pl.why) ? OK : no("projects.permStopWhy");
 }
 
-function onDonebyMoved({ state, no, p, pl, isMe, managerInCharge, sponsor, upSeat, whole }: ProjectCheck): Verdict {
-  // The lead once; the sponsor, a stalled seat's holder and a manager in charge of it whenever (D19).
+function onDonebyMoved({ state, no, p, pl, isMe, managerInCharge, sponsor, upSeat }: ProjectCheck): Verdict {
+  // The lead once; the sponsor, a stalled seat's holder and a manager in charge of it whenever.
   const lead = isMe(p.leadUserId);
   const mayAnytime = sponsor || upSeat || managerInCharge;
   if (!(mayAnytime || lead)) return no("projectMove.permSponsorOrLead");
@@ -738,7 +798,7 @@ function onDonebyMoved({ state, no, p, pl, isMe, managerInCharge, sponsor, upSea
   return mayAnytime || !p.doneByMoves.some((m) => m.byLead) ? OK : no("projectMove.permDoneByOnce");
 }
 
-function onPaused({ state, no, p, pl, isLead, coLead, paused, whole }: ProjectCheck): Verdict {
+function onPaused({ state, no, p, pl, isLead, coLead, paused }: ProjectCheck): Verdict {
   if (!(isLead || coLead)) return no("projectMove.permSponsorOrLead");
   if (p.status !== "running") return no("projectMove.permRunningOnly");
   if (paused) return no("projectMove.permPaused");
@@ -751,7 +811,7 @@ function onResumed({ no, isLead, coLead, sponsor, paused }: ProjectCheck): Verdi
   return paused ? OK : no("projectMove.permNotPaused");
 }
 
-function onHowwework({ no, p, pl, isLead, whole }: ProjectCheck): Verdict {
+function onHowwework({ no, p, pl, isLead }: ProjectCheck): Verdict {
   if (!isLead) return no("projectMove.permSponsorOrLead");
   if (!(p.status === "planning" || p.status === "running")) return no("projectMove.permRunningOnly");
   if (!whole(pl.checkInWeekday) || pl.checkInWeekday < 1 || pl.checkInWeekday > 5) return no("projectMove.permCheckInDay");
@@ -759,7 +819,7 @@ function onHowwework({ no, p, pl, isLead, whole }: ProjectCheck): Verdict {
 }
 
 function onUpdate({ state, no, p, pl, isLead, live, sponsor }: ProjectCheck): Verdict {
-  // The lead, a manager or the accepted sponsor (AGT D15). Nothing in the payload, an AI draft flag included, grants a right.
+  // The lead, a manager in charge of it or the accepted sponsor. Nothing in the payload, an AI draft flag included, grants a right.
   if (!(isLead || sponsor)) return no("projectMove.permSponsorOrLead");
   if (!live || p.startedDay === null) return no("projectMove.permRunningOnly");
   if (!text(pl.text, 4000)) return no("projectMove.permUpdateText");
@@ -769,7 +829,7 @@ function onUpdate({ state, no, p, pl, isLead, live, sponsor }: ProjectCheck): Ve
 }
 
 function onLeadChanged({ actor, state, no, p, pl, isManager, uid, live }: ProjectCheck): Verdict {
-  // A new lead is named only while there is none, by whom mayNameLead says (D14, D31).
+  // A new lead is named only while there is none, by whom mayNameLead says.
   if (p.leadVacatedDay === null) return no("projectMove.permLeadPresent");
   if (!live) return no("projects.permClosed");
   if (!mayNameLead(p, state.routes.find((r) => r.id === p.routeId), { userId: uid, me: actor.me, manager: isManager })) return no("projectMove.permNameLead");
@@ -777,7 +837,7 @@ function onLeadChanged({ actor, state, no, p, pl, isManager, uid, live }: Projec
 }
 
 function onLeadVacated({ no }: ProjectCheck): Verdict {
-  // Only the leaver path writes it, on the server (D14).
+  // Only the leaver path writes it, on the server.
   return no("projectMove.permSystemOnly");
 }
 

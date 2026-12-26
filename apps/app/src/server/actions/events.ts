@@ -44,6 +44,8 @@ import { kickFolders } from "@/server/files/auto-folder";
 import { proposeOnRaise } from "@/server/routing";
 import { getLocale } from "@/i18n/server";
 import { createT, type MessageKey, type T } from "@/i18n";
+import type { ShellNews } from "@/features/cases/shell-news";
+import { watchShell } from "@/server/shell-news";
 import { badInput, parseInput } from "./input";
 
 // Same ceiling as the integration endpoint (features/integrations MAX_PAYLOAD_BYTES): one event
@@ -61,10 +63,13 @@ const Input = z.object({
   payload: Payload,
   /** A case.raised from the idea studio: the draft it publishes, with the case or not at all. */
   draftId: z.string().min(1).max(64).optional(),
+  /** What the browser has, when it can take only what is new; without it the page is loaded again. */
+  held: z.object({ mark: z.string().max(100), stamp: z.string().max(100) }).optional(),
 });
 
 export type AppendInput = z.input<typeof Input>;
-export type AppendOutcome = { ok: true } | { ok: false; error: string };
+/** `news`: what the write changed for this viewer; without it the answer carries the page as it now is. */
+export type AppendOutcome = { ok: true; news?: ShellNews } | { ok: false; error: string };
 
 const SlugInput = z.tuple([z.string()]);
 const DeleteAddedInput = z.tuple([z.string(), z.array(z.string())]);
@@ -180,6 +185,7 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
     }
     if (draftId && pub && target && !(await markPublished(viewer.companyId, viewer.userId, draftId, target, pub, tx))) throw new Error(t("cases.actionDraftClosed"));
   };
+  const newsOf = await watchShell(viewer, seed, log, { id, type, target, payload: stored }, parsed.data.held);
   const result = await appendEventRow(
     viewer.companyId,
     { id, day: 0, type: type as CaseEventType, actor, targetId: target, payload: stored },
@@ -193,6 +199,8 @@ export async function appendEventAction(input: AppendInput): Promise<AppendOutco
   // A new idea gets its SharePoint folder, and a yes links it to the project, now and not in five minutes.
   if (type === "case.raised" || type === "case.decided") kickFolders(slug);
 
+  const news = await newsOf();
+  if (news) return { ok: true, news };
   revalidatePath("/" + slug, "layout");
   revalidatePath("/", "layout"); // subdomain mode: the company is the host, so the path has no slug
   return { ok: true };

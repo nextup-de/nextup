@@ -84,9 +84,17 @@ asks the database; layouts, pages and actions check again. The full list of rout
 - **No dead code:** `npm run lint` runs `knip` (`apps/app/knip.ts`) and fails on a file nothing imports and on an
   export nobody imports. Used only in its own file: drop the `export`. Used nowhere: delete it. A file that must stay
   without an importer (a script run by hand, a feature not wired yet) goes into `knip.ts` with a comment saying why.
+- **No code only tests use:** `npm run lint` also runs `scripts/check-test-only.mjs`, the same check without the tests. It
+  fails on a file or an export that only a test imports: delete both, or point the test at the code the product runs. The
+  few that stay are listed in the script with the reason; that list only gets shorter.
 - **No import cycles:** `npm run lint` runs `scripts/check-cycles.mjs` and fails when files import each other round a
   loop (value imports, re-exports and `import()`; `import type` does not count). Break one by moving the shared piece
   down into its own file. The few that stay, in files the check may not change alone, are listed in the script.
+- **Areas do not depend on each other in circles:** `npm run lint` also runs `scripts/check-areas.mjs`, the same check one level
+  up. An area is a folder of `features/`, `components/` or `server/` (`features/cases`), or a file that lies there on its
+  own. The dependencies that form today's circles are frozen in `scripts/area-circles.json`; a new one fails. Move the
+  shared piece to the area it belongs to, no index file and no function handed round only for the check. A line that is no
+  longer needed fails too: `npm run areas -w @nextup/app -- --prune` takes it out. The list only gets shorter.
 - **Comments say it in words:** `npm run lint` runs `scripts/check-comments.mjs` and fails on a broken comment sentence, a
   line holding only `;`, and, in `src/`, a plan code (the name of a plan, a task or a numbered decision) in a comment.
 - **No unused texts:** `npm run lint` runs `scripts/check-messages.mjs` and fails on a key of `src/i18n/messages` that

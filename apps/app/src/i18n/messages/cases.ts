@@ -33,6 +33,7 @@ export const cases = defineMessages({
     permNotAllowed: "That event is not allowed here.",
     permYesOpensProject: "Only a yes opens a project.",
     permAlreadyDecided: "This case is already decided.",
+    permDecideAnswer: "A decision is a yes or a no.",
     // ── the reasoned no, the pass, the second look
     permMerged: "This case was merged into another one: nothing can be added to it.",
     permMerge: "This case cannot be merged into that one. Pick another case you can see that is still open.",
@@ -323,6 +324,7 @@ export const cases = defineMessages({
     permNotAllowed: "Dieses Ereignis ist hier nicht erlaubt.",
     permYesOpensProject: "Nur ein Ja eröffnet ein Projekt.",
     permAlreadyDecided: "Dieser Fall ist bereits entschieden.",
+    permDecideAnswer: "Ein Entscheid ist ein Ja oder ein Nein.",
     permMerged: "Dieser Fall wurde mit einem anderen zusammengelegt: es kann nichts mehr hinzugefügt werden.",
     permMerge: "Dieser Fall kann nicht mit jenem zusammengelegt werden. Wählen Sie einen anderen Fall, den Sie sehen können und der noch offen ist.",
     permMergeNote: "Die Notiz zur Zusammenlegung muss ein Text sein.",
