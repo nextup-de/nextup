@@ -5,7 +5,8 @@ import { useState, type FormEvent } from "react";
 import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { peopleOf, teamOf, useRights, useSend, withIds } from "./parts";
+import { peopleOf } from "@/components/workspace/viewer";
+import { teamOf, useRights, useSend, withIds } from "./parts";
 
 export function useTeam(p: ReducedProject) {
   const { seed } = useWorkspace();

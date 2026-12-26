@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useAct, useWorkspace } from "@/components/workspace/contexts";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { peopleOf, useSend } from "../parts";
+import { peopleOf } from "@/components/workspace/viewer";
+import { useSend } from "../parts";
 import styles from "./Draft.module.css";
 
 export function DraftLate({ p, startDay }: { p: ReducedProject; startDay: number }) {

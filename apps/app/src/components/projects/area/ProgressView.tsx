@@ -6,7 +6,7 @@ import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { PageHeader, SectionCard } from "@/components/ui/elements";
 import { visibleProjectsFor } from "@/features/projects/views";
-import { idViewerOf } from "../parts";
+import { idViewerOf } from "@/components/workspace/viewer";
 import { ProjectMovement } from "../ProjectMovement";
 import { ProgressSteps } from "./ProgressSteps";
 import { useT } from "@/i18n/client";

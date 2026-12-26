@@ -5,7 +5,8 @@ import type { ReducedProject } from "@/features/projects/types";
 import { measureShown } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
 import { measureView } from "@/features/projects/measure-view";
-import { idViewerOf, useRights } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { useRights } from "./parts";
 import { MeasureCheck } from "./MeasureCheck";
 import styles from "./Projects.module.css";
 

@@ -10,7 +10,7 @@ import { useCanMoveDoneBy } from "../move/DoneByLine";
 import { DoneByForm } from "../move/DoneByForm";
 import { PauseForm } from "../move/PauseForm";
 import { useMoveView } from "../move/useMoveView";
-import { idViewerOf } from "../parts";
+import { idViewerOf } from "@/components/workspace/viewer";
 import { DoneSheet } from "../result/DoneSheet";
 import { StopChoice } from "../result/StopChoice";
 import { useDismiss } from "./useDismiss";

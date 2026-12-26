@@ -7,7 +7,7 @@ import { useDemoTools, useLook } from "@/components/workspace/contexts";
 import { useIdInUrl, useUrlId } from "@/lib/use-url-id";
 import { ideaPagesId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
 import { isOpenDraft, onDraft, visibleProjectsFor } from "@/features/projects/views";
-import { idViewerOf } from "@/components/projects/parts";
+import { idViewerOf } from "@/components/workspace/viewer";
 import { useIdeaEdits } from "./ideaEditsPreview";
 import { useOpenItem } from "@/components/cases/useOpenItem";
 import { hasSetupIntent } from "@/lib/setup-intent";
