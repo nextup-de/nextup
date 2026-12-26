@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SAMPLES } from "@/components/demo/samples";
 import type { FilesActions, FilesState } from "@/components/projects/files/types";
 import type { FileRow } from "@/features/files/items";
-import { recycleBinUrl, rowMenuItems, rx } from "@/features/files/remove";
+import { recycleBinUrl, rowMenuItems } from "@/features/files/remove";
 import type { ReducedProject } from "@/features/projects/types";
+import { translate } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 const rights = vi.hoisted(() => ({ linked: true }));
@@ -64,8 +65,8 @@ describe("FIL row menu", () => {
     expect(recycleBinUrl(FOLDER)).toBe("https://acme.sharepoint.com/sites/purchasing/_layouts/15/RecycleBin.aspx");
     expect(recycleBinUrl("https://acme.sharepoint.com/Shared%20Documents/x")).toBe("https://acme.sharepoint.com/_layouts/15/RecycleBin.aspx");
     expect(recycleBinUrl("nope")).toBeNull();
-    expect(rx("en", "openRecycleBin")).toBe("Open recycle bin");
-    expect(rx("de", "deletedOk", { name: "a.pdf" })).toBe("a.pdf gelöscht. Es liegt im Papierkorb.");
+    expect(translate("en", "projectFiles.openRecycleBin")).toBe("Open recycle bin");
+    expect(translate("de", "projectFiles.deletedOk", { name: "a.pdf" })).toBe("a.pdf gelöscht. Es liegt im Papierkorb.");
   });
 
   describe("FIL row menu: the server moves an item of the shared folder to the recycle bin", () => {
