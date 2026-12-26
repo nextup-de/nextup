@@ -15,7 +15,7 @@ import { loadAiSettings } from "@/lib/db/ai";
 import { loadAiBudget } from "@/lib/db/ai-usage";
 import { loadAiRouting, loadAssistSettings } from "@/lib/db/assist";
 import { askBrain, askBrainCheckin, brainConfigured } from "@/server/brain";
-import type { CheckinProposal } from "@/features/projects/brain";
+import type { CheckinProposal } from "@/features/cases/checkin";
 import { mayOpen } from "@/lib/db/viewer-log";
 import { clientKey, throttle } from "@/server/throttle";
 

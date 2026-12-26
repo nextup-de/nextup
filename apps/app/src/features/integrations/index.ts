@@ -253,6 +253,6 @@ export const JIRA_SOURCE = "jira";
 /**
  * Is this actor a connector rather than a person? The first echo-loop breaker: the Jira sync pushes
  * only what a person did, and the project brain never reads what a connector wrote
- * (features/projects/brain.ts, roundSaid).
+ * (features/cases/checkin.ts, roundSaid).
  */
 export const isSystemActor = (actor: string): boolean => actor.startsWith("system:");
