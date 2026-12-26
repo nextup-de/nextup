@@ -75,19 +75,24 @@ function watch(page: Page): { polls: number; loads: string[] } {
   });
   return seen;
 }
+/** Opens the talk everybody has on the first idea, on its own page. */
+async function openTalk(page: Page): Promise<void> {
+  await page.goto(`/${SLUG}/idea?id=${SLUG}-first&page=chats`);
+  await page.getByRole("button", { name: "Switch chat" }).click();
+  await page.getByRole("dialog", { name: "Chats" }).getByRole("button", { name: /^From the feed/ }).click();
+}
 /** Writes a comment on the open idea; the text of the server's answer. */
 async function comment(page: Page, text: string): Promise<string> {
   const answer = page.waitForResponse((r) => r.request().method() === "POST" && r.request().headers()["next-action"] !== undefined && (r.request().postData() ?? "").includes(text));
   await page.getByLabel("Add a comment", { exact: true }).fill(text);
-  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Post", exact: true }).click();
   return (await answer).text();
 }
 
 test("one's own write brings only what is new, and the page is not loaded again for it", async ({ browser }) => {
   await raise(`${SLUG}-other`, "Nothing to do with it");
   const page = await signIn(browser, BEN);
-  await page.goto(`/${SLUG}/idea?id=${SLUG}-first`);
-  await expect(page.getByText("Moved every morning, back by noon.").filter({ visible: true }).first()).toBeVisible();
+  await openTalk(page);
   const seen = watch(page);
   for (const text of ["Seen it myself on Monday.", "And again today."]) {
     const answer = await comment(page, text);
@@ -100,7 +105,7 @@ test("one's own write brings only what is new, and the page is not loaded again 
   await expect.poll(() => seen.polls, { timeout: 30_000 }).toBeGreaterThanOrEqual(before + 2);
   expect(seen.loads).toEqual([]);
 
-  await page.reload();
+  await openTalk(page);
   for (const text of ["Seen it myself on Monday.", "And again today."]) await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
 });
 
