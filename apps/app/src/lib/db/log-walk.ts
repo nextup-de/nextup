@@ -27,6 +27,12 @@ export function yesProject(r: Pick<EventRow, "id" | "type" | "payload">): string
   return projectIdOf(r.payload) || (r.type === "case.provisional" ? `p_${r.id}` : null);
 }
 
+/**
+ * The project a yes names, for reading what a case brings along. Only a yes counts: a projectId on any other event is what
+ * somebody sent, and following it would hand out the events of a project or a case they may not open.
+ */
+export const namedProject = (r: Pick<EventRow, "type" | "payload">): string | null => (YES_TYPES.includes(r.type) ? projectIdOf(r.payload) : null);
+
 /** The yes and provisional yes that open or join project `p`. */
 const yesFor = (p: string): Prisma.CaseEventWhereInput[] => [
   { type: { in: YES_TYPES }, payload: { path: ["projectId"], equals: p } },

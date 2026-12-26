@@ -1631,7 +1631,7 @@
   },
   "src/components/projects/overview/More.tsx": {
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/projects/overview/OverviewList.tsx": {

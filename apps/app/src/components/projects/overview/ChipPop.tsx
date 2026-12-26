@@ -21,7 +21,7 @@ export function ChipPop({ i, ctx, tone, text }: { i: OverviewItem; ctx: RowCtx; 
       <div className={s.popHead}><span className={s.chip} data-tone={tone}>{text}</span></div>
       <ul className={s.popLines}>{lines.map((l, k) => <li key={k} data-hot={l.hot ? "true" : undefined}>{l.text}</li>)}</ul>
       <div className={s.popFoot}>
-        {i.desk.name && !i.desk.you
+        {ctx.standIns && i.desk.name && !i.desk.you
           ? <button type="button" className={s.primarySm} disabled={reminded} onClick={() => ctx.setPrefs({ remind: i.id })}>{reminded ? t("projects.ovReminded", { name: who }) : t("projects.ovRemind", { name: who })}</button>
           : <span />}
         <Link className={s.link} href={ctx.href(i.path + "?tab=activity")}>{t("projects.ovHistory")}</Link>
