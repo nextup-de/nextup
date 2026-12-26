@@ -238,7 +238,7 @@
   },
   "src/components/cases/RaiserStatus.tsx": {
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/cases/ReviewBlock.tsx": {
@@ -3603,7 +3603,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 18
+      "count": 17
     }
   },
   "src/features/scim/patch.ts": {
