@@ -238,7 +238,7 @@
   },
   "src/components/cases/RaiserStatus.tsx": {
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/cases/ReviewBlock.tsx": {
@@ -2565,11 +2565,6 @@
       "count": 1
     }
   },
-  "src/components/workspace/useAccessAndRefresh.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/workspace/usePersona.ts": {
     "max-len": {
       "count": 2
@@ -2863,10 +2858,10 @@
   },
   "src/features/cases/permissions.ts": {
     "complexity": {
-      "count": 6
+      "count": 4
     },
     "max-len": {
-      "count": 20
+      "count": 12
     }
   },
   "src/features/cases/promise-text.ts": {
@@ -3603,7 +3598,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 18
+      "count": 17
     }
   },
   "src/features/scim/patch.ts": {
@@ -3787,11 +3782,6 @@
   "src/lib/db/vault-reseal.ts": {
     "max-len": {
       "count": 5
-    }
-  },
-  "src/lib/db/viewer-changes.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/lib/db/viewer-log.ts": {
@@ -4047,11 +4037,6 @@
   },
   "src/server/connections.ts": {
     "max-len": {
-      "count": 1
-    }
-  },
-  "src/server/connectors/jira.ts": {
-    "complexity": {
       "count": 1
     }
   },

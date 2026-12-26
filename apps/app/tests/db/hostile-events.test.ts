@@ -113,8 +113,6 @@ it("no event of any type breaks the company or opens something to a member who m
       // The nosy member most of the time; the two others write what the nosy one must not get to see either.
       viewer = d.pick([people.nosy, people.nosy, people.raiser, people.desk]);
       const target = viewer === people.nosy && proper ? d.pick(["c_nosy", "p_draft"]) : d.pick(TARGETS);
-      // Stopping a draft opens it to everyone who may open its idea: that is how the rule stands today (projects/views.ts isOpenDraft).
-      if (type === "project.stopped" && target === "p_draft") continue;
       const answer = await send(type, target, payload).catch(() => ({ ok: false }));
       if (answer.ok) stored += 1;
     }

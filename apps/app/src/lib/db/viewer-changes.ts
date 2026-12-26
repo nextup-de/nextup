@@ -28,18 +28,16 @@ export const draftTally = (companyId: string, keys: string[]) => Prisma.sql`
     )) IS TRUE
   ))`;
 
-/**
- * The viewer's mark. Counts and sums, never just a newest one: a row whose write began earlier may be committed later.
- * Keyed with the server's secret, so the text says nothing but "the same" or "another", not how much there is.
- */
-export async function changeMarkFor(companyId: string, userId: string): Promise<string> {
+/** What has been counted, in this order: the viewer's keys, their cases, the drafts on them, what everybody gets, their notices. `except`: targets left out. */
+async function tallies(companyId: string, userId: string, except: readonly string[]): Promise<unknown[]> {
   const db = getDb();
+  const but = (column: Prisma.Sql) => (except.length === 0 ? Prisma.empty : Prisma.sql` AND NOT (${column} = ANY(${[...except]}::text[]))`);
   const [keys, shipped] = await Promise.all([visibleTo(companyId, userId), db.caseView.count({ where: { companyId } })]);
   const [cases, drafts, shared, notices] = await Promise.all([
     db.$queryRaw<Tally[]>`
       SELECT count(*)::int AS n, sum(extract(epoch FROM "updatedAt") * 1000)::bigint::text AS mark FROM "CaseView"
-      WHERE "companyId" = ${companyId} AND "accessKeys" && ${keys}::text[]`,
-    db.$queryRaw<Tally[]>(draftTally(companyId, keys)),
+      WHERE "companyId" = ${companyId} AND "accessKeys" && ${keys}::text[]${but(Prisma.sql`"caseId"`)}`,
+    db.$queryRaw<Tally[]>(Prisma.sql`${draftTally(companyId, keys)}${but(Prisma.sql`e."targetId"`)}`),
     // Before the first projection everybody gets the whole log (loadLogFor), so the mark covers all of it too.
     shipped === 0
       ? db.$queryRaw<Tally[]>`SELECT count(*)::int AS n, max("seq")::text AS mark FROM "CaseEvent" WHERE "companyId" = ${companyId}`
@@ -50,5 +48,21 @@ export async function changeMarkFor(companyId: string, userId: string): Promise<
       SELECT count(*)::int AS n, count("readAt")::text AS mark FROM "OutboxMessage"
       WHERE "companyId" = ${companyId} AND "recipientUserId" = ${userId} AND "channel" = 'inapp'`,
   ]);
-  return createHmac("sha256", process.env.AUTH_SECRET ?? "").update(JSON.stringify([companyId, userId, [...keys].sort(), cases, drafts, shared, notices])).digest("base64url");
+  return [[...keys].sort(), cases, drafts, shared, notices];
+}
+
+/** Keyed with the server's secret, so the text says nothing but "the same" or "another", not how much there is. */
+const sealed = (companyId: string, userId: string, counted: unknown[]): string =>
+  createHmac("sha256", process.env.AUTH_SECRET ?? "").update(JSON.stringify([companyId, userId, ...counted])).digest("base64url");
+
+/**
+ * The viewer's mark. Counts and sums, never just a newest one: a row whose write began earlier may be committed later.
+ */
+export async function changeMarkFor(companyId: string, userId: string): Promise<string> {
+  return sealed(companyId, userId, await tallies(companyId, userId, []));
+}
+
+/** The same without these targets (cases and projects): what a write around them must leave as it was. */
+export async function restMarkFor(companyId: string, userId: string, except: readonly string[]): Promise<string> {
+  return sealed(companyId, userId, await tallies(companyId, userId, except));
 }

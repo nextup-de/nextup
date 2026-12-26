@@ -9,7 +9,7 @@
 // its cycle is gone; the check then holds it too. A listed cycle that no longer exists fails the check as well, so the
 // list cannot go stale.
 import path from "node:path";
-import { ROOT, files, importsOf } from "./import-graph.mjs";
+import { circles, files, importsOf, ROOT } from "./import-graph.mjs";
 
 const ALLOWED = [
   // Rights code (CLAUDE.md › Rights, Kevin's): the agent tab's rights read the project's sponsor, the project's
@@ -20,37 +20,7 @@ const ALLOWED = [
 /** The files each file needs at run time. */
 const graph = new Map(files.map((f) => [f, [...new Set(importsOf(f).filter((i) => i.to && !i.typeOnly).map((i) => i.to))]]));
 
-// Tarjan: every strongly connected group of more than one file is a cycle (or several sharing files).
-let next = 0;
-const index = new Map();
-const low = new Map();
-const stack = [];
-const onStack = new Set();
-const groups = [];
-function connect(v) {
-  index.set(v, next);
-  low.set(v, next);
-  next++;
-  stack.push(v);
-  onStack.add(v);
-  for (const w of graph.get(v)) {
-    if (!index.has(w)) {
-      connect(w);
-      low.set(v, Math.min(low.get(v), low.get(w)));
-    } else if (onStack.has(w)) low.set(v, Math.min(low.get(v), index.get(w)));
-  }
-  if (low.get(v) === index.get(v)) {
-    const group = [];
-    let w;
-    do {
-      w = stack.pop();
-      onStack.delete(w);
-      group.push(w);
-    } while (w !== v);
-    if (group.length > 1) groups.push(group.map((f) => path.relative(ROOT, f)).sort());
-  }
-}
-for (const f of files) if (!index.has(f)) connect(f);
+const groups = circles(graph).map((g) => g.map((f) => path.relative(ROOT, f)).sort());
 
 const key = (group) => [...group].sort().join(" ");
 const allowed = new Set(ALLOWED.map(key));
@@ -62,6 +32,5 @@ for (const g of fresh) console.error(`Import cycle (${g.length} files):\n  ${g.j
 for (const g of gone) console.error(`Listed in ALLOWED but no longer a cycle, remove it from scripts/check-cycles.mjs:\n  ${g.join("\n  ")}`);
 if (fresh.length > 0 || gone.length > 0) {
   console.error(`\n${fresh.length} import cycle(s) to break; ${gone.length} stale ALLOWED line(s). See the comment at the top of scripts/check-cycles.mjs.`);
-  process.exit(1);
-}
-console.log(`No import cycles in ${files.length} files (${ALLOWED.length} allowed, listed in scripts/check-cycles.mjs).`);
+  process.exitCode = 1;
+} else console.log(`No import cycles in ${files.length} files (${ALLOWED.length} allowed, listed in scripts/check-cycles.mjs).`);

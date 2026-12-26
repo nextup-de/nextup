@@ -1,6 +1,6 @@
 // Plan INB, INB-D2 (decision D3): one inbox page for every role at /inbox.
 import { describe, expect, it } from "vitest";
-import { NAV, NAV_SIMPLE, visibleSimpleNav } from "@/config/nav";
+import { NAV_SIMPLE, visibleSimpleNav } from "@/config/nav";
 import { canAccess, ROLE_ACCESS, ROLE_HOME, ROLES } from "@/config/roles";
 
 const on = () => true;
@@ -22,11 +22,11 @@ describe("INB nav", () => {
     expect(canAccess("member", "/leader")).toBe(false);
   });
 
-  it("every Inbox entry of the rail and the simple nav points to /inbox", () => {
-    const entries = [...NAV, ...Object.values(NAV_SIMPLE).flat()].filter((n) => n.label === "Inbox");
-    expect(entries.length).toBe(1 + 3); // the rail, and the member's, leader's and manager's simple bar
-    expect(entries.map((n) => n.href)).toEqual(["/inbox", "/inbox", "/inbox", "/inbox"]);
-    expect([...NAV, ...Object.values(NAV_SIMPLE).flat()].some((n) => n.href === "/leader")).toBe(false);
+  it("every Inbox entry of the nav points to /inbox", () => {
+    const entries = Object.values(NAV_SIMPLE).flat().filter((n) => n.label === "Inbox");
+    expect(entries.length).toBe(3); // the member's, the leader's and the manager's bar
+    expect(entries.map((n) => n.href)).toEqual(["/inbox", "/inbox", "/inbox"]);
+    expect(Object.values(NAV_SIMPLE).flat().some((n) => n.href === "/leader")).toBe(false);
   });
 
   it("leader and manager see Inbox in the simple nav with or without items, counting the inbox", () => {

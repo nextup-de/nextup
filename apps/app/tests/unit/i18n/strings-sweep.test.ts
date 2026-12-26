@@ -21,7 +21,7 @@ const SAMPLES = [
   "src/server/jira/round.ts",
   "src/server/jira-sync.ts",
   "src/server/m365-profile.ts",
-  "src/server/connectors/jira.ts",
+  "src/server/connectors/m365.ts",
 ];
 
 describe("LNG strings sweep", () => {

@@ -2,11 +2,12 @@
 // discussion, the decision card with the discussion in it, the versions scored as the raise page scores a draft, and what the
 // next check-in should say. Whom to ask and where the rounds stand is in features/cases/discussion.ts. Pure: no React, no storage.
 import type { ReducedCase, Version } from "@/features/cases/reducer";
+import { splitBody } from "@/features/cases/body";
 import type { Comment } from "@/features/cases/selectors";
 import { createT, DEFAULT_LOCALE, type Locale } from "@/i18n";
 import { formatEuro } from "@/i18n/format";
 import { amountEur, benchmark, type BenchmarkContext } from "./benchmarks";
-import { splitBody, type Action, type IdeaBrief } from "./brief";
+import type { Action, IdeaBrief } from "./brief";
 import { dialsOf, dialsUp, type Dial } from "./raise";
 
 // ── Fast lane ─────────────────────────────────────────────────────────────────────────────────

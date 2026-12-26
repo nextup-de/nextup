@@ -99,6 +99,11 @@ export function eventsAfter(companyId: string, since: number, limit: number) {
   });
 }
 
+/** The sequence number of the company's newest event; 0 without one. */
+export async function newestSeq(companyId: string): Promise<number> {
+  return (await getDb().caseEvent.aggregate({ where: { companyId }, _max: { seq: true } }))._max.seq ?? 0;
+}
+
 /** Has this company already stored an event under this integration idempotency key? */
 export async function hasIdemKey(companyId: string, idemKey: string): Promise<boolean> {
   const row = await getDb().caseEvent.findUnique({
