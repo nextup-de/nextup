@@ -12,6 +12,7 @@ import { stampNor, type SeatAboveFn } from "@/features/cases/stamp";
 import { seatAbove } from "@/features/knowledge";
 import { getDb } from "@/lib/db/client";
 import { loadKnowledge } from "@/lib/db/knowledge";
+import { YES_TYPES } from "@/lib/db/log-walk";
 import { loadCaseFor, type LogViewer } from "@/lib/db/viewer-log";
 import { dbDeps, viewerOf, type CaseAppendDeps } from "./case-deps";
 import { prepareRaise } from "./case-raise";
@@ -72,7 +73,24 @@ async function prepareStamped(c: AppendCtx, kase: ReducedCase): Promise<AppendHo
   return { ok: true, payload };
 }
 
-export async function prepareCaseAppend(c: AppendCtx, deps: CaseAppendDeps = dbDeps): Promise<AppendHook> {
+/**
+ * An id somebody sends opens nothing by itself. A case is not raised under a project's id, a yes does not name a case or an idea as its
+ * project, and only a yes carries a projectId at all. `state` holds both ids: the action loads the log around the target and the
+ * project the event names.
+ */
+function checkIds(c: AppendCtx): AppendHook {
+  if (c.type === "case.raised" && c.state.projects.some((p) => p.id === c.target)) return refuse(c, "cases.permCaseExists");
+  const { projectId, ...rest } = c.payload;
+  if (projectId === undefined) return { ok: true, payload: c.payload };
+  if (!YES_TYPES.includes(c.type)) return { ok: true, payload: rest };
+  const taken = c.state.cases.some((x) => x.id === projectId) || c.state.ideas.some((x) => x.id === projectId);
+  return taken ? refuse(c, "cases.permProjectId") : { ok: true, payload: c.payload };
+}
+
+export async function prepareCaseAppend(ctx: AppendCtx, deps: CaseAppendDeps = dbDeps): Promise<AppendHook> {
+  const ids = checkIds(ctx);
+  if (!ids.ok) return ids;
+  const c = { ...ctx, payload: ids.payload };
   if (c.type === "case.raised") return prepareRaise(c, deps);
   if (c.type === "case.merged" || c.type === "case.linked") return prepareSecondCase(c, deps);
   if (c.type === "case.decided" && c.payload.answer === "no" && c.payload.category === "duplicate") return prepareDuplicate(c);
