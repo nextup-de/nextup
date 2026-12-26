@@ -1,7 +1,6 @@
 // What the raise page (Raise.tsx), its hooks (useRaise*.ts) and its view builders share: the screens of an open idea,
 // the open menu, the desks to choose from, and the old start-page lines an older draft still carries. Pure.
 import { LOCALES, translate, type MessageKey } from "@/i18n";
-import { FILLED_ANSWERS } from "@/features/ideas/demo-script";
 import type { Desk } from "@/features/ideas/desks";
 import type { Topic } from "@/features/ideas/raise";
 import type { MenuView } from "./RaiseMenu";
@@ -19,9 +18,9 @@ export const isExtraLine = (line: string) => extraLines().some((res) => lineMatc
 // A reading's point is one question, so its short name is the same words: said once.
 export const repeatsAsk = (g: Topic) => g.label === g.ask.replace(/[.?]$/, "");
 
-// The author's messages (the idea, then answers) before it can be published: the demo script's pace, and the most a
+// The author's messages (the idea, then two answers) before it can be published: the demo script's pace, and the most a
 // rail from the AI reading can hold it back (its questions are asked afresh each turn, so they cannot be checked off).
-export const MIN_EXCHANGES = FILLED_ANSWERS + 1;
+export const MIN_EXCHANGES = 3;
 export type DeskPlan = { desks: Desk[]; aiOff: boolean }; // the desks to choose from, and whether the keywords made the proposal
 export type Menu = { at: "start" | "chat" | "card" | "add"; view: MenuView } | null; // "start": under a start-page toolbar button; "add": over a chat one
 

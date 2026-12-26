@@ -11,6 +11,7 @@ import type { Counts, DemoData } from "@/features/metrics";
 import type { Locale } from "@/i18n";
 import type { CaseActs } from "./acts/case-acts";
 import type { ProjectAct } from "./acts/project-acts";
+import type { SampleContent } from "./samples";
 
 export type Pop = "search" | "decisions" | "me" | "sort" | "filter" | "bell";
 type SheetKind = "no" | "ask" | "reply" | "hand" | "assign" | "askIdea" | "discuss" | "invite" | "checkin" | "accept" | "merge"; // the last five: components/shell/LoopSheets.tsx
@@ -55,7 +56,8 @@ export type Workspace = {
   serverMode: boolean; // a session and Postgres behind the page; false = the localStorage demo
   S: State; D: DemoData; N: Counts; log: EventLog;
   demo: boolean; // the company's own demo content is shown
-  sampleData: boolean; // the Demo data switch is on and this tab shows the sample data (features/demo/sample-data.ts)
+  sampleData: boolean; // the Demo data switch is on and this tab shows the sample data (components/demo/workspace.ts)
+  samples: SampleContent; // what a screen shows for it, and for the files of a project no server knows
   dept: string; matches: (depts: readonly string[]) => boolean; deptName: (id: string) => string;
   /** Server mode: fetch a case outside the shipped window and merge it into the log; false when the viewer may not open it. */
   loadCase: (id: string) => Promise<boolean>;

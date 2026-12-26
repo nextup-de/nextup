@@ -29,6 +29,7 @@ import { audited } from "@/server/actions/settings/audited";
 import { SYSTEM_ACTOR } from "@/server/audit/record";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
 import { mailConfigured, sendMail } from "@/server/mail";
+import { startLoop } from "@/server/loop";
 import { contextFacts, contextUsable } from "@/server/setup-context";
 import { intervalOf } from "@/lib/utils/interval";
 
@@ -222,21 +223,8 @@ export async function runContextOnce(now: Date = new Date(), deps: ContextRunDep
   return out;
 }
 
-const g = globalThis as unknown as { __nextupContextRun?: ReturnType<typeof setInterval>; __nextupContextRunBusy?: boolean };
-
-async function tick(): Promise<void> {
-  if (g.__nextupContextRunBusy) return;
-  g.__nextupContextRunBusy = true;
-  try {
-    await runContextOnce();
-  } finally {
-    g.__nextupContextRunBusy = false;
-  }
-}
-
 /** Start the loop from instrumentation.ts. Idempotent; a no-op without a database. */
 export function startContextRuns(): void {
-  if (!hasDatabase() || g.__nextupContextRun) return;
-  g.__nextupContextRun = setInterval(() => void tick(), intervalMs());
-  void tick();
+  if (!hasDatabase()) return;
+  startLoop({ key: "__nextupContextRun", everyMs: intervalMs(), round: () => runContextOnce() });
 }

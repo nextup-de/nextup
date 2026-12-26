@@ -14,15 +14,18 @@ import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { staticDemoDrafts } from "@/features/demo/static-demo";
 import type { Seed } from "@/features/company/types";
-import { clearPrefs, resetLog } from "@/lib/demo-log";
+import { clearPrefs } from "@/lib/browser-prefs";
+import { resetLog } from "@/lib/local-log";
 import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { clearShots } from "@/lib/shots";
+import { clearDemoSwitch } from "./demoSwitch";
 
 const SLUG = "demo";
 
 if (typeof window !== "undefined") {
   resetLog(SLUG);
   clearPrefs(SLUG);
+  clearDemoSwitch(SLUG);
   for (const [owner, drafts] of Object.entries(staticDemoDrafts(new Date()))) localDrafts.replace(draftScope(SLUG, owner), drafts);
   clearShots(SLUG);
 }

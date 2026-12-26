@@ -6,18 +6,9 @@ import Link from "next/link";
 import { PersonFace, SectionCard } from "@/components/ui/elements";
 import { DecisionFilters as Filters } from "./DecisionFilters";
 import type { T } from "@/i18n";
-import type { DecisionPeriod } from "@/features/cases/decision-period";
+import type { DecisionFilters, DecisionLine } from "@/features/cases/decision-log";
 import styles from "./DecisionLog.module.css";
 import { ideaPath } from "@/features/ideas/page-path";
-
-export type DecisionLine = {
-  caseId: string; title: string; kind: string; dateLabel: string; answer: "yes" | "no"; reason: string; note: string;
-  /** The deciding role's title; null when the desk is unknown ("Manager"). */
-  roleTitle: string | null; roleFormer: boolean; personName: string | null;
-  project: { id: string; label: string } | null;
-};
-
-export type DecisionFilters = { period: DecisionPeriod; answer: "" | "yes" | "no"; project: "" | "with" | "without"; q: string };
 
 type Props = {
   /** The company's paths as links see them (companyPrefix): "/acme" in path mode, "" on a one-company stack. */

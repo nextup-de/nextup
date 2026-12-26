@@ -135,6 +135,7 @@ const COMPOSERS: { file: string; imports: string[] }[] = [
   { file: "src/features/cases/events.ts", imports: AREAS.map((a) => `./events/${a}`) },
   { file: "src/features/cases/persist.ts", imports: AREAS.map((a) => `./events/${a}`) },
   { file: "src/features/clock/due.ts", imports: AREAS.map((a) => `./kinds/${a}`) },
+  { file: "src/features/due/index.ts", imports: AREAS.map((a) => `./kinds/${a}`) },
   { file: "src/server/scheduler/clock.ts", imports: AREAS.map((a) => `./writers/${a}`) },
   { file: "src/features/notify/plan.ts", imports: AREAS.map((a) => `./areas/${a}`) },
   { file: "src/features/notify/digest.ts", imports: AREAS.map((a) => `./areas/${a}`) },

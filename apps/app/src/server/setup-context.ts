@@ -11,7 +11,7 @@ import { loadAiRouting, loadAssistSettings, type AssistSettings } from "@/lib/db
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { connectionStatus } from "@/lib/db/connections";
 import { loadContextRun } from "@/server/settings/context-run";
-import { brainTarget } from "@/server/brain-health";
+import { brainTarget } from "@/server/ai/brain-health";
 import { knowledgeSourcesFor } from "@/server/connectors/knowledge";
 
 export type ContextFacts = { gate: AiGate; key: string | null; assist: AssistSettings; sources: KnowledgeSource[] };

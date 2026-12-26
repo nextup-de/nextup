@@ -19,7 +19,7 @@ import { getIntegration, integrationSecrets, JIRA, saveIntegration, setIntegrati
 import { adminActor } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { sealSecret, storedToken } from "@/server/jira-admin";
 import { kickJira } from "@/server/jira-sync";
 import { testJira } from "@/server/jira/test";

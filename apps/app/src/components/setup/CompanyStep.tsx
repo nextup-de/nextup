@@ -3,7 +3,7 @@
 // for here; it passes through untouched, because saveCompanyAction replaces the whole profile. A field the
 // draft proposes is sent by the review in ContextPanel instead: its accepted text, or the value it has now.
 import { useActionState, useEffect } from "react";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import type { CompanyForm } from "@/features/settings/company-forms";
 import { type SettingsFormState } from "@/server/actions/settings/company";

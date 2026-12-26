@@ -5,7 +5,7 @@ import { useAct, useShell } from "@/components/workspace/contexts";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { useT } from "@/i18n/client";
 import type { MoveFormKind } from "./ideaMoves";
-import styles from "@/components/inbox/YourMove.module.css";
+import styles from "./YourMove.module.css";
 
 /** Which form is open and what is typed in it. IdeaMove holds it, not the form, so it stays while the block shows the desk's or the approver's move. */
 export function useMoveForm() {

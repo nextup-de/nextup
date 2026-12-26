@@ -17,7 +17,7 @@ import { loadKnowledge } from "@/lib/db/knowledge";
 import { settingsActor } from "@/server/audit/record";
 import { audited } from "./audited";
 import { badInput, formArgs, parseInput } from "../input";
-import { fail, ok } from "../result";
+import { fail, ok } from "@/lib/action-result";
 import type { SettingsFormState, SettingsResult } from "./company";
 import { companyAdminOf } from "./guard";
 

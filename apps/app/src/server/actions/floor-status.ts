@@ -7,7 +7,7 @@ import { floorDeviceOf } from "@/server/floor/raise";
 import { floorReply, floorStatus, type FloorReplyResult, type FloorStatusResult } from "@/server/floor/status";
 import { z } from "zod";
 import { BAD_INPUT, badInput, parseInput } from "./input";
-import { fail, type ActionFail } from "./result";
+import { fail, type ActionFail } from "@/lib/action-result";
 
 // The refusal of a wrong shape, with the optional message the floor results carry, so the status page reads both alike.
 type BadFloorInput = ActionFail<typeof BAD_INPUT, { message?: string }>;

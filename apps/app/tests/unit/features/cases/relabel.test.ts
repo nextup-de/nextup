@@ -5,6 +5,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import { relabelEvents } from "@/features/cases/relabel";
 import { planDirectoryDelta, type PlanUser } from "@/features/directory/apply";
 import { reactivateProblem } from "@/features/tenant/members";
+import { createT } from "@/i18n";
 
 const labels = { "u-gone": "Former member 1" };
 const seats: SeatRow[] = [
@@ -72,7 +73,7 @@ describe("a directory page and a pseudonymised person", () => {
 
 describe("reactivating", () => {
   it("is refused for someone pseudonymised", () => {
-    expect(reactivateProblem({ name: "Former member 1", active: false, pseudonymised: true }, false)).toMatch(/pseudonymised/i);
-    expect(reactivateProblem({ name: "Pat", active: false, pseudonymised: false }, false)).toBeNull();
+    expect(reactivateProblem({ name: "Former member 1", active: false, pseudonymised: true }, false, createT("en"))).toMatch(/pseudonymised/i);
+    expect(reactivateProblem({ name: "Pat", active: false, pseudonymised: false }, false, createT("en"))).toBeNull();
   });
 });

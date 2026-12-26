@@ -2,7 +2,7 @@
 // Settings -> Rules: the fallback desk role: who takes a raise whose route has nobody. Its own small form next to RulesForm,
 // saved by saveFallbackRoleAction. While the company review is on the review role takes those raises, so the select shows 'Review role' and is off.
 import { useActionState } from "react";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import { saveFallbackRoleAction } from "@/server/actions/settings/approvals";
 import type { SettingsFormState } from "@/server/actions/settings/company";

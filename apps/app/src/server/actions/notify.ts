@@ -7,7 +7,7 @@ import { hasDatabase } from "@/lib/db/client";
 import { prefsOf, setPref } from "@/lib/db/notify-prefs";
 import { z } from "zod";
 import { badInput, parseInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type NotifyPrefResult = ActionResult<null, string>;
 

@@ -4,7 +4,7 @@
 import { useActionState } from "react";
 import type { ApprovalConfig } from "@/features/approvals/types";
 import type { Knowledge } from "@/features/knowledge";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import { saveRoutingReviewAction } from "@/server/actions/settings/approvals";
 import type { SettingsFormState } from "@/server/actions/settings/company";

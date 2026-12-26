@@ -8,7 +8,7 @@ import { setupStep, type SetupStep } from "@/features/settings/sections";
 import { stageCard } from "@/features/settings/stage-card";
 import { lastAudit } from "@/lib/db/audit";
 import { loadSetupCounts } from "@/lib/db/setup-counts";
-import { SAMPLE_COMPANY } from "@/features/settings/demo";
+import { SAMPLE_COMPANY } from "@/server/sample-company";
 import { appHost, companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
 import { hasDatabase } from "@/lib/db/client";

@@ -5,7 +5,7 @@ import { PUBLIC_CONTRACT_VERSION, type AiProvider, type AiRequest } from "@nextu
 import type { Provider } from "@/features/assist";
 import { mockProvider } from "@/features/assist/mock";
 import type { AiSettings } from "@/features/ai/settings";
-import { brainTarget, brainTimeoutMs } from "@/server/brain-health";
+import { brainTarget, brainTimeoutMs } from "./brain-health";
 import { anthropicComplete, anthropicStreaming } from "./anthropic";
 import { bedrockComplete, bedrockStreaming } from "./bedrock";
 import { openaiComplete, openaiStreaming, TIMEOUT_MS, type FetchLike, type Net } from "./openai";

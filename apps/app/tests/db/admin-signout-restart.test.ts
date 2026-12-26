@@ -37,6 +37,7 @@ const db = getDb();
 const SLUG = "signout-co";
 const env = { ...process.env };
 let companyId = "";
+let kim = "";
 const memory = globalThis as unknown as { __nextupAdminRevokedAt?: number };
 
 /** What a restart does to this process: the in-memory watermark is gone. */
@@ -61,6 +62,7 @@ beforeEach(async () => {
   await clearWatermark().catch(() => undefined);
   await db.company.deleteMany({});
   companyId = (await db.company.create({ data: { slug: SLUG, name: "Signout", stage: "pilot", seedJson: {} } })).id;
+  kim = (await db.user.create({ data: { companyId, name: "Kim", email: "kim@stack-admin.example", role: "manager", isStackAdmin: true } })).id;
 });
 
 afterEach(() => {
@@ -81,7 +83,7 @@ afterAll(async () => {
 /** A session issued a minute ago, so the sign-out that follows clearly comes after it. */
 async function sessionFromAMinuteAgo(): Promise<string> {
   vi.useFakeTimers({ toFake: ["Date"], now: Date.now() - 60_000 });
-  await issueAdminSession("Kim", false, "stack-admin");
+  await issueAdminSession("Kim", false, "stack-admin", undefined, kim);
   vi.useRealTimers();
   return cookie!;
 }
@@ -107,7 +109,7 @@ describe("signing out of /admin", () => {
   it("lets a new sign-in through", async () => {
     await sessionFromAMinuteAgo();
     await signOut();
-    await issueAdminSession("Kim", false, "stack-admin");
+    await issueAdminSession("Kim", false, "stack-admin", undefined, kim);
     expect(await isAdmin()).toBe(true);
   });
 

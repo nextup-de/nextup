@@ -4,7 +4,7 @@ import { litPlaces, shellPlace } from "@/components/shell/shellPlace";
 import type { Look } from "@/components/workspace/types";
 
 const home = vi.hoisted(() => ({ of: "inbox" as "inbox" | "mine" }));
-vi.mock("@/components/dashboard/derive", () => ({ ideaHomeOf: () => home.of }));
+vi.mock("@/components/workspace/derive", () => ({ ideaHomeOf: () => home.of }));
 
 const look = (projects: boolean, role = "leader") =>
   ({ tenant: { prefix: "/acme" }, role, serverMode: false, flag: (k: string) => (k === "projects" ? projects : true) }) as unknown as Look;

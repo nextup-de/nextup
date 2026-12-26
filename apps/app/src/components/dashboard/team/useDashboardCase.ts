@@ -9,7 +9,7 @@ import { ideaPagesId, useProjectPages } from "@/components/projects/projectPages
 import { isOpenDraft, onDraft, visibleProjectsFor } from "@/features/projects/views";
 import { idViewerOf } from "@/components/projects/parts";
 import { useIdeaEdits } from "./ideaEditsPreview";
-import { useOpenItem } from "@/components/inbox/useOpenItem";
+import { useOpenItem } from "@/components/cases/useOpenItem";
 import { hasSetupIntent } from "@/lib/setup-intent";
 import type { IdeaMode } from "./OverviewIdea";
 import type { Menu } from "./dashboardList";

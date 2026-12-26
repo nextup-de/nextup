@@ -2,7 +2,7 @@
 // State of the rules form: the save action's answer, the field errors and the status the last Save shows.
 import { useActionState } from "react";
 import { useT } from "@/i18n/client";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { saveRulesAction, type SettingsFormState } from "@/server/actions/settings/company";
 
 export type RulesState = ReturnType<typeof useRulesForm>;

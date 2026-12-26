@@ -5,7 +5,7 @@ import { SectionCard } from "@/components/ui/elements";
 import type { NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
 import { NOTICE_GROUP_ORDER, NOTICE_RULE_ORDER, noticeRuleField } from "@/features/settings/notifications";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { saveNoticeChannelsAction } from "@/server/actions/settings/notifications";

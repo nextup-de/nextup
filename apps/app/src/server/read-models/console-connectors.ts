@@ -6,7 +6,7 @@ import { companyById } from "@/lib/db/companies";
 import { countConnections, lastM365SearchAt, m365SearchOn } from "@/lib/db/connections";
 import { loadDirectoryStatus } from "@/lib/db/directory-run";
 import { getIntegration, JIRA } from "@/lib/db/integrations";
-import { brainHealth, brainTarget } from "@/server/brain-health";
+import { brainHealth, brainTarget } from "@/server/ai/brain-health";
 import { microsoftEnabledFor } from "@/server/microsoft-login";
 import {
   aiBlockView, directoryBlockView, jiraBlockView, m365BlockView,

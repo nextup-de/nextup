@@ -199,7 +199,7 @@ dl.panel > dt:first-of-type, dl.panel > dd:first-of-type { border-top: 0; }
 .stepWhat { font-size: var(--nh-fs-sm); line-height: 1.4; color: var(--c-ink-2); text-wrap: pretty; }
 .status { font-size: var(--nh-fs-xs); font-weight: 600; color: var(--c-ink-2); background: #fff; border-radius: var(--radius-sm, 999px); padding: var(--nh-sp-2) var(--nh-sp-8); white-space: nowrap; }
 
-/* ── the feed, in the Comments fold ("Your move" is components/inbox/YourMove) ── */
+/* ── the feed, in the Comments fold ("Your move" is components/cases/YourMove) ── */
 .close:focus-visible, .author:focus-visible { outline: 2px solid var(--c-left); outline-offset: 2px; }
 
 .sentiment { font-size: var(--nh-fs-sm); line-height: 1.45; color: var(--c-ink-2); }

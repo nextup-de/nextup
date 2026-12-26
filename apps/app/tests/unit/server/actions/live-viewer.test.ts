@@ -13,7 +13,7 @@ const spies = vi.hoisted(() => ({
 vi.mock("@/features/auth/session", () => ({ getViewer: async () => cookieViewer, getViewerFor: spies.getViewerFor }));
 vi.mock("@/lib/db/client", () => ({ hasDatabase: () => true, getDb: () => ({}) }));
 vi.mock("@/lib/db/companies", () => ({ loadSeed: spies.loadSeed }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: spies.graphAccessToken }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: spies.graphAccessToken }));
 
 const { projectFolderAction } = await import("@/server/actions/project-files");
 const { ideaFolderAction } = await import("@/server/actions/idea-files");

@@ -5,7 +5,7 @@ import styles from "./IdeaDetail.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
-import type { FeedEntry } from "./IdeaParts";
+import type { FeedEntry } from "@/components/cases/IdeaParts";
 import { PersonCard } from "./PersonCard";
 
 // Supporters, comments, and the comment box (live when `onComment` is given). A commenter on the org

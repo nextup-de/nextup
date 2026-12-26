@@ -26,7 +26,7 @@ let n = 0;
 const nonce = () => `fx6nonce${String(++n).padStart(8, "0")}`;
 
 /** Asks `times` times; how many answers were "limited". */
-// The floor sign-in names its refusal `reason`, the status page's actions `error` (src/server/actions/result.ts).
+// The floor sign-in names its refusal `reason`, the status page's actions `error` (src/lib/action-result.ts).
 async function limitedOf(times: number, ask: () => Promise<{ ok: boolean; reason?: string; error?: string }>): Promise<number> {
   let limited = 0;
   for (let i = 0; i < times; i++) {

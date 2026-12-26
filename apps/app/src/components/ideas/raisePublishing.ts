@@ -7,7 +7,6 @@ import { audienceOf } from "@/features/ideas/audience";
 import { choosesPosting } from "@/features/ideas/posting";
 import { briefOfDoc, type IdeaDoc } from "@/features/ideas/finalize";
 import { routingTextHash, type ShownProposal } from "@/features/ideas/drafts";
-import { DEMO_CASE } from "@/features/ideas/demo-script";
 import { formatDate } from "@/i18n/format";
 import { seatAboveRole } from "@/features/cases/sheets";
 import type { CaseProposal } from "@/features/cases/events/case";
@@ -107,7 +106,7 @@ export function raisePublishing(r: RaiseCtx, { mine, shownLook, finalDoc, cats }
     const title = mine?.title.trim() || r.title;
     const e = evaluate({ kind: "idea", text: title, context: r.body, affected, attachments: myFiles.length, who, ...audienceOf(extras) }, { ...seed, cases: S.cases }, r.brain);
     // The demo script's case carries its main points instead of the raw conversation.
-    const made = scripted ? DEMO_CASE : { body: r.body, upside: e.payload.upside };
+    const made = scripted ?? { body: r.body, upside: e.payload.upside };
     const body = mine ? bodyOf(mine) : made.body;
     // The routing the author saw goes with the raise, with the fingerprint of its text: the server keeps it when the text is the same, else it asks again.
     const shown = shownRouting.current;

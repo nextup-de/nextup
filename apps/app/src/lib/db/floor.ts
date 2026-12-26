@@ -3,7 +3,8 @@
 // Secrets (device token, pairing code, floor code, reference) are stored as hashes only; hashFloor builds them.
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
-import { getDb } from "@/lib/db/client";
+import { getDb, type Db } from "@/lib/db/client";
+import type { Tx } from "@/lib/db/org-edit";
 import { isUniqueClash } from "@/lib/db/unique";
 
 /** sha256 hex of `companyId:secret`, so the same code in two companies hashes differently. */
@@ -37,12 +38,9 @@ export async function findArea(companyId: string, key: string): Promise<AreaRow 
 }
 
 /** Create, or update when `input.id` is set. Throws when the unit or role is not this company's, or the key is taken. */
-export async function saveArea(companyId: string, input: AreaInput, by: string | null): Promise<AreaRow> {
-  const db = getDb();
-  const [unit, role] = await Promise.all([
-    db.orgUnit.findFirst({ where: { id: input.unitId, companyId }, select: { id: true } }),
-    db.orgRole.findFirst({ where: { id: input.roleId, companyId }, select: { id: true } }),
-  ]);
+export async function saveArea(companyId: string, input: AreaInput, by: string | null, db: Db | Tx = getDb()): Promise<AreaRow> {
+  const unit = await db.orgUnit.findFirst({ where: { id: input.unitId, companyId }, select: { id: true } });
+  const role = await db.orgRole.findFirst({ where: { id: input.roleId, companyId }, select: { id: true } });
   if (!unit || !role) throw new Error("The unit or role is not part of this company.");
   const fields = {
     key: input.key,
@@ -59,8 +57,8 @@ export async function saveArea(companyId: string, input: AreaInput, by: string |
   return db.floorArea.create({ data: { ...fields, companyId }, include: AREA_WITH_NAMES });
 }
 
-export async function removeArea(companyId: string, id: string): Promise<void> {
-  await getDb().floorArea.deleteMany({ where: { id, companyId } });
+export async function removeArea(companyId: string, id: string, db: Db | Tx = getDb()): Promise<void> {
+  await db.floorArea.deleteMany({ where: { id, companyId } });
 }
 
 // ── Devices ──────────────────────────────────────────────────────────────────────────────────────

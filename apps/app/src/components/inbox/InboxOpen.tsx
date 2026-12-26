@@ -12,7 +12,7 @@ import { FeedCard } from "@/components/cases/FeedCard";
 import { HistoryCard } from "@/components/cases/HistoryCard";
 import { IdeaSide } from "@/components/cases/IdeaSide";
 import { IdeaSteps } from "@/components/cases/IdeaSteps";
-import type { IdeaProps } from "@/components/dashboard/leader/IdeaParts";
+import type { IdeaProps } from "@/components/cases/IdeaParts";
 import type { WalkItem } from "@/features/inbox/walk";
 import { InboxWalk, type IdeaPageKey } from "./InboxWalk";
 import styles from "./InboxOpen.module.css";

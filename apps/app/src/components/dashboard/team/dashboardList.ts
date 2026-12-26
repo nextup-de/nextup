@@ -2,7 +2,7 @@
 // picked, the page they are on, and the words for a row's status, step and desk. No React.
 import type { Look } from "@/components/workspace/types";
 import type { MessageKey, T } from "@/i18n";
-import { visibleTo } from "@/components/dashboard/derive";
+import { visibleTo } from "@/components/workspace/derive";
 import { inStatus, type ListStatus } from "@/features/cases/discussion";
 import { dashboardRow, OVERVIEW_STEP_COUNT, overviewStepLabels, type DashRow, type OverviewStatus } from "@/features/cases/rows";
 import { onDeskOf } from "@/features/cases/selectors";

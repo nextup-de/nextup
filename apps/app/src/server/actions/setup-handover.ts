@@ -10,7 +10,7 @@ import { getDb } from "@/lib/db/client";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleCompany } from "@/server/console-guard";
 import { loadConsoleSetupOverview } from "@/server/setup-overview";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type HandOverResult = ActionResult<{ at: string }, "not-allowed" | "not-ready">;
 

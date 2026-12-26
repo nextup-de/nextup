@@ -5,7 +5,7 @@
 // Open to whoever may see it in their lists or has it on their desk (derive.canOpen): an employee
 // only their own, a lead their people's and their desk, a manager everything.
 import { useLook } from "@/components/workspace/contexts";
-import { canOpen } from "@/components/dashboard/derive";
+import { canOpen } from "@/components/workspace/derive";
 import { useT } from "@/i18n/client";
 import { Fold, PersonFace, SectionCard } from "@/components/ui/elements";
 import { AnswerPromise } from "@/components/cases/AnswerPromise";

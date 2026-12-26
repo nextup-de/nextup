@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const token = vi.hoisted(() => ({ value: "tok-SECRET-1" as string | null }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => token.value) }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: vi.fn(async () => token.value) }));
 
 import { CHUNK, SMALL_MAX, cancelSession, createSession, putChunk, sessionUrlOk, uploadSmall } from "@/server/files/upload";
-import { uploadSteps } from "@/server/files/upload-steps";
+import { uploadSteps } from "@/server/actions/upload-steps";
 
 const viewer = { companyId: "c1", userId: "u1" };
 const SHARE = "u!aHR0cHM6Ly90";

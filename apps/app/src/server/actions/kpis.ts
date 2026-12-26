@@ -9,7 +9,7 @@ import type { KpiPeriodKind, KpisData } from "@/features/metrics/types";
 import { kpisData } from "@/server/read-models/pilot-report";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./settings/guard";
 
 const KINDS = ["year", "lastYear", "golive"] as const;

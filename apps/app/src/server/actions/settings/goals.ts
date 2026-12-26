@@ -15,7 +15,7 @@ import { audited, type Tx } from "./audited";
 import { companyAdminOf } from "./guard";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "../input";
-import { type ActionResult, ok, fail } from "../result";
+import { type ActionResult, ok, fail } from "@/lib/action-result";
 
 export type GoalResult = ActionResult<null, GoalError> | BadInput;
 

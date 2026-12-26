@@ -9,7 +9,7 @@ import { getViewerFor } from "@/features/auth/session";
 import type { BrainProposal } from "@/features/routing/brain";
 import { aiGate, type AiPurpose } from "@/features/ai/gate";
 import { aiSettings } from "@/features/ai/settings";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { loadAiSettings } from "@/lib/db/ai";
 import { loadAiBudget } from "@/lib/db/ai-usage";

@@ -5,22 +5,25 @@
 // a form is a form, a text field is not a file); the rules on the values stay where they were, so valid input behaves
 // exactly as before.
 import { z } from "zod";
-import { createT } from "@/i18n";
+import { createT, type MessageKey } from "@/i18n";
 import { getLocale } from "@/i18n/server";
-import { fail, type ActionFail } from "./result";
+import { fail, type ActionFail } from "@/lib/action-result";
 
 /** The one refusal for input that does not have the shape the action takes. */
 export const BAD_INPUT = "errors.badInput";
 export type BadInput = ActionFail<typeof BAD_INPUT>;
 export const badInput = (): BadInput => fail(BAD_INPUT);
 
+/** A message of an action whose screen shows sentences as they are, in the language of the request. */
+export async function say(key: MessageKey, params?: Record<string, string | number>): Promise<string> {
+  return createT(await getLocale())(key, params);
+}
+
 /**
  * The same refusal as a sentence in the request's language, for actions whose other refusals are sentences the screen
  * shows as they are (overload, the privacy exports): there the key itself would reach the screen.
  */
-export async function badInputSentence(): Promise<string> {
-  return createT(await getLocale())(BAD_INPUT);
-}
+export const badInputSentence = (): Promise<string> => say(BAD_INPUT);
 
 /** The arguments as `schema` reads them, or null when they do not fit it. */
 export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.output<S> | null {

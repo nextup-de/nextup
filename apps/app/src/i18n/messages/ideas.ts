@@ -4,6 +4,7 @@ import { defineMessages } from "../define";
 
 export const ideas = defineMessages({
   en: {
+    publishSignIn: "Sign in first.",
     // feature texts
     listAnd: "and",
     coachGapGoal: "which company goal it serves",
@@ -662,6 +663,7 @@ export const ideas = defineMessages({
     sideYesRemove: "Yes, remove",
   },
   de: {
+    publishSignIn: "Melden Sie sich zuerst an.",
     // feature texts
     listAnd: "und",
     coachGapGoal: "welchem Unternehmensziel sie dient",

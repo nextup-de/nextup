@@ -4,7 +4,7 @@
 import { useActionState } from "react";
 import { Banner, SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import { sendTestCardAction, setTeamsOnAction, type TeamsFormState } from "@/server/actions/settings/teams";
 import { Foot } from "./SettingsParts";
 import s from "./settings.module.css";

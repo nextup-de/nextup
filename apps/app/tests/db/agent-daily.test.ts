@@ -19,7 +19,7 @@ import { saveIntegration, setIntegrationOn } from "@/lib/db/integrations";
 import { ensureMovSinceDay } from "@/lib/db/rules";
 import { writeStructure } from "@/lib/db/structure-writes";
 import { runAgentForCompany } from "@/server/agent/daily";
-import { dbLedger } from "@/server/agent/ledger";
+import { dbLedger } from "@/server/ai/ledger";
 import { withCompanyLock } from "@/server/agent/lock";
 import { dispatchOnce } from "@/server/notify/dispatch";
 import { runClockOnce } from "@/server/scheduler/clock";

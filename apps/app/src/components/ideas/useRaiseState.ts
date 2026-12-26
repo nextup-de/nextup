@@ -16,9 +16,10 @@ import type { Sent, Work } from "./RaisePublish";
 import type { Look } from "./PublishPreview";
 import { useRaisePreview, type FileItem } from "./raisePreview";
 import type { DeskPlan, Menu } from "./raisePage";
+import type { RaiseScript } from "./raiseScript";
 import { useRaiseNav } from "./useRaiseNav";
 
-export function useRaiseState(script: boolean) {
+export function useRaiseState(script: RaiseScript | null) {
   useCatalogs(LOCALES); // isExtraLine reads the old lines in every language
   const t = useT();
   const locale = useLocale();
@@ -27,9 +28,9 @@ export function useRaiseState(script: boolean) {
   const act = useAct();
   const { showToast } = useShell();
   const router = useRouter();
-  const story = script && role === "member"; // the demo script is the employee's story; others raise their own
+  const story = role === "member" ? script : null; // the demo script is the employee's story; others raise their own
   // The static demo scores and answers in this browser, against the seed it shows.
-  const local = useMemo(() => (script ? ideaContext(seed.routes, seed.goals, S.cases, seed.spend) : null), [script, seed.routes, seed.goals, seed.spend, S.cases]);
+  const local = useMemo(() => (script ? { bench: ideaContext(seed.routes, seed.goals, S.cases, seed.spend), script } : null), [script, seed.routes, seed.goals, seed.spend, S.cases]);
   const studio = useIdeaStudio(tenant.slug, serverMode, persona.who.name, local);
   const scope = tenant.slug + "/" + persona.who.name; // whose page this is: what is kept across visits, per person
   const preview = useRaisePreview(scope);

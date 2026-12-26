@@ -3,7 +3,7 @@
 import { RoutingEditor } from "@/components/settings/RoutingEditor";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { SAMPLE_APPROVAL_CONFIG } from "@/features/approvals/settings-form";
-import { SAMPLE_KNOWLEDGE } from "@/features/settings/demo";
+import { SAMPLE_KNOWLEDGE } from "@/server/sample-company";
 import { hasDatabase } from "@/lib/db/client";
 import { loadApprovalConfig } from "@/lib/db/approvals-config";
 import { loadKnowledge } from "@/lib/db/knowledge";

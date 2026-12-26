@@ -12,7 +12,7 @@ vi.mock("@/lib/db/client", () => ({ hasDatabase: () => true, getDb: () => ({}) }
 vi.mock("@/features/auth/session", () => ({ getViewerFor: async () => viewer }));
 vi.mock("@/lib/db/viewer-log", () => ({ mayOpen: mocks.mayOpen }));
 vi.mock("@/server/throttle", () => ({ throttle: async () => false, clientKey: async () => "ip" }));
-vi.mock("@/features/tenant", () => ({ findTenant: async () => ({ stage: "pilot" }) }));
+vi.mock("@/server/tenant", () => ({ findTenant: async () => ({ stage: "pilot" }) }));
 vi.mock("@/lib/db/ai", () => ({ loadAiSettings: async () => ({ settings: { choice: "bedrock", region: "eu-central-1", model: "m", endpoint: null, deployment: null }, key: null }) }));
 vi.mock("@/lib/db/ai-usage", () => ({ loadAiBudget: async () => null }));
 vi.mock("@/lib/db/assist", () => ({ loadAiRouting: async () => true, loadAssistSettings: async () => ({ enabled: true, dpaSignedAt: new Date("2026-10-01"), patterns: [], ceiling: "confidential" }) }));

@@ -162,4 +162,4 @@ export, deletion, retention and audit. Checked against `main` for a non-demo com
 | Retention: rules for assistant turns, drafts and closed cases | **holds since GDP**, defaults above; case retention is off until set. |
 | Audit: who changed what in a company | **holds since GDP**, for admin, console and system actions, 24 months. |
 | "Never people" / no per-person performance figures | **still planned**: person rankings exist (G-045), answered in MET. |
-| `docs/SECURITY.md` item 4 (audit log) and item 7 (export and deletion) | **hold since GDP**; the processing record, DPA per customer and backup encryption in item 7 are **still planned**. |
+| `docs/SECURITY.md` item 4 (audit log) and item 7 (export and deletion) | **hold since GDP**; backups are encrypted (restic) and the processing record is a template in `docs/compliance/`; a signed DPA per customer is **still planned**. |

@@ -1,13 +1,14 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
+import { SAMPLES } from "@/components/demo/samples";
 import type { FileRow } from "@/features/files/items";
 import type { ReducedProject, Step } from "@/features/projects/types";
 import { createT } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 
 const mocks = vi.hoisted(() => ({ sent: [] as unknown[], linked: [] as unknown[][] }));
-vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ S: { day: 10 }, serverMode: false, seed: { seats: [] }, act: { project: { link: (...args: unknown[]) => mocks.linked.push(args) } } })));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ S: { day: 10 }, samples: SAMPLES, serverMode: false, seed: { seats: [] }, act: { project: { link: (...args: unknown[]) => mocks.linked.push(args) } } })));
 vi.mock("@/components/projects/parts", () => ({
   teamOf: () => [{ userId: "u1", name: "L. Brandt" }, { userId: "u2", name: "S. Tran" }],
   useSend: () => (type: string, payload: unknown, go: () => void) => { mocks.sent.push([type, payload]); go(); return true; },

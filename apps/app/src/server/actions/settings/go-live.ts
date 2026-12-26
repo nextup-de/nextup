@@ -11,7 +11,7 @@ import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
 import { z } from "zod";
 import { badInput, parseInput } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./guard";
 
 type GoLiveFailure = "forbidden" | "refused" | "closed" | "blocked" | "changed" | "failed" | "errors.badInput";
