@@ -23,16 +23,19 @@ export const baselineNeedsConfirm = (p: Pick<ReducedProject, "status" | "baselin
 
 /**
  * May this person confirm the baseline that waits: the accepted sponsor, or a holder of the route's deputy role; a manager only when
- * the project has no accepted sponsor and the deputy role has no holder. Never the lead, never who typed the baseline.
+ * the project has no accepted sponsor and no holder of the deputy role may confirm. Never the lead, never who typed the baseline.
+ * The server's rule for the event is onBaselineConfirmed (permissions.ts); both give the same answer.
  */
 export function mayConfirmBaseline(p: ReducedProject, state: Pick<State, "rules" | "routes" | "seats">, me: Me, isManager: boolean): boolean {
   if (me.userId === null || !baselineNeedsConfirm(p, state.rules)) return false;
-  if (me.userId === p.leadUserId || me.userId === (p.baseline?.byUserId ?? null)) return false;
+  const typedBy = p.baseline?.byUserId ?? null;
+  if (me.userId === p.leadUserId || me.userId === typedBy) return false;
   const sponsor = p.sponsorUserId !== null && p.sponsorUserId !== p.leadUserId ? p.sponsorUserId : null;
   const deputyRole = state.routes.find((r) => r.id === p.routeId)?.deputyRoleId ?? null;
   if (me.userId === sponsor) return true;
   if (deputyRole !== null && me.roleIds.includes(deputyRole)) return true;
-  return isManager && sponsor === null && (deputyRole === null || usersOfRole(state.seats, deputyRole).length === 0);
+  const deputyCould = deputyRole !== null && usersOfRole(state.seats, deputyRole).some((id) => id !== p.leadUserId && id !== typedBy);
+  return isManager && sponsor === null && !deputyCould;
 }
 
 /** The day recognition is due: REWARD_REMIND_DAYS after the reward became due, while it is; else null. */

@@ -78,7 +78,7 @@ export function mayAppend(
     if (isOwnIdea(who, kase)) return no(t, "approvals.permSelfReview");
     if (!(ev.type === "case.override" ? mayMoveToDesk(who, kase, state) : mayReview(who, kase, state))) return no(t, "approvals.permReviewOnly");
   }
-  return (CASE_RULES.find(([applies]) => applies(ev.type))?.[1] ?? notAllowed)({ actor, ev, state, access, t, isManager, kase, idea, me, userId, onMyDesk, isRaiser, who });
+  return (CASE_RULES.find(([applies]) => applies(ev.type))?.[1] ?? notAllowed)({ actor, ev, state, locale, access, t, isManager, kase, idea, me, userId, onMyDesk, isRaiser, who });
 }
 
 type Ask = { type: string; target: string | null; payload: Readonly<Record<string, unknown>> };
@@ -122,7 +122,7 @@ export function mayWrite(actor: Actor, ev: Ask, state: State, locale: Locale = D
 /** What every case rule asks: the event, its case or idea and who the actor is, worked out once per event. */
 type CaseCheck = {
   actor: Actor; ev: { type: string; target: string | null; payload: Readonly<Record<string, unknown>> }; state: State;
-  access: Pick<VisCtx, "roles" | "members">; t: T; isManager: boolean; kase: State["cases"][number] | undefined;
+  locale: Locale; access: Pick<VisCtx, "roles" | "members">; t: T; isManager: boolean; kase: State["cases"][number] | undefined;
   idea: State["ideas"][number] | undefined; me: Me; userId: string | null;
   onMyDesk: (c: State["cases"][number]) => boolean; isRaiser: (c: State["cases"][number]) => boolean; who: Actor;
 };
@@ -200,8 +200,8 @@ function onCaseRevised({ ev, state, t, kase, userId, isRaiser }: CaseCheck): Ver
   return typeof ev.payload.body === "string" && ev.payload.body.trim() ? OK : no(t, "cases.permReviseText");
 }
 
-function onProjectEvent({ actor, ev, state }: CaseCheck): Verdict {
-  return mayAppendProject(actor, { type: ev.type, target: ev.target, payload: ev.payload as EventPayload }, state);
+function onProjectEvent({ actor, ev, state, locale }: CaseCheck): Verdict {
+  return mayAppendProject(actor, { type: ev.type, target: ev.target, payload: ev.payload as EventPayload }, state, locale);
 }
 
 function onCaseAnswered({ t, kase, isRaiser }: CaseCheck): Verdict {
@@ -386,10 +386,10 @@ const CASE_RULES: [applies: (type: string) => boolean, rule: CaseRule][] = [
  * first in the reducer. A yes that names a project opens it, or joins one that is still open.
  */
 function mayDecide(pl: EventPayload, kase: State["cases"][number], state: State, t: T, userId: string | null, provisional = false): Verdict {
-  // A case in approval is decided by its approvals only: nobody writes a decision on it.
-  if (kase.status === "approval") return no(t, "approvals.permNotProvisional");
   // Decided in the current cycle: a case that was reopened (a no that came back, a second look, a stopped project) has no decision until the next.
   if (kase.decided) return no(t, "cases.permAlreadyDecided");
+  // The reducer reads whatever is not a no as a yes, so a decision says one of the two in so many words.
+  if (pl.answer !== "yes" && pl.answer !== "no") return no(t, "cases.permDecideAnswer");
   const answer = pl.answer === "no" ? mayNo(pl, kase, state, t) : mayYesCome(kase, state, t, provisional);
   if (!answer.ok) return answer;
   const extras = yesExtrasFit(pl, t);

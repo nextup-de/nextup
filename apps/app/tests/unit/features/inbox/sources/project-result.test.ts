@@ -6,6 +6,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import { inboxItems } from "@/features/inbox";
+import { mayAppend } from "@/features/cases/permissions";
 import { mayConfirmBaseline } from "@/features/projects/result";
 import type { InboxItem } from "@/features/inbox/types";
 import type { HelpAsk, ReducedProject } from "@/features/projects/types";
@@ -74,6 +75,24 @@ describe("RES inbox", () => {
     expect(mayConfirmBaseline(noDesk.projects[0], noDesk, meFor("u_m1", noDesk.seats), false)).toBe(false);
     const withSponsor = empty(state({ sponsorUserId: "u_sp" }));
     expect(mayConfirmBaseline(withSponsor.projects[0], withSponsor, meFor("u_m1", withSponsor.seats), true)).toBe(false);
+  });
+
+  it("asks a manager when every holder of the deputy role is the lead or typed the baseline, and answers as the server does", () => {
+    const heldBy = (...users: string[]) => {
+      const s = state();
+      s.seats = [...s.seats.filter((x) => x.roleId !== "role_deputy"), ...users.map((userId, i) => ({ id: "s_d" + i, roleId: "role_deputy", label: userId, userId, sort: i }))];
+      return s;
+    };
+    const screen = (s: State, userId: string, manager: boolean) => mayConfirmBaseline(s.projects[0], s, meFor(userId, s.seats), manager);
+    const server = (s: State, userId: string, manager: boolean) =>
+      mayAppend({ role: manager ? "manager" : "leader", userId, me: meFor(userId, s.seats), name: userId, handle: null }, { type: "project.baseline.confirmed", target: "p_one", payload: {} }, s).ok;
+    expect(screen(heldBy("u_lead", "u_typist"), "u_m1", true)).toBe(true);
+    expect(screen(heldBy("u_lead", "u_dep"), "u_m1", true)).toBe(false);
+    for (const s of [heldBy(), heldBy("u_lead"), heldBy("u_typist"), heldBy("u_lead", "u_typist"), heldBy("u_dep"), heldBy("u_typist", "u_dep")]) {
+      for (const user of ["u_lead", "u_typist", "u_dep", "u_m1", "u_own"]) {
+        for (const manager of [true, false]) expect(screen(s, user, manager), `${user} ${manager}`).toBe(server(s, user, manager));
+      }
+    }
   });
 
   it("lists no baseline once it is confirmed, once the project started, without a reward possible or without a number", () => {

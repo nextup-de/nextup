@@ -523,11 +523,12 @@ function onStepChecklistOrComment({ ev, no, p, pl, isMe, live, onTeam }: Project
   return OK;
 }
 
-function onStepMoved({ no, p, pl, isMe, isLead, coLead, onTeam }: ProjectCheck): Verdict {
+function onStepMoved({ no, p, pl, isMe, isLead, coLead, onTeam, live }: ProjectCheck): Verdict {
   const step = p.steps.find((s) => s.id === pl.stepId);
   if (!step) return no("projects.permNoStep");
   // An unowned step is the team's: anyone on it may pick it up and move it. Seeing a project is not working on it (Kevin, 16 Nov 2026).
   if (!(isLead || coLead || isMe(step.ownerUserId ?? null) || ((step.ownerUserId ?? null) === null && onTeam))) return no("projects.permStepMoveOwner");
+  if (!live) return no("projects.permClosed");
   if (pl.before != null && !p.steps.some((s) => s.id === pl.before)) return no("projects.permNoStepAbove");
   // A step goes to Blocked with its reason, whoever moves it.
   const column = pl.to;
