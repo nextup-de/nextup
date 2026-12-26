@@ -2,14 +2,14 @@
 // a model out - the answers to offer, the approvers in order, the line about a missing cost, the line about a join, and the `case.provisional` payload. The rules
 // are the ones the server checks (features/approvals/rights.ts requiredApprovals, rules.ts approvalsFor); the server recomputes the steps and keeps only
 // the roles the desk added by hand from what the sheet sends, so nothing here is a right. Roles, not people.
-import { newId, type EventPayload } from "@/features/cases/events";
-import type { ReducedCase, State } from "@/features/cases/reducer";
-import { RAISER_NOTE_MAX, type AcceptPerson } from "@/features/cases/events/case";
+import { newId, type EventPayload } from "./events";
+import type { ReducedCase, State } from "./reducer";
+import { RAISER_NOTE_MAX, type AcceptPerson } from "./events/case";
 import { DEFAULT_LOCALE, translate, type Locale } from "@/i18n";
 import type { SeatRow } from "@/features/auth/identity";
-import { approverName, nameApprovers } from "./approvers";
-import { requiredApprovals } from "./rights";
-import type { ApprovalStepInput } from "./types";
+import { approverName, nameApprovers } from "@/features/approvals/approvers";
+import { requiredApprovals } from "@/features/approvals/rights";
+import type { ApprovalStepInput } from "@/features/approvals/types";
 
 /** One approver as the sheet names them: the person who will be asked, else the role's title or the council's name. */
 type YesApprover = { label: string; kind: ApprovalStepInput["kind"]; roleId?: string; userId?: string };

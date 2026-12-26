@@ -2728,11 +2728,6 @@
       "count": 1
     }
   },
-  "src/features/approvals/yes-sheet.ts": {
-    "max-len": {
-      "count": 4
-    }
-  },
   "src/features/assist/documents.ts": {
     "max-len": {
       "count": 1
@@ -2955,6 +2950,11 @@
     },
     "max-len": {
       "count": 1
+    }
+  },
+  "src/features/cases/yes-sheet.ts": {
+    "max-len": {
+      "count": 4
     }
   },
   "src/features/company/parse.ts": {
