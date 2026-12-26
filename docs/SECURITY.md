@@ -164,8 +164,10 @@ static files by their extension, not every path with a dot, so a person's page
    same limit. Without a database (the built-in demo), or while Postgres is away, they count in process memory.
 6. **Role-scoped data.** Done for ideas (VIS): the server sends a browser only the cases its person may open, see
    [VISIBILITY.md](VISIBILITY.md). Still open:
-   - An anonymous idea hides the name, not the raiser's user id: the events in the browser carry `actorUserId`, so a colleague who
-     reads them can match it with a named idea of the same person. Do not promise anonymity towards colleagues before this is fixed.
+   - ~~An anonymous idea hides the name, not the raiser's user id.~~ Done: a browser gets another id for a person under a handle on every
+     idea ([VISIBILITY.md](VISIBILITY.md), "Handles"). The handle itself is still the same on all ideas of a person, so whoever learns it
+     once knows them all, and small teams, times and writing style can give someone away. Promise that the name and the id are hidden from
+     colleagues, not that nobody can guess. Changing `AUTH_SECRET` changes these ids; nothing stored depends on them.
    - The events of a started project reach the browser of everyone who may open one of its ideas; for a member who is not on the
      project, only the page leaves it out.
    - A company without a single `CaseView` row gets its whole log, except conversations between two people, until the first rebuild.
