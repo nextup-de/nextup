@@ -38,12 +38,13 @@ const HINT_PURPOSE = "hint";
 /** The most a reply may use, in tokens: the estimate a call reserves. A call is reserved at its request's size plus this. */
 const MAX_OUT_TOKENS = { [AGENT_PURPOSE]: 2000, [PLAN_PURPOSE]: 3000, [HINT_PURPOSE]: 300 } as const;
 
-export async function companyOf(slug: string, policy: BrainPolicy): Promise<AgentCompany | null> {
-  const co = await companyFor(slug, policy);
+/** The company of one call. `caseId`: the case a planning run is about; without it no case is read. */
+export async function companyOf(slug: string, policy: BrainPolicy, caseId?: string): Promise<AgentCompany | null> {
+  const co = await companyFor(slug, policy, { caseId });
   if (!co) return null;
   return {
     name: co.tenant.name, cleanAll: co.cleanAll, goals: co.goals,
-    caseOf: (id) => { const c = co.state?.cases.find((x) => x.id === id); return c ? { title: c.title, body: c.body } : null; },
+    caseOf: (id) => { const c = co.one?.found; return c?.id === id ? { title: c.title, body: c.body } : null; },
   };
 }
 
@@ -110,7 +111,7 @@ export async function askBrainPlanV2(
   gate: AiGate, slug: string, caseId: string, templates: PlanV2Request["templates"], policy: BrainPolicy, opts: AgentBrainOptions = {},
 ): Promise<PlanV2Reply | null> {
   if (!gate.on || !brainConfigured()) return null;
-  const company = opts.company ?? (await companyOf(slug, policy));
+  const company = opts.company ?? (await companyOf(slug, policy, caseId));
   const idea = company?.caseOf?.(caseId) ?? null;
   if (!company || !idea) return null;
   const goals = company.goals ?? [];

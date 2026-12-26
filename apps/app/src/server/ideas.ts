@@ -2,7 +2,7 @@
 // its goals and the cases already raised that the person asking may open. Used by the turn route and
 // by publishing, so the number the server gates on is computed from the same facts the page was shown.
 import { emptyLog, type CaseEventType, type EventLog } from "@/features/cases/events";
-import { reduce, type ReducedCase, type State } from "@/features/cases/reducer";
+import { reduce, type ReducedCase } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
 import type { Seed } from "@/features/company/types";
 import type { BenchmarkContext, BenchmarkPart } from "@/features/ideas/benchmarks";
@@ -11,7 +11,8 @@ import { ideaFromTurns } from "@/features/ideas/coach";
 import { latestReading } from "@/features/ideas/reading";
 import type { ReducedProject } from "@/features/projects/types";
 import { hasDatabase } from "@/lib/db/client";
-import { loadLogForSlug } from "@/lib/db/events";
+import { companyIdBySlug } from "@/lib/db/companies";
+import { loadLogAround, loadLogForSlug, raisesPage } from "@/lib/db/events";
 import { getDraft } from "@/server/read-models/idea-draft";
 import { caseFilterFor, type LogViewer } from "@/lib/db/viewer-log";
 
@@ -24,11 +25,45 @@ export async function casesFor(state: { cases: ReducedCase[]; projects: ReducedP
   return state.cases.filter(await caseFilterFor(audience.companyId, audience, state.projects));
 }
 
-/** The company's seed, its whole log and the state it reduces to. */
-export async function loadCompanyLog(slug: string): Promise<{ seed: Seed; log: EventLog; state: State }> {
-  const seed = await seedFor(slug);
-  const log = (hasDatabase() ? await loadLogForSlug(slug) : null) ?? emptyLog();
-  return { seed, log, state: reduce(seed, log) };
+/** How many raises one page of `raisedBefore` reads: a model gets 80 earlier items, and some cases stay home. */
+const RAISES_PAGE = 120;
+
+const newestFirst = (cases: readonly ReducedCase[]) => [...cases].sort((a, b) => b.raisedDay - a.raisedDay);
+
+/**
+ * The company's cases as they stand, the last raised first, page by page: each page reads only the events around its own
+ * cases, so a caller that stops early leaves the rest of the log in the database. The order is the whole log's: the last day
+ * first, and within one day the seed's cases before the raised ones, those in the order they were raised.
+ * tests/db/brain-reads.test.ts compares with the whole log.
+ */
+export async function* raisedBefore(slug: string, seed: Seed): AsyncGenerator<ReducedCase[]> {
+  const companyId = hasDatabase() ? await companyIdBySlug(slug) : null;
+  if (companyId === null) {
+    yield newestFirst(reduce(seed, emptyLog()).cases);
+    return;
+  }
+  const done = new Set<string>();
+  for (let page = 0; ; page++) {
+    const raises = await raisesPage(companyId, page * RAISES_PAGE, RAISES_PAGE); // sequential: the next page only when this one was not enough
+    const last = raises.length < RAISES_PAGE;
+    const until = last ? -Infinity : raises[raises.length - 1].day;
+    const seeded = seed.cases.filter((c) => (c.raisedDay ?? 0) >= until).map((c) => c.id);
+    const ids = new Set([...seeded, ...raises.map((r) => r.targetId)].filter((id) => !done.has(id)));
+    ids.forEach((id) => done.add(id));
+    if (ids.size > 0) {
+      const state = reduce(seed, await loadLogAround(companyId, seed, [...ids])); // sequential: this page's own cases
+      yield newestFirst(state.cases.filter((c) => ids.has(c.id)));
+    }
+    if (last) return;
+  }
+}
+
+/** One case as the whole log has it, with the log around it; null when the company has no such case. */
+export async function caseWithLog(slug: string, seed: Seed, caseId: string): Promise<{ found: ReducedCase; log: EventLog } | null> {
+  const companyId = hasDatabase() ? await companyIdBySlug(slug) : null;
+  const log = companyId === null ? emptyLog() : await loadLogAround(companyId, seed, [caseId]);
+  const found = reduce(seed, log).cases.find((c) => c.id === caseId);
+  return found ? { found, log } : null;
 }
 
 /**
