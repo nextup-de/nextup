@@ -4040,11 +4040,6 @@
       "count": 1
     }
   },
-  "src/server/connectors/jira.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/server/demo-identity.ts": {
     "max-len": {
       "count": 1
