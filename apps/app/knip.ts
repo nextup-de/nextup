@@ -27,9 +27,7 @@ const config: KnipConfig = {
     "tests/e2e/**/*.{ts,mjs}",
     "tests/fake-*/**/*.{ts,mjs}",
     "tests/fixtures/**/*.mjs",
-    "vitest.*.ts",
-    // Kept on purpose though nothing imports it yet: the Requests tool's form builder (docs/PROJECTS.md).
-    "src/components/projects/requests/builder/FormBuilder.tsx!"
+    "vitest.*.ts"
   ],
   project: ["**/*.{ts,tsx,mts,mjs}!"],
   playwright: { "config": ["playwright.config.ts", "playwright.db.config.ts", "playwright.visual.config.ts"] },
