@@ -2,6 +2,8 @@
 // thing more than the row below it, and the first broken thing is the one that is named. The last row gets through.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
+import { toSeedJson } from "@/features/company/parse";
+import { SEED } from "@/features/demo/seed";
 import { translate, type MessageKey } from "@/i18n";
 
 let viewer: Viewer | null = null;
@@ -47,7 +49,7 @@ beforeEach(async () => {
   signedIn = false;
   writeRefusal = SUPPORT;
   await db.company.deleteMany({ where: { slug: SLUG } });
-  companyId = (await db.company.create({ data: { openedAt: new Date(), slug: SLUG, name: "Guards", stage: "pilot", seedJson: {} } })).id;
+  companyId = (await db.company.create({ data: { openedAt: new Date(), slug: SLUG, name: "Guards", stage: "pilot", seedJson: toSeedJson(SEED) as object } })).id;
   for (const [name, role, active] of [["Mia", "manager", true], ["Max", "member", true], ["Ina", "member", false]] as const) {
     ids[name] = (await db.user.create({ data: { companyId, name, email: `${name.toLowerCase()}@guards.example`, role, active } })).id;
   }
