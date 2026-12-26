@@ -5,6 +5,8 @@ import { PUBLIC_CONTRACT_VERSION, type NotifyChannel, type NotifyMessage, type N
 import { meFor } from "@/features/auth/identity";
 import { mayAppend } from "@/features/cases/permissions";
 import { noticeKey, noticeText } from "@/features/cases/notice";
+import { underHandle } from "@/features/cases/stamp";
+import { cardIdFor } from "@/server/veil";
 import { NOTICE_ACTOR } from "@/lib/utils/notice-actor";
 import { reduce, type State } from "@/features/cases/reducer";
 import type { EventPayload } from "@/features/cases/events";
@@ -65,8 +67,11 @@ async function loopCardFor(message: NotifyMessage, kind: LoopCardKind): Promise<
   if (kind === "message") {
     // The reply goes into the same conversation: the step's own, or the one with the person who wrote.
     const writer = ev.actorUserId ?? null;
-    const replyTo = typeof pl.stepId === "string" ? { stepId: pl.stepId } : writer !== null ? { withUserId: writer } : undefined;
-    const canReply = replyTo !== undefined && mayAppend(who, { type: "case.commented", target: kase.id, payload: { text: "?", ...replyTo } }, state).ok;
+    const answersTo = typeof pl.stepId === "string" ? { stepId: pl.stepId } : writer !== null ? { withUserId: writer } : undefined;
+    const canReply = answersTo !== undefined && mayAppend(who, { type: "case.commented", target: kase.id, payload: { text: "?", ...answersTo } }, state).ok;
+    // The card's data is on the receiver's device: a writer under a handle is named by the id made for this idea (server/veil.ts).
+    const hidden = answersTo?.withUserId !== undefined && underHandle(ev.actor);
+    const replyTo = hidden ? { withUserId: cardIdFor(company.id, kase.id, answersTo.withUserId) } : answersTo;
     return loopCard(
       { loop: kind, title: kase.title, from: ev.actor, reasonText: pl.text ?? undefined, replyTo, caseId: kase.id, cardId: message.id ?? "", link: `${base}/cases/${encodeURIComponent(kase.id)}` },
       { ...NO_LOOP_RIGHTS, message: canReply },

@@ -96,6 +96,7 @@ export type CaseAreaPayload = {
   category?: NoCategory; // case.decided no: why not; reason is the text
   changeIf?: string; // case.decided no: what would make it a yes, up to 400 characters
   withUserId?: string; // case.commented: a conversation about the idea with this person (Kevin, 1 Dec 2026), not a comment for everyone
+  withHandle?: boolean; // case.commented with withUserId, case.chat.seen: about their handle, not their name; the server stamps it and never sends it out
   chat?: string; // case.chat.seen: which conversation - "desk", "step:<step id>" or "with:<user id>"
   upTo?: string; // case.chat.seen: the id of the last line the actor has read in it
   sendVia?: "teams" | "mail"; // case.commented, case.answered: the writer also sent it to the other person this way (Paper "Messages · interactions" 3-4); absent: only in NextUp

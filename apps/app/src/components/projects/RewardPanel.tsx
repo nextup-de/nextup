@@ -9,7 +9,8 @@ import type { ReducedProject } from "@/features/projects/types";
 import { euros, rewardRuleText, rewardShown } from "@/features/projects/views";
 import { useLocale, useT } from "@/i18n/client";
 import { measureView } from "@/features/projects/measure-view";
-import { idViewerOf, useRights, useSend } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { useRights, useSend } from "./parts";
 import { num } from "./measureInput";
 import styles from "./Projects.module.css";
 

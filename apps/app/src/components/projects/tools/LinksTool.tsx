@@ -6,7 +6,7 @@ import type { ToolProps } from "./types";
 import { useToolContent } from "../hub/useToolContent";
 import { ContentEditor } from "../hub/content/SaveStatus";
 import s from "../hub/content/content.module.css";
-import styles from "../CustomPageView.module.css";
+import styles from "@/components/team-pages/CustomPageView.module.css";
 
 export function LinksTool({ p, tool }: ToolProps) {
   const t = useT();

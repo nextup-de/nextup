@@ -1,6 +1,6 @@
 // GAT-U2 (B1): what the yes sheet offers and sends where approvals may apply (plan GAT, D19, D20, D21). Flat tests (D36).
 import { expect, it } from "vitest";
-import { yesSheetModel } from "@/features/approvals/yes-sheet";
+import { yesSheetModel } from "@/features/cases/yes-sheet";
 import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig, type ApprovalRoleInfo } from "@/features/approvals/types";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 

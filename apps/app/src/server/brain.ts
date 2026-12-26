@@ -15,7 +15,7 @@ import type { Seed } from "@/features/company/types";
 import type { Locale } from "@/i18n";
 import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
-import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/projects/brain";
+import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/cases/checkin";
 import { BRAIN_MAX_KNOWN, brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
 import { findTenant, peopleOf } from "./tenant";
 import { hasDatabase } from "@/lib/db/client";
@@ -78,7 +78,7 @@ type EarlierCase = Pick<IdeaCompany["cases"][number], "id" | "title" | "status">
 
 /** The earlier cases of a request, the last raised first, page by page, each only when it is asked for. */
 async function* earlierCases(slug: string, seed: Seed, reads: Reads): AsyncGenerator<readonly EarlierCase[]> {
-  if (reads.idea) yield [...reads.idea.cases].sort((a, b) => b.raisedDay - a.raisedDay);
+  if (reads.idea) yield* reads.idea.earlier();
   else for await (const page of raisedBefore(slug, seed)) yield page.filter((c) => !hasClosedAudience(c));
 }
 

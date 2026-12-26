@@ -7,6 +7,7 @@ import type { Dept } from "@/features/company/types";
 import type { EventLog } from "./events";
 import { actorLabel, type ActorLabels } from "./actor-label";
 import type { ReducedCase } from "./reducer";
+import { isVeiled } from "./veil/id";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
 
 type FeedTone = "new" | "review" | "piloting" | "approved";
@@ -119,7 +120,9 @@ export function latestActivity(caseId: string, log: EventLog, seats: readonly Se
     if (e.target !== caseId) continue;
     const uid = e.actorUserId ?? null;
     const held = uid === null ? null : seats.find((s) => s.userId === uid && (s.roleId === desk || s.roleId === escalated))?.roleId ?? null;
-    const by = { role: held, label: held === null ? actorLabel(e, labels) : null, day: e.day };
+    // Only the desk reads, asks, decides or hands on: somebody under a handle who does held it, though their id does not say which seat.
+    const role = held ?? (isVeiled(uid) ? desk : null);
+    const by = { role, label: role === null ? actorLabel(e, labels) : null, day: e.day };
     switch (e.type) {
       case "case.raised":
         desk = roleOfSeat(e.payload.assigneeRoleHolderId);

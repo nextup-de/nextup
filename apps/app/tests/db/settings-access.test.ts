@@ -19,6 +19,13 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+/** Set: giving an address its tries back fails, and not because the database is gone. */
+let clearFails = false;
+vi.mock("@/lib/db/rate-limit", async (actual) => {
+  const real = await actual<typeof import("@/lib/db/rate-limit")>();
+  return { ...real, clearShared: async (key: string) => { if (clearFails && key.startsWith("adminLogin|")) throw new Error("counter not cleared"); return real.clearShared(key); } };
+});
+
 const { codeLogin } = await import("@/server/actions/auth");
 const { adminSignIn } = await import("@/server/actions/admin");
 const { forgive } = await import("@/server/throttle");
@@ -135,6 +142,16 @@ describe("ADM admin access", () => {
 
     // The code that enrolled them was used; the next step's code opens /admin, once.
     expect((await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, NOW.getTime()) }))).error).toBeTruthy();
+    // A failure to give the tries back stops the sign-in like at the other ways in; it is not left behind unseen.
+    const between = NOW.getTime() + 30_000;
+    vi.setSystemTime(between);
+    clearFails = true;
+    const failed = await landed(adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, between) })));
+    clearFails = false;
+    expect(failed).toBe("counter not cleared");
+    expect(issueAdminSession).not.toHaveBeenCalled();
+    await forgive("adminLogin", "203.0.113.9"); // the tries above are used up otherwise
+
     const later = NOW.getTime() + 60_000;
     vi.setSystemTime(later);
     const ok = await adminSignIn({}, form({ code: codes.stackAdmin, totp: totpAt(secret, later) })).catch((e: Error) => e.message);

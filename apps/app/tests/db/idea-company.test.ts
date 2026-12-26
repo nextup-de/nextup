@@ -49,13 +49,45 @@ it("an idea is compared with the same cases, in the same order, for everybody", 
   for (const u of people) {
     const who = { userId: u.id, role: u.role as "manager", companyId };
     const whole = (await casesFor(state, who)).map(({ id, title, from, age, status, open, raisedDay }) => ({ id, title, from, age, status, open, raisedDay }));
-    const { cases, seed: used } = await loadIdeaCompany(SLUG, who);
-    expect(cases, u.id).toEqual(whole);
+    const { cases, earlier, seed: used } = await loadIdeaCompany(SLUG, who);
+    expect(cases, u.id).toEqual(whole.filter((c) => c.open));
     expect(used.goals).toEqual(seed.goals);
     counts.add(cases.length);
+    // What a model is told was raised before: all they may open, the last raised first; the second reader gets the same.
+    const newest = [...whole].sort((a, b) => b.raisedDay - a.raisedDay);
+    expect((await Array.fromAsync(earlier())).flat(), u.id).toEqual(newest);
+    expect((await Array.fromAsync(earlier())).flat(), u.id).toEqual(newest);
   }
   expect(counts.size).toBeGreaterThan(3); // different people open different cases
 }, 300_000);
+
+it("a private idea reaches nobody else's comparison and nobody else's model", async () => {
+  const [author, other] = await db.user.findMany({ where: { companyId, active: true, role: "member" }, orderBy: { id: "asc" }, take: 2 });
+  const payload = { title: "Only mine", body: "b", routeId: null, assignee: "Nobody", kind: "idea", visibility: "private" };
+  await appendEventRow(companyId, { id: crypto.randomUUID(), day: 0, type: "case.raised", actor: "x", targetId: "idea-private", payload } as never, { actorUserId: author.id });
+  const reaches = async (userId: string) => {
+    const { cases, earlier } = await loadIdeaCompany(SLUG, { userId, role: "member", companyId });
+    return [cases, (await Array.fromAsync(earlier())).flat()].map((list) => list.some((c) => c.id === "idea-private"));
+  };
+  expect(await reaches(other.id)).toEqual([false, false]);
+  expect(await reaches(author.id)).toEqual([true, true]); // as from the whole log: their own idea, in their own studio
+  await db.caseEvent.deleteMany({ where: { companyId, targetId: "idea-private" } });
+  await db.caseView.deleteMany({ where: { companyId, caseId: "idea-private" } });
+});
+
+it("a company that is not projected yet is read whole", async () => {
+  const who = { userId: (await db.user.findFirstOrThrow({ where: { companyId, role: "leader" } })).id, role: "leader" as const, companyId };
+  const rows = await db.caseView.findMany({ where: { companyId } });
+  const before = await loadIdeaCompany(SLUG, who);
+  await db.caseView.deleteMany({ where: { companyId } });
+  try {
+    const bare = await loadIdeaCompany(SLUG, who);
+    expect(bare.cases).toEqual(before.cases);
+    expect((await Array.fromAsync(bare.earlier())).flat()).toEqual((await Array.fromAsync(before.earlier())).flat());
+  } finally {
+    await db.caseView.createMany({ data: rows });
+  }
+});
 
 it("the folder job finds the same tasks from the candidates' part of the log", async () => {
   const raised = state.cases.map((c) => c.id);

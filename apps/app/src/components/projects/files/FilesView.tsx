@@ -24,7 +24,7 @@ import { SourcePopover } from "./SourcePopover";
 import { UploadMenu } from "./UploadMenu";
 import { UploadProgress } from "./UploadProgress";
 import type { FilesActions, FilesDialog, FilesLoad, FilesState, Sort, ViewMode } from "./types";
-import styles from "./Files.module.css";
+import styles from "@/components/files/Files.module.css";
 
 /** The Files page's shell: it owns the open folder, the selection, the view mode and the answer; its parts get typed props and handlers. */
 export function FilesView({ p, load, editor }: { p: ReducedProject; load: FilesLoad; editor: boolean }) {

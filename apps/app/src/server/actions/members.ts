@@ -24,7 +24,7 @@ import { hasVerifiedEmail } from "@/features/privacy/export";
 import { linkSeat } from "@/lib/db/org-edit";
 import { loadOpenedAt, mailInvitation } from "@/server/setup-open";
 import { getLocale } from "@/i18n/server";
-import { createT } from "@/i18n";
+import { createT, type MessageKey } from "@/i18n";
 import { fromDirectory, memberEditProblem } from "@/features/tenant/member-edit";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { audited } from "./settings/audited";
@@ -70,6 +70,20 @@ async function managerOf(slug: string): Promise<Manager | null> {
     select: { role: true },
   });
   return me?.role === "manager" ? { userId: viewer.userId, companyId: viewer.companyId, slug } : null;
+}
+
+/** What a manager's form about a person asks first: text fields only, then a manager of the company it names. */
+async function managerForm(schema: z.ZodType, prev: unknown, form: FormData): Promise<ActionResult<Manager, string>> {
+  if (!parseInput(schema, [prev, form])) return fail(await say("errors.badInput"));
+  const manager = await managerOf(String(form.get("slug") ?? ""));
+  return manager ? ok(manager) : fail(await say("settings.memberForbidden"));
+}
+
+/** Somebody else in the manager's company; `self` is the refusal for a manager who names themselves. */
+async function otherPerson(manager: Manager, userId: string, self: MessageKey): Promise<ActionResult<{ name: string; active: boolean }, string>> {
+  if (userId === manager.userId) return fail(await say(self));
+  const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
+  return user ? ok(user) : fail(await say("settings.memberNoSuchPerson"));
 }
 
 /** A handle no one in the company has yet. */
@@ -141,9 +155,9 @@ export type CodeState = ActionResult<{ name: string; code: string }, string>;
 
 /** A new personal login code. The previous one stops working at once. Shown once. */
 export async function issueMemberCodeAction(_prev: CodeState | null, form: FormData): Promise<CodeState> {
-  if (!parseInput(CodeInput, [_prev, form])) return fail(await say("errors.badInput"));
-  const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return fail(await say("settings.memberForbidden"));
+  const from = await managerForm(CodeInput, _prev, form);
+  if (!from.ok) return from;
+  const manager = from.data;
   const user = await getDb().user.findFirst({
     where: { id: String(form.get("userId") ?? ""), companyId: manager.companyId },
     select: { id: true, name: true },
@@ -172,9 +186,9 @@ export type RoleState = ActionResult<string, string>;
 
 /** Takes effect at the person's next login - the session cookie carries the role it was issued with. */
 export async function setMemberRoleAction(_prev: RoleState | null, form: FormData): Promise<RoleState> {
-  if (!parseInput(RoleInput, [_prev, form])) return fail(await say("errors.badInput"));
-  const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return fail(await say("settings.memberForbidden"));
+  const from = await managerForm(RoleInput, _prev, form);
+  if (!from.ok) return from;
+  const manager = from.data;
   const userId = String(form.get("userId") ?? "");
   const role = String(form.get("role") ?? "");
   if (await isConsoleAdmin(manager.companyId, userId)) return fail(await say("settings.memberConsoleAdmin"));
@@ -319,13 +333,13 @@ export type RemoveState = ActionResult<string, string>;
 
 /** The leaver path of the directory sync for one person: inactive, seats vacated, open cases handed. Never oneself. */
 export async function deactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
-  if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
-  const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return fail(await say("settings.memberForbidden"));
+  const from = await managerForm(UserInput, _prev, form);
+  if (!from.ok) return from;
+  const manager = from.data;
   const userId = String(form.get("userId") ?? "");
-  if (userId === manager.userId) return fail(await say("settings.memberSelfDeactivate"));
-  const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
-  if (!user) return fail(await say("settings.memberNoSuchPerson"));
+  const person = await otherPerson(manager, userId, "settings.memberSelfDeactivate");
+  if (!person.ok) return person;
+  const user = person.data;
   if (!user.active) return fail(await say("settings.memberInactiveAlready", { name: user.name }));
   if (await isConsoleAdmin(manager.companyId, userId)) return fail(await say("settings.memberConsoleAdmin"));
   // The user switch-off and the audit row commit together; the hand-over of open cases follows (idempotent events).
@@ -353,9 +367,9 @@ export async function deactivateMemberAction(_prev: RemoveState | null, form: Fo
  * A console admin may come back this way too: with no code they cannot sign in until the console issues one.
  */
 export async function reactivateMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
-  if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
-  const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return fail(await say("settings.memberForbidden"));
+  const from = await managerForm(UserInput, _prev, form);
+  if (!from.ok) return from;
+  const manager = from.data;
   const userId = String(form.get("userId") ?? "");
   const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
   const pseudonymised = (await pseudonymOf(manager.companyId, [userId])).has(userId);
@@ -377,13 +391,13 @@ export async function reactivateMemberAction(_prev: RemoveState | null, form: Fo
 
 /** Removes an inactive person. Their events stay with the label; the link to the user is cleared (SetNull). */
 export async function deleteMemberAction(_prev: RemoveState | null, form: FormData): Promise<RemoveState> {
-  if (!parseInput(UserInput, [_prev, form])) return fail(await say("errors.badInput"));
-  const manager = await managerOf(String(form.get("slug") ?? ""));
-  if (!manager) return fail(await say("settings.memberForbidden"));
+  const from = await managerForm(UserInput, _prev, form);
+  if (!from.ok) return from;
+  const manager = from.data;
   const userId = String(form.get("userId") ?? "");
-  if (userId === manager.userId) return fail(await say("settings.memberSelfDelete"));
-  const user = await getDb().user.findFirst({ where: { id: userId, companyId: manager.companyId }, select: { name: true, active: true } });
-  if (!user) return fail(await say("settings.memberNoSuchPerson"));
+  const person = await otherPerson(manager, userId, "settings.memberSelfDelete");
+  if (!person.ok) return person;
+  const user = person.data;
   if (user.active) return fail(await say("settings.memberStillActive", { name: user.name }));
   const saved = await audited(
     manager.companyId,

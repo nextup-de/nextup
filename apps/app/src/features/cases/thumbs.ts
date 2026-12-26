@@ -2,7 +2,7 @@
 // a fixed picture per sample idea, and for every other case one from a small library, picked by
 // its id so a card always gets the same one. Pure; the pictures live in public/feed/.
 
-// A picture and its Step 3 placement (docs/AI_COVERS.md, features/cases/coverFit.ts), measured
+// A picture and its Step 3 placement (docs/AI_COVERS.md), measured
 // once when the picture was added: 1 = as is, below 1 = shrunk into the bottom-right corner.
 // stat + hook: the cover's text (docs/AI_COVERS.md: max 7 characters, 2-4 words / 24 characters).
 // Until the text model writes it per idea, it is preset with the picture - one short word, never a
