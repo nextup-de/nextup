@@ -14,7 +14,7 @@ import { listedProject, projectItem } from "@/features/overview/items";
 import { OverviewList } from "./overview/OverviewList";
 import { useT } from "@/i18n/client";
 import { ProjectsList } from "./ProjectsView";
-import { idViewerOf } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
 import styles from "./Projects.module.css";
 
 export type HubTab = "projects" | "ideas";

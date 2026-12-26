@@ -44,7 +44,8 @@ export type LogViewer = { userId: string; role: Role };
 /** The log a browser gets, with the ids it was cut to; `caseIds`/`projectIds` are null when it is the full log (no CaseView rows). */
 export type ViewerLog = { log: EventLog; caseIds: string[] | null; projectIds: string[] | null };
 
-async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
+/** The keys this viewer opens cases with. */
+export async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
   const [seats, knowledge, members] = await Promise.all([loadSeats(companyId), loadKnowledge(companyId), loadMembers(companyId)]);
   const me = meFor(viewer.userId, seats);
   return viewerKeys(me, viewer.role, unitsOf(me, { roles: knowledge.roles, members }));

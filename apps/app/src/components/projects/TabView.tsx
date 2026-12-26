@@ -19,8 +19,8 @@ import { FilesPanel, OriginPanel } from "./ProjectOrigin";
 import { BaselinePanel, MeasurePanel, RewardPanel } from "./ProjectMeasure";
 import { ActivityPanel, TeamPanel, ToolsPanel } from "./ProjectTeam";
 import { useRights } from "./parts";
-import { CustomPageView } from "./CustomPageView";
-import { ideaPagesId, useProjectPages } from "./projectPagesPreview";
+import { CustomPageView } from "@/components/team-pages/CustomPageView";
+import { ideaPagesId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
 import { ProjectHeader } from "./ProjectHeader";
 import styles from "./Projects.module.css";
 

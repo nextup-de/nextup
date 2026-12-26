@@ -2,7 +2,7 @@
 // The ⋯ menu of a page someone added in the page layer: rename, pick an icon, delete.
 import { PAGE_ICONS, type PageIcon } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
-import { PageGlyph, Svg } from "./sidebarIcons";
+import { PageGlyph, Svg } from "@/components/team-pages/PageGlyph";
 import s from "./ProjectsSidebar.module.css";
 
 export function PageMenu({ m, onRename, onIcons, onIcon, onDelete }: {

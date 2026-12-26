@@ -9,7 +9,7 @@ import { PageHead } from "@/components/ui/elements/PageHead";
 import { kindOf } from "@/features/files/items";
 import { useT } from "@/i18n/client";
 import { FileIcon } from "./FileIcon";
-import { kindKey } from "./FileList";
+import { kindKey } from "./fileWords";
 import files from "./Files.module.css";
 import list from "./List.module.css";
 import panel from "./Panel.module.css";

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { actorOf } from "@/components/projects/parts";
+import { actorOf } from "@/components/workspace/viewer";
 import { actorLabel } from "@/features/cases/actor-label";
 import { mayAppend } from "@/features/cases/permissions";
 import type { ReducedCase } from "@/features/cases/reducer";

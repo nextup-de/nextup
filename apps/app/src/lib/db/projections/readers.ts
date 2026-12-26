@@ -40,6 +40,24 @@ export async function caseView(companyId: string, caseId: string): Promise<CaseV
   return getDb().caseView.findUnique({ where: { companyId_caseId: { companyId, caseId } }, select: COLUMNS });
 }
 
+/** Every open case the viewer may open; null when the company has no rows yet (not projected). */
+export async function openCaseIds(companyId: string, viewerKeys: string[]): Promise<string[] | null> {
+  const db = getDb();
+  if ((await db.caseView.count({ where: { companyId } })) === 0) return null;
+  const rows = await db.$queryRaw<{ caseId: string }[]>`
+    SELECT "caseId" FROM "CaseView" WHERE "companyId" = ${companyId} AND "open" = true AND "accessKeys" && ${viewerKeys}::text[]`;
+  return rows.map((r) => r.caseId);
+}
+
+/** raisesPage (lib/db/events.ts) for the cases the viewer may open: the last day first, each day's in log order. */
+export function visibleRaisesPage(companyId: string, viewerKeys: string[], skip: number, take: number): Promise<{ targetId: string; day: number }[]> {
+  return getDb().$queryRaw<{ targetId: string; day: number }[]>`
+    SELECT e."targetId", e."day" FROM "CaseEvent" e
+    JOIN "CaseView" v ON v."companyId" = e."companyId" AND v."caseId" = e."targetId"
+    WHERE e."companyId" = ${companyId} AND e."type" = 'case.raised' AND v."accessKeys" && ${viewerKeys}::text[]
+    ORDER BY e."day" DESC, e."seq" ASC OFFSET ${skip} LIMIT ${take}`;
+}
+
 /** The ids of the cases the viewer may open inside the window, newest first. */
 export async function visibleCaseIds(companyId: string, viewerKeys: string[], window: CaseWindow): Promise<string[]> {
   if (viewerKeys.length === 0) return [];
