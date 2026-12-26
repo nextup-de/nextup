@@ -9,7 +9,7 @@ import { replaceKnowledge } from "@/lib/db/knowledge";
 import { saveCompanyRules } from "@/lib/db/rules";
 import { rowsFromSeed } from "@/features/knowledge";
 import { DEMO_GOALS, DEMO_RULES } from "@/features/demo/structure";
-import { companyBySlug, companyIdBySlug, findCompanyByEmailDomain, findCompanyBySlug, loadSeed } from "@/lib/db/companies";
+import { companyBySlug, companyIdBySlug, companyPeople, companyPerson, findCompanyByEmailDomain, findCompanyBySlug, loadSeed } from "@/lib/db/companies";
 import { seedTemplate } from "@/features/demo";
 import { toSeedJson } from "@/features/company/parse";
 import { SEED } from "@/features/demo/seed";
@@ -69,12 +69,26 @@ describe("findCompanyBySlug", () => {
     expect(t?.name).toBe("Acme Maschinenbau GmbH");
     expect(t?.mark).toBe("A");
     expect(t?.anonymousHandles).toBe(true);
-    expect(t?.users.map((u) => u.email)).toEqual(["t.vogel@acme.example"]);
-    expect(t?.users[0].role).toBe("leader");
+    expect(t).not.toHaveProperty("users"); // the people are read apart, by the few callers that need them
   });
 
   it("is null for a slug nobody registered - the 404 path", async () => {
     await expect(findCompanyBySlug("does-not-exist")).resolves.toBeNull();
+  });
+});
+
+describe("companyPeople and companyPerson", () => {
+  it("give the people of this company only, by name, in the shape the app uses", async () => {
+    const [acme, globex] = [(await findCompanyBySlug("acme"))!, (await findCompanyBySlug("globex"))!];
+    const vogel = (await companyPeople(acme.id))[0];
+    expect((await companyPeople(acme.id)).map((u) => u.email)).toEqual(["t.vogel@acme.example"]);
+    expect(vogel.role).toBe("leader");
+    expect(Object.keys(vogel).sort()).toEqual(["dept", "email", "id", "name", "role"]); // no handle: she has none
+    expect(await companyPerson(acme.id, vogel.id)).toEqual(vogel);
+    expect(await companyPerson(globex.id, vogel.id)).toBeNull();
+    await db.user.create({ data: { companyId: acme.id, name: "A. First", email: "first@acme.example", role: "member", handle: "Anonymous #1" } });
+    expect((await companyPeople(acme.id)).map((u) => [u.name, u.handle])).toEqual([["A. First", "Anonymous #1"], [vogel.name, undefined]]);
+    await db.user.deleteMany({ where: { companyId: acme.id, email: "first@acme.example" } });
   });
 });
 

@@ -17,7 +17,7 @@ import { coachRequest, type CoachAnswer } from "@/features/ideas/brain-coach";
 import { BrainReading, maskedReading, readRequest, readingFrom, type Reading } from "@/features/ideas/reading";
 import { checkinRequest, roundSaid, type CheckinProposal } from "@/features/projects/brain";
 import { BRAIN_MAX_KNOWN, brainRequest, fromBrain, type BrainItem, type BrainProposal } from "@/features/routing/brain";
-import { findTenant } from "./tenant";
+import { findTenant, peopleOf } from "./tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { brainTarget } from "@/server/ai/brain-health";
@@ -89,7 +89,7 @@ async function loadCompany(slug: string, policy: BrainPolicy, reads: Reads) {
   const tenant = await findTenant(slug);
   if (!tenant) return null;
   const seed = reads.idea?.seed ?? (await seedFor(slug));
-  const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...tenant.users.map((u) => ({ name: u.name, role: "a colleague" }))];
+  const people = [...seed.people.map((p) => ({ name: p.name, role: p.role })), ...(await peopleOf(tenant)).map((u) => ({ name: u.name, role: "a colleague" }))];
   // Directory names first ("Herr Thomas Becker" -> "Herr [role]"), then any surname after a form of address.
   const clean = (text: string) => {
     const r = redact(text, { people, patterns: policy.patterns });
