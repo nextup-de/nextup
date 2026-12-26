@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
 import type { PlanDraft } from "@/features/agent/types";
-import { withBrainSteps } from "@/features/projects/brain";
+import { withBrainSteps } from "@/features/projects/brain-steps";
 import type { ReducedProject } from "@/features/projects/types";
 import { suggestedBaseline, suggestedSteps, type BaselineHint, type StepHint } from "@/features/projects/views";
 import { useLocale } from "@/i18n/client";
