@@ -353,37 +353,6 @@
       "count": 1
     }
   },
-  "src/components/dashboard/shared/CollabMapCard.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 5
-    }
-  },
-  "src/components/dashboard/shared/CollabMindMap.tsx": {
-    "max-len": {
-      "count": 4
-    }
-  },
-  "src/components/dashboard/shared/CollabOrgTree.tsx": {
-    "max-len": {
-      "count": 7
-    }
-  },
-  "src/components/dashboard/shared/CollabPeopleCard.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 9
-    }
-  },
-  "src/components/dashboard/shared/CollabProjectsCard.tsx": {
-    "max-len": {
-      "count": 6
-    }
-  },
   "src/components/dashboard/shared/DashboardBoard.tsx": {
     "complexity": {
       "count": 1
@@ -393,11 +362,6 @@
     }
   },
   "src/components/dashboard/shared/PageSkeleton.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/dashboard/shared/ProgressView.tsx": {
     "max-len": {
       "count": 1
     }
@@ -412,37 +376,9 @@
       "count": 2
     }
   },
-  "src/components/dashboard/shared/collabMap.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 6
-    }
-  },
-  "src/components/dashboard/shared/collabModel.tsx": {
-    "max-len": {
-      "count": 5
-    }
-  },
-  "src/components/dashboard/shared/collaboration.ts": {
-    "max-len": {
-      "count": 2
-    }
-  },
   "src/components/dashboard/shared/primitives.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/dashboard/shared/useCanvas.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/dashboard/shared/useCollaboration.ts": {
-    "max-len": {
-      "count": 1
     }
   },
   "src/components/dashboard/team/AiFound.tsx": {
@@ -1345,6 +1281,70 @@
     }
   },
   "src/components/projects/area/CollabRequests.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/area/ProgressView.tsx": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/collaboration/CollabMapCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/collaboration/CollabMindMap.tsx": {
+    "max-len": {
+      "count": 4
+    }
+  },
+  "src/components/projects/collaboration/CollabOrgTree.tsx": {
+    "max-len": {
+      "count": 7
+    }
+  },
+  "src/components/projects/collaboration/CollabPeopleCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 9
+    }
+  },
+  "src/components/projects/collaboration/CollabProjectsCard.tsx": {
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/collaboration/collabMap.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 6
+    }
+  },
+  "src/components/projects/collaboration/collabModel.tsx": {
+    "max-len": {
+      "count": 5
+    }
+  },
+  "src/components/projects/collaboration/collaboration.ts": {
+    "max-len": {
+      "count": 2
+    }
+  },
+  "src/components/projects/collaboration/useCanvas.ts": {
+    "max-len": {
+      "count": 1
+    }
+  },
+  "src/components/projects/collaboration/useCollaboration.ts": {
     "max-len": {
       "count": 1
     }
