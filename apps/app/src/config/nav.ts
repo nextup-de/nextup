@@ -1,24 +1,9 @@
 import type { FlagKey } from "./flags";
 import type { Role } from "./roles";
 
-// `flag`: shown only while that feature flag is on for the company (config/flags.ts).
-export type NavItem = { label: string; href: string; roles: readonly Role[]; flag?: FlagKey };
-
-// Left rail. Filtered by role in the app shell layout. hrefs are relative to /[company].
-export const NAV: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", roles: ["manager"] },
-  { label: "Inbox", href: "/inbox", roles: ["leader", "manager"] },
-  { label: "My cases", href: "/team", roles: ["member", "leader", "manager"] },
-  { label: "Feed", href: "/feed", roles: ["member", "leader", "manager"] },
-  { label: "Decisions", href: "/decisions", roles: ["member", "leader", "manager"] },
-  { label: "Collaboration", href: "/projects/collaboration", roles: ["member", "leader", "manager"] },
-  { label: "Projects", href: "/projects", roles: ["member", "leader", "manager"], flag: "projects" },
-  { label: "Progress", href: "/projects/progress", roles: ["member", "leader", "manager"] },
-  { label: "Settings", href: "/settings", roles: ["manager"] },
-];
-
-// The simple shell (SHELL[role] === "simple"): two or three places and a profile button, per role.
+// The places in the app's bar (SimpleShell), per role, beside the profile button.
 // hrefs relative to /[company]. `count` names what the badge next to the label counts.
+// `flag`: shown only while that feature flag is on for the company (config/flags.ts).
 // `unlessFlag`: shown only while that flag is off (the Overview, once Projects carries it as a tab).
 // `hideWhenEmpty`: shown only while its count is above 0 (a member sees the Inbox only while something waits for them), and the Inbox also
 // while its Following tab holds an idea (Kevin, 1 Dec 2026).
