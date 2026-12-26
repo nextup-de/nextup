@@ -29,7 +29,7 @@ async function plansOf(read: () => Promise<unknown>): Promise<string> {
   sent.length = 0;
   await read();
   await expect.poll(() => sent.length).toBeGreaterThan(0);
-  const queries = sent.filter((q) => q.query.includes('FROM "public"."CaseEvent"'));
+  const queries = sent.filter((q) => /FROM ("public"\.)?"CaseEvent"/.test(q.query));
   expect(queries.length).toBeGreaterThan(0);
   const plans: string[] = [];
   for (const q of queries) {
@@ -42,6 +42,16 @@ async function plansOf(read: () => Promise<unknown>): Promise<string> {
 
 it("finds the yes that names a project by index", async () => {
   expect(await plansOf(() => walkLog(db as unknown as ReturnType<typeof getDb>, companyId, { projects: [] }, ["p1"]))).toContain("CaseEvent_yes_projectId_idx");
+});
+
+it("finds the yeses of many projects by the same index, and the same events as one project at a time", async () => {
+  const walk = (targets: string[]) => walkLog(db as unknown as ReturnType<typeof getDb>, companyId, { projects: [] }, targets);
+  const many = Array.from({ length: 60 }, (_, i) => `p${i}`);
+  expect(await plansOf(() => walk(many))).toContain("CaseEvent_yes_projectId_idx");
+  const single = new Set<string>();
+  for (const p of many) for (const r of await walk([p])) single.add(r.id); // sequential: one connection
+  expect(new Set((await walk(many)).map((r) => r.id))).toEqual(single);
+  expect(single.size).toBeGreaterThan(60);
 });
 
 it("finds the events of one kind, and of every idea.* kind, by index", async () => {
