@@ -2863,10 +2863,10 @@
   },
   "src/features/cases/permissions.ts": {
     "complexity": {
-      "count": 6
+      "count": 4
     },
     "max-len": {
-      "count": 20
+      "count": 12
     }
   },
   "src/features/cases/promise-text.ts": {
