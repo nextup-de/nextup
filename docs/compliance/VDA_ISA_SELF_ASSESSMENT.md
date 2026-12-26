@@ -20,7 +20,7 @@ it is delivered on, not the customer's organisation. Where the answer is below 3
 ## Reading this honestly
 
 - Nothing here claims a certificate. Prototype protection and the ISA data protection module are not assessed.
-- Gaps already on the register: G-224 (disk encryption and rotation), G-225 (shared rate limiter), G-226 (penetration
+- Gaps already on the register: G-224 (disk encryption and rotation), G-226 (penetration
   test), G-233 (customer guides), G-234 (TISAX assessment, 24/7 operations, high availability), in
   `docs/audit/gaps/platform.md`.
 - A customer who needs a higher maturity in a chapter should ask for the plan, not assume it.

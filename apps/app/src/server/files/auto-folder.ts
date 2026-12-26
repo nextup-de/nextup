@@ -10,13 +10,14 @@
 // NOT a "use server" module: nothing here checks who is asking.
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
-import { LIFE_SOURCE } from "@/features/demo/life/plan";
+import { LIFE_SOURCE } from "@/lib/utils/life-source";
 import { entraApp, isTenantId, tokenUrl } from "@/features/auth/entra";
 import { folderOf } from "@/features/files/link";
 import { FOLDER_ACTOR, folderName, folderTasks, type FolderTask } from "@/features/files/auto-folder";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import { appendEventRow, loadLogAround } from "@/lib/db/events";
+import { startLoop } from "@/server/loop";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 15_000;
@@ -222,8 +223,6 @@ export function kickFolders(slug: string): void {
   }
 }
 
-const globalForFolders = globalThis as unknown as { __nextupFolderJob?: ReturnType<typeof setInterval> };
-
 async function runOnce(): Promise<void> {
   try {
     for (const c of await companiesToVisit(new Date())) await folderRound(c);
@@ -234,8 +233,7 @@ async function runOnce(): Promise<void> {
 
 /** Start the five-minute round from instrumentation.ts. Idempotent (dev reloads this module). */
 export function startFolderJob(): void {
-  if (!hasDatabase() || globalForFolders.__nextupFolderJob) return;
+  if (!hasDatabase()) return;
   if (!folderConfig()) { console.info("[folders] off: SHAREPOINT_FOLDERS_ROOT, SHAREPOINT_FOLDERS_TENANT_ID or the Entra app is not set"); return; }
-  globalForFolders.__nextupFolderJob = setInterval(() => void runOnce(), INTERVAL_MS);
-  void runOnce();
+  startLoop({ key: "__nextupFolderJob", everyMs: INTERVAL_MS, round: runOnce });
 }

@@ -50,11 +50,12 @@ export const ADMIN_TTL_SECONDS = 8 * 60 * 60;
 
 /**
  * Same for the admin cookie. It carries when it was issued, an expiry and, when the admin signed in with
- * Microsoft, `by`: who. The shared admin code has no person behind it, so `by` is then left out.
+ * Microsoft, `by`: who. The shared admin code has no person behind it, so `by` is then left out. `uid`: the user id of a stack
+ * admin's personal sign-in, so the server can ask whether they still are one (server/admin-session.ts).
  */
-export function signAdmin(exp: number, secret: string, by?: string, breakGlass = false, via?: AdminVia): string {
+export function signAdmin(exp: number, secret: string, by?: string, breakGlass = false, via?: AdminVia, uid?: string): string {
   const payload = b64url(
-    JSON.stringify({ v: 1, admin: true, iat: Math.floor(Date.now() / 1000), exp, ...(by ? { by } : {}), ...(breakGlass ? { bg: true } : {}), ...(via ? { via } : {}) }),
+    JSON.stringify({ v: 1, admin: true, iat: Math.floor(Date.now() / 1000), exp, ...(by ? { by } : {}), ...(breakGlass ? { bg: true } : {}), ...(via ? { via } : {}), ...(uid ? { uid } : {}) }),
   );
   return `${payload}.${sign(payload, secret)}`;
 }
@@ -64,6 +65,13 @@ export function adminBy(raw: string | undefined, secret: string, nowSeconds = Ma
   if (!verifyAdmin(raw, secret, nowSeconds)) return null;
   const c = verifyRaw(raw, secret);
   return c && typeof c.by === "string" && c.by ? c.by : null;
+}
+
+/** The user id of a personal sign-in, or null (any other way in, or a cookie from before it was recorded). */
+export function adminUserId(raw: string | undefined, secret: string, nowSeconds = Math.floor(Date.now() / 1000)): string | null {
+  if (!verifyAdmin(raw, secret, nowSeconds)) return null;
+  const uid = verifyRaw(raw, secret)?.uid;
+  return typeof uid === "string" && uid ? uid : null;
 }
 
 /** How an admin got in. "support" is NextUp support, signed in with a customer-opened code (ITC/D8). */

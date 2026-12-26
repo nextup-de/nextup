@@ -104,7 +104,7 @@ async function listsFromWhole(slug: string) {
     return d && at !== null ? [{ id: d.id, at, data: d }] : [];
   });
   const hidden = new Set(state.cases.filter(isPrivate).map((c) => c.id));
-  const projects = state.projects.filter((p) => !hidden.has(p.sources[0] ?? ""))
+  const projects = state.projects.filter((p) => !p.sources.some((id) => hidden.has(id)))
     .map((p) => ({ id: p.id, at: ctx.nowMs + (p.openedDay - ctx.day) * 86_400_000, data: projectRefOf(p, ctx) }));
   return { cases, decisions, projects };
 }

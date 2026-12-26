@@ -10,7 +10,7 @@ import { missingRuleApprovals, onStepsWay } from "@/features/cases/rule-steps";
 import { STEP_REMIND_DAYS } from "@/features/cases/steps";
 import { CLOCK_ACTOR } from "@/features/clock/actor";
 import { approvalDues } from "@/features/due/kinds/approval";
-import { ev, raised, SEATS, SEED } from "@/features/projects/project-fixture";
+import { ev, raised, SEATS, SEED } from "../../helpers/project-fixture";
 import { writeApprovalDue } from "@/server/scheduler/writers/approval";
 
 // The company's rule: every idea needs the deputy role's approval (H. Sander). T. Vogel holds the desk of J. Schmidt's idea c_a.

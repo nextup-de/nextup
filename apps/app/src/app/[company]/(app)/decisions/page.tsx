@@ -1,5 +1,6 @@
 // The decision log: every yes and no on a case the viewer may open. Read-only.
-import { DecisionLog, type DecisionFilters, type DecisionLine } from "@/components/decisions/DecisionLog";
+import { DecisionLog } from "@/components/decisions/DecisionLog";
+import type { DecisionFilters, DecisionLine } from "@/features/cases/decision-log";
 import { SampleDecisions } from "@/components/decisions/SampleDecisions";
 import { getViewerFor } from "@/features/auth/session";
 import { clockDay, decisionPeriodOf, periodStart } from "@/features/cases/decision-period";

@@ -10,7 +10,7 @@ import { meFor } from "@/features/auth/identity";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
-import { ev, raised, SEATS, startedLog, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, SEATS, startedLog, stateOf } from "./helpers/project-fixture";
 
 const FILE = resolve(__dirname, "../../../../docs/RIGHTS.md");
 const DAY = 20;

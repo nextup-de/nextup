@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { backFrom } from "@/features/cases/back";
 import type { State } from "@/features/cases/reducer";
-import { ev, raised, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, stateOf } from "../../helpers/project-fixture";
 
 const DAY = 20;
 const kase = (s: State) => s.cases.find((c) => c.id === "c_a")!;

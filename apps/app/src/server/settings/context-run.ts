@@ -1,9 +1,10 @@
 // A company's context run (CompanyContextRun, docs/COMPANY_KNOWLEDGE.md): one row per company, the latest
-// run. Every query names the company; the lease sits on the row, with the same claim-then-release shape
-// as lib/db/clock-lease.ts. The draft is text that came from a file, so nothing here logs it.
+// run. Every query names the company; the lease sits on the row (lib/db/lease.ts). The draft is
+// text that came from a file, so nothing here logs it.
 import { Prisma } from "@prisma/client";
 import { readDraft, type ContextDraft, type ContextError, type ContextRunStatus } from "@/features/settings/context-draft";
 import { getDb, type Db } from "@/lib/db/client";
+import { leaseFree, leaseUntil } from "@/lib/db/lease";
 import type { Tx } from "@/lib/db/org-edit";
 
 export type ContextRunRow = {
@@ -66,8 +67,8 @@ export async function companiesWithContextMailDue(since: Date): Promise<{ id: st
 export async function claimContextRun(companyId: string, ms: number, now = new Date()): Promise<{ attempts: number; startedById: string } | null> {
   const db = getDb();
   const r = await db.companyContextRun.updateMany({
-    where: { companyId, status: "running", OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }] },
-    data: { leaseUntil: new Date(now.getTime() + ms), attempts: { increment: 1 } },
+    where: { companyId, status: "running", ...leaseFree(now) },
+    data: { leaseUntil: leaseUntil(now, ms), attempts: { increment: 1 } },
   });
   if (r.count !== 1) return null;
   return db.companyContextRun.findUnique({ where: { companyId }, select: { attempts: true, startedById: true } });

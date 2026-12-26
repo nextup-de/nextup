@@ -7,7 +7,7 @@ import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
 import type { State } from "@/features/cases/reducer";
 import { commentsOn } from "@/features/cases/selectors";
-import { ev, raised, SEATS, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, SEATS, stateOf } from "../../helpers/project-fixture";
 
 const DAY = 20;
 const kase = (s: State) => s.cases.find((c) => c.id === "c_a")!;

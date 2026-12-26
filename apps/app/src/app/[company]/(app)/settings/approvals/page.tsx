@@ -8,7 +8,7 @@ import type { ApprovalConfig } from "@/features/approvals/types";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import type { Knowledge } from "@/features/knowledge";
-import { SAMPLE_KNOWLEDGE } from "@/features/settings/demo";
+import { SAMPLE_KNOWLEDGE } from "@/server/sample-company";
 import { getT } from "@/i18n/server";
 import { loadApprovalConfig } from "@/lib/db/approvals-config";
 import { loadCalendar } from "@/lib/db/calendar";

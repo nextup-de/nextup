@@ -37,7 +37,8 @@ const eslintConfig = defineConfig([
       "src/features/ideas/{raise,receivers,replies,finalize,benchmarks,company-read}.ts",
       "src/features/projects/{permissions,views}.ts",
       "src/server/{case-notice,loop-notice}.ts",
-      "src/server/actions/events.ts",
+      "src/server/actions/{events,ideas,members,tickets}.ts",
+      "src/features/tenant/members.ts",
       "src/features/{evaluate,knowledge,m365}/**/*.ts",
       "src/server/jira/**/*.ts",
       "src/server/{jira-sync,m365-*}.ts",
@@ -47,8 +48,8 @@ const eslintConfig = defineConfig([
       "src/components/admin/**",
       "src/app/admin/**",
       "src/app/api/**",
-      "src/components/shell/{DevPanel,DemoControls}.tsx",
-      "src/components/shell/demoSteps.ts", // the static demo's own steps, English only like its controls
+      "src/components/demo/{DevPanel,DemoControls}.tsx",
+      "src/components/demo/demoSteps.ts", // the static demo's own steps, English only like its controls
       "**/*Preview.ts",
       "src/i18n/messages/**",
     ],

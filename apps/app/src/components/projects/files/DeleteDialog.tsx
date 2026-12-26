@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { removeDemoItem } from "@/features/demo/files-demo";
 import { linkedSteps } from "@/features/files/view";
 import { recycleBinUrl, rx, type RemoveKey } from "@/features/files/remove";
 import { deleteFileAction } from "@/server/actions/project-files-remove";
@@ -30,7 +29,7 @@ export function DeleteDialog({ state, actions }: FilesPartProps) {
   const confirm = async () => {
     if (!row || busy) return;
     setBusy(true); setProblem(null);
-    const outcome = demo ? (removeDemoItem(state.path.join("/"), row.id) ? "ok" : "gone") : (await deleteFileAction(state.p.id, row.id)).state;
+    const outcome = demo ? (demo.remove(state.path.join("/"), row.id) ? "ok" : "gone") : (await deleteFileAction(state.p.id, row.id)).state;
     setBusy(false);
     if (outcome === "ok" || outcome === "gone") {
       actions.closeDialog();

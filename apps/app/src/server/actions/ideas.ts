@@ -18,6 +18,7 @@ import { loadAssistSettings } from "@/lib/db/assist";
 import { draftToPublish, serverIdeaContext, type Audience } from "@/server/ideas";
 import { suggestReplies, type Reply } from "@/features/ideas/replies";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
+import { say } from "./input";
 
 const Slug = z.string().min(1).max(64);
 const Id = z.string().min(1).max(64);
@@ -110,8 +111,8 @@ export type PublishResult = ActionResult<{ title: string; body: string; overall:
 export async function publishIdeaDraftAction(input: { slug: string; id: string; caseId: string }): Promise<PublishResult> {
   const p = z.object({ slug: Slug, id: Id, caseId: z.string().regex(/^c_[a-z0-9]{4,40}$/) }).safeParse(input);
   const v = p.success ? await me(p.data.slug) : null;
-  if (!p.success || !v) return fail("Sign in first.");
+  if (!p.success || !v) return fail(await say("ideas.publishSignIn"));
   const d = await draftToPublish(p.data.slug, v, p.data.id);
-  if (!d) return fail("This draft is no longer open.");
+  if (!d) return fail(await say("cases.actionDraftClosed"));
   return ok({ title: d.title, body: d.body, overall: d.overall });
 }

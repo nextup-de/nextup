@@ -6,7 +6,7 @@ import { GoalsEditor } from "@/components/settings/GoalsEditor";
 import { RulesForm } from "@/components/settings/RulesForm";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { SAMPLE_APPROVAL_CONFIG, roleOptionsOf } from "@/features/approvals/settings-form";
-import { SAMPLE_COMPANY, SAMPLE_KNOWLEDGE, SAMPLE_RULES } from "@/features/settings/demo";
+import { SAMPLE_COMPANY, SAMPLE_KNOWLEDGE, SAMPLE_RULES } from "@/server/sample-company";
 import { hasDatabase } from "@/lib/db/client";
 import { companyById } from "@/lib/db/companies";
 import { getT } from "@/i18n/server";

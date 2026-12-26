@@ -3,9 +3,9 @@
 // the black accent and the Ground's dot grid.
 import { useEffect, useMemo } from "react";
 import { normalizeDots } from "@/features/design/dots";
-import type { DemoPrefs } from "@/lib/demo-log";
+import type { BrowserPrefs } from "@/lib/browser-prefs";
 
-export function usePageLook(prefs: DemoPrefs) {
+export function usePageLook(prefs: BrowserPrefs) {
   const motion = prefs.motion ?? true;
   // Animations off is a page-wide switch: globals.css stops every transition and keyframe under it.
   useEffect(() => {

@@ -5,7 +5,7 @@
 // has to work without one - and it keeps `npm run dev` usable before anyone runs a migration.
 import { orDemo } from "@/lib/db/client";
 import { companyPeople, companyPerson, findCompanyByEmailDomain, findCompanyBySlug } from "@/lib/db/companies";
-import { DEMO_COMPANIES } from "@/features/tenant/demo-companies";
+import { DEMO_COMPANIES } from "@/server/sample-company";
 import type { DemoCompany, DemoUser } from "@/features/tenant/types";
 
 /** A company without its people (`peopleOf`). `id`: set for a company out of Postgres; the built-in table has none. */

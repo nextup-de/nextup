@@ -251,6 +251,13 @@ ENV
   echo "Wrote $env_file with new secrets."
 fi
 
+# A demo stack that shares its machine (--behind-proxy) holds ~10 MB of data: small Postgres caches, new or existing
+# instance. Added once, so a value set by hand stays. Without the lines compose.yml sizes for a 16 GB VM (SIZING.md).
+if [ -n "$proxy_port" ] && [ "$stage" = demo ] && ! grep -q '^DB_SHARED_BUFFERS=' "$env_file"; then
+  printf '\n# Postgres caches of a demo stack on a shared machine (docs/ops/SIZING.md).\nDB_SHARED_BUFFERS=64MB\nDB_EFFECTIVE_CACHE=256MB\n' >> "$env_file"
+  echo "Added small Postgres caches to $env_file (demo stack on a shared machine)."
+fi
+
 # The token vault, new or existing instance: added once and never regenerated - a new key would make
 # every stored Microsoft 365 connection unreadable (features/connectors/vault.ts).
 if ! grep -q '^CONNECTOR_VAULT_KEY=' "$env_file"; then
