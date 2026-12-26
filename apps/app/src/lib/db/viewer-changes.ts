@@ -14,18 +14,19 @@ import { visibleTo } from "./projections/visible";
 type Tally = { n: number; mark: string | null };
 
 /**
- * The events of drafts a provisional yes opened on a case the viewer may open. `IS TRUE` keeps the two lookups from becoming joins:
- * each list is read once and hashed. As joins, right after a large import (before Postgres has counted the new rows) they
- * compared every event with every other and ran into the statement timeout.
+ * The events of drafts a provisional yes opened on a case the viewer may open. `ARRAY(...)` and `IS TRUE` keep the two lookups from
+ * becoming joins: the drafts are found first, once, and then only their own events are read; the viewer's cases are read once and
+ * hashed. As joins, right after a large import (before Postgres has counted the new rows) they compared every event with every
+ * other and ran into the statement timeout.
  */
 export const draftTally = (companyId: string, keys: string[]) => Prisma.sql`
   SELECT count(*)::int AS n, max(e."seq")::text AS mark FROM "CaseEvent" e
-  WHERE e."companyId" = ${companyId} AND (e."targetId" IN (
+  WHERE e."companyId" = ${companyId} AND e."targetId" = ANY(ARRAY(
     SELECT coalesce(y."payload"->>'projectId', 'p_' || y."id") FROM "CaseEvent" y
     WHERE y."companyId" = ${companyId} AND y."type" = 'case.provisional' AND (y."targetId" IN (
       SELECT v."caseId" FROM "CaseView" v WHERE v."companyId" = ${companyId} AND v."accessKeys" && ${keys}::text[]
     )) IS TRUE
-  )) IS TRUE`;
+  ))`;
 
 /**
  * The viewer's mark. Counts and sums, never just a newest one: a row whose write began earlier may be committed later.

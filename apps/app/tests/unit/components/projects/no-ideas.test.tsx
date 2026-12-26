@@ -5,7 +5,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ProgressView } from "@/components/dashboard/shared/ProgressView";
+import { ProgressView } from "@/components/projects/area/ProgressView";
 import { ProjectsHub } from "@/components/projects/ProjectsHub";
 import { ProjectsSidebar } from "@/components/projects/ProjectsSidebar";
 import { Collaboration } from "@/components/projects/area/Collaboration";

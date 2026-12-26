@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import { LoggedProjectPages } from "@/components/projects/LoggedProjectPages";
 import { ProjectsSidebar } from "@/components/projects/ProjectsSidebar";
-import { PageGlyph } from "@/components/projects/sidebarIcons";
+import { PageGlyph } from "@/components/team-pages/PageGlyph";
 import { READY_PAGES, PAGE_ICON_KEYS } from "@/features/projects/pages";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
@@ -12,7 +12,7 @@ import { I18nProvider } from "@/i18n/client";
 const mocks = vi.hoisted(() => ({ params: new URLSearchParams(), enabled: true, editor: true, agent: false, ctx: {} as Record<string, unknown> }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => mocks.params, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../helpers/workspace")).partsFrom(await load(), () => mocks.ctx));
-vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: mocks.editor }), idViewerOf: () => ({}) }));
+vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ addStep: mocks.editor }) }));
 vi.mock("@/components/projects/agent/useAgentTab", () => ({ useAgentTab: () => ({ view: mocks.agent ? {} : null }) }));
 vi.mock("@/components/projects/page/usePageActs", () => ({ usePageActs: () => ({}) }));
 

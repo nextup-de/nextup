@@ -6,7 +6,7 @@ import { pageRowMenu } from "@/features/projects/page-drag";
 import { LIMITS, PAGE_ICON_KEYS } from "@/features/projects/pages";
 import type { ProjectPage, RemovedItem } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
-import { PageGlyph } from "./sidebarIcons";
+import { PageGlyph } from "@/components/team-pages/PageGlyph";
 import type { usePageActs } from "./page/usePageActs";
 import type { usePageMenu } from "./usePageMenu";
 import s from "./ProjectsSidebar.module.css";

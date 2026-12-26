@@ -4,7 +4,14 @@
 import { useT } from "@/i18n/client";
 import type { IdeaBrief } from "@/features/ideas/brief";
 import s from "./Overview.module.css";
+import { BriefQuestions } from "../shared/BriefQuestions";
+import { BriefSimilar } from "../shared/BriefSimilar";
+import type { BriefListStyles } from "../shared/briefListStyles";
 import { Cites } from "./Cites";
+
+const LIST: BriefListStyles = {
+  section: s.sec, label: s.dept, list: s.list, row: s.li, num: s.liNum, main: s.liMain, text: s.liText, title: s.liTitle, sub: s.liSub, end: s.liEnd, status: s.liStatus,
+};
 
 export function AiFound({ brief }: { brief: IdeaBrief }) {
   const t = useT();
@@ -49,27 +56,8 @@ export function AiFound({ brief }: { brief: IdeaBrief }) {
           </div>
         </div>
       )}
-      {brief.questions.length > 0 && (
-        <div className={s.sec}>
-          <span className={s.dept}>{t("team.ideaWorthAdding")}</span>
-          <ol className={s.list}>
-            {brief.questions.map((q, k) => <li key={k} className={s.li}><span className={s.liNum}>{k + 1}</span><span className={`${s.liMain} ${s.liText}`}>{q}</span></li>)}
-          </ol>
-        </div>
-      )}
-      {brief.similar.length > 0 && (
-        <div className={s.sec}>
-          <span className={s.dept}>{t("team.ideaSimilar")}</span>
-          <ul className={s.list}>
-            {brief.similar.map((m) => (
-              <li key={m.title} className={s.li}>
-                <span className={s.liMain}><span className={s.liTitle}>{m.title}</span><span className={s.liSub}>{m.where}</span></span>
-                <span className={s.liEnd}><span className={s.liStatus}>{m.status}</span>{m.match != null && <span>{t("team.ideaMatch", { pct: m.match })}</span>}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <BriefQuestions title={t("team.ideaWorthAdding")} questions={brief.questions} c={LIST} />
+      <BriefSimilar title={t("team.ideaSimilar")} ideas={brief.similar} matchText={(pct) => t("team.ideaMatch", { pct })} c={LIST} />
       <div className={s.kv}>
         <span className={s.label4}>{t("team.ideaPattern")}</span><span className={s.text}>{brief.pattern}<Cites ns={brief.cites.pattern} dark /></span>
         {brief.categories.length > 0 && <><span className={s.label4}>{t("team.ideaCategorised")}</span><span className={s.text}>{brief.categories.join(" · ")}</span></>}

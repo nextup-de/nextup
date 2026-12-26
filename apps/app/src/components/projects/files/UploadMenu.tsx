@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { FILES_UPLOAD_EVENT } from "@/features/files/upload";
 import { startUploads } from "@/components/projects/files/uploadRun";
-import { ut } from "@/features/files/upload";
-import { useLocale, useT } from "@/i18n/client";
+import { useT } from "@/i18n/client";
 import { trailOf } from "./Breadcrumb";
 import { uploadAccessAction } from "@/server/actions/project-files-upload";
 import { useFilesSource } from "./source";
@@ -16,7 +15,6 @@ type Access = "checking" | "ok" | "read-only" | "no-access" | "not-connected" | 
 /** The '+ Upload' menu (5.2): Upload files, Upload a folder, into the folder you're in. Also opens on the page header's upload event. */
 export function UploadMenu({ state, actions }: FilesPartProps) {
   const t = useT();
-  const locale = useLocale();
   const { href } = useWorkspace();
   const { persona } = useViewer();
   const { demo } = useFilesSource(state.p.id);
@@ -60,8 +58,8 @@ export function UploadMenu({ state, actions }: FilesPartProps) {
         <span className={styles.head}>{t("projectFiles.uploadTo", { folder: name })}</span>
         <button type="button" role="menuitem" autoFocus disabled={!can} onClick={() => files.current?.click()}>{t("projectFiles.uploadFiles")}</button>
         <button type="button" role="menuitem" disabled={!can} onClick={() => folder.current?.click()}>{t("projectFiles.uploadFolder")}</button>
-        {access === "read-only" && <p className={styles.hint}>{ut(locale, "connectAgain")}. {ut(locale, "connectAgainHint")} <a href={href("/profile")}>{ut(locale, "profile")}</a></p>}
-        {access !== "ok" && access !== "checking" && access !== "read-only" && <p className={styles.hint}>{ut(locale, access === "not-connected" ? "why_not_connected" : access === "offline" ? "why_offline" : "why_no_access")}</p>}
+        {access === "read-only" && <p className={styles.hint}>{t("projectFiles.uploadConnectAgain")}. {t("projectFiles.uploadConnectAgainHint")} <a href={href("/profile")}>{t("projectFiles.uploadOpenProfile")}</a></p>}
+        {access !== "ok" && access !== "checking" && access !== "read-only" && <p className={styles.hint}>{t(access === "not-connected" ? "projectFiles.uploadWhyNotConnected" : access === "offline" ? "projectFiles.uploadWhyOffline" : "projectFiles.uploadWhyNoAccess")}</p>}
       </div>
     </div>}
   </div>;

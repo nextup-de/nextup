@@ -14,15 +14,29 @@
 //   - $queryRaw / $executeRaw bypass it entirely.
 //   - The real fix is Postgres row-level security, which docs/INTEGRATIONS.md already names as the
 //     next step. This guard is the cheap 90% until then.
+import { AsyncLocalStorage } from "node:async_hooks";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import { forgetMemo } from "./company-memo";
+import { forgetMemo, KEPT_FROM, readsTable } from "./company-memo";
 import { hasDatabase, markDatabaseReachable, markDatabaseUnreachable } from "./mode";
-import { scopeViolation } from "./scope";
+import { companyOfWrite, scopeViolation } from "./scope";
 
-// Writes that change what company-memo.ts keeps. The event log and its projection change on every case and are never kept.
+// The writes. One to a table company-memo.ts keeps reads of makes it forget the company's. A write through a relation (a ticket that
+// updates its user) counts as one to its own table only, so a kept table is always written by its own name.
 const WRITES = new Set(["create", "createMany", "createManyAndReturn", "update", "updateMany", "updateManyAndReturn", "upsert", "delete", "deleteMany"]);
-const NOT_KEPT = new Set(["CaseEvent", "CaseView"]);
+
+/** The companies whose kept tables the open transaction has written to; null in it: one that did not say whose. */
+const written = new AsyncLocalStorage<Set<string | null>>();
+
+/** Runs a transaction and forgets once more when it is over: what another request read before the commit is the old state. */
+async function forgetAfter<T>(run: () => Promise<T>): Promise<T> {
+  const companies = new Set<string | null>();
+  try {
+    return await written.run(companies, run);
+  } finally {
+    for (const id of companies) forgetMemo(id);
+  }
+}
 
 /** Pool size and statement timeout. Anything that is not a positive whole number falls back. */
 export function poolSettings(env: Record<string, string | undefined>): { max: number; statementTimeoutMs: number } {
@@ -48,25 +62,34 @@ function createClient() {
   }
   const pool = poolSettings(process.env);
   const adapter = new PrismaPg({ connectionString, max: pool.max, statement_timeout: pool.statementTimeoutMs });
-  return new PrismaClient({ adapter }).$extends({
+  const client = new PrismaClient({ adapter }).$extends({
     name: "tenant-guard",
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
           const violation = scopeViolation(model, operation, args);
           if (violation) throw violation;
-          if (!WRITES.has(operation) || (model && NOT_KEPT.has(model))) return query(args);
+          if (!WRITES.has(operation)) {
+            readsTable(model);
+            return query(args);
+          }
+          if (!KEPT_FROM.has(model)) return query(args);
           // Forget before and after: a read between the write and its commit must not be kept past the commit.
-          forgetMemo();
+          const company = companyOfWrite(model, operation, args);
+          written.getStore()?.add(company);
+          forgetMemo(company);
           try {
             return await query(args);
           } finally {
-            forgetMemo();
+            forgetMemo(company);
           }
         },
       },
     },
   });
+  const transaction = client.$transaction.bind(client) as (...args: unknown[]) => Promise<unknown>;
+  Object.defineProperty(client, "$transaction", { value: (...args: unknown[]) => forgetAfter(() => transaction(...args)) });
+  return client;
 }
 
 export type Db = ReturnType<typeof createClient>;

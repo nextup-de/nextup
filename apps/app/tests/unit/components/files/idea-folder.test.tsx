@@ -2,7 +2,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { IdeaFilesView } from "@/components/projects/files/IdeaFilesView";
+import { IdeaFilesView } from "@/components/files/IdeaFilesView";
 import { I18nProvider } from "@/i18n/client";
 
 const URL = "https://nextup.sharepoint.com/sites/ideas/Shared%20Documents/acme/Shorter%20changeover";

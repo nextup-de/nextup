@@ -1,6 +1,9 @@
 "use client";
 // The NextUp AI chat on an idea's page, opened from its tab (IdeaAi.tsx): asks the assistant about the idea. It only reads.
 import { useMemo, useRef, useState } from "react";
+import { AiIntro } from "@/components/projects/ai/AiIntro";
+import { AiPanel } from "@/components/projects/ai/AiPanel";
+import { AiSend } from "@/components/projects/ai/AiSend";
 import { useAiClose } from "@/components/projects/ai/ProjectAi";
 import { stripTags } from "@/features/assist/check";
 import { useAssist } from "@/components/ideas/ai/useAssist";
@@ -27,23 +30,11 @@ export function IdeaAiPanel({ slug, caseId, idea }: { slug: string; caseId: stri
   const note = !view.available ? t("ideas.aiOff") : view.status === "error" ? (view.note || t("ideas.aiError")) : view.status === "blocked" ? view.note : null;
 
   return (
-    <section className={p.panel} aria-label={t("projects.aiTitle")} data-testid="idea-ai-panel"
-      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-      <header className={p.head}>
-        <span className={p.logo} aria-hidden="true" />
-        <h2 className={p.title}>{t("projects.aiTitle")}</h2>
-        <button type="button" className={p.close} onClick={onClose} title={t("projects.aiClose")} aria-label={t("projects.aiClose")}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-        </button>
-      </header>
-
+    <AiPanel testId="idea-ai-panel" onClose={onClose}>
       <div className={p.body} ref={list} aria-live="polite">
         {empty ? (
           <>
-            <div className={p.intro}>
-              <p className={p.heading}>{t("ideas.aiHeading")}</p>
-              <p className={p.lead}>{t("ideas.aiLead")}</p>
-            </div>
+            <AiIntro heading={t("ideas.aiHeading")} lead={t("ideas.aiLead")} />
             <ul className={p.acts}>
               {acts.map((a) => (
                 <li key={a}><button type="button" className={`${p.act} ${s.act}`} onClick={() => send(a)} disabled={!view.available}>{a}</button></li>
@@ -73,12 +64,10 @@ export function IdeaAiPanel({ slug, caseId, idea }: { slug: string; caseId: stri
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(draft); } }} />
           <div className={`${p.tools} ${s.tools}`}>
-            <button type="submit" className={p.send} disabled={busy || draft.trim().length < 3 || !view.available} aria-label={t("projects.aiSend")} title={t("projects.aiSend")}>
-              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
+            <AiSend disabled={busy || draft.trim().length < 3 || !view.available} />
           </div>
         </div>
       </form>
-    </section>
+    </AiPanel>
   );
 }

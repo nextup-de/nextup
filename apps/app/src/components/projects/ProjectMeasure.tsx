@@ -13,7 +13,8 @@ import { baselineText, fmtNumber, type BaselineHint } from "@/features/projects/
 import { useLocale, useT } from "@/i18n/client";
 import { appendEventAction } from "@/server/actions/events";
 import { measureView } from "@/features/projects/measure-view";
-import { idViewerOf, useRights, useSend } from "./parts";
+import { idViewerOf } from "@/components/workspace/viewer";
+import { useRights, useSend } from "./parts";
 import { waitsForName } from "./draft/waitsFor";
 import { BaselineForm } from "./BaselineForm";
 import { useBaselineForm } from "./useBaselineForm";

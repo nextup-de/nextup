@@ -1,6 +1,6 @@
 // The static demo's company (features/demo/static-demo.ts): what the employee's dashboard shows before
 // anyone types, and that the demo script still reads as a new idea next to it. Plus the case body's
-// main points (features/ideas/brief.ts splitBody), which is how the script's case shows them.
+// main points (features/cases/body.ts splitBody), which is how the script's case shows them.
 import { describe, expect, it } from "vitest";
 import { meFor } from "@/features/auth/identity";
 import { emptyLog } from "@/features/cases/events";
@@ -9,7 +9,7 @@ import { dashboardRow } from "@/features/cases/rows";
 import { deskThread } from "@/features/cases/thread";
 import { STATIC_DEMO_SEED, staticDemoDrafts } from "@/features/demo/static-demo";
 import { DEMO_GOALS } from "@/features/demo/structure";
-import { splitBody } from "@/features/ideas/brief";
+import { splitBody } from "@/features/cases/body";
 import { DEMO_CASE, DEMO_SCRIPT } from "@/features/demo/idea-script";
 import { ideaContext, scoreDraft } from "@/features/ideas/drafts";
 
