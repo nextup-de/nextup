@@ -37,16 +37,18 @@ export type Facts = {
   asked: Map<string, { userId: string; byName: boolean }>;
   /** "idea|writer|reader" of a private line under a handle: an answer to it is an answer to the handle. */
   wrote: Set<string>;
+  /** project → who was invited to be its sponsor; the projects whose lead waits for the sponsor's help; the comments that gave it. */
+  sponsors: Map<string, Set<string>>; helpOpen: Set<string>; helped: Set<string>;
 };
 
 /** Every label with an id beside it in a payload: its fields, the invited, the person a step waits on. */
 export function pairsOf(payload: Fields): [label: string, userId: string][] {
   const waiting = fields(payload.waitingOn);
-  const { invited, invitedUserIds: ids } = payload;
-  const lined = Array.isArray(invited) && Array.isArray(ids) && invited.length === ids.length;
+  const { invited: labels, invitedUserIds: ids } = payload;
+  const lined = Array.isArray(labels) && Array.isArray(ids) && labels.length === ids.length;
   const all: [unknown, unknown][] = [
     ...PAIRS.map(([label, id]): [unknown, unknown] => [payload[label], payload[id]]), [waiting.name, waiting.userId],
-    ...(lined ? ids.map((id, i): [unknown, unknown] => [invited[i], id]) : []),
+    ...(lined ? ids.map((id, i): [unknown, unknown] => [labels[i], id]) : []),
   ];
   return all.flatMap(([label, id]): [string, string][] => (text(label) !== null && text(id) !== null ? [[label as string, id as string]] : []));
 }
@@ -70,34 +72,54 @@ const raises = (f: Facts, caseId: string, label: string, userId: string | null |
   stands(f, caseId, label, userId);
 };
 
+/** An invitation names its person by id only: the page takes the name from the org chart. */
+function invited(f: Facts, project: string, userId: string, role: string | undefined): void {
+  stands(f, project, "", userId);
+  if (role === "sponsor") f.sponsors.set(project, (f.sponsors.get(project) ?? new Set<string>()).add(userId));
+}
+
 /** A yes opens or joins a project and names its lead on the idea. */
 function yes(f: Facts, e: CaseEvent, scope: string): void {
-  const { projectId, lead, leadUserId } = e.payload;
+  const { projectId, lead, leadUserId, approvals } = e.payload;
+  for (const a of approvals ?? []) if (a.userId) stands(f, scope, "", a.userId); // an approver is named by their seat
   const project = projectId ?? (e.type === "case.provisional" ? `p_${e.id}` : null);
   if (project === null) return;
   joins(f, scope, project);
   if (lead && leadUserId) stands(f, project, lead, leadUserId);
 }
 
+/** A private line, or a comment on a project whose lead waits for the sponsor's help. */
+function said(f: Facts, e: CaseEvent, scope: string, me: string | null): void {
+  if (me === null) return;
+  if (e.type === "case.commented" && e.payload.withUserId && underHandle(e.actor)) f.wrote.add([scope, me, e.payload.withUserId].join("|"));
+  if (e.type === "project.commented" && f.sponsors.get(scope)?.has(me) && f.helpOpen.delete(scope)) f.helped.add(e.id);
+}
+
 function read(f: Facts, e: CaseEvent): void {
-  const scope = e.target ?? "", pl = e.payload, actor = e.actorUserId ?? null;
-  if (actor !== null && underHandle(e.actor)) stands(f, scope, e.actor, actor);
+  const scope = e.target ?? "", pl = e.payload, me = e.actorUserId ?? null;
+  if (me !== null && underHandle(e.actor)) stands(f, scope, e.actor, me);
   for (const [label, id] of pairsOf(pl)) stands(f, scope, label, id);
-  if (e.type === "case.raised") raises(f, scope, e.actor, actor);
-  else if (e.type === "case.decided" || e.type === "case.provisional") yes(f, e, scope);
-  // An invitation to a project names its person by id only: the page takes the name from the org chart.
-  else if (e.type === "project.invited" && pl.userId) stands(f, scope, "", pl.userId);
-  else if (e.type === "case.step.added" && pl.toUserId) f.asked.set(e.id, { userId: pl.toUserId, byName: !underHandle(pl.to ?? "") });
-  else if (e.type === "case.commented" && pl.withUserId && actor !== null && underHandle(e.actor)) f.wrote.add([scope, actor, pl.withUserId].join("|"));
+  switch (e.type) {
+    case "case.raised": return raises(f, scope, e.actor, me);
+    case "case.decided": case "case.provisional": return yes(f, e, scope);
+    case "case.step.added": if (pl.toUserId) f.asked.set(e.id, { userId: pl.toUserId, byName: !underHandle(pl.to ?? "") }); return;
+    case "project.invited": if (pl.userId) invited(f, scope, pl.userId, pl.role); return;
+    case "project.help.asked": f.helpOpen.add(scope); return;
+    default: said(f, e, scope, me);
+  }
 }
 
 export function factsOf(events: readonly CaseEvent[], seed: VeilSeed): Facts {
-  const f: Facts = { hidden: new Map(), named: new Map(), raiser: new Map(), sources: new Map(), projectOf: new Map(), asked: new Map(), wrote: new Set() };
+  const f: Facts = {
+    hidden: new Map(), named: new Map(), raiser: new Map(), sources: new Map(), projectOf: new Map(), asked: new Map(), wrote: new Set(),
+    sponsors: new Map(), helpOpen: new Set(), helped: new Set(),
+  };
   for (const c of seed.cases) raises(f, c.id, c.from, c.fromUserId);
   for (const p of seed.projects ?? []) {
     for (const id of p.sources) joins(f, id, p.id);
     if (p.leadUserId) stands(f, p.id, p.lead, p.leadUserId);
-    if (p.memberUserIds?.length === p.members?.length) p.memberUserIds?.forEach((id, i) => stands(f, p.id, p.members![i], id));
+    const labels = p.members ?? [], ids = p.memberUserIds ?? [];
+    if (ids.length === labels.length) ids.forEach((id, i) => stands(f, p.id, labels[i], id));
   }
   for (const e of [...seedEvents(seed), ...events]) read(f, e);
   return f;

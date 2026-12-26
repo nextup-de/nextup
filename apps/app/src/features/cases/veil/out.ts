@@ -52,6 +52,8 @@ function saysWho(f: Facts, e: CaseEvent, me: string, seated: ReadonlySet<string>
     const step = f.asked.get(e.payload.stepId ?? "");
     return step?.userId === me && step.byName;
   }
+  if (e.type === "case.approval") return seated.has(me); // only the person whose seat the step names may answer it
+  if (e.type === "project.commented") return f.helped.has(e.id); // the sponsor's answer to an ask for help
   if (e.type === "case.reopened") return e.payload.why === "stopped" && byName(project); // sent back with the stop, by whoever stopped it
   if (LEAD_CASE_ACTS.has(e.type)) return f.raiser.get(target) !== me && byName(project);
   return NAMED_PROJECT_ACTS.has(e.type) && (byName(target) || (e.type === "project.form.answered" && seated.has(me)));
@@ -82,9 +84,8 @@ function facesFor(f: Facts, ctx: Ctx) {
 
   const payloadOf = (e: CaseEvent): EventPayload => {
     const target = e.target ?? "", was = e.payload, pl = inside(was, target) as EventPayload;
-    if (was.invited && was.invitedUserIds?.length === was.invited.length) {
-      pl.invitedUserIds = was.invitedUserIds.map((id, i) => face(target, id, text(was.invited![i])));
-    }
+    const labels = was.invited ?? [], ids = was.invitedUserIds ?? [];
+    if (ids.length > 0 && ids.length === labels.length) pl.invitedUserIds = ids.map((id, i) => face(target, id, text(labels[i])));
     // The clock's reminder names whom the step asks, as the step does.
     const step = f.asked.get(was.stepId ?? "");
     if (step && was.userId === step.userId) pl.userId = step.byName ? was.userId : swap(target, step.userId);
@@ -97,8 +98,8 @@ function facesFor(f: Facts, ctx: Ctx) {
   const eventOf = (e: CaseEvent): CaseEvent => {
     const payload = payloadOf(e), me = e.actorUserId ?? null;
     if (me === null || me === ctx.viewerId || !underHandle(e.actor)) return { ...e, payload };
-    const name = saysWho(f, e, me, ctx.seated) ? ctx.nameOf(me) : null;
-    return name !== null ? { ...e, actor: name, payload } : { ...e, actorUserId: swap(e.target ?? "", me), payload };
+    const real = saysWho(f, e, me, ctx.seated) ? ctx.nameOf(me) : null;
+    return real !== null ? { ...e, actor: real, payload } : { ...e, actorUserId: swap(e.target ?? "", me), payload };
   };
   return { face, eventOf };
 }
