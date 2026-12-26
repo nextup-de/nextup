@@ -2,7 +2,7 @@
 // geometry of the mind map and the org tree.
 import type { Initiative, InitiativeStatus } from "@/features/company/types";
 import type { State } from "@/features/cases/reducer";
-import { splitBody } from "@/features/ideas/brief";
+import { splitBody } from "@/features/cases/body";
 import type { ReducedProject } from "@/features/projects/types";
 
 export type Sel = { kind: "project"; id: string } | { kind: "person"; name: string } | { kind: "none" };
