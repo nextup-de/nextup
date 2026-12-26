@@ -198,3 +198,40 @@ export function scopeViolation(
   }
   return null;
 }
+
+/** The one company id a `where` names, at its top level or in a compound unique; null when it names none, or not by one plain id. */
+function companyIn(where: unknown): string | null {
+  if (!isObjectLike(where)) return null;
+  if (typeof where.companyId === "string") return where.companyId;
+  for (const [key, value] of Object.entries(where)) {
+    if (key.split("_").includes("companyId") && isObjectLike(value) && typeof value.companyId === "string") return value.companyId;
+  }
+  return null;
+}
+
+/** The one company every row written belongs to, or null. */
+function companyOfRows(data: unknown): string | null {
+  const ids = new Set((Array.isArray(data) ? data : [data]).map((row: unknown) => {
+    if (!isObjectLike(row)) return null;
+    if (typeof row.companyId === "string") return row.companyId;
+    const to = isObjectLike(row.company) ? row.company.connect : undefined;
+    return isObjectLike(to) && typeof to.id === "string" ? to.id : null;
+  }));
+  const [only] = ids;
+  return ids.size === 1 ? only : null;
+}
+
+/**
+ * Whose rows a write changes, for what is forgotten after it (company-memo.ts): one company's id, or null when the arguments do not say so
+ * plainly. Null is always right, only slower.
+ */
+export function companyOfWrite(model: string, operation: string, args: unknown): string | null {
+  const a = isObjectLike(args) ? args : {};
+  if (model === "Company") return !NEEDS_DATA.has(operation) && operation !== "upsert" && isObjectLike(a.where) && typeof a.where.id === "string" ? a.where.id : null;
+  if (NEEDS_DATA.has(operation)) return companyOfRows(a.data);
+  const id = companyIn(a.where);
+  // A row that changes hands belongs to two companies.
+  const written = operation === "upsert" ? [a.create, a.update] : [a.data];
+  const moved = written.some((d) => isObjectLike(d) && ((d.companyId !== undefined && d.companyId !== id) || (d.company !== undefined && companyOfRows(d) !== id)));
+  return moved ? null : id;
+}
