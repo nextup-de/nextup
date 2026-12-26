@@ -14,7 +14,7 @@ import { getIntegration, integrationSecrets, saveIntegration, setIntegrationOn }
 import { adminActor } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
-import { fail, ok } from "./result";
+import { fail, ok } from "@/lib/action-result";
 import { successFactorsClient } from "@/server/directory/successfactors/client";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { asObjectLike, textOr } from "@/lib/utils/guards";

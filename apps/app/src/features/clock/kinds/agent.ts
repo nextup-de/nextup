@@ -1,10 +1,4 @@
-// The agent area of the clock: the agent work adds its kinds and loops here.
-import type { State } from "@/features/cases/reducer";
-import type { Due, SeatAbove } from "../due";
+// The agent area of the clock: its kinds. What falls due is worked out in features/due/kinds/agent.ts.
 
 export const AGENT_DUE_KINDS = [] as const;
 export type AgentDueKind = (typeof AGENT_DUE_KINDS)[number];
-
-export const agentAfterFacts: (d: Due) => boolean = () => false;
-
-export const agentDues: (state: State, today: number, above: SeatAbove) => Due[] = () => [];

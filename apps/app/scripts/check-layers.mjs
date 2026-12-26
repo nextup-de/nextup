@@ -1,8 +1,10 @@
 // Import directions between the folders of src/: `npm run layers -w @nextup/app`, also run by `npm run lint`, so by the
-// required `app` check. The rules are docs/ARCHITECTURE.md › Layers: app -> components, features, server -> lib.
+// required `app` check. The rules are docs/ARCHITECTURE.md › Layers: app -> components, features, server -> lib; and the
+// click-through demo (app/demo, components/demo, features/demo) knows the product, never the other way round.
 //
 // Fails when a file imports against that direction. `import type` counts too: it is gone after compiling, but it still
-// says who knows whom. What to do instead: a read that needs feature logic goes to server/read-models, a shape that
+// says who knows whom. What to do instead: a screen that shows sample content takes it from the workspace
+// (components/workspace/samples.ts), a page or server file without a database from server/sample-company.ts; a read that needs feature logic goes to server/read-models, a shape that
 // two folders share goes to an import-free types.ts of its feature, browser code goes next to its components.
 //
 // ALLOWED lists what stays for now, by file, with the reason. Do not add to it to get a pull request through. A listed
@@ -15,7 +17,16 @@ const SEED = "a company's content is built from its rows here, because the event
 const RIGHTS = "rights and sign-in code, only changed by Kevin (CLAUDE.md › Ownership)";
 const ROWS = "turns stored rows into the feature's shape and back, in the company's memo; the seed above needs it";
 const AI = "the AI gate's settings and budget; a visibility test pins both files where they are";
-const DEMO = "asks the database and falls back to the built-in company; many callers, a move to server/ is its own change";
+
+const NO_DATABASE = "what the server shows when no database answers: the one door to the demo company and the sample settings";
+const DEMO_COMPANY = "writes a demo company into the database: its ids, its content, its working day";
+
+/** Demo files any file may import, with the reason. The screens that ask for profiles change with #1452, so by target, not by file. */
+const DEMO_OPEN = {
+  "features/demo/profiles.ts": "made-up site and address on a person's card, until profiles come from the company directory",
+};
+/** The demo's own folders: they may import the product; the product imports them only as listed below. */
+const DEMO = ["app/demo", "components/demo", "features/demo"];
 
 /** file -> [reason, the files it may import against the direction]. Paths under src/. */
 const ALLOWED = {
@@ -43,7 +54,19 @@ const ALLOWED = {
   "lib/db/ai.ts": [AI, ["features/ai/settings.ts"]],
   "lib/db/ai-usage.ts": [AI, ["features/ai/budget.ts"]],
 
-  "features/tenant/index.ts": [DEMO, ["lib/db/client.ts", "lib/db/companies.ts"]],
+  "components/workspace/WorkspaceProvider.tsx": ["the workspace's one door to the demo: sample data and the dev panel's tools", ["components/demo/workspace.ts"]],
+  "components/shell/SimpleShell.tsx": ["the dev panel's place in the shell; it shows nothing in a company with real people", ["components/demo/DevPanel.tsx"]],
+  "components/ideas/useRaisePage.ts": ["the dev panel and the demo controls fill the open raise page, which needs its live state", ["components/demo/useRaiseDemo.ts"]],
+  "features/ideas/brief.ts": ["the written briefs of the demo seed's ideas, by idea id; stored demo companies carry none of their own", ["features/demo/briefs.ts"]],
+  "features/projects/permissions.ts": [RIGHTS, ["features/demo/types.ts"]],
+  "features/projects/views.ts": [RIGHTS, ["features/demo/types.ts"]],
+  "server/sample-company.ts": [NO_DATABASE, [
+    "features/demo/admin.ts", "features/demo/companies.ts", "features/demo/index.ts", "features/demo/seed.ts", "features/demo/settings.ts",
+    "features/demo/structure.ts",
+  ]],
+  "server/demo-identity.ts": [DEMO_COMPANY, ["features/demo/identity.ts"]],
+  "server/platform-jobs-sync.ts": [DEMO_COMPANY, ["features/demo/content.ts"]],
+  "server/scheduler/life.ts": [DEMO_COMPANY, ["features/demo/life/plan.ts"]],
 };
 
 /** The folder rule a path falls under: its first folder, with lib/db on its own. */
@@ -69,6 +92,7 @@ function broken(from, { spec, to, typeOnly }) {
     if (under(to, "server") && !under(to, "server/actions") && !typeOnly) return "components call server actions only; from other server code they may take types";
   }
   if (under(from, "config", "types") && !typeOnly && !under(to, "config", "types")) return "config is data";
+  if (under(to, ...DEMO) && !under(from, ...DEMO)) return "the product does not know the demo";
   return null;
 }
 
@@ -80,6 +104,10 @@ for (const [from, list] of imports) {
     const why = broken(from, i);
     if (!why) continue;
     const target = i.to ?? i.spec;
+    if (DEMO_OPEN[target] && under(from, "components", "features")) {
+      used.add(target);
+      continue;
+    }
     if (ALLOWED[from]?.[1].includes(target)) {
       used.add(`${from} ${target}`);
       continue;
@@ -91,6 +119,11 @@ const stale = [];
 for (const [from, [, targets]] of Object.entries(ALLOWED)) for (const t of targets) {
   kept++;
   if (!used.has(`${from} ${t}`)) stale.push(`src/${from} -> ${t}`);
+}
+
+for (const target of Object.keys(DEMO_OPEN)) {
+  kept++;
+  if (!used.has(target)) stale.push(`src/${target}`);
 }
 
 for (const p of problems) console.error(`Import against the layers:\n  ${p}`);

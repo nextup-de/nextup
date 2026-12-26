@@ -4,7 +4,7 @@
 // Logs counts and timings only: never a name, a path or a token.
 import { liveViewer } from "@/server/live-viewer";
 import { foldersOf, SAFE_ID, type PickerAnswer } from "@/features/files/picker";
-import { graphAccessToken } from "@/server/graph-token";
+import { graphAccessToken } from "@/server/connectors/graph-token";
 import { z } from "zod";
 import { parseInput } from "./input";
 

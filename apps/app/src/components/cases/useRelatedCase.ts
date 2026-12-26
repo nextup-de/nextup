@@ -2,7 +2,7 @@
 // The cases around a case, as the viewer may read them: the title and the link of another case or project only when
 // the viewer may open it; otherwise nothing, and the caller words it generically ("a case"). A hidden case's title is never leaked.
 import { useLook } from "@/components/workspace/contexts";
-import { canOpen } from "@/components/dashboard/derive";
+import { canOpen } from "@/components/workspace/derive";
 import { isPrivateIdea } from "@/features/cases/visibility";
 import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
 import { ideaPath } from "@/features/ideas/page-path";

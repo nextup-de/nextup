@@ -1,6 +1,6 @@
 "use client";
 import { useLook } from "@/components/workspace/contexts";
-import { canOpen } from "@/components/dashboard/derive";
+import { canOpen } from "@/components/workspace/derive";
 import { inviteSuggestions, type InviteSuggestion } from "@/features/cases/discussion";
 import type { EventLog } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";

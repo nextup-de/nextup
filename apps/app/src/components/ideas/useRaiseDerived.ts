@@ -6,7 +6,6 @@ import { closest, evaluate } from "@/features/evaluate";
 import { benchmark } from "@/features/ideas/benchmarks";
 import { ideaFromTurns } from "@/features/ideas/coach";
 import { ideaContext, turnLimitReached } from "@/features/ideas/drafts";
-import { scriptRail, scriptStep } from "@/features/ideas/demo-script";
 import { DEFAULT_LOCALE } from "@/i18n";
 import { gapsFromReading, latestReading, proposalOf } from "@/features/ideas/reading";
 import { answeredOf, gapsOf, ideaNow, openCount, splitIdea, topicsOf, type Topic } from "@/features/ideas/raise";
@@ -33,7 +32,7 @@ export function useRaiseDerived(st: RaiseState) {
   const edit = draft ? preview.edits[draft.id] ?? null : null;
   const shown = splitIdea(edit ? edit.text : current);
   // The demo script: where this conversation stands in it (-1 once the author wrote their own words).
-  const scriptAt = story ? scriptStep(turns) : -1;
+  const scriptAt = story ? story.step(turns) : -1;
   // The rail: the topics prepared when the idea was raised - for a draft from an earlier visit, worked out
   // again from its first message. As many as the idea needs: one or two for a precise one, many for a vague one.
   const benchCtx = useMemo(() => ideaContext(seed.routes, seed.goals, S.cases, seed.spend), [seed.routes, seed.goals, seed.spend, S.cases]);
@@ -48,13 +47,13 @@ export function useRaiseDerived(st: RaiseState) {
   const unknownHere = draft ? preview.unknown[draft.id] ?? [] : [];
   // The demo script has its own eight topics, cleared one per answer, as long as the conversation follows it.
   // With the AI reading on, the rail is the reading's open questions instead.
-  const gaps: Topic[] = !draft || !turns.length ? [] : reading ? gapsFromReading(reading, unknownHere) : scriptAt >= 1 ? scriptRail(scriptAt)
+  const gaps: Topic[] = !draft || !turns.length ? [] : reading ? gapsFromReading(reading, unknownHere) : story && scriptAt >= 1 ? story.rail(scriptAt)
     : gapsOf(myTopics, parts, unknownHere, locale, answeredOf(myTopics, rounds, unknownHere, locale));
   // Publishing waits until the rail is done: every topic answered, checked off or "not sure", and NextUp has
   // replied - after one answer for a precise idea, after many for a vague one. The demo script keeps its
-  // own pace: the idea and the two answers the controls fill (FILLED_ANSWERS).
+  // own pace: the idea and the two answers the controls fill.
   const said = turns.filter((t) => t.role === "user").length;
-  const scripted = story && scriptAt >= MIN_EXCHANGES;
+  const scripted = story && scriptAt >= MIN_EXCHANGES ? story.outgoing : null; // the case the script publishes
   // At the turn limit no further question can be asked: the rail counts as done, and the last look lists what is still open.
   const atLimit = turnLimitReached(turns.length);
   const railDone = scriptAt >= 1 ? said >= MIN_EXCHANGES

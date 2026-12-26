@@ -1,14 +1,14 @@
 // One counted call to the brain, for every client of it (server/brain.ts, server/agent/brain.ts): reserve the estimate, send, then settle,
 // release or keep the reservation. What goes into the body - the gate, the redaction, the company's own model - is the client's.
 //
-// Every failure is null. No call without a reserved budget: the estimate is reserved first under the company's lock (server/agent/ledger.ts),
+// Every failure is null. No call without a reserved budget: the estimate is reserved first under the company's lock (server/ai/ledger.ts),
 // and a call that would use the month's cap up is refused and sent nowhere. Afterwards the reservation is
 //   - settled with what the brain reported, also when a failed or invalid answer carries counts,
 //   - released when the brain refused before any model ran (a 4xx without counts): nothing was billed,
 //   - kept as the month's cost when the usage is unknown (a timeout, a disconnect, a 5xx, an unreadable answer).
 // Never logs a text. Not a "use server" module.
 import type { z } from "zod";
-import { dbLedger, type Estimate, type Ledger, type Reservation, type Unknown } from "@/server/agent/ledger";
+import { dbLedger, type Estimate, type Ledger, type Reservation, type Unknown } from "@/server/ai/ledger";
 
 /** What every answer of the brain carries: the model that ran and what it used. */
 export type Counted = { model: string; tokens_in: number; tokens_out: number };

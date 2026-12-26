@@ -5,8 +5,8 @@
 // Only the static demo uses this; acme's seed, its names and the database stacks are untouched. Titles
 // share at most one word with the demo script's idea, so the benchmark never calls the script "already
 // raised" (tests/unit/features/demo/static-demo.test.ts).
-import { BRIEFS } from "@/features/ideas/brief-demo";
 import { ideaContext, scoreDraft, type DraftTurn, type DraftView } from "@/features/ideas/drafts";
+import { BRIEFS } from "./briefs";
 import { localDemoSeed } from "./identity";
 import { SEED } from "./seed";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";

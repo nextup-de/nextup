@@ -34,7 +34,7 @@ import { LOCAL_SEED as SEED } from "@/features/demo";
 import { reduce } from "@/features/cases/reducer";
 import { demoData } from "@/features/metrics";
 import { navbarIndex } from "@/components/shell/navbarIndex";
-import { canOpen } from "@/components/dashboard/derive";
+import { canOpen } from "@/components/workspace/derive";
 import type { Look } from "@/components/workspace/types";
 
 describe("navbar index access and destinations", () => {

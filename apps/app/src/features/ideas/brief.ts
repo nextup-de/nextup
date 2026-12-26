@@ -3,7 +3,7 @@
 // briefFor(), a case briefForCase() (case-brief.ts). Pure: facts in, a plain object out - the inbox renders it,
 // nothing here knows about React.
 //
-// Demo honesty: the briefs are written content (brief-demo.ts), matched to the seed ideas they
+// Demo honesty: the briefs are written content (features/demo/briefs.ts), matched to the seed ideas they
 // were designed for. An idea without one gets a short brief built from its own seed fields, so
 // every sentence on the page still traces back to something in the seed. A model can replace
 // either later without changing this shape.
@@ -12,7 +12,7 @@ import {
   SCORE_LABELS, type Block, type BriefCiteField, type DecisionKey, type ScoreLabel, type Source, type SourceKind, type WrittenBrief,
 } from "@/features/company/written-brief";
 import { createT, type MessageKey, type T } from "@/i18n";
-import { BRIEFS } from "./brief-demo";
+import { BRIEFS } from "@/features/demo/briefs";
 
 // One button in the decision card. An idea offers DECISIONS; a case offers its own four, all live.
 export type Action = { key: string; label: string; live: boolean; danger?: boolean };

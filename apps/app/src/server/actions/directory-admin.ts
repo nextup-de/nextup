@@ -10,7 +10,7 @@ import { getDb } from "@/lib/db/client";
 import { adminActor } from "@/server/admin-session";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
-import { fail, ok } from "./result";
+import { fail, ok } from "@/lib/action-result";
 import { runDirectoryCompany } from "@/server/directory/sync";
 import type { ConsoleConnectorState } from "@/server/actions/console-connectors";
 import { z } from "zod";

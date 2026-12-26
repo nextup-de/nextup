@@ -10,7 +10,7 @@
 // is routing, not a security boundary, and this layout is what actually hands over the data.
 import { notFound, redirect } from "next/navigation";
 import { companyPrefix } from "@/features/tenant/urls";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { getViewerFor } from "@/features/auth/session";
 import { changeMarkFor } from "@/lib/db/viewer-changes";

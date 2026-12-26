@@ -14,7 +14,7 @@ import { deleteDocument } from "@/lib/db/assist";
 import { consoleActor, recordAudit } from "@/server/audit/record";
 import { consoleWrite } from "@/server/console-write";
 import { formArgs, parseInput, textForm } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 /** Where the assistant card is shown. */
 function revalidateAssistant() {

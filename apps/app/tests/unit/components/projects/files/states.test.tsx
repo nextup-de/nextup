@@ -12,7 +12,7 @@ vi.mock("@/components/projects/parts", () => ({ useSend: () => (type: string, pa
 vi.mock("@/components/projects/files/FileList", () => ({ FileList: () => h("div", { "data-testid": "stale-list" }, "LIST") }));
 const viewerOf = async () => (mocks.user ? { companyId: "c1", userId: "u1" } : null);
 vi.mock("@/features/auth/session", () => ({ getViewer: viewerOf, getViewerFor: viewerOf }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: async () => mocks.token }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: async () => mocks.token }));
 
 const { FileStates } = await import("@/components/projects/files/FileStates");
 const { FolderPicker, folderEvent } = await import("@/components/projects/files/FolderPicker");

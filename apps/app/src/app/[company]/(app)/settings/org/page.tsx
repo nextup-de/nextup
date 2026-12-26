@@ -2,7 +2,7 @@
 // Without a database it shows the sample org, read-only.
 import { OrgEditor } from "@/components/settings/OrgEditor";
 import { SettingsHead } from "@/components/settings/SettingsParts";
-import { SAMPLE_KNOWLEDGE, SAMPLE_MEMBERS } from "@/features/settings/demo";
+import { SAMPLE_KNOWLEDGE, SAMPLE_MEMBERS } from "@/server/sample-company";
 import { peoplePerUnit } from "@/features/settings/org-view";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { hasDatabase } from "@/lib/db/client";

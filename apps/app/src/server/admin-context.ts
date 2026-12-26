@@ -7,7 +7,7 @@
 // requests, no notices, no mail relay. Those belong to admin.sellux.ch.
 import { cache } from "react";
 import { ownCompanyRow } from "@/server/actions/admin";
-import { demoCompanies } from "@/features/admin/demo";
+import { demoCompanies } from "@/server/sample-company";
 import { consoleNav, lockedOut } from "@/features/admin/nav";
 import type { CompanyRow } from "@/features/admin/rows";
 import { databaseOutage, hasDatabase } from "@/lib/db/client";

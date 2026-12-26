@@ -16,7 +16,7 @@ import { settingsActor } from "@/server/audit/record";
 import { listExportsAction, type ExportListItem } from "@/server/actions/privacy-export";
 import { z } from "zod";
 import { badInput, parseInput, type BadInput } from "../input";
-import { type ActionResult, fail, ok } from "../result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 

@@ -1,6 +1,6 @@
 // Tenant scope. Resolves the company from the URL segment; unknown slug -> 404.
 import { notFound } from "next/navigation";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { testAnalyticsFor } from "@/features/testing/analytics";
 import { TestAnalytics } from "@/components/testing/TestAnalytics";
 

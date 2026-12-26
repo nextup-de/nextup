@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const token = vi.hoisted(() => ({ value: "tok-SECRET-9" as string | null }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => token.value) }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: vi.fn(async () => token.value) }));
 
 import { listFolder, versionsOf } from "@/server/files/graph-files";
 

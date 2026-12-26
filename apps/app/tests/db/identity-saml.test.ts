@@ -20,6 +20,7 @@ import { GET as start } from "../../src/app/[company]/login/saml/route";
 import { POST as acs } from "../../src/app/[company]/login/saml/acs/route";
 import { GET as metadata } from "../../src/app/[company]/login/saml/metadata/route";
 import { samlAcsUrl, samlEntityId } from "../../src/server/identity/saml";
+import { BODY_MAX } from "../../src/server/request-body";
 import { makeTestIdp, readAuthnRequest, type ResponseOpts, type TestIdp } from "../fixtures/saml/idp";
 import { createTestCompany, type TestCompany } from "./test-company";
 
@@ -111,6 +112,35 @@ describe("EID SAML", () => {
     const req = readAuthnRequest(first.headers.get("location")!);
     const to = await post(idp.response({ requestId: req.id, sp }), "forged");
     expect(to).toContain("sso_error=");
+    expect(jar.has(SESSION_COOKIE)).toBe(false);
+  });
+
+  it("signs in with a form of several parts too", async () => {
+    const first = await start(new NextRequest(`http://localhost:3000/${slug}/login/saml`), ctx);
+    const req = readAuthnRequest(first.headers.get("location")!);
+    const body = new FormData();
+    body.set("SAMLResponse", idp.response({ requestId: req.id, sp, email: "bob@saml.test" }));
+    body.set("RelayState", req.relayState);
+    const res = await acs(new NextRequest(`http://localhost:3000/${slug}/login/saml/acs`, { method: "POST", body }), ctx);
+    expect(res.headers.get("location")).not.toContain("sso_error");
+    expect(jar.has(SESSION_COOKIE)).toBe(true);
+  });
+
+  it("has room for the longest response the SAML check takes", () => {
+    const longest = Buffer.from(Uint8Array.from({ length: 1_050_000 }, (_, i) => (i * 31 + (i >> 8)) % 256)).toString("base64").replace(/.{76}/g, "$&\r\n");
+    expect(longest.length).toBeGreaterThan(1_400_000);
+    expect(new URLSearchParams({ SAMLResponse: longest, RelayState: "x".repeat(2000) }).toString().length).toBeLessThan(BODY_MAX.saml);
+  });
+
+  it("stops reading a chunked body over the limit and answers as for a response that is too long", async () => {
+    let pulled = 0;
+    const part = new TextEncoder().encode("x".repeat(64 * 1024));
+    const body = new ReadableStream<Uint8Array>({ pull: (c) => (pulled++ < 1000 ? c.enqueue(part) : c.close()) });
+    const init = { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded" }, duplex: "half" };
+    const res = await acs(new NextRequest(`http://localhost:3000/${slug}/login/saml/acs`, init as ConstructorParameters<typeof NextRequest>[1]), ctx);
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toContain(`/${slug}/login?sso_error=invalid_response`);
+    expect(pulled).toBeLessThan(40);
     expect(jar.has(SESSION_COOKIE)).toBe(false);
   });
 

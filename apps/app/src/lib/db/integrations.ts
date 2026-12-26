@@ -5,6 +5,7 @@
 // every other reader gets a "has a token" boolean and nothing more.
 import { Prisma } from "@prisma/client";
 import { getDb, type Db } from "@/lib/db/client";
+import { leaseFree, leaseUntil } from "@/lib/db/lease";
 
 /** The client of a `getDb().$transaction(async (tx) => …)`; a helper given one writes inside that transaction. */
 export type Tx = Parameters<Parameters<Db["$transaction"]>[0]>[0];
@@ -129,8 +130,8 @@ export async function companiesWithIntegrationOn(system: string): Promise<{ id: 
  */
 export async function claimLease(companyId: string, system: string, ms: number, now = new Date()): Promise<boolean> {
   const r = await getDb().integration.updateMany({
-    where: { companyId, system, on: true, OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }] },
-    data: { leaseUntil: new Date(now.getTime() + ms), lastRunAt: now },
+    where: { companyId, system, on: true, ...leaseFree(now) },
+    data: { leaseUntil: leaseUntil(now, ms), lastRunAt: now },
   });
   return r.count === 1;
 }

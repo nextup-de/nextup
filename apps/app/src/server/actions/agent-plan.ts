@@ -5,7 +5,7 @@
 //
 // What a run costs and counts (the review's questions, decided here):
 //   - a run is a stored draft: PLAN_RUNS_MAX (3) drafts per case. A failed attempt (no answer) uses none of them and writes nothing; what it cost is
-//     in the month's budget (server/agent/ledger.ts reserves the estimate before the call and keeps it when the usage is unknown);
+//     in the month's budget (server/ai/ledger.ts reserves the estimate before the call and keeps it when the usage is unknown);
 //   - one attempt at a time per case: the run holds a lock on the case from the check of the runs to the write, so three requests at once make
 //     one run after the other (the others are told the agent is busy), the runs are counted again inside the lock, and the fourth is refused
 //     before any fetch;

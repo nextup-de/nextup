@@ -2,8 +2,8 @@
 // and draft of a project draft included) with their text and audience, and which of them are a duty. New ones go in this file,
 // never to the composers (plan.ts, digest.ts, templates.ts, channels.ts).
 import type { CaseEventType } from "@/features/cases/events";
-import { DRAFT_UP_DAYS } from "@/features/clock/due";
-import { rewardEpisodeOf } from "@/features/clock/kinds/project";
+import { DRAFT_UP_DAYS } from "@/features/clock/kinds/project";
+import { rewardEpisodeOf } from "@/features/due/kinds/project";
 import { confirmerIds, unconfirmedOf } from "@/features/projects/confirm";
 import type { ReducedProject } from "@/features/projects/types";
 import type { MessageKey } from "@/i18n";

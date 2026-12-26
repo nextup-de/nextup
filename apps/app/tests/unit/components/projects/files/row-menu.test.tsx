@@ -1,6 +1,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SAMPLES } from "@/components/demo/samples";
 import type { FilesActions, FilesState } from "@/components/projects/files/types";
 import type { FileRow } from "@/features/files/items";
 import { recycleBinUrl, rowMenuItems, rx } from "@/features/files/remove";
@@ -8,10 +9,10 @@ import type { ReducedProject } from "@/features/projects/types";
 import { I18nProvider } from "@/i18n/client";
 
 const rights = vi.hoisted(() => ({ linked: true }));
-vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ showToast: () => {}, serverMode: false })));
+vi.mock("@/components/workspace/contexts", async (load) => (await import("../../../../helpers/workspace")).partsFrom(await load(), () => ({ showToast: () => {}, samples: SAMPLES, serverMode: false })));
 vi.mock("@/components/projects/parts", () => ({ useRights: () => ({ check: () => ({ ok: rights.linked }) }) }));
 vi.mock("@/server/actions/project-files-remove", () => ({ deleteFileAction: async () => ({ state: "ok" }) }));
-vi.mock("@/server/graph-token", () => ({ graphAccessToken: vi.fn(async () => "tok-SECRET") }));
+vi.mock("@/server/connectors/graph-token", () => ({ graphAccessToken: vi.fn(async () => "tok-SECRET") }));
 
 import { DeleteDialog } from "@/components/projects/files/DeleteDialog";
 import { RowMenu } from "@/components/projects/files/RowMenu";

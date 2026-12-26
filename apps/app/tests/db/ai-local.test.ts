@@ -24,7 +24,7 @@ import { loadGoLiveInput } from "@/server/read-models/go-live";
 import { getIntegration } from "@/lib/db/integrations";
 import { replaceKnowledge } from "@/lib/db/knowledge";
 import { aiProviderFor, streamingFor } from "@/server/ai";
-import { brainHealth } from "@/server/brain-health";
+import { brainHealth } from "@/server/ai/brain-health";
 import { proposeOnRaise } from "@/server/routing";
 
 const db = getDb();

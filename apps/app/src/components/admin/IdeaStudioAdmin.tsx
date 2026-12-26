@@ -7,7 +7,7 @@ import { Field } from "@/components/ui/Field";
 import { SectionCard } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
 import { saveIdeaSettingsAction, type IdeaSettingsState } from "@/server/actions/ideas-admin";
-import { refusalOf } from "@/server/actions/result";
+import { refusalOf } from "@/lib/action-result";
 import c from "@/app/admin/people/console.module.css";
 
 export function IdeaStudioAdmin({ threshold, drafts, published }: { threshold: number; drafts: number; published: number }) {

@@ -6,7 +6,7 @@ import { hasDatabase } from "@/lib/db/client";
 import { markNoticesRead } from "@/lib/db/notices";
 import { z } from "zod";
 import { badInput, parseInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type MarkNoticesResult = ActionResult<{ changed: number }, string>;
 

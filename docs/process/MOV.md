@@ -89,7 +89,7 @@ project; nothing is edited. The acceptance is `apps/app/tests/e2e/db/project-mov
 
 ## Clock
 
-Six kinds are written by the project clock (`features/clock/kinds/project.ts`, `projectDues`) as `clock.due` facts by
+Six kinds are written by the project clock (`features/due/kinds/project.ts`, `projectDues`) as `clock.due` facts by
 `system:clock`, in workdays mode only; the demo clock fires nothing. Days are working days of the company calendar. Each fact has an
 idempotency key `clk:<kind>:<project>:<dueDay>[:<check>][:<stepId>]`, so it is written once however often the clock runs.
 

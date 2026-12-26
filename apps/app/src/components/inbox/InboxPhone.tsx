@@ -9,7 +9,7 @@ import { IdeaSteps } from "@/components/cases/IdeaSteps";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { inboxWalk } from "@/features/inbox/walk";
 import { useT } from "@/i18n/client";
-import type { useOpenItem } from "./useOpenItem";
+import type { useOpenItem } from "@/components/cases/useOpenItem";
 import styles from "./InboxPage.module.css";
 
 type Props = {

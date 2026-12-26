@@ -11,7 +11,7 @@ import { AuthStats } from "@/components/auth/AuthStats";
 import { CompanyLoginForm } from "@/components/auth/CompanyLoginForm";
 import { DemoButton } from "@/components/auth/DemoButton";
 import { Button } from "@/components/ui/Button";
-import { findTenant } from "@/features/tenant";
+import { findTenant } from "@/server/tenant";
 import { hasDatabase } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { ssoButtonsFor } from "@/lib/db/sso-buttons";

@@ -14,7 +14,7 @@ import { FallbackRoleForm } from "@/components/settings/FallbackRoleForm";
 import { RoutingEditor } from "@/components/settings/RoutingEditor";
 import { roleOptionsOf, SAMPLE_APPROVAL_CONFIG } from "@/features/approvals/settings-form";
 import { EMPTY_APPROVAL_CONFIG, type ApprovalConfig } from "@/features/approvals/types";
-import { SAMPLE_KNOWLEDGE } from "@/features/settings/demo";
+import { SAMPLE_KNOWLEDGE } from "@/features/demo/settings";
 import { SETTINGS_MENU } from "@/features/settings/sections";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n";

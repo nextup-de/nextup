@@ -3,7 +3,7 @@
 // the open draft's card with its actions, and the ideas list. Made each render from that render's state.
 import type { ReactNode } from "react";
 import { mineOf } from "@/features/cases/selectors";
-import { isSampleId } from "@/features/demo/sample-data";
+import { isSampleId } from "@/lib/utils/sample-id";
 import { stripTags } from "@/features/assist/check";
 import { clockLabel, dayGroup, whenGroup, whenLabel } from "@/features/ideas/raise";
 import type { Chip } from "./RaiseComposer";

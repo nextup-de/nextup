@@ -14,7 +14,7 @@ import { AGENT_TIMEOUT_MS, HINT_TIMEOUT_MS, PLAN_TIMEOUT_MS } from "@/features/a
 import { companyIdBySlug } from "@/lib/db/companies";
 import { brainConfigured, companyFor, withLlm, type BrainOptions, type BrainPolicy } from "@/server/brain";
 import { callBrain, type BrainCall, type Counted } from "@/server/brain-transport";
-import type { Ledger } from "./ledger";
+import type { Ledger } from "@/server/ai/ledger";
 import { cut } from "@/lib/utils/text";
 
 /** What the agent needs of the company: its name, the redaction, and for a planning run the case and the goals. */

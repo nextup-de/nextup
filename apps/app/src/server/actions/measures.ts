@@ -13,7 +13,7 @@ import { loadLogAround } from "@/lib/db/events";
 import { z } from "zod";
 import { appendEventAction } from "./events";
 import { badInput, parseInput, type BadInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type ImportCode = "too-large" | "no-rows" | "no-metric" | "not-allowed" | "closed-check";
 export type ImportOutcome = ActionResult<{ value: number; date: string }, ImportCode> | BadInput;

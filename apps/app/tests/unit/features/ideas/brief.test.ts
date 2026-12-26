@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { badgeTone, briefFor, numberBlocks, personFor, shortFileName, tagTone } from "@/features/ideas/brief";
 import { SCORE_LABELS, type Block, type Source } from "@/features/company/written-brief";
 import { briefForCase } from "@/features/ideas/case-brief";
-import { BRIEFS } from "@/features/ideas/brief-demo";
+import { BRIEFS } from "@/features/demo/briefs";
 import { SEED } from "@/features/demo/seed";
 import { appendEvent, emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";

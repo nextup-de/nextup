@@ -16,7 +16,7 @@ import { generateTotpSecret, base32Decode, otpauthUrl, totpContext, totpStepMatc
 import { open, seal, vaultKey } from "@/features/connectors/vault";
 import { getT } from "@/i18n/server";
 import { getDb, hasDatabase, orDemo } from "@/lib/db/client";
-import { findTenant, findTenantByEmail } from "@/features/tenant";
+import { findTenant, findTenantByEmail } from "@/server/tenant";
 import { normaliseSlug } from "@/features/tenant/create";
 import { tenantMode, companyUrl } from "@/features/tenant/urls";
 import { demoLoginOpen, demoPersonOf } from "@/server/demo-login";

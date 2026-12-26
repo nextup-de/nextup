@@ -2,7 +2,7 @@
 // docs/plans/2026-10-22_sso-and-data-access.md, step 2.4). Microsoft trims the hits to what the
 // person may read; NextUp copies nothing. Pure: the request we send to Graph `POST
 // /v1.0/search/query` and what we keep of its answer. The glue that calls Microsoft is
-// src/server/m365-search.ts.
+// src/server/connectors/m365-search.ts.
 //
 // What we keep of a hit: the file name, a short snippet, its link and a level. Snippets above the
 // company's classification ceiling are dropped here, before anything else sees them.

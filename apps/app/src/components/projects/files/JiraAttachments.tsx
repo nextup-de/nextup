@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { demoAttachments } from "@/features/demo/jira-attachments-demo";
+import { useWorkspace } from "@/components/workspace/contexts";
 import { kindOf } from "@/features/files/items";
 import { linkedIssues } from "@/features/integrations/jira/attachments";
 import type { AttachmentsAnswer } from "@/features/integrations/jira/types";
@@ -24,6 +24,7 @@ export const syncsWithJira = (p: ReducedProject): boolean => (p.sync ? p.sync.on
  */
 export function JiraAttachments({ p }: { p: ReducedProject }) {
   const { demo } = useFilesSource(p.id);
+  const { samples } = useWorkspace();
   const [round, setRound] = useState(0);
   const key = `${p.id}:${round}`;
   const asks = !demo && syncsWithJira(p);
@@ -38,7 +39,7 @@ export function JiraAttachments({ p }: { p: ReducedProject }) {
 
   // The answer belongs to the project and the round it was asked for: another project starts over, and nothing stale shows.
   const answer: AttachmentsAnswer | "loading" | null = demo
-    ? (() => { const rows = demoAttachments(p); return rows.length ? { state: "ok", rows, more: 0, partial: false } : null; })()
+    ? (() => { const rows = samples.jiraAttachments(p); return rows.length ? { state: "ok", rows, more: 0, partial: false } : null; })()
     : !asks ? null : got && got.key === key ? got.answer : "loading";
   if (answer === null || (answer !== "loading" && (answer.state === "not-connected" || answer.state === "no-access"))) return null;
   return <AttachmentsGroup p={p} answer={answer} onRetry={() => setRound((n) => n + 1)} />;

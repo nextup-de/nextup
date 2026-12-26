@@ -5,7 +5,7 @@
 // reads: nothing in it changes the idea. Flag ideaAi.
 import { useSearchParams } from "next/navigation";
 import { useLook } from "@/components/workspace/contexts";
-import { visibleTo } from "@/components/dashboard/derive";
+import { visibleTo } from "@/components/workspace/derive";
 import { AreaEndSlot } from "@/components/shell/AreaFrame";
 import { ProjectAi } from "@/components/projects/ai/ProjectAi";
 import { useProjectAiOpen } from "@/components/projects/ai/projectAiPreview";

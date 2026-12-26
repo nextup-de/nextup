@@ -1,5 +1,5 @@
 // The company's rules add their approvals as steps before the desk's yes, and a step nobody answered is reminded once (Kevin, 30 Nov 2026,
-// nextup#1046; features/cases/rule-steps.ts, features/clock/kinds/approval.ts kinds "rule" and "step").
+// nextup#1046; features/cases/rule-steps.ts, features/due/kinds/approval.ts kinds "rule" and "step").
 import { describe, expect, it } from "vitest";
 import { EMPTY_APPROVAL_CONFIG } from "@/features/approvals/types";
 import { meFor } from "@/features/auth/identity";
@@ -9,8 +9,8 @@ import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { missingRuleApprovals, onStepsWay } from "@/features/cases/rule-steps";
 import { STEP_REMIND_DAYS } from "@/features/cases/steps";
 import { CLOCK_ACTOR } from "@/features/clock/actor";
-import { approvalDues } from "@/features/clock/kinds/approval";
-import { ev, raised, SEATS, SEED } from "@/features/projects/project-fixture";
+import { approvalDues } from "@/features/due/kinds/approval";
+import { ev, raised, SEATS, SEED } from "../../helpers/project-fixture";
 import { writeApprovalDue } from "@/server/scheduler/writers/approval";
 
 // The company's rule: every idea needs the deputy role's approval (H. Sander). T. Vogel holds the desk of J. Schmidt's idea c_a.

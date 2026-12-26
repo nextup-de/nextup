@@ -9,7 +9,7 @@ Accepted · PILOT/ARC · 2026-11
 NextUp integrates into the customer's systems instead of building a parallel one (D2). Today each integration is
 its own code: Jira (`apps/app/src/features/integrations/jira/types.ts`, `apps/app/src/server/jira/cloud.ts`,
 `apps/app/src/server/jira/dc.ts`), Microsoft 365 search (`apps/app/src/features/m365/search.ts`,
-`apps/app/src/server/m365-search.ts`), mail (`apps/app/src/server/mail.ts`,
+`apps/app/src/server/connectors/m365-search.ts`), mail (`apps/app/src/server/mail.ts`,
 `apps/app/src/server/case-notice.ts`), the assistant model (`apps/app/src/features/assist/index.ts`,
 `apps/app/src/server/assist/provider.ts`) and Microsoft sign-in (`apps/app/src/server/microsoft-login.ts`). A new
 customer system should be a new adapter, not a change to the core.
@@ -116,7 +116,7 @@ Checked against: Jira (Cloud REST v3 and Data Center v2), Azure DevOps Boards
 
 Purpose: find documents the asking person may read. Members: `search(KnowledgeQuery)` gives `KnowledgeHit[]`; it
 searches as `userId` so the source's own permissions apply, and hits above `ceiling` are never returned. Today:
-`M365Hit` in `apps/app/src/features/m365/search.ts` with `apps/app/src/server/m365-search.ts`. First adapter:
+`M365Hit` in `apps/app/src/features/m365/search.ts` with `apps/app/src/server/connectors/m365-search.ts`. First adapter:
 phase CON.
 
 Checked against: Microsoft Graph search, Confluence search

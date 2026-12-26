@@ -2,11 +2,11 @@
 // 5 seconds. Reading never throws: no token is not-connected, 401 is not-connected too (the token was refused), 403 and
 // 404 are no-access, a timeout, a network error, 429 or a 5xx is offline, an empty folder is empty.
 //
-// Logs counts and timings only: never a file name, a path, a share id or a token (like server/m365-search.ts).
+// Logs counts and timings only: never a file name, a path, a share id or a token (like server/connectors/m365-search.ts).
 //
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
 import { rowOf, type FileVersion, type FolderAnswer, type VersionsAnswer } from "@/features/files/items";
-import { graphAccessToken } from "@/server/graph-token";
+import { graphAccessToken } from "@/server/connectors/graph-token";
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 5_000;

@@ -1,17 +1,15 @@
 // The decision log's lines from the reduced state, for the sample data: the server's log reads stored rows,
 // and the sample data is in none. Same filters, newest first. Pure.
-import type { DecisionPeriod } from "@/features/cases/decision-period";
+import type { DecisionFilters } from "@/features/cases/decision-log";
 import { noCategoryOf, noReasonOf } from "@/features/cases/no";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { DayFmt } from "@/features/cases/rows";
 import { projectOfCase } from "@/features/projects/selectors";
 import type { SeedRole } from "@/features/company/types";
 
-type Filters = { period: DecisionPeriod; answer: "" | "yes" | "no"; project: "" | "with" | "without"; q: string };
-
 const WINDOW_DAYS = { "30": 30, "90": 90, year: 365 } as const;
 
-export function sampleDecisionLines(cases: readonly ReducedCase[], S: State, roles: readonly SeedRole[], filters: Filters, fmt: DayFmt) {
+export function sampleDecisionLines(cases: readonly ReducedCase[], S: State, roles: readonly SeedRole[], filters: DecisionFilters, fmt: DayFmt) {
   const q = filters.q.trim().toLowerCase();
   return cases.flatMap((c) => {
     const d = c.decided;

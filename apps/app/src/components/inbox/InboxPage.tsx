@@ -6,7 +6,7 @@
 // §9): the bar names the page, so its heading is for screen readers only; a row is its title and one fact.
 import { useEffect, useRef, useState } from "react";
 import { useLook, useShellState } from "@/components/workspace/contexts";
-import { inboxIdeas } from "@/components/dashboard/derive";
+import { inboxIdeas } from "@/components/workspace/derive";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
 import { BulkBar } from "@/components/overload/BulkBar";
 import { DeskLoadCard } from "@/components/overload/DeskLoadCard";
@@ -20,7 +20,7 @@ import { projectDesk } from "@/features/inbox/sources/projects";
 import { inboxWalk } from "@/features/inbox/walk";
 import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
-import { showInboxCase } from "@/lib/demo-controls";
+import { showOpenCase } from "./openCase";
 import { useIdInUrl } from "@/lib/use-url-id";
 import { commentsOn } from "@/features/cases/selectors";
 import { raisedWith } from "@/features/cases/rows";
@@ -35,7 +35,7 @@ import { onListKey } from "./listKeys";
 import { rowFact } from "./rowFact";
 import { useInboxFilter } from "./useInboxFilter";
 import { useNoticesRead } from "./useNoticesRead";
-import { useOpenItem } from "./useOpenItem";
+import { useOpenItem } from "@/components/cases/useOpenItem";
 import styles from "./InboxPage.module.css";
 import { usePhone } from "@/lib/use-media";
 
@@ -65,8 +65,8 @@ export function InboxPage({ initialId, notices }: { initialId?: string; notices:
   const isOpen = cid !== null && detail !== null;
   // The open item is in the address (?id=), so a link, a reload and Back land on it.
   useIdInUrl(cid, (id) => setCid(id));
-  // The static demo's controls follow along: a case opened here by hand is a step they pass over.
-  useEffect(() => showInboxCase(isOpen ? cid : null), [isOpen, cid]);
+  // Said to whoever follows along from outside (openCase.ts): the static demo's controls pass over a case opened here by hand.
+  useEffect(() => showOpenCase(isOpen ? cid : null), [isOpen, cid]);
 
   if (!ready) return <PageSkeleton kind="inbox" />;
 

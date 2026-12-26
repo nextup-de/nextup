@@ -13,7 +13,7 @@ import { saveCompanyAction, type SettingsFormState, type SettingsResult } from "
 import { companyAdminOf } from "./guard";
 import { z } from "zod";
 import { badInput, formArgs, parseInput } from "../input";
-import { type ActionResult, ok, fail } from "../result";
+import { type ActionResult, ok, fail } from "@/lib/action-result";
 
 export type ContextActionResult = ActionResult;
 

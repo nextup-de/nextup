@@ -9,7 +9,7 @@ import { companyBySlug } from "@/lib/db/companies";
 import { appendEventRow, loadLogAround } from "@/lib/db/events";
 import { hashFloor, referenceByHash } from "@/lib/db/floor";
 import { hasDatabase } from "@/lib/db/mode";
-import { type ActionResult, fail, ok } from "@/server/actions/result";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { floorAddressLimit } from "@/server/floor/raise";
 import { throttle } from "@/server/throttle";
 

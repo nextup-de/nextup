@@ -51,7 +51,7 @@ A project nobody touched with the new events has the empty values (`null`, `[]`,
 `features/projects/result.ts` (D26): `rewardPossible(rules)`, `baselineNeedsConfirm(p, rules)`, `recognitionDueDay(p)`
 (`rewardDueDay + REWARD_REMIND_DAYS`), `openStepsOf(p)`, `revisionMatches(named, current)` and the limits `DROP_WHY_MAX`,
 `QUESTION_WHY_MAX` (400) and `HELP_TEXT_MAX` (1000). `REWARD_REMIND_DAYS` (10) and the clock kind `reward` are in
-`features/clock/kinds/project.ts`; their logic is RES-E1's.
+`features/due/kinds/project.ts`; their logic is RES-E1's.
 
 ### Inbox kinds
 
@@ -98,7 +98,7 @@ marked done; the clock steps use a later `now`.
 
 ## Clock
 
-One kind, `reward`, is written by `projectDues` (`features/clock/kinds/project.ts`, logic RES-E1's) as a `clock.due` fact by
+One kind, `reward`, is written by `projectDues` (`features/due/kinds/project.ts`, logic RES-E1's) as a `clock.due` fact by
 `system:clock`, in workdays mode only. It is the last of the project kinds, after MOV's `late`, `blocked`, `quiet`, `stalled`, `update`
 and `vacant`, so the order of the facts is: start, measure, SET's draft facts, confirm, MOV's six, reward.
 
@@ -150,7 +150,7 @@ sync creates them again. The Members action messages go through the settings cat
 - A baseline or a result is replaced, never edited: every confirmation names the revision it confirms (see "Revision identity"). A
   stale confirmation after a replacement is covered by `tests/unit/features/projects/reduce-results.test.ts` and `permissions.test.ts` and, for the server's
   refusal, by the acceptance; a reward reminder that ends when the reward is recorded or the result is replaced by
-  `tests/unit/features/clock/kinds/project-results.test.ts` (and the acceptance for the recorded case); a source case decided again while the stop form was open
+  `tests/unit/features/due/kinds/project-results.test.ts` (and the acceptance for the recorded case); a source case decided again while the stop form was open
   by `tests/db/project-results-stop-return.test.ts`.
 - The raiser panel is not the cut of the data (Q1, a later release). The acceptance records that the raiser's browser still receives the
   project's events and does not count the panel as a privacy check.

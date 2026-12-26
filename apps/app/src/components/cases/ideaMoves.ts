@@ -1,7 +1,7 @@
 // The moves of "Your move" on an idea's one page, for whoever looks at it off its desk: which there are, in the order they show, and what each does.
 // A move that needs words opens its form (IdeaMoveForms); the others act at once.
 import type { useAct } from "@/components/workspace/contexts";
-import type { Move } from "@/components/inbox/YourMove";
+import type { Move } from "./YourMove";
 import type { ReducedCase } from "@/features/cases/reducer";
 import type { T } from "@/i18n";
 

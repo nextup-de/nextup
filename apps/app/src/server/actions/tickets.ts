@@ -20,8 +20,8 @@ import { isAdmin } from "@/server/admin-auth";
 import { consoleWriteRefusal } from "@/server/console-write";
 import { policyFor } from "@/config/stages";
 import { z } from "zod";
-import { badInput, parseInput, type BadInput } from "./input";
-import { type ActionResult, fail, ok } from "./result";
+import { badInput, parseInput, say, type BadInput } from "./input";
+import { type ActionResult, fail, ok } from "@/lib/action-result";
 
 export type ReportResult = ActionResult<{ label: string }, string> | BadInput;
 
@@ -34,7 +34,7 @@ type Reporter = { companyId: string; slug: string; stage: string; userId: string
 
 async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Promise<ReportResult> {
   const parsed = ReportInput.safeParse(raw);
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "That report is not complete.");
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? await say("report.errIncomplete"));
   const input = parsed.data;
 
   let screenshot: Screenshot | null = null;
@@ -83,9 +83,9 @@ async function file(reporter: Reporter, raw: unknown, applyPolicy = false): Prom
 /** A signed-in person of `slug` reports from the dashboard. */
 export async function reportTicket(slug: string, raw: unknown): Promise<ReportResult> {
   if (!parseInput(TicketInput, [slug, raw])) return badInput();
-  if (!hasDatabase()) return fail("Reports need the database - this is the offline demo.");
+  if (!hasDatabase()) return fail(await say("report.offline"));
   const viewer = await getViewerFor(slug);
-  if (!viewer) return fail("Your session ended. Log in again, then send the report.");
+  if (!viewer) return fail(await say("report.errSession"));
   const [company, user] = await Promise.all([
     getDb().company.findUnique({ where: { id: viewer.companyId }, select: { stage: true } }),
     getDb().user.findFirst({ where: { companyId: viewer.companyId, id: viewer.userId }, select: { email: true } }),
@@ -107,12 +107,12 @@ export async function reportTicket(slug: string, raw: unknown): Promise<ReportRe
 /** The company admin (/admin) reports. Only where this deployment serves one company. */
 export async function reportFromAdmin(raw: unknown): Promise<ReportResult> {
   if (!parseInput(AdminInput, [raw])) return badInput();
-  if (!hasDatabase() || !(await isAdmin())) return fail("Log in to the admin area first.");
+  if (!hasDatabase() || !(await isAdmin())) return fail(await say("report.errAdminLogin"));
   const refused = await consoleWriteRefusal();
   if (refused) return fail(refused);
   const slug = singleCompany();
-  if (!slug) return fail("Reports from /admin need a single-company stack.");
+  if (!slug) return fail(await say("report.errAdminStack"));
   const company = await companyBySlug(slug, { id: true, stage: true });
-  if (!company) return fail(`There is no company "${slug}" yet - create it first.`);
+  if (!company) return fail(await say("report.errAdminNoCompany", { slug }));
   return file({ companyId: company.id, slug, stage: company.stage, userId: null, role: "admin", email: null }, raw);
 }

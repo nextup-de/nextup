@@ -2,7 +2,7 @@
 import { expect, it } from "vitest";
 import { railShown } from "@/components/ideas/raiseChatView";
 import { openCount } from "@/features/ideas/raise";
-import { scriptRail } from "@/features/ideas/demo-script";
+import { scriptRail } from "@/features/demo/idea-script";
 
 it("says nothing is open once the idea is published, also when it went out with a question unanswered", () => {
   const gaps = scriptRail(3); // the demo publishes after two answers: one of its three questions is still open
