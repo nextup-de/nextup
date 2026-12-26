@@ -33,3 +33,10 @@ export const board = (p: ReducedProject) => ({
 
 /** "P-12" */
 export const projectLabel = (p: Pick<ReducedProject, "number">) => "P-" + p.number;
+
+/** The open projects a yes may join: the decider leads them or is on the team. */
+export function joinableProjects(projects: readonly ReducedProject[], userId: string | null, demo = true): ReducedProject[] {
+  if (userId === null) return [];
+  return projects.filter((p) =>
+    (demo || !p.seed) && p.status !== "stopped" && p.status !== "recognised" && (p.leadUserId === userId || p.memberUserIds.includes(userId)));
+}
