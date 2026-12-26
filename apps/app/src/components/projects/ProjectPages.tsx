@@ -7,12 +7,13 @@ import { daysLate, ringOf } from "@/features/projects/sidebar";
 import type { ReducedProject } from "@/features/projects/types";
 import { useT } from "@/i18n/client";
 import { useRights } from "./parts";
-import { ideaPagesId } from "./projectPagesPreview";
+import { ideaPagesId } from "@/components/team-pages/projectPagesPreview";
 import { useAgentTab } from "./agent/useAgentTab";
 import { LoggedProjectPages } from "./LoggedProjectPages";
 import { PageLayer } from "./PageLayer";
 import { SidebarHead } from "./SidebarHead";
-import { RingMark, TabIcon } from "./sidebarIcons";
+import { TabIcon } from "@/components/team-pages/PageGlyph";
+import { RingMark } from "./sidebarIcons";
 
 export function ProjectPages({ p, onBack }: { p: ReducedProject; onBack: () => void }) {
   const { S, href, flag } = useWorkspace();

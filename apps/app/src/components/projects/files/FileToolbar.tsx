@@ -5,7 +5,7 @@ import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { BreadcrumbTrail } from "./Breadcrumb";
 import type { FilesPartProps, ViewMode } from "./types";
-import styles from "./List.module.css";
+import styles from "@/components/files/List.module.css";
 
 const VIEW_KEY = "nh.filesView";
 const LIST_ICON = (

@@ -3,7 +3,7 @@ import { useT } from "@/i18n/client";
 import type { ToolProps } from "./types";
 import { useToolContent } from "../hub/useToolContent";
 import { ContentEditor } from "../hub/content/SaveStatus";
-import styles from "../CustomPageView.module.css";
+import styles from "@/components/team-pages/CustomPageView.module.css";
 
 export function DocTool({ p, tool }: ToolProps) {
   const t = useT();

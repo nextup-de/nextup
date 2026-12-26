@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { cancelUpload } from "@/components/projects/files/uploadRun";
 import { uploadQueue, ut } from "@/features/files/upload";
 import { useLocale, useT } from "@/i18n/client";
-import { formatSize } from "./FileList";
+import { formatSize } from "@/components/files/fileWords";
 import type { FilesPartProps } from "./types";
 import styles from "./Upload.module.css";
 
