@@ -1,0 +1,184 @@
+{
+  "features": {
+    "admin": [
+      "assist",
+      "auth",
+      "cases",
+      "integrations",
+      "projects",
+      "tenant"
+    ],
+    "agent": [
+      "approvals",
+      "auth",
+      "cases",
+      "projects"
+    ],
+    "approvals": [
+      "auth",
+      "cases"
+    ],
+    "assist": [
+      "cases"
+    ],
+    "auth": [
+      "admin",
+      "tenant"
+    ],
+    "cases": [
+      "approvals",
+      "auth",
+      "overload",
+      "projects"
+    ],
+    "demo": [
+      "approvals",
+      "assist",
+      "auth",
+      "cases",
+      "files",
+      "ideas",
+      "integrations",
+      "knowledge",
+      "projects",
+      "tenant"
+    ],
+    "evaluate": [
+      "cases"
+    ],
+    "files": [
+      "projects"
+    ],
+    "ideas": [
+      "approvals",
+      "assist",
+      "auth",
+      "cases",
+      "demo",
+      "evaluate",
+      "overview",
+      "projects"
+    ],
+    "integrations": [
+      "cases",
+      "projects"
+    ],
+    "knowledge": [
+      "ideas"
+    ],
+    "overload": [
+      "approvals",
+      "auth",
+      "projects"
+    ],
+    "overview": [
+      "projects"
+    ],
+    "projects": [
+      "agent",
+      "approvals",
+      "auth",
+      "cases",
+      "ideas",
+      "integrations"
+    ],
+    "tenant": [
+      "auth"
+    ]
+  },
+  "components": {
+    "agent": [
+      "workspace"
+    ],
+    "cases": [
+      "projects",
+      "workspace"
+    ],
+    "dashboard": [
+      "agent",
+      "cases",
+      "overload",
+      "projects",
+      "workspace"
+    ],
+    "demo": [
+      "ideas",
+      "inbox",
+      "shell",
+      "workspace"
+    ],
+    "ideas": [
+      "dashboard",
+      "demo",
+      "projects",
+      "shell",
+      "workspace"
+    ],
+    "inbox": [
+      "cases",
+      "dashboard",
+      "overload",
+      "shell",
+      "workspace"
+    ],
+    "overload": [
+      "shell",
+      "workspace"
+    ],
+    "projects": [
+      "dashboard",
+      "shell",
+      "workspace"
+    ],
+    "shell": [
+      "agent",
+      "cases",
+      "dashboard",
+      "demo",
+      "projects",
+      "workspace"
+    ],
+    "workspace": [
+      "demo"
+    ]
+  },
+  "server": {
+    "actions": [
+      "setup-overview.ts"
+    ],
+    "ai": [
+      "notify"
+    ],
+    "brain-transport.ts": [
+      "ai"
+    ],
+    "brain.ts": [
+      "ai",
+      "brain-transport.ts",
+      "ideas.ts"
+    ],
+    "ideas.ts": [
+      "read-models"
+    ],
+    "notify": [
+      "read-models",
+      "teams"
+    ],
+    "read-models": [
+      "ai"
+    ],
+    "routing.ts": [
+      "brain.ts"
+    ],
+    "setup-overview.ts": [
+      "actions",
+      "setup-page.ts"
+    ],
+    "setup-page.ts": [
+      "actions"
+    ],
+    "teams": [
+      "routing.ts"
+    ]
+  }
+}
