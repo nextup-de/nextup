@@ -44,7 +44,7 @@ export function looksLikeLoginCode(raw: string, slug: string): boolean {
 }
 
 /**
- * The old shared company code ("acme-7f3a-92cd", features/auth/access-code.ts). It opens nothing
+ * The old shared company code ("acme-7f3a-92cd"). It opens nothing
  * any more; the login uses this only to tell the person why their code stopped working.
  */
 export function looksLikeSharedCode(raw: string, slug: string): boolean {

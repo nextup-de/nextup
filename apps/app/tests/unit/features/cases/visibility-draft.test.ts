@@ -9,7 +9,7 @@ import { DEFAULT_CALENDAR } from "@/features/clock";
 import { LOCAL_SEED } from "@/features/demo";
 import { PROBLEMS, PROMISE_DAYS } from "@/features/demo/seed";
 import type { Invite, ReducedProject } from "@/features/projects/types";
-import { beingSetUpLine, isOpenDraft, mayReadDraft, raiserDraftPanel, visibleProjectsFor, type IdViewer } from "@/features/projects/views";
+import { beingSetUpLine, isHeldDraft, isOpenDraft, mayReadDraft, raiserDraftPanel, visibleProjectsFor, type IdViewer } from "@/features/projects/views";
 
 const seats: SeatRow[] = [
   { id: "seat_tv", roleId: "role_owner", label: "T. Vogel", userId: "u_tv", sort: 0 },
@@ -69,6 +69,23 @@ describe("SET visibility", () => {
     expect(isOpenDraft(started.projects[0])).toBe(false);
     expect(sees(started, as("u_js"))).toEqual(["p_one"]);
     expect(sees(started, as("u_leader", "leader"))).toEqual(["p_one"]);
+  });
+
+  it("a draft stopped before it started stays with the people who read it before, and whoever stopped it", () => {
+    const stopped = { status: "stopped" as const, stopped: { day: 3, by: "K. Head", why: "No budget" }, authorUserIds: ["u_js"], followerUserIds: ["u_f"] };
+    const s = world({ ...stopped, history: [ev("project.stopped", "K. Head", "u_h", "p_one", { why: "No budget" })] });
+    expect(isHeldDraft(s.projects[0])).toBe(true);
+    expect(isOpenDraft(s.projects[0])).toBe(false); // its setup page is over
+    for (const u of ["u_tv", "u_lb", "u_f", "u_h"]) expect(sees(s, as(u)), u).toEqual(["p_one"]);
+    expect(sees(s, as("u_mgr", "manager"))).toEqual(["p_one"]);
+    for (const u of ["u_js", "u_other", null]) expect(sees(s, as(u)), String(u)).toEqual([]);
+    expect(sees(s, as("u_leader", "leader"))).toEqual([]);
+    expect(sees(world(stopped, "private"), as("u_mgr", "manager"))).toEqual([]);
+    // a project that had started is no draft any more: stopping it changes nothing
+    const late = world({ ...stopped, startedDay: 1 });
+    expect(isHeldDraft(late.projects[0])).toBe(false);
+    expect(sees(late, as("u_js"))).toEqual(["p_one"]);
+    expect(sees(late, as("u_leader", "leader"))).toEqual(["p_one"]);
   });
 
   it("beingSetUpLine gives the lead's role and the start day", () => {

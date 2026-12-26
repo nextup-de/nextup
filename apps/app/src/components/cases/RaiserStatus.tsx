@@ -8,11 +8,23 @@ import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspac
 import type { ReducedCase } from "@/features/cases/reducer";
 import { EDIT_IDEA_EVENT, type RaiserBox } from "@/features/cases/raiser-box";
 import { isPrivateIdea } from "@/features/cases/visibility";
-import { isOpenDraft, mayReadDraft } from "@/features/projects/views";
+import type { ReducedProject } from "@/features/projects/types";
+import { isHeldDraft, mayReadDraft } from "@/features/projects/views";
 import { useT } from "@/i18n/client";
 import { avatarTone } from "@/lib/avatar";
 import styles from "./RaiserStatus.module.css";
 import { faceInitials } from "@/lib/utils/format";
+
+/** What became of the yes, in the raiser's words: being set up, a project, or stopped (then with its own day). */
+function projectWords(project: ReducedProject | undefined, by: string, t: ReturnType<typeof useT>): { head: string; line: string; day: number | null } {
+  if (project?.stopped) {
+    const { by: name, why, day } = project.stopped;
+    return { head: t("inbox.raiserStopped"), line: t("inbox.raiserStoppedLine", { name, why }), day };
+  }
+  return project !== undefined && project.startedDay !== null
+    ? { head: t("inbox.raiserProject"), line: t("inbox.raiserProjectLine", { name: by }), day: null }
+    : { head: t("inbox.raiserSettingUp"), line: t("inbox.raiserSettingUpLine", { name: by }), day: null };
+}
 
 export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
   const { f, href, S } = useWorkspace();
@@ -23,19 +35,19 @@ export function RaiserStatus({ c, box }: { c: ReducedCase; box: RaiserBox }) {
   const [sent, setSent] = useState(false);
   // A yes opens a draft first (DESIGN_RULES §8.4): it is a project once it started, not before (Kevin, 7 Dec 2026).
   const project = box.kind === "project" ? S.projects.find((x) => x.id === box.projectId) : undefined;
-  const started = (project?.startedDay ?? null) !== null;
+  const became = projectWords(project, box.by, t);
   // The way to the project only where it opens: a draft the raiser is not on is "No such project" for them.
-  const opens = project !== undefined && (!isOpenDraft(project) || mayReadDraft(project, { role, userId: actorUserId }, isPrivateIdea(c)));
-  const head = box.kind === "back" ? t("inbox.raiserBack") : box.kind === "no" ? t("inbox.raiserNo") : started ? t("inbox.raiserProject") : t("inbox.raiserSettingUp");
+  const opens = project !== undefined && (!isHeldDraft(project) || mayReadDraft(project, { role, userId: actorUserId }, isPrivateIdea(c)));
+  const head = box.kind === "back" ? t("inbox.raiserBack") : box.kind === "no" ? t("inbox.raiserNo") : became.head;
   return (
     <div className={styles.box} data-kind={box.kind} data-testid="raiser-status">
       <div className={styles.head}>
         <span className={styles.title}>{head}</span>
-        <span className={styles.when}>{f(box.day)}</span>
+        <span className={styles.when}>{f(became.day ?? box.day)}</span>
       </div>
       {box.kind === "project" ? (
         <div className={styles.project}>
-          <span className={styles.text}>{t(started ? "inbox.raiserProjectLine" : "inbox.raiserSettingUpLine", { name: box.by })}</span>
+          <span className={styles.text}>{became.line}</span>
           {opens && <Link href={href("/projects/" + encodeURIComponent(box.projectId))} className="nh-btn nh-btn-primary" data-testid="raiser-open-project">{t("inbox.raiserOpenProject")} →</Link>}
         </div>
       ) : (
