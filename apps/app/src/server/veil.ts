@@ -2,6 +2,7 @@
 // in place, and what a browser that lacks the real ids is told instead. Only at the way out and the way in: the log the server reduces and
 // checks rights against (lib/db/viewer-log.ts, actions/append/) always has the real ids.
 import { createHmac } from "node:crypto";
+import { usableAuthSecret } from "@/features/admin/environment";
 import { meFor } from "@/features/auth/identity";
 import type { CaseEvent, EventPayload } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
@@ -18,8 +19,11 @@ import { loadMembers } from "@/lib/db/knowledge";
 import type { LogViewer } from "@/lib/db/viewer-log";
 
 /** Keyed with the server's secret and named for this one use, so nobody without it can work out whose id it is or that two belong together. */
-const idFor = (companyId: string): IdFor => (scope, userId) =>
-  veiledId(createHmac("sha256", process.env.AUTH_SECRET ?? "").update(["handle-id", companyId, scope, userId].join(":")).digest("hex"));
+const idFor = (companyId: string): IdFor => (scope, userId) => {
+  const secret = usableAuthSecret(process.env.AUTH_SECRET);
+  if (!secret) throw new Error("AUTH_SECRET is not configured: without it anybody could work out whose id it is");
+  return veiledId(createHmac("sha256", secret).update(["handle-id", companyId, scope, userId].join(":")).digest("hex"));
+};
 
 type Shipped<S> = { events: CaseEvent[]; seed: S; facts: ViewerFacts };
 

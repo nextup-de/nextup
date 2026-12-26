@@ -32,7 +32,7 @@ const SHAPE: Shape = {
   proposal: z.looseObject({ routeId: text.nullable(), confidence: num, source: text, version: text, sameAs: optText, related: texts.optional() }),
   visibility: text, asName: flag, seenBy: texts, seenByUserIds: texts, seenByUnitIds: texts, invited: texts, missing: text, overall: num,
   next: text, open: texts, assigneeRoleHolderId: optText, invitedUserIds: texts, draft: flag, raiserNote: text, category: text, changeIf: text,
-  withUserId: text, chat: text, upTo: text, sendVia: text, revisitDay: num, duplicateOf: text, thank: flag, back: flag, up: flag,
+  withUserId: text, withHandle: flag, chat: text, upTo: text, sendVia: text, revisitDay: num, duplicateOf: text, thank: flag, back: flag, up: flag,
   keepsQuestion: flag, uphold: flag, follows: text, into: text, stepKind: text, stepAnswer: text, amountEur: optNum, endDay: num,
   // project
   op: text, itemId: text, done: flag, replyTo: optText, waitingOn: z.looseObject({ kind: text, userId: optText, name: optText }),
