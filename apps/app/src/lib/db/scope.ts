@@ -227,11 +227,15 @@ function companyOfRows(data: unknown): string | null {
  */
 export function companyOfWrite(model: string, operation: string, args: unknown): string | null {
   const a = isObjectLike(args) ? args : {};
-  if (model === "Company") return !NEEDS_DATA.has(operation) && operation !== "upsert" && isObjectLike(a.where) && typeof a.where.id === "string" ? a.where.id : null;
+  if (model === "Company") {
+    const named = !NEEDS_DATA.has(operation) && operation !== "upsert" && isObjectLike(a.where) ? a.where.id : null;
+    return typeof named === "string" ? named : null;
+  }
   if (NEEDS_DATA.has(operation)) return companyOfRows(a.data);
   const id = companyIn(a.where);
   // A row that changes hands belongs to two companies.
   const written = operation === "upsert" ? [a.create, a.update] : [a.data];
-  const moved = written.some((d) => isObjectLike(d) && ((d.companyId !== undefined && d.companyId !== id) || (d.company !== undefined && companyOfRows(d) !== id)));
+  const other = (d: Record<string, unknown>) => (d.companyId !== undefined && d.companyId !== id) || (d.company !== undefined && companyOfRows(d) !== id);
+  const moved = written.some((d) => isObjectLike(d) && other(d));
   return moved ? null : id;
 }
