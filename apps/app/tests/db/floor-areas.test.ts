@@ -1,3 +1,4 @@
+// Settings -> Areas against a real Postgres: who may change an area, one audit row per change, and no change without its row.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Viewer } from "@/features/auth/session";
@@ -8,6 +9,18 @@ import { getDb } from "@/lib/db/client";
 let viewer: Viewer | null = null;
 vi.mock("@/features/auth/session", () => ({ getViewerFor: vi.fn(async () => viewer), getViewer: vi.fn(async () => null) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+/** On: the audit write fails, as it would with the table out of reach. */
+let auditDown = false;
+vi.mock("@/server/audit/record", async (orig) => {
+  const real = await orig<typeof import("@/server/audit/record")>();
+  return {
+    ...real,
+    recordAudit: vi.fn(async (...args: Parameters<typeof real.recordAudit>) => {
+      if (auditDown) throw new Error("audit down");
+      return real.recordAudit(...args);
+    }),
+  };
+});
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
   cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }),
@@ -35,7 +48,7 @@ beforeAll(async () => {
   const otherRole = await db.orgRole.create({ data: { companyId: c.id, orgUnitId: other.id, title: "Lager", decides: [], sort: 0 } });
   co = { id: c.id, slug: c.slug, admin: admin.id, leader: leader.id, unit: unit.id, role: role.id, otherRole: otherRole.id };
 });
-beforeEach(() => { viewer = null; });
+beforeEach(() => { viewer = null; auditDown = false; });
 afterAll(async () => {
   await db.company.deleteMany({});
   await db.$disconnect();
@@ -72,6 +85,29 @@ describe("FLR areas page", () => {
     const rows = await audits();
     expect(rows).toHaveLength(4);
     expect(rows.every((r) => r.targetKind === "area" && r.targetId === area.id && r.actorUserId === co.admin)).toBe(true);
+  });
+
+  it("changes nothing when the audit row cannot be written", async () => {
+    viewer = asViewer(co.admin, "manager");
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const input = { key: "line-7", name: "Linie 7", unitId: co.unit, roleId: co.role, anonymous: true, on: true };
+    expect(await saveAreaAction(co.slug, input)).toEqual({ ok: true, data: null });
+    const area = await db.floorArea.findFirstOrThrow({ where: { companyId: co.id, key: "line-7" } });
+    const rows = (await audits()).length;
+
+    auditDown = true;
+    const refused = { ok: false, error: "settingsAreas.errAudit" };
+    expect(await saveAreaAction(co.slug, { ...input, key: "line-8" })).toEqual(refused);
+    expect(await saveAreaAction(co.slug, { ...input, id: area.id, name: "Renamed" })).toEqual(refused);
+    expect(await setAreaOnAction(co.slug, area.id, false)).toEqual(refused);
+    expect(await removeAreaAction(co.slug, area.id)).toEqual(refused);
+    errors.mockRestore();
+
+    expect(await db.floorArea.findMany({ where: { companyId: co.id } })).toEqual([area]);
+    expect(await audits()).toHaveLength(rows);
+
+    auditDown = false;
+    expect(await removeAreaAction(co.slug, area.id)).toEqual({ ok: true, data: null });
   });
 
   it("the poster page renders the QR code and the name", async () => {

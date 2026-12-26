@@ -4,7 +4,7 @@ import { meFor } from "@/features/auth/identity";
 import type { EventPayload } from "@/features/cases/events";
 import { latestActivity } from "@/features/cases/feed";
 import { mayAppend, type Actor } from "@/features/cases/permissions";
-import { ev, raised, SEATS, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, SEATS, stateOf } from "../../helpers/project-fixture";
 
 const DAY = 20;
 const REASON = "We move Line 3 to the new MES in spring; it takes the values once.";

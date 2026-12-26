@@ -4,7 +4,7 @@ import type { CaseEvent } from "@/features/cases/events";
 import { raiserBox } from "@/features/cases/raiser-box";
 import type { State } from "@/features/cases/reducer";
 import { overviewSteps } from "@/features/cases/rows";
-import { ev, raised, stateOf } from "@/features/projects/project-fixture";
+import { ev, raised, stateOf } from "../../helpers/project-fixture";
 
 const DAY = 20;
 const kase = (s: State) => s.cases.find((c) => c.id === "c_a")!;

@@ -1,5 +1,5 @@
 // The static demo (/demo, docs/IDEAS.md "The demo page"): no company, no login, driven from the demo
-// controls under the Dev button (components/shell/DemoControls.tsx). Every click the story needs is a step
+// controls under the Dev button (components/demo/DemoControls.tsx). Every click the story needs is a step
 // there: fill the sample idea, send it, two answers each filled and sent, the last look, Finalize, send it,
 // switch to the team leader, open the idea, accept it, open the project, and the manager's Dashboard. A step
 // taken on the page itself is passed over, the leader's and manager's too. A company's /raise offers none of it.
@@ -48,7 +48,7 @@ test("the demo controls click through the whole story: raise, publish, accept, d
     await expect(aiMessages(page).last()).toContainText("loses its owner", { timeout: 30_000 });
     const read = page.getByRole("group", { name: "AI analysis" });
     await expect(read).toHaveCount(1);
-    // Only the dials this answer moved (features/ideas/demo-script.ts SCRIPT_MOVES): Value and Feasibility.
+    // Only the dials this answer moved (features/demo/idea-script.ts SCRIPT_MOVES): Value and Feasibility.
     for (const label of ["Value", "Feasibility"]) await expect(read).toContainText(label);
     for (const label of ["Low cost", "Fit", "Low risk"]) await expect(read).not.toContainText(label);
     await expect(page.getByRole("group", { name: "Still unclear" })).toHaveCount(1);

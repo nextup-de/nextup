@@ -3,6 +3,7 @@
 // resolved. Every query is scoped by company.
 import { getDb } from "@/lib/db/client";
 import type { AuditRow } from "@/lib/db/audit";
+import { claimCompanyLease, releaseCompanyLease } from "@/lib/db/lease";
 
 const MAX_ERROR = 500;
 const MAX_TAKE = 500;
@@ -32,19 +33,13 @@ export async function startExportAt(companyId: string, now: Date): Promise<void>
   await getDb().auditExportRun.upsert({ where: { companyId }, create: { companyId, ...data }, update: data });
 }
 
-/** One conditional update, so one exporter wins, also across processes. */
+/** True only for the one exporter that got it, also across processes. */
 export async function claimExportLease(companyId: string, ms: number, now: Date): Promise<boolean> {
-  const db = getDb();
-  await db.auditExportRun.createMany({ data: [{ companyId }], skipDuplicates: true });
-  const r = await db.auditExportRun.updateMany({
-    where: { companyId, OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }] },
-    data: { leaseUntil: new Date(now.getTime() + ms), lastRunAt: now },
-  });
-  return r.count === 1;
+  return claimCompanyLease(getDb().auditExportRun, companyId, ms, now);
 }
 
 export async function releaseExportLease(companyId: string): Promise<void> {
-  await getDb().auditExportRun.updateMany({ where: { companyId }, data: { leaseUntil: null } });
+  await releaseCompanyLease(getDb().auditExportRun, companyId);
 }
 
 /** The rows after the cursor, oldest first (at, id). */

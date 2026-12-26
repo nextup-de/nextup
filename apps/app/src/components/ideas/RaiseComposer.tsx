@@ -4,7 +4,7 @@
 // and a toolbar along the bottom - the add-ons on the left (RaiseActions), dictation and send on the right.
 // Enter sends, Shift+Enter is a new line. While dictating the card becomes the voice mode: what was heard,
 // a level, Discard, Done and the time (useDictation.ts).
-// On a demo-stage company `fill` puts the demo script's next text in the field (features/ideas/demo-script).
+// On a demo-stage company `fill` puts the demo script's next text in the field (features/demo/idea-script).
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";

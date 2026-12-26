@@ -2,9 +2,8 @@
 // (and what a model would be told), and how the router's proposals fared. Every function checks
 // the admin cookie itself - they are also reached from a route handler, not only from a page.
 import { isAdmin } from "@/server/admin-auth";
-import { SEED } from "@/features/demo/seed";
-import { DEMO_GOALS } from "@/features/demo/structure";
-import { companyBrief, NO_KNOWLEDGE, rowsFromSeed, type Knowledge, type Profile } from "@/features/knowledge";
+import { sampleKnowledge } from "@/server/sample-company";
+import { companyBrief, NO_KNOWLEDGE, type Knowledge, type Profile } from "@/features/knowledge";
 import { decisionRows, type DecisionRow } from "@/features/admin/decisions";
 import type { Route } from "@/features/company/types";
 import { getDb, hasDatabase } from "@/lib/db/client";
@@ -27,8 +26,7 @@ export type KnowledgeView = { knowledge: Knowledge; profile: Profile | null; bri
 export async function knowledgeView(companyId: string | null): Promise<KnowledgeView> {
   if (!(await isAdmin())) return { knowledge: NO_KNOWLEDGE, profile: null, brief: "", source: "none" };
   if (!hasDatabase() || !companyId) {
-    let n = 0;
-    const knowledge = rowsFromSeed(SEED, DEMO_GOALS, () => "demo" + ++n);
+    const knowledge = sampleKnowledge();
     return { knowledge, profile: null, brief: companyBrief(knowledge, null), source: "demo" };
   }
   const [knowledge, profile] = await Promise.all([loadKnowledge(companyId), loadProfile(companyId)]);

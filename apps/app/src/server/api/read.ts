@@ -93,11 +93,9 @@ export async function listDecisions(slug: string, companyId: string, query: Quer
     }));
 }
 
-/** A project is hidden when the case it came from is private. */
+/** A project is hidden when any case it came from, or that joined it, is private. */
 function projectVisible(snap: Snap, sources: readonly string[]): boolean {
-  const first = sources[0];
-  const kase = first ? snap.state.cases.find((c) => c.id === first) : undefined;
-  return !(kase && isPrivate(kase));
+  return !snap.state.cases.some((c) => sources.includes(c.id) && isPrivate(c));
 }
 
 export async function listProjects(slug: string, companyId: string, query: Query): Promise<ApiV1ProjectList | null> {

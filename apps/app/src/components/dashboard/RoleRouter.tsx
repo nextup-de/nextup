@@ -9,7 +9,7 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ROLE_HOME, ROLES, type Role } from "@/config/roles";
-import { setPrefs } from "@/lib/demo-log";
+import { setPrefs } from "@/lib/browser-prefs";
 import { useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { PageSkeleton } from "./shared/PageSkeleton";
 

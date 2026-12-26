@@ -91,7 +91,7 @@ describe("GDP admin audit", () => {
     expect(all[0]).toMatchObject({ action: "audit.access.break_glass", actorKind: "break-glass", actorUserId: null, source: "console", changes: {} });
 
     // The stack-admin session does the rest.
-    cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "stack-admin");
+    cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "entra");
     expect(await setEntraTenantAction({}, form({ slug: "acme", tenantId: TENANT }))).toMatchObject({ saved: true });
     const issued = await issueLoginCodesAction({}, form({ slug: "acme", userId }));
     expect(issued.codes?.[0]?.code).toBeTruthy();
@@ -117,7 +117,7 @@ describe("GDP admin audit", () => {
   });
 
   it("a bulk action writes one row per person, and a selection with a stranger in it changes nobody", async () => {
-    cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "stack-admin");
+    cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "entra");
     const second = (await db.user.create({ data: { companyId: acme, name: "Lea Vogel", email: "lea.vogel@acme-gdp-k1.test", role: "member", dept: "", ini: "LV" } })).id;
     const many = (fields: Record<string, string>, ids: string[]) => {
       const f = form(fields);
@@ -143,7 +143,7 @@ describe("GDP admin audit", () => {
   });
 
   it("resetting second factors is all or nothing, and audited per person", async () => {
-    cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "stack-admin");
+    cookie = signAdmin(exp(), SECRET, "Kim Becker", false, "entra");
     const enrolled = (await db.user.create({ data: { companyId: acme, name: "Mo Enrolled", email: "mo@acme-gdp-k1.test", role: "manager", dept: "", ini: "ME", totpSecretSealed: "sealed", totpEnabledAt: new Date() } })).id;
     const never = (await db.user.create({ data: { companyId: acme, name: "Nia Never", email: "nia@acme-gdp-k1.test", role: "member", dept: "", ini: "NN" } })).id;
     const before = (await rows()).length;

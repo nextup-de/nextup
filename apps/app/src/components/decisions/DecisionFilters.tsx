@@ -3,7 +3,7 @@
 // "Filter". The form is still a GET form, so the address says what is filtered; a pick applies at once, the search on Enter.
 import { Fold } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
-import type { DecisionFilters as Filters } from "./DecisionLog";
+import type { DecisionFilters as Filters } from "@/features/cases/decision-log";
 import styles from "./DecisionLog.module.css";
 
 export function DecisionFilters({ filters, projectsOn }: { filters: Filters; projectsOn: boolean }) {

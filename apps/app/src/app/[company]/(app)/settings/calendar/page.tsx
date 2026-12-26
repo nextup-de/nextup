@@ -5,7 +5,7 @@ import { CalendarForm } from "@/components/settings/CalendarForm";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import type { CalendarSpec } from "@/features/clock";
 import { nextDaysOff } from "@/features/settings/calendar-view";
-import { SAMPLE_CALENDAR } from "@/features/settings/demo";
+import { SAMPLE_CALENDAR } from "@/server/sample-company";
 import { berlinDate } from "@/features/clock/calendar";
 import { holidaysOf } from "@/features/clock/holidays";
 import { getT } from "@/i18n/server";

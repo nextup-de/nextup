@@ -34,6 +34,7 @@ import { reportHealth } from "@/server/health-report";
 import { pullFlags } from "@/server/flags-sync";
 import { pullPlatformJobs } from "@/server/platform-jobs-sync";
 import { pullDemoLogins } from "@/server/demo-logins-sync";
+import { startLoop } from "@/server/loop";
 
 /** Send every ticket admin.sellux.ch does not have yet. A failure stays on the ticket and is retried. */
 async function forward(ops: Ops, company: { id: string; slug: string }): Promise<void> {
@@ -113,11 +114,10 @@ export function syncTickets(): Promise<void> {
   return running;
 }
 
-const globalForSync = globalThis as unknown as { __nextupTicketSync?: ReturnType<typeof setInterval> };
-
 /** Start the once-a-minute round. Idempotent (dev reloads this module). */
 export function startTicketSync(): void {
-  if (!opsConfig() || globalForSync.__nextupTicketSync) return;
+  if (!opsConfig()) return;
+  // Each part shares its own round in flight, so none waits for another.
   const round = () => {
     void pullFlags(); // feature flags from admin.sellux.ch (server/flags-sync.ts)
     void pullPlatformJobs(); // company create / stage / delete when admin asks (server/platform-jobs-sync.ts)
@@ -126,6 +126,5 @@ export function startTicketSync(): void {
     void reportHealth();
     void reportErrors();
   };
-  globalForSync.__nextupTicketSync = setInterval(round, 60_000);
-  round();
+  startLoop({ key: "__nextupTicketSync", everyMs: 60_000, round });
 }
