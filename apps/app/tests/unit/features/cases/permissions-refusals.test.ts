@@ -6,7 +6,7 @@ import type { CaseEvent, CaseEventType, EventPayload } from "@/features/cases/ev
 import { mayAppend, mayWrite, type Actor } from "@/features/cases/permissions";
 import { reduce, type ReduceSeed, type State } from "@/features/cases/reducer";
 import { PROBLEMS, PROMISE_DAYS, ROUTES } from "@/features/demo/seed";
-import type { Locale } from "@/i18n/locales";
+import type { Locale } from "@/i18n";
 
 const SEATS: SeatRow[] = [
   { id: "s_desk", roleId: "role_owner", label: "Desk", userId: "u_desk", sort: 1 },
@@ -19,7 +19,7 @@ const SEED: ReduceSeed = {
 let n = 0;
 const ev = (type: CaseEventType, by: string, target: string, payload: EventPayload = {}): CaseEvent =>
   ({ id: "rf" + n++, ts: 0, type, actor: by, actorUserId: by, target, payload, day: 0 });
-const raised = ev("case.raised", "u_raiser", "c_1", { kind: "idea", title: "Idea", body: "text", routeId: "r1", assignee: "Desk", toSeatId: "s_desk" });
+const raised = ev("case.raised", "u_raiser", "c_1", { kind: "idea", title: "Idea", body: "text", routeId: "r1", assignee: "Desk" });
 const yes = ev("case.decided", "u_desk", "c_1", { answer: "yes", projectId: "p_1", lead: "Lead", leadUserId: "u_lead", title: "Cart" });
 const step = ev("project.step.added", "u_lead", "p_1", { stepId: "s1", text: "Build one", to: "next" });
 const world = (...events: CaseEvent[]): State => reduce(SEED, { events, day: 2 });
