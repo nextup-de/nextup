@@ -3542,10 +3542,10 @@
   },
   "src/features/projects/permissions.ts": {
     "complexity": {
-      "count": 10
+      "count": 9
     },
     "max-len": {
-      "count": 16
+      "count": 7
     }
   },
   "src/features/projects/progress-view.ts": {
