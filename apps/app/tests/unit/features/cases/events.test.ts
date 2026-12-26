@@ -64,7 +64,7 @@ describe("REG events replay", () => {
 describe("REG append hooks", () => {
   const ctx = (type: AppEventType, payload: EventPayload, target: string | null): AppendCtx => ({
     companyId: "co1", viewer: { userId: "u1", role: "leader" }, type, target, payload,
-    state: { cases: [], projects: [] } as unknown as State, seed: {} as unknown as Seed, locale: "en",
+    state: { cases: [], projects: [], ideas: [] } as unknown as State, seed: {} as unknown as Seed, locale: "en",
   });
   const hooks = [prepareCaseAppend, prepareProjectAppend, prepareAgentAppend, prepareApprovalAppend, prepareOverloadAppend];
   it("each of the five hooks returns the payload it got, unchanged, for a case, a project and a core event", async () => {
