@@ -7,7 +7,8 @@ type Server = { mark: string; page: string } | "gone" | null;
 
 function tab({ readsMore = false } = {}) {
   const seen = { asked: 0, askedAll: 0, refreshed: 0, now: 0 };
-  const at: { server: Server; shown: { mark: string; page: string } | undefined; readsMore: boolean } = { server: { mark: "a", page: "p" }, shown: { mark: "a", page: "p" }, readsMore };
+  type At = { server: Server; shown: { mark: string; page: string } | undefined; readsMore: boolean };
+  const at: At = { server: { mark: "a", page: "p" }, shown: { mark: "a", page: "p" }, readsMore };
   const poll = changePoll({
     ask: async (all) => {
       seen.asked++;

@@ -20,5 +20,6 @@ export function activeUsers(companyId: string): Promise<{ id: string; name: stri
 
 /** The people of the company who have left, by id: an idea they raised by name says so. */
 export function leaversOf(companyId: string): Promise<{ id: string }[]> {
-  return memo("leavers", companyId, () => readAll((page) => getDb().user.findMany({ where: { companyId, active: false }, select: { id: true }, orderBy: { id: "asc" }, ...page }), byId));
+  const where = { companyId, active: false };
+  return memo("leavers", companyId, () => readAll((page) => getDb().user.findMany({ where, select: { id: true }, orderBy: { id: "asc" }, ...page }), byId));
 }
