@@ -1,11 +1,9 @@
 // Outbound to the Bot Framework: an app token by client credentials, and the activity post.
 import type { TeamsApp } from "@/features/teams/config";
+import { appTokenCache } from "@/server/connectors/app-token";
 
 const BOT_SCOPE = "https://api.botframework.com/.default";
-/** The token is renewed this long before it expires. */
-const EARLY_MS = 5 * 60 * 1000;
-
-const tokens = new Map<string, { token: string; renewAt: number }>();
+const tokens = appTokenCache();
 
 /** Forget the cached app token (tests). */
 export function resetAppToken(): void {
@@ -14,27 +12,12 @@ export function resetAppToken(): void {
 
 /** The bot's app token, cached until 5 minutes before it expires. `now` is in ms. */
 export async function appToken(app: TeamsApp, now: number = Date.now()): Promise<string> {
-  const cacheKey = `${app.tokenUrl}|${app.appId}`;
-  const hit = tokens.get(cacheKey);
-  if (hit && now < hit.renewAt) return hit.token;
-  const res = await fetch(app.tokenUrl, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: app.appId,
-      client_secret: app.password,
-      scope: BOT_SCOPE,
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new Error(`bot token endpoint ${res.status}`);
-  const body = (await res.json()) as { access_token?: unknown; expires_in?: unknown };
-  if (typeof body.access_token !== "string" || !body.access_token) throw new Error("bot token endpoint sent no access_token");
-  const seconds = typeof body.expires_in === "number" ? body.expires_in : Number(body.expires_in) || 3600;
-  tokens.set(cacheKey, { token: body.access_token, renewAt: now + seconds * 1000 - EARLY_MS });
-  return body.access_token;
+  const answer = await tokens.get(
+    { url: app.tokenUrl, clientId: app.appId, clientSecret: app.password, scope: BOT_SCOPE, timeoutMs: 10_000, fallbackSeconds: 3600 },
+    { now },
+  );
+  if (answer.ok) return answer.token;
+  throw new Error(answer.refused ? `bot token endpoint ${answer.refused.status}` : "bot token endpoint sent no access_token");
 }
 
 /** Post an activity into a conversation. `id` is the new activity's id, or null when the answer had none. */

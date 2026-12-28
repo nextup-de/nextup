@@ -13,14 +13,13 @@
 import { PUBLIC_CONTRACT_VERSION, type DirectoryEntry, type DirectoryPage, type DirectorySource } from "@nextup/contracts/public";
 import { tokenUrl, type EntraApp } from "@/features/auth/entra";
 import { trimmedOrNull } from "@/lib/utils/guards";
+import { appTokenCache } from "@/server/connectors/app-token";
+import { GRAPH, GRAPH_APP_SCOPE, graphFetch, GRAPH_HOST } from "@/server/connectors/graph";
 
-const GRAPH = "https://graph.microsoft.com/";
-const SCOPE = `${GRAPH}.default`;
-const EARLY_MS = 5 * 60_000;
 /** Per request, as for SuccessFactors: the sync loop waits for its round, so a call that hangs would hold up every company. */
 const TIMEOUT_MS = 30_000;
 const FIRST_PAGE =
-  `${GRAPH}v1.0/users/delta?$select=id,displayName,mail,userPrincipalName,department,jobTitle,employeeId,accountEnabled,manager`;
+  `${GRAPH}/users/delta?$select=id,displayName,mail,userPrincipalName,department,jobTitle,employeeId,accountEnabled,manager`;
 
 export type GraphDirectory = DirectorySource & {
   /** The deltaLink of the last finished round, or null before one finished: store it as the next cursor. */
@@ -88,28 +87,17 @@ async function fullSyncAsked(res: Response): Promise<boolean> {
 
 export function graphDirectory(opts: { tenantId: string; app: EntraApp; fetch?: typeof fetch }): GraphDirectory {
   const doFetch = opts.fetch ?? fetch;
-  let cached: { token: string; until: number } | null = null;
+  const tokens = appTokenCache();
   let stored: string | null = null;
 
   async function token(): Promise<string> {
-    if (cached && cached.until > Date.now()) return cached.token;
-    const res = await doFetch(tokenUrl(opts.tenantId), {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: opts.app.clientId,
-        client_secret: opts.app.clientSecret,
-        grant_type: "client_credentials",
-        scope: SCOPE,
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) throw await failure("Graph token request", res);
-    const body = (await res.json()) as { access_token?: unknown; expires_in?: unknown };
-    if (typeof body.access_token !== "string" || !body.access_token) throw new Error("Graph token request failed: no token");
-    const seconds = typeof body.expires_in === "number" ? body.expires_in : 0;
-    cached = { token: body.access_token, until: Date.now() + seconds * 1000 - EARLY_MS };
-    return cached.token;
+    const answer = await tokens.get(
+      { url: tokenUrl(opts.tenantId), clientId: opts.app.clientId, clientSecret: opts.app.clientSecret, scope: GRAPH_APP_SCOPE, timeoutMs: TIMEOUT_MS },
+      { fetch: doFetch },
+    );
+    if (answer.ok) return answer.token;
+    if (answer.refused) throw await failure("Graph token request", answer.refused);
+    throw new Error("Graph token request failed: no token");
   }
 
   return {
@@ -117,11 +105,9 @@ export function graphDirectory(opts: { tenantId: string; app: EntraApp; fetch?: 
     deltaLink: () => stored,
     async delta({ cursor }): Promise<DirectoryPage> {
       const url = cursor ?? FIRST_PAGE;
-      if (!url.startsWith(GRAPH)) throw new Error("Graph directory cursor refused: not a graph.microsoft.com URL");
-      const read = async (from: string) => {
-        const headers = { authorization: `Bearer ${await token()}`, accept: "application/json" };
-        return doFetch(from, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
-      };
+      if (!url.startsWith(GRAPH_HOST)) throw new Error("Graph directory cursor refused: not a graph.microsoft.com URL");
+      const read = async (from: string) =>
+        graphFetch(await token(), from, { headers: { accept: "application/json" }, timeoutMs: TIMEOUT_MS, fetch: doFetch });
       let res = await read(url);
       // Everyone is read again. Applying a page twice changes nothing, and nobody counts as gone for being absent.
       if (!res.ok && cursor !== null && (await fullSyncAsked(res))) {
