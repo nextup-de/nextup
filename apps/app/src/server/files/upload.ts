@@ -5,20 +5,19 @@
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
 import { rowOf, type FileRow } from "@/features/files/items";
 import { CHUNK_SIZE, SMALL } from "@/features/files/upload-limits";
+import { GRAPH, graphFailure, graphFetch, type GraphFailure, type GraphViewer } from "@/server/connectors/graph";
 import { graphAccessToken } from "@/server/connectors/graph-token";
 
-const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 30_000;
 export const SMALL_MAX = SMALL;
 export const CHUNK = CHUNK_SIZE; // a multiple of 320 KiB, as Graph asks
 
-type Viewer = { companyId: string; userId: string };
-type Failure = "not-connected" | "no-access" | "offline";
-export type UploadAnswer = { state: "ok"; row: FileRow } | { state: Failure };
-export type SessionAnswer = { state: "ok"; uploadUrl: string } | { state: Failure };
-export type ChunkAnswer = { state: "more"; next: number } | { state: "ok"; row: FileRow } | { state: Failure };
+export type UploadAnswer = { state: "ok"; row: FileRow } | { state: GraphFailure };
+export type SessionAnswer = { state: "ok"; uploadUrl: string } | { state: GraphFailure };
+export type ChunkAnswer = { state: "more"; next: number } | { state: "ok"; row: FileRow } | { state: GraphFailure };
 
-const failure = (status: number): Failure => (status === 401 ? "not-connected" : status === 403 || status === 404 || status === 409 || status === 423 ? "no-access" : "offline");
+/** A name that is taken (409) or a locked file (423) is no-access too. */
+const failure = (status: number): GraphFailure => (status === 409 || status === 423 ? "no-access" : graphFailure(status));
 const encode = (path: string) => path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
 const target = (shareId: string, path: string, name: string) => `${GRAPH}/shares/${encodeURIComponent(shareId)}/root:/${encode(path ? `${path}/${name}` : name)}`;
 
@@ -27,7 +26,7 @@ export const sessionUrlOk = (url: string): boolean => {
   try { const u = new URL(url); return u.protocol === "https:" && /(^|\.)(sharepoint\.com|sharepoint-df\.com|graph\.microsoft\.com)$/i.test(u.hostname); } catch { return false; }
 };
 
-async function withToken<T>(v: Viewer, what: string, go: (token: string) => Promise<T>, otherwise: T): Promise<T | { state: "not-connected" } | { state: "offline" }> {
+async function withToken<T>(v: GraphViewer, what: string, go: (token: string) => Promise<T>, otherwise: T): Promise<T | { state: "not-connected" } | { state: "offline" }> {
   const started = Date.now();
   try {
     const token = await graphAccessToken(v.companyId, v.userId);
@@ -42,11 +41,11 @@ async function withToken<T>(v: Viewer, what: string, go: (token: string) => Prom
 }
 
 /** One PUT for a file of up to 800 KB. */
-export async function uploadSmall(v: Viewer, shareId: string, path: string, name: string, bytes: Uint8Array): Promise<UploadAnswer> {
+export async function uploadSmall(v: GraphViewer, shareId: string, path: string, name: string, bytes: Uint8Array): Promise<UploadAnswer> {
   if (bytes.byteLength > SMALL_MAX) return { state: "no-access" };
   return withToken<UploadAnswer>(v, "upload", async (token) => {
-    const res = await fetch(`${target(shareId, path, name)}:/content?@microsoft.graph.conflictBehavior=rename`, {
-      method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": "application/octet-stream" }, body: bytes as BodyInit, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS),
+    const res = await graphFetch(token, `${target(shareId, path, name)}:/content?@microsoft.graph.conflictBehavior=rename`, {
+      method: "PUT", headers: { "content-type": "application/octet-stream" }, body: bytes as BodyInit, timeoutMs: TIMEOUT_MS,
     });
     if (!res.ok) return { state: failure(res.status) };
     const row = rowOf(await res.json());
@@ -55,11 +54,11 @@ export async function uploadSmall(v: Viewer, shareId: string, path: string, name
 }
 
 /** The upload session of a big file: the pre-signed URL the chunks go to. */
-export async function createSession(v: Viewer, shareId: string, path: string, name: string): Promise<SessionAnswer> {
+export async function createSession(v: GraphViewer, shareId: string, path: string, name: string): Promise<SessionAnswer> {
   return withToken<SessionAnswer>(v, "upload session", async (token) => {
-    const res = await fetch(`${target(shareId, path, name)}:/createUploadSession`, {
-      method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }), cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS),
+    const res = await graphFetch(token, `${target(shareId, path, name)}:/createUploadSession`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }), timeoutMs: TIMEOUT_MS,
     });
     if (!res.ok) return { state: failure(res.status) };
     const uploadUrl = ((await res.json()) as { uploadUrl?: unknown }).uploadUrl;

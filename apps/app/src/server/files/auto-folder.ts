@@ -17,11 +17,11 @@ import { FOLDER_ACTOR, folderName, folderTasks, type FolderTask } from "@/featur
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import { appendEventRow, loadLogAround } from "@/lib/db/events";
+import { appTokenCache } from "@/server/connectors/app-token";
+import { GRAPH, GRAPH_APP_SCOPE, graphFetch } from "@/server/connectors/graph";
 import { startLoop } from "@/server/loop";
 
-const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 15_000;
-const EARLY_MS = 5 * 60_000;
 const INTERVAL_MS = 5 * 60_000;
 const KICK_DELAY_MS = 2_000;
 const WINDOW_MS = 7 * 24 * 60 * 60_000;
@@ -44,22 +44,14 @@ export function folderConfig(env: Record<string, string | undefined> = process.e
   return { tenantId, clientId: app.clientId, clientSecret: app.clientSecret, root };
 }
 
-let cachedToken: { token: string; until: number } | null = null;
+const tokens = appTokenCache();
 
 async function appToken(c: Config): Promise<string | null> {
-  if (cachedToken && cachedToken.until > Date.now()) return cachedToken.token;
-  const res = await fetch(tokenUrl(c.tenantId), {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials", scope: "https://graph.microsoft.com/.default" }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!res.ok) { console.warn(`[folders] token request answered ${res.status}`); return null; }
-  const body = (await res.json()) as { access_token?: unknown; expires_in?: unknown };
-  if (typeof body.access_token !== "string" || !body.access_token) return null;
-  cachedToken = { token: body.access_token, until: Date.now() + (typeof body.expires_in === "number" ? body.expires_in : 0) * 1000 - EARLY_MS };
-  return cachedToken.token;
+  const { clientId, clientSecret } = c;
+  const answer = await tokens.get({ url: tokenUrl(c.tenantId), clientId, clientSecret, scope: GRAPH_APP_SCOPE, timeoutMs: TIMEOUT_MS });
+  if (answer.ok) return answer.token;
+  if (answer.refused) console.warn(`[folders] token request answered ${answer.refused.status}`);
+  return null;
 }
 
 const itemOf = (json: unknown): Item | null => {
@@ -71,13 +63,8 @@ const itemOf = (json: unknown): Item | null => {
 
 /** One Graph call as the app: the item it answers, null for 404, "conflict" for 409; anything else throws (status only). */
 async function graph(token: string, method: "GET" | "POST", url: string, body?: object): Promise<Item | null | "conflict"> {
-  const res = await fetch(url, {
-    method,
-    headers: { authorization: `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-    cache: "no-store",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const json = body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {};
+  const res = await graphFetch(token, url, { method, ...json, timeoutMs: TIMEOUT_MS });
   if (res.status === 404) return null;
   if (res.status === 409) return "conflict";
   if (!res.ok) throw new Error(`Graph ${method} answered ${res.status}`);
