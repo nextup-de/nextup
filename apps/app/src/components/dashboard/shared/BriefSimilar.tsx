@@ -1,5 +1,5 @@
 import type { IdeaBrief } from "@/features/ideas/brief";
-import type { BriefListStyles } from "./briefListStyles";
+import type { BriefListStyles } from "./briefStyles";
 
 type Similar = IdeaBrief["similar"][number];
 

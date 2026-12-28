@@ -134,6 +134,7 @@
 .kv { display: grid; grid-template-columns: 120px minmax(0,1fr); padding: 0 var(--nh-sp-16); background: var(--nh-surface); border-radius: var(--radius-sm, 12px); }
 .kv > * { padding: var(--nh-sp-12) 0; border-top: 0.5px solid var(--nh-line-2); }
 .kv > :nth-child(-n+2) { border-top: 0; }
+dl.kv, .kv > dd { margin: 0; }
 .kv > .factLabel { padding-right: var(--nh-sp-14); }
 @media (max-width: 760px) { .kv { grid-template-columns: 96px minmax(0,1fr); } } /* a phone keeps the values wide */
 .list { margin: 0; padding: 0 var(--nh-sp-16); list-style: none; background: var(--nh-surface); border-radius: var(--radius-sm, 12px); display: flex; flex-direction: column; }
@@ -201,6 +202,7 @@
 .c:hover { color: var(--nh-brand); }
 .citeDark { margin-left: var(--nh-sp-4); font-size: var(--nh-fs-xs); font-weight: 600; color: var(--nh-mute); text-decoration: none; vertical-align: super; line-height: 0; }
 .citeDark:hover { color: var(--nh-ink); }
+.split { display: contents; } /* what pulls a score up and what holds it back are two sections */
 .barsBox { display: flex; flex-direction: column; gap: var(--nh-sp-10); padding: var(--nh-sp-14) var(--nh-sp-16); background: var(--nh-surface); border-radius: var(--radius-sm, 12px); }
 .barRow { display: grid; grid-template-columns: minmax(0,140px) minmax(0,1fr) 64px; align-items: center; gap: var(--nh-sp-12); }
 .barLabel { font-size: var(--nh-fs-sm); font-weight: 500; color: var(--nh-ink); }
