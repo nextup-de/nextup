@@ -29,6 +29,6 @@
 .empty { margin: 0; color: var(--nh-mute); }
 @media (max-width: 760px) {
   .body { grid-template-columns: minmax(0, 1fr); }
-  .kinds { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .kinds.kinds { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .kind { width: auto; }
 }

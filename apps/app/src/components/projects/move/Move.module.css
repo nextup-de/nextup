@@ -20,7 +20,7 @@
 .quiet:hover { color: var(--nh-ink); }
 .latest { composes: quoted from "../../ui/shared.module.css"; }
 @media (max-width: 760px) {
-  .form, .sheet { max-width: none; }
+  .form.form, .sheet.sheet { max-width: none; }
   .short { width: 100%; }
 }
 /* A folded line's answer stands while it is closed; open, the body says it (DESIGN_RULES §9). */

@@ -75,7 +75,7 @@
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .scrim { padding: var(--nh-sp-12); }
+  .scrim.scrim { padding: var(--nh-sp-12); }
   .head { flex-wrap: wrap; gap: var(--nh-sp-8); padding: var(--nh-sp-12); }
   .head h2 { width: calc(100% - 48px); }
   .close { position: absolute; right: 24px; top: 24px; }

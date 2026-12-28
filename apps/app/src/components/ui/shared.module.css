@@ -1,5 +1,6 @@
 /* The looks that more than one screen draws. A style file takes one with `composes: name from "…/ui/shared.module.css"` and adds
-   only what is its own; a class there that only repeats these lines is one too many. */
+   only what is its own; a class there that only repeats these lines is one too many. This file may load after the one that takes from
+   it, so a rule that changes a line taken from here names its class twice: `.scrim.scrim { padding: 0; }`. */
 
 /* Pages and panels */
 .page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; min-width: 0; }

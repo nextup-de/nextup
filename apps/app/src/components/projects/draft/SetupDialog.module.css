@@ -39,7 +39,7 @@
 .quiet { border: 0; background: none; color: var(--nh-mute); font: inherit; cursor: pointer; }
 .dialog button:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .scrim { padding: 0; align-items: flex-end; bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
+  .scrim.scrim { padding: 0; align-items: flex-end; bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
   .dialog { border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0; }
   .body { padding: var(--nh-sp-20) var(--nh-sp-16); }
   .head, .foot { padding: var(--nh-sp-14) var(--nh-sp-16); }
