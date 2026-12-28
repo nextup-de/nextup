@@ -5,7 +5,7 @@
 // It covers what loadLogFor sends (viewer-log.ts) and nothing else: the cases the viewer may open (their CaseView rows,
 // written anew after each event on the case or on its project), the events of drafts a provisional yes opened on them,
 // the events everybody gets (idea.* and those without a target), and the viewer's own notices. Roles, settings and
-// what only time changes are not in it; the tab's slow full refresh brings those (useAccessAndRefresh.ts).
+// what only time changes are not in it; the page stamp says when those changed (server/shell-data.ts), which a tab asks for every minute.
 import { createHmac } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { getDb } from "./client";
