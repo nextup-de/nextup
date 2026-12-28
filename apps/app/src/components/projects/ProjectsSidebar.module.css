@@ -57,7 +57,7 @@
 .row[data-project][aria-current="page"] { font-weight: 400; }
 
 /* Layer 2: back, the project's head, its pages. */
-.back { composes: row; color: var(--nh-mute); min-height: 30px; }
+.back { composes: row from "../shell/AreaFrame.module.css"; composes: row; color: var(--nh-mute); min-height: 30px; }
 .back .slot { color: var(--nh-mute); }
 .head { display: flex; align-items: flex-start; gap: var(--nh-sp-10); padding: var(--nh-sp-8) var(--nh-sp-8) var(--nh-sp-12); }
 .headSlot { flex: none; width: 16px; height: 20px; display: flex; align-items: center; justify-content: center; }
