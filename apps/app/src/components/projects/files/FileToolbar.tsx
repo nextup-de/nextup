@@ -6,6 +6,7 @@ import { useT } from "@/i18n/client";
 import { BreadcrumbTrail } from "./Breadcrumb";
 import type { FilesPartProps, ViewMode } from "./types";
 import styles from "@/components/files/List.module.css";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 const VIEW_KEY = "nh.filesView";
 const LIST_ICON = (
@@ -89,12 +90,7 @@ export function FileToolbar({ state, actions }: FilesPartProps) {
       if (saved === "list" || saved === "grid") setView(saved);
     } catch { /* storage off: the list */ }
   }, [setView]);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
+  usePressOutside(open, wrap, () => setOpen(false), "pointerdown");
 
   const chooseView = (view: ViewMode) => {
     actions.setView(view);

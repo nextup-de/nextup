@@ -19,6 +19,7 @@ import { ideaStats, loadPublishThreshold } from "@/lib/db/ideas";
 import { inventoryCounts } from "@/server/read-models/inventory";
 import { dataInventory, documentsByClass, type ClassRow, type InventoryFacts, type KnowledgeFrom, type SourceCard } from "@/features/admin/data";
 import { DEFAULT_CEILING, type Level } from "@/features/assist/classify";
+import { DAY_MS } from "@/lib/utils/time";
 
 export type KnowledgeView = { knowledge: Knowledge; profile: Profile | null; brief: string; source: "tables" | "demo" | "none" };
 
@@ -114,7 +115,7 @@ export type AssistantView = {
 /** The raise-page assistant for one company: its switches, 30 days of counts, the documents it may search. */
 export async function assistantView(companyId: string | null): Promise<AssistantView> {
   if (!(await isAdmin()) || !hasDatabase() || !companyId) return null;
-  const since = new Date(Date.now() - 30 * 86_400_000);
+  const since = new Date(Date.now() - 30 * DAY_MS);
   const company = await getDb().company.findUnique({ where: { id: companyId }, select: { stage: true } });
   const [settings, stats, documents, ai, budget] = await Promise.all([
     loadAssistSettings(companyId), assistStats(companyId, since), listDocuments(companyId), loadAiSettings(companyId, company?.stage ?? "demo"), loadAiBudget(companyId),

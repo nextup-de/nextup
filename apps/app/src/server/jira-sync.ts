@@ -29,6 +29,7 @@ import { openJira, type ClosedJira } from "@/server/jira/connection";
 import { runRound, type RoundStore } from "@/server/jira/round";
 import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
+import { errorText } from "@/lib/utils/errors";
 
 /** A round that dies without releasing loses its lease after this. Longer than any round should take. */
 const LEASE_MS = 5 * 60_000;
@@ -104,7 +105,7 @@ export async function syncCompany(company: { id: string; slug: string }, now = n
       // The round got through, but something in it was refused: the admin sees the first reason.
       if (r.warnings.length) await recordRun(company.id, JIRA, { error: r.warnings[0] });
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
+      const why = errorText(e);
       if (e instanceof JiraError && e.status === 429) backoffUntil.set(company.id, now.getTime() + (e.retryAfterMs ?? 60_000));
       console.warn(`[jira] ${company.slug}: ${why}`);
       await recordRun(company.id, JIRA, { error: why }).catch(() => undefined);
@@ -124,7 +125,7 @@ async function syncJira(): Promise<void> {
     enabled = new Map(companies.map((c) => [c.slug, c]));
     await Promise.all(companies.map((c) => syncCompany(c)));
   } catch (e) {
-    console.warn(`[jira] sync: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[jira] sync: ${errorText(e)}`);
   }
 }
 

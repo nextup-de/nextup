@@ -11,6 +11,7 @@ import { singleCompany } from "@/features/tenant/urls";
 import { markErrorsFailed, markErrorsSent, pendingErrorGroups } from "@/lib/db/errors";
 import { flushErrors } from "@/server/errors";
 import { call, opsConfig } from "@/server/ops";
+import { errorText } from "@/lib/utils/errors";
 
 const g = globalThis as unknown as { __nextupErrorsReport?: Promise<void> | null; __nextupErrorsNotBefore?: number };
 
@@ -36,7 +37,7 @@ export function reportErrors(): Promise<void> {
       ErrorBatchAccepted.parse(await res.json());
       await markErrorsSent(rows, new Date());
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
+      const why = errorText(e);
       console.warn(`[errors] ${slug} not sent: ${why}`);
       if (fingerprints.length > 0) await markErrorsFailed(fingerprints, why).catch(() => {});
     } finally {

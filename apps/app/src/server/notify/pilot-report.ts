@@ -15,6 +15,7 @@ import type { OutboxDraft } from "@/features/notify/types";
 import { pilotWeek } from "@/server/read-models/pilot-week";
 import { companyBaseUrl } from "@/server/case-notice";
 import { DIGEST_HOUR } from "./digest";
+import { errorText } from "@/lib/utils/errors";
 
 /** One pass over every non-demo company (or only the one with this slug). Returns how many rows were written. */
 export async function runPilotReports(now: Date = new Date(), only?: string): Promise<number> {
@@ -93,4 +94,4 @@ export async function runPilotReports(now: Date = new Date(), only?: string): Pr
 }
 
 const warn = (slug: string, now: Date, e: unknown): void =>
-  console.warn(`[notify] pilot report ${slug} ${berlinDate(now)}: ${e instanceof Error ? e.message : String(e)}`);
+  console.warn(`[notify] pilot report ${slug} ${berlinDate(now)}: ${errorText(e)}`);

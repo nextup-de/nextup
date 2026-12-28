@@ -6,6 +6,7 @@ import { recordAudit, type AuditEntry } from "@/server/audit/record";
 
 export type { Tx } from "@/lib/db/org-edit";
 import type { Tx } from "@/lib/db/org-edit";
+import { errorText } from "@/lib/utils/errors";
 export type Audited<T> = { ok: true; value: T } | { ok: false };
 
 /** Marks a failure of the audit write itself, so a failure of the change keeps throwing as before. */
@@ -28,7 +29,7 @@ export async function audited<T>(
         try {
           await recordAudit(companyId, e, tx);
         } catch (err) {
-          console.error(`[audit] ${e.action} not written: ${err instanceof Error ? err.message : String(err)}`);
+          console.error(`[audit] ${e.action} not written: ${errorText(err)}`);
           throw new AuditWriteFailed();
         }
       }

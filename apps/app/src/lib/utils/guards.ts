@@ -34,3 +34,9 @@ export const trimmedOr = (v: unknown, fallback: string): string => (typeof v ===
 
 /** The trimmed value cut to its first `max` UTF-16 units; "" when it is not a string. */
 export const trimmedUpTo = (v: unknown, max: number): string => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** Something, an @, something with a dot in it. Whether mail arrives there is another question. */
+export const isEmail = (v: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+/** An http or https address without a space. */
+export const isWebUrl = (v: unknown): v is string => typeof v === "string" && /^https?:\/\/\S+$/i.test(v);

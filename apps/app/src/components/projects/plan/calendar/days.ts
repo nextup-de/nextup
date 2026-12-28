@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** The day number <-> ISO date mapping of the company's clock (the same one CreateStepDialog uses). */
 export function useDayMap() {
@@ -21,7 +22,7 @@ export function useDayMap() {
         return day >= 1 && dateOfWorkday(day, calendar) === date ? day : null;
       }
       const todayIso = dateOf(S.day)!;
-      return S.day + Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${todayIso}T12:00:00Z`)) / 86_400_000);
+      return S.day + Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${todayIso}T12:00:00Z`)) / DAY_MS);
     };
     return { dateOf, dayOf, workdays: calendar !== null, today: dateOf(S.day) ?? "" };
   }, [seed.clock, S.day]);

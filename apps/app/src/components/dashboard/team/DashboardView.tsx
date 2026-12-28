@@ -35,6 +35,7 @@ import { CaseChats } from "./CaseChats";
 import { OpenCase } from "./OpenCase";
 import { DashboardMenus } from "./DashboardMenus";
 import { DashboardRow } from "./DashboardRow";
+import { useEscape } from "@/components/ui/dismiss";
 
 // A person's card, pinned under whatever was pressed and kept inside the window: their name and the
 // seats they hold, and a link to their page when the viewer may open it (no counts, no contact
@@ -44,11 +45,10 @@ type Profile = { userId: string; name: string; x: number; y: number };
 function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: () => void; sheet: boolean }) {
   const { href, tenant, seed } = useWorkspace();
   const t = useT();
+  useEscape(true, onClose, true);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
-    window.addEventListener("keydown", onKey, true);
     window.addEventListener("scroll", onClose, true);
-    return () => { window.removeEventListener("keydown", onKey, true); window.removeEventListener("scroll", onClose, true); };
+    return () => window.removeEventListener("scroll", onClose, true);
   }, [onClose]);
   const { name, userId } = profile;
   const seats = seed.seats.filter((x) => x.userId === userId).map((x) => seed.roles?.find((r) => r.id === x.roleId)?.title ?? "").filter(Boolean);

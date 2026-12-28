@@ -6,6 +6,7 @@ import { useT } from "@/i18n/client";
 import type { SendVia } from "./ChannelPicker";
 import type { OverviewChatsProps } from "./OverviewChats";
 import { lineOf } from "./chatLine";
+import { useEscape } from "@/components/ui/dismiss";
 
 export function useChats(p: OverviewChatsProps) {
   const t = useT();
@@ -18,12 +19,7 @@ export function useChats(p: OverviewChatsProps) {
   const closeList = () => setList(false);
 
   // Escape closes the switcher before the page hears it (which would close the case).
-  useEffect(() => {
-    if (!list) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setList(false); } };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [list]);
+  useEscape(list, () => setList(false), true);
 
   useEffect(() => { const b = bodyRef.current; if (b) b.scrollTop = b.scrollHeight; }, [p.entries.length, thread]);
 

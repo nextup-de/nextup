@@ -1,10 +1,11 @@
 "use client";
 // The dev panel's own state (DevPanel.tsx): which of its two pages is open, the "Set as default" outcome, whether
 // the raise page can be filled, and the click outside that closes it.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useDemoTools, useShell, useShellState } from "@/components/workspace/contexts";
 import { DOTS_DEFAULT } from "@/features/design/dots";
 import { hasDevFill, subscribeDevFill } from "./devFill";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 export function useDevPanel() {
   const { setDev } = useShell();
@@ -18,12 +19,7 @@ export function useDevPanel() {
   const canFill = useSyncExternalStore(subscribeDevFill, hasDevFill, () => false); // the raise page's start view is open
 
   // A click outside the panel closes it.
-  useEffect(() => {
-    if (!dev) return;
-    const onDown = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setDev(false); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [dev, setDev]);
+  usePressOutside(dev, box, () => setDev(false));
 
   return { page, setPage, saved, setSaved, canSave, isDefault, box, canFill };
 }

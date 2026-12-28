@@ -3,8 +3,8 @@
 // source, and a pseudonymised person has nothing left to correct. The database write is in
 // src/server/actions/members.ts.
 import type { MessageKey } from "@/i18n";
+import { isEmail } from "@/lib/utils/guards";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The longest name a member can have, after trimming. */
 const MEMBER_NAME_MAX = 120;
@@ -26,7 +26,7 @@ export function memberEditProblem(input: { name: string; email: string }, user: 
   if (name.length < 1) return "settings.memberEditNameRequired";
   if (name.length > MEMBER_NAME_MAX) return "settings.memberEditNameLong";
   const email = input.email.trim();
-  if (email !== "" && !EMAIL.test(email)) return "settings.memberEditEmailInvalid";
+  if (email !== "" && !isEmail(email)) return "settings.memberEditEmailInvalid";
   if (email !== "" && emailTaken) return "settings.memberEditEmailTaken";
   return null;
 }

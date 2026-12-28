@@ -11,6 +11,7 @@ import { useT } from "@/i18n/client";
 import { stopProjectAction } from "@/server/actions/project-stop";
 import { useRights } from "../parts";
 import styles from "./Result.module.css";
+import { errorText } from "@/lib/utils/errors";
 
 const newRequestId = (): string => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "r" + Math.random().toString(36).slice(2) + Date.now().toString(36));
 
@@ -52,7 +53,7 @@ export function StopChoice({ p, stop, onClose }: { p: ReducedProject; stop: NonN
       }
       close();
     } catch (e) {
-      setError(t("projectResult.stopFailed", { error: e instanceof Error ? e.message : String(e) }));
+      setError(t("projectResult.stopFailed", { error: errorText(e) }));
     } finally {
       setBusy(false);
     }

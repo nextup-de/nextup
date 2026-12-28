@@ -5,7 +5,8 @@ import { jiraIssueUrl, REMOVED_LABEL } from "@/features/integrations/jira/settin
 import { pickTransition, sameState } from "@/features/integrations/jira/status";
 import { JiraError, type Job } from "@/features/integrations/jira/types";
 import type { ReducedProject, StepColumn } from "@/features/projects/types";
-import { append, endsRound, errorText, Refused, type Round } from "./round-shared";
+import { errorText } from "@/lib/utils/errors";
+import { append, endsRound, Refused, type Round } from "./round-shared";
 
 const quote = (s: string) => `"${s.replace(/["\\]/g, "")}"`;
 

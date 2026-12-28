@@ -5,6 +5,7 @@ import { toStepAdded, validStep, type CreateStepInput, type StepAddedPayload } f
 import { stepKey } from "./list-view";
 import type { ReducedProject, Step, StepColumn } from "./types";
 import { ellipsizeTrimmed } from "@/lib/utils/text";
+import { DAY_MS } from "@/lib/utils/time";
 
 export type CalendarScale = "month" | "week";
 export type CalendarOptions = {
@@ -23,7 +24,6 @@ export type CalendarOptions = {
 type CalendarChip = { stepId: string; key: string; title: string; column: StepColumn; late: boolean; done: boolean };
 export type CalendarCell = { date: string; day: number | null; inPeriod: boolean; today: boolean; chips: CalendarChip[] };
 
-const MS = 86_400_000;
 const toMs = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
 const toIso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const weekday = (iso: string) => (new Date(toMs(iso)).getUTCDay() + 6) % 7; // Monday = 0
@@ -37,7 +37,7 @@ export function calendarWeeks(p: Pick<ReducedProject, "steps">, o: CalendarOptio
   const anchor = toMs(o.month);
   const first = o.scale === "month" ? toMs(o.month.slice(0, 8) + "01") : anchor;
   const last = o.scale === "month" ? toMs(toIso(Date.UTC(new Date(first).getUTCFullYear(), new Date(first).getUTCMonth() + 1, 0, 12))) : anchor;
-  const start = first - weekday(toIso(first)) * MS;
+  const start = first - weekday(toIso(first)) * DAY_MS;
   const month = o.month.slice(0, 7);
   const byDate = new Map<string, CalendarChip[]>();
   for (const step of p.steps) {
@@ -49,10 +49,10 @@ export function calendarWeeks(p: Pick<ReducedProject, "steps">, o: CalendarOptio
     byDate.set(date, [...(byDate.get(date) ?? []), chip]);
   }
   const weeks: CalendarCell[][] = [];
-  for (let ms = start; ms <= last; ms += 7 * MS) {
+  for (let ms = start; ms <= last; ms += 7 * DAY_MS) {
     const cells: CalendarCell[] = [];
     for (let d = 0; d < (o.workdays ? 5 : 7); d++) {
-      const date = toIso(ms + d * MS);
+      const date = toIso(ms + d * DAY_MS);
       const day = o.dayOf(date);
       const inPeriod = o.scale === "week" || date.startsWith(month);
       cells.push({ date, day, inPeriod, today: day !== null && day === o.day, chips: byDate.get(date) ?? [] });
@@ -83,7 +83,7 @@ export function quickAdd(day: number | null, title: string, ids: (prefix: "s") =
 
 /** The first of the month (or the week's Monday) n periods away, as an ISO date. */
 export function shiftPeriod(date: string, scale: CalendarScale, by: number): string {
-  if (scale === "week") return toIso(toMs(date) + by * 7 * MS);
+  if (scale === "week") return toIso(toMs(date) + by * 7 * DAY_MS);
   const d = new Date(toMs(date));
   return toIso(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + by, 1, 12));
 }

@@ -3,8 +3,8 @@
 import type { CalendarSpec } from "@/features/clock";
 import { berlinDate, workdayOf } from "@/features/clock/calendar";
 import type { Period } from "@/features/metrics/types";
+import { DAY_MS } from "@/lib/utils/time";
 
-const DAY_MS = 86_400_000;
 const dayNumber = (iso: string): number => {
   const [y, m, d] = iso.split("-").map(Number);
   return Date.UTC(y, m - 1, d) / DAY_MS;

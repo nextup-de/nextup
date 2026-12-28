@@ -3,13 +3,14 @@
 // and the period and unit - in the address when the numbers come from the server, else here; the numbers
 // themselves, built here from the browser's own log when there is no server copy.
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { dashboardFromInput, tileViews } from "@/features/metrics/dashboard";
 import { ledgerInputFromState } from "@/features/metrics/from-state";
 import type { DashboardData, TileId } from "@/features/metrics/types";
 import { useT } from "@/i18n/client";
 import type { Kind, Menu } from "./boardKeys";
+import { useEscape } from "@/components/ui/dismiss";
 
 export function useDashboardBoard(fromServer: DashboardData | null, servedKind: Kind, servedUnit: string | null) {
   const { S, log, seed, ready, sampleData } = useWorkspace();
@@ -34,11 +35,7 @@ export function useDashboardBoard(fromServer: DashboardData | null, servedKind: 
     return dashboardFromInput(ledgerInputFromState(S, log, seed, S.day, true), localKind, localUnit, null, false);
   }, [served, ready, S, log, seed, localKind, localUnit]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(null); setMenu(null); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useEscape(true, () => { setOpen(null); setMenu(null); });
 
   const tiles = useMemo(() => (data ? tileViews(data, t) : []), [data, t]);
 

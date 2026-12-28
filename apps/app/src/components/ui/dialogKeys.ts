@@ -1,6 +1,6 @@
 "use client";
 // The keyboard inside a modal dialog: Tab stays in it, Escape is the dialog's, and the focus goes back where it came from.
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useEffectEvent, useState, type RefObject } from "react";
 
 /** What Tab stops at in a dialog. */
 const FOCUSABLE = [
@@ -21,25 +21,36 @@ export function keepTabInside(e: TabKey, panel: HTMLElement | null): void {
   wrapTo?.focus();
 }
 
+/** The dialogs that are open, the last one opened on top. Only that one hears the keyboard. */
+const open: object[] = [];
+
 /**
- * For a dialog that is mounted while it is open: takes the focus, listens on the document (so Escape works wherever the
- * focus is), and gives the focus back when it goes. A dialog inside another layer that also closes on Escape handles its
- * keys on its own element instead and uses only keepTabInside (steps/panel/useStepPanel.ts).
+ * For a dialog that is mounted while it is open (components/ui/DialogPanel.tsx is one): takes the focus unless a field of its own
+ * has it (autoFocus), listens on the document (so Escape works wherever the focus is), and gives the focus back when it goes.
+ * `first`: for a dialog over a page that closes on Escape itself; the page does not hear the key. A dialog inside another layer
+ * that also closes on Escape handles its keys on its own element instead and uses only keepTabInside (steps/panel/useStepPanel.ts).
  */
-export function useDialogKeys(panel: RefObject<HTMLElement | null>, onEscape: (e: KeyboardEvent) => void): void {
-  const escape = useRef(onEscape);
-  useEffect(() => { escape.current = onEscape; });
+export function useDialogKeys(panel: RefObject<HTMLElement | null>, onEscape: (e: KeyboardEvent) => void, first = false): void {
+  // Read before the dialog is drawn: a field with autoFocus takes the focus before any effect runs.
+  const [before] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      if (first) e.stopImmediatePropagation();
+      onEscape(e);
+    }
+    keepTabInside(e, panel.current);
+  });
   useEffect(() => {
-    const before = document.activeElement;
-    panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") escape.current(e);
-      keepTabInside(e, panel.current);
-    };
-    document.addEventListener("keydown", onKey);
+    const me = {};
+    open.push(me);
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
+    const listen = (e: KeyboardEvent) => { if (open.at(-1) === me) onKey(e); };
+    const at: Pick<Document, "addEventListener" | "removeEventListener"> = first ? window : document;
+    at.addEventListener("keydown", listen, first);
     return () => {
-      document.removeEventListener("keydown", onKey);
+      open.splice(open.indexOf(me), 1);
+      at.removeEventListener("keydown", listen, first);
       if (before instanceof HTMLElement) before.focus();
     };
-  }, [panel]);
+  }, [panel, before, first]);
 }

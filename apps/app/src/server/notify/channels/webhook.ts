@@ -14,6 +14,7 @@ import {
 import { subscriptionsOf } from "@/lib/db/webhooks";
 import { OutboundRefused, outboundRequest } from "@/lib/outbound";
 import { signatureHeader } from "../sign";
+import { errorText } from "@/lib/utils/errors";
 
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
@@ -65,7 +66,7 @@ export const webhookChannel: NotifyChannel = {
       return fail(`the receiver answered ${res.status}`, retryableStatus(res.status));
     } catch (e) {
       if (e instanceof OutboundRefused) return fail(`the receiver's address is not public: ${e.message}`, false);
-      return fail(`the receiver was not reached: ${e instanceof Error ? e.message : String(e)}`, true);
+      return fail(`the receiver was not reached: ${errorText(e)}`, true);
     }
   },
 };

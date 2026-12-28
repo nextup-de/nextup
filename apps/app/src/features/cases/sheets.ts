@@ -16,6 +16,7 @@ import {
   CHANGE_IF_MAX, NO_CATEGORIES, NOT_NOW_MAX_IN_ROW, PASS_LIMIT, PASS_REASON_MIN, REASON_MAX, REVISIT_MAX_AHEAD, passDueDay, revisitAllowed, revisitRequired,
   type NoCategory,
 } from "./no";
+import { DAY_MS } from "@/lib/utils/time";
 
 // ── the No sheet ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -103,7 +104,7 @@ export function dayOfDate(iso: string, clock: ClockSpec, todayDate: Date, todayD
   if (at.toISOString().slice(0, 10) !== iso) return null;
   if (clock.mode === "workdays") return isWorkday(iso, clock.calendar) ? workdayOf(at, clock.calendar) : null;
   const start = Date.UTC(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate(), 12);
-  return todayDay + Math.round((at.getTime() - start) / 864e5);
+  return todayDay + Math.round((at.getTime() - start) / DAY_MS);
 }
 
 // ── the Pass sheet ────────────────────────────────────────────────────────────────────────────────────────────

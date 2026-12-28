@@ -8,6 +8,7 @@ import { useT } from "@/i18n/client";
 import { useFilesSource } from "./source";
 import type { FilesPartProps } from "./types";
 import styles from "./Menu.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 const TOAST_MS = 10_000;
 
@@ -44,8 +45,7 @@ export function DeleteDialog({ state, actions }: FilesPartProps) {
 
   return <div data-testid="files-delete-dialog">
     {row && <div className={styles.scrim}>
-      <div className={styles.dialog} role="alertdialog" aria-modal="true" aria-labelledby="files-delete-title" aria-describedby="files-delete-body" aria-busy={busy}
-        onKeyDown={(e) => { if (e.key === "Escape" && !busy) actions.closeDialog(); }}>
+      <DialogPanel className={styles.dialog} role="alertdialog" onEscape={() => { if (!busy) actions.closeDialog(); }} aria-labelledby="files-delete-title" aria-describedby="files-delete-body" aria-busy={busy}>
         <h2 id="files-delete-title">{t("projectFiles.deleteTitle", { name: row.name })}</h2>
         <p id="files-delete-body">{t("projectFiles.deleteBody")}</p>
         {linkedSteps(row, state.p).length > 0 && <p className={styles.note}>{t("projectFiles.deleteLinkedNote", { steps: linkedSteps(row, state.p).map((s) => s.key).join(", ") })}</p>}
@@ -54,7 +54,7 @@ export function DeleteDialog({ state, actions }: FilesPartProps) {
           <button type="button" className="nh-btn" autoFocus disabled={busy} onClick={actions.closeDialog}>{t("projectFiles.keepIt")}</button>
           <button type="button" className={`nh-btn ${styles.danger}`} disabled={busy} aria-busy={busy || undefined} onClick={() => void confirm()}>{busy ? t("projectFiles.deleting") : t("projectFiles.delete")}</button>
         </div>
-      </div>
+      </DialogPanel>
     </div>}
     {done && <div className={styles.toast} role="status">
       <span>{done}</span>

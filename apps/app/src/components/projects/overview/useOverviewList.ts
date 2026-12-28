@@ -13,6 +13,7 @@ import { usePhone } from "@/lib/use-media";
 import { isTyping } from "@/lib/utils/dom";
 import { useOverviewPrefs } from "./overviewListPrefs";
 import type { Pop, RowCtx } from "./rowCtx";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 type View = "list" | "grid";
 
@@ -44,12 +45,7 @@ export function useOverviewList(items: OverviewItem[]) {
     return () => window.removeEventListener("keydown", onKey);
   }, [pop, q]);
   // A click outside an open menu or popover closes it.
-  useEffect(() => {
-    if (!pop) return;
-    const onDown = (e: MouseEvent) => { if (!(e.target instanceof Element) || !e.target.closest("[data-pop]")) setPop(null); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [pop]);
+  usePressOutside(pop !== null, "[data-pop]", () => setPop(null));
 
   const setShow = (next: Show) => {
     const p = new URLSearchParams(params.toString());
