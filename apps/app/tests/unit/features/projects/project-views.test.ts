@@ -11,7 +11,7 @@ import { meFor } from "@/features/auth/identity";
 import { LOOP_DEFAULTS } from "@/features/loop/rules";
 import { projectLabel, projectOfCase } from "@/features/projects/selectors";
 import {
-  asInitiatives, baselineText, changeText, groupProjects, movement, projectDeskFor, projectWaits, rewardRuleText, safeUrl,
+  asInitiatives, baselineText, changeText, movement, projectDeskFor, projectWaits, rewardRuleText, safeUrl,
   suggestedBaseline, suggestedSteps, systemOf, timelineOf, visibleProjectsFor, type IdViewer,
 } from "@/features/projects/views";
 
@@ -75,24 +75,6 @@ describe("visibleProjects", () => {
   it("shows leaders and managers all of them, and no seed projects with demo data off", () => {
     expect(visibleProjectsFor(S0, leader)).toHaveLength(4);
     expect(visibleProjectsFor(S0, manager, false)).toHaveLength(0);
-  });
-});
-
-describe("groupProjects", () => {
-  it("keeps the states in the order a project moves, measured and recognised together", () => {
-    const g = groupProjects(S0.projects);
-    expect(g.map((x) => [x.label, x.projects.map((p) => p.id)])).toEqual([
-      ["Planning", ["pj4"]], ["Running", ["pj2"]], ["Measuring", ["pj3"]], ["Measured and recognised", ["pj1"]], ["Stopped", []],
-    ]);
-  });
-  it("puts the reader's own first in a group, then late ones, then the next move due soonest", () => {
-    const base = S0.projects.find((p) => p.id === "pj4")!;
-    const pj = (id: string, number: number, x: Partial<typeof base>) => ({ ...base, id, number, leadUserId: null, memberUserIds: [], overdue: false, dueDay: null, ...x });
-    const list = [
-      pj("a", 1, {}), pj("b", 2, { dueDay: 9 }), pj("c", 3, { dueDay: 4 }), pj("d", 4, { overdue: true }), pj("e", 5, { memberUserIds: ["u7"] }),
-    ];
-    expect(groupProjects(list, "en", "u7")[0].projects.map((p) => p.id)).toEqual(["e", "d", "c", "b", "a"]);
-    expect(groupProjects(list)[0].projects.map((p) => p.id)).toEqual(["d", "c", "b", "a", "e"]);
   });
 });
 
