@@ -2,6 +2,7 @@
 // DirectoryPage comes out. The personnel number (personIdExternal) is an id for matching only: it appears in
 // no message and no error here.
 import type { DirectoryEntry, DirectoryGroup, DirectoryPage } from "@nextup/contracts/public";
+import { isEmail } from "@/lib/utils/guards";
 
 export type SfEntity = "User" | "EmpEmployment" | "EmpJob" | "FODepartment";
 
@@ -55,7 +56,6 @@ function text(v: unknown): string | null {
 
 const asRow = (v: unknown): Row | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Row) : null);
 const rowsOf = (list: unknown[] | undefined): Row[] => (list ?? []).map(asRow).filter((r): r is Row => r !== null);
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The job in force on `today`: the latest startDate that is not after it. */
 function currentJobs(jobs: Row[], today: string): Map<string, Row> {
@@ -111,7 +111,7 @@ export function toDirectoryPage(input: SapRows & { today: Date }): { page: Direc
     const userId = text(e.userId);
     const user = userId ? users.get(userId) : undefined;
     const emailRaw = user ? text(user.email)?.toLowerCase() : null;
-    const email = emailRaw && EMAIL.test(emailRaw) ? emailRaw : null;
+    const email = emailRaw && isEmail(emailRaw) ? emailRaw : null;
     const name = user ? [text(user.firstName), text(user.lastName)].filter(Boolean).join(" ") || email : null;
     const end = dateOf(e.endDate);
     const endBad = text(e.endDate) !== null && end === null;

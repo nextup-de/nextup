@@ -23,8 +23,6 @@ export class Refused extends Error {}
 /** 401 and anything that says Jira is not answering end the round; the rest is about one issue. */
 export const endsRound = (e: unknown): boolean => e instanceof JiraError && (e.status === 401 || e.status === 429 || e.status === 0 || e.status >= 500);
 
-export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 /** Check what the sync wants to append against the same allow-list as an outside connector, then append it. */
 export async function append(r: Round, ev: { type: string; target: string; payload: EventPayload; idemKey: string }, state: { projects: ReducedProject[] }): Promise<boolean> {
   // The round is the sync: it may append what only the sync may (milestone links), and nothing a connector could not otherwise.

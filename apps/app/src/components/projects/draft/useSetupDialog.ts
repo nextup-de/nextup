@@ -13,6 +13,7 @@ import { useDialogKeys } from "@/components/ui/dialogKeys";
 import { usePageActs } from "../page/usePageActs";
 import { useRights, useSend } from "../parts";
 import { PROPOSED, type Guest, type SetupPage } from "./setupWindow";
+import { DAY_MS } from "@/lib/utils/time";
 
 export type SetupState = ReturnType<typeof useSetupDialog>;
 
@@ -38,7 +39,7 @@ export function useSetupDialog(p: ReducedProject, onClose: () => void) {
   const [today] = useState(() => new Date());
   const isoOf = (day: number): string => {
     if (S.clock.mode === "workdays") { try { return dateOfWorkday(day, S.clock.calendar); } catch { /* no working day: fall through */ } }
-    const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12) + (day - S.day) * 864e5);
+    const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12) + (day - S.day) * DAY_MS);
     return d.toISOString().slice(0, 10);
   };
   const [startIso, setStartIso] = useState(p.startDay === null ? "" : isoOf(p.startDay));

@@ -12,6 +12,7 @@ import { toFlagSettings } from "@/features/flags/resolve";
 import { singleCompany } from "@/features/tenant/urls";
 import { companyForFlags, replaceFlagOverrides } from "@/lib/db/flags";
 import { call, opsConfig } from "@/server/ops";
+import { errorText } from "@/lib/utils/errors";
 
 const g = globalThis as unknown as { __nextupFlagsPull?: Promise<void> | null };
 
@@ -32,7 +33,7 @@ export function pullFlags(): Promise<void> {
       await replaceFlagOverrides(company.id, toFlagSettings(body.flags, Object.keys(FLAGS)));
       invalidateFlags(slug);
     } catch (e) {
-      console.warn(`[flags] ${slug} not fetched: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[flags] ${slug} not fetched: ${errorText(e)}`);
     } finally {
       g.__nextupFlagsPull = null;
     }

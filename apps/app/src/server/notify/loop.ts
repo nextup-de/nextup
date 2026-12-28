@@ -8,6 +8,7 @@ import { runDigests } from "./digest";
 import { runPilotReports } from "./pilot-report";
 import { startLoop } from "@/server/loop";
 import { intervalOf } from "@/lib/utils/interval";
+import { errorText } from "@/lib/utils/errors";
 
 const intervalMs = () => intervalOf(process.env.NOTIFY_INTERVAL_MS, 30_000, 100);
 
@@ -15,11 +16,11 @@ const intervalMs = () => intervalOf(process.env.NOTIFY_INTERVAL_MS, 30_000, 100)
 async function notifyRound(now: Date = new Date()): Promise<void> {
   try {
     await dispatchOnce(now);
-    await runDigests(now).catch((e) => console.warn(`[notify] digests: ${e instanceof Error ? e.message : String(e)}`));
-    await runPilotReports(now).catch((e) => console.warn(`[notify] pilot reports: ${e instanceof Error ? e.message : String(e)}`));
+    await runDigests(now).catch((e) => console.warn(`[notify] digests: ${errorText(e)}`));
+    await runPilotReports(now).catch((e) => console.warn(`[notify] pilot reports: ${errorText(e)}`));
     await deliverOnce(now);
   } catch (e) {
-    console.warn(`[notify] round: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[notify] round: ${errorText(e)}`);
   }
 }
 

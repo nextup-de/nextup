@@ -6,6 +6,7 @@ import type { Knowledge } from "@/features/knowledge";
 import { keywordsRule, ROUTE_KEY, UNIT_KEY, UNIT_KINDS } from "@/features/org-edit";
 import type { MessageKey } from "@/i18n";
 import { parseCsv, writeCsv } from "./csv";
+import { isEmail } from "@/lib/utils/guards";
 
 export const KINDS = ["units", "roles", "members", "routes"] as const;
 export type FileKind = (typeof KINDS)[number];
@@ -60,7 +61,6 @@ export type Plan = {
 };
 export type CheckResult = { ok: boolean; errors: CsvError[]; plan: Plan };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const sep = "\u0000";
 const roleId = (r: RoleRef) => `${r.unitKey}${sep}${r.title}`;
 const integer = (s: string, max: number): number | null => (/^\d{1,10}$/.test(s) && Number(s) <= max ? Number(s) : null);
@@ -304,7 +304,7 @@ function memberRowOk(c: Check, r: Row, m: MemberCells, cur: MemberRow | undefine
   const { errors, fail } = c;
   const before = errors.length;
   if (m.name.length < 1 || m.name.length > 120) fail("members", r.line, "name", "settingsImport.errLength");
-  if (!EMAIL.test(m.email) || m.email.length > 200) fail("members", r.line, "email", "settingsImport.errEmail", { value: r.get("email") });
+  if (!isEmail(m.email) || m.email.length > 200) fail("members", r.line, "email", "settingsImport.errEmail", { value: r.get("email") });
   if (m.role !== "" && !["member", "leader", "manager"].includes(m.role)) fail("members", r.line, "app_role", "settingsImport.errAppRole");
   if (m.lang !== "" && !["de", "en"].includes(m.lang)) fail("members", r.line, "language", "settingsImport.errLanguage");
   if (m.dept.length > 120) fail("members", r.line, "department", "settingsImport.errLength");

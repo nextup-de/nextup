@@ -12,8 +12,8 @@ import {
   type TestJira,
 } from "@/features/integrations/jira/types";
 import { jiraApiFor } from "./flavors";
+import { errorText } from "@/lib/utils/errors";
 
-const why = (e: unknown): string => (e instanceof JiraError || e instanceof Error ? e.message : String(e));
 
 export const testJira: TestJira = async (settings: JiraSettings, token: string, api?: JiraApi): Promise<JiraTestResult> => {
   const checks: JiraCheck[] = [];
@@ -21,7 +21,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
   try {
     client = api ?? jiraApiFor(settings, token);
   } catch (e) {
-    return { ok: false, checks: [{ id: "auth", ok: false, label: "Sign in", detail: why(e) }], account: null, issueTypes: [] };
+    return { ok: false, checks: [{ id: "auth", ok: false, label: "Sign in", detail: errorText(e) }], account: null, issueTypes: [] };
   }
 
   let account: JiraTestResult["account"] = null;
@@ -30,7 +30,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
     checks.push({ id: "auth", ok: true, label: "Sign in", detail: `Signed in as ${account.name}.` });
   } catch (e) {
     const e401 = e instanceof JiraError && (e.status === 401 || e.status === 403);
-    checks.push({ id: "auth", ok: false, label: "Sign in", detail: e401 ? `${why(e)} - check the email and the API token (tokens expire within a year).` : why(e) });
+    checks.push({ id: "auth", ok: false, label: "Sign in", detail: e401 ? `${errorText(e)} - check the email and the API token (tokens expire within a year).` : errorText(e) });
     return { ok: false, checks, account: null, issueTypes: [] };
   }
 
@@ -44,7 +44,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
       detail: project ? `Found ${project.name} (${project.key}).` : `No project ${settings.projectKey} that this account can see.`,
     });
   } catch (e) {
-    checks.push({ id: "project", ok: false, label: "Project", detail: why(e) });
+    checks.push({ id: "project", ok: false, label: "Project", detail: errorText(e) });
   }
 
   if (projectOk) {
@@ -57,7 +57,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
         detail: missing.length ? `This project has no ${missing.join(" or ")}. Pick them from the lists.` : "The epic and step issue types exist in this project.",
       });
     } catch (e) {
-      checks.push({ id: "types", ok: false, label: "Issue types", detail: why(e) });
+      checks.push({ id: "types", ok: false, label: "Issue types", detail: errorText(e) });
     }
 
     let perms: Awaited<ReturnType<JiraApi["permissions"]>> | null = null;
@@ -71,7 +71,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
         detail: lacks.length ? `The account may not ${lacks.join(", ")} in ${settings.projectKey}.` : "The account may browse, create, edit, move and comment.",
       });
     } catch (e) {
-      checks.push({ id: "permissions", ok: false, label: "Permissions", detail: why(e) });
+      checks.push({ id: "permissions", ok: false, label: "Permissions", detail: errorText(e) });
     }
 
     // Versions: Jira lets only a project administrator create or change them. Advisory: without it the sync reads versions and fix
@@ -95,7 +95,7 @@ export const testJira: TestJira = async (settings: JiraSettings, token: string, 
         detail: canSet ? "Labels can be set and searched." : "The sync marks its issues with labels, which needs the permission to create and edit issues.",
       });
     } catch (e) {
-      checks.push({ id: "labels", ok: false, label: "Labels", detail: why(e) });
+      checks.push({ id: "labels", ok: false, label: "Labels", detail: errorText(e) });
     }
   }
 

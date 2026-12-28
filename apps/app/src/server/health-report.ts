@@ -14,6 +14,7 @@ import { singleCompany } from "@/features/tenant/urls";
 import { databaseSnapshot, noticeTasks, noticesSnapshot } from "@/server/connections";
 import { mailStatus } from "@/server/mail";
 import { call, opsConfig } from "@/server/ops";
+import { errorText } from "@/lib/utils/errors";
 
 /** What this stack would report right now. Never throws: a broken part is a verdict, not an error. */
 async function healthReport(slug: string): Promise<HealthReport> {
@@ -60,7 +61,7 @@ export function reportHealth(): Promise<void> {
       const res = await call(ops, "/api/stack-health", { method: "POST", body: JSON.stringify(await healthReport(slug)) });
       if (!res.ok) throw new Error(`stack-health answered ${res.status}`);
     } catch (e) {
-      console.warn(`[health] ${slug} not reported: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[health] ${slug} not reported: ${errorText(e)}`);
     } finally {
       sending = null;
     }

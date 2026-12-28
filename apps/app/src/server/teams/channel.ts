@@ -19,6 +19,7 @@ import { conversationOf } from "@/lib/db/teams";
 import { companyUrl } from "@/features/tenant/urls";
 import { retryableStatus, sendActivity } from "./connector";
 import { textOrNull } from "@/lib/utils/guards";
+import { errorText } from "@/lib/utils/errors";
 
 const fail = (error: string, retryable: boolean): NotifyResult => ({ ok: false, error: error.slice(0, 500), retryable });
 
@@ -140,7 +141,7 @@ export const teamsChannel: NotifyChannel = {
       const card = await cardFor(message);
       sent = await sendActivity(app, conversation.serviceUrl, conversation.conversationId, { type: "message", attachments: [attachment(card)] });
     } catch (e) {
-      return fail(e instanceof Error ? e.message : String(e), true);
+      return fail(errorText(e), true);
     }
     if (sent.status < 200 || sent.status >= 300) return fail(`Teams answered ${sent.status}`, retryableStatus(sent.status));
 

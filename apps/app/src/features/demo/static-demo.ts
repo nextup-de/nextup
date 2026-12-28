@@ -12,6 +12,7 @@ import { SEED } from "./seed";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
 import { STATIC_DEMO_BRIEFS } from "./static-demo-briefs";
 import type { Seed, SeedCase } from "@/features/company/types";
+import { DAY_MS } from "@/lib/utils/time";
 
 // The seed's "T. Vogel" style and anonymous handles read oddly in a demo: full names instead, the same
 // initials (avatars stay), mostly men's first names, and ones that fit the written texts ("he" for Neumann,
@@ -115,7 +116,7 @@ const CHATS: { owner: string; id: string; caseId: string | null; daysAgo: number
 /** Everyone's chats as drafts in this browser, per person, dated from `now`. */
 export function staticDemoDrafts(now: Date): Record<string, DraftView[]> {
   const ctx = ideaContext(STATIC_DEMO_SEED.routes, STATIC_DEMO_SEED.goals, [], STATIC_DEMO_SEED.spend); // no cases: a published chat is not "already raised" by its own case
-  const at = (daysAgo: number, minutes: number) => new Date(now.getTime() - daysAgo * 86_400_000 + minutes * 60_000).toISOString();
+  const at = (daysAgo: number, minutes: number) => new Date(now.getTime() - daysAgo * DAY_MS + minutes * 60_000).toISOString();
   const out: Record<string, DraftView[]> = {};
   for (const c of CHATS) {
     const turns: DraftTurn[] = [];

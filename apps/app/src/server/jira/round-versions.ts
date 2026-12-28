@@ -6,7 +6,8 @@ import type { SeqEvent } from "@/features/integrations/jira/plan";
 import { markerOf, MAX_VERSION_WRITES, planVersionPush, type HeldWrite, type VersionJob } from "@/features/integrations/jira/versions";
 import { JiraError, type JiraSettings, type JiraVersion } from "@/features/integrations/jira/types";
 import type { MilestoneSync, ReducedProject } from "@/features/projects/types";
-import { append, endsRound, errorText, Refused, type Round } from "./round-shared";
+import { errorText } from "@/lib/utils/errors";
+import { append, endsRound, Refused, type Round } from "./round-shared";
 
 type State = { projects: ReducedProject[] };
 type Plan = ReturnType<typeof planVersionPush>;

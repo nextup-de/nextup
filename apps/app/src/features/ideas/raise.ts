@@ -7,6 +7,7 @@ import type { Turn } from "@/features/assist/draft";
 import type { Benchmark, BenchmarkId, BenchmarkPart } from "./benchmarks";
 import { isGibberish } from "./coach";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
+import { DAY_MS } from "@/lib/utils/time";
 
 // ── The rail: what the person who decides needs before it is published ──────────────────────
 // The same five points as the analysis dials, each with the one fact a decision cannot do without -
@@ -286,7 +287,7 @@ export function whenLabel(iso: string, now: Date, locale: Locale = DEFAULT_LOCAL
   if (Number.isNaN(d.getTime())) return "";
   if (now.getTime() - d.getTime() < 60_000) return translate(locale, "ideas.whenNow");
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const days = Math.round((day(now) - day(d)) / 86_400_000);
+  const days = Math.round((day(now) - day(d)) / DAY_MS);
   if (days <= 0) return clock(d);
   if (days === 1) return translate(locale, "common.yesterday");
   if (days < 7) return translate(locale, DAYS[d.getDay()]);
@@ -300,7 +301,7 @@ export function whenGroup(iso: string, now: Date): WhenGroup {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "earlier";
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  return dayGroup(Math.round((day(now) - day(d)) / 86_400_000));
+  return dayGroup(Math.round((day(now) - day(d)) / DAY_MS));
 }
 export const clockLabel = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : clock(d); };
 

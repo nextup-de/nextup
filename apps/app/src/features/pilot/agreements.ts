@@ -3,6 +3,7 @@
 // records and what is still missing out. Nothing is stored besides `audit.company.agreement` rows; the newest
 // row of a kind wins. A record names the signer's role, never a person.
 import type { MessageKey } from "@/i18n";
+import { DAY_MS } from "@/lib/utils/time";
 
 export const AGREEMENT_KINDS = ["dpa", "works", "security", "dpia", "aiInfo"] as const;
 export type AgreementKind = (typeof AGREEMENT_KINDS)[number];
@@ -60,7 +61,7 @@ function signedDate(s: unknown, today: Date): string | null | "future" {
   if (!m) return null;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   if (d.toISOString().slice(0, 10) !== m[0]) return null;
-  if (d.getTime() > today.getTime() + 86_400_000) return "future";
+  if (d.getTime() > today.getTime() + DAY_MS) return "future";
   return m[0];
 }
 

@@ -6,7 +6,8 @@ import { planPull, type PullEvent } from "@/features/integrations/jira/pull";
 import { planVersionPull } from "@/features/integrations/jira/versions";
 import type { JiraApi, JiraIssue, JiraVersion } from "@/features/integrations/jira/types";
 import type { ReducedProject } from "@/features/projects/types";
-import { append, endsRound, errorText, Refused, type Round } from "./round-shared";
+import { errorText } from "@/lib/utils/errors";
+import { append, endsRound, Refused, type Round } from "./round-shared";
 import type { VersionPush } from "./round-versions";
 
 type State = { projects: ReducedProject[] };
