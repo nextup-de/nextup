@@ -2,12 +2,13 @@
 // Set the baseline: the period every number is compared with, plus optional imported values from a
 // CSV with the source named. Saved through saveBaselineAction, which rechecks that the viewer is a manager.
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { baselineFromCsv } from "@/features/metrics/baseline";
 import type { Baseline } from "@/features/metrics/types";
 import { useT } from "@/i18n/client";
 import { saveBaselineAction } from "@/server/actions/metrics";
 import s from "./DashboardBoard.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 const CSV_HEADER = "metric;value"; // the file format's header, not a label
 type Reason = "header" | "key" | "value";
@@ -25,11 +26,6 @@ export function BaselineDialog({ slug, demoClock, current, onClose, onSaved }: {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const csvLine = (line: number, reason: Reason) => t("metrics.blErrCsv", { line, reason: t(REASON[reason]) });
   const parsed = csv.trim() === "" ? null : baselineFromCsv(csv);
@@ -63,7 +59,7 @@ export function BaselineDialog({ slug, demoClock, current, onClose, onSaved }: {
   return (
     <>
       <div className={s.closeAll} onClick={onClose} aria-hidden="true" />
-      <div className={s.dialog} role="dialog" aria-modal="true" aria-label={t("metrics.blTitle")} data-testid="dashboard-baseline-dialog">
+      <DialogPanel className={s.dialog} onEscape={onClose} aria-label={t("metrics.blTitle")} data-testid="dashboard-baseline-dialog">
         <h3 className={s.cardTitle}>{t("metrics.blTitle")}</h3>
         <p className={s.note}>{t("metrics.blIntro")}</p>
         <div className={s.fieldRow}>
@@ -93,7 +89,7 @@ export function BaselineDialog({ slug, demoClock, current, onClose, onSaved }: {
           <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={onClose}>{t("metrics.blCancel")}</button>
           <button type="button" className="nh-btn nh-btn-primary nh-btn-sm" disabled={busy || csvError !== null} onClick={() => void save()} data-testid="dashboard-baseline-save">{t("metrics.blSave")}</button>
         </div>
-      </div>
+      </DialogPanel>
     </>
   );
 }

@@ -10,6 +10,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { PersonFace } from "@/components/ui/elements";
 import { teamOf, useRights, useSend, withIds } from "../parts";
 import styles from "./CreateStepDialog.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 import { DAY_MS } from "@/lib/utils/time";
 
 type Props = {
@@ -91,7 +92,7 @@ function CreateStepForm({ p, onClose, preset }: Props) {
 
   return <div className={styles.overlay}>
     <button type="button" className={styles.scrim} onClick={onClose} aria-label={t("projectSteps.close")} tabIndex={-1} />
-    <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="create-step-heading" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}>
+    <DialogPanel as="section" className={styles.dialog} onEscape={onClose} aria-labelledby="create-step-heading">
       <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <header className={styles.header}>
           <h2 id="create-step-heading">{t("projectSteps.newStepDialog")}</h2>
@@ -142,6 +143,6 @@ function CreateStepForm({ p, onClose, preset }: Props) {
           <button type="submit" className="nh-btn nh-btn-primary nh-btn-sm" disabled={!canSubmit}>{t("projectSteps.addStep")}</button>
         </footer>
       </form>
-    </section>
+    </DialogPanel>
   </div>;
 }

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useT } from "@/i18n/client";
 import settings from "@/components/settings/settings.module.css";
 import s from "./Setup.module.css";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
 
 type Props = {
   backHref: string | null;
@@ -36,15 +37,13 @@ export function SetupFooter({ backHref, nextHref, ready, hint, unsaved }: Props)
         </div>
       </div>
       {asking && unsaved ? (
-        <div className={settings.scrim} onClick={() => setAsking(false)}>
-          <div className={settings.dialog} role="alertdialog" aria-modal="true" aria-labelledby="setup-unsaved" onClick={(e) => e.stopPropagation()} data-testid="setup-unsaved">
-            <h2 id="setup-unsaved" className={settings.cardTitle}>{t("settingsSetup.unsavedAsk", { thing: unsaved.thing })}</h2>
-            <div className={settings.dialogButtons}>
-              <button type="button" className={settings.soft} onClick={() => router.push(nextHref)} data-testid="setup-unsaved-discard">{t("settingsSetup.discard")}</button>
-              <button type="submit" form={unsaved.formId} className={settings.save} onClick={() => setAsking(false)} data-testid="setup-unsaved-add">{t("settingsSetup.add")}</button>
-            </div>
+        <SettingsDialog onClose={() => setAsking(false)} role="alertdialog" aria-labelledby="setup-unsaved" data-testid="setup-unsaved">
+          <h2 id="setup-unsaved" className={settings.cardTitle}>{t("settingsSetup.unsavedAsk", { thing: unsaved.thing })}</h2>
+          <div className={settings.dialogButtons}>
+            <button type="button" className={settings.soft} onClick={() => router.push(nextHref)} data-testid="setup-unsaved-discard">{t("settingsSetup.discard")}</button>
+            <button type="submit" form={unsaved.formId} className={settings.save} onClick={() => setAsking(false)} data-testid="setup-unsaved-add">{t("settingsSetup.add")}</button>
           </div>
-        </div>
+        </SettingsDialog>
       ) : null}
     </>
   );
