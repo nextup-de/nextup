@@ -15,6 +15,7 @@ import {
   type JiraVersion,
 } from "@/features/integrations/jira/types";
 import { asObjectLike } from "@/lib/utils/guards";
+import { errorText } from "@/lib/utils/errors";
 
 const TIMEOUT_MS = 20_000;
 /** A 429 that asks for a short wait is waited out once; a longer one ends the round (the runner backs off). */
@@ -71,7 +72,7 @@ export function jiraCall(c: { siteUrl: string; base: string; auth: string }, opt
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
       } catch (e) {
-        throw new JiraError(`0 No answer from ${new URL(c.siteUrl).host}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300), 0);
+        throw new JiraError(`0 No answer from ${new URL(c.siteUrl).host}: ${errorText(e)}`.slice(0, 300), 0);
       }
       if (res.status === 429) {
         const after = retryAfterOf(res);

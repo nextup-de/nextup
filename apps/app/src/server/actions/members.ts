@@ -33,6 +33,7 @@ import { sameText } from "@/lib/db/exact-match";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { z } from "zod";
 import { formArgs, parseInput, say } from "./input";
+import { errorText } from "@/lib/utils/errors";
 
 // The forms' text fields, every one this file reads; a refusal is the state's own error (or problem), errors.badInput in the request's language.
 const SlugInput = z.tuple([z.string()]);
@@ -348,7 +349,7 @@ export async function deactivateMemberAction(_prev: RemoveState | null, form: Fo
     try {
       await recordAudit(manager.companyId, { actor: settingsActor(manager), action: "audit.member.deactivated", target: { kind: "user", id: userId }, changes: {}, source: "settings" }, tx);
     } catch (err) {
-      console.error(`[audit] audit.member.deactivated not written: ${err instanceof Error ? err.message : String(err)}`);
+      console.error(`[audit] audit.member.deactivated not written: ${errorText(err)}`);
       failed = true;
       throw err;
     }

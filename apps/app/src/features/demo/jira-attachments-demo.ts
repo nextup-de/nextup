@@ -4,6 +4,7 @@ import { issueBrowseUrl } from "@/features/integrations/jira/attachments";
 import type { AttachmentRow } from "@/features/integrations/jira/types";
 import type { ReducedProject } from "@/features/projects/types";
 import { DEMO_JIRA_SITE } from "@/features/projects/views";
+import { DAY_MS } from "@/lib/utils/time";
 
 const SAMPLES = [
   { filename: "stock-levels-overview.pdf", size: 412_000, mimeType: "application/pdf", who: "L. Brandt", daysAgo: 2 },
@@ -17,7 +18,7 @@ export function demoAttachments(p: Pick<ReducedProject, "sync" | "steps">, now =
     const key = step.external?.key ?? "";
     return {
       id: `demo-${i + 1}`, issueKey: key, filename: SAMPLES[i].filename, size: SAMPLES[i].size, mimeType: SAMPLES[i].mimeType,
-      created: new Date(now - SAMPLES[i].daysAgo * 86_400_000).toISOString(), who: SAMPLES[i].who, stepId: step.id,
+      created: new Date(now - SAMPLES[i].daysAgo * DAY_MS).toISOString(), who: SAMPLES[i].who, stepId: step.id,
       openUrl: issueBrowseUrl({ siteUrl: DEMO_JIRA_SITE }, key),
     };
   });
