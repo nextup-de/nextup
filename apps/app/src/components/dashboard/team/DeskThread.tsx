@@ -36,7 +36,8 @@ export function DeskThread({ p, bodyRef, composer, mineBubble }: Props) {
           return (
             <div key={e.id} className={s.messageRow}>
               {open
-                ? <button type="button" className={s.speakerAvatar} data-avatar={avatarTone(e.by)} onClick={open} title={t("team.chatsView", { name: e.by })}>{faceInitials(e.by)}</button>
+                ? <button type="button" className={s.speakerAvatar} data-avatar={avatarTone(e.by)} onClick={open}
+                  title={t("team.chatsView", { name: e.by })}>{faceInitials(e.by)}</button>
                 : <div className={s.speakerAvatar} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>}
               <div className={s.messageBody}>
                 <div className={s.bubble}>{lineOf(t, e)}</div>
@@ -48,7 +49,9 @@ export function DeskThread({ p, bodyRef, composer, mineBubble }: Props) {
         {p.entries.length === 0 && (
           <div className={s.emptyThread}>
             <span className={s.emptyDot} />
-            <span className={s.emptyText}>{p.canAnswer ? t("team.chatsNoReplyYet", { name: p.talk.name }) : t("team.chatsNothingSaid", { name: p.talk.name })}</span>
+            <span className={s.emptyText}>
+              {p.canAnswer ? t("team.chatsNoReplyYet", { name: p.talk.name }) : t("team.chatsNothingSaid", { name: p.talk.name })}
+            </span>
           </div>
         )}
       </div>

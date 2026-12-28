@@ -60,7 +60,9 @@ export function AiFound({ brief }: { brief: IdeaBrief }) {
       <BriefSimilar title={t("team.ideaSimilar")} ideas={brief.similar} matchText={(pct) => t("team.ideaMatch", { pct })} c={LIST} />
       <div className={s.kv}>
         <span className={s.factLabel}>{t("team.ideaPattern")}</span><span className={s.text}>{brief.pattern}<Cites ns={brief.cites.pattern} dark /></span>
-        {brief.categories.length > 0 && <><span className={s.factLabel}>{t("team.ideaCategorised")}</span><span className={s.text}>{brief.categories.join(" · ")}</span></>}
+        {brief.categories.length > 0 && <>
+          <span className={s.factLabel}>{t("team.ideaCategorised")}</span><span className={s.text}>{brief.categories.join(" · ")}</span>
+        </>}
       </div>
     </>
   );

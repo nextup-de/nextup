@@ -82,7 +82,10 @@ export function OverviewPhone({ idea, chats, yourMove, nav, move = null, after =
                 ))}
               </div>
               <div key={score} className={s.scoreDetail}>
-                <div className={s.scoreNote}><span className={s.dept}>{idea.brief.scores[score].label}</span><p className={s.note}>{idea.brief.scores[score].note}</p></div>
+                <div className={s.scoreNote}>
+                  <span className={s.dept}>{idea.brief.scores[score].label}</span>
+                  <p className={s.note}>{idea.brief.scores[score].note}</p>
+                </div>
                 {idea.brief.scores[score].blocks.map((b, k) => <Block key={k} b={b} />)}
                 <div className={s.phoneSources}>
                   <span className={s.dept}>{t("team.phoneSources")}</span>
@@ -90,7 +93,10 @@ export function OverviewPhone({ idea, chats, yourMove, nav, move = null, after =
                     {idea.brief.scores[score].sources.map((src) => (
                       <span key={src.n} className={s.a}>
                         <span className={s.fileType} data-ext={src.ext}>{src.ext}</span>
-                        <span className={s.fileText}><span className={s.fileName}><span className={s.n}>{src.n}</span>{src.name}</span><span className={s.where}>{src.where}</span></span>
+                        <span className={s.fileText}>
+                          <span className={s.fileName}><span className={s.n}>{src.n}</span>{src.name}</span>
+                          <span className={s.where}>{src.where}</span>
+                        </span>
                       </span>
                     ))}
                   </div>

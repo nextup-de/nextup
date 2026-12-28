@@ -39,7 +39,9 @@ export function FeedView({ initialId }: { initialId?: string } = {}) {
           {cards.shown.map((x, k) => <FeedCard key={x.c.id} x={x} k={k} latest={f.latestLine(x.activity)} avatars={f.avatars(x)} open={f.open} support={f.support} />)}
         </div>
         <ShowAll list={cards} showAll={(count) => t("common.showAll", { count })} showLess={t("common.showLess")} />
-        {!list.length && <div className={s.empty}>{visible.length ? t("team.feedNoMatch") : split && view === "archive" ? t("team.feedNoArchive") : t("feed.emptyFeed")}</div>}
+        {!list.length && <div className={s.empty}>
+          {visible.length ? t("team.feedNoMatch") : split && view === "archive" ? t("team.feedNoArchive") : t("feed.emptyFeed")}
+        </div>}
       </div>
     </div>
   );

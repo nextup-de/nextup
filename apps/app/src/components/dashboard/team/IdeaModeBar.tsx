@@ -8,7 +8,9 @@ import type { OverviewIdeaProps } from "./OverviewIdea";
 import type { IdeaDraft } from "./useIdeaDraft";
 
 const Star = ({ size }: { size: number }) => (
-  <svg className={s.sparkle} width={size} height={size} viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="var(--nh-brand)" /></svg>
+  <svg className={s.sparkle} width={size} height={size} viewBox="0 0 24 24">
+    <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="var(--nh-brand)" />
+  </svg>
 );
 
 export function IdeaModeBar({ p, ed, d }: { p: OverviewIdeaProps; ed: IdeaEditor; d: IdeaDraft }) {

@@ -56,7 +56,8 @@ function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: ()
   return (
     <>
       <div className={s.closeProfile} data-sheet={sheet ? "true" : undefined} onClick={onClose} aria-hidden="true" />
-      <div className={s.profile} data-sheet={sheet ? "true" : undefined} style={sheet ? undefined : { left: profile.x, top: profile.y }} role="dialog" aria-label={name}>
+      <div className={s.profile} data-sheet={sheet ? "true" : undefined} style={sheet ? undefined : { left: profile.x, top: profile.y }}
+        role="dialog" aria-label={name}>
         <div className={s.profileCard}>
           <div className={s.faceRow}>
             <span className={s.profileAvatar} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>

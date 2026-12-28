@@ -33,12 +33,18 @@ export function OtherThread({ other, me, f, bodyRef, composer, mineBubble }: Pro
           return (
             <div key={e.id} className={s.messageRow}>
               <div className={s.speakerAvatar} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>
-              <div className={s.messageBody}><div className={s.bubble}>{e.text}</div><span className={s.dept}>{f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span></div>
+              <div className={s.messageBody}>
+                <div className={s.bubble}>{e.text}</div>
+                <span className={s.dept}>{f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span>
+              </div>
             </div>
           );
         })}
         {other.lines.length === 0 && (
-          <div className={s.emptyThread}><span className={s.emptyDot} /><span className={s.emptyText}>{t("team.chatsNothingSaid", { name: other.name })}</span></div>
+          <div className={s.emptyThread}>
+            <span className={s.emptyDot} />
+            <span className={s.emptyText}>{t("team.chatsNothingSaid", { name: other.name })}</span>
+          </div>
         )}
       </div>
       {composer}

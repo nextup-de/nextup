@@ -62,7 +62,9 @@ export function DashboardRow({ r, i, st, phone, pick }: Props) {
       </div>
       <div className={s.scoreNote} role="cell">
         <span className={s.stage}>{stepLabel(t, r.step)}</span>
-        <div className={s.stepBars}>{overviewStepLabels().map((x, k) => <span key={x} className={s.span} data-tone={k < r.step ? "done" : k === r.step ? "now" : undefined} />)}</div>
+        <div className={s.stepBars}>
+          {overviewStepLabels().map((x, k) => <span key={x} className={s.span} data-tone={k < r.step ? "done" : k === r.step ? "now" : undefined} />)}
+        </div>
       </div>
       <div className={s.onProfile} role="cell">
         <PersonFace name={deskName} size="sm" />
