@@ -192,13 +192,20 @@ function boundedId(prefix: string, parts: readonly string[]): string {
   return [prefix, ...clean.map((c) => c.slice(0, per)), h].join("_").slice(0, 64);
 }
 
+/** The same for a case event: the case is there, and a hand-over names a desk of this company. */
+export function mayAppendToCase(ev: Pick<Inbound, "type" | "target" | "payload">, state: Pick<State, "cases">, seats: readonly { id: string }[]): Verdict {
+  if (!state.cases.some((c) => c.id === ev.target)) return { ok: false, error: "No such case." };
+  const seat = ev.payload.toRoleHolderId;
+  if (ev.type === "case.handed" && seat !== undefined && seat !== null && !seats.some((s) => s.id === seat)) return { ok: false, error: "No such desk." };
+  return { ok: true };
+}
+
 /**
  * Does a parsed system event fit the company's current state? The project events need their
  * project, and a move or a step link needs its step: a connector mirrors a project, it never makes
- * one up. Case events are checked as before (shape only). `state` is the company's reduced log.
+ * one up. A case event needs its case (mayAppendToCase). `state` is the company's reduced log.
  */
 export function maySystemAppend(ev: Pick<Inbound, "type" | "target" | "payload">, state: Pick<State, "projects">): Verdict {
-  if (!ev.type.startsWith("project.")) return { ok: true };
   const p = state.projects.find((x) => x.id === ev.target);
   if (!p) return { ok: false, error: "No such project." };
   const pl = ev.payload;
