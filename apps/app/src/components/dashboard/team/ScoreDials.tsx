@@ -26,25 +26,25 @@ export function ScoreDials({ scores, phone, openScore, setOpenScore, onOpenScore
       <span className={s.phoneHint}>{t("team.ideaTapScore")}</span>
     </div>
   ) : (
-    <div className={s.div47}>
-      <div className={s.div48}>
-        <div className={s.div49}>
+    <div className={s.scoreLayer}>
+      <div className={s.scoreFrame}>
+        <div className={s.scoreGrid}>
           {scores.map((sc, i) => {
             const on = openScore === i;
             return (
-              <div key={sc.label} className={s.div50} data-open={on ? "true" : undefined} style={{ animationDelay: i * 70 + "ms" }}>
-                <span className={s.label6}>{sc.label}</span>
-                <div className={s.div51}>
-                  <svg className={s.svg3} viewBox="0 0 72 72">
+              <div key={sc.label} className={s.scoreTile} data-open={on ? "true" : undefined} style={{ animationDelay: i * 70 + "ms" }}>
+                <span className={s.scoreLabel}>{sc.label}</span>
+                <div className={s.dialBox}>
+                  <svg className={s.dialRing} viewBox="0 0 72 72">
                     <circle cx="36" cy="36" r="30" fill="none" stroke="#e3eaf7" strokeWidth="10" strokeLinecap="round" strokeDasharray="141.4 188.5" />
                     <circle className={s.circle} cx="36" cy="36" r="30" fill="none" stroke="var(--nh-brand)" strokeWidth="10" strokeLinecap="round" strokeDasharray={((sc.value / 100) * 141.4).toFixed(1) + " 188.5"} style={{ animationDelay: i * 70 + "ms" }} />
                   </svg>
-                  <div className={s.div52}><span className={s.value2} data-long={sc.value >= 100}>{sc.value}</span><span className={s.n100}>/ 100</span></div>
+                  <div className={s.dialNumber}><span className={s.scoreValue} data-long={sc.value >= 100}>{sc.value}</span><span className={s.outOf}>/ 100</span></div>
                   <button type="button" className={s.toggle} onClick={() => setOpenScore(on ? null : i)} title={t("team.ideaShowReasoning")} aria-label={on ? t("team.ideaHideReasoningFor", { label: sc.label }) : t("team.ideaShowReasoningFor", { label: sc.label })} aria-expanded={on}>
-                    <svg className={s.svg4} viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    <svg className={s.dialArrow} viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </button>
                 </div>
-                {on && <><div className={s.div53} />{i > 0 && <div className={s.div54} />}{i < scores.length - 1 && <div className={s.div55} />}</>}
+                {on && <><div className={s.tileBridge} />{i > 0 && <div className={s.bridgeLeft} />}{i < scores.length - 1 && <div className={s.bridgeRight} />}</>}
               </div>
             );
           })}

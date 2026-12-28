@@ -2,7 +2,7 @@
    header and one row per idea - name, stage, updated, with whom, status. Below 760px a row stacks: the title, then the rest. */
 .page { width: 100%; max-width: 1120px; margin: 0 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-16); }
 
-.bar1 { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-sp-12); flex-wrap: wrap; }
+.topBar { display: flex; align-items: center; justify-content: space-between; gap: var(--nh-sp-12); flex-wrap: wrap; }
 .filters { display: flex; gap: var(--nh-sp-4); }
 .filter { display: inline-flex; align-items: center; gap: var(--nh-sp-4); min-height: 32px; padding: 0 var(--nh-sp-12); border: 0; border-radius: 16px; background: none; color: var(--nh-ink-2); font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; }
 .filter:hover { color: var(--nh-ink); }

@@ -310,10 +310,10 @@
 .pickText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pickName { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pickMeta { font-size: var(--nh-fs-xs); color: var(--nh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.box15 { width: 15px; height: 15px; flex: none; border-radius: 4.5px; border: 1.5px solid var(--nh-line-2); background: var(--nh-card); display: flex; align-items: center; justify-content: center; transition: background 140ms ease, border-color 140ms ease; }
-.box15 svg { opacity: 0; }
-.box15[data-on="true"] { border-color: var(--nh-brand); background: var(--nh-brand); }
-.box15[data-on="true"] svg { opacity: 1; }
+.checkBox { width: 15px; height: 15px; flex: none; border-radius: 4.5px; border: 1.5px solid var(--nh-line-2); background: var(--nh-card); display: flex; align-items: center; justify-content: center; transition: background 140ms ease, border-color 140ms ease; }
+.checkBox svg { opacity: 0; }
+.checkBox[data-on="true"] { border-color: var(--nh-brand); background: var(--nh-brand); }
+.checkBox[data-on="true"] svg { opacity: 1; }
 .sub { flex: none; display: flex; align-items: center; gap: var(--nh-sp-4); height: 24px; padding: 0 var(--nh-sp-6); border: none; border-radius: 7.5px; background: transparent; color: var(--nh-mute); font-family: inherit; font-size: var(--nh-fs-xs); font-weight: 600; cursor: pointer; transition: background-color 160ms ease; }
 .sub:hover, .sub[aria-expanded="true"] { background: var(--nh-fill-2); }
 .sub svg { transition: transform 200ms ease; }

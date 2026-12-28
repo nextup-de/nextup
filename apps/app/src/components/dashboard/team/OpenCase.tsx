@@ -33,9 +33,9 @@ export function OpenCase({ c, ideaProps, chats, pop, pageParam, ideaPages, inPag
   const editsPages = mayEditIdeaPages({ userId: me.userId });
   return (
     <div className={s.root} data-open="true" data-view={view} data-in-page={inPage || undefined}>
-      <div className={s.div20}>
+      <div className={s.casePanes}>
         {view !== "chats" && (
-          <div className={s.div21} ref={paneRef}>
+          <div className={s.ideaPane} ref={paneRef}>
             {/* An idea never looks like a project (Kevin, 16 Nov 2026): it says what it is and that it is not a project yet. */}
             {view === "idea" && (inPage ? <p className={s.kindOrigin}>{t("team.ideaKindOrigin")}</p> : <IdeaClosed c={c} />)}
             {/* "Your move" beside the idea (DESIGN_RULES §9): the one place for every move on it, the desk's decision as the inbox has it,

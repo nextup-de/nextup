@@ -9,13 +9,13 @@ type Props = { value: string; onChange: (text: string) => void; placeholder: str
 export function ChatComposer({ value, onChange, placeholder, label, onSend, live, picker }: Props) {
   const t = useT();
   return (
-    <div className={s.div88}>
-      <div className={s.div91}>
-        <div className={s.div92}>
-          <textarea className={s.textarea4} value={value} onChange={(e) => onChange(e.target.value)} rows={2} placeholder={placeholder} aria-label={label}
+    <div className={s.composer}>
+      <div className={s.composerBox}>
+        <div className={s.composerRow}>
+          <textarea className={s.messageInput} value={value} onChange={(e) => onChange(e.target.value)} rows={2} placeholder={placeholder} aria-label={label}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(); } }} />
         </div>
-        <div className={s.div2}>
+        <div className={s.inlineRow}>
           <span className={s.label} />
           {picker}
           <button type="button" className={s.sendDesk} data-live={live ? "true" : undefined} onClick={onSend} title={t("team.chatsSend")} aria-label={t("team.chatsSend")}><Send /></button>
