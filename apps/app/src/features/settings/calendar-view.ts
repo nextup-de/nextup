@@ -3,11 +3,11 @@
 import { isWorkday } from "@/features/clock/calendar";
 import { holidaysOf } from "@/features/clock/holidays";
 import type { CalendarSpec } from "@/features/clock";
+import { DAY_MS } from "@/lib/utils/time";
 
 type OffReason = "weekend" | "holiday" | "extra";
 export type DayOff = { date: string; reason: OffReason };
 
-const DAY_MS = 86_400_000;
 const nextIso = (iso: string): string => new Date(Date.parse(`${iso}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 
 /** The next `count` non-working days from `today` on (today included), within a year. */

@@ -4,12 +4,10 @@
 // Logs counts and timings only: never a name, a path or a token.
 import { liveViewer } from "@/server/live-viewer";
 import { foldersOf, SAFE_ID, type PickerAnswer } from "@/features/files/picker";
-import { graphAccessToken } from "@/server/connectors/graph-token";
+import { GRAPH, graphGetAs } from "@/server/connectors/graph";
 import { z } from "zod";
 import { parseInput } from "./input";
 
-const GRAPH = "https://graph.microsoft.com/v1.0";
-const TIMEOUT_MS = 5_000;
 const SELECT = "id,name,webUrl,folder,parentReference";
 
 const SearchInput = z.tuple([z.string()]);
@@ -19,21 +17,11 @@ async function ask(url: string, what: string): Promise<PickerAnswer> {
   const viewer = await liveViewer();
   if (!viewer) return { state: "no-access" };
   const started = Date.now();
-  try {
-    const token = await graphAccessToken(viewer.companyId, viewer.userId);
-    if (!token) return { state: "not-connected" };
-    const res = await fetch(url, { headers: { authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) {
-      console.warn(`[files] ${what} answered ${res.status} after ${Date.now() - started}ms`);
-      return { state: res.status === 401 ? "not-connected" : res.status === 403 || res.status === 404 ? "no-access" : "offline" };
-    }
-    const folders = foldersOf(await res.json());
-    console.info(`[files] ${what}: ${folders.length} folders in ${Date.now() - started}ms`);
-    return { state: "ok", folders };
-  } catch (err) {
-    console.warn(`[files] ${what} failed after ${Date.now() - started}ms:`, err instanceof Error ? err.name : "error");
-    return { state: "offline" };
-  }
+  const res = await graphGetAs(viewer, url, what);
+  if (!res.ok) return { state: res.why };
+  const folders = foldersOf(res.json);
+  console.info(`[files] ${what}: ${folders.length} folders in ${Date.now() - started}ms`);
+  return { state: "ok", folders };
 }
 
 /** Folders whose name matches, in the person's own OneDrive and the SharePoint sites they can open. */

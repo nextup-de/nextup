@@ -4,7 +4,7 @@
 // fixed beside the button, so the sidebar or a dialog never clips it. Anyone not on the org chart (a
 // handle, a free name) stays plain.
 import Link from "next/link";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWorkspace } from "@/components/workspace/contexts";
 import type { Dept, OrgPerson } from "@/features/company/types";
@@ -15,6 +15,7 @@ import { useT } from "@/i18n/client";
 import s from "./Raise.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { personHrefByName } from "@/features/people/links";
+import { useEscape, usePressOutside } from "@/components/ui/dismiss";
 
 export const RaisePeople = createContext<{ people: readonly OrgPerson[]; depts: readonly Dept[] }>({ people: [], depts: [] });
 
@@ -42,14 +43,8 @@ export function PersonButton({ name, className, children }: { name: string; clas
     setAt({ x: Math.max(GAP, Math.min(r.left, window.innerWidth - w - GAP)), y: up ? r.top - GAP - h : r.bottom + GAP, up });
   }, [open, host]);
 
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: MouseEvent) => { const t = e.target as Node; if (!pop.current?.contains(t) && !btn.current?.contains(t)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
-    document.addEventListener("mousedown", off);
-    document.addEventListener("keydown", key, true);
-    return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", key, true); };
-  }, [open]);
+  usePressOutside(open, [pop, btn], () => setOpen(false));
+  useEscape(open, () => setOpen(false), true);
 
   if (!person) return <span className={className} data-avatar={avatarTone(name)}>{children}</span>;
   return (

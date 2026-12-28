@@ -5,11 +5,12 @@
 // next case. The Idea page has the desktop Idea | AI slider; on AI the five scores are rings, and a
 // ring opens its reasoning in a bottom sheet.
 // The pieces are the desktop ones (OverviewIdea variants, OverviewChats), in the design's classes.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
 import { OverviewIdea, type OverviewIdeaProps } from "./OverviewIdea";
 import { Block } from "./Block";
+import { useEscape } from "@/components/ui/dismiss";
 
 type Nav = { index: number; count: number; onPrev: () => void; onNext: () => void };
 const PAGES = ["team.phoneIdea", "team.phoneChat"] as const;
@@ -41,12 +42,7 @@ export function OverviewPhone({ idea, chats, yourMove, nav, move = null, after =
   const go = (i: number) => { const el = pager.current; if (el) el.scrollTo({ left: i * el.clientWidth }); };
 
   // Escape closes the sheet before the page hears it.
-  useEffect(() => {
-    if (score === null) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setScore(null); } };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [score]);
+  useEscape(score !== null, () => setScore(null), true);
 
   return (
     <div className={s.phone}>

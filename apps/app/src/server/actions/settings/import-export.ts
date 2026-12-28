@@ -13,6 +13,7 @@ import { z } from "zod";
 import { badInput, parseInput, textForm } from "../input";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./guard";
+import { errorText } from "@/lib/utils/errors";
 
 type Failure = Extract<MessageKey, `settingsImport.err${string}`> | "errors.badInput";
 export type CheckOutcome = ActionResult<{ result: CheckResult }, Failure>;
@@ -62,7 +63,7 @@ export async function applyImportAction(slug: string, form: FormData): Promise<A
           try {
             await recordAudit(admin.companyId, { actor: settingsActor(admin), action: "audit.settings.import", target: { kind: "company", id: admin.companyId }, changes, source: "settings" }, tx);
           } catch (err) {
-            console.error(`[audit] audit.settings.import not written: ${err instanceof Error ? err.message : String(err)}`);
+            console.error(`[audit] audit.settings.import not written: ${errorText(err)}`);
             throw new AuditFailed();
           }
         }

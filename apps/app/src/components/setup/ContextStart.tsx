@@ -4,13 +4,13 @@ import { startContextRunAction } from "@/server/actions/settings/setup-context";
 import type { ContextPanelData } from "@/server/setup-context";
 import { ContextConnected } from "./ContextConnected";
 import { Refusal } from "./Refusal";
-import { useContextAct } from "./useContextAct";
+import { useRun } from "@/components/ui/useRun";
 import s from "./Setup.module.css";
 import c from "./ContextPanel.module.css";
 
 export function ContextStart({ slug, data, demo, again }: { slug: string; data: ContextPanelData; demo?: boolean; again?: boolean }) {
   const t = useT();
-  const { error, pending, run } = useContextAct();
+  const { error, pending, run } = useRun();
   const connected = data.account === "connected";
   return (
     <>

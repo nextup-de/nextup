@@ -7,7 +7,7 @@ import type { State } from "@/features/cases/reducer";
 import type { DayFmt } from "@/features/cases/rows";
 import type { Persona, RolePersona, Seed } from "@/features/company/types";
 import type { Dots } from "@/features/design/dots";
-import type { Counts, DemoData } from "@/features/metrics";
+import type { DemoData } from "@/features/metrics";
 import type { Locale } from "@/i18n";
 import type { CaseActs } from "./acts/case-acts";
 import type { ProjectAct } from "./acts/project-acts";
@@ -54,7 +54,7 @@ export type Workspace = {
   seed: Seed;
   ready: boolean;
   serverMode: boolean; // a session and Postgres behind the page; false = the localStorage demo
-  S: State; D: DemoData; N: Counts; log: EventLog;
+  S: State; D: DemoData; log: EventLog;
   demo: boolean; // the company's own demo content is shown
   sampleData: boolean; // the Demo data switch is on and this tab shows the sample data (components/demo/workspace.ts)
   samples: SampleContent; // what a screen shows for it, and for the files of a project no server knows
@@ -79,9 +79,8 @@ export type Viewer = {
 /** useLook(): the company as this viewer sees it, for the readers that need both (who may open what, whose desk it is). Read only. */
 export type Look = Workspace & Viewer;
 
-/** The acts that are no case's and no project's: the idea's co-sign, its approval and funding, the clock. */
+/** The acts that are no case's and no project's: an idea's question, approval and funding, the clock. */
 export type CoreActs = {
-  cosign: (ideaId: string) => boolean; // true when the co-sign was added, false when withdrawn
   askIdea: (ideaId: string, text: string) => void;
   approve: (ideaId: string, team: string[], note: string) => void;
   fund: (ideaId: string, team: string[], note: string) => void;

@@ -35,6 +35,7 @@ import { pullFlags } from "@/server/flags-sync";
 import { pullPlatformJobs } from "@/server/platform-jobs-sync";
 import { pullDemoLogins } from "@/server/demo-logins-sync";
 import { startLoop } from "@/server/loop";
+import { errorText } from "@/lib/utils/errors";
 
 /** Send every ticket admin.sellux.ch does not have yet. A failure stays on the ticket and is retried. */
 async function forward(ops: Ops, company: { id: string; slug: string }): Promise<void> {
@@ -48,7 +49,7 @@ async function forward(ops: Ops, company: { id: string; slug: string }): Promise
       IntakeAccepted.parse(await res.json());
       await markForwarded(company.id, t.id, null);
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
+      const why = errorText(e);
       await markForwarded(company.id, t.id, why);
       console.warn(`[tickets] ${company.slug} ${ticketLabel(t.number)} not forwarded: ${why}`);
       return; // admin.sellux.ch is down or refusing; try the rest next round, in order
@@ -99,14 +100,14 @@ export function syncTickets(): Promise<void> {
       for (const c of companies) {
         await forward(ops, c);
         await pullReplies(ops, c).catch((e) =>
-          console.warn(`[tickets] ${c.slug} replies: ${e instanceof Error ? e.message : String(e)}`),
+          console.warn(`[tickets] ${c.slug} replies: ${errorText(e)}`),
         );
         await pullState(ops, c).catch((e) =>
-          console.warn(`[tickets] ${c.slug} ticket state: ${e instanceof Error ? e.message : String(e)}`),
+          console.warn(`[tickets] ${c.slug} ticket state: ${errorText(e)}`),
         );
       }
     } catch (e) {
-      console.warn(`[tickets] sync: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[tickets] sync: ${errorText(e)}`);
     } finally {
       running = null;
     }

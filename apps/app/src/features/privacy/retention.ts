@@ -1,5 +1,6 @@
 // How long each kind of data is kept. Pure: no database, no React. The run itself is in
 // lib/db/retention.ts; this says what a rule may be, what applies without one, and when a run is due.
+import { DAY_MS } from "@/lib/utils/time";
 
 export const RETENTION_KINDS = ["assist_turns", "idea_drafts", "closed_cases"] as const;
 export type RetentionKind = (typeof RETENTION_KINDS)[number];
@@ -54,7 +55,6 @@ export function effectiveRules(rows: readonly RuleRow[], config: { retentionDays
   return out;
 }
 
-const DAY_MS = 86_400_000;
 
 /** Rows older than this are past the rule. */
 export const cutoff = (keepDays: number, now: Date): Date => new Date(now.getTime() - keepDays * DAY_MS);

@@ -11,8 +11,8 @@ import type { CompanyRow } from "@/features/admin/rows";
 import { companyUrl } from "@/features/tenant/urls";
 import { DEMO_COMPANIES } from "./companies";
 import { SEED } from "./seed";
+import { DAY_MS } from "@/lib/utils/time";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function daysAgo(days: number): string {
   return new Date(Date.now() - days * DAY_MS).toISOString();

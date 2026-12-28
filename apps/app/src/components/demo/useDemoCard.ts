@@ -2,6 +2,7 @@
 // The demo controls card's own place (DemoControls.tsx): folded to a pill or open (remembered in this browser),
 // dragged by its grip out of the dev column and back, the Dev column stepping aside, and its menu.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEscape, usePressOutside } from "@/components/ui/dismiss";
 
 const FOLDED = "nextup.demo.card.folded.v1"; // whether the card is folded, in this browser
 const EDGE = 8; // a dragged card never goes closer to the window's edge than this
@@ -99,14 +100,8 @@ export function useDemoCard() {
   const keep = (e: React.SyntheticEvent) => e.nativeEvent.stopImmediatePropagation();
 
   // The menu closes on a click elsewhere or Escape.
-  useEffect(() => {
-    if (!menu) return;
-    const onDown = (e: MouseEvent) => { if (card.current && !card.current.contains(e.target as Node)) setMenu(null); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [menu]);
+  usePressOutside(menu !== null, card, () => setMenu(null));
+  useEscape(menu !== null, () => setMenu(null));
   // It opens on the side of the card with room: above, unless the card was dragged near the top.
   const toggleMenu = () => setMenu((m) => (m ? null : (card.current?.getBoundingClientRect().top ?? 999) < 160 ? "down" : "up"));
 

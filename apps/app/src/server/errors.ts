@@ -10,6 +10,7 @@ import { drain, isControlFlow, putBack, record, toErrorEvent, type ErrorStore } 
 import type { ErrorSource } from "@/features/errors/types";
 import { databaseOutage, hasDatabase } from "@/lib/db/mode";
 import { startLoop } from "@/server/loop";
+import { errorText } from "@/lib/utils/errors";
 
 // On globalThis: Next's dev server re-evaluates modules on every edit.
 const g = globalThis as unknown as {
@@ -72,7 +73,7 @@ async function flush(): Promise<void> {
     await saveErrorGroups(groups, process.env.NEXTUP_COMMIT?.slice(0, 40) || null);
   } catch (e) {
     putBack(store(), groups);
-    console.warn(`[error] ${groups.length} error group(s) not saved, kept for the next round: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[error] ${groups.length} error group(s) not saved, kept for the next round: ${errorText(e)}`);
     return;
   }
   await pruneErrorGroups(Date.now()).catch(() => {});

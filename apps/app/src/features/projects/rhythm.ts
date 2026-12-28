@@ -4,8 +4,8 @@
 import { dateOfWorkday, isWorkday, workdayOf } from "@/features/clock/calendar";
 import type { CalendarSpec, ClockSpec } from "@/features/clock";
 import type { ReducedProject } from "./types";
+import { DAY_MS } from "@/lib/utils/time";
 
-const DAY_MS = 86_400_000;
 /** The working days of the demo clock: its week is five days long. */
 const DEMO_WEEK = 5;
 

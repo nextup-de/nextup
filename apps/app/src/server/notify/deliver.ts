@@ -7,6 +7,7 @@ import { failedWithMail, mailInstead, TEAMS_ATTEMPTS } from "@/features/notify/f
 import { PILOT_REPORT_TEMPLATE } from "@/features/pilot/report-mail";
 import { MAIL_WAITING } from "./channels/mail";
 import { channelFor } from "./registry";
+import { errorText } from "@/lib/utils/errors";
 
 const DELIVER_BATCH = 50;
 /** Wait after failed attempt 1..5; attempt 6 is the last. */
@@ -68,7 +69,7 @@ async function writeMailInstead(row: OutboxRow): Promise<boolean> {
     await enqueue(row.companyId, [draft]);
     return true;
   } catch (e) {
-    console.warn("[notify] teams", row.id, "failed, and no mail could be written instead:", e instanceof Error ? e.message : String(e));
+    console.warn("[notify] teams", row.id, "failed, and no mail could be written instead:", errorText(e));
     return false;
   }
 }
@@ -94,7 +95,7 @@ export async function deliverOnce(now: Date = new Date()): Promise<DeliverCount>
     try {
       result = await channel.send(messageOf(row, now));
     } catch (e) {
-      result = { ok: false, error: e instanceof Error ? e.message : String(e), retryable: true };
+      result = { ok: false, error: errorText(e), retryable: true };
     }
     if (result.ok) {
       await markSent(row, now);

@@ -1,11 +1,11 @@
 // Working-day arithmetic. Pure: no database, no system clock.
 import type { CalendarSpec, Region } from "./types";
 import { holidaysOf } from "./holidays";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** Working-day numbers count the working days after this date. */
 export const CLOCK_EPOCH = "2025-01-01";
 
-const DAY_MS = 86_400_000;
 
 const berlinFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "Europe/Berlin",

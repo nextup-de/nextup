@@ -8,6 +8,7 @@ import { hasClosedAudience } from "@/features/cases/visibility";
 import type { Knowledge } from "@/features/knowledge";
 import type { ReducedProject } from "@/features/projects/types";
 import { cut } from "@/lib/utils/text";
+import { DAY_MS } from "@/lib/utils/time";
 
 export type MapCtx = {
   companyId: string;
@@ -20,7 +21,6 @@ export type MapCtx = {
   projects: readonly ReducedProject[];
 };
 
-const DAY_MS = 86_400_000;
 
 /** The time of an event: its own, or - for seed history, which has none - its day against the log's day. */
 function atOf(ts: number | undefined, day: number, ctx: MapCtx): number {

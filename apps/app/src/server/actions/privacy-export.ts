@@ -25,6 +25,7 @@ import { companyAdminOf } from "@/server/actions/settings/guard";
 import { z } from "zod";
 import { badInputSentence, parseInput } from "./input";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
+import { errorText } from "@/lib/utils/errors";
 
 export type ExportInput = {
   kind: "company" | "person";
@@ -148,7 +149,7 @@ export async function requestExport(slug: string, input: ExportInput): Promise<R
     });
     return ok({ id: row.id });
   } catch (err) {
-    console.error(`[privacy-export] ${row.id} failed: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`[privacy-export] ${row.id} failed: ${errorText(err)}`);
     await markFailed(companyId, row.id, err instanceof Error ? err.message : "failed").catch(() => undefined);
     return fail(t("privacyExport.errorFailed", { reason: err instanceof Error ? err.message.slice(0, 120) : "failed" }));
   }

@@ -4062,7 +4062,7 @@
   },
   "src/server/files/auto-folder.ts": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/server/files/graph-files.ts": {
@@ -4070,14 +4070,9 @@
       "count": 4
     }
   },
-  "src/server/files/remove.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/server/files/upload.ts": {
     "max-len": {
-      "count": 7
+      "count": 5
     }
   },
   "src/server/floor/raise.ts": {
@@ -4194,9 +4189,6 @@
     }
   },
   "src/server/platform-jobs-sync.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 4
     }

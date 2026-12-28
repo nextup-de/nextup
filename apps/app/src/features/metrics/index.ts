@@ -1,4 +1,4 @@
-// Everything counted from the rows: the bar's counts, people, search helpers. No per-person ranking.
+// What the lists read: the demo data switch, the ideas waiting for a decision, the median. No per-person ranking.
 // Pure functions over seed + reduced state. Nothing here touches React or the database.
 import type { ReducedCase, ReducedIdea, ReducedProblem, State } from "@/features/cases/reducer";
 import type { Buddy, Initiative, Outcome, OrgPerson, Seed, Stall, WaitingOn } from "@/features/company/types";
@@ -22,26 +22,6 @@ export function demoData(seed: Seed, S: State, demo: boolean): DemoData {
     problems: demo ? S.problems : [], ideas: demo ? S.ideas : [], initiatives: demo ? seed.initiatives : [],
     outcomes: demo ? seed.outcomes : [], people: demo ? seed.people : [],
     cases: demo ? S.cases : S.cases.filter((c) => !c.seed), waitingOn: demo ? seed.waitingOn : [], buddies: seed.buddies, stall: demo ? seed.stall : [],
-  };
-}
-
-export type Counts = {
-  people: number; problems: number; ideas: number; initiatives: number; signals: number; awaiting: number; noOwner: number;
-  funded: number; shippedIdeas: number; shippedTeams: number; teamsInMotion: number; overdueIdeas: number;
-};
-
-export function counts(seed: Seed, D: DemoData): Counts {
-  return {
-    people: seed.depts.reduce((a, d) => a + d.people, 0),
-    problems: D.problems.length, ideas: D.ideas.length, initiatives: D.initiatives.length,
-    signals: D.problems.reduce((a, p) => a + p.signals.length, 0),
-    awaiting: D.ideas.filter((i) => i.status === "Awaiting decision").length,
-    noOwner: D.ideas.filter((i) => i.team.length === 1 && i.team[0] === "—").length,
-    funded: D.ideas.filter((i) => ["In trial", "Building", "Shipped"].includes(i.status)).length,
-    shippedIdeas: D.ideas.filter((i) => i.status === "Shipped").length,
-    shippedTeams: D.initiatives.filter((t) => t.status === "Shipped").length,
-    teamsInMotion: D.initiatives.filter((t) => t.people > 0 && t.status !== "Shipped").length,
-    overdueIdeas: D.ideas.filter((i) => i.status === "Awaiting decision" && i.wait > seed.promiseDays).length,
   };
 }
 

@@ -18,6 +18,7 @@ import { badInput, parseInput, textForm, type BadInput } from "./input";
 import { type ActionFail, type ActionResult, fail, ok } from "@/lib/action-result";
 import { companyAdminOf } from "./settings/guard";
 import { formTrimmed } from "@/lib/utils/form";
+import { DAY_MS } from "@/lib/utils/time";
 
 const KINDS = ["30d", "quarter", "golive"] as const;
 const MAX_CSV_BYTES = 100_000;
@@ -83,7 +84,7 @@ export async function saveBaselineAction(slug: string, form: FormData): Promise<
     if (!ISO.test(fromDate) || !ISO.test(toDate)) return fail("period");
     const calendar = await loadCalendar(companyId);
     const at = (iso: string) => new Date(iso + "T12:00:00Z");
-    const before = new Date(at(fromDate).getTime() - 86_400_000);
+    const before = new Date(at(fromDate).getTime() - DAY_MS);
     fromDay = workdayOf(before, calendar) + 1;
     toDay = workdayOf(at(toDate), calendar);
   }
