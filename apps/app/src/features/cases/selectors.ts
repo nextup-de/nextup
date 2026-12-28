@@ -113,7 +113,8 @@ function mergedRaisers(log: EventLog, caseId: string): readonly MergedRaiser[] {
     const merged = into.get(destId) ?? [];
     const raised = raiseOf(log, mergedId);
     // A case is merged into another one once.
-    if (raised && !merged.some((m) => m.id === mergedId)) into.set(destId, [...merged, { id: mergedId, userId: raised.actorUserId ?? null, name: raised.actor, day: e.day }]);
+    if (!raised || merged.some((m) => m.id === mergedId)) continue;
+    into.set(destId, [...merged, { id: mergedId, userId: raised.actorUserId ?? null, name: raised.actor, day: e.day }]);
   }
   mergesOf.set(log.events, into);
   return into.get(caseId) ?? [];
