@@ -16,5 +16,5 @@
 .error { margin: 0; font-size: var(--nh-fs-sm); color: var(--nh-danger); line-height: 1.45; }
 .muted { color: var(--nh-mute); }
 @media (max-width: 760px) {
-  .sheet { max-width: none; }
+  .sheet.sheet { max-width: none; }
 }
