@@ -6,6 +6,7 @@ import type { Me, SeatRow } from "@/features/auth/identity";
 import type { Dept } from "@/features/company/types";
 import type { EventLog } from "./events";
 import { actorLabel, type ActorLabels } from "./actor-label";
+import { eventsOnTarget } from "./on-target";
 import type { ReducedCase } from "./reducer";
 import { isVeiled } from "./veil/id";
 import { DEFAULT_LOCALE, translate, type Locale, type MessageKey } from "@/i18n";
@@ -116,8 +117,7 @@ export function latestActivity(caseId: string, log: EventLog, seats: readonly Se
   const roleOfSeat = (id: string | null | undefined) => (id ? seats.find((s) => s.id === id)?.roleId ?? null : null);
   let desk: string | null = null, escalated: string | null = null;
   let last: Activity | null = null;
-  for (const e of log.events) {
-    if (e.target !== caseId) continue;
+  for (const e of eventsOnTarget(log, caseId)) {
     const uid = e.actorUserId ?? null;
     const held = uid === null ? null : seats.find((s) => s.userId === uid && (s.roleId === desk || s.roleId === escalated))?.roleId ?? null;
     // Only the desk reads, asks, decides or hands on: somebody under a handle who does held it, though their id does not say which seat.

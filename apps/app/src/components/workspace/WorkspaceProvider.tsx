@@ -13,7 +13,7 @@
 // per-viewer preferences, not facts.
 //
 // Two constraints shaped this file, both load-bearing:
-//   * act.raise/cosign/affect are consumed SYNCHRONOUSLY for their return values
+//   * act.raise/affect are consumed SYNCHRONOUSLY for their return values
 //     (the idea studio passes the new id straight to saveShots). So emit() pushes onto a pending queue
 //     synchronously and only then fires the server action.
 //   * `ready` must stay false on the server and flip after hydration, or ten views that gate on
@@ -33,7 +33,7 @@ import type { PageHeld } from "@/features/cases/shell-news";
 import { dayFormatter, type DayFmt } from "@/features/cases/rows";
 import type { Seed } from "@/features/company/types";
 import { normalizeDots, type Dots } from "@/features/design/dots";
-import { counts, demoData } from "@/features/metrics";
+import { demoData } from "@/features/metrics";
 import {
   clearDemoSwitch, SAMPLES, setDemoSwitch, useDemoToolbox, usePersonaSwitch, useSampleFolders, useSampleLayer,
 } from "@/components/demo/workspace";
@@ -118,7 +118,6 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const S = useMemo(() => reduce(seed, log), [seed, log]);
   useSampleFolders(ready, S.projects, slug, log.day);
   const D = useMemo(() => demoData(seed, S, demo), [seed, S, demo]);
-  const N = useMemo(() => counts(seed, D), [seed, D]);
 
   const t = useT();
   const locale = useLocale();
@@ -130,11 +129,6 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
   const act = useMemo<Act>(() => {
     const deps: ActDeps = { emit, S, seed, serverMode, slug, actor, actorUserId, log };
     const coreActs: CoreActs = {
-      cosign: (ideaId) => {
-        const already = actorUserId !== null && (S.ideas.find((x) => x.id === ideaId)?.cosigners.some((x) => x.userId === actorUserId) ?? false);
-        emit(already ? "idea.uncosigned" : "idea.cosigned", ideaId);
-        return !already;
-      },
       askIdea: (ideaId, text) => emit("idea.asked", ideaId, { text }),
       approve: (ideaId, team, note) => emit("idea.approved", ideaId, { team, note }),
       fund: (ideaId, team, note) => emit("idea.funded", ideaId, { team, note }),
@@ -168,8 +162,8 @@ export function WorkspaceProvider({ tenant, seed: shippedSeed, initialLog, viewe
 
   // One object per part for as long as nothing in it changes: its readers render when it is a new one.
   const workspace = useMemo<Workspace>(() => ({
-    tenant, seed, ready, serverMode, S, D, N, log, demo, sampleData, samples: SAMPLES, dept, matches, deptName, loadCase, flag, locale, f, href,
-  }), [tenant, seed, ready, serverMode, S, D, N, log, demo, sampleData, dept, matches, deptName, loadCase, flag, locale, f, href]);
+    tenant, seed, ready, serverMode, S, D, log, demo, sampleData, samples: SAMPLES, dept, matches, deptName, loadCase, flag, locale, f, href,
+  }), [tenant, seed, ready, serverMode, S, D, log, demo, sampleData, dept, matches, deptName, loadCase, flag, locale, f, href]);
   const viewing = useMemo<Viewer>(() => ({ role, leadAs, persona, actor, actorUserId, me, email, logout }), [role, leadAs, persona, actor, actorUserId, me, email, logout]);
   const shellActs = useMemo<Shell>(() => ({ setQ, setPop, togglePop, openSheet, closeSheet, patchSheet, showToast, setDev }), [setQ, setPop, togglePop, openSheet, closeSheet, patchSheet, showToast, setDev]);
   const demoTools = useMemo<DemoTools>(() => ({

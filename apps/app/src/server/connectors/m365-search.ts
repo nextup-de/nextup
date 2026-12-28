@@ -8,6 +8,7 @@
 // NOT a "use server" module: nothing here checks who is asking. Callers pass the viewer.
 import type { Level } from "@/features/assist/classify";
 import { GRAPH_SEARCH_URL, MAX_REQUEST_SIZE, readSearchResponse, searchRequest, SEARCH_SIZE, type M365Hit } from "@/features/m365/search";
+import { graphFetch } from "./graph";
 import { graphAccessToken } from "./graph-token";
 
 const TIMEOUT_MS = 3_000;
@@ -15,12 +16,11 @@ const TIMEOUT_MS = 3_000;
 const SPARE = 6;
 
 const post = (token: string, body: unknown, timeoutMs: number) =>
-  fetch(GRAPH_SEARCH_URL, {
+  graphFetch(token, GRAPH_SEARCH_URL, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
-    cache: "no-store",
-    signal: AbortSignal.timeout(Math.max(timeoutMs, 1)),
+    timeoutMs: Math.max(timeoutMs, 1),
   });
 
 export async function searchM365(

@@ -6,6 +6,7 @@ import type { SeatRow } from "@/features/auth/identity";
 import type { NoticeChannel } from "./notice";
 import { byNotice } from "@/lib/utils/notice-actor";
 import type { CaseEvent, EventLog } from "./events";
+import { eventsOnTarget } from "./on-target";
 import type { ReducedCase, State } from "./reducer";
 import { isVeiled } from "./veil/id";
 
@@ -53,8 +54,8 @@ export type Comment = { id: string; by: string; byUserId?: string | null; text: 
 export function chatsSeen(log: { readonly events: readonly CaseEvent[] }, caseId: string, userId: string | null): Record<string, string> {
   const out: Record<string, string> = {};
   if (userId === null) return out;
-  for (const e of log.events) {
-    if (e.type !== "case.chat.seen" || e.target !== caseId || (e.actorUserId ?? null) !== userId) continue;
+  for (const e of eventsOnTarget(log, caseId)) {
+    if (e.type !== "case.chat.seen" || (e.actorUserId ?? null) !== userId) continue;
     const { chat, upTo } = e.payload;
     if (typeof chat === "string" && typeof upTo === "string") out[chat] = upTo;
   }
@@ -82,8 +83,7 @@ type MergedRaiser = MergedIn & { name: string };
 /** Who said a case affects them too and did not take it back. */
 function saidAffected(log: EventLog, caseId: string): Affected[] {
   const out: Affected[] = [];
-  for (const e of log.events) {
-    if (e.target !== caseId) continue;
+  for (const e of eventsOnTarget(log, caseId)) {
     const uid = e.actorUserId ?? null;
     // By user id; an event without one is its own entry and can never be withdrawn.
     if (e.type === "case.affected" && (uid === null || !out.some((a) => a.userId === uid))) {
@@ -94,20 +94,30 @@ function saidAffected(log: EventLog, caseId: string): Affected[] {
   return out;
 }
 
+const raiseOf = (log: EventLog, caseId: string): CaseEvent | undefined => eventsOnTarget(log, caseId).find((e) => e.type === "case.raised");
+
+/** The merges of a log by the case merged into, read once per log (on-target.ts says why that holds). */
+const mergesOf = new WeakMap<EventLog["events"], ReadonlyMap<string, readonly MergedRaiser[]>>();
+
 /** The raisers of the cases merged into this one, read from the log: a merge counts when its case was still undecided, not withdrawn and not merged before. */
-function mergedRaisers(log: EventLog, caseId: string): MergedRaiser[] {
-  const merged: MergedRaiser[] = [];
+function mergedRaisers(log: EventLog, caseId: string): readonly MergedRaiser[] {
+  const known = mergesOf.get(log.events);
+  if (known) return known.get(caseId) ?? [];
+  const into = new Map<string, MergedRaiser[]>();
   const closed = new Set<string>();
   for (const e of log.events) {
     if (e.type === "case.decided" || e.type === "case.withdrawn") { if (e.target) closed.add(e.target); continue; }
     const mergedId = e.target;
     const destId = e.payload.into;
-    if (e.type !== "case.merged" || destId !== caseId || !mergedId || mergedId === caseId || closed.has(mergedId)) continue;
-    closed.add(mergedId); // a case is merged once
-    const raised = log.events.find((x) => x.type === "case.raised" && x.target === mergedId);
-    if (raised) merged.push({ id: mergedId, userId: raised.actorUserId ?? null, name: raised.actor, day: e.day });
+    if (e.type !== "case.merged" || typeof destId !== "string" || !mergedId || mergedId === destId || closed.has(mergedId)) continue;
+    const merged = into.get(destId) ?? [];
+    const raised = raiseOf(log, mergedId);
+    // A case is merged into another one once.
+    if (!raised || merged.some((m) => m.id === mergedId)) continue;
+    into.set(destId, [...merged, { id: mergedId, userId: raised.actorUserId ?? null, name: raised.actor, day: e.day }]);
   }
-  return merged;
+  mergesOf.set(log.events, into);
+  return into.get(caseId) ?? [];
 }
 
 /**
@@ -117,7 +127,7 @@ function mergedRaisers(log: EventLog, caseId: string): MergedRaiser[] {
  */
 export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly MergedIn[]): Affected[] {
   const out = saidAffected(log, caseId);
-  const raiserOf = (id: string) => log.events.find((e) => e.type === "case.raised" && e.target === id)?.actor ?? "";
+  const raiserOf = (id: string) => raiseOf(log, id)?.actor ?? "";
   const merged = mergedIn?.map((m) => ({ ...m, name: raiserOf(m.id) })) ?? mergedRaisers(log, caseId);
   for (const { name, userId, day } of merged) if (userId !== null && !out.some((a) => samePerson(a, { name, userId, day }))) out.push({ name, userId, day });
   return out;
@@ -125,8 +135,8 @@ export function affectedOn(log: EventLog, caseId: string, mergedIn?: readonly Me
 
 /** The idea's comments for everyone: a step's chat and a conversation with one person (case.commented stepId / withUserId) are not among them. */
 export const commentsOn = (log: EventLog, caseId: string): Comment[] =>
-  log.events
-    .filter((e) => e.target === caseId && e.type === "case.commented" && e.payload.stepId === undefined && e.payload.withUserId === undefined)
+  eventsOnTarget(log, caseId)
+    .filter((e) => e.type === "case.commented" && e.payload.stepId === undefined && e.payload.withUserId === undefined)
     .map((e) => ({
       id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, rescore: !!e.payload.rescore,
       notice: byNotice(e) ? (e.payload.channel === "teams" ? "teams" : "mail") : null,

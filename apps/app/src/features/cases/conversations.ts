@@ -3,6 +3,7 @@
 // withUserId) - listed for the two people in it. Facts from the reduced case and the log; the names are what the panel shows.
 // Nobody else is sent them: between-two.ts, asked by lib/db/viewer-log.ts and the events endpoint.
 import type { EventLog } from "./events";
+import { eventsOnTarget } from "./on-target";
 import type { ReducedCase } from "./reducer";
 import { currentSteps, type CaseStep } from "./steps";
 
@@ -14,7 +15,7 @@ export type Conversation =
 const line = (e: EventLog["events"][number]): ConversationLine => ({ id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, text: e.payload.text ?? "", day: e.day, ...(e.via ? { via: e.via } : {}) });
 
 export function conversationsOf(c: ReducedCase, log: EventLog, me: string | null, nameOf: (userId: string) => string | null): Conversation[] {
-  const said = log.events.filter((e) => e.target === c.id && e.type === "case.commented" && (e.payload.text ?? "").trim() !== "");
+  const said = eventsOnTarget(log, c.id).filter((e) => e.type === "case.commented" && (e.payload.text ?? "").trim() !== "");
   const steps: Conversation[] = (c.steps ? currentSteps(c) : [])
     .filter((s) => s.kind !== "own" && s.toUserId !== null)
     .map((s) => {
