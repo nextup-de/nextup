@@ -58,24 +58,28 @@ export function baselineWaitsFor(p: ReducedProject, state: Pick<State, "rules" |
 /** A draft that has not started and is not closed: what the draft page is for. */
 const isOpenDraftOf = (p: ReducedProject): boolean => p.draft && p.status === "planning";
 
+/** The setup checklist. A baseline that waits for a second person (where a reward is possible) is still open. */
+function checklistOf(p: ReducedProject, baselineWaits: boolean): DraftView["checklist"] {
+  const step = (done: boolean): ChecklistState => (done ? "done" : "open");
+  return {
+    lead: step(p.leadState === "taken"),
+    template: step(p.template !== null),
+    team: step(p.invites.some((i) => i.state === "accepted") || p.memberUserIds.length > 0 || p.sponsorUserId !== null || p.followerUserIds.length > 0),
+    goal: step(p.goal !== null),
+    baseline: step(p.baseline !== null && !baselineWaits),
+  };
+}
+
 export function draftView(p: ReducedProject, viewer: Actor, state: State, locale: Locale = DEFAULT_LOCALE): DraftView {
   const ok = (type: string, payload: Parameters<typeof mayAppendProject>[1]["payload"] = {}) =>
     mayAppendProject(viewer, { type, target: p.id, payload }, state, locale).ok;
   const invite = pendingInviteOf(p, viewer.userId ?? null);
-  const taken = p.leadState === "taken";
   const baselineWaits = baselineNeedsConfirm(p, state.rules);
-  const canStart = p.draft && p.status === "planning" && taken && p.goal !== null && p.baseline !== null && !baselineWaits;
+  const checklist = checklistOf(p, baselineWaits);
   const open = isOpenDraftOf(p);
-  const team = p.invites.some((i) => i.state === "accepted") || p.memberUserIds.length > 0 || p.sponsorUserId !== null || p.followerUserIds.length > 0;
+  const canStart = open && [checklist.lead, checklist.goal, checklist.baseline].every((x) => x === "done");
   return {
-    checklist: {
-      lead: taken ? "done" : "open",
-      template: p.template !== null ? "done" : "open",
-      team: team ? "done" : "open",
-      goal: p.goal !== null ? "done" : "open",
-      // Taken, and where a reward is possible also confirmed by a second person: until then it is still open.
-      baseline: p.baseline !== null && !baselineWaits ? "done" : "open",
-    },
+    checklist,
     canStart,
     baselineWaits,
     startDay: p.startDay,

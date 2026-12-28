@@ -92,6 +92,49 @@ const stale = (): AcceptPlan => ({ ok: false, key: "projectAgent.acceptStale" })
 const refused = (key: AcceptKey): AcceptPlan => ({ ok: false, key });
 const same = (a: string, b: string) => a.trim() === b.trim();
 
+/** What the three kinds of suggestion share once the person, the project and the text are checked. */
+type Accepting = { i: AcceptInput; text: string; accepted: (extra: EventPayload) => PlannedEvent };
+
+/** Unblock: the text goes to the people the step waits for, those who are there and not the person themselves. */
+function acceptUnblock({ i, text, accepted }: Accepting): AcceptPlan {
+  const step = i.project.steps.find((x) => x.id === i.suggestion.stepId);
+  if (!step || !stepIsOpen(step)) return stale();
+  const toUserIds = [...new Set(nudgeCandidates(i.project, step))].filter((u) => u !== i.actor.userId && i.activeUserIds.has(u));
+  if (toUserIds.length === 0) return refused("projectAgent.permText");
+  return { ok: true, text, toUserIds, events: [accepted({ text, toUserIds, stepId: step.id })] };
+}
+
+/** The acceptance and the event it brings about, when the project's own rules allow that event to this person. */
+function withFollowUp({ i, text, accepted }: Accepting, type: "project.update" | "project.step.added", payload: EventPayload, extra: EventPayload): AcceptPlan {
+  const { suggestion: s } = i;
+  const follow: PlannedEvent = { id: followUpIdOf(s.id), type, target: i.project.id, idemKey: followUpKeyOf(s.id, type), payload };
+  const verdict = mayAppend(i.actor, follow, i.state, i.locale);
+  if (!verdict.ok) return { ok: false, key: "projectAgent.acceptStale", error: verdict.error };
+  return { ok: true, text, toUserIds: [], events: [accepted({ followUpId: follow.id, ...extra }), follow] };
+}
+
+function acceptReport(a: Accepting): AcceptPlan {
+  const { project: p, suggestion: s, state } = a.i;
+  const week = dueWeekOf(p, state);
+  if (week === null || s.week !== week) return stale();
+  if (p.latestUpdate?.week === week) return refused("projectAgent.permWeekSent");
+  return withFollowUp(a, "project.update", { text: a.text, week, aiDrafted: true }, { week });
+}
+
+/** A Plan: one step, in To do, for the role the agent named when that is a project role of someone who is there. */
+function acceptStep(a: Accepting): AcceptPlan {
+  const { project: p, suggestion: s, words, state } = a.i;
+  const proposed = words?.step;
+  if (!proposed) return stale();
+  const due = Number.isInteger(proposed.dueInDays) && proposed.dueInDays >= 0 ? proposed.dueInDays : 0;
+  const ownerUserId = proposed.role === "lead" ? p.leadUserId : proposed.role === "sponsor" ? p.sponsorUserId : null;
+  const stepId = stepIdOf(s.id);
+  return withFollowUp(a, "project.step.added", {
+    stepId, text: a.text, dueDay: state.day + due, aiDrafted: true,
+    ...(ownerUserId ? { ownerUserId } : {}), ...(proposed.role === "lead" && p.leadUserId && p.lead ? { owner: p.lead } : {}),
+  }, { stepId });
+}
+
 /**
  * The events an acceptance writes, in order: always `agent.accepted`; a Report then `project.update` (week = the check-in day due now, aiDrafted),
  * a Plan then `project.step.added` (the proposed or edited title, due today + dueInDays). Refused, with nothing written, when the person may not
@@ -99,15 +142,14 @@ const same = (a: string, b: string) => a.trim() === b.trim();
  * the one due, the words are removed) or the project's own rules refuse the follow-up for this person.
  */
 export function acceptPlan(i: AcceptInput): AcceptPlan {
-  const { actor, project: p, suggestion: s, words, state } = i;
-  const viewer = { userId: actor.userId, role: actor.role, me: actor.me };
-  const can = mayAnswerSuggestion(viewer, p, s);
+  const { actor, project: p, suggestion: s, words } = i;
+  const can = mayAnswerSuggestion({ userId: actor.userId, role: actor.role, me: actor.me }, p, s);
   if (!can.ok) return refused(can.key);
   if (words === null) return refused("projectAgent.removedText");
   if (p.stopped !== null || p.doneDay !== null) return stale();
+  if (s.kind === "plan" && words.step === null) return stale();
 
   const draft = s.kind === "plan" ? (words.step?.title ?? "") : words.draft;
-  if (s.kind === "plan" && words.step === null) return stale();
   const text = (i.editedText ?? draft).trim();
   const checked = checkAgentText(s.kind, text);
   if (!checked.ok) return refused(checked.key);
@@ -116,42 +158,9 @@ export function acceptPlan(i: AcceptInput): AcceptPlan {
     id: acceptedIdOf(s.id), type: "agent.accepted", target: p.id, idemKey: acceptKeyOf(s.id),
     payload: { suggestionId: s.id, suggestionKind: s.kind, edited, ...extra },
   });
-
-  if (s.kind === "unblock") {
-    const step = p.steps.find((x) => x.id === s.stepId);
-    if (!step || !stepIsOpen(step)) return stale();
-    const named = nudgeCandidates(p, step);
-    const toUserIds = [...new Set(named)].filter((u) => u !== actor.userId && i.activeUserIds.has(u));
-    if (toUserIds.length === 0) return refused("projectAgent.permText");
-    return { ok: true, text, toUserIds, events: [accepted({ text, toUserIds, stepId: step.id })] };
-  }
-
-  if (s.kind === "report") {
-    const week = dueWeekOf(p, state);
-    if (week === null || s.week !== week) return stale();
-    if (p.latestUpdate?.week === week) return refused("projectAgent.permWeekSent");
-    const follow: PlannedEvent = {
-      id: followUpIdOf(s.id), type: "project.update", target: p.id, idemKey: followUpKeyOf(s.id, "project.update"),
-      payload: { text, week, aiDrafted: true },
-    };
-    const verdict = mayAppend(actor, follow, state, i.locale);
-    if (!verdict.ok) return { ok: false, key: "projectAgent.acceptStale", error: verdict.error };
-    return { ok: true, text, toUserIds: [], events: [accepted({ followUpId: follow.id, week }), follow] };
-  }
-
-  // A Plan: one step, in To do, for the role the agent named when that is a project role of someone who is there.
-  const proposed = words.step;
-  if (proposed === null) return stale();
-  const due = Number.isInteger(proposed.dueInDays) && proposed.dueInDays >= 0 ? proposed.dueInDays : 0;
-  const ownerUserId = proposed.role === "lead" ? p.leadUserId : proposed.role === "sponsor" ? p.sponsorUserId : null;
-  const payload: EventPayload = {
-    stepId: stepIdOf(s.id), text, dueDay: state.day + due, aiDrafted: true,
-    ...(ownerUserId ? { ownerUserId } : {}), ...(proposed.role === "lead" && p.leadUserId && p.lead ? { owner: p.lead } : {}),
-  };
-  const follow: PlannedEvent = { id: followUpIdOf(s.id), type: "project.step.added", target: p.id, idemKey: followUpKeyOf(s.id, "project.step.added"), payload };
-  const verdict = mayAppend(actor, follow, state, i.locale);
-  if (!verdict.ok) return { ok: false, key: "projectAgent.acceptStale", error: verdict.error };
-  return { ok: true, text, toUserIds: [], events: [accepted({ followUpId: follow.id, stepId: stepIdOf(s.id) }), follow] };
+  const accepting = { i, text, accepted };
+  if (s.kind === "unblock") return acceptUnblock(accepting);
+  return s.kind === "report" ? acceptReport(accepting) : acceptStep(accepting);
 }
 
 /** The event a dismissal writes: the lead's, a manager's, or (a Report) the sponsor's, with the reason when there is one. */

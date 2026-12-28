@@ -1,6 +1,7 @@
 "use client";
 // The drawer to add or edit a route: type, keywords, owner (with a warning when its seat is vacant), deputy,
 // buddy and wait; field errors sit under their field.
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Knowledge } from "@/features/knowledge";
 import { seatLine } from "@/features/settings/routing-view";
@@ -11,9 +12,42 @@ import type { RoutingState } from "./useRoutingEditor";
 import s from "./settings.module.css";
 import { SettingsDialog } from "./SettingsDialog";
 
+/** The errors drawn under their own field; any other stands at the end of the form. */
+const FIELD_ERRORS: MessageKey[] = ["settingsOrg.errRouteType", "settingsOrg.errKeywords", "settingsOrg.errRouteNoOwner"];
+
+type FieldProps = { as?: "label" | "div"; label: string; error?: string; help?: string; children: ReactNode };
+/** A field with its label above, and under it what is wrong or what it is for. */
+function Field({ as: Box = "label", label, error, help, children }: FieldProps) {
+  return (
+    <Box className={s.field}>
+      <span className={s.label}>{label}</span>
+      {children}
+      {error ? <span className={s.fieldError}>{error}</span> : null}
+      {help ? <span className={s.help}>{help}</span> : null}
+    </Box>
+  );
+}
+
+function DrawerFoot({ v, editing, demo }: { v: RoutingState; editing: Exclude<RoutingState["open"], "new">; demo?: boolean }) {
+  const t = useT();
+  return (
+    <div className={s.drawerFoot} data-bottom-bar="">
+      {editing ? <span className={s.mute}>{t("settingsOrg.keyLine", { key: editing.key })}</span> : <span />}
+      <span className={s.dialogButtons}>
+        {editing ? (
+          <button type="button" className={s.ghostDanger} onClick={() => v.setDeleting(editing)} data-testid="settings-routing-drawer-delete">{t("settingsOrg.deleteRoute")}</button>
+        ) : null}
+        <button type="button" className={s.soft} onClick={() => v.setOpen(null)}>{t("settingsOrg.cancel")}</button>
+        <button type="submit" className={s.save} disabled={v.pending || demo}
+          data-testid={editing ? `settings-routing-save-${editing.key}` : "settings-routing-add"}>{t("settingsOrg.save")}</button>
+      </span>
+    </div>
+  );
+}
+
 export function RouteDrawer({ v, slug, knowledge: k, demo }: { v: RoutingState; slug: string; knowledge: Knowledge; demo?: boolean }) {
   const t = useT();
-  const { open, setOpen, submit, owner, setOwner, role, roleLabel, error, setDeleting, pending } = v;
+  const { open, setOpen, submit, owner, setOwner, role, roleLabel, error } = v;
   const roleOptions = (empty: string) => (
     <>
       <option value="">{empty}</option>
@@ -23,7 +57,6 @@ export function RouteDrawer({ v, slug, knowledge: k, demo }: { v: RoutingState; 
   const editing = open && open !== "new" ? open : null;
   const ownerRole = role(owner);
   const fieldErr = (key: MessageKey) => (error === key ? t(key) : undefined);
-  const otherError = error && !(["settingsOrg.errRouteType", "settingsOrg.errKeywords", "settingsOrg.errRouteNoOwner"] as MessageKey[]).includes(error);
   return (
     <SettingsDialog as="form" drawer onClose={() => setOpen(null)} key={editing?.id ?? "new"} aria-labelledby="route-drawer-title" onSubmit={submit}
       data-testid={editing ? `settings-routing-drawer-${editing.key}` : "settings-routing-new"}>
@@ -32,57 +65,41 @@ export function RouteDrawer({ v, slug, knowledge: k, demo }: { v: RoutingState; 
         <button type="button" className={s.close} aria-label={t("settingsOrg.close")} onClick={() => setOpen(null)}>×</button>
       </div>
       <div className={s.drawerBody}>
-        <label className={s.field}>
-          <span className={s.label}>{t("settingsOrg.routeType")}</span>
+        <Field label={t("settingsOrg.routeType")} error={fieldErr("settingsOrg.errRouteType")}>
           <input className={s.input} name="type" defaultValue={editing?.type ?? ""} required maxLength={120} autoFocus
-            aria-invalid={Boolean(fieldErr("settingsOrg.errRouteType")) || undefined} data-testid="settings-routing-type" />
-          {fieldErr("settingsOrg.errRouteType") ? <span className={s.fieldError}>{fieldErr("settingsOrg.errRouteType")}</span> : null}
-        </label>
-        <div className={s.field}>
-          <span className={s.label}>{t("settingsOrg.keywords")}</span>
-          <KeywordInput initial={editing?.keywords ?? []} invalid={Boolean(fieldErr("settingsOrg.errKeywords"))} />
-          {fieldErr("settingsOrg.errKeywords") ? <span className={s.fieldError}>{fieldErr("settingsOrg.errKeywords")}</span> : null}
-          <span className={s.help}>{t("settingsOrg.keywordsHelp")}</span>
-        </div>
-        <label className={s.field}>
-          <span className={s.label}>{t("settingsOrg.routeOwner")}</span>
+            aria-invalid={error === "settingsOrg.errRouteType" || undefined} data-testid="settings-routing-type" />
+        </Field>
+        <Field as="div" label={t("settingsOrg.keywords")} error={fieldErr("settingsOrg.errKeywords")} help={t("settingsOrg.keywordsHelp")}>
+          <KeywordInput initial={editing?.keywords ?? []} invalid={error === "settingsOrg.errKeywords"} />
+        </Field>
+        <Field label={t("settingsOrg.routeOwner")} error={fieldErr("settingsOrg.errRouteNoOwner")}>
           <select className={s.input} name="owner" value={owner} onChange={(e) => setOwner(e.target.value)}
-            aria-invalid={Boolean(fieldErr("settingsOrg.errRouteNoOwner")) || undefined} data-testid="settings-routing-owner">
+            aria-invalid={error === "settingsOrg.errRouteNoOwner" || undefined} data-testid="settings-routing-owner">
             {roleOptions(t("settingsOrg.pickRole"))}
           </select>
-          {fieldErr("settingsOrg.errRouteNoOwner") ? <span className={s.fieldError}>{fieldErr("settingsOrg.errRouteNoOwner")}</span> : null}
-        </label>
+        </Field>
         {ownerRole && !seatLine(k, ownerRole.id) ? (
           <div className={s.warn} role="note">
             {t("settingsOrg.vacantWarn", { role: ownerRole.title })}
             <Link href={`/${slug}/settings/org`}>{t("settingsOrg.linkInOrg")}</Link>
           </div>
         ) : null}
-        <label className={s.field}>
-          <span className={s.label}>{t("settingsOrg.routeDeputy")}</span>
-          <select className={s.input} name="deputy" defaultValue={editing?.deputyRoleId ?? ""} data-testid="settings-routing-deputy">{roleOptions(t("settingsOrg.routeNone"))}</select>
-          <span className={s.help}>{t("settingsOrg.deputyHelp")}</span>
-        </label>
-        <label className={s.field}>
-          <span className={s.label}>{t("settingsOrg.routeBuddy")}</span>
-          <select className={s.input} name="buddy" defaultValue={editing?.buddyRoleId ?? ""} data-testid="settings-routing-buddy">{roleOptions(t("settingsOrg.routeNone"))}</select>
-          <span className={s.help}>{t("settingsOrg.buddyHelp")}</span>
-        </label>
-        <label className={s.field}>
-          <span className={s.label}>{t("settingsOrg.routeWait")}</span>
+        <Field label={t("settingsOrg.routeDeputy")} help={t("settingsOrg.deputyHelp")}>
+          <select className={s.input} name="deputy" defaultValue={editing?.deputyRoleId ?? ""} data-testid="settings-routing-deputy">
+            {roleOptions(t("settingsOrg.routeNone"))}
+          </select>
+        </Field>
+        <Field label={t("settingsOrg.routeBuddy")} help={t("settingsOrg.buddyHelp")}>
+          <select className={s.input} name="buddy" defaultValue={editing?.buddyRoleId ?? ""} data-testid="settings-routing-buddy">
+            {roleOptions(t("settingsOrg.routeNone"))}
+          </select>
+        </Field>
+        <Field label={t("settingsOrg.routeWait")} help={t("settingsOrg.waitHelp")}>
           <input className={s.input} data-size="money" name="wait" defaultValue={editing?.wait ?? ""} data-testid="settings-routing-wait" />
-          <span className={s.help}>{t("settingsOrg.waitHelp")}</span>
-        </label>
-        {otherError && error ? <p className={s.fieldError} role="alert" data-testid="settings-routing-error">{t(error)}</p> : null}
+        </Field>
+        {error && !FIELD_ERRORS.includes(error) ? <p className={s.fieldError} role="alert" data-testid="settings-routing-error">{t(error)}</p> : null}
       </div>
-      <div className={s.drawerFoot} data-bottom-bar="">
-        {editing ? <span className={s.mute}>{t("settingsOrg.keyLine", { key: editing.key })}</span> : <span />}
-        <span className={s.dialogButtons}>
-          {editing ? <button type="button" className={s.ghostDanger} onClick={() => setDeleting(editing)} data-testid="settings-routing-drawer-delete">{t("settingsOrg.deleteRoute")}</button> : null}
-          <button type="button" className={s.soft} onClick={() => setOpen(null)}>{t("settingsOrg.cancel")}</button>
-          <button type="submit" className={s.save} disabled={pending || demo} data-testid={editing ? `settings-routing-save-${editing.key}` : "settings-routing-add"}>{t("settingsOrg.save")}</button>
-        </span>
-      </div>
+      <DrawerFoot v={v} editing={editing} demo={demo} />
     </SettingsDialog>
   );
 }

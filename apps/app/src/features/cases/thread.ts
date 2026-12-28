@@ -36,26 +36,44 @@ export function deskPeople(c: ReducedCase, seats: readonly SeatRow[] = []): Desk
   return out;
 }
 
+type Placed = [place: number, entry: ThreadEntry];
+
+/** One event of the case's history as a line; null when the panel does not show it. `version` counts the revisions so far. */
+function historyLine(c: ReducedCase, e: ReducedCase["history"][number], viaTeams: ReadonlySet<string>, version: () => number): ThreadEntry | null {
+  const p = e.payload, base = { id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, day: e.day };
+  const via = viaTeams.has(e.id) ? { via: "teams" as const } : {};
+  switch (e.type) {
+    case "case.revised": return { ...base, t: "revised", version: version() };
+    case "case.asked": return { ...base, ...via, t: "asked", text: p.text ?? "" };
+    case "case.answered": return { ...base, ...via, t: "answered", text: p.text ?? "" };
+    case "case.decided": return { ...base, t: "decided", answer: p.answer ?? "yes", reason: p.reason ?? "", note: p.note ?? "" };
+    case "case.handed": return { ...base, t: "handed", to: p.to ?? "", why: p.why ?? "", auto: false };
+    case "case.step.added": {
+      const st = c.steps?.find((s) => s.id === e.id);
+      if (!st) return null;
+      return { ...base, t: "step", title: st.title, to: st.to, approval: st.kind !== "approval" ? null : st.amountEur !== null ? "funding" : "approval" };
+    }
+    default: return null;
+  }
+}
+
 export function deskThread(c: ReducedCase, log: EventLog, seats: readonly SeatRow[] = []): ThreadEntry[] {
   // [place in the log, the entry] - the log's order breaks ties within a day; seed history comes first.
   const at = new Map(log.events.map((e, i) => [e.id, i]));
-  const out: [number, ThreadEntry][] = [];
+  const out: Placed[] = [];
   let version = 1;
   // Lines written from a Teams card say so ("via Teams"): the log keeps where each was written.
   const viaTeams = new Set(log.events.flatMap((e) => (e.via === "teams" ? [e.id] : [])));
   for (const e of c.history) {
-    const p = e.payload, base = { id: e.id, by: e.actor, byUserId: e.actorUserId ?? null, day: e.day }, i = at.get(e.id) ?? -1;
-    const via = viaTeams.has(e.id) ? { via: "teams" as const } : {};
-    if (e.type === "case.revised") out.push([i, { ...base, t: "revised", version: ++version }]);
-    else if (e.type === "case.step.added") { const st = c.steps?.find((s) => s.id === e.id); if (st) out.push([i, { ...base, t: "step", title: st.title, to: st.to, approval: st.kind !== "approval" ? null : st.amountEur !== null ? "funding" : "approval" }]); }
-    if (e.type === "case.asked") out.push([i, { ...base, ...via, t: "asked", text: p.text ?? "" }]);
-    else if (e.type === "case.answered") out.push([i, { ...base, ...via, t: "answered", text: p.text ?? "" }]);
-    else if (e.type === "case.decided") out.push([i, { ...base, t: "decided", answer: p.answer ?? "yes", reason: p.reason ?? "", note: p.note ?? "" }]);
-    else if (e.type === "case.handed") out.push([i, { ...base, t: "handed", to: p.to ?? "", why: p.why ?? "", auto: false }]);
+    const line = historyLine(c, e, viaTeams, () => ++version);
+    if (line) out.push([at.get(e.id) ?? -1, line]);
   }
   if (c.escalated) out.push([Number.MAX_SAFE_INTEGER, { t: "handed", id: "esc-" + c.id, by: c.escalated.from, byUserId: null, to: c.escalated.to, why: "", day: c.escalated.day, auto: true }]);
   const sides = new Set<string>(deskPeople(c, seats).map((p) => p.userId));
   if (c.fromUserId) sides.add(c.fromUserId);
-  for (const m of commentsOn(log, c.id)) if (!m.rescore && m.byUserId && sides.has(m.byUserId)) out.push([at.get(m.id) ?? -1, { t: "said", id: m.id, by: m.by, byUserId: m.byUserId, text: m.text, day: m.day, ...(viaTeams.has(m.id) ? { via: "teams" as const } : {}) }]);
+  for (const m of commentsOn(log, c.id)) {
+    if (m.rescore || !m.byUserId || !sides.has(m.byUserId)) continue;
+    out.push([at.get(m.id) ?? -1, { t: "said", id: m.id, by: m.by, byUserId: m.byUserId, text: m.text, day: m.day, ...(viaTeams.has(m.id) ? { via: "teams" as const } : {}) }]);
+  }
   return out.sort(([ia, a], [ib, b]) => a.day - b.day || ia - ib).map(([, e]) => e);
 }

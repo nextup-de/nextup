@@ -18,18 +18,23 @@ const SIM_STATUS: Record<string, MessageKey> = { open: "ideas.pageSimOpen", disc
 
 type Inputs = { lead: string; team: string; advice: Advice; liveDials: Dial[]; byAi: boolean; mine: Look | null; shownLook: Look | null };
 
-export function analysisView(r: RaiseCtx, { lead, team, advice, liveDials, byAi, mine, shownLook }: Inputs) {
-  const { t, locale, seed, S, href, who, ev, similar, reading, idea, affected, myFiles, draft, now, overall, parts, shown, gaps, turns } = r;
-  const reviewers: Reviewer[] = ev ? [
-    // The first desk, and why it is that one: no team lead known sends it to the route's desk, or to triage.
-    ((name: string) => ({ initials: initials(name), name, role: t("ideas.pageRoleReceives"),
-      why: ev.leadIs === "route" ? t("ideas.pageWhyRouteDesk", { route: ev.route?.type ?? t("ideas.pageThisArea") })
-        : ev.leadIs === "triage" ? t("ideas.pageWhyTriage")
-        : team ? t("ideas.pageWhyLeadTeam", { team }) : t("ideas.pageWhyLead") }))(ev.leadIs === "triage" ? t("ideas.pageTriageDesk") : ev.lead),
-    ...(ev.passesTo && ev.passesTo !== ev.lead ? [{ initials: initials(ev.passesTo), name: ev.passesTo, role: t("ideas.pageRoleInformed"), why: t("ideas.pageWhyPasses", { route: ev.route?.type ?? t("ideas.pageThisArea") }) }] : []),
-  ] : [];
-  const openCases = S.cases.filter((c) => c.open).length;
-  const sources: Source[] = [
+/** Who receives the idea, and who hears of it when it passes on. */
+function reviewersOf({ t, ev }: RaiseCtx, team: string): Reviewer[] {
+  if (!ev) return [];
+  const route = ev.route?.type ?? t("ideas.pageThisArea");
+  // The first desk, and why it is that one: no team lead known sends it to the route's desk, or to triage.
+  const first = ev.leadIs === "triage" ? t("ideas.pageTriageDesk") : ev.lead;
+  const why = ev.leadIs === "route" ? t("ideas.pageWhyRouteDesk", { route })
+    : ev.leadIs === "triage" ? t("ideas.pageWhyTriage")
+    : team ? t("ideas.pageWhyLeadTeam", { team }) : t("ideas.pageWhyLead");
+  const desks: Reviewer[] = [{ initials: initials(first), name: first, role: t("ideas.pageRoleReceives"), why }];
+  if (ev.passesTo && ev.passesTo !== ev.lead) desks.push({ initials: initials(ev.passesTo), name: ev.passesTo, role: t("ideas.pageRoleInformed"), why: t("ideas.pageWhyPasses", { route }) });
+  return desks;
+}
+
+/** What was read for the analysis. */
+function sourcesOf({ t, seed, myFiles }: RaiseCtx, openCases: number): Source[] {
+  return [
     { name: t("ideas.pageSrcGoals"), where: t("ideas.pageSrcGoalsWhere", { n: seed.goals.length }), ext: "DOC" },
     { name: t("ideas.pageSrcRouting"), where: t("ideas.pageSrcRoutingWhere", { n: seed.routes.length }), ext: "DOC" },
     { name: t("ideas.pageSrcCases"), where: t("ideas.pageSrcCasesWhere", { n: openCases }), ext: "IDEA" },
@@ -42,53 +47,76 @@ export function analysisView(r: RaiseCtx, { lead, team, advice, liveDials, byAi,
     ] as const).filter(([, n]) => n > 0).map(([name, , where, ext]) => ({ name, where, ext })),
     ...(myFiles.length ? [{ name: t("ideas.pageSrcEvidence"), where: t("ideas.pageSrcFiles", { count: myFiles.length }), ext: "DATA" as const }] : []),
   ];
-  const inCase = (id: string) => S.cases.some((c) => c.id === id);
-  const simsOf = (r: typeof reading): Similar[] => r ? (r.similar.length
-    ? r.similar.map((m) => ({ title: m.title, status: SIM_STATUS[m.status] ? t(SIM_STATUS[m.status]) : m.status || t("ideas.pageSimOpen"), where: t(m.same ? "ideas.pageSimSame" : "ideas.pageSimRelated"), href: inCase(m.id) ? href(ideaPath(m.id)) : null }))
-    : [{ title: t("ideas.pageSimNone"), status: "–", where: t("ideas.pageSimChecked", { n: r.checked }), href: null }])
-    : similar
-    ? [{ title: similar.title, status: t("ideas.pageSimOpen"), where: t("ideas.pageSimRaisedBy"), by: similar.from, href: href(ideaPath(similar.id)) }]
-    : [{ title: t("ideas.pageSimNone"), status: "–", where: t("ideas.pageSimSearched", { n: openCases }), href: null }];
-  const sims = simsOf(reading);
-  const cats = [...new Set([ev?.route?.type, affected[0] ?? t("ideas.pageCatGeneral"), t("ideas.pageCatIdea")].filter((x): x is string => !!x))];
-  const rulesPattern = affected.length > 1 ? t("ideas.pagePatternWide", { teams: affected.join(", ") }) : t("ideas.pagePatternAlone");
-  const pattern = reading?.pattern ?? rulesPattern;
-  // The keyword lookups under each dial: the reading's own notes replace them.
-  const noLookups = { value: [], feas: [], cost: [], fit: [], risk: [] };
-  const lookups = () => companyRead({
+}
+
+/** Earlier items like this one: the reading's own, else the closest open case; one line that says so when there is none. */
+function similarOf({ t, S, href, reading, similar }: RaiseCtx, openCases: number): Similar[] {
+  const none = (where: string): Similar[] => [{ title: t("ideas.pageSimNone"), status: "–", where, href: null }];
+  if (reading) {
+    if (!reading.similar.length) return none(t("ideas.pageSimChecked", { n: reading.checked }));
+    return reading.similar.map((m) => ({
+      title: m.title, status: SIM_STATUS[m.status] ? t(SIM_STATUS[m.status]) : m.status || t("ideas.pageSimOpen"),
+      where: t(m.same ? "ideas.pageSimSame" : "ideas.pageSimRelated"), href: S.cases.some((c) => c.id === m.id) ? href(ideaPath(m.id)) : null,
+    }));
+  }
+  if (!similar) return none(t("ideas.pageSimSearched", { n: openCases }));
+  return [{ title: similar.title, status: t("ideas.pageSimOpen"), where: t("ideas.pageSimRaisedBy"), by: similar.from, href: href(ideaPath(similar.id)) }];
+}
+
+/** The keyword lookups under each dial; the reading's own notes replace them. */
+function lookupsOf({ locale, seed, S, who, ev, reading, idea, affected }: RaiseCtx, lead: string): AnalysisData["company"] {
+  if (reading) return { value: [], feas: [], cost: [], fit: [], risk: [] };
+  return companyRead({
     text: idea.text, lead: ev?.lead ?? lead, myDept: who.line.split(",")[0].trim(), affected, people: seed.people, depts: seed.depts,
     routes: seed.routes, goals: seed.goals, problems: seed.problems, ideas: seed.ideas, initiatives: seed.initiatives, outcomes: seed.outcomes,
     cases: S.cases, promiseDays: seed.promiseDays, spendLimitEur: seed.spend?.limitEur ?? null,
   }, locale);
-  const company = reading ? noLookups : lookups();
-  const summaryOf = (text: string) => wordsUpTo(text.replace(/\s+/g, " ").trim(), 320) || t("ideas.pageNothingToSummarise");
-  const analysis: AnalysisData = { dials: liveDials, company, summary: reading?.summary ?? summaryOf(idea.text || ""), advice, pattern, cats, similar: sims, reviewers, sources, byAi };
+}
 
-  const dials = analysis.dials;
-  // The idea as one document: no page of its own any more, it travels with the case (saveRaised in publish).
-  const finalDoc = ideaDoc({
+/** What the author wrote in the last look, as the document's context. */
+const contextOf = (mine: Look): string =>
+  [mine.context.trim(), ...mine.prompts.filter((x) => x.label.trim() && x.text.trim()).map((x) => x.label.trim() + ": " + x.text.trim())].filter(Boolean).join("\n");
+
+/** The idea as one document: no page of its own any more, it travels with the case (saveRaised in publish). */
+function documentOf(r: RaiseCtx, { lead, team, mine }: Inputs, a: AnalysisData) {
+  const { locale, who, draft, idea, now, reading, parts, overall, shown, gaps, turns } = r;
+  return ideaDoc({
     title: mine?.title.trim() || draft?.title || idea.title, author: who.name, team: team || "", receiver: lead,
     date: formatDate(locale, now, "full"),
-    advice, overall: reading || parts.some((p) => p.value > 0) ? Math.round(overall) : null,
-    description: mine ? mine.description : shown.description,
-    context: mine ? [mine.context.trim(), ...mine.prompts.filter((x) => x.label.trim() && x.text.trim()).map((x) => x.label.trim() + ": " + x.text.trim())].filter(Boolean).join("\n") : shown.context, dials,
-    company, pattern,
+    advice: a.advice, overall: reading || parts.some((p) => p.value > 0) ? Math.round(overall) : null,
+    description: mine ? mine.description : shown.description, context: mine ? contextOf(mine) : shown.context,
+    dials: a.dials, company: a.company, pattern: a.pattern,
     openTopics: gaps.filter((g) => g.status !== "clear").map((g) => (repeatsAsk(g) ? g.ask : g.label + (g.ask ? ": " + g.ask : ""))),
-    similar: sims.filter((m) => m.href).map((m) => ({ title: m.title, status: m.status, by: m.by ?? "" })),
-    sources: sources.map((x) => ({ name: x.name, where: x.where })), turns,
+    similar: a.similar.filter((m) => m.href).map((m) => ({ title: m.title, status: m.status, by: m.by ?? "" })),
+    sources: a.sources.map((x) => ({ name: x.name, where: x.where })), turns,
   }, locale);
+}
 
-  // The export view (RaiseExport.tsx, from the last look's "Export"): what the author wrote and chose,
-  // and NextUp's assessment for when they switch it in.
-  const outLook = mine ?? shownLook;
-  const exportIdea: ExportIdea = {
-    kind: "idea", title: outLook?.title ?? draft?.title ?? idea.title, summary: outLook?.description ?? shown.description, context: outLook?.context ?? shown.context ?? "",
-    affected, prompts: outLook?.prompts ?? [], author: who.name, receiver: lead,
+/** The export view (RaiseExport.tsx, from the last look's "Export"): what the author wrote and chose. */
+function exportOf({ locale, who, affected, now, draft, idea, shown }: RaiseCtx, { lead, team, mine, shownLook }: Inputs): ExportIdea {
+  const look = mine ?? shownLook ?? { title: draft?.title ?? idea.title, description: shown.description, context: shown.context ?? "", prompts: [] };
+  return {
+    kind: "idea", title: look.title, summary: look.description, context: look.context, prompts: look.prompts,
+    affected, author: who.name, receiver: lead,
     meta: [who.name, affected[0] ?? team, formatDate(locale, now, "full")].filter(Boolean).join(" · "),
   };
+}
+
+export function analysisView(r: RaiseCtx, inputs: Inputs) {
+  const { t, S, ev, reading, idea, affected, overall } = r;
+  const { lead, team, advice, liveDials: dials, byAi } = inputs;
+  const openCases = S.cases.filter((c) => c.open).length;
+  const cats = [...new Set([ev?.route?.type, affected[0] ?? t("ideas.pageCatGeneral"), t("ideas.pageCatIdea")].filter((x): x is string => !!x))];
+  const rulesPattern = affected.length > 1 ? t("ideas.pagePatternWide", { teams: affected.join(", ") }) : t("ideas.pagePatternAlone");
+  const summaryOf = (text: string) => wordsUpTo(text.replace(/\s+/g, " ").trim(), 320) || t("ideas.pageNothingToSummarise");
+  const analysis: AnalysisData = {
+    dials, company: lookupsOf(r, lead), summary: reading?.summary ?? summaryOf(idea.text || ""), advice, pattern: reading?.pattern ?? rulesPattern, cats,
+    similar: similarOf(r, openCases), reviewers: reviewersOf(r, team), sources: sourcesOf(r, openCases), byAi,
+  };
+  // NextUp's assessment in the export, for when the author switches it in.
   const exportAnalysis: ExportAnalysis = {
     rec: advice.name, why: advice.why, overall: Math.round(overall),
     scores: dials.map((x) => ({ label: x.label, val: x.scored ? String(x.value) : "–" })),
   };
-  return { analysis, cats, finalDoc, exportIdea, exportAnalysis };
+  return { analysis, cats, finalDoc: documentOf(r, inputs, analysis), exportIdea: exportOf(r, inputs), exportAnalysis };
 }
