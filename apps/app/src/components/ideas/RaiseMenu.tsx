@@ -4,7 +4,7 @@
 // The start page shows the actions as a row of buttons in its composer instead (RaiseActions.tsx); each opens its own panel under it.
 // The panels: MenuPicker (people and departments), MenuFilePanel, MenuVisPanel.
 // Props in; the visibility choice waits in raisePreview.ts and goes with the case when it is raised.
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Dept, OrgPerson } from "@/features/company/types";
 import { useLocale, useT } from "@/i18n/client";
@@ -16,6 +16,7 @@ import { isPick, MenuPicker } from "./MenuPicker";
 import { MenuFilePanel } from "./MenuFilePanel";
 import { MenuVisPanel } from "./MenuVisPanel";
 import s from "./Raise.module.css";
+import { useEscape } from "@/components/ui/dismiss";
 
 export type MenuView = "main" | "file" | "affected" | "vis" | "visPick";
 const TITLE: Record<Exclude<MenuView, "main">, MessageKey> = {
@@ -91,12 +92,7 @@ export function RaiseMenu(p: MenuProps) {
     setPlace({ up, max: Math.max(120, Math.floor(up ? above : below)), x: 0, y: 0 });
   }, [p.at, p.view, host]);
 
-  const { onClose } = p;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, p.onClose);
 
   const width = p.view === "main" ? undefined : isPick(p.view) ? "pick" : "panel";
   // Opened from its own button there is no list behind a panel: its arrow (and Done) close it.

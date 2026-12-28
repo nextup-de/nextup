@@ -2,23 +2,22 @@
 // State of the org editor: the picked unit, the open tree branches, the search, which drawer or confirm is
 // open, and the save handlers. Every change calls a server action from src/server/actions/settings/org.ts and
 // keeps the refusal's message.
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { Knowledge, RoleRow, UnitRow } from "@/features/knowledge";
 import { unitTree, unitsWithVacancy } from "@/features/settings/org-view";
-import type { MessageKey } from "@/i18n";
 import {
-  addRoleAction, addUnitAction, removeRoleAction, removeUnitAction, updateRoleAction, updateUnitAction, type OrgResult,
+  addRoleAction, addUnitAction, removeRoleAction, removeUnitAction, updateRoleAction, updateUnitAction,
 } from "@/server/actions/settings/org";
 import { formTrimmed } from "@/lib/utils/form";
 import type { MemberOption } from "../../features/settings/types";
 import { orNull, whole } from "./orgLabels";
+import { useRun } from "@/components/ui/useRun";
 
 export type OrgEditorState = ReturnType<typeof useOrgEditor>;
 type Args = { slug: string; knowledge: Knowledge; members: MemberOption[]; people?: Record<string, number> };
 
 export function useOrgEditor({ slug, knowledge: k, members, people }: Args) {
-  const [error, setError] = useState<MessageKey | null>(null);
-  const [pending, start] = useTransition();
+  const { error, pending, run, clear } = useRun();
   const rows = unitTree(k.units);
   const [picked, setPicked] = useState<string | null>(rows[0]?.unit.key ?? null);
   const [open, setOpen] = useState<Set<string>>(() => new Set(rows.filter((r) => r.depth < 2).map((r) => r.unit.id)));
@@ -35,14 +34,8 @@ export function useOrgEditor({ slug, knowledge: k, members, people }: Args) {
   const seatsOf = (roleId: string) => k.holders.filter((h) => h.roleId === roleId).sort((a, b) => a.sort - b.sort);
   const memberName = (id: string | null) => members.find((m) => m.id === id)?.name ?? null;
 
-  const run = (call: () => Promise<OrgResult>, after?: () => void) =>
-    start(async () => {
-      const r = await call();
-      setError(r.ok ? null : r.error);
-      if (r.ok) after?.();
-    });
-  const openUnit = (u: UnitRow | "new") => { setError(null); setUnitDrawer(u); };
-  const openRole = (r: RoleRow | "new") => { setError(null); setRoleDrawer(r); };
+  const openUnit = (u: UnitRow | "new") => { clear(); setUnitDrawer(u); };
+  const openRole = (r: RoleRow | "new") => { clear(); setRoleDrawer(r); };
   const toggle = (id: string) => setOpen((cur) => {
     const next = new Set(cur);
     if (next.has(id)) next.delete(id); else next.add(id);

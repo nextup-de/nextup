@@ -136,6 +136,41 @@ function unique<T extends { line: number }>(
   }
 }
 
+/** Rows of which each may stand under another: units under a parent, roles under the one they report to. */
+type Tree<T> = {
+  rows: readonly T[];
+  id: (row: T) => string;
+  /** The id a row stands under, or null at the top. */
+  above: (row: T) => string | null;
+  /** The same for everything that exists once the files are applied, the rows included. */
+  aboveNow: ReadonlyMap<string, string | null>;
+};
+
+/** Parents first, so the writer always knows the parent's id. A row that would end up above itself goes to `onLoop` and is left out. */
+function parentsFirst<T>({ rows, id, above, aboveNow }: Tree<T>, onLoop: (row: T) => void): T[] {
+  const loops = (row: T): boolean => {
+    const seen = new Set<string>();
+    for (let up = above(row); up && !seen.has(up); up = aboveNow.get(up) ?? null) {
+      if (up === id(row)) return true;
+      seen.add(up);
+    }
+    return false;
+  };
+  const done = new Set<string>();
+  for (const row of rows) if (loops(row)) { done.add(id(row)); onLoop(row); }
+  const byId = new Map(rows.map((row) => [id(row), row]));
+  const placed: T[] = [];
+  const place = (row: T) => {
+    if (done.has(id(row))) return;
+    done.add(id(row));
+    const parent = byId.get(above(row) ?? "");
+    if (parent) place(parent);
+    placed.push(row);
+  };
+  rows.forEach(place);
+  return placed;
+}
+
 /** The units file; returns every unit key that exists once it is applied. */
 function checkUnits(c: Check, table: Table | null): Set<string> {
   const { current, plan, errors, fail } = c;
@@ -166,30 +201,13 @@ function checkUnits(c: Check, table: Table | null): Set<string> {
       parentOf.set(key, parent || null);
       valid.push({ op: cur ? "change" : "add", line: r.line, key, name, kind, headcount, parentKey: parent || null });
     }
-    // A unit may not end up above itself.
-    const looped = new Set<string>();
-    for (const u of valid) {
-      const seen = new Set<string>();
-      for (let c = u.parentKey; c; c = parentOf.get(c) ?? null) {
-        if (c === u.key) { looped.add(u.key); fail("units", u.line, "parent_key", "settingsImport.errUnitLoop"); break; }
-        if (seen.has(c)) break;
-        seen.add(c);
-      }
-    }
-    // Parents first, so the writer always knows the parent's id.
-    const byKey = new Map(valid.map((u) => [u.key, u]));
-    const done = new Set<string>();
-    const place = (u: UnitPlan) => {
-      if (done.has(u.key) || looped.has(u.key)) return;
-      done.add(u.key);
-      const p = u.parentKey ? byKey.get(u.parentKey) : undefined;
-      if (p) place(p);
+    const tree: Tree<UnitPlan> = { rows: valid, id: (u) => u.key, above: (u) => u.parentKey, aboveNow: parentOf };
+    for (const u of parentsFirst(tree, (x) => fail("units", x.line, "parent_key", "settingsImport.errUnitLoop"))) {
       const cur = curUnitByKey.get(u.key);
       const curParent = cur?.parentId ? (curUnitKeyById.get(cur.parentId) ?? null) : null;
       if (cur && cur.name === u.name && cur.kind === u.kind && cur.headcount === u.headcount && curParent === u.parentKey) plan.same.units++;
       else plan.units.push(u);
-    };
-    valid.forEach(place);
+    }
   }
   return unitKeys;
 }
@@ -245,25 +263,9 @@ function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleI
         reportsTo: bu ? { unitKey: bu, title: bt } : null, decides: list(r.get("decides")), spendLimitEur: spendN, seats: seatN,
       });
     }
-    const looped = new Set<string>();
-    for (const p of valid) {
-      const id = roleId(p);
-      const seen = new Set<string>();
-      for (let c = bossOf.get(id) ?? null; c; c = bossOf.get(c) ?? null) {
-        if (c === id) { looped.add(id); fail("roles", p.line, "reports_to_title", "settingsImport.errReportsLoop"); break; }
-        if (seen.has(c)) break;
-        seen.add(c);
-      }
-    }
-    const byRef = new Map(valid.map((p) => [roleId(p), p]));
-    const done = new Set<string>();
-    const place = (p: RolePlan) => {
-      const id = roleId(p);
-      if (done.has(id) || looped.has(id)) return;
-      done.add(id);
-      const boss = p.reportsTo ? byRef.get(roleId(p.reportsTo)) : undefined;
-      if (boss) place(boss);
-      const cur = curRoleByRef.get(id);
+    const tree: Tree<RolePlan> = { rows: valid, id: roleId, above: (p) => (p.reportsTo ? roleId(p.reportsTo) : null), aboveNow: bossOf };
+    for (const p of parentsFirst(tree, (x) => fail("roles", x.line, "reports_to_title", "settingsImport.errReportsLoop"))) {
+      const cur = curRoleByRef.get(roleId(p));
       const curBoss = cur?.reportsToId ? curRoleRefById.get(cur.reportsToId) : undefined;
       const unchanged = cur
         && (curBoss ? roleId(curBoss) : null) === (p.reportsTo ? roleId(p.reportsTo) : null)
@@ -271,8 +273,7 @@ function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleI
         && (p.seats === null || (holdersOf.get(cur.id) ?? 0) >= p.seats);
       if (unchanged) plan.same.roles++;
       else plan.roles.push(p);
-    };
-    valid.forEach(place);
+    }
   }
   return { roleRefs, curRoleRefById };
 }
