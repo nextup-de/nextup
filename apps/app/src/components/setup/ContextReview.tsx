@@ -6,7 +6,7 @@ import { useT } from "@/i18n/client";
 import { discardContextDraftAction } from "@/server/actions/settings/setup-context";
 import { ContextProposal } from "./ContextProposal";
 import { Refusal } from "./Refusal";
-import { useContextAct } from "./useContextAct";
+import { useRun } from "@/components/ui/useRun";
 import s from "./Setup.module.css";
 import c from "./ContextPanel.module.css";
 
@@ -17,7 +17,7 @@ export function ContextReview({ slug, formId, draft, profile, pending, demo, onD
   slug: string; formId: string; draft: ContextDraft; profile: CompanyForm["profile"]; pending: boolean; demo?: boolean; onDirty: (dirty: boolean) => void;
 }) {
   const t = useT();
-  const act = useContextAct();
+  const act = useRun();
   const fields = CONTEXT_FIELDS.filter((f) => draft.fields[f]);
   const [texts, setTexts] = useState<Partial<Record<ContextField, string>>>(() => Object.fromEntries(fields.map((f) => [f, draft.fields[f]?.text ?? ""])));
   const [accepted, setAccepted] = useState<ContextField[]>([]);

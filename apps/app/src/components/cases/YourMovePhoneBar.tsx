@@ -1,20 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useT } from "@/i18n/client";
 import type { Moves } from "./YourMove";
 import styles from "./YourMove.module.css";
+import { useEscape } from "@/components/ui/dismiss";
 
 /** The phone's bar and its sheet: the filled move (off with the card's reason beside it in the stage line), and More with every other move. */
 export function YourMovePhoneBar({ moves }: { moves: Moves }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const rest = [...moves.quiet, ...moves.more].sort((a, b) => Number(a.danger ?? false) - Number(b.danger ?? false)); // a danger move (Reject) last, as Paper has it
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, () => setOpen(false));
   return (
     <>
       <div className={styles.barSpace} aria-hidden="true" />
