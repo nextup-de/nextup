@@ -1,22 +1,21 @@
 "use client";
 // State of the routing table: which route is open in the drawer, its owner, the delete question, the test box,
 // and the save handler. Every change calls an action from src/server/actions/settings/org.ts.
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { Knowledge, RoleRow, RuleRow } from "@/features/knowledge";
 import { propose, keywordHits } from "@/features/routing";
 import { routeKeyFor } from "@/features/settings/routing-view";
-import type { MessageKey } from "@/i18n";
-import { saveRouteAction, type OrgResult } from "@/server/actions/settings/org";
+import { saveRouteAction } from "@/server/actions/settings/org";
 import { formTrimmed } from "@/lib/utils/form";
 import { splitWords } from "./routingForm";
+import { useRun } from "@/components/ui/useRun";
 
 export type RoutingState = ReturnType<typeof useRoutingEditor>;
 
 const orNull = (v: string) => (v === "" ? null : v);
 
 export function useRoutingEditor({ slug, knowledge: k }: { slug: string; knowledge: Knowledge }) {
-  const [error, setError] = useState<MessageKey | null>(null);
-  const [pending, start] = useTransition();
+  const { error, pending, run, clear } = useRun();
   const [open, setOpen] = useState<RuleRow | "new" | null>(null);
   const [owner, setOwner] = useState<string>("");
   const [deleting, setDeleting] = useState<RuleRow | null>(null);
@@ -27,15 +26,9 @@ export function useRoutingEditor({ slug, knowledge: k }: { slug: string; knowled
   const roleLabel = (x: RoleRow) => `${x.title} · ${unitName.get(x.orgUnitId) ?? "?"}`;
   const rules = [...k.rules].sort((a, b) => a.sort - b.sort);
 
-  const run = (call: () => Promise<OrgResult>, after?: () => void) =>
-    start(async () => {
-      const res = await call();
-      setError(res.ok ? null : res.error);
-      if (res.ok) after?.();
-    });
 
   const openDrawer = (rule: RuleRow | "new") => {
-    setError(null);
+    clear();
     setOwner(rule === "new" ? "" : rule.ownerRoleId);
     setOpen(rule);
   };
