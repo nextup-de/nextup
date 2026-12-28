@@ -20,7 +20,7 @@
 }
 /* Phones keep the strips of tabs and the page gets the whole width. */
 @media (max-width: 760px) {
-  .side, .show { display: none; }
+  .side, .show.show { display: none; }
   .main { padding: var(--nh-sp-16) var(--nh-page-x) var(--nh-sp-32); }
   .tabs { margin: calc(-1 * var(--nh-sp-16)) calc(-1 * var(--nh-page-x)) 0; }
 }

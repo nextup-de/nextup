@@ -686,7 +686,7 @@ a.quickBtn { text-decoration: none; }
   .readyEdit { padding: 0 var(--nh-sp-16); }
   .rail { display: none; }
   .openPill { display: block; }
-  .field, .pickInput, .searchInput { font-size: var(--nh-fs-input); }
+  .field, .pickInput, .searchInput.searchInput { font-size: var(--nh-fs-input); }
   .sheet { padding: var(--nh-sp-12) var(--nh-sp-12) var(--nh-sp-20); }
   .paper { padding: var(--nh-sp-16); }
   .dials { grid-template-columns: repeat(3, minmax(0, 1fr)); }
