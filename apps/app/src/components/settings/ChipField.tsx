@@ -42,7 +42,7 @@ export function ChipField({ name, initial, label, addText, placeholder, invalid,
           onChange={(e) => setDraft(e.target.value)} onBlur={add}
           onKeyDown={(e) => {
             if (e.key === "Enter") { e.preventDefault(); add(); }
-            if (e.key === "Escape") setDraft(null);
+            if (e.key === "Escape") { e.stopPropagation(); setDraft(null); } // the word only, not the drawer around it
           }} />
       )}
     </div>

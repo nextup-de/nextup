@@ -5,6 +5,7 @@ import { MILESTONE_KEYS, validMilestone, type MilestoneIssue, type MilestonesKey
 import { useT } from "@/i18n/client";
 import { useDayMap } from "../calendar/days";
 import styles from "./Milestones.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 export function CreateDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (input: { title: string; startDay?: number | null; dueDay: number; note?: string }) => unknown }) {
   const t = useT();
@@ -25,7 +26,7 @@ export function CreateDialog({ onClose, onCreate }: { onClose: () => void; onCre
     if (onCreate(input)) onClose();
   };
   return <div className={styles.scrim}>
-    <form className={styles.dialog} role="dialog" aria-modal="true" aria-label={tx("dialogTitle")} onSubmit={(e) => { e.preventDefault(); submit(); }} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
+    <DialogPanel as="form" className={styles.dialog} onEscape={onClose} aria-label={tx("dialogTitle")} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className={styles.dialogHead}><h2>{tx("dialogTitle")}</h2><button type="button" className={styles.more} aria-label={tx("cancel")} onClick={onClose}>×</button></div>
       <label>{tx("name")}<input className="nh-input" autoFocus maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <div className={styles.dates}>
@@ -38,6 +39,6 @@ export function CreateDialog({ onClose, onCreate }: { onClose: () => void; onCre
         <button type="button" className="nh-btn" onClick={onClose}>{tx("cancel")}</button>
         <button type="submit" className="nh-btn nh-btn-primary" disabled={!title.trim()}>{tx("create")}</button>
       </div>
-    </form>
+    </DialogPanel>
   </div>;
 }

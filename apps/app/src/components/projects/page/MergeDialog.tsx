@@ -8,6 +8,7 @@ import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { usePageActs } from "./usePageActs";
 import s from "./MergeDialog.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 export type MergeDialogProps = {
   p: ReducedProject;
@@ -31,10 +32,8 @@ export function MergeDialog({ p, fromPageId, intoPageId, onClose, onMerged, jira
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ mergeId: string; from: string; into: string } | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
-  useEffect(() => { if (!done) panel.current?.focus(); }, [done]);
   useEffect(() => {
     if (!done || busy) return;
     const timer = setTimeout(() => close.current(), UNDO_MS);
@@ -70,7 +69,7 @@ export function MergeDialog({ p, fromPageId, intoPageId, onClose, onMerged, jira
     onMerged(intoPageId, plan.moved.map((tool) => tool.id));
   };
   return <div className={s.scrim}>
-    <div ref={panel} className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="merge-title" tabIndex={-1} onKeyDown={(event) => { if (event.key === "Escape" && !busy) onClose(); }}>
+    <DialogPanel className={s.dialog} onEscape={() => { if (!busy) onClose(); }} aria-labelledby="merge-title">
       <div className={s.head}><h2 id="merge-title">{t("projectPages.mergeTitle", { from: name(from), into: name(into) })}</h2><button type="button" className={s.close} disabled={busy} aria-label={t("projectPages.close")} onClick={onClose}>×</button></div>
       <div className={s.body}>
         <p className={s.hint}>{t("projectPages.mergeOrderHint", { page: name(into) })}</p>
@@ -90,6 +89,6 @@ export function MergeDialog({ p, fromPageId, intoPageId, onClose, onMerged, jira
         <button type="button" disabled={busy} onClick={onClose}>{t("projectPages.cancel")}</button>
         <button type="button" className={s.primary} disabled={busy || refused !== null} aria-busy={busy || undefined} onClick={() => void confirm()}>{busy ? t("projectPages.merging") : t("projectPages.mergeConfirm", { count: plan.moved.length, page: name(into) })}</button>
       </div>
-    </div>
+    </DialogPanel>
   </div>;
 }
