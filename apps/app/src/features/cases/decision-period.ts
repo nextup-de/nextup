@@ -1,10 +1,10 @@
 // The decision log's period filter: which working day (a demo company: simulated day) the list starts on. Pure.
 import type { ClockSpec } from "@/features/clock/types";
 import { workdayOf } from "@/features/clock/calendar";
+import { DAY_MS } from "@/lib/utils/time";
 
 export type DecisionPeriod = "30" | "90" | "year" | "all";
 
-const DAY_MS = 86_400_000;
 
 /** The period an address names; anything else is the default, 90 days. */
 export const decisionPeriodOf = (raw: string | undefined): DecisionPeriod => (raw === "30" || raw === "year" || raw === "all" ? raw : "90");

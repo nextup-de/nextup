@@ -11,6 +11,7 @@ import type { ReducedCase } from "./reducer";
 import { affectedOn, rescoresOn } from "./selectors";
 import { createT, DEFAULT_LOCALE, INTL_LOCALE, translate, type Locale, type T } from "@/i18n";
 import { formatDate } from "@/i18n/format";
+import { DAY_MS } from "@/lib/utils/time";
 
 // A day offset (0 = demo today) as a short date; 'today' / 'yesterday' near now.
 export type DayFmt = (d: number) => string;
@@ -37,7 +38,7 @@ export function dayFormatter(today: Date, demoDay: number, locale: Locale = DEFA
 // the week, "5 Sept" earlier this year, "5 Sept 2025" before that.
 export function sentLabel(sent: Date, now: Date, exact: boolean, locale: Locale = DEFAULT_LOCALE): string {
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const diff = Math.round((startOf(now) - startOf(sent)) / 864e5);
+  const diff = Math.round((startOf(now) - startOf(sent)) / DAY_MS);
   // The viewer's own clock, like the day arithmetic above (not Europe/Berlin), so a stamp reads as it did.
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(INTL_LOCALE[locale], o).format(sent);
   if (diff <= 0) return exact ? fmt({ hour: "2-digit", minute: "2-digit" }) : translate(locale, "common.today");

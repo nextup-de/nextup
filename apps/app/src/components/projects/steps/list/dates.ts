@@ -1,5 +1,6 @@
 import type { ClockSpec } from "@/features/clock";
 import { berlinDate, dateOfWorkday, workdayOf } from "@/features/clock/calendar";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** Match the day numbers displayed by dayFormatter in each clock mode. */
 export function listDueDate(date: string, clock: ClockSpec, today: Date): number | null {
@@ -10,7 +11,7 @@ export function listDueDate(date: string, clock: ClockSpec, today: Date): number
     const day = workdayOf(instant, clock.calendar);
     return day >= 1 && dateOfWorkday(day, clock.calendar) === date ? day : null;
   }
-  const day = Math.round((instant.getTime() - Date.parse(`${berlinDate(today)}T12:00:00Z`)) / 86400000);
+  const day = Math.round((instant.getTime() - Date.parse(`${berlinDate(today)}T12:00:00Z`)) / DAY_MS);
   return day >= 0 ? day : null;
 }
 

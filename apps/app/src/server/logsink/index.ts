@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db/client";
 import { getIntegration } from "@/lib/db/integrations";
 import { DEFAULT_LOG_DIR, fileSink } from "./file";
 import { syslogSink } from "./syslog";
+import { errorText } from "@/lib/utils/errors";
 
 export const LOGSINK = "logsink";
 
@@ -36,7 +37,7 @@ export async function sendTestRecord(companyId: string, now: Date = new Date()):
       ok = true;
       detail = "Test record sent.";
     } catch (e) {
-      detail = (e instanceof Error ? e.message : String(e)).slice(0, 300) || "failed";
+      detail = errorText(e).slice(0, 300) || "failed";
     }
   }
   await getDb().integration.updateMany({

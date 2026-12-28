@@ -11,6 +11,7 @@ import { PersonFace } from "@/components/ui/elements";
 import { teamOf, useRights, useSend, withIds } from "../parts";
 import styles from "./CreateStepDialog.module.css";
 import { DialogPanel } from "@/components/ui/DialogPanel";
+import { DAY_MS } from "@/lib/utils/time";
 
 type Props = {
   p: ReducedProject; open: boolean; onClose: () => void;
@@ -56,7 +57,7 @@ function CreateStepForm({ p, onClose, preset }: Props) {
     const todayIso = dateForDay(S.day);
     const selected = new Date(`${date}T12:00:00Z`).getTime();
     const start = new Date(`${todayIso}T12:00:00Z`).getTime();
-    return S.day + Math.round((selected - start) / 86_400_000);
+    return S.day + Math.round((selected - start) / DAY_MS);
   };
   const [dueDate, setDueDate] = useState(preset?.dueDay != null ? dateForDay(preset.dueDay) : "");
   const [note, setNote] = useState(preset?.note ?? "");

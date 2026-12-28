@@ -13,6 +13,7 @@ import dialog from "../../steps/CreateStepDialog.module.css";
 import { useText } from "./useText";
 import styles from "./Inbox.module.css";
 import { DialogPanel } from "@/components/ui/DialogPanel";
+import { DAY_MS } from "@/lib/utils/time";
 
 const COLUMNS: StepColumn[] = ["todo", "doing", "done"];
 
@@ -45,7 +46,7 @@ export function StepDialog({ p, row, name, onClose, onDone }: Props) {
       const day = workdayOf(new Date(`${date}T12:00:00Z`), calendar);
       return isWorkday(date, calendar) && dateOfWorkday(day, calendar) === date ? day : null;
     }
-    return S.day + Math.round((new Date(`${date}T12:00:00Z`).getTime() - new Date(`${todayIso()}T12:00:00Z`).getTime()) / 86_400_000);
+    return S.day + Math.round((new Date(`${date}T12:00:00Z`).getTime() - new Date(`${todayIso()}T12:00:00Z`).getTime()) / DAY_MS);
   };
   const dueDay = dayForDate(dueDate);
   const badDate = dueDate !== "" && dueDay === null;

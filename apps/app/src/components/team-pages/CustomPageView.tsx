@@ -3,14 +3,13 @@
 // a link. They edit it in place; viewers read it. Stand-in storage (projectPagesPreview.ts).
 import { useWorkspace } from "@/components/workspace/contexts";
 import { updatePage, type CustomPage } from "@/features/projects/sidebar";
+import { isWebUrl } from "@/lib/utils/guards";
 import { useT } from "@/i18n/client";
 import { PageGlyph } from "./PageGlyph";
 import { useProjectPages } from "./projectPagesPreview";
 import { PageChecklist } from "./PageChecklist";
 import { PageTable } from "./PageTable";
 import s from "./CustomPageView.module.css";
-
-const webUrl = (v: string) => /^https?:\/\/\S+$/i.test(v.trim());
 
 /** `storeId`/`from`: whose pages (projectPagesPreview.ts); `editor`: added and not only a viewer. */
 export function CustomPageView({ storeId, from = null, page, editor }: { storeId: string; from?: string | null; page: CustomPage; editor: boolean }) {
@@ -44,7 +43,7 @@ function Notes({ page, editor, save }: PagePart) {
 
 function LinkPage({ page, editor, save }: PagePart) {
   const t = useT();
-  const ok = webUrl(page.url);
+  const ok = isWebUrl(page.url.trim());
   return (
     <div className={s.addRow}>
       {editor

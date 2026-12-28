@@ -25,6 +25,7 @@ import { byId, readAll } from "@/lib/db/paged";
 import type { OutboxDraft } from "@/features/notify/types";
 import { teamsUserIds } from "@/lib/db/teams";
 import { companyBaseUrl } from "@/server/case-notice";
+import { errorText } from "@/lib/utils/errors";
 
 /** A drafted row: the in-app copy is written as `sent`, now, and never delivered. */
 type DigestRow = Omit<OutboxDraft, "status"> & { status: OutboxDraft["status"] | "sent"; sentAt?: Date };
@@ -60,7 +61,7 @@ export async function runDigests(now: Date = new Date()): Promise<number> {
       const cal = await loadCalendar(company.id);
       if (isWorkday(berlinDate(now), cal)) today.push({ company, cal });
     } catch (e) {
-      console.warn(`[notify] digest ${company.slug}: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[notify] digest ${company.slug}: ${errorText(e)}`);
     }
   }
   if (today.length === 0) return 0;
@@ -69,7 +70,7 @@ export async function runDigests(now: Date = new Date()): Promise<number> {
   try {
     read = await readCompanies(today.map((t) => t.company.id));
   } catch (e) {
-    console.warn(`[notify] digest: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[notify] digest: ${errorText(e)}`);
     return 0;
   }
 
@@ -128,7 +129,7 @@ export async function runDigests(now: Date = new Date()): Promise<number> {
       // sequential: written per company, so a company that fails leaves the others' rows
       written += drafts.length ? (await db.outboxMessage.createMany({ data: drafts.map((d) => ({ ...d, companyId: company.id })), skipDuplicates: true })).count : 0;
     } catch (e) {
-      console.warn(`[notify] digest ${company.slug}: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[notify] digest ${company.slug}: ${errorText(e)}`);
     }
   }
   return written;

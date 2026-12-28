@@ -7,6 +7,7 @@
 // and logs the reply by hand.
 import { appHost } from "@/features/tenant/urls";
 import nodemailer from "nodemailer";
+import { errorText } from "@/lib/utils/errors";
 
 /** `permanent`: the relay refused the recipient or the message for good (a hard bounce); sending again cannot help. */
 export type MailResult = { ok: true } | { ok: false; error: string; permanent?: boolean };
@@ -58,7 +59,7 @@ export async function sendMail(
     await transport(timeoutMs).sendMail({ from: mailFrom(), to: msg.to, subject: msg.subject, text: msg.text });
     return { ok: true };
   } catch (e) {
-    const why = e instanceof Error ? e.message : String(e);
+    const why = errorText(e);
     if (isHardBounce(e)) return { ok: false, permanent: true, error: `Hard bounce: the mail server refused it for good, so it is not sent again: ${why}` };
     return { ok: false, permanent: false, error: `The mail server did not take it: ${why}` };
   }
@@ -86,6 +87,6 @@ export async function mailStatus(): Promise<MailStatus> {
     await transport(1500).verify();
     return { ...base, configured: true, target: target(url), reachable: true, error: null };
   } catch (e) {
-    return { ...base, configured: true, target: target(url), reachable: false, error: e instanceof Error ? e.message : String(e) };
+    return { ...base, configured: true, target: target(url), reachable: false, error: errorText(e) };
   }
 }

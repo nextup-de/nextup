@@ -18,6 +18,7 @@ import { singleCompany } from "@/features/tenant/urls";
 import { getDb } from "@/lib/db/client";
 import { companyBySlug } from "@/lib/db/companies";
 import { call, opsConfig } from "@/server/ops";
+import { errorText } from "@/lib/utils/errors";
 
 const g = globalThis as unknown as { __nextupDemoLogins?: Promise<void> | null };
 
@@ -58,7 +59,7 @@ export function pullDemoLogins(): Promise<void> {
       if (!sent.ok) throw new Error(`demo-logins refused the codes: ${sent.status}`);
       console.info(`[demo-logins] ${slug}: ${renewed.logins.length} new codes sent to admin`);
     } catch (e) {
-      console.warn(`[demo-logins] ${slug}: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[demo-logins] ${slug}: ${errorText(e)}`);
     } finally {
       g.__nextupDemoLogins = null;
     }

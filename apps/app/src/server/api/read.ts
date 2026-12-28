@@ -10,12 +10,12 @@ import { dayOfCompany, loadLogAround } from "@/lib/db/events";
 import { loadKnowledge } from "@/lib/db/knowledge";
 import { projectDays, targetTimes, type Span } from "@/lib/db/log-index";
 import { companyBaseUrl } from "@/server/case-notice";
+import { DAY_MS } from "@/lib/utils/time";
 
 type Query = Pick<ApiV1ListQuery, "cursor" | "limit">;
 type Snap = { state: State; ctx: MapCtx };
 type Entry<T> = Cursor & { data: T };
 
-const DAY_MS = 86_400_000;
 
 const snapOf = (slug: string, companyId: string, state: State, nowMs = Date.now()): Snap => ({
   state,
