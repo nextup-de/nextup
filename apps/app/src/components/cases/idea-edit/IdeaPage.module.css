@@ -36,12 +36,12 @@
 
 .files { display: flex; flex-wrap: wrap; gap: var(--nh-sp-8); }
 .file { display: flex; align-items: center; gap: var(--nh-sp-10); width: 270px; max-width: 100%; box-sizing: border-box; padding: var(--nh-sp-8) var(--nh-sp-6) var(--nh-sp-8) var(--nh-sp-8); border: 1px solid var(--nh-line); border-radius: var(--radius-sm, 12px); background: var(--nh-card); min-width: 0; }
-.ext { width: 34px; height: 34px; flex: none; border-radius: var(--radius-sm, 8px); display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); font-weight: 700; background: var(--nh-fill); color: var(--nh-ink-2); }
+.ext { composes: fileType from "../../ui/shared.module.css"; }
 .ext[data-tone="sheet"] { background: var(--nh-ok-tint); color: var(--nh-ok); }
 .ext[data-tone="pdf"] { background: var(--nh-danger-tint); color: var(--nh-danger); }
 .ext[data-tone="image"] { background: var(--nh-brand-tint); color: var(--nh-brand); }
 .fileText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.fileName { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fileName { composes: fileName from "../../ui/shared.module.css"; }
 .fileSub { font-size: var(--nh-fs-xs); color: var(--nh-mute-2); }
 .hidden { display: none; }
 
@@ -64,7 +64,7 @@
 .ctxField { margin: 0 calc(-1 * var(--nh-sp-8)); padding: var(--nh-sp-6) var(--nh-sp-8); min-height: 48px; border-radius: var(--radius-sm, 10px); background: var(--nh-surface); font-size: var(--nh-fs-md); line-height: 1.55; }
 .titleField:focus, .descField:focus, .ctxField:focus { background: var(--nh-card); box-shadow: 0 0 0 1.5px var(--nh-ink); }
 
-.lines { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-8) var(--nh-sp-6) var(--nh-sp-8) var(--nh-sp-14); border-radius: var(--radius-sm, 12px); background: var(--nh-surface); }
+.lines { composes: quoteLines from "../../ui/shared.module.css"; }
 .line { display: grid; grid-template-columns: 120px minmax(0, 1fr) 22px; align-items: start; gap: var(--nh-sp-8); }
 .lineLabel { padding-top: var(--nh-sp-6); font-size: var(--nh-fs-sm); color: var(--nh-mute-2); }
 .lineLabelEdit { padding: var(--nh-sp-6) var(--nh-sp-8); margin-left: calc(-1 * var(--nh-sp-8)); border-radius: var(--radius-sm, 10px); background: transparent; font-size: var(--nh-fs-sm); color: var(--nh-ink-2); }
@@ -81,7 +81,7 @@
 .trayBtn { border-style: solid; border-color: var(--nh-line); background: var(--nh-card); }
 .addFile { display: inline-flex; align-items: center; gap: var(--nh-sp-6); min-height: 52px; padding: 0 var(--nh-sp-16); border: 1px dashed var(--nh-ghost); border-radius: var(--radius-sm, 12px); background: transparent; color: var(--nh-ink-2); font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; }
 .addFile:hover { background: var(--nh-surface); }
-.x { width: 22px; height: 22px; flex: none; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--nh-mute-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.x { composes: removeButton from "../../ui/shared.module.css"; }
 .x:hover { background: var(--nh-line); color: var(--nh-ink); }
 
 /* One part opened on its own: outlined, the rest of the page as it was. */

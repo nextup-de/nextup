@@ -40,7 +40,7 @@
 @media (max-width: 760px) { .pageRows { display: none; } }
 .search { flex: 1; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--nh-sp-6); height: 30px; padding: 0 var(--nh-sp-10); background: var(--nh-card); border: 1px solid var(--nh-line); border-radius: var(--radius-xs, 999px); }
 .search svg { flex-shrink: 0; }
-.searchInput { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: var(--nh-fs-sm); color: var(--nh-ink); }
+.searchInput { composes: searchInput from "../ui/shared.module.css"; }
 .iconBtn { width: 25.5px; height: 25.5px; flex: none; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--nh-ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }
 .iconBtn:hover { background: var(--nh-fill-2); color: var(--nh-ink); }
 .iconBtn:active { transform: scale(.94); }
@@ -308,7 +308,7 @@
 .pickRow { flex: 1; min-width: 0; min-height: 36px; }
 .pickRow:active { transform: scale(.98); }
 .pickText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.pickName { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pickName { composes: fileName from "../ui/shared.module.css"; }
 .pickMeta { font-size: var(--nh-fs-xs); color: var(--nh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .checkBox { width: 15px; height: 15px; flex: none; border-radius: 4.5px; border: 1.5px solid var(--nh-line-2); background: var(--nh-card); display: flex; align-items: center; justify-content: center; transition: background 140ms ease, border-color 140ms ease; }
 .checkBox svg { opacity: 0; }
@@ -532,7 +532,7 @@ a.quickBtn { text-decoration: none; }
 .big { margin: 0; font-size: var(--nh-fs-md); line-height: 1.5; color: var(--nh-ink); text-wrap: pretty; max-width: 62ch; }
 .small { margin: 0; font-size: var(--nh-fs-sm); line-height: 1.55; color: var(--nh-ink-2); text-wrap: pretty; max-width: 62ch; }
 /* "Checked across the company" under a dial: where each fact was looked up, then the fact */
-.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nh-sp-10); }
+.facts { composes: plainList from "../ui/shared.module.css"; gap: var(--nh-sp-10); }
 .fact { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: var(--nh-sp-12); align-items: baseline; }
 .factSrc { font-size: var(--nh-fs-xs); font-weight: 600; color: var(--nh-brand-ink); }
 .factText { font-size: var(--nh-fs-sm); line-height: 1.55; color: var(--nh-ink-2); text-wrap: pretty; max-width: 62ch; }
@@ -630,7 +630,7 @@ a.quickBtn { text-decoration: none; }
 .rcvRole { font-size: var(--nh-fs-sm); color: var(--nh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rcvWhy { display: flex; flex-direction: column; gap: var(--nh-sp-6); margin: 0 var(--nh-sp-14); padding: var(--nh-sp-12) 0 var(--nh-sp-14) var(--nh-sp-28); border-top: 1px solid var(--nh-line-soft); animation: affFade 220ms ease backwards; }
 .rcvWhyLabel { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-mute); }
-.rcvReasons { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nh-sp-6); }
+.rcvReasons { composes: plainList from "../ui/shared.module.css"; gap: var(--nh-sp-6); }
 .rcvReasons li { position: relative; padding-left: var(--nh-sp-14); font-size: var(--nh-fs-md); line-height: 1.45; color: var(--nh-ink); text-wrap: pretty; }
 .rcvReasons li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: var(--nh-brand); }
 .rcvChevron { flex: none; transition: transform 200ms ease; }

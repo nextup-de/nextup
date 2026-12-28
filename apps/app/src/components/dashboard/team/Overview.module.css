@@ -251,7 +251,7 @@
 .chatRowHead { display: flex; align-items: baseline; gap: var(--nh-sp-8); }
 .chatRowName { flex: 1; min-width: 0; font-size: var(--nh-fs-md); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chatRowWhen { font-size: var(--nh-fs-xs); color: var(--nh-mute-2); white-space: nowrap; }
-.preview { flex: 1; min-width: 0; font-size: var(--nh-fs-sm); color: var(--nh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview { composes: quietLine from "../../ui/shared.module.css"; }
 .unreadDot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--nh-brand); }
 .thread { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: affIn 260ms cubic-bezier(.2,.8,.2,1) backwards; }
 .threadBody { flex: 1; min-height: 0; overflow-y: auto; padding: var(--nh-sp-18); display: flex; flex-direction: column; gap: var(--nh-sp-14); }

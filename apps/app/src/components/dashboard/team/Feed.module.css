@@ -20,7 +20,7 @@
 .more { color: var(--nh-mute); }
 .chips .menu { left: 0; right: auto; } /* the department menu sits under "More", on the left */
 .pick[data-empty="true"] { color: var(--nh-mute); }
-.menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; padding: var(--nh-sp-6); background: #fff; border-radius: var(--radius-sm, 14px); box-shadow: 0 12px 32px rgba(20,30,60,0.16),0 1px 2px rgba(20,30,60,0.06); display: flex; flex-direction: column; gap: var(--nh-sp-2); animation: affPop 220ms cubic-bezier(.2,.8,.2,1) both; }
+.menu { composes: menu from "./Overview.module.css"; }
 .pick { display: flex; align-items: center; gap: var(--nh-sp-8); height: 36px; padding: 0 var(--nh-sp-10); border: none; border-radius: var(--radius-xs, 10px); color: var(--nh-ink); font-family: inherit; font-size: var(--nh-fs-md); cursor: pointer; text-align: left; }
 .pick:hover { background: var(--nh-fill); }
 .label { flex: 1; }

@@ -28,7 +28,7 @@
 .failed strong { font-weight: 600; color: var(--nh-danger); }
 
 .reviewTitle { margin: 0; font-size: var(--nh-fs-md); line-height: 22px; font-weight: 600; color: var(--nh-ink); }
-.proposals { display: flex; flex-direction: column; gap: var(--nh-sp-12); margin: 0; padding: 0; list-style: none; }
+.proposals { composes: plainList from "../ui/shared.module.css"; gap: var(--nh-sp-12); }
 .proposal { display: flex; flex-direction: column; gap: var(--nh-sp-8); min-width: 0; padding: var(--nh-sp-12) var(--nh-sp-16) var(--nh-sp-14); border-radius: 8px; background: var(--nh-fill); }
 .proposal[data-accepted] { background: var(--nh-brand-tint); }
 .proposalHead { display: flex; align-items: center; gap: var(--nh-sp-12); }

@@ -11,13 +11,13 @@
 .face + .face { margin-left: calc(-1 * var(--nh-sp-6)); }
 .face > [data-person-face] { width: 26px; height: 26px; font-size: var(--nh-fs-xs); }
 .face[aria-pressed="true"] { position: relative; z-index: 1; border-color: var(--nh-brand); }
-.control { display: inline-flex; align-items: center; gap: var(--nh-sp-6); height: 32px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); color: var(--nh-ink-2); font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; line-height: 16px; cursor: pointer; }
+.control { composes: filterControl from "../../ui/shared.module.css"; }
 .control:hover { background: var(--nh-surface); }
 .control[aria-pressed="true"] { border-color: var(--nh-brand); background: var(--nh-brand); color: var(--nh-on-brand); font-weight: 600; }
 .count { color: var(--nh-mute); font-weight: 500; }
 .control[aria-pressed="true"] .count { color: var(--nh-brand-line); }
 .spacer { flex: 1 1 0; }
-.segmented { display: flex; gap: var(--nh-sp-2); height: 32px; padding: var(--nh-sp-2); border-radius: var(--radius-sm); background: var(--nh-fill); }
+.segmented { composes: segmented from "../../ui/shared.module.css"; }
 .segment { height: 28px; padding: 0 var(--nh-sp-12); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--nh-ink-2); font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; line-height: 16px; cursor: pointer; }
 .segment[aria-pressed="true"] { background: var(--nh-card); color: var(--nh-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
 .control:focus-visible, .face:focus-visible, .segment:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }

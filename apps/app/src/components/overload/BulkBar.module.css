@@ -3,7 +3,7 @@
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8) var(--nh-sp-12); }
 .count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding-inline: var(--nh-sp-8); border-radius: 12px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); font-size: var(--nh-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .modes { display: inline-flex; gap: var(--nh-sp-6); }
-.button { height: 32px; padding-inline: var(--nh-sp-12); border: 0; border-radius: 8px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; }
+.button { composes: softButton from "../ui/shared.module.css"; }
 .button:hover { background: var(--nh-brand-line); }
 .button[aria-pressed="true"] { background: var(--nh-brand); color: var(--nh-on-brand); }
 .button:disabled { opacity: 0.5; cursor: default; }

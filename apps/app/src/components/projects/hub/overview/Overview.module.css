@@ -70,7 +70,7 @@
 .split[data-single] { grid-template-columns: minmax(0, 1fr); }
 .split > .card > section { padding: 0; border-top: 0; }
 .listTitle { margin: 0; font-size: var(--nh-fs-md); font-weight: 600; letter-spacing: -0.01em; }
-.latest { display: flex; flex-direction: column; gap: var(--nh-sp-12); margin: 0; padding: 0; list-style: none; }
+.latest { composes: plainList from "../../../ui/shared.module.css"; gap: var(--nh-sp-12); }
 .latestRow { display: flex; gap: var(--nh-sp-10); padding-top: var(--nh-sp-12); border-top: 1px solid var(--nh-line-soft); }
 .latestRow:first-child { padding-top: 0; border-top: 0; }
 .latestText { display: flex; flex-direction: column; min-width: 0; color: var(--nh-ink-2); font-size: var(--nh-fs-sm); line-height: 19px; }

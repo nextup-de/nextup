@@ -5,10 +5,10 @@
 .arrow:hover { color: var(--nh-ink); }
 .title { color: var(--nh-ink); font-size: var(--nh-fs-md); font-weight: 600; line-height: 18px; white-space: nowrap; }
 .spacer { flex: 1; }
-.segmented { display: flex; gap: var(--nh-sp-2); height: 32px; padding: var(--nh-sp-2); border-radius: var(--radius-sm); background: var(--nh-fill); }
+.segmented { composes: segmented from "../../../ui/shared.module.css"; }
 .segment { height: 28px; padding: 0 var(--nh-sp-12); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--nh-ink-2); font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; }
 .segment[aria-pressed="true"] { background: var(--nh-card); color: var(--nh-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
-.control { display: inline-flex; align-items: center; gap: var(--nh-sp-6); height: 32px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); color: var(--nh-ink-2); cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; line-height: 16px; }
+.control { composes: filterControl from "../../../ui/shared.module.css"; }
 .control:hover { background: var(--nh-surface); }
 .control[aria-expanded="true"] { border-color: var(--nh-brand-line); background: var(--nh-brand-tint); color: var(--nh-brand-ink); }
 .count { padding: 1px var(--nh-sp-6); border-radius: var(--radius-xs); background: var(--nh-brand-tint); color: var(--nh-brand-ink); font-size: var(--nh-fs-xs); font-weight: 600; line-height: 16px; }
