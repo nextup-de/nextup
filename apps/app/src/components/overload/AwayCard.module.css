@@ -6,7 +6,7 @@
 .button:hover { background: var(--nh-brand-line); }
 .button:disabled { opacity: 0.5; cursor: default; }
 .button:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
-.primary { background: var(--nh-brand); color: var(--nh-on-brand); }
+.primary.primary { background: var(--nh-brand); color: var(--nh-on-brand); }
 .primary:hover { background: var(--nh-brand-hover); }
 .error { margin: 0; font-size: var(--nh-fs-sm); line-height: 18px; color: var(--nh-danger); }
 .fields { display: flex; flex-wrap: wrap; gap: var(--nh-sp-12); align-items: flex-end; }
