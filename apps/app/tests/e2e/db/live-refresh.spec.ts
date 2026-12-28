@@ -121,3 +121,33 @@ test("a page with data of its own is read again when one goes back to it after a
   while (!page.url().endsWith("/decisions")) await page.goBack();
   await expect.poll(() => seen.loads).toContain(`/${SLUG}/decisions`);
 });
+
+test("a quiet page is not loaded however long it is open, a changed setting still arrives within the minute, and a hidden tab asks nothing", async ({ browser }) => {
+  const page = await signIn(browser, BEN);
+  await page.clock.install();
+  await page.goto(`/${SLUG}/feed`);
+  await expect(page.getByText("The first one, there from the start").filter({ visible: true }).first()).toBeVisible();
+  const seen = watch(page);
+  // The tab's clock runs ahead, one poll after another.
+  const pass = async (seconds: number) => {
+    for (let s = 0; s < seconds; s += 8) { const was = seen.polls; await page.clock.runFor(8_000); await expect.poll(() => seen.polls + seen.loads.length).toBeGreaterThan(was); }
+  };
+  await pass(200);
+  expect(seen.loads).toEqual([]);
+
+  await getDb().company.update({ where: { id: companyId }, data: { name: `Renamed ${STAMP}` } });
+  await page.waitForTimeout(3_500); // what the server keeps of the company, at most (COMPANY_CACHE_MS)
+  await pass(72);
+  await expect.poll(() => seen.loads).toEqual([`/${SLUG}/feed`]);
+
+  const show = (state: "hidden" | "visible") => page.evaluate((s) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => s });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+  await show("hidden");
+  const before = seen.polls;
+  await page.clock.runFor(600_000);
+  expect(seen.polls).toBe(before);
+  await show("visible");
+  await expect.poll(() => seen.polls).toBeGreaterThan(before);
+});
