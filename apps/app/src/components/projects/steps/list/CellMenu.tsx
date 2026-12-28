@@ -11,6 +11,7 @@ import { useSend } from "../../parts";
 import { MarkBlockedForm } from "../MarkBlockedForm";
 import { listDueDate, listDueOffset } from "./dates";
 import styles from "./List.module.css";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 const MENU_LABEL = { status: "projectSteps.changeStatus", owner: "projectSteps.changeOwner", due: "projectSteps.changeDue" } as const;
 /** Working days from today, and the button's name. */
@@ -31,12 +32,8 @@ export function CellMenu({ p, step, column, jira, team, onClose }: {
   const [blocked, setBlocked] = useState(false);
   const [date, setDate] = useState("");
   const [badDate, setBadDate] = useState(false);
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("input, button:not(:disabled), textarea")?.focus();
-    const outside = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [onClose]);
+  useEffect(() => { ref.current?.querySelector<HTMLElement>("input, button:not(:disabled), textarea")?.focus(); }, []);
+  usePressOutside(true, ref, onClose, "pointerdown");
   const edit = (event: ReturnType<typeof cellEdit>) => {
     const change = { ...event.payload };
     delete change.stepId;

@@ -16,7 +16,7 @@ import { Field } from "./Field";
 import { Refusal } from "./Refusal";
 import { StepCard } from "./StepCard";
 import { StepDrawer } from "./StepDrawer";
-import { useRun } from "./useRun";
+import { useRun } from "@/components/ui/useRun";
 import type { StepFormProps } from "./stepForm";
 import s from "./Setup.module.css";
 

@@ -1,14 +1,14 @@
 "use client";
 // The goals card of /settings/rules: company-wide goals first, then the goals of each unit in tree
 // order. A drawer edits one goal; every change calls an action from server/actions/settings/goals.ts.
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { GoalRow, UnitRow } from "@/features/knowledge";
 import { useT } from "@/i18n/client";
-import type { MessageKey } from "@/i18n";
-import { addGoalAction, removeGoalAction, updateGoalAction, type GoalResult } from "@/server/actions/settings/goals";
+import { addGoalAction, removeGoalAction, updateGoalAction } from "@/server/actions/settings/goals";
 import { DeptChip } from "@/components/ui/elements";
 import styles from "./GoalsEditor.module.css";
 import { formTrimmed } from "@/lib/utils/form";
+import { useRun } from "@/components/ui/useRun";
 
 type Props = { slug: string; goals: GoalRow[]; units: UnitRow[] };
 
@@ -32,9 +32,7 @@ export function GoalsEditor({ slug, goals, units }: Props) {
   const t = useT();
   const [open, setOpen] = useState<GoalRow | "new" | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
-  const [error, setError] = useState<MessageKey | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [pending, start] = useTransition();
+  const { error, saved, pending, run, clear } = useRun();
 
   const tree = unitTree(units);
   const byScope = (unitId: string | null) => goals.filter((g) => g.orgUnitId === unitId).sort((a, b) => a.sort - b.sort);
@@ -44,13 +42,6 @@ export function GoalsEditor({ slug, goals, units }: Props) {
     ...tree.map(({ unit }) => ({ key: unit.id, label: unit.name, rows: byScope(unit.id) })),
   ].filter((g) => g.rows.length > 0);
 
-  const run = (call: () => Promise<GoalResult>, after?: () => void) =>
-    start(async () => {
-      const r = await call();
-      setError(r.ok ? null : r.error);
-      setSaved(r.ok);
-      if (r.ok) after?.();
-    });
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -69,7 +60,7 @@ export function GoalsEditor({ slug, goals, units }: Props) {
       <div className={styles.head}>
         <h2 className={styles.title}>{t("settingsGoals.title")}</h2>
         <button className="nh-btn nh-btn-primary nh-btn-sm" type="button" data-testid="settings-rules-goal-add"
-          onClick={() => { setError(null); setSaved(false); setOpen("new"); }}>{t("settingsGoals.add")}</button>
+          onClick={() => { clear(); setOpen("new"); }}>{t("settingsGoals.add")}</button>
       </div>
       <p className="nh-hint">{t("settingsGoals.hint")}</p>
       {error && !open ? <p className="nh-error" role="alert" data-testid="settings-rules-goal-error">{t(error)}</p> : null}
@@ -86,7 +77,7 @@ export function GoalsEditor({ slug, goals, units }: Props) {
                   <strong data-testid="settings-rules-goal-title">{g.title}</strong>
                   <span className={styles.buttons}>
                     <button className="nh-btn nh-btn-ghost nh-btn-sm" type="button" disabled={pending} data-testid="settings-rules-goal-edit"
-                      onClick={() => { setError(null); setSaved(false); setOpen(g); }}>{t("settingsGoals.edit")}</button>
+                      onClick={() => { clear(); setOpen(g); }}>{t("settingsGoals.edit")}</button>
                     {confirming === g.id ? (
                       <>
                         <button className="nh-btn nh-btn-ghost nh-btn-sm" type="button" disabled={pending} data-testid="settings-rules-goal-delete-yes"

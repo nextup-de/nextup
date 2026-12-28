@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { ReportResult } from "@/server/actions/tickets";
 import { installCapture, recentErrors, recentFailures, recentPages, recordPage, takeScreenshot } from "./capture";
+import { useEscape } from "@/components/ui/dismiss";
 
 export type Kind = "bug" | "idea" | "question";
 export type Impact = "blocks" | "annoying" | "cosmetic";
@@ -40,15 +41,8 @@ export function useReport({ submit, team, screenshotsAllowed }: Options) {
     }
   }, [sent]);
 
-  useEffect(() => {
-    if (!open) return;
-    first.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, close]);
+  useEffect(() => { if (open) first.current?.focus(); }, [open]);
+  useEscape(open, close);
 
   async function begin() {
     setCapturing(true);

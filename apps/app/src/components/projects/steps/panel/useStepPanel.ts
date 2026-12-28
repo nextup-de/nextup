@@ -5,6 +5,7 @@ import { useAct } from "@/components/workspace/contexts";
 import { keepTabInside } from "@/components/ui/dialogKeys";
 import type { ReducedProject, Step, StepColumn } from "@/features/projects/types";
 import { useRights, useSend } from "../../parts";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 export type StepPanelState = ReturnType<typeof useStepPanel>;
 
@@ -25,14 +26,7 @@ export function useStepPanel(p: ReducedProject, step: Step, panel: RefObject<HTM
   }, [panel]);
 
   // A press outside an open menu closes it.
-  useEffect(() => {
-    if (openMenu === null) return;
-    const dismiss = (e: PointerEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest('[data-panel-menu="true"]')) setOpenMenu(null);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [openMenu]);
+  usePressOutside(openMenu !== null, '[data-panel-menu="true"]', () => setOpenMenu(null), "pointerdown");
 
   /** Escape closes the innermost thing that is open: a menu, the blocked form, the removal question, then the panel. */
   const escape = () => {

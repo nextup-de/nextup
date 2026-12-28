@@ -9,6 +9,7 @@ import { PersonFace } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
 import c from "@/app/admin/people/console.module.css";
 import s from "./lists.module.css";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 /** A browser stays quick with this many rows; "select all" still reaches everyone the search found. */
 const SHOWN = 100;
@@ -28,13 +29,8 @@ export function PeoplePicker({ people, selected, onChange }: { people: readonly 
   const allChosen = found.length > 0 && found.every((p) => chosen.has(p.id));
   const optionId = (i: number) => `${listId}-${i}`;
 
-  useEffect(() => {
-    if (!open) return;
-    input.current?.focus();
-    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
+  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  usePressOutside(open, box, () => setOpen(false), "pointerdown");
 
   const toggle = (id: string) => onChange(chosen.has(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   const toggleFound = () => {

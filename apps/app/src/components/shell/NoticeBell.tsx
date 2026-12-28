@@ -5,7 +5,7 @@
 // stays in the Inbox. Only with a database: a demo company stores no notices.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useShell, useShellState, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { avatarTone } from "@/lib/avatar";
 import { needsYou, type NoticeView } from "@/features/notify/notices";
@@ -13,6 +13,7 @@ import { useT } from "@/i18n/client";
 import { markNoticesReadAction } from "@/server/actions/notices";
 import styles from "./NoticeBell.module.css";
 import { faceInitials } from "@/lib/utils/format";
+import { useEscape, usePressOutside } from "@/components/ui/dismiss";
 
 const SHOWN = 8;
 
@@ -38,14 +39,8 @@ export function NoticeBell({ notices }: { notices: NoticeView[] }) {
   const earlier = notices.filter((n) => !needs.includes(n)).slice(0, Math.max(0, SHOWN - needs.length));
 
   // A click outside closes it; Escape too.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setPop(null); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPop(null); };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey); };
-  }, [open, setPop]);
+  usePressOutside(open, box, () => setPop(null));
+  useEscape(open, () => setPop(null));
 
   const mark = (ids?: string[]) => {
     setReadIds((prev) => new Set([...prev, ...(ids ?? notices.map((n) => n.id))]));
