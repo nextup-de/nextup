@@ -8,6 +8,7 @@ import { childFoldersAction, searchFoldersAction } from "@/server/actions/folder
 import { useSend } from "../parts";
 import type { FilesPartProps } from "./types";
 import styles from "@/components/files/States.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 /** The event that makes a folder the project's: the folder's address, system sharepoint, no step. */
 export const folderEvent = (url: string) => ({ url: url.trim(), system: "sharepoint", key: "" });
@@ -50,8 +51,8 @@ export function FolderPicker({ state, actions }: FilesPartProps) {
     void childFoldersAction(last.driveId, last.id).then(setAnswer).catch(() => setAnswer({ state: "offline" }));
   };
 
-  return <div className={styles.overlay} role="presentation" onClick={(e) => { if (e.target === e.currentTarget) actions.closeDialog(); }} onKeyDown={(e) => { if (e.key === "Escape") actions.closeDialog(); }} data-testid="files-folder-picker">
-    <section className={styles.sheet} role="dialog" aria-modal="true" aria-label={t("projectFiles.folderPickerTitle")}>
+  return <div className={styles.overlay} role="presentation" onClick={(e) => { if (e.target === e.currentTarget) actions.closeDialog(); }} data-testid="files-folder-picker">
+    <DialogPanel as="section" className={styles.sheet} onEscape={actions.closeDialog} aria-label={t("projectFiles.folderPickerTitle")}>
       <div className={styles.head}>
         <div>
           <h2 className={styles.sheetTitle}>{t("projectFiles.folderPickerTitle")}</h2>
@@ -89,6 +90,6 @@ export function FolderPicker({ state, actions }: FilesPartProps) {
         <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={actions.closeDialog}>{t("projectFiles.back")}</button>
         <button type="button" className="nh-btn nh-btn-primary nh-btn-sm" disabled={!valid} onClick={save}>{t("projectFiles.useThisFolder")}</button>
       </div>
-    </section>
+    </DialogPanel>
   </div>;
 }

@@ -46,3 +46,35 @@ test("the demo's Dev button stands above the route drawer's footer, never on its
   expect(await drawer.locator("[data-bottom-bar] button").count()).toBe(3);
   expect(covered, "footer buttons covered by something").toEqual([]);
 });
+
+test("the route drawer and its question keep Tab inside, close on Escape one at a time and give the focus back", async ({ page }) => {
+  await page.goto("/acme/settings/routing");
+  const row = page.locator('[data-testid^="settings-routing-row-"]').filter({ visible: true }).first();
+  const opener = row.getByRole("cell").first().getByRole("button").first();
+  await opener.click();
+  const drawer = page.locator('form[data-testid^="settings-routing-drawer-"]').filter({ visible: true });
+  await expect(drawer.locator('input[name="type"]')).toBeFocused(); // its first field, not the panel around it
+
+  const focusIn = (box: typeof drawer) => box.evaluate((el) => el.contains(document.activeElement));
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press(key);
+      expect(await focusIn(drawer), `${key} ${i + 1}`).toBe(true);
+    }
+  }
+
+  await vis(page, "settings-routing-drawer-delete").click();
+  const ask = page.getByRole("alertdialog");
+  await expect(ask).toBeFocused();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    expect(await focusIn(ask), `Tab ${i + 1} in the question`).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(ask).toBeHidden();
+  await expect(drawer).toBeVisible();
+  await expect(vis(page, "settings-routing-drawer-delete")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(opener).toBeFocused();
+});
