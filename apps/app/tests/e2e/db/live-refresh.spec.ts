@@ -123,16 +123,19 @@ test("a page with data of its own is read again when one goes back to it after a
 });
 
 test("a quiet page is not loaded however long it is open, a changed setting still arrives within the minute, and a hidden tab asks nothing", async ({ browser }) => {
+  // The notices of what the tests before wrote are news too: they have to be there before the page is opened.
+  const newest = (await getDb().caseEvent.aggregate({ where: { companyId }, _max: { seq: true } }))._max.seq;
+  const told = async () => (await getDb().notifyCursor.findUnique({ where: { companyId }, select: { seq: true } }))?.seq;
+  await expect.poll(told, { timeout: 60_000 }).toBe(newest);
   const page = await signIn(browser, BEN);
   await page.clock.install();
   await page.goto(`/${SLUG}/feed`);
   await expect(page.getByText("The first one, there from the start").filter({ visible: true }).first()).toBeVisible();
   const seen = watch(page);
-  // The tab's clock runs ahead, one poll after another.
-  const pass = async (seconds: number) => {
-    for (let s = 0; s < seconds; s += 8) { const was = seen.polls; await page.clock.runFor(8_000); await expect.poll(() => seen.polls + seen.loads.length).toBeGreaterThan(was); }
-  };
+  // The tab's clock runs ahead, a poll at a time, with time for each answer: a tick that finds the last question open asks nothing.
+  const pass = async (seconds: number) => { for (let s = 0; s < seconds; s += 8) { await page.clock.runFor(8_000); await page.waitForTimeout(300); } };
   await pass(200);
+  expect(seen.polls).toBeGreaterThan(15);
   expect(seen.loads).toEqual([]);
 
   await getDb().company.update({ where: { id: companyId }, data: { name: `Renamed ${STAMP}` } });
