@@ -1,12 +1,13 @@
 "use client";
 // The raise chat's progress rail on the right (RaiseChat.tsx). Props in, JSX out.
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { Topic } from "@/features/ideas/raise";
 import { Icon } from "./raiseIcons";
 import { ChatOpenCount } from "./ChatOpenCount";
 import { repeatsAsk } from "./raisePage";
 import s from "./Raise.module.css";
+import { useEscape, usePressOutside } from "@/components/ui/dismiss";
 
 const STATUS = { open: "ideas.chatStatusOpen", active: "ideas.chatStatusActive", clear: "ideas.chatStatusClear", unknown: "ideas.chatStatusUnknown" } as const;
 
@@ -16,14 +17,8 @@ export function ChatRail({ gaps, onAsk }: { gaps: Topic[]; onAsk: (g: Topic) => 
   const t = useT();
   const [hover, setHover] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: MouseEvent) => { if (!(e.target instanceof Element && e.target.closest("[data-rail-seg]"))) setOpen(null); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); };
-    document.addEventListener("click", off);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("click", off); document.removeEventListener("keydown", esc); };
-  }, [open]);
+  usePressOutside(open !== null, "[data-rail-seg]", () => setOpen(null), "click");
+  useEscape(open !== null, () => setOpen(null));
   const n = gaps.length, active = gaps.findIndex((g) => g.status === "active");
   return (
     <div className={s.rail} aria-label={t("ideas.chatPointsClear", { clear: gaps.filter((g) => g.status === "clear").length, total: n })}>

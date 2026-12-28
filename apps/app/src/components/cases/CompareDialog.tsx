@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAct, useShell, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { actorOf } from "@/components/workspace/viewer";
 import { diffWords, type DiffPart } from "@/features/cases/diff";
@@ -8,6 +8,7 @@ import type { ReducedCase, Version } from "@/features/cases/reducer";
 import { readableLines } from "@/features/ideas/prompts";
 import { useLocale, useT } from "@/i18n/client";
 import styles from "./IdeaSide.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 /** Two versions of the idea side by side; Restore saves the older one as the next version. */
 export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: number; onClose: () => void }) {
@@ -20,11 +21,6 @@ export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: numb
   const n = c.versions.length;
   const [left, setLeft] = useState(Math.max(1, Math.min(from, n - 1)));
   const [right, setRight] = useState(n);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
   const a = c.versions[left - 1], b = c.versions[right - 1];
   if (!a || !b) return null;
   const titles = diffWords(a.title, b.title), bodies = diffWords(readableLines(a.body), readableLines(b.body));
@@ -34,7 +30,7 @@ export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: numb
   const pick = (v: Version) => t("inbox.sideVersionPick", { v: v.version, date: f(v.day), by: v.by });
   return (
     <div className={styles.back} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={styles.dialog} role="dialog" aria-modal="true" aria-label={t("inbox.sideCompareTitle")} data-testid="compare-dialog">
+      <DialogPanel className={styles.dialog} onEscape={onClose} first aria-label={t("inbox.sideCompareTitle")} data-testid="compare-dialog">
         <div className={styles.dHead}>
           <h2 className={styles.dTitle}>{t("inbox.sideCompareTitle")}</h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label={t("common.close")}>×</button>
@@ -60,7 +56,7 @@ export function CompareDialog({ c, from, onClose }: { c: ReducedCase; from: numb
             </button>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </div>
   );
 }

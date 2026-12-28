@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
 import { actorOf } from "@/components/workspace/viewer";
 import { actorLabel } from "@/features/cases/actor-label";
+import { eventsOnTarget } from "@/features/cases/on-target";
 import { mayAppend } from "@/features/cases/permissions";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { affectedOn } from "@/features/cases/selectors";
@@ -19,7 +20,7 @@ export function FeedCard({ c, flat = false }: { c: ReducedCase; flat?: boolean }
   const [text, setText] = useState("");
   const backers = affectedOn(log, c.id);
   // The idea's own comments, not a step's chat (those stay with their step).
-  const comments = log.events.filter((e) => e.target === c.id && e.type === "case.commented" && e.payload.stepId === undefined && (e.payload.text ?? "").trim() !== "");
+  const comments = eventsOnTarget(log, c.id).filter((e) => e.type === "case.commented" && e.payload.stepId === undefined && (e.payload.text ?? "").trim() !== "");
   const last = comments[comments.length - 1];
   const may = mayAppend(actorOf(viewer), { type: "case.commented", target: c.id, payload: { text: "-" } }, S, locale).ok;
   const names = backers.map((b) => b.name);

@@ -1,9 +1,10 @@
 "use client";
 // What is open and what is being written while an idea is edited: double-click a part to edit that one (its own
 // Cancel and Save), or Edit for all (one bar). Escape closes everything.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MessageKey } from "@/i18n";
 import { pageChanges, type IdeaContent, type Line, type PageChanges } from "@/features/ideas/edits";
+import { useEscape } from "@/components/ui/dismiss";
 
 export type Part = "title" | "description" | "affects" | "context" | "files";
 const PARTS: Part[] = ["title", "description", "affects", "context", "files"];
@@ -33,11 +34,6 @@ export function useIdeaEditor(c: IdeaContent, onSave: ((changes: PageChanges) =>
   });
   const dirty = Object.keys(changes).length > 0;
   const save = () => { if (onSave && dirty) onSave(changes); cancel(); };
-  useEffect(() => {
-    if (!open.size) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(new Set()); setAll(false); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open.size]);
+  useEscape(open.size > 0, () => { setOpen(new Set()); setAll(false); });
   return { can: !!onSave, open, all, draft, setDraft, editing, begin, editAll, cancel, save, dirty, content: c };
 }

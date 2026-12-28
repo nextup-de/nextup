@@ -9,6 +9,7 @@ import { useT } from "@/i18n/client";
 import { useSend } from "../parts";
 import type { FilesPartProps } from "./types";
 import styles from "@/components/files/Panel.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 /** The open steps of the project a file can be linked to, the ones whose words appear in the file's name first. */
 export function stepChoices(p: Pick<ReducedProject, "steps" | "links">, row: Pick<FileRow, "name" | "webUrl">): { suggested: Step[]; others: Step[] } {
@@ -56,8 +57,8 @@ export function LinkStepDialog({ state, actions }: FilesPartProps) {
     if (appendLink(send, act.project.link, p.id, row, chosen)) { setPicked(null); setQuery(""); actions.closeDialog(); }
   };
 
-  return <div className={styles.dialog} role="presentation" onClick={(e) => { if (e.target === e.currentTarget) actions.closeDialog(); }} onKeyDown={(e) => { if (e.key === "Escape") actions.closeDialog(); }}>
-    <section className={styles.sheet} role="dialog" aria-modal="true" aria-label={t("projectFiles.linkStepTitle")}>
+  return <div className={styles.dialog} role="presentation" onClick={(e) => { if (e.target === e.currentTarget) actions.closeDialog(); }}>
+    <DialogPanel as="section" className={styles.sheet} onEscape={actions.closeDialog} aria-label={t("projectFiles.linkStepTitle")}>
       <div className={styles.sheetHead}>
         <h2 className={styles.sheetTitle}>{t("projectFiles.linkStepTitle")}</h2>
         <button type="button" className={styles.link} aria-label={t("projectFiles.close")} onClick={actions.closeDialog}>×</button>
@@ -69,6 +70,6 @@ export function LinkStepDialog({ state, actions }: FilesPartProps) {
         <button type="button" className="nh-btn nh-btn-ghost nh-btn-sm" onClick={actions.closeDialog}>{t("projectFiles.cancel")}</button>
         <button type="button" className="nh-btn nh-btn-primary nh-btn-sm" disabled={!chosen} onClick={link}>{chosen ? t("projectFiles.linkStepTo", { key: stepKey(chosen) }) : t("projectFiles.linkStepSave")}</button>
       </div>
-    </section>
+    </DialogPanel>
   </div>;
 }

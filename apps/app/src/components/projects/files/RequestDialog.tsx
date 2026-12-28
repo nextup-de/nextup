@@ -11,6 +11,7 @@ import { useDayMap } from "../plan/calendar/days";
 import { trailOf } from "./Breadcrumb";
 import type { FilesPartProps } from "./types";
 import styles from "./Request.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 /** What the dialog says when the request cannot be sent yet. */
 const ISSUES: Record<RequestIssue, MessageKey> = {
@@ -64,8 +65,8 @@ function Form({ state, actions }: FilesPartProps) {
   };
 
   return <div className={styles.scrim}>
-    <form className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="files-request-title" aria-busy={busy}
-      onSubmit={(e) => { e.preventDefault(); submit(); }} onKeyDown={(e) => { if (e.key === "Escape" && !busy) actions.closeDialog(); }}>
+    <DialogPanel as="form" className={styles.dialog} onEscape={() => { if (!busy) actions.closeDialog(); }}
+      aria-labelledby="files-request-title" aria-busy={busy} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <header className={styles.head}>
         <div>
           <h2 id="files-request-title">{t("projectFiles.reqTitle")}</h2>
@@ -106,6 +107,6 @@ function Form({ state, actions }: FilesPartProps) {
         <button type="button" className="nh-btn" disabled={busy} onClick={actions.closeDialog}>{t("projectFiles.cancel")}</button>
         <button type="submit" className="nh-btn nh-btn-primary" disabled={busy}>{t("projectFiles.requestSend")}</button>
       </footer>
-    </form>
+    </DialogPanel>
   </div>;
 }

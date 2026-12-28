@@ -4,8 +4,9 @@
 // a person is named by their user id, with the label they have now, never by a stored display string.
 import { formatDate } from "@/i18n/format";
 import { translate, type Locale, type MessageKey } from "@/i18n";
-import { textOrNull } from "@/lib/utils/guards";
+import { isEmail, textOrNull } from "@/lib/utils/guards";
 import type { ExportRows, Row } from "./types";
+import { DAY_MS } from "@/lib/utils/time";
 
 export type { ExportRows } from "./types";
 
@@ -180,7 +181,7 @@ export function formatSize(bytes: number, locale: Locale): string {
   return `${n(bytes / (1024 * 1024))} MB`;
 }
 
-export const addDays = (from: Date, days: number): Date => new Date(from.getTime() + days * 86_400_000);
+export const addDays = (from: Date, days: number): Date => new Date(from.getTime() + days * DAY_MS);
 
 /** The longest channel note on a delivered export ("by HR, 12 Nov"). */
 export const DELIVERY_NOTE_MAX = 200;
@@ -201,7 +202,7 @@ export function canMarkDelivered(e: { kind: string; deliverTo: string; delivered
 
 /** The address of a person is good enough to mail a link to: well-formed, and it came from the directory or Microsoft sign-in. */
 export function hasVerifiedEmail(u: { email: string; entraOid: string | null; directorySyncedAt: Date | null }): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email.trim()) && (u.entraOid !== null || u.directorySyncedAt !== null);
+  return isEmail(u.email.trim()) && (u.entraOid !== null || u.directorySyncedAt !== null);
 }
 
 export type ExportMail = { subject: string; text: string };

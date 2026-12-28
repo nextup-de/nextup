@@ -18,6 +18,7 @@ import { audited } from "./audited";
 import { companyAdminOf } from "./guard";
 import { formText } from "@/lib/utils/form";
 import { badInput, formArgs, parseInput } from "../input";
+import { errorText } from "@/lib/utils/errors";
 
 const SwitchInput = formArgs("slug", "on");
 const TestCardInput = formArgs("slug");
@@ -84,7 +85,7 @@ export async function sendTestCardAction(_prev: TeamsFormState, form: FormData):
     const sent = await sendActivity(app, conversation.serviceUrl, conversation.conversationId, { type: "message", attachments: [attachment(card)] });
     if (sent.status < 200 || sent.status >= 300) return fail("settingsTeams.testFailed", { detail: `Teams answered ${sent.status}` });
   } catch (e) {
-    return fail("settingsTeams.testFailed", { detail: (e instanceof Error ? e.message : String(e)).slice(0, 200) });
+    return fail("settingsTeams.testFailed", { detail: errorText(e).slice(0, 200) });
   }
   try {
     await recordAudit(viewer.companyId, {
@@ -92,7 +93,7 @@ export async function sendTestCardAction(_prev: TeamsFormState, form: FormData):
       changes: { testCard: { before: null, after: "sent" } }, source: "settings",
     });
   } catch (e) {
-    console.error(`[audit] audit.settings.teams not written: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`[audit] audit.settings.teams not written: ${errorText(e)}`);
   }
   revalidatePath(`${companyPrefix(slug)}/settings/teams`);
   return ok({ note: "settingsTeams.testSent" });

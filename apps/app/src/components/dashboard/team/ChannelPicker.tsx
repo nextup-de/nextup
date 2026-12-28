@@ -3,10 +3,11 @@
 // (no outside request to it is allowed). Props in, JSX out: the choice is the conversation's, kept by its caller.
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import s from "./ChannelPicker.module.css";
+import { useEscape, usePressOutside } from "@/components/ui/dismiss";
 
 export type SendVia = "app" | "teams" | "mail";
 
@@ -41,14 +42,8 @@ export function ChannelPicker({ value, onChange, name, teams }: { value: SendVia
   const t = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
-  }, [open]);
+  usePressOutside(open, box, () => setOpen(false));
+  useEscape(open, () => setOpen(false));
   const cur = OPTIONS.find((o) => o.id === value) ?? OPTIONS[0];
   return (
     <div className={s.wrap} ref={box}>

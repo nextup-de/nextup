@@ -3,6 +3,7 @@
 // (moveStageAction), so a switch shown here is a courtesy and a refusal there is the answer.
 import type { MessageKey } from "@/i18n";
 import { blockers, levelAt, type GoLiveCheck } from "./go-live";
+import { DAY_MS } from "@/lib/utils/time";
 
 type TrackStage = "sandbox" | "pilot" | "live";
 type TrackStep = { stage: TrackStage; label: MessageKey; state: "past" | "current" | "next" | "later" };
@@ -46,7 +47,7 @@ export function isoWeek(d: Date): number {
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
   const jan1 = Date.UTC(t.getUTCFullYear(), 0, 1);
-  return Math.ceil(((t.getTime() - jan1) / 86_400_000 + 1) / 7);
+  return Math.ceil(((t.getTime() - jan1) / DAY_MS + 1) / 7);
 }
 function nextMonday(d: Date): Date {
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));

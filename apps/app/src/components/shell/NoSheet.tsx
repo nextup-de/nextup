@@ -11,6 +11,7 @@ import { Btn } from "@/components/dashboard/shared/primitives";
 import { useT } from "@/i18n/client";
 import styles from "./InputSheet.module.css";
 import { Frame } from "./Frame";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** The first thing missing on the No sheet, as the primary button says it. */
 function noPrompt(t: T, problems: readonly NoProblem[], min: number): string {
@@ -57,7 +58,7 @@ export function NoSheet({ c }: { c: ReducedCase }) {
     closeSheet();
     showToast(t("shell.noDone", { clock: c.clock, category: t(noCategoryLabel(sheet.picked.id)), from: c.from }));
   };
-  const tomorrow = new Date(today.getTime() + 864e5).toISOString().slice(0, 10);
+  const tomorrow = new Date(today.getTime() + DAY_MS).toISOString().slice(0, 10);
   const dayBad = date !== "" && (day === null || Number.isNaN(day) || sheet.problems.includes("revisit"));
   return (
     <Frame label={t("shell.noEyebrow")} sub={t("shell.noSub", { from: c.from })}
