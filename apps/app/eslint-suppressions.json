@@ -4194,9 +4194,6 @@
     }
   },
   "src/server/platform-jobs-sync.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 4
     }

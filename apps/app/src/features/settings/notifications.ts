@@ -3,6 +3,7 @@
 import type { MessageKey } from "@/i18n";
 import { NOTICE_RULE_DEFAULT, type NoticeChannelRule } from "@/features/notify/channels";
 import type { NotifyGroup } from "@/features/notify/digest";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** Below this many people a count is not shown as a number. */
 const MIN_SHOWN = 5;
@@ -30,7 +31,7 @@ export type FailedRow = { id: string; template: string; channel: string; at: str
 
 /** The failed messages of the last 14 days, newest first. Only these five fields leave this function. */
 export function failedView(rows: readonly FailedSource[], now: Date): FailedRow[] {
-  const since = now.getTime() - FAILED_DAYS * 86_400_000;
+  const since = now.getTime() - FAILED_DAYS * DAY_MS;
   return rows
     .filter((r) => r.createdAt.getTime() >= since)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id))

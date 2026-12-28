@@ -4,6 +4,7 @@ import { KINDS, structureToCsv, type FileKind } from "@/features/api/structure-c
 import { loadCurrent } from "@/lib/db/structure-csv";
 import { recordAudit, settingsActor } from "@/server/audit/record";
 import { companyAdminOf } from "@/server/actions/settings/guard";
+import { errorText } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ company: strin
       });
     } catch (err) {
       // No file without its record.
-      console.error(`[audit] audit.settings.export not written: ${err instanceof Error ? err.message : String(err)}`);
+      console.error(`[audit] audit.settings.export not written: ${errorText(err)}`);
       return new Response(null, { status: 500 });
     }
   }

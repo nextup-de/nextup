@@ -1,13 +1,14 @@
 // The plan's milestones: project.milestone.added and project.milestone.edited, with the Jira link only the sync may set.
 import type { Milestone, MilestoneExternal, MilestoneSync } from "../types";
 import type { ProjectHandler } from "./shared";
+import { isWebUrl } from "@/lib/utils/guards";
 
 /** The Jira link of a milestone event, or null when it is not a well-formed one. */
 function milestoneExternal(v: unknown): MilestoneExternal | null {
   if (typeof v !== "object" || v === null) return null;
   const x = v as Record<string, unknown>;
   const ok = x.system === "jira" && typeof x.key === "string" && x.key.length > 0 && x.key.length <= 100
-    && typeof x.url === "string" && x.url.length <= 1000 && /^https?:\/\/[^\s]+$/i.test(x.url) && (x.mode === "owned" || x.mode === "imported");
+    && isWebUrl(x.url) && x.url.length <= 1000 && (x.mode === "owned" || x.mode === "imported");
   return ok ? { system: "jira", key: x.key as string, url: x.url as string, mode: x.mode as "owned" | "imported" } : null;
 }
 

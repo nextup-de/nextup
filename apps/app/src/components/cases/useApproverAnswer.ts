@@ -10,6 +10,7 @@ import { dayOfDate, noSheet } from "@/features/cases/sheets";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { answerApprovalAction, type ApprovalAnswerInput } from "@/server/actions/approvals";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** The step the viewer answers, as the page showed it. */
 export type MyStep = { runId: string; stepId: string; dueRev: number; parallel: boolean };
@@ -64,7 +65,7 @@ export function useApproverAnswer(c: ReducedCase, mine: MyStep, council: boolean
     /** The reasoned no: the sheet's own rules, and what is typed for it. */
     no, category, setCategory, changeIf, setChangeIf, date, setDate, revisitDay,
     /** The first date a second look may be asked for. */
-    tomorrow: new Date(today.getTime() + 864e5).toISOString().slice(0, 10),
+    tomorrow: new Date(today.getTime() + DAY_MS).toISOString().slice(0, 10),
     ready: kind !== null && wordsReady(kind, text.trim(), mine.parallel, no),
     open: (next: WordsKind) => { setKind(next); setText(""); },
     close: () => setKind(null),

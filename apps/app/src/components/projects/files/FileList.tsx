@@ -9,12 +9,13 @@ import { FileIcon } from "@/components/files/FileIcon";
 import { formatSize, kindKey } from "@/components/files/fileWords";
 import type { FilesPartProps, Sort } from "./types";
 import styles from "@/components/files/List.module.css";
+import { DAY_MS } from "@/lib/utils/time";
 
 /** "L. Brandt · 2 days", "L. Brandt · 10 Nov": recent changes as an age, older ones as a date. */
 export function changedText(row: FileRow, locale: "en" | "de", now = Date.now(), today = ""): string {
   const at = Date.parse(row.modifiedAt);
   if (!Number.isFinite(at)) return row.modifiedBy;
-  const age = Math.floor((now - at) / 86_400_000);
+  const age = Math.floor((now - at) / DAY_MS);
   const when = age < 0 || age > 6 ? formatDate(locale, row.modifiedAt, "dayMonth") : age === 0 ? today : days(locale, age);
   return [row.modifiedBy, when].filter(Boolean).join(" · ");
 }
