@@ -88,11 +88,6 @@ export const projects = defineMessages({
     permStartNeedsGoal: "Set the goal and when it is done first.",
 
     // ── view labels (features/projects/views.ts)
-    group_planning: "Planning",
-    group_running: "Running",
-    group_measuring: "Measuring",
-    group_measured: "Measured and recognised",
-    group_stopped: "Stopped",
     move_baseline: "Take the baseline",
     move_start: "Start the project",
     move_steps: "Work the board",
@@ -240,8 +235,6 @@ export const projects = defineMessages({
 
     // ── the hub, the desk and the cards (ProjectsHub)
     offSub: "Projects are not turned on for this company yet. When they are, every idea that gets a yes becomes one here.",
-    hubEmptyTitle: "No projects yet",
-    hubEmptySub: "An idea becomes a project once it gets a yes.",
     hubIdeas: "Ideas",
     // ── the Overview list (components/projects/overview/OverviewList)
     ovTitle: "Overview",
@@ -324,8 +317,6 @@ export const projects = defineMessages({
     nextRecognised: "Recognised",
     nextClosed: "Closed",
     cardLead: "Lead {name}",
-    cardStepsFraction: "{done}/{total} steps",
-    countBlocked: "{count} blocked",
     countLate: "{count} late",
 
     // ── the project page (ProjectView)
@@ -788,11 +779,6 @@ export const projects = defineMessages({
     permStartNeedsGoal: "Legen Sie zuerst das Ziel und das Ende fest.",
 
     // ── view labels (features/projects/views.ts)
-    group_planning: "In Planung",
-    group_running: "Laufend",
-    group_measuring: "In Messung",
-    group_measured: "Gemessen und gewürdigt",
-    group_stopped: "Gestoppt",
     move_baseline: "Ausgangswert erfassen",
     move_start: "Projekt starten",
     move_steps: "Board bearbeiten",
@@ -940,8 +926,6 @@ export const projects = defineMessages({
 
     // ── the hub, the desk and the cards (ProjectsHub)
     offSub: "Projekte sind für dieses Unternehmen noch nicht eingeschaltet. Sobald sie es sind, wird hier jede Idee mit einem Ja zu einem Projekt.",
-    hubEmptyTitle: "Noch keine Projekte",
-    hubEmptySub: "Eine Idee wird zum Projekt, sobald sie ein Ja bekommt.",
     hubIdeas: "Ideen",
     // ── the Overview list (components/projects/overview/OverviewList)
     ovTitle: "Übersicht",
@@ -1024,8 +1008,6 @@ export const projects = defineMessages({
     nextRecognised: "Gewürdigt",
     nextClosed: "Abgeschlossen",
     cardLead: "Leitung {name}",
-    cardStepsFraction: "{done}/{total} Schritte",
-    countBlocked: "{count} blockiert",
     countLate: "{count} überfällig",
 
     // ── the project page (ProjectView)

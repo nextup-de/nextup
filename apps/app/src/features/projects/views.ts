@@ -117,32 +117,6 @@ export function raiserDraftPanel(p: ReducedProject, viewerUserId: string | null,
   return { show, goal: p.goal?.goal ?? null, doneWhen: p.goal?.doneWhen ?? null, brief: p.goal?.brief || null, canComment: true };
 }
 
-export type ProjectGroup = { key: string; label: string; projects: ReducedProject[] };
-
-const GROUPS: { key: "planning" | "running" | "measuring" | "measured" | "stopped"; has: readonly ProjectStatus[] }[] = [
-  { key: "planning", has: ["planning"] },
-  { key: "running", has: ["running"] },
-  { key: "measuring", has: ["measuring"] },
-  { key: "measured", has: ["measured", "recognised"] },
-  { key: "stopped", has: ["stopped"] },
-];
-
-/**
- * The list's groups, in the order a project moves through them. Inside a group the most relevant first: the
- * reader's own (lead or on the team, by `userId`), then late ones, then the next move due soonest, then by
- * number. Empty groups stay (the page hides them).
- */
-export function groupProjects(list: readonly ReducedProject[], locale: Locale = DEFAULT_LOCALE, userId: string | null = null): ProjectGroup[] {
-  const mine = (p: ReducedProject) => userId !== null && (p.leadUserId === userId || p.memberUserIds.includes(userId));
-  const due = (p: ReducedProject) => p.dueDay ?? Infinity;
-  return GROUPS.map((g) => ({
-    key: g.key,
-    label: translate(locale, ("projects.group_" + g.key) as "projects.group_planning"),
-    projects: list.filter((p) => g.has.includes(p.status))
-      .sort((a, b) => Number(mine(b)) - Number(mine(a)) || Number(b.overdue) - Number(a.overdue) || due(a) - due(b) || a.number - b.number),
-  }));
-}
-
 /** The lead's next move, as the button or the card says it. */
 export const moveLabel = (move: NonNullable<ProjectMove>, locale: Locale = DEFAULT_LOCALE): string =>
   translate(locale, ("projects.move_" + move) as "projects.move_baseline");

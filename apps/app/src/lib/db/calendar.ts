@@ -11,6 +11,12 @@ export function loadCalendar(companyId: string): Promise<CalendarSpec> {
   });
 }
 
+/** The same inside a transaction: read through it, so it never waits for a second connection. */
+export async function calendarIn(tx: Tx, companyId: string): Promise<CalendarSpec> {
+  const row = await tx.companyCalendar.findUnique({ where: { companyId } });
+  return row ? calendarSpec(row) : { ...DEFAULT_CALENDAR };
+}
+
 /** Replaces the company's calendar. The spec is checked again on the way in. */
 export async function saveCalendar(companyId: string, spec: CalendarSpec, by?: string, tx?: Tx): Promise<void> {
   const s = calendarSpec(spec);

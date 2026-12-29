@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/features/auth/session", () => ({ getViewer: async () => mocks.viewer, getViewerFor: async () => mocks.viewer }));
 vi.mock("@/lib/db/client", () => ({ hasDatabase: () => true }));
 vi.mock("@/lib/db/companies", () => ({ loadSeed: async () => ({ projects: [] }) }));
-vi.mock("@/lib/db/viewer-log", () => ({ loadLogFor: async () => ({ log: { day: 0, events: [] }, caseIds: mocks.projectIds ? [] : null, projectIds: mocks.projectIds }), seedForViewer: (seed: unknown) => seed }));
+vi.mock("@/lib/db/viewer-log", () => ({ loadLogOn: async () => ({ log: { day: 0, events: [] }, caseIds: mocks.projectIds ? [] : null, projectIds: mocks.projectIds }), seedForViewer: (seed: unknown) => seed }));
 vi.mock("@/features/cases/reducer", () => ({ reduce: () => ({ projects: [{ id: "p1", links: mocks.links }] }) }));
 vi.mock("@/server/files/graph-files", () => ({ listFolder: mocks.list, versionsOf: mocks.versions }));
 
