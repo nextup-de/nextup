@@ -9,7 +9,7 @@ import { useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
 import { OverviewIdea, type OverviewIdeaProps } from "./OverviewIdea";
-import { Block } from "./Block";
+import { ScoreReasoning } from "./ScoreReasoning";
 import { useEscape } from "@/components/ui/dismiss";
 
 type Nav = { index: number; count: number; onPrev: () => void; onNext: () => void };
@@ -81,27 +81,7 @@ export function OverviewPhone({ idea, chats, yourMove, nav, move = null, after =
                   </button>
                 ))}
               </div>
-              <div key={score} className={s.scoreDetail}>
-                <div className={s.scoreNote}>
-                  <span className={s.dept}>{idea.brief.scores[score].label}</span>
-                  <p className={s.note}>{idea.brief.scores[score].note}</p>
-                </div>
-                {idea.brief.scores[score].blocks.map((b, k) => <Block key={k} b={b} />)}
-                <div className={s.phoneSources}>
-                  <span className={s.dept}>{t("team.phoneSources")}</span>
-                  <div className={s.sourceCards}>
-                    {idea.brief.scores[score].sources.map((src) => (
-                      <span key={src.n} className={s.a}>
-                        <span className={s.fileType} data-ext={src.ext}>{src.ext}</span>
-                        <span className={s.fileText}>
-                          <span className={s.fileName}><span className={s.n}>{src.n}</span>{src.name}</span>
-                          <span className={s.where}>{src.where}</span>
-                        </span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <ScoreReasoning key={score} score={idea.brief.scores[score]} phone />
             </div>
           </div>
         </>

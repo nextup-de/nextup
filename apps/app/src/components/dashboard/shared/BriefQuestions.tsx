@@ -1,4 +1,4 @@
-import type { BriefListStyles } from "./briefListStyles";
+import type { BriefListStyles } from "./briefStyles";
 
 /** The questions of an idea's brief, numbered. Each screen brings its own classes (`c`). */
 export function BriefQuestions({ title, questions, c }: { title: string; questions: readonly string[]; c: BriefListStyles }) {

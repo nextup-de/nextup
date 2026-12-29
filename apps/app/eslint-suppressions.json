@@ -314,16 +314,6 @@
       "count": 2
     }
   },
-  "src/components/dashboard/leader/AiBrief.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/dashboard/leader/Blocks.tsx": {
-    "max-len": {
-      "count": 6
-    }
-  },
   "src/components/dashboard/leader/Clamped.tsx": {
     "max-len": {
       "count": 1
@@ -416,16 +406,6 @@
   "src/components/dashboard/shared/primitives.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/dashboard/team/AiFound.tsx": {
-    "max-len": {
-      "count": 2
-    }
-  },
-  "src/components/dashboard/team/Block.tsx": {
-    "max-len": {
-      "count": 5
     }
   },
   "src/components/dashboard/team/CaseChats.tsx": {
