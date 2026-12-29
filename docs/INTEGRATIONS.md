@@ -83,16 +83,15 @@ type; the timeline sentence is built at render, as always.
 
 ## The LLM
 
-- `src/features/routing/llm.ts`: `proposeRouteLLM(text, routes, ctx) -> Proposal<R>`. Same
-  shape as `propose()`; the page never knows which one answered. Timeout 800 ms, then the
-  keyword matcher.
+- The model runs in the brain (`services/brain`): `src/features/routing/brain.ts` says what is sent and how the answer
+  becomes a `RouteProposal`, `src/server/brain.ts` makes the call. Without an answer the keyword matcher stands.
 - The model sees the case text and the routing table (route label, keys, owner **role**). It
   does not see names, departments' history, or other cases. With `anonymousHandles` on it sees
   the handle only.
 - A small fast model for classification; a larger one only for document generation in n8n.
   Provider behind an interface, EU region, data-processing agreement, no training on data.
   This is the works-council story - put it in the deck, not just in the code.
-- Prompts are files in `src/features/routing/prompts/` with a version string, reviewed in PRs
+- Prompts are files in `services/brain/brain/prompts/` with a version string, reviewed in PRs
   like code.
 
 ## n8n
@@ -381,7 +380,7 @@ If anything else does, that is a bug.
 2. `Company.stage` + `CompanyConfig` flags + the toggle in the dev panel.
 3. `GET`/`POST /api/[company]/events`, system actor, allow-list, `ApiToken`.
 4. **One** n8n workflow: deadline -> deputy -> both told. Prove the loop in staging.
-5. `features/routing/llm.ts` behind `aiRouting`, with the eval set and recorded fixtures.
+5. The routing model (`features/routing/brain.ts`) behind `aiRouting`, with the eval set and recorded fixtures.
 6. Notifications, digest, connectors - each one a JSON in `ops/n8n/`, one PR each.
 
 ## Decisions to make before step 3

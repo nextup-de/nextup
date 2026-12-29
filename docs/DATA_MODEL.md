@@ -95,7 +95,7 @@ After the routing (docs/plans/2026-10-15_idea-to-project.md, 15 Oct 2026), in th
   `project.request.stepped`, `.declined`, `.reopened`. Still no table: `reduce.ts` gives `ReducedProject.pages`,
   `removed`, `merges`, `milestones`, `forms`, `requests`, and `milestoneTombstones` for removed Jira versions.
 
-Pages render `reduceCases(seed, events)` from `features/cases/reducer.ts`. Rule carried over from the demo:
+Pages render `reduce(seed, log)` from `features/cases/reducer.ts`. Rule carried over from the demo:
 **never store display text as state.** Store who / which day / which route; build the sentence at
 render time. A case is one object seen from three sides: `from` = whose "My cases", `assignee` =
 whose Inbox (hand-over changes it), managers see all.

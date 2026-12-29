@@ -4,7 +4,7 @@
 // What the company IS, as facts a department head edits now and then and an AI can read and cite:
 // profile, org units, roles, the routing table, goals. docs/COMPANY_KNOWLEDGE.md has the why.
 //
-// Roles, not people (PRODUCT_CONCEPT_ORG_OS.md §5.3, CONCEPT_CHECK_SEP13.md §4): the hierarchy,
+// Roles, not people: the hierarchy,
 // decision rights and skills hang off OrgRole. A person appears only as an OrgRoleHolder, so the
 // model can be handed the structure without a single name in it.
 //

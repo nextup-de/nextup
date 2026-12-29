@@ -10,7 +10,7 @@ Plan IDN. People are identified by id, never by display name.
 
 ## Me
 
-`Me = { userId, seatIds, roleIds }` says who a signed-in person is: their user id, the seats they hold and the roles those seats belong to. `meFor(userId, seats)` builds it, `NOBODY` is the empty one. `holdsRole(me, roleId)` is the question "am I in this role". `DemoProvider` exposes `me` and `actorUserId`; the server action builds the same from the session.
+`Me = { userId, seatIds, roleIds }` says who a signed-in person is: their user id, the seats they hold and the roles those seats belong to. `meFor(userId, seats)` builds it, `NOBODY` is the empty one. `holdsRole(me, roleId)` is the question "am I in this role". `useViewer()` (`components/workspace/contexts.ts`) gives a screen `me` and `actorUserId`; the server action builds the same from the session.
 
 ## Events
 
@@ -58,17 +58,16 @@ Not moved to ids in IDN (D14): they show org data, they do not decide who someon
 | File | Phase |
 |---|---|
 | `features/cases/visibility.ts` custom `seenBy` lists | VIS |
-| `features/ideas/brief.ts`, `receivers.ts`, `finalize.ts`, `company-read.ts` | LOOP |
+| `features/ideas/brief.ts`, `finalize.ts`, `company-read.ts` | LOOP |
 | `components/ideas/Raise.tsx`, `RaiseMenu.tsx`, `RaisePublish.tsx` | LOOP |
 | `features/evaluate/index.ts` | MET |
-| `features/metrics/index.ts`, `overview.ts` | MET |
+| `features/metrics/index.ts` | MET |
 | `features/org/index.ts` | MET |
 | `features/knowledge/index.ts` (`deptKeyByName`) | MET |
 | `server/brain.ts` (`roleOf`) | MET |
 | `components/dashboard/**` (`derive.ts`, `leader/*`, `shared/*`, `team/*`) | MET |
-| `app/[company]/(app)/people/[name]/page.tsx`, `app/demo/(app)/people/[name]/page.tsx` | ADM |
 | `components/profile/ProfileView.tsx` | ADM |
-| `components/shell/LoopSheets.tsx`, `SimpleShell.tsx`, `TopBar.tsx` (role beside a name; "am I the author" for the handle) | open: D14 names no phase |
+| `components/shell/LoopSheets.tsx`, `SimpleShell.tsx` (role beside a name; "am I the author" for the handle) | open: D14 names no phase |
 | comment in `apps/app/prisma/schema/auth.prisma` | DIR |
 
 # Enterprise identity (plan EID)
