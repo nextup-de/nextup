@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import { CompareDialog } from "@/components/cases/CompareDialog";
 import { BackDiff } from "@/components/cases/IdeaStepsBack";
-import { VersionsPanel } from "@/components/dashboard/shared/CaseLoop";
+import { VersionsPanel } from "@/components/dashboard/shared/VersionsPanel";
 import { CaseChats } from "@/components/dashboard/team/CaseChats";
 import { InboxRow } from "@/components/inbox/InboxRow";
 import { OriginPanel } from "@/components/projects/ProjectOrigin";
