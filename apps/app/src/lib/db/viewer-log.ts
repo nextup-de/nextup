@@ -285,6 +285,18 @@ export async function loadPartFor(companyId: string, viewer: LogViewer, ids: rea
   return { log: logFromRows(rows, day), projectIds, openable, shipped, full, seqs: new Map(rows.map((r) => [r.id, r.seq])) };
 }
 
+/**
+ * loadLogFor for a caller that asks about one case or project: what hangs together with it (loadLogAround finds that), cut by the same steps. The
+ * ids are those among it, so `target` is listed exactly when loadLogFor lists it. tests/db/files-access-part.test.ts compares the two.
+ */
+export async function loadLogOn(companyId: string, viewer: LogViewer, target: string, now: Date = new Date(), seed?: Seed): Promise<ViewerLog> {
+  const full = seed ?? (await seedOf(companyId));
+  const around = await loadLogAround(companyId, full, [target], now);
+  const ids = [...new Set([target, ...around.events.flatMap((e) => e.target ?? [])])];
+  const part = await loadPartFor(companyId, viewer, ids, full, now);
+  return part ? { log: part.log, caseIds: part.shipped, projectIds: part.projectIds } : loadLogFor(companyId, viewer, now, full);
+}
+
 /** The seed with only these cases and projects; everything else in it stays. */
 export function seedForViewer(seed: Seed, caseIds: readonly string[], projectIds: readonly string[]): Seed {
   const cases = new Set(caseIds);
