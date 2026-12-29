@@ -66,36 +66,9 @@ export type SeedCase = {
   fromUserId?: string | null; assigneeRoleHolderId?: string | null;
 };
 
-export type WaitingOn = { title: string; owner: string; dept: string; age: number; promised: number };
 export type Buddy = { name: string; ini: string; dept: string; note: string };
-export type Stall = { reason: string; days: number; share: number; note: string };
-
-export type Ledger = {
-  firstAnswer: string; firstAnswerWas: string; withinPromise: string; withinPromiseWas: string;
-  escalated: number; handedOver: number; overrides: string; overridesNote: string;
-};
-
-export type Movement = { now: string; was: string; spark: number[] };
-export type Metrics = {
-  discovery: { round: number; interviewed: number; note: string };
-  signals: number;
-  ideaToDecision: Movement;
-  valueBooked: Movement & { delta: string; sub: string };
-  waitingDaysSaved: { now: string; spark: number[] };
-  shippedWas: string; shippedSpark: number[];
-  noOwnerWas: string; noOwnerSpark: number[];
-  contributing: Movement;
-  stoppedEarly: number;
-  nextCall: string;
-  answered: { replied: string; median: string; credited: number };
-  you: { medianWait: string };
-  lead: { medianAnswer: string; withinPromise: string };
-};
-
 /** Who a raise is posted as: the member's anonymous handle or their name (features/ideas/posting.ts). */
 export type PostAs = "handle" | "name";
-
-export type ViewCopy = { title: string; sub: string };
 
 // The company's spend rule: who may spend how much without a sign-off (CompanyRule "spend").
 export type SpendRule = { limitEur: number; text: string };
@@ -118,7 +91,7 @@ export type Seed = {
   /** What an hour of work costs the demo company (rule hour_cost on a real company): prices the hours a result saves. */
   hourCostEur?: number;
   depts: Dept[]; people: OrgPerson[]; problems: Problem[]; ideas: Idea[]; initiatives: Initiative[]; outcomes: Outcome[];
-  personas: RolePersona[]; leaders: string[]; routes: Route[]; cases: SeedCase[]; waitingOn: WaitingOn[]; buddies: Buddy[];
+  personas: RolePersona[]; leaders: string[]; routes: Route[]; cases: SeedCase[]; buddies: Buddy[];
   seats: SeatRow[]; // filled from the OrgRoleHolder rows by structureSeed(), never from seedJson
   roles?: SeedRole[]; // the roles' unit and boss by id, filled by structureSeed() for the visibility rule; missing = none
   members?: VisMember[]; // the people without a seat this viewer's lists need, added per viewer by the app layout
@@ -126,8 +99,7 @@ export type Seed = {
   goals: SeedGoal[]; // filled from the Goal table by companySeed(), never from seedJson
   spend: SpendRule | null; // filled from the CompanyRule table by companySeed(), never from seedJson
   postAs?: PostAs; // who a member's raise is preselected as (CompanyRule "posting"); missing = the handle
-  stall: Stall[]; ledger: Ledger; metrics: Metrics; views: Record<string, ViewCopy>;
-  briefs?: Record<string, WrittenBrief>; // written AI briefs per idea id, instead of features/demo/briefs (the static demo's renamed copy)
+  briefs?: Record<string, WrittenBrief>; // written AI briefs per idea id
   projects?: SeedProject[]; // accepted ideas being worked on, in every state (features/projects)
   clock: ClockSpec; // demo = the simulated day; set by companySeed() from the stage and the calendar, never from seedJson
   approvals?: ApprovalConfig; // the company's review and approval settings from the CompanyRule rows, set by companySeed(); missing = the empty config (the demo)
