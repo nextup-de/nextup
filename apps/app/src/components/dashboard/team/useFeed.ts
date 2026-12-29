@@ -2,7 +2,7 @@
 // The Feed's state and its list (FeedView): the open or archived view, the department, site, unit and sort picked, the
 // open menu, the cards they leave, and the way on to an idea - also from an old ?id= address.
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import { useCaseNames } from "@/components/workspace/useCaseNames";
 import { useAct, useLook } from "@/components/workspace/contexts";
 import { canOpen, visibleTo } from "@/components/workspace/derive";
@@ -12,6 +12,7 @@ import { deptChips, inDept, inSite, inUnit, siteFilters, sortFeed, isMe as isBac
 import { useT } from "@/i18n/client";
 import { ideaPath } from "@/features/ideas/page-path";
 import { ago, ALL_SITES, ALL_UNITS, feedItems, type FeedItem } from "./feedItems";
+import { useEscape } from "@/components/ui/dismiss";
 
 export function useFeed(initialId: string | undefined) {
   const t = useT();
@@ -64,14 +65,7 @@ export function useFeed(initialId: string | undefined) {
   useEffect(() => { if (forward) router.replace(href(ideaPath(forward))); }, [forward, router, href]);
 
   // Escape closes the open menu.
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape" && menu) setMenu(null);
-  });
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => onKey(e);
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, []);
+  useEscape(menu !== null, () => setMenu(null));
 
   return {
     ready, forward, split, view, setView, otherView, dept, setDept, site, setSite, unit, setUnit, sort, setSort, menu, setMenu,

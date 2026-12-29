@@ -31,16 +31,16 @@ export function FeedCard({ x, k, latest, avatars, open, support }: Props) {
             style={cover.fit < 1 ? ({ "--fit": cover.fit } as React.CSSProperties) : undefined} />
         )}
         <div className={s.scrim} aria-hidden="true" />
-        <div className={s.div10}>
+        <div className={s.cardHead}>
           <PersonFace name={c.from} />
-          <div className={s.div11}>
+          <div className={s.cardNames}>
             <span className={s.author}>{c.from}</span>
             <span className={s.dept}>{c.fromDept ? <DeptChip name={c.fromDept} /> : null}{c.fromDept && (x.site || log.day - c.raisedDay >= 0) ? " · " : ""}{[x.site, ago(t, log.day - c.raisedDay)].filter(Boolean).join(" · ")}</span>
           </div>
           <span className={s.stage} data-tone={st.tone}>{st.label}</span>
         </div>
-        <div className={s.div12}>
-          <div className={s.div13}>
+        <div className={s.coverText}>
+          <div className={s.cardTitles}>
             <span className={s.coverStat} data-long={cover.stat.length >= 7 ? "true" : undefined}>{cover.stat}</span>
             {cover.hook && <span className={s.coverHook}>{cover.hook}</span>}
           </div>
@@ -48,8 +48,8 @@ export function FeedCard({ x, k, latest, avatars, open, support }: Props) {
       </div>
       <h3 className={s.title}>{c.title}</h3>
       {latest && <span className={s.latest} data-testid="feed-latest">{latest}</span>}
-      <div className={s.div14}>
-        <div className={s.div15}>
+      <div className={s.cardFoot}>
+        <div className={s.supporters}>
           {avatars.map((a) => <PersonFace key={a.name} name={a.name} size="sm" />)}
         </div>
         <button type="button" className={s.toggleSupport} data-on={x.supported ? "true" : undefined} aria-pressed={x.supported}

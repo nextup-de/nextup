@@ -5,10 +5,11 @@
 // "Choose a desk" opens the desk window (RaisePublish.tsx).
 // "Export" (Claude Design handoff "Export button") opens the export view (RaiseExport.tsx); "Back", on the right, goes back to the
 // chat with the field open to keep editing. Props in.
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useT } from "@/i18n/client";
 import { IdeaCard, type Look } from "./IdeaCard";
 import s from "./PublishPreview.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 export type { Look,  } from "./IdeaCard";
 
@@ -26,25 +27,15 @@ export function PublishPreview(p: {
 }) {
   const t = useT();
   const { look, onLook } = p;
-  const panel = useRef<HTMLDivElement>(null);
   const ok = !!look.title.trim() && !!look.description.trim();
   const { onClose } = p;
   const [explain, setExplain] = useState(false); // who reads what, under "Posted as": on "More", or once the choice changes
-  const closeRef = useRef(onClose);
-  useEffect(() => { closeRef.current = onClose; });
 
-  // Opened: the window takes the focus once; Escape closes it.
-  useEffect(() => {
-    panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
     <div className={s.wrap}>
       <button type="button" className={s.scrim} onClick={onClose} aria-label={t("ideas.pubClosePreview")} tabIndex={-1} />
-      <div ref={panel} className={s.panel} role="dialog" aria-modal="true" aria-labelledby="pv-heading" tabIndex={-1}>
+      <DialogPanel className={s.panel} onEscape={onClose} aria-labelledby="pv-heading">
         <div className={s.head}>
           <div className={s.headText}>
             <h2 id="pv-heading" className={s.heading}>{t("ideas.pubHeading")}</h2>
@@ -102,7 +93,7 @@ export function PublishPreview(p: {
             {t("ideas.pubBack")}
           </button>
         </div>
-      </div>
+      </DialogPanel>
     </div>
   );
 }

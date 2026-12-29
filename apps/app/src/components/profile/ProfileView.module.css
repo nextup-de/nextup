@@ -1,5 +1,5 @@
 /* The profile in the house look: a header, then white section cards with the iOS greys of the settings pages. */
-.page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; padding-bottom: var(--nh-sp-32); min-width: 0; }
+.page { composes: page from "../ui/shared.module.css"; padding-bottom: var(--nh-sp-32); }
 
 .identity { display: flex; align-items: center; gap: var(--nh-sp-18); }
 .heroFace > span { width: 64px; height: 64px; font-size: var(--nh-fs-xl); }

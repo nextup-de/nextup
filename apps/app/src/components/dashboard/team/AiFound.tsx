@@ -18,40 +18,40 @@ export function AiFound({ brief }: { brief: IdeaBrief }) {
   const rec = brief.actions.find((a) => a.key === brief.rec);
   return (
     <>
-      <div className={s.div10}>
+      <div className={s.markRow}>
         <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="var(--nh-brand)" /></svg>
-        <span className={s.span7}>{t("team.ideaAiFound")}</span>
+        <span className={s.foundTitle}>{t("team.ideaAiFound")}</span>
       </div>
-      <div className={s.div62}>
+      <div className={s.aiFound}>
         <p className={s.note}>{brief.summary}<Cites ns={brief.cites.summary} /></p>
         {brief.lead && <p className={s.p}>{brief.lead}<Cites ns={brief.cites.lead} /></p>}
       </div>
       {brief.bars && (
-        <div className={s.div58}>
+        <div className={s.barsBox}>
           <span className={s.dept}>{brief.bars.title}</span>
           {brief.bars.rows.map((r) => (
-            <div key={r.label} className={s.div63}>
-              <span className={s.label7}>{r.label}</span>
-              <div className={s.div60}><div className={s.div61} style={{ width: r.pct + "%" }} /></div>
+            <div key={r.label} className={s.foundBarRow}>
+              <span className={s.barLabel}>{r.label}</span>
+              <div className={s.barTrack}><div className={s.barFill} style={{ width: r.pct + "%" }} /></div>
               <span className={s.d}>{r.display}</span>
             </div>
           ))}
-          <span className={s.note2}>{brief.bars.note}<Cites ns={brief.cites.bars} dark /></span>
+          <span className={s.barsNote}>{brief.bars.note}<Cites ns={brief.cites.bars} dark /></span>
         </div>
       )}
       {brief.after && <p className={s.p}>{brief.after}<Cites ns={brief.cites.after} /></p>}
       <div className={s.kv}>
-        {rec && <><span className={s.label4}>{t("team.ideaAdvice")}</span><span className={s.advice}>{rec.label}</span></>}
-        <span className={s.label4}>{t("team.ideaWhy")}</span><span className={s.text}>{brief.recText}<Cites ns={brief.cites.rec} dark /></span>
-        {brief.next && <><span className={s.label4}>{t("team.ideaNextStep")}</span><span className={s.text}>{brief.next}</span></>}
-        {brief.by && <><span className={s.label4}>{t("team.ideaAnswerBy")}</span><span className={s.text}>{brief.by}</span></>}
+        {rec && <><span className={s.factLabel}>{t("team.ideaAdvice")}</span><span className={s.advice}>{rec.label}</span></>}
+        <span className={s.factLabel}>{t("team.ideaWhy")}</span><span className={s.text}>{brief.recText}<Cites ns={brief.cites.rec} dark /></span>
+        {brief.next && <><span className={s.factLabel}>{t("team.ideaNextStep")}</span><span className={s.text}>{brief.next}</span></>}
+        {brief.by && <><span className={s.factLabel}>{t("team.ideaAnswerBy")}</span><span className={s.text}>{brief.by}</span></>}
       </div>
       {brief.timeline && (
         <div className={s.sec}>
           <span className={s.dept}>{brief.timeline.title}</span>
-          <div className={s.div65}>
+          <div className={s.timeline}>
             {brief.timeline.steps.map((tl, k) => (
-              <div key={k} className={s.div66}><div className={s.div67} data-now={tl.now ? "true" : undefined} /><span className={s.stage}>{tl.when}</span><span className={s.what}>{tl.what}</span></div>
+              <div key={k} className={s.timelineStep}><div className={s.timelineBar} data-now={tl.now ? "true" : undefined} /><span className={s.stage}>{tl.when}</span><span className={s.what}>{tl.what}</span></div>
             ))}
           </div>
         </div>
@@ -59,8 +59,10 @@ export function AiFound({ brief }: { brief: IdeaBrief }) {
       <BriefQuestions title={t("team.ideaWorthAdding")} questions={brief.questions} c={LIST} />
       <BriefSimilar title={t("team.ideaSimilar")} ideas={brief.similar} matchText={(pct) => t("team.ideaMatch", { pct })} c={LIST} />
       <div className={s.kv}>
-        <span className={s.label4}>{t("team.ideaPattern")}</span><span className={s.text}>{brief.pattern}<Cites ns={brief.cites.pattern} dark /></span>
-        {brief.categories.length > 0 && <><span className={s.label4}>{t("team.ideaCategorised")}</span><span className={s.text}>{brief.categories.join(" · ")}</span></>}
+        <span className={s.factLabel}>{t("team.ideaPattern")}</span><span className={s.text}>{brief.pattern}<Cites ns={brief.cites.pattern} dark /></span>
+        {brief.categories.length > 0 && <>
+          <span className={s.factLabel}>{t("team.ideaCategorised")}</span><span className={s.text}>{brief.categories.join(" · ")}</span>
+        </>}
       </div>
     </>
   );

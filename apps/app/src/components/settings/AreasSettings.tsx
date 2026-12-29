@@ -2,15 +2,15 @@
 // Settings -> Areas: the list of shop-floor areas, a drawer to add or edit one, and links to the QR poster and
 // the devices page. Every change calls an action from server/actions/settings/areas.ts. No counts.
 import Link from "next/link";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Banner, DataTable, DeptChip, EditDrawer, SectionCard, type Column } from "@/components/ui/elements";
 import { useT } from "@/i18n/client";
-import type { MessageKey } from "@/i18n";
-import { removeAreaAction, saveAreaAction, setAreaOnAction, type AreaResult } from "@/server/actions/settings/areas";
+import { removeAreaAction, saveAreaAction, setAreaOnAction } from "@/server/actions/settings/areas";
 import { SettingsHead } from "./SettingsParts";
 import s from "./settings.module.css";
 import styles from "./AreasSettings.module.css";
 import { formTrimmed } from "@/lib/utils/form";
+import { useRun } from "@/components/ui/useRun";
 
 export type AreaView = { id: string; key: string; name: string; unitId: string; unitName: string; roleId: string; roleTitle: string; anonymous: boolean; on: boolean };
 type Props = {
@@ -27,21 +27,11 @@ export function AreasSettings({ slug, prefix, areas, units, roles }: Props) {
   const [open, setOpen] = useState<AreaView | "new" | null>(null);
   const [unitId, setUnitId] = useState("");
   const [confirming, setConfirming] = useState<string | null>(null);
-  const [error, setError] = useState<MessageKey | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [pending, start] = useTransition();
+  const { error, saved, pending, run, clear } = useRun();
 
-  const run = (call: () => Promise<AreaResult>, after?: () => void) =>
-    start(async () => {
-      const r = await call();
-      setError(r.ok ? null : r.error);
-      setSaved(r.ok);
-      if (r.ok) after?.();
-    });
 
   const show = (a: AreaView | "new") => {
-    setError(null);
-    setSaved(false);
+    clear();
     setUnitId(a === "new" ? (units[0]?.id ?? "") : a.unitId);
     setOpen(a);
   };

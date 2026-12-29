@@ -3,10 +3,10 @@
 import { ROLES, type Role } from "@/config/roles";
 import type { T } from "@/i18n";
 import type { NewPerson } from "./create";
+import { isEmail } from "@/lib/utils/guards";
 
 export type Member = { id: string; name: string; email: string; role: Role };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function isRole(value: string): value is Role {
   return (ROLES as readonly string[]).includes(value);
@@ -17,7 +17,7 @@ export function validateNewMember(input: NewPerson, existing: readonly Member[],
   const problems: string[] = [];
   if (!input.name.trim()) problems.push(t("settings.memberEditNameRequired"));
   const email = input.email.trim().toLowerCase();
-  if (!EMAIL.test(email)) {
+  if (!isEmail(email)) {
     problems.push(t("settings.memberEmailInvalid", { email: input.email }));
   } else if (existing.some((m) => m.email.toLowerCase() === email)) {
     problems.push(t("settings.memberEmailInCompany", { email: input.email }));

@@ -5,11 +5,12 @@
 // next case. The Idea page has the desktop Idea | AI slider; on AI the five scores are rings, and a
 // ring opens its reasoning in a bottom sheet.
 // The pieces are the desktop ones (OverviewIdea variants, OverviewChats), in the design's classes.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
 import { OverviewIdea, type OverviewIdeaProps } from "./OverviewIdea";
 import { Block } from "./Block";
+import { useEscape } from "@/components/ui/dismiss";
 
 type Nav = { index: number; count: number; onPrev: () => void; onNext: () => void };
 const PAGES = ["team.phoneIdea", "team.phoneChat"] as const;
@@ -41,12 +42,7 @@ export function OverviewPhone({ idea, chats, yourMove, nav, move = null, after =
   const go = (i: number) => { const el = pager.current; if (el) el.scrollTo({ left: i * el.clientWidth }); };
 
   // Escape closes the sheet before the page hears it.
-  useEffect(() => {
-    if (score === null) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setScore(null); } };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [score]);
+  useEscape(score !== null, () => setScore(null), true);
 
   return (
     <div className={s.phone}>
@@ -85,16 +81,22 @@ export function OverviewPhone({ idea, chats, yourMove, nav, move = null, after =
                   </button>
                 ))}
               </div>
-              <div key={score} className={s.div57}>
-                <div className={s.div18}><span className={s.dept}>{idea.brief.scores[score].label}</span><p className={s.note}>{idea.brief.scores[score].note}</p></div>
+              <div key={score} className={s.scoreDetail}>
+                <div className={s.scoreNote}>
+                  <span className={s.dept}>{idea.brief.scores[score].label}</span>
+                  <p className={s.note}>{idea.brief.scores[score].note}</p>
+                </div>
                 {idea.brief.scores[score].blocks.map((b, k) => <Block key={k} b={b} />)}
-                <div className={s.div37}>
+                <div className={s.phoneSources}>
                   <span className={s.dept}>{t("team.phoneSources")}</span>
-                  <div className={s.div43}>
+                  <div className={s.sourceCards}>
                     {idea.brief.scores[score].sources.map((src) => (
                       <span key={src.n} className={s.a}>
-                        <span className={s.ext2} data-ext={src.ext}>{src.ext}</span>
-                        <span className={s.span2}><span className={s.name2}><span className={s.n}>{src.n}</span>{src.name}</span><span className={s.where}>{src.where}</span></span>
+                        <span className={s.fileType} data-ext={src.ext}>{src.ext}</span>
+                        <span className={s.fileText}>
+                          <span className={s.fileName}><span className={s.n}>{src.n}</span>{src.name}</span>
+                          <span className={s.where}>{src.where}</span>
+                        </span>
                       </span>
                     ))}
                   </div>

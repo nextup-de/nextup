@@ -12,6 +12,8 @@ import { teamOf, useRights, withIds } from "../../parts";
 import dialog from "../../steps/CreateStepDialog.module.css";
 import { useText } from "./useText";
 import styles from "./Inbox.module.css";
+import { DialogPanel } from "@/components/ui/DialogPanel";
+import { DAY_MS } from "@/lib/utils/time";
 
 const COLUMNS: StepColumn[] = ["todo", "doing", "done"];
 
@@ -44,7 +46,7 @@ export function StepDialog({ p, row, name, onClose, onDone }: Props) {
       const day = workdayOf(new Date(`${date}T12:00:00Z`), calendar);
       return isWorkday(date, calendar) && dateOfWorkday(day, calendar) === date ? day : null;
     }
-    return S.day + Math.round((new Date(`${date}T12:00:00Z`).getTime() - new Date(`${todayIso()}T12:00:00Z`).getTime()) / 86_400_000);
+    return S.day + Math.round((new Date(`${date}T12:00:00Z`).getTime() - new Date(`${todayIso()}T12:00:00Z`).getTime()) / DAY_MS);
   };
   const dueDay = dayForDate(dueDate);
   const badDate = dueDate !== "" && dueDay === null;
@@ -66,7 +68,7 @@ export function StepDialog({ p, row, name, onClose, onDone }: Props) {
   return (
     <div className={dialog.overlay}>
       <button type="button" className={dialog.scrim} onClick={onClose} aria-label={text("stepClose")} tabIndex={-1} />
-      <section className={dialog.dialog} role="dialog" aria-modal="true" aria-labelledby={"step-from-" + row.request.id} aria-busy={busy} onKeyDown={(e) => { if (e.key === "Escape" && !busy) onClose(); }}>
+      <DialogPanel as="section" className={dialog.dialog} onEscape={() => { if (!busy) onClose(); }} aria-labelledby={"step-from-" + row.request.id} aria-busy={busy}>
         <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           <header className={dialog.header}>
             <h2 id={"step-from-" + row.request.id}>{text("stepTitle")}</h2>
@@ -109,7 +111,7 @@ export function StepDialog({ p, row, name, onClose, onDone }: Props) {
             <button type="submit" className="nh-btn nh-btn-primary nh-btn-sm" disabled={busy || !title.trim() || badDate}>{busy ? text("stepBusy") : t("projectRequests.requestMakeStep")}</button>
           </footer>
         </form>
-      </section>
+      </DialogPanel>
     </div>
   );
 }

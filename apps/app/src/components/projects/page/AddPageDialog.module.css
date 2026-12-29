@@ -1,4 +1,4 @@
-.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-24); background: rgb(0 0 0 / 18%); }
+.scrim { composes: scrimLight from "../../ui/shared.module.css"; }
 .dialog { display: flex; flex-direction: column; width: min(1120px, 100%); max-height: 100%; overflow: hidden; border-radius: 12px; background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 20px 50px rgb(0 0 0 / 20%); font-size: var(--nh-fs-sm); }
 .dialog[data-step="2"] { width: min(640px, 100%); }
 .dialog:focus { outline: none; } /* the box only holds focus for the keyboard; its controls show their own ring */
@@ -32,7 +32,7 @@
 .tileTop { display: flex; align-items: center; gap: var(--nh-sp-8); padding-right: var(--nh-sp-16); flex-wrap: wrap; }
 .glyph { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--nh-fill); }
 .description { color: var(--nh-mute); font-size: var(--nh-fs-xs); }
-.tag { flex-shrink: 0; padding: var(--nh-sp-2) var(--nh-sp-6); border-radius: 6px; color: var(--nh-ink-2); background: var(--nh-fill); font-size: var(--nh-fs-xs); }
+.tag { composes: tag from "../../ui/shared.module.css"; }
 .tag[data-jira] { color: var(--nh-brand-ink); background: var(--nh-brand-tint); }
 .number { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
 .preview { display: flex; flex-direction: column; gap: var(--nh-sp-12); width: 280px; flex-shrink: 0; padding: var(--nh-sp-24); background: var(--nh-surface); border-left: 1px solid var(--nh-line-soft); }
@@ -75,7 +75,7 @@
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .scrim { padding: var(--nh-sp-12); }
+  .scrim.scrim { padding: var(--nh-sp-12); }
   .head { flex-wrap: wrap; gap: var(--nh-sp-8); padding: var(--nh-sp-12); }
   .head h2 { width: calc(100% - 48px); }
   .close { position: absolute; right: 24px; top: 24px; }

@@ -17,6 +17,7 @@ import { FILES_SYNCED, type FilesSynced } from "./FileStates";
 import { agoText } from "./SourcePopover";
 import { SourcesPanel, useRaisedFiles } from "./SourcesPanel";
 import styles from "./FilesSettings.module.css";
+import { usePressOutside } from "@/components/ui/dismiss";
 
 export type FilesSettingsProps = { p: ReducedProject; page: ProjectPage; jira: JiraRow; editor: boolean; hints: StepHint[]; onAddTool: () => void };
 
@@ -51,12 +52,7 @@ export function FilesSettings({ p, page, jira, editor, hints, onAddTool }: Files
   const toolName = (tool: ToolInstance) => tool.title ?? t(`projectPages.tool${tool.kind[0].toUpperCase()}${tool.kind.slice(1)}` as MessageKey);
   const connections = connectionsOf(p).length;
 
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
+  usePressOutside(open, wrap, () => setOpen(false), "pointerdown");
 
   const show = (next: FilesSheet) => { setOpen(false); setSheet(next); };
   const back = () => { setSheet(null); setOpen(true); };

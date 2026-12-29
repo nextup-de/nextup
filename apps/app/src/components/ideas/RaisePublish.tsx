@@ -14,6 +14,7 @@ import { SENT_LINE, type AnswerWhy } from "@/features/overload/answer";
 import { Icon } from "./raiseIcons";
 import s from "./Raise.module.css";
 import { useReducedMotion } from "@/lib/use-media";
+import { DialogPanel } from "@/components/ui/DialogPanel";
 
 // What NextUp is doing right now, said in the button: our thinking orb, in the mode that fits the step,
 // and the step itself ("Asking the router…").
@@ -63,15 +64,8 @@ export function DeskDialog({ desks, aiOff, search, work, sent, mineHref, onCance
   const [q, setQ] = useState("");
   const busy = work !== null;
   const field = useRef<HTMLInputElement>(null);
-  const dialog = useRef<HTMLDivElement>(null);
 
   useEffect(() => { if (searching) field.current?.focus(); }, [searching]);
-  useEffect(() => {
-    dialog.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onCancel(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
 
   const taken = new Set(desks.map((d) => d.roleId));
   const found = search(q).filter((d) => !taken.has(d.roleId)).slice(0, PAGE);
@@ -105,7 +99,7 @@ export function DeskDialog({ desks, aiOff, search, work, sent, mineHref, onCance
   return (
     <div className={s.dlgWrap}>
       <button type="button" className={s.dlgScrim} onClick={busy ? undefined : onCancel} aria-label={t("common.close")} tabIndex={-1} />
-      <div ref={dialog} className={s.dlg} role="dialog" aria-modal="true" aria-labelledby="rcv-title" tabIndex={-1}>
+      <DialogPanel className={s.dlg} onEscape={() => { if (!busy) onCancel(); }} aria-labelledby="rcv-title">
         <div className={s.dlgHead}>
           <div className={s.dlgHeadText}>
             <h2 id="rcv-title" className={s.dlgTitle}>{t("ideas.publishTitle")}</h2>
@@ -164,7 +158,7 @@ export function DeskDialog({ desks, aiOff, search, work, sent, mineHref, onCance
               </button>
             </>}
         </div>
-      </div>
+      </DialogPanel>
     </div>
   );
 }

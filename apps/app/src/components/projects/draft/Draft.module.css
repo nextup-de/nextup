@@ -2,7 +2,7 @@
    src/styles/tokens.css; corners from the --radius-* scale. White cards on the frame's ground, separated by space; the
    setup is a process (Kevin, 13 Nov 2026): the status lines on top, one step under them, Back and Next at its foot. */
 .page { display: flex; flex-direction: column; gap: var(--nh-sp-4); width: 100%; max-width: 860px; margin: 0 auto; padding: 0 0 var(--nh-sp-48); min-width: 0; container-type: inline-size; }
-.back { display: inline-block; font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink-2); margin: 0 0 var(--nh-sp-12); text-decoration: none; }
+.back { composes: backLink from "../../ui/shared.module.css"; }
 .setupBtn { align-self: flex-start; margin: var(--nh-sp-4) 0 0; }
 .back:hover { color: var(--nh-brand-ink); }
 
@@ -62,7 +62,7 @@
 .input { height: 38px; font-size: var(--nh-fs-sm); padding: 0 var(--nh-sp-12); }
 .short { width: 120px; max-width: 100%; flex: none; }
 .textarea { min-height: 88px; font-size: var(--nh-fs-sm); padding: var(--nh-sp-10) var(--nh-sp-12); }
-.quiet { background: none; border: 0; padding: 0; font-family: inherit; font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-mute); cursor: pointer; }
+.quiet { composes: quietButton from "../../ui/shared.module.css"; }
 .quiet:hover { color: var(--nh-ink); }
 .actionRow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8); }
 .inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nh-sp-8); margin-top: var(--nh-sp-10); }

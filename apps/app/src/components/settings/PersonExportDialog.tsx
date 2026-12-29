@@ -7,6 +7,7 @@ import { useT } from "@/i18n/client";
 import { requestExport } from "@/server/actions/privacy-export";
 import { PersonFace } from "@/components/ui/elements";
 import s from "./settings.module.css";
+import { SettingsDialog } from "./SettingsDialog";
 
 type Props = {
   slug: string;
@@ -38,38 +39,36 @@ export function PersonExportDialog({ slug, member, exportTo, onClose, onDone }: 
   };
 
   return (
-    <div className={s.scrim} onClick={onClose}>
-      <div className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="member-export-title" onClick={(e) => e.stopPropagation()} data-testid="member-export-dialog">
-        <h2 id="member-export-title" className={s.cardTitle}><PersonFace name={member.name} size="sm" /> {t("privacyPerson.exportTitle", { name: member.name })}</h2>
-        <p className={s.dialogText}>{t("privacyPerson.exportIn")}</p>
-        <p className={s.dialogText}>{t("privacyPerson.exportNotIn")}</p>
-        {member.active ? (
-          <fieldset className={s.field}>
-            <legend className={s.label}>{t("privacyPerson.exportSendTo")}</legend>
-            <label>
-              <input type="radio" name="deliverTo" checked={to === "person"} disabled={!canPerson} onChange={() => setTo("person")} data-testid="member-export-to-person" />{" "}
-              {t("privacyPerson.exportToPerson", { name: member.name })}
-              {!canPerson ? <span className={s.mute}> · {t("privacyPerson.exportNoEmail")}</span> : null}
-            </label>
-            <label>
-              <input type="radio" name="deliverTo" checked={to === "admin"} onChange={() => setTo("admin")} data-testid="member-export-to-me" />{" "}
-              {t("privacyPerson.exportToMe")}
-            </label>
-            {to === "admin" ? <span className={s.cardHint}>{t("privacyPerson.exportToMeHint")}</span> : null}
-          </fieldset>
-        ) : (
-          <p className={s.dialogText} data-testid="member-export-inactive">
-            {t("privacyPerson.exportInactive", { name: member.name })}
-          </p>
-        )}
-        <p className={s.dialogText}>{t("privacyPerson.exportFormat")} · {t("privacyPerson.exportFormatValue")}</p>
-        <p className={s.cardHint}>{t("privacyPerson.exportExpiry")}</p>
-        {error ? <p className={s.fieldError} role="alert">{error}</p> : null}
-        <div className={s.dialogButtons}>
-          <button type="button" className={s.soft} onClick={onClose}>{t("privacyPerson.exportCancel")}</button>
-          <button type="button" className={s.save} disabled={pending} onClick={submit} data-testid="member-export-submit">{t("privacyPerson.exportSubmit")}</button>
-        </div>
+    <SettingsDialog onClose={onClose} aria-labelledby="member-export-title" data-testid="member-export-dialog">
+      <h2 id="member-export-title" className={s.cardTitle}><PersonFace name={member.name} size="sm" /> {t("privacyPerson.exportTitle", { name: member.name })}</h2>
+      <p className={s.dialogText}>{t("privacyPerson.exportIn")}</p>
+      <p className={s.dialogText}>{t("privacyPerson.exportNotIn")}</p>
+      {member.active ? (
+        <fieldset className={s.field}>
+          <legend className={s.label}>{t("privacyPerson.exportSendTo")}</legend>
+          <label>
+            <input type="radio" name="deliverTo" checked={to === "person"} disabled={!canPerson} onChange={() => setTo("person")} data-testid="member-export-to-person" />{" "}
+            {t("privacyPerson.exportToPerson", { name: member.name })}
+            {!canPerson ? <span className={s.mute}> · {t("privacyPerson.exportNoEmail")}</span> : null}
+          </label>
+          <label>
+            <input type="radio" name="deliverTo" checked={to === "admin"} onChange={() => setTo("admin")} data-testid="member-export-to-me" />{" "}
+            {t("privacyPerson.exportToMe")}
+          </label>
+          {to === "admin" ? <span className={s.cardHint}>{t("privacyPerson.exportToMeHint")}</span> : null}
+        </fieldset>
+      ) : (
+        <p className={s.dialogText} data-testid="member-export-inactive">
+          {t("privacyPerson.exportInactive", { name: member.name })}
+        </p>
+      )}
+      <p className={s.dialogText}>{t("privacyPerson.exportFormat")} · {t("privacyPerson.exportFormatValue")}</p>
+      <p className={s.cardHint}>{t("privacyPerson.exportExpiry")}</p>
+      {error ? <p className={s.fieldError} role="alert">{error}</p> : null}
+      <div className={s.dialogButtons}>
+        <button type="button" className={s.soft} onClick={onClose}>{t("privacyPerson.exportCancel")}</button>
+        <button type="button" className={s.save} disabled={pending} onClick={submit} data-testid="member-export-submit">{t("privacyPerson.exportSubmit")}</button>
       </div>
-    </div>
+    </SettingsDialog>
   );
 }

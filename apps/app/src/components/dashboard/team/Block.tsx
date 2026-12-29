@@ -14,17 +14,17 @@ export function Block({ b }: { b: NumberedBlock }) {
     case "text":
       return <div className={s.sec}><span className={s.dept}>{b.h}</span><p className={s.p}>{b.p}<Cites ns={b.cites} /></p></div>;
     case "facts":
-      return <div className={s.kv}>{b.items.map((fa) => <Fragment key={fa.k}><span className={s.label4}>{fa.k}</span><span className={s.text}>{fa.v}<Cites ns={fa.cites} dark /></span></Fragment>)}</div>;
+      return <div className={s.kv}>{b.items.map((fa) => <Fragment key={fa.k}><span className={s.factLabel}>{fa.k}</span><span className={s.text}>{fa.v}<Cites ns={fa.cites} dark /></span></Fragment>)}</div>;
     case "steps":
-      return <div className={s.kv}>{b.items.map((st) => <Fragment key={st.label}><span className={s.label4}>{st.dur}</span><span className={s.text}>{st.label} · {st.owner}<Cites ns={st.cites} dark /></span></Fragment>)}</div>;
+      return <div className={s.kv}>{b.items.map((st) => <Fragment key={st.label}><span className={s.factLabel}>{st.dur}</span><span className={s.text}>{st.label} · {st.owner}<Cites ns={st.cites} dark /></span></Fragment>)}</div>;
     case "compare":
       return (
-        <div className={s.div58}>
-          <span className={s.label4}>{b.title}<Cites ns={b.cites} dark /></span>
+        <div className={s.barsBox}>
+          <span className={s.factLabel}>{b.title}<Cites ns={b.cites} dark /></span>
           {b.rows.map((r) => (
-            <div key={r.label} className={s.div59}>
-              <span className={s.label7}>{r.label}</span>
-              <div className={s.div60}><div className={s.div61} style={{ width: r.pct + "%" }} /></div>
+            <div key={r.label} className={s.barRow}>
+              <span className={s.barLabel}>{r.label}</span>
+              <div className={s.barTrack}><div className={s.barFill} style={{ width: r.pct + "%" }} /></div>
               <span className={s.d}>{r.display}</span>
             </div>
           ))}
@@ -35,7 +35,7 @@ export function Block({ b }: { b: NumberedBlock }) {
         <div className={s.sec}>
           <span className={s.dept}>{b.h}</span>
           <p className={s.q}>“{b.q}”<Cites ns={b.cites} /></p>
-          <div className={s.div16}><span className={s.who}><span className={s.ini} data-avatar={avatarTone(b.who)}>{faceInitials(b.who)}</span>{b.who}</span><span className={s.count}>{b.role}</span></div>
+          <div className={s.metaRow}><span className={s.who}><span className={s.ini} data-avatar={avatarTone(b.who)}>{faceInitials(b.who)}</span>{b.who}</span><span className={s.count}>{b.role}</span></div>
         </div>
       );
     case "split":

@@ -30,6 +30,7 @@ import { writeStructure } from "@/lib/db/structure-writes";
 import { PLATFORM_ACTOR, recordAudit } from "@/server/audit/record";
 import { sendMail } from "@/server/mail";
 import { call, opsConfig } from "@/server/ops";
+import { errorText } from "@/lib/utils/errors";
 
 const g = globalThis as unknown as {
   __nextupPlatformJobs?: Promise<void> | null;
@@ -160,7 +161,7 @@ async function handle(raw: unknown): Promise<PlatformJobResult | null> {
       result = job.success ? await run(job.data) : fail(id, "unsupported");
     }
   } catch (e) {
-    console.warn(`[platform-jobs] ${id} failed: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[platform-jobs] ${id} failed: ${errorText(e)}`);
     return fail(id, "failed"); // not remembered: the next tick may try again
   }
   done.set(id, result);
@@ -188,7 +189,7 @@ export function pullPlatformJobs(): Promise<void> {
         if (!sent.ok) console.warn(`[platform-jobs] result for ${result.id} refused: ${sent.status}`);
       }
     } catch (e) {
-      console.warn(`[platform-jobs] not pulled: ${e instanceof Error ? e.message : String(e)}`);
+      console.warn(`[platform-jobs] not pulled: ${errorText(e)}`);
     } finally {
       g.__nextupPlatformJobs = null;
     }

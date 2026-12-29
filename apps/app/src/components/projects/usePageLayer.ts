@@ -2,7 +2,7 @@
 // The state of the sidebar's older page layer (ideas and flag-off projects): its stored pages, the open menu, the row
 // being renamed and the row being dragged, and what adding, moving and deleting a page do.
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useWorkspace } from "@/components/workspace/contexts";
 import {
   addPage, movePage, pageList, removePage, updatePage,
@@ -10,6 +10,7 @@ import {
 } from "@/features/projects/sidebar";
 import { useT } from "@/i18n/client";
 import { newPageId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
+import { useEscape } from "@/components/ui/dismiss";
 
 export type Menu = { kind: "add" } | { kind: "page"; id: string; icons: boolean; sure: boolean };
 export type TabInfo = { label: string; icon: React.ReactNode; count?: number };
@@ -27,12 +28,7 @@ export function usePageLayer({ storeId, from, tabs, base, pageUrl, current, tabU
   const [menu, setMenu] = useState<(Menu & { x: number; y: number }) | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ id: string; over: string | null; before: boolean } | null>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menu]);
+  useEscape(menu !== null, () => setMenu(null));
   const urlOf = (e: PageEntry) => (e.kind === "tab" ? tabUrl(e.key) : pageUrl(e.page.id));
   const keyOf = (e: PageEntry) => (e.kind === "tab" ? e.key : e.page.id);
 

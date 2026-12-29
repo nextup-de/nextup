@@ -415,7 +415,7 @@
   },
   "src/components/dashboard/team/AiFound.tsx": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/dashboard/team/Block.tsx": {
@@ -453,7 +453,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/dashboard/team/DashboardView.tsx": {
@@ -461,7 +461,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 10
+      "count": 9
     }
   },
   "src/components/dashboard/team/DeliveryLine.tsx": {
@@ -471,7 +471,7 @@
   },
   "src/components/dashboard/team/DeskThread.tsx": {
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/components/dashboard/team/EvalOrb.tsx": {
@@ -499,12 +499,12 @@
   },
   "src/components/dashboard/team/FeedThread.tsx": {
     "max-len": {
-      "count": 5
+      "count": 2
     }
   },
   "src/components/dashboard/team/FeedView.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/IdeaExtras.tsx": {
@@ -519,7 +519,7 @@
   },
   "src/components/dashboard/team/IdeaModeBar.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/MineBubble.tsx": {
@@ -534,7 +534,7 @@
   },
   "src/components/dashboard/team/OtherThread.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/OverviewChats.tsx": {
@@ -544,12 +544,12 @@
   },
   "src/components/dashboard/team/OverviewPhone.tsx": {
     "max-len": {
-      "count": 8
+      "count": 6
     }
   },
   "src/components/dashboard/team/ScoreDials.tsx": {
     "max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/dashboard/team/SentView.tsx": {
@@ -1464,7 +1464,7 @@
   },
   "src/components/projects/files/LinkStepDialog.tsx": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/projects/files/RequestDialog.tsx": {
@@ -1635,7 +1635,7 @@
   },
   "src/components/projects/page/MergeDialog.tsx": {
     "max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/projects/page/PageView.tsx": {
@@ -1658,7 +1658,7 @@
   },
   "src/components/projects/plan/milestones/CreateDialog.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/projects/requests/answer/AnswerPage.tsx": {
@@ -1729,7 +1729,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/projects/steps/MarkBlockedForm.tsx": {
@@ -1968,16 +1968,6 @@
       "count": 1
     }
   },
-  "src/components/settings/MemberAddDrawer.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/settings/MemberEditDialog.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/settings/MemberListRow.tsx": {
     "max-len": {
       "count": 2
@@ -1993,7 +1983,7 @@
   },
   "src/components/settings/MemberRemoveDialog.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/settings/MemberRowMenu.tsx": {
@@ -2039,7 +2029,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/settings/OrgSeatEditor.tsx": {
@@ -2054,7 +2044,7 @@
   },
   "src/components/settings/OrgUnitDrawer.tsx": {
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/settings/OrgUnitTree.tsx": {
@@ -2064,7 +2054,7 @@
   },
   "src/components/settings/PersonExportDialog.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/settings/PilotBaselineCard.tsx": {
@@ -2104,7 +2094,7 @@
   },
   "src/components/settings/PrivacyDeliveredDialog.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/settings/PrivacyExportsCard.tsx": {
@@ -2124,7 +2114,7 @@
   },
   "src/components/settings/PseudonymiseDialog.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/settings/RouteDrawer.tsx": {
@@ -2381,7 +2371,7 @@
   },
   "src/components/setup/SetupFooter.tsx": {
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/setup/SetupOverview.tsx": {
@@ -2501,16 +2491,6 @@
     }
   },
   "src/components/team-pages/projectPagesPreview.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/elements/ConfirmDialog.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/elements/EditDrawer.tsx": {
     "max-len": {
       "count": 1
     }
@@ -4184,9 +4164,6 @@
     }
   },
   "src/server/platform-jobs-sync.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 4
     }
