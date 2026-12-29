@@ -15,17 +15,20 @@ import { hitShared } from "@/lib/db/rate-limit";
 import { markTokenUsed, resolveToken } from "@/lib/db/tokens";
 import {
   bearerFrom,
+  mayAppendToCase,
   maySystemAppend,
   parseCursor,
   parseInbound,
   parseLimit,
   SYSTEM_ACTOR,
   hasScope,
+  type Inbound,
 } from "@/features/integrations";
 import { isBetweenTwo } from "@/features/cases/between-two";
 import { cursorOf, logFromRows, needsProjectsFlag } from "@/features/cases/persist";
 import { reduce } from "@/features/cases/reducer";
 import { seedFor } from "@/server/company-seed";
+import { storable } from "@/server/actions/append/storable";
 import { isEnabled } from "@/server/flags";
 import { BODY_MAX, readJson } from "@/server/request-body";
 import { RULES } from "@/server/throttle";
@@ -95,6 +98,26 @@ export async function GET(request: Request, { params }: Ctx) {
   });
 }
 
+/**
+ * Why this event may not be stored, or null. It is only about a case, or a project and a step, that exists and that a token may
+ * know of: what GET leaves out answers like something that is not there. And everyone must still be able to read the log with it.
+ */
+async function refusalFor(companyId: string, slug: string, ev: Inbound, id: string): Promise<string | null> {
+  const about = ev.type.startsWith("project.") ? "project" : "case";
+  if (ev.target === null || (await closedTargets(companyId)).has(ev.target)) return `No such ${about}.`;
+  // Only the part of the log that decides this target: the same state for it as the whole log (lib/db/events.ts
+  // loadLogAround, the rule the app's own appendEventAction checks against).
+  const seed = await seedFor(slug);
+  if (!seed) return `No such ${about}.`;
+  const pid = ev.payload.projectId;
+  const log = await loadLogAround(companyId, seed, [ev.target, typeof pid === "string" ? pid : null]);
+  const state = reduce(seed, log);
+  const verdict = about === "project" ? maySystemAppend(ev, state) : mayAppendToCase(ev, state, seed.seats);
+  if (!verdict.ok) return verdict.error;
+  const stored = { id, type: ev.type, actor: SYSTEM_ACTOR, target: ev.target, payload: ev.payload };
+  return storable(seed, log, stored) ? null : "The payload has a field of the wrong form.";
+}
+
 export async function POST(request: Request, { params }: Ctx) {
   const { company } = await params;
   const auth = await authorise(request, company, "events:write");
@@ -117,34 +140,28 @@ export async function POST(request: Request, { params }: Ctx) {
     return json({ ok: true, duplicate: true }, 200);
   }
 
-  // Project events: behind the `projects` flag like in the app, and only about a project (and a
-  // step) that exists in the company's reduced log - a connector mirrors a project, never makes one.
-  if (needsProjectsFlag(parsed.event.type, parsed.event.payload)) {
-    if (!(await isEnabled(company, "projects"))) {
-      return json({ error: "Projects are not switched on for this company." }, 403);
-    }
-    // Only the part of the log that decides this project: the same state for it as the whole log (lib/db/events.ts
-    // loadLogAround, the rule the app's own appendEventAction checks against).
-    const seed = await seedFor(company);
-    const pid = parsed.event.payload.projectId;
-    const log = await loadLogAround(tenant.id, seed, [parsed.event.target, typeof pid === "string" ? pid : null]);
-    const verdict = maySystemAppend(parsed.event, reduce(seed, log));
-    if (!verdict.ok) return json({ error: verdict.error }, 409);
+  const ev = parsed.event;
+  // Behind the `projects` flag like in the app.
+  if (needsProjectsFlag(ev.type, ev.payload) && !(await isEnabled(company, "projects"))) {
+    return json({ error: "Projects are not switched on for this company." }, 403);
   }
+  // The row id is derived from the idempotency key when there is one, so a replay collides on the primary key as well as on
+  // the unique index. The company is part of it: two companies' connectors can send the same key (a Jira comment id from two
+  // Jira sites).
+  const event = {
+    id: "e_n8n_" + (key !== null ? auth.token.companyId + "_" + key : crypto.randomUUID()),
+    day: 0,
+    type: ev.type,
+    actor: SYSTEM_ACTOR,
+    targetId: ev.target,
+    payload: ev.payload,
+  };
+  const refusal = await refusalFor(tenant.id, company, ev, event.id);
+  if (refusal !== null) return json({ error: refusal }, 409);
 
   const result = await appendEventRow(
     auth.token.companyId,
-    {
-      // The row id is derived from the idempotency key when there is one, so a replay collides
-      // on the primary key as well as on the unique index. The company is part of it: two
-      // companies' connectors can send the same key (a Jira comment id from two Jira sites).
-      id: "e_n8n_" + (key !== null ? auth.token.companyId + "_" + key : crypto.randomUUID()),
-      day: 0,
-      type: parsed.event.type,
-      actor: SYSTEM_ACTOR,
-      targetId: parsed.event.target,
-      payload: parsed.event.payload,
-    },
+    event,
     { source: "n8n", idemKey: key },
   );
 

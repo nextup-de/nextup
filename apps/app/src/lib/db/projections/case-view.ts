@@ -12,7 +12,9 @@ import type { Seed } from "@/features/company/types";
 import { getDb } from "../client";
 import { companySeed } from "../companies";
 import { loadKnowledge, loadMembers } from "../knowledge";
+import type { Tx } from "../integrations";
 import { namedProject } from "../log-walk";
+import { byId, readAll } from "../paged";
 
 type Row = { id: string; seq: number; day: number; ts: Date; type: string; actor: string; actorUserId: string | null; targetId: string | null; payload: unknown };
 
@@ -45,6 +47,8 @@ type CaseViewData = {
   escalatedRoleId: string | null; fromUserId: string | null; dueDay: number; firstAnswerDay: number | null; lastDay: number; lastSeq: number; accessKeys: string[];
 };
 
+type ViewRow = { caseId: string; data: CaseViewData };
+
 /** The day of the last thing that happened to the case (its raising when nothing else did). */
 function lastDayOf(c: ReducedCase): number {
   return c.history.reduce((m, e) => Math.max(m, e.day | 0), c.raisedDay);
@@ -65,13 +69,14 @@ function rowOf(c: ReducedCase, ctx: VisCtx, lastSeq: number): CaseViewData {
   };
 }
 
-async function writeRows(companyId: string, rows: { caseId: string; data: CaseViewData }[]): Promise<void> {
+const upsertRow = (db: Pick<Tx, "caseView">, companyId: string, { caseId, data }: ViewRow) =>
+  db.caseView.upsert({ where: { companyId_caseId: { companyId, caseId } }, create: { companyId, caseId, ...data }, update: data });
+
+async function writeRows(companyId: string, rows: ViewRow[]): Promise<void> {
   const db = getDb();
   for (let i = 0; i < rows.length; i += CHUNK) {
     await db.$transaction(
-      rows.slice(i, i + CHUNK).map(({ caseId, data }) =>
-        db.caseView.upsert({ where: { companyId_caseId: { companyId, caseId } }, create: { companyId, caseId, ...data }, update: data }),
-      ),
+      rows.slice(i, i + CHUNK).map((row) => upsertRow(db, companyId, row)),
     );
   }
 }
@@ -87,6 +92,8 @@ function lastSeqs(rows: readonly Row[]): Map<string, number> {
  * Bring the rows of these cases up to date: reduce the company's seed with only their events (and the
  * events of the projects they opened or joined, and the null-target ones), then upsert each row.
  * A project id stands for the cases that opened or joined it. An id that is no case gets no row.
+ * The events are read under a lock per case and written before it is given back, so of two calls at once the later one has
+ * seen everything the earlier one saw: a row never goes back to an older answer to who may open its case.
  */
 export async function projectCases(companyId: string, caseIds: string[], now: Date = new Date()): Promise<void> {
   const ids = [...new Set(caseIds)];
@@ -102,17 +109,30 @@ export async function projectCases(companyId: string, caseIds: string[], now: Da
   const seedSources = (base.seed.projects ?? []).filter((p) => ids.includes(p.id)).flatMap((p) => p.sources ?? []);
   const targets = [...new Set([...ids, ...joined.flatMap((j) => (j.targetId === null ? [] : [j.targetId])), ...seedSources])];
 
-  const own: Row[] = await db.caseEvent.findMany({ where: { companyId, OR: [{ targetId: { in: targets } }, { targetId: null }] }, orderBy: { seq: "asc" }, select: SELECT });
-  const projectIds = [...new Set(own.flatMap((r) => namedProject(r) ?? []))].filter((p) => !targets.includes(p));
-  const more: Row[] = projectIds.length === 0 ? [] : await db.caseEvent.findMany({ where: { companyId, targetId: { in: projectIds } }, select: SELECT });
-  const rows = [...own, ...more].sort((a, b) => a.seq - b.seq);
+  await db.$transaction(async (tx) => {
+    // One order for everybody, so two calls never wait for each other. sequential: the order is the point
+    for (const id of [...targets].sort()) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${"view:" + companyId + ":" + id}::text, 0::bigint))`;
+    }
+    const own: Row[] = await tx.caseEvent.findMany({
+      where: { companyId, OR: [{ targetId: { in: targets } }, { targetId: null }] }, orderBy: { seq: "asc" }, select: SELECT,
+    });
+    const projectIds = [...new Set(own.flatMap((r) => namedProject(r) ?? []))].filter((p) => !targets.includes(p));
+    const more: Row[] = projectIds.length === 0 ? [] : await tx.caseEvent.findMany({ where: { companyId, targetId: { in: projectIds } }, select: SELECT });
+    const rows = [...own, ...more].sort((a, b) => a.seq - b.seq);
 
-  const state = reduce(base.seed, logFromRows(rows, base.day));
+    const wanted = new Set(targets);
+    // sequential: one transaction, one connection
+    for (const row of viewRows(base, rows)) if (wanted.has(row.caseId)) await upsertRow(tx, companyId, row);
+  }, { timeout: 20_000 });
+}
+
+/** Every case of these events as its row. */
+function viewRows(base: Base, rows: readonly Row[]): ViewRow[] {
+  const state = reduce(base.seed, logFromRows([...rows], base.day));
   const ctx: VisCtx = { ...base.ctx, projects: state.projects };
-  const wanted = new Set(targets);
-  const mine = state.cases.filter((c) => wanted.has(c.id));
-  const seqs = lastSeqs(rows); // every event of these cases is among the rows
-  await writeRows(companyId, mine.map((c) => ({ caseId: c.id, data: rowOf(c, ctx, seqs.get(c.id) ?? 0) })));
+  const seqs = lastSeqs(rows);
+  return state.cases.map((c) => ({ caseId: c.id, data: rowOf(c, ctx, seqs.get(c.id) ?? 0) }));
 }
 
 /** Old custom raises carry the audience as labels only; give them user ids once. */
@@ -137,10 +157,31 @@ export async function rebuildProjections(companyId: string, now: Date = new Date
   const base = await loadBase(companyId, now);
   const rows: Row[] = await db.caseEvent.findMany({ where: { companyId }, orderBy: { seq: "asc" }, select: SELECT });
   await backfillAudience(companyId, rows);
-  const state = reduce(base.seed, logFromRows(rows, base.day));
-  const ctx: VisCtx = { ...base.ctx, projects: state.projects };
-  const seqs = lastSeqs(rows);
-  await writeRows(companyId, state.cases.map((c) => ({ caseId: c.id, data: rowOf(c, ctx, seqs.get(c.id) ?? 0) })));
-  await db.caseView.deleteMany({ where: { companyId, caseId: { notIn: state.cases.map((c) => c.id) } } });
-  return state.cases.length;
+  const views = viewRows(base, rows);
+  await writeRows(companyId, views);
+  await db.caseView.deleteMany({ where: { companyId, caseId: { notIn: views.map((v) => v.caseId) } } });
+  return views.length;
+}
+
+/**
+ * The cases whose row is missing or says something else about who may open them than the log does: a write that failed after
+ * its event was stored, or a server that stopped in between. Those rows are written anew; returns their ids.
+ */
+export async function repairProjections(companyId: string, now: Date = new Date()): Promise<string[]> {
+  const db = getDb();
+  const base = await loadBase(companyId, now);
+  // The rows first: an event that lands in between makes a row look old, and writing it anew does no harm.
+  const stored = await readAll((page) => db.caseView.findMany({
+    where: { companyId },
+    orderBy: { caseId: "asc" },
+    select: { caseId: true, lastSeq: true, open: true, accessKeys: true },
+    ...page,
+  }), (r: { caseId: string }) => ({ companyId_caseId: { companyId, caseId: r.caseId } }));
+  const rows: Row[] = await readAll((page) => db.caseEvent.findMany({ where: { companyId }, orderBy: { seq: "asc" }, select: SELECT, ...page }), byId);
+  const mark = (r: { lastSeq: number; open: boolean; accessKeys: readonly string[] }) => JSON.stringify([r.lastSeq, r.open, [...r.accessKeys].sort()]);
+  const known = new Map(stored.map((r) => [r.caseId, mark(r)]));
+  const stale = viewRows(base, rows).filter((v) => known.get(v.caseId) !== mark(v.data)).map((v) => v.caseId);
+  // sequential: each part holds its locks only as long as it writes
+  for (let i = 0; i < stale.length; i += CHUNK) await projectCases(companyId, stale.slice(i, i + CHUNK), now);
+  return stale;
 }

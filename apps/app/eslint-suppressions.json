@@ -3647,7 +3647,7 @@
   },
   "src/lib/db/projections/case-view.ts": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/lib/db/pseudonymise.ts": {

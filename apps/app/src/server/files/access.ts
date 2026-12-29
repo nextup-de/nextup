@@ -35,11 +35,9 @@ async function openedFor(id: string, among: "projectIds" | "caseIds"): Promise<O
   const seed = await loadSeed(viewer.companySlug);
   if (!seed) return null;
   const loaded = await loadLogFor(viewer.companyId, viewer, new Date(), seed);
-  // Projected companies list what this viewer may open; an unprojected one shows its whole log to every member.
-  const listed = loaded[among];
-  if (listed && !listed.includes(id)) return null;
+  if (!loaded[among].includes(id)) return null;
   const { log, caseIds, projectIds } = loaded;
-  return { viewer, seed, state: reduce(caseIds && projectIds ? seedForViewer(seed, caseIds, projectIds) : seed, log) };
+  return { viewer, seed, state: reduce(seedForViewer(seed, caseIds, projectIds), log) };
 }
 
 /** The project, for a viewer who may read it. */
