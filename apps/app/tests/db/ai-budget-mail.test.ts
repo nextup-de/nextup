@@ -7,7 +7,7 @@ import { EMPTY_SEED } from "@/features/company/empty";
 import { toSeedJson } from "@/features/company/parse";
 import { recordAiCall } from "@/server/ai/record-call";
 import { getDb } from "@/lib/db/client";
-import { warnAiBudget } from "@/server/notify/ai-budget";
+import { warnAiBudget } from "@/server/ai/budget-warning";
 
 const db = getDb();
 const SONNET = "eu.anthropic.claude-sonnet-5-5"; // 10 USD per million output tokens

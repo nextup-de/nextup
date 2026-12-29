@@ -5,7 +5,7 @@
 import { useState } from "react";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
-import type { SetupFormStep } from "@/server/actions/settings/setup";
+import type { SetupFormStep } from "@/features/settings/sections";
 import type { SetupData } from "@/server/setup-page";
 import { SettingsHead } from "@/components/settings/SettingsParts";
 import { CompanyStep } from "./CompanyStep";

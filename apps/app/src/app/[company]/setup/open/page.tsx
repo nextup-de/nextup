@@ -15,7 +15,8 @@ import { readBackupStatus } from "@/server/backup-status";
 import { mailStatus } from "@/server/mail";
 import { guardPage } from "@/server/page-guard";
 import { countHeldInvitations } from "@/server/setup-open";
-import { setupHref, setupIsDemo } from "@/server/setup-page";
+import { setupIsDemo } from "@/server/setup-mode";
+import { setupHref } from "@/server/setup-page";
 
 export async function generateMetadata() {
   return { title: (await getT())("settingsSetupOpen.navLabel") };

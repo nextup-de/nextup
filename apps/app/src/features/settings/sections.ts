@@ -35,6 +35,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
 export const SETTINGS_MENU: readonly SettingsSection[] = SETTINGS_SECTIONS.filter((s) => s.menu !== false);
 
 export type SetupStep = "company" | "units" | "roles" | "routes" | "members" | "done";
+/** The steps with a form of their own, in order. */
+export type SetupFormStep = Exclude<SetupStep, "done">;
+export const SETUP_FORM_STEPS: readonly SetupFormStep[] = ["company", "units", "roles", "routes", "members"];
 export type { SetupCounts } from "./types";
 
 /** The first step not yet done. Derived from what exists, never stored. */

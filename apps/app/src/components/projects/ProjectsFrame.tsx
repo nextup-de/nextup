@@ -6,7 +6,6 @@
 // so it keeps the strips. The shell (SimpleShell) wraps every page of the area in this.
 import { useSyncExternalStore } from "react";
 import type { ProjectsTabKey } from "@/config/nav";
-import { SectionTabs } from "@/components/shell/SectionTabs";
 import { useT } from "@/i18n/client";
 import { useWorkspace } from "@/components/workspace/contexts";
 import { ProjectsSidebar } from "./ProjectsSidebar";
@@ -21,7 +20,13 @@ const listeners = new Set<() => void>();
 const readSb = (): "open" | "hidden" => { try { return window.localStorage.getItem(KEY) === "open" ? "open" : "hidden"; } catch { return "hidden"; } };
 const subscribeSb = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 
-export function ProjectsFrame({ area, projectId, children }: { area: ProjectsTabKey | null; projectId: string | null; children: React.ReactNode }) {
+type Props = {
+  area: ProjectsTabKey | null; projectId: string | null; children: React.ReactNode;
+  /** The area's strip of tabs, for a phone. */
+  tabs: React.ReactNode;
+};
+
+export function ProjectsFrame({ area, projectId, tabs, children }: Props) {
   const t = useT();
   const sb = useSyncExternalStore(subscribeSb, readSb, () => "hidden" as const);
   // The NextUp AI side chat, on a project's own pages only (flag projectAi). An idea's pages are not in this frame.
@@ -42,7 +47,7 @@ export function ProjectsFrame({ area, projectId, children }: { area: ProjectsTab
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3V13" /></svg>
           </button>
         )}
-        {area && <div className={s.tabs}><SectionTabs section="projects" active={area} /></div>}
+        {area && <div className={s.tabs}>{tabs}</div>}
         {children}
       </div>
       {ai && <ProjectAi open={aiOpen} setOpen={setAiOpen} />}
