@@ -8,7 +8,7 @@ import { SEED } from "@/features/demo/seed";
 import { appendEvent, emptyLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
 
-const ctx = { people: SEED.people, depts: SEED.depts, ideas: SEED.ideas, profileOf };
+const ctx = { people: SEED.people, depts: SEED.depts, ideas: SEED.ideas, briefs: BRIEFS, profileOf };
 const idea = (id: string) => {
   const i = SEED.ideas.find((x) => x.id === id);
   if (!i) throw new Error("no seed idea " + id);

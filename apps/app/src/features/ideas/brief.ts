@@ -3,8 +3,7 @@
 // briefFor(), a case briefForCase() (case-brief.ts). Pure: facts in, a plain object out - the inbox renders it,
 // nothing here knows about React.
 //
-// Demo honesty: the briefs are written content (features/demo/briefs.ts), matched to the seed ideas they
-// were designed for. An idea without one gets a short brief built from its own seed fields, so
+// Honesty: a written brief is content that comes with its idea (BriefContext.briefs). An idea without one gets a short brief built from its own seed fields, so
 // every sentence on the page still traces back to something in the seed. A model can replace
 // either later without changing this shape.
 import type { Dept, Idea, OrgPerson } from "@/features/company/types";
@@ -12,7 +11,6 @@ import {
   SCORE_LABELS, type Block, type BriefCiteField, type DecisionKey, type ScoreLabel, type Source, type SourceKind, type WrittenBrief,
 } from "@/features/company/written-brief";
 import { createT, type MessageKey, type T } from "@/i18n";
-import { BRIEFS } from "@/features/demo/briefs";
 
 // One button in the decision card. An idea offers DECISIONS; a case offers its own four, all live.
 export type Action = { key: string; label: string; live: boolean; danger?: boolean };
@@ -88,8 +86,9 @@ export type BriefContext = {
   people: readonly OrgPerson[];
   depts: readonly Dept[];
   ideas: readonly Idea[];
+  /** The written briefs, by idea id. */
   briefs?: Readonly<Record<string, WrittenBrief>>;
-  /** The demo's made-up details of a person (features/demo/profiles.ts); a real company passes none. */
+  /** Made-up details of a demo company's people; a real company passes none. */
   profileOf?: (name: string) => Profile;
 };
 
@@ -157,7 +156,7 @@ export const personFor = (name: string, ctx: BriefContext): Person | null => (ct
 
 // The brief for one idea: the written one if there is one, otherwise one built from the seed.
 export function briefFor(idea: Idea, ctx: BriefContext): IdeaBrief {
-  const written = (ctx.briefs ?? BRIEFS)[idea.id];
+  const written = ctx.briefs?.[idea.id];
   const [, deptHint = ""] = idea.proposedBy.split(", ");
   return fromWritten(written ?? derivedBrief(idea, ctx), personOf(proposerOf(idea), ctx, deptHint), ctx, !!written);
 }

@@ -7,8 +7,8 @@ import Link from "next/link";
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWorkspace } from "@/components/workspace/contexts";
+import { madeUpProfiles } from "@/components/workspace/samples";
 import type { Dept, OrgPerson } from "@/features/company/types";
-import { demoProfiles } from "@/features/demo/profiles";
 import { personFor, type Person } from "@/features/ideas/brief";
 import { initials } from "@/features/ideas/raise";
 import { useT } from "@/i18n/client";
@@ -24,8 +24,8 @@ const W = 280, GAP = 8; // W: the widest the card gets (monitors); laptops draw 
 export function PersonButton({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
   const t = useT();
   const { people, depts } = useContext(RaisePeople);
-  const { tenant } = useWorkspace();
-  const person = personFor(name, { people, depts, ideas: [], profileOf: demoProfiles(tenant) });
+  const workspace = useWorkspace();
+  const person = personFor(name, { people, depts, ideas: [], profileOf: madeUpProfiles(workspace) });
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState<{ x: number; y: number; up: boolean } | null>(null);
   const [host, setHost] = useState<HTMLElement | null>(null); // the page root the card is drawn into

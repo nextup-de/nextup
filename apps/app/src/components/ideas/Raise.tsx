@@ -16,7 +16,7 @@
 //
 // `script` (raiseScript.ts): the static demo's prepared conversation, no company behind it - the coach answers each step with its
 // prepared reply, the rail shows the script's topics, and nothing leaves the browser. The company's /raise never sets it.
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { preload } from "react-dom";
 import { isSampleId } from "@/lib/utils/sample-id";
 import { PageSkeleton } from "@/components/dashboard/shared/PageSkeleton";
@@ -46,9 +46,6 @@ import { useRaisePage, type RaiseCtx } from "./useRaisePage";
 import s from "./Raise.module.css";
 import { ideaPath } from "@/features/ideas/page-path";
 import { sectionTabsFor } from "@/config/nav";
-
-// Runs `run` after every render: how handlers made after the page's early return reach a ref.
-function Sync({ run }: { run: () => void }) { useEffect(run); return null; }
 
 // useSearchParams needs a Suspense boundary above it; the skeleton is what shows until the URL is read.
 export function Raise(p: { script?: RaiseScript }) {
@@ -104,7 +101,7 @@ function RaisePage({ script = null }: { script?: RaiseScript | null }) {
   const r = useRaisePage(script);
   if (!r.ready) return <PageSkeleton kind="raise" />;
   const { t, seed, href, router, studio, preview, draft, who, view, looking, looks, stage, menu, setMenu, sb, setSb, query, setQuery,
-    myFiles, affected, extras, key, published, sending, canFinalize, keepEdit, pubStep, prepping, scriptRef, autoPick, publishRef } = r;
+    myFiles, affected, extras, key, published, sending, canFinalize, keepEdit, pubStep, prepping, samples } = r;
 
   // The chat shows NextUp's reply with its short read; the full analysis opens only when asked for.
   const shownView = view === "preview" ? "chat" : view; // the last look opens over the chat
@@ -120,14 +117,6 @@ function RaisePage({ script = null }: { script?: RaiseScript | null }) {
   const { go, openLook, publish, confirmLook } = pub;
   const a = raiseHandlers(r, { go, openLook, extraLines, ...chat });
 
-  // This render's handlers, for the demo controls (handed over after the render, see Sync).
-  const syncScript = () => {
-    scriptRef.current = {
-      send: stage === "start" ? a.startRaise : a.send, preview: openLook,
-      findReceiver: () => { autoPick.current = true; confirmLook(); },
-    };
-    publishRef.current = publish;
-  };
   const { chips, fileChips } = chipsOf(r, a);
   const menuFor = (at: NonNullable<Menu>["at"]) => menu && menu.at === at ? (
     <RaiseMenu at={at === "card" ? "card" : at === "start" ? "under" : "bar"} view={menu.view} onView={(v) => setMenu({ at, view: v })} onClose={() => setMenu(null)}
@@ -152,7 +141,7 @@ function RaisePage({ script = null }: { script?: RaiseScript | null }) {
     <RaisePeople.Provider value={{ people: seed.people, depts: seed.depts }}>
     {/* Busy while a reply is on its way: the dock (the field, or Publish) settles once it is stored. */}
     <div className={s.root} data-sb={sb} data-raise-root="" aria-busy={!!sending || undefined}>
-      <Sync run={syncScript} />
+      {samples && <samples.RaiseTools r={r} send={stage === "start" ? a.startRaise : a.send} preview={openLook} confirm={confirmLook} publish={publish} />}
       <div className={s.sbShell}>
         <RaiseSidebar pages={ideaPagesOf(r)} query={query} onQuery={setQuery} onHide={() => { setSb("hidden"); setMenu(null); }} card={card} rows={rows} loaded={studio.loaded}
           onPick={(id) => { if (isSampleId(id)) router.push(href(ideaPath(id))); else a.openDraft(id); }} onPin={preview.togglePin} onNew={a.newIdea} />

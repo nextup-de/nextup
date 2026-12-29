@@ -57,7 +57,7 @@ export type Workspace = {
   S: State; D: DemoData; log: EventLog;
   demo: boolean; // the company's own demo content is shown
   sampleData: boolean; // the Demo data switch is on and this tab shows the sample data (components/demo/workspace.ts)
-  samples: SampleContent; // what a screen shows for it, and for the files of a project no server knows
+  samples: SampleContent | null; // what a screen shows for it, and for the files of a project no server knows; null in a workspace without a demo
   dept: string; matches: (depts: readonly string[]) => boolean; deptName: (id: string) => string;
   /** Server mode: fetch a case outside the shipped window and merge it into the log; false when the viewer may not open it. */
   loadCase: (id: string) => Promise<boolean>;
