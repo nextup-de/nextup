@@ -79,11 +79,12 @@ it("a company that is not projected yet is read whole", async () => {
   const who = { userId: (await db.user.findFirstOrThrow({ where: { companyId, role: "leader" } })).id, role: "leader" as const, companyId };
   const rows = await db.caseView.findMany({ where: { companyId } });
   const before = await loadIdeaCompany(SLUG, who);
+  const earlier = (await Array.fromAsync(before.earlier())).flat(); // read now: earlier() asks the rows that go next
   await db.caseView.deleteMany({ where: { companyId } });
   try {
     const bare = await loadIdeaCompany(SLUG, who);
     expect(bare.cases).toEqual(before.cases);
-    expect((await Array.fromAsync(bare.earlier())).flat()).toEqual((await Array.fromAsync(before.earlier())).flat());
+    expect((await Array.fromAsync(bare.earlier())).flat()).toEqual(earlier);
   } finally {
     await db.caseView.createMany({ data: rows });
   }
