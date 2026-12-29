@@ -72,73 +72,96 @@ function currentJobs(jobs: Row[], today: string): Map<string, Row> {
   return new Map([...best].map(([k, v]) => [k, v.row]));
 }
 
-export function toDirectoryPage(input: SapRows & { today: Date }): { page: DirectoryPage; skipped: number } {
-  const today = utcDay(input.today);
-  let skipped = 0;
+type Department = { name: string; active: boolean };
 
-  const users = new Map<string, Row>();
-  for (const u of rowsOf(input.users)) {
-    const id = text(u.userId);
-    if (id) users.set(id, u);
-  }
-  const departments = new Map<string, { name: string; active: boolean }>();
+/** Every department by its code, and the active ones as groups; one without a code or a name is skipped. */
+function readDepartments(rows: Row[]) {
+  const departments = new Map<string, Department>();
   const groups: DirectoryGroup[] = [];
-  for (const dep of rowsOf(input.departments)) {
+  let skipped = 0;
+  for (const dep of rows) {
     const code = text(dep.externalCode);
-    const name = text(dep.name);
+    const name = text(dep.name)?.slice(0, 120);
     if (!code || !name) {
       skipped += 1;
       continue;
     }
     const active = text(dep.status) === "A";
-    departments.set(code, { name: name.slice(0, 120), active });
-    if (active) groups.push({ externalId: code, name: name.slice(0, 120), parentExternalId: text(dep.parent) });
+    departments.set(code, { name, active });
+    if (active) groups.push({ externalId: code, name, parentExternalId: text(dep.parent) });
   }
-  const jobs = currentJobs(rowsOf(input.jobs), today);
+  return { departments, groups, skipped };
+}
 
+/** What `value` reads from each row, by user id; of two rows for one user the later counts. */
+function byUserId<T>(rows: Row[], value: (row: Row) => T | null): Map<string, T> {
+  const map = new Map<string, T>();
+  for (const row of rows) {
+    const userId = text(row.userId);
+    const v = value(row);
+    if (userId && v !== null) map.set(userId, v);
+  }
+  return map;
+}
+
+/** Name and email of a user; an address that is none is left out, and without a name the address stands in for it. */
+function nameAndEmail(user: Row): { name: string | null; email: string | null } {
+  const raw = text(user.email)?.toLowerCase();
+  const email = raw && isEmail(raw) ? raw : null;
+  return { name: [text(user.firstName), text(user.lastName)].filter(Boolean).join(" ") || email, email };
+}
+
+type Lookups = { users: Map<string, Row>; jobs: Map<string, Row>; departments: Map<string, Department>; personOf: Map<string, string>; today: string };
+
+/** The job's part of an entry: department, title and manager. */
+function jobPart(job: Row | undefined, userId: string, { departments, personOf }: Lookups) {
+  if (!job) return { department: null, jobTitle: null, managerExternalId: null, groupExternalIds: [] };
+  const code = text(job.department);
+  const dep = code ? departments.get(code) : undefined;
+  const manager = text(job.managerId);
+  return {
+    department: dep?.name ?? null,
+    jobTitle: text(job.jobTitle),
+    managerExternalId: manager && manager !== "NO_MANAGER" && manager !== userId ? (personOf.get(manager) ?? null) : null,
+    groupExternalIds: code && dep?.active ? [code] : [],
+  };
+}
+
+/** One employment as an entry; null when its person, user, name or end date cannot be read. */
+function entryOf(e: Row, on: Lookups): DirectoryEntry | null {
+  const person = text(e.personIdExternal);
+  const userId = text(e.userId);
+  const user = userId ? on.users.get(userId) : undefined;
+  if (!person || !userId || !user) return null;
+  const { name, email } = nameAndEmail(user);
+  const end = dateOf(e.endDate);
+  if (!name || (text(e.endDate) !== null && end === null)) return null;
+  return {
+    externalId: person, employeeId: person, displayName: name.slice(0, 120), email,
+    ...jobPart(on.jobs.get(userId), userId, on),
+    active: end === null || utcDay(end) >= on.today,
+  };
+}
+
+export function toDirectoryPage(input: SapRows & { today: Date }): { page: DirectoryPage; skipped: number } {
+  const today = utcDay(input.today);
+  const { departments, groups, skipped: noDepartment } = readDepartments(rowsOf(input.departments));
   const employments = rowsOf(input.employments);
-  const personOf = new Map<string, string>();
-  for (const e of [...employments, ...rowsOf(input.managerEmployments)]) {
-    const userId = text(e.userId);
-    const person = text(e.personIdExternal);
-    if (userId && person && !personOf.has(userId)) personOf.set(userId, person);
-  }
-
-  const entries: DirectoryEntry[] = [];
-  const seen = new Set<string>();
+  const lookups: Lookups = {
+    today, departments,
+    users: byUserId(rowsOf(input.users), (u) => u),
+    jobs: currentJobs(rowsOf(input.jobs), today),
+    // The first row of a user counts, an employment before a manager's: read from the back, so it is written last.
+    personOf: byUserId([...employments, ...rowsOf(input.managerEmployments)].reverse(), (e) => text(e.personIdExternal)),
+  };
+  let skipped = noDepartment;
+  const entries = new Map<string, DirectoryEntry>();
   for (const e of employments) {
-    const person = text(e.personIdExternal);
-    const userId = text(e.userId);
-    const user = userId ? users.get(userId) : undefined;
-    const emailRaw = user ? text(user.email)?.toLowerCase() : null;
-    const email = emailRaw && isEmail(emailRaw) ? emailRaw : null;
-    const name = user ? [text(user.firstName), text(user.lastName)].filter(Boolean).join(" ") || email : null;
-    const end = dateOf(e.endDate);
-    const endBad = text(e.endDate) !== null && end === null;
-    if (!person || !userId || !user || !name || endBad || seen.has(person)) {
-      skipped += 1;
-      continue;
-    }
-    seen.add(person);
-    const job = jobs.get(userId);
-    const code = job ? text(job.department) : null;
-    const dep = code ? departments.get(code) : undefined;
-    const managerUser = job ? text(job.managerId) : null;
-    const manager =
-      managerUser && managerUser !== "NO_MANAGER" && managerUser !== userId ? (personOf.get(managerUser) ?? null) : null;
-    entries.push({
-      externalId: person,
-      employeeId: person,
-      displayName: name.slice(0, 120),
-      email,
-      department: dep ? dep.name : null,
-      jobTitle: job ? text(job.jobTitle) : null,
-      managerExternalId: manager,
-      groupExternalIds: code && dep?.active ? [code] : [],
-      active: end === null || utcDay(end) >= today,
-    });
+    const entry = entryOf(e, lookups);
+    if (entry && !entries.has(entry.externalId)) entries.set(entry.externalId, entry);
+    else skipped += 1;
   }
-  return { page: { entries, groups, removedExternalIds: [], nextCursor: null }, skipped };
+  return { page: { entries: [...entries.values()], groups, removedExternalIds: [], nextCursor: null }, skipped };
 }
 
 // ---- cursor ----

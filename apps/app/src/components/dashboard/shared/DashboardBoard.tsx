@@ -29,10 +29,41 @@ import { TrendFold } from "./TrendFold";
 import { useDashboardBoard } from "./useDashboardBoard";
 import s from "./DashboardBoard.module.css";
 
+/** A tile is its value and its change; what it is measured against opens with it. */
+function Tile({ v, i, onOpen }: { v: TileView; i: number; onOpen: () => void }) {
+  return (
+    <button type="button" className={s.tile} data-accent={v.id} onClick={onOpen} data-testid={`dashboard-tile-${v.id}`} style={{ animationDelay: 40 + i * 50 + "ms" }}>
+      <span className={s.tileLabel}><span className={s.tileDot} aria-hidden="true" />{v.label}</span>
+      <BigValue text={v.value} />
+      {v.delta && <span className={s.delta} data-tone={v.tone ?? undefined}>{v.delta}</span>}
+    </button>
+  );
+}
+
+/** Trend: months before the first case are left out, and stages without an open case. Neither: nothing. */
+function Trend({ data, labels }: { data: DashboardData; labels: ReturnType<typeof trendLabels> }) {
+  const first = data.trend.findIndex((m) => m.raised + m.answered + m.onTime > 0);
+  const trend = first < 0 ? [] : data.trend.slice(first).map((m, j) => ({ ...m, at: first + j }));
+  const stages = data.stages.filter((x) => x.open > 0);
+  if (trend.length === 0 && stages.length === 0) return null;
+  const trendMax = Math.max(1, ...trend.map((m) => Math.max(m.raised, m.answered, m.onTime)));
+  return <TrendFold trend={trend} trendMax={trendMax} stages={stages} stageH={barHeights(stages.map((x) => x.open), 6)} labels={labels} />;
+}
+
+/** Answers, and the projects with a result. Neither: nothing. */
+function Answers({ data }: { data: DashboardData }) {
+  const { S, flag } = useWorkspace();
+  const list = ANSWERS.map(([id, key]) => ({ id, key, n: data.answers[id] }));
+  const total = list.reduce((a, x) => a + x.n, 0);
+  const projects = flag("projects") ? S.projects.filter((p) => p.verdict !== null).slice(0, 8) : [];
+  if (total === 0 && projects.length === 0) return null;
+  return <AnswersFold answerList={list} answerTotal={total} answerPct={shares(list.map((x) => x.n))} projects={projects} />;
+}
+
 export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitId: servedUnit }: {
   data: DashboardData | null; slug: string | null; kind: Kind; unitId: string | null;
 }) {
-  const { S, flag, tenant } = useWorkspace();
+  const { tenant } = useWorkspace();
   const { showToast } = useShell();
   const t = useT();
   const locale = useLocale();
@@ -57,39 +88,17 @@ export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitI
 
   const canBaseline = served !== null && slug !== null;
   const labels = trendLabels(data.trend, t);
+  const nothing = data.scopeHidden || data.caseCount === 0;
 
   // ── tiles: only those with a number above 0 (lib/utils/quiet.ts); a 0 against a baseline that was not 0 is the result, so it stays ──
   const tileSays = (x: (typeof data.tiles)[number] | undefined) => !!x && (shows(x.value) || (x.value === 0 && shows(x.baseline)));
   const shownTiles = tiles.filter((v, i) => !v.hidden && tileSays(data.tiles[i]));
 
-  // ── trend: months before the first case are left out ──
-  const first = data.trend.findIndex((m) => m.raised + m.answered + m.onTime > 0);
-  const trend = first < 0 ? [] : data.trend.slice(first).map((m, j) => ({ ...m, at: first + j }));
-  const trendMax = Math.max(1, ...trend.map((m) => Math.max(m.raised, m.answered, m.onTime)));
-
-  // ── stages, answers: only the ones with a count ──
-  const stages = data.stages.filter((x) => x.open > 0);
-  const stageH = barHeights(stages.map((x) => x.open), 6);
-  const answerList = ANSWERS.map(([id, key]) => ({ id, key, n: data.answers[id] }));
-  const answerTotal = answerList.reduce((a, x) => a + x.n, 0);
-  const answerPct = shares(answerList.map((x) => x.n));
-
-  const projects = flag("projects") ? S.projects.filter((p) => p.verdict !== null).slice(0, 8) : [];
   const sel: TileView | undefined = open ? shownTiles.find((x) => x.id === open) : undefined;
-  const nothing = data.scopeHidden || data.caseCount === 0;
   // "Saved per year" leads the tiles whenever a confirmed result saved a euro, also in a period without new cases.
   const savedOpen = open === "saved" && data.saved !== null;
   const lead = data.saved ? 1 : 0;
   const tileCount = (nothing ? 0 : shownTiles.length) + lead;
-
-  // A tile is its value and its change; what it is measured against opens with it.
-  const tileCard = (v: TileView, i: number) => (
-    <button key={v.id} type="button" className={s.tile} data-accent={v.id} onClick={() => setOpen(v.id)} data-testid={`dashboard-tile-${v.id}`} style={{ animationDelay: 40 + i * 50 + "ms" }}>
-      <span className={s.tileLabel}><span className={s.tileDot} aria-hidden="true" />{v.label}</span>
-      <BigValue text={v.value} />
-      {v.delta && <span className={s.delta} data-tone={v.tone ?? undefined}>{v.delta}</span>}
-    </button>
-  );
 
   return (
     <div className={s.root} data-testid="dashboard-board">
@@ -104,7 +113,7 @@ export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitI
         {tileCount > 0 && (
           <div className={s.tiles} data-count={tileCount}>
             {data.saved && <SavedTile saved={data.saved} onOpen={() => setOpen("saved")} delay={40} />}
-            {!nothing && shownTiles.map((v, i) => tileCard(v, i + lead))}
+            {!nothing && shownTiles.map((v, i) => <Tile key={v.id} v={v} i={i + lead} onOpen={() => setOpen(v.id)} />)}
           </div>
         )}
 
@@ -113,11 +122,11 @@ export function DashboardBoard({ data: fromServer, slug, kind: servedKind, unitI
         {sel && <TileOverlay sel={sel} data={data} labels={labels} onClose={() => setOpen(null)} />}
 
         <div className={s.sections}>
-          {!nothing && (trend.length > 0 || stages.length > 0) && <TrendFold trend={trend} trendMax={trendMax} stages={stages} stageH={stageH} labels={labels} />}
-
-          {!nothing && (answerTotal > 0 || projects.length > 0) && <AnswersFold answerList={answerList} answerTotal={answerTotal} answerPct={answerPct} projects={projects} />}
-
-          {!nothing && <BreakdownCard units={data.units} roles={data.roles} view={view} onView={setView} demoClock={data.demoClock} />}
+          {!nothing && <>
+            <Trend data={data} labels={labels} />
+            <Answers data={data} />
+            <BreakdownCard units={data.units} roles={data.roles} view={view} onView={setView} demoClock={data.demoClock} />
+          </>}
 
           {/* The load of the desks: the rows the viewer may see - an admin every desk, the seat above its desk - drawn only while a desk is loaded. */}
           <DeskLoadCard />

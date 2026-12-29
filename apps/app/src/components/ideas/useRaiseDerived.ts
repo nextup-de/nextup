@@ -12,9 +12,9 @@ import { answeredOf, gapsOf, ideaNow, openCount, splitIdea, topicsOf, type Topic
 import { MIN_EXCHANGES } from "./raisePage";
 import type { RaiseState } from "./useRaiseState";
 
-export function useRaiseDerived(st: RaiseState) {
-  const { script, locale, seed, S, story, studio, preview, draft, live, sending, who, slot, files, startAff, topics, busy, startText, evalOn } = st;
-  const key = slot;
+/** The open idea: its conversation, what it says now and what NextUp reads in it. */
+function useOpenIdea(st: RaiseState) {
+  const { script, locale, seed, S, story, studio, preview, draft, live, sending, slot: key, files, startAff } = st;
   const extras = preview.extras(key);
   const myFiles = useMemo(() => files[key] ?? [], [files, key]);
   const turns = useMemo(() => draft?.turns ?? [], [draft]);
@@ -38,6 +38,14 @@ export function useRaiseDerived(st: RaiseState) {
   const benchCtx = useMemo(() => ideaContext(seed.routes, seed.goals, S.cases, seed.spend), [seed.routes, seed.goals, seed.spend, S.cases]);
   // The scores come from the studio in the default language; in another one they are read again from the conversation.
   const parts = locale === DEFAULT_LOCALE || !turns.length ? storedParts : benchmark({ text: idea.text, affected, attachments: myFiles.length }, benchCtx, locale).parts;
+  return { key, extras, myFiles, turns, idea, affected, reading, overall, published, firstIdx, current, edit, shown, scriptAt, benchCtx, parts };
+}
+type OpenIdea = ReturnType<typeof useOpenIdea>;
+
+/** What is still open on the idea, and whether it may be published. */
+function useRail(st: RaiseState, o: OpenIdea) {
+  const { locale, story, preview, draft, sending, slot, topics, busy } = st;
+  const { myFiles, turns, affected, reading, published, firstIdx, scriptAt, benchCtx, parts } = o;
   const myTopics = topics[slot] ?? (firstIdx >= 0 ? topicsOf(benchmark({ text: turns[firstIdx].text, affected: [], attachments: 0 }, benchCtx, locale).parts, locale) : []);
   // Each answer since the idea, with the benchmark as it stood just before it: answeredOf replays them, so a
   // topic is checked off once the author has answered it, in their own words, even where the benchmark cannot tell.
@@ -60,6 +68,14 @@ export function useRaiseDerived(st: RaiseState) {
     : turns.some((t) => t.role === "assistant") && (openCount(gaps) === 0 || (reading !== null && said >= MIN_EXCHANGES) || atLimit);
   const stillOpen = atLimit && !published ? gaps.filter((g) => g.status === "open" || g.status === "active").map((g) => g.label) : [];
   const canFinalize = turns.length > 0 && !busy && !sending && (railDone || published);
+  return { myTopics, rounds, gaps, said, scripted, railDone, stillOpen, canFinalize };
+}
+
+export function useRaiseDerived(st: RaiseState) {
+  const { seed, S, studio, draft, sending, who, startText, evalOn } = st;
+  const open = useOpenIdea(st);
+  const rail = useRail(st, open);
+  const { idea, affected, myFiles, reading } = open;
 
   // The first reply is ready, or failed: the orb under the first message goes.
   const replied = !!draft?.turns.some((t) => t.role === "assistant") || !!sending?.reply || !!studio.error;
@@ -76,8 +92,5 @@ export function useRaiseDerived(st: RaiseState) {
     return closest(idea.text, S.cases.filter((c) => c.open && c.id !== draft?.caseId), (c) => c.title);
   }, [idea.text, S.cases, draft?.caseId]);
 
-  return {
-    key, extras, myFiles, turns, idea, affected, reading, overall, published, firstIdx, current, edit, shown, scriptAt, benchCtx, parts,
-    myTopics, rounds, gaps, said, scripted, railDone, stillOpen, canFinalize, evaluating, ev, similar,
-  };
+  return { ...open, ...rail, evaluating, ev, similar };
 }
