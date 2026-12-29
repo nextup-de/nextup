@@ -38,7 +38,7 @@ async function tallies(companyId: string, userId: string, except: readonly strin
       SELECT count(*)::int AS n, sum(extract(epoch FROM "updatedAt") * 1000)::bigint::text AS mark FROM "CaseView"
       WHERE "companyId" = ${companyId} AND "accessKeys" && ${keys}::text[]${but(Prisma.sql`"caseId"`)}`,
     db.$queryRaw<Tally[]>(Prisma.sql`${draftTally(companyId, keys)}${but(Prisma.sql`e."targetId"`)}`),
-    // Before the first projection everybody gets the whole log (loadLogFor), so the mark covers all of it too.
+    // No row yet (a new company, or its first rows failed): loadLogFor writes them when it is asked, so any event is a reason to ask.
     shipped === 0
       ? db.$queryRaw<Tally[]>`SELECT count(*)::int AS n, max("seq")::text AS mark FROM "CaseEvent" WHERE "companyId" = ${companyId}`
       : db.$queryRaw<Tally[]>`
