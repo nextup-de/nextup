@@ -124,18 +124,17 @@ async function planCompany(company: { id: string; slug: string; stage: string; d
   const calendar = await loadCalendar(company.id);
   const day = companyDay(company, calendar, now);
   const drafts: (Prisma.OutboxMessageCreateManyInput)[] = [];
-  const named = await relabelRows(company.id, rows);
+  const log = logFromRows(await relabelRows(company.id, rows), day);
   const numbered = await numbersFor(company.id, seed, rows);
   let failure: string | null = null;
   const planned = new Set(batch.map((r) => r.id));
   for (let i = 0; i < rows.length; i++) {
     if (!planned.has(rows[i].id)) continue;
-    const log = logFromRows(named.slice(0, i + 1), day);
     const ev: CaseEvent = log.events[i];
     // Musterwerk's simulated day (server/scheduler/life.ts) stays inside the app: the in-app copy only, no mail, no Teams.
     const inAppOnly = rows[i].source === LIFE_SOURCE;
     try {
-      const planCtx: PlanCtx = { ...ctx, state: numbered(reduce(seed, log)) };
+      const planCtx: PlanCtx = { ...ctx, state: numbered(reduce(seed, { ...log, events: log.events.slice(0, i + 1) })) };
       // The in-app copy never leaves: written as sent, now.
       for (const d of planNotices(ev, planCtx)) if (!inAppOnly || d.channel === "inapp") drafts.push({ ...d, companyId: company.id, ...(d.status === "sent" ? { sentAt: now } : {}) });
     } catch (e) {
