@@ -1064,11 +1064,6 @@
       "count": 5
     }
   },
-  "src/components/projects/ProjectCard.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
   "src/components/projects/ProjectHeader.tsx": {
     "max-len": {
       "count": 2
