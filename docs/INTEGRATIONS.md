@@ -54,7 +54,9 @@ POST /api/[company]/events                    n8n appends; actor = "system:n8n"
   company A sent with company B's token is a 403, and that is a test.
 - **POST is allow-listed.** A system actor may append `case.handed`, `route.proposed`,
   `case.commented` - nothing that decides (`case.decided` stays human). Each carries an
-  idempotency key; a replay is a 200 with no new row.
+  idempotency key; a replay is a 200 with no new row. The case must exist, a hand-over names a desk of the company, and
+  every field has its form (409 otherwise). A case whose raiser chose who sees it, and its project, answer like something
+  that is not there, as in GET.
 - **For projects, five events and no more** (`SYSTEM_EVENT_TYPES`): `project.step.added`,
   `project.step.moved`, `project.step.edited` (the step's text only), `project.linked`,
   `project.commented`, so a connector can mirror the board (Jira). Never the start, done,

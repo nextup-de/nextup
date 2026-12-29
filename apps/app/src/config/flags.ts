@@ -73,16 +73,6 @@ export const FLAGS = {
     added: "2026-11-13",
     removeBy: "2027-06-30",
   },
-  // components/projects/overview: Paper "Overview · final + interactions"
-  // On for every stage since 17 Nov 2026 (Kevin: the list staging shows is the right one, Musterwerk showed the old grouped one).
-  // Next: delete this entry, the `if` in ProjectsHub and the old grouped list.
-  overviewList: {
-    description: "The Projects tab as one Overview list of projects, list or grid, with pills and search. Off: the old list grouped by stage",
-    owner: "Sam",
-    defaults: { demo: true, sandbox: true, pilot: true, live: true },
-    added: "2026-11-16",
-    removeBy: "2027-01-31",
-  },
   // components/projects/ai: Paper "Project · AI side chat" v2
   projectAi: {
     description: "A project's pages get the NextUp AI side chat: a tab on the right edge that opens a chat column. Off: no tab",
