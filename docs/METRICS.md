@@ -148,8 +148,7 @@ A public claim describes only what runs on main for a non-demo company. Checked 
 - `docs/plans/2026-11-02_pilot-pages/04-everyday-app.md`, `10-existing-pages.md`: corrected (D24), see the PR.
 - `docs/ASSISTANT.md`, `IDEAS.md`, `SHOP_FLOOR.md`, `COMPANY_KNOWLEDGE.md`: their "counts only, no per-person view" statements are
   true of the code MET covers; not changed.
-- `docs/IDENTITY.md` (ownership table lists `people/[name]/page.tsx`) and `docs/SECURITY.md` (history of the old name route)
-  describe the old route as a to-do or a past finding, not a current claim; not in MET-Z1's ownership, left as is.
+- `docs/SECURITY.md` (history of the old name route) describes the old route as a past finding, not a current claim; left as is.
 - Landing copy: the marketing site is its own repo (`nextup-landing`, `src/app/page.tsx` only redirects to the login), so
   its claims are not checked here. Someone with that repo should check them against this page.
 - `docs/plans/2026-11-02_defensible-offer*.md` and spec `11-defensible-offer-pages.md`: not on main in the form MET

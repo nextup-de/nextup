@@ -8,7 +8,7 @@
 //
 // The stack keeps only hashes of login codes, so "show me the codes" is always "issue new ones".
 // A company in any other stage (sandbox, pilot, live: real people) never asks and never sends -
-// its codes exist only as hashes in its own database (apps/app/src/features/admin/stages.ts,
+// its codes exist only as hashes in its own database (apps/app/src/config/stages.ts,
 // policyFor(stage).shareDemoCodes). Admin refuses them as well, for a company it does not hold as a
 // demo, and when it did not ask.
 //

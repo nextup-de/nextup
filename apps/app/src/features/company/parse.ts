@@ -24,13 +24,17 @@ const ARRAY_KEYS = [
   "leaders",
   "routes",
   "cases",
-  "waitingOn",
   "buddies",
-  "stall",
 ] as const;
 
-const OBJECT_KEYS = ["ledger", "metrics", "views"] as const;
 const NUMBER_KEYS = ["promiseDays", "outcomeDays"] as const;
+
+/**
+ * What every seed stored before 29 Dec 2026 also carries and nothing reads: titles and made-up figures of a page that is gone.
+ * Left behind on reading. Written on as empty, because the release before this one refuses a seed without them: a rollback must
+ * still open every company. To be dropped from toSeedJson() once no such release can come back.
+ */
+const NO_LONGER_READ = { waitingOn: [], stall: [], ledger: {}, metrics: {}, views: {} };
 
 export class SeedShapeError extends Error {
   constructor(what: string) {
@@ -52,13 +56,11 @@ export function parseSeed(value: unknown): Seed {
   for (const key of ARRAY_KEYS) {
     if (!Array.isArray(v[key])) throw new SeedShapeError(`${key} is not an array`);
   }
-  for (const key of OBJECT_KEYS) {
-    if (typeof v[key] !== "object" || v[key] === null) throw new SeedShapeError(`${key} is missing`);
-  }
 
   // Shape verified; the nested rows came from a Seed that already typechecked when it was written.
   // A stored `seats` is ignored too. Old blobs have neither goals nor spend (both come from the tables).
-  return { ...(value as Seed), seats: [], goals: Array.isArray(v.goals) ? (v.goals as Seed["goals"]) : [], spend: (v.spend as Seed["spend"] | undefined) ?? null, clock: DEMO_CLOCK };
+  const read = Object.fromEntries(Object.entries(v).filter(([key]) => !(key in NO_LONGER_READ))) as Seed;
+  return { ...read, seats: [], goals: Array.isArray(v.goals) ? (v.goals as Seed["goals"]) : [], spend: (v.spend as Seed["spend"] | undefined) ?? null, clock: DEMO_CLOCK };
 }
 
 /** True when `value` is a usable Seed. For callers that want to fall back rather than throw. */
@@ -74,7 +76,7 @@ export function isSeed(value: unknown): value is Seed {
 /** A Seed as it goes into Postgres. JSON.stringify drops undefined optionals, which is fine - the
  *  reducer treats a missing optional and an undefined one identically. */
 export function toSeedJson(seed: Seed): unknown {
-  return JSON.parse(JSON.stringify(seed));
+  return JSON.parse(JSON.stringify({ ...seed, ...NO_LONGER_READ }));
 }
 
 /** What a company stores of a seed: the seed with its structure, goals and spend rule removed; those live in the tables. */
