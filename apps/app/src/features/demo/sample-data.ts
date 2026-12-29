@@ -13,7 +13,7 @@ import { projectFolder } from "@/features/files/link";
 import type { ZiRow } from "@/features/metrics/types";
 import type { ReducedProject, SeedProject } from "@/features/projects/types";
 import { DEMO_FOLDER } from "./files-demo";
-import type { Buddy, Dept, Idea, Initiative, Ledger, Metrics, OrgPerson, Outcome, Problem, Route, Seed, SeedCase, SeedGoal, SeedRole, SpendRule, Stall, WaitingOn } from "@/features/company/types";
+import type { Buddy, Dept, Idea, Initiative, OrgPerson, Outcome, Problem, Route, Seed, SeedCase, SeedGoal, SeedRole, SpendRule } from "@/features/company/types";
 
 /**
  * The folder job for what lives in this browser. Every real project links its idea's SharePoint folder at the yes
@@ -126,40 +126,6 @@ const OUTCOMES: Outcome[] = [
   { title: "Standby for welding robots, trial cell", promised: "−8 % energy in the cell", actual: "−8 % energy in the cell", verdict: "As promised" },
 ];
 
-const WAITING_ON: WaitingOn[] = [
-  { title: "Line-stop alerts for Tier-1 suppliers", owner: "P. Neumann", dept: "Purchasing", age: 7, promised: 5 },
-  { title: "Flashing slots for test vehicles", owner: "E. Wagner", dept: "Vehicle Engineering", age: 4, promised: 5 },
-  { title: "Scanner profile for the torque tools", owner: "C. Vogt", dept: "IT & Digital", age: 2, promised: 5 },
-];
-
-const STALL: Stall[] = [
-  { reason: "Wrong department", days: 14, share: 0.41, note: "it went up the line instead of across to Logistics or Quality" },
-  { reason: "Not responsible", days: 9, share: 0.26, note: "two shifts share the station, and neither owns the fault" },
-  { reason: "No time → returned", days: 7, share: 0.21, note: "bounced back during the model-year changeover" },
-  { reason: "Is it important", days: 4, share: 0.12, note: "the receiver could not rank it against the line target" },
-];
-
-const LEDGER: Ledger = {
-  firstAnswer: "31 h", firstAnswerWas: "was 8 d", withinPromise: "81%", withinPromiseWas: "was 34%",
-  escalated: 3, handedOver: 5, overrides: "2 of 18", overridesNote: "proposed owners were overruled, so the routing is right 9 times in 10",
-};
-
-const METRICS: Metrics = {
-  discovery: { round: 1, interviewed: 240, note: "Paint shop and night shifts still under half" },
-  signals: 86,
-  ideaToDecision: { now: "5d", was: "was 14d", spark: [0.95, 1, 0.85, 0.7, 0.5, 0.4, 0.35] },
-  valueBooked: { now: "€1.3M", delta: "+€610k", was: "was €690k", sub: "€820k of it recurring", spark: [0.2, 0.25, 0.3, 0.45, 0.6, 0.8, 1] },
-  waitingDaysSaved: { now: "94 d", spark: [0.1, 0.2, 0.3, 0.5, 0.6, 0.8, 1] },
-  shippedWas: "was 1", shippedSpark: [0.2, 0.25, 0.3, 0.5, 0.7, 0.85, 1],
-  noOwnerWas: "was 3", noOwnerSpark: [0.7, 0.65, 0.6, 0.5, 0.4, 0.35, 0.3],
-  contributing: { now: "86", was: "was 31", spark: [0.2, 0.3, 0.35, 0.45, 0.6, 0.8, 1] },
-  stoppedEarly: 1,
-  nextCall: "Thursday 14:00 · 25 min",
-  answered: { replied: "77 of 86", median: "3d", credited: 41 },
-  you: { medianWait: "3 d" },
-  lead: { medianAnswer: "2 d", withinPromise: "9 / 11" },
-};
-
 const zi = (unitId: string | null, label: string, depth: number, headcount: number, participationPct: number, ideasPer100: number, implementationPct: number, medianDaysToDecision: number, savingsEur: number, energyKwh: number, co2Kg: number, premiumsEur: number): ZiRow => ({
   unitId, label, depth, headcount, participationPct, ideasPer100, implementationPct, medianDaysToDecision, savingsEur, energyKwh, co2Kg, premiumsEur, hidden: false,
 });
@@ -209,9 +175,9 @@ export function withSampleData(base: Seed, viewer: SampleViewer, today: number):
 
   return {
     ...base,
-    depts: DEPTS, people, problems: PROBLEMS, ideas, initiatives, outcomes: OUTCOMES, cases, waitingOn: WAITING_ON, buddies: BUDDIES,
+    depts: DEPTS, people, problems: PROBLEMS, ideas, initiatives, outcomes: OUTCOMES, cases, buddies: BUDDIES,
     projects: projects.map((p) => ({ ...p, seedEvents: [...(p.seedEvents ?? []), folder(p.openedDay - today)] })),
-    stall: STALL, ledger: LEDGER, metrics: METRICS, goals: GOALS, spend: base.spend ?? SPEND, briefs: undefined,
+    goals: GOALS, spend: base.spend ?? SPEND, briefs: undefined,
     seats: [...base.seats, ...seats], roles: [...(base.roles ?? []), ...ROLES], routes: [...base.routes, ...routes],
     leaders: [...new Set([...base.leaders, desk])],
   };

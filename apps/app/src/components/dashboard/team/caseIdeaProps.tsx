@@ -1,12 +1,12 @@
 "use client";
 // The open case's idea half on the dashboard (DashboardView -> OverviewIdea): its brief, steps, wait, files and
 // versions as props, and its edits going out as the next version.
+import { madeUpProfiles } from "@/components/workspace/samples";
 import type { Act, Look, Shell } from "@/components/workspace/types";
 import type { T } from "@/i18n";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { overviewSteps, raisedWith, type DashRow } from "@/features/cases/rows";
 import { onDeskOf, rescoresOn } from "@/features/cases/selectors";
-import { demoProfiles } from "@/features/demo/profiles";
 import { extOf } from "@/features/ideas/brief";
 import { briefForCase } from "@/features/ideas/case-brief";
 import type { DeskLabel } from "@/features/overview/rows";
@@ -34,7 +34,7 @@ export function caseIdeaProps({ look, act, showToast, t, c, row, desk, inPage, m
   const { seed, log, tenant, me, f, flag } = look;
   const isMe = (userId: string | null | undefined) => me.userId !== null && userId === me.userId;
   const P = seed.promiseDays;
-  const briefCtx = { people: seed.people, depts: seed.depts, ideas: seed.ideas, profileOf: demoProfiles(tenant), t };
+  const briefCtx = { people: seed.people, depts: seed.depts, ideas: seed.ideas, profileOf: madeUpProfiles(look), t };
   const raised = raisedWith(c);
   const added = rescoresOn(log, c.id);
   // The written brief when there is one: the static demo's, or what the raise page saved when it was published here.

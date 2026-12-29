@@ -12,7 +12,7 @@ type Props = { base: string; page: number; pageSize: number; filters: DecisionFi
 export function SampleDecisions({ base, page, pageSize, filters, projectsOn, children }: Props) {
   const look = useLook();
   const t = useT();
-  if (!look.sampleData) return <>{children}</>;
+  if (!look.sampleData || !look.samples) return <>{children}</>;
   const all = look.samples.decisionLines(look.D.cases.filter((c) => canOpen(look, c)), look.S, look.seed.roles ?? [], filters, look.f);
   const lines = all.slice((page - 1) * pageSize, page * pageSize);
   const filtered = filters.period !== "all" || filters.answer !== "" || filters.project !== "" || filters.q !== "";

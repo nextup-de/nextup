@@ -59,7 +59,7 @@ default for that key (`DEFAULT_RULES`):
 | `posting` | `{ as: "handle" \| "name" }`: who a member's idea is preselected as on the last look (decision Q1.7) | `handle` |
 
 **What `seedJson` still holds:** demo content only - problems, ideas, initiatives, outcomes,
-cases, waitingOn, stall, ledger, metrics, views, briefs, projects, personas, leaders, buddies.
+cases, briefs, projects, personas, leaders, buddies.
 
 ### Layer 2: documents (next)
 
