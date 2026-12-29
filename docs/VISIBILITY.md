@@ -87,7 +87,9 @@ applies to everyone, managers too. An older case the viewer may open is loaded o
 
 ## Rebuilding the projections
 
-`CaseView` rows follow every append. After a release that changes the rule, an org change (seats, roles) or to give old
+`CaseView` rows follow every append, one writer per case at a time. A write that fails is tried again and then once a minute
+(`lib/db/projections/refresh.ts`); once after a start and then daily every row is compared with the log
+(`server/projection-repair.ts`). A company without any row gets them built before the first answer. After a release that changes the rule, an org change (seats, roles) or to give old
 custom raises their audience by id, rebuild them all (apps/app, reads `.env.local` or the environment):
 
 ```bash

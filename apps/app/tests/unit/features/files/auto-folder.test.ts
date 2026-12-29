@@ -61,8 +61,8 @@ describe("folderName", () => {
 });
 
 describe("folderTasks", () => {
-  const idea = (id: string, folder: string | null = null, more: { withdrawn?: unknown; merged?: unknown } = {}) =>
-    ({ id, title: "Idea " + id, folder, withdrawn: more.withdrawn ?? null, merged: more.merged ?? null });
+  const idea = (id: string, folder: string | null = null, more: { withdrawn?: unknown; merged?: unknown; visibility?: "private" | "custom" | "everyone" } = {}) =>
+    ({ id, title: "Idea " + id, folder, withdrawn: more.withdrawn ?? null, merged: more.merged ?? null, history: [ev("case.raised", "L. Brandt", "u_lb", { visibility: more.visibility })] });
   const project = (id: string, sources: string[], links: { system: string; url: string; key: string; stepId: string | null; day: number }[] = []) =>
     ({ id, title: "Project " + id, sources, links });
 
@@ -74,6 +74,12 @@ describe("folderTasks", () => {
   it("leaves out withdrawn and merged ideas", () => {
     const state = { cases: [idea("c1", null, { withdrawn: { day: 1 } }), idea("c2", null, { merged: { into: "c3" } })], projects: [] };
     expect(folderTasks(state, ["c1", "c2"], [])).toEqual([]);
+  });
+
+  it("makes none for an idea whose raiser chose who sees it, nor for a project it is part of", () => {
+    const cases = [idea("c1", null, { visibility: "private" }), idea("c2", null, { visibility: "custom" }), idea("c3", null, { visibility: "everyone" })];
+    const projects = [project("p1", ["c1"]), project("p2", ["c3", "c2"])];
+    expect(folderTasks({ cases, projects }, ["c1", "c2", "c3"], ["p1", "p2"])).toEqual([{ kind: "idea", caseId: "c3", title: "Idea c3" }]);
   });
 
   it("links a project to its idea's folder", () => {

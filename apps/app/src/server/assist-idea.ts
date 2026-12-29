@@ -10,9 +10,8 @@ export async function ideaBriefFor(slug: string, viewer: LogViewer & { companyId
     const seed = await loadSeed(slug);
     if (!seed) return null;
     const { log, caseIds, projectIds } = await loadLogFor(viewer.companyId, viewer, new Date(), seed);
-    // Projected companies list what this viewer may open; an unprojected one shows its whole log to every member.
-    if (caseIds && !caseIds.includes(caseId)) return null;
-    const state = reduce(caseIds && projectIds ? seedForViewer(seed, caseIds, projectIds) : seed, log);
+    if (!caseIds.includes(caseId)) return null;
+    const state = reduce(seedForViewer(seed, caseIds, projectIds), log);
     const c = state.cases.find((x) => x.id === caseId);
     return c ? ideaBrief(c) : null;
   } catch (err) {
