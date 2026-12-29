@@ -1,5 +1,5 @@
 "use client";
-// The Overview tab of Projects (/projects): every project this person may see, grouped by where it stands. Projects only:
+// The Overview tab of Projects (/projects): every project this person may see, as one list (Paper "Overview · final + interactions"). Projects only:
 // ideas are raised and followed in the Ideas tab and decided in the Inbox (Kevin and Sam, 16 Nov 2026). A project draft
 // that an approved idea became is a project and shows here.
 // The old addresses of the ideas table, /overview and /idea?id=, still open the table and the idea in it (notices and
@@ -13,7 +13,6 @@ import { visibleProjectsFor } from "@/features/projects/views";
 import { listedProject, projectItem } from "@/features/overview/items";
 import { OverviewList } from "./overview/OverviewList";
 import { useT } from "@/i18n/client";
-import { ProjectsList } from "./ProjectsView";
 import { idViewerOf } from "@/components/workspace/viewer";
 import styles from "./Projects.module.css";
 
@@ -42,31 +41,12 @@ export function ProjectsHub({ tab, linkCases = false, raiserInactive = false }: 
     );
   }
 
-  const projects = visibleProjectsFor(S, idViewerOf(viewer), demo);
-  if (tab === "projects" && flag("overviewList")) {
-    // The Overview list (Paper "Overview · final + interactions"), projects only: ideas live in the Inbox and the Ideas tab,
-    // never under Projects (Kevin, 16 Nov 2026).
-    const items = projects.filter(listedProject).map((p) => projectItem(p, S.day, viewer.actorUserId));
-    return (
-      <div className={styles.hub} data-wide="true">
-        <h1 className="nh-sr">{t("projects.pageTitle")}</h1>
-        <section className={styles.hubProjects} aria-label={t("projects.ovTitle")}><OverviewList items={items} /></section>
-      </div>
-    );
-  }
+  // Projects only: ideas live in the Inbox and the Ideas tab, never under Projects (Kevin, 16 Nov 2026).
+  const items = visibleProjectsFor(S, idViewerOf(viewer), demo).filter(listedProject).map((p) => projectItem(p, S.day, viewer.actorUserId));
   return (
     <div className={styles.hub} data-wide="true">
       <h1 className="nh-sr">{t("projects.pageTitle")}</h1>
-      <section className={styles.hubProjects} aria-label={t("projects.pageTitle")}>
-        {projects.length > 0 ? (
-          <ProjectsList list={projects} userId={viewer.actorUserId} />
-        ) : (
-          <div className={styles.empty}>
-            <div className={styles.emptyTitle}>{t("projects.hubEmptyTitle")}</div>
-            <div className={styles.emptySub}>{t("projects.hubEmptySub")}</div>
-          </div>
-        )}
-      </section>
+      <section className={styles.hubProjects} aria-label={t("projects.ovTitle")}><OverviewList items={items} /></section>
     </div>
   );
 }

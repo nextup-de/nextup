@@ -18,7 +18,6 @@ import styles from "./Projects.module.css";
 
 export { VerdictChip } from "./VerdictChip";
 export { DueBadge } from "./DueBadge";
-export { ProjectCard } from "./ProjectCard";
 
 /** The people on a team that have a user id: only those can be named by id (owner, hand-over). */
 export const withIds = (team: { userId: string | null; name: string }[]): Person[] =>
