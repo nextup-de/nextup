@@ -26,7 +26,7 @@ export function KpisView({ slug, initial }: { slug: string; initial: KpisData })
   const { showToast } = useShell();
   const [served, setData] = useState<KpisData>(initial);
   // The Demo data switch: sample figures, in this browser only.
-  const data: KpisData = sampleData ? { ...served, available: true, zi: samples.kpis, projectsOn: true, baselineSource: "counted", fromDate: null, toDate: null } : served;
+  const data: KpisData = sampleData && samples ? { ...served, available: true, zi: samples.kpis, projectsOn: true, baselineSource: "counted", fromDate: null, toDate: null } : served;
   const [error, setError] = useState<"load" | "export" | null>(null);
   const [pending, start] = useTransition();
   const view = kpiView(data.zi, t, data.projectsOn, locale);

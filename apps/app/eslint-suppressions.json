@@ -57,11 +57,6 @@
       "count": 1
     }
   },
-  "src/app/api/[company]/changes/route.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/app/api/[company]/ideas/turn/route.ts": {
     "complexity": {
       "count": 1
@@ -615,11 +610,6 @@
     },
     "max-len": {
       "count": 10
-    }
-  },
-  "src/components/demo/useRaiseDemo.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/components/files/IdeaFilesView.tsx": {

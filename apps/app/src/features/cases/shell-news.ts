@@ -20,6 +20,8 @@ type Changes = {
 export type ShellNews = Changes & { base: string; mark: string };
 /** What a browser says it has: the mark its log came with (lib/db/viewer-changes.ts), and the one of everything else in the shell. */
 export type ShellHeld = { mark: string; stamp: string };
+/** What an open tab compares: the same, and `page`, which covers what the page shows beside log and shell too (server/shell-data.ts pageStampFor). */
+export type PageHeld = ShellHeld & { page: string };
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
