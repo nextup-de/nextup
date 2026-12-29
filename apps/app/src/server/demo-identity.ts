@@ -2,6 +2,7 @@
 // and the stored seed's cases, history, projects and personas to seat and user ids. The label
 // matching is features/company/by-label.ts; this file only reads and writes rows.
 // Every query names the company at the top level, so the tenant guard sees it.
+import { isDeepStrictEqual } from "node:util";
 import { bindDemoIds } from "@/features/demo/identity";
 import { userByLabel, type LabelUser } from "@/features/company/by-label";
 import { contentOnly, isSeed, parseSeed, toSeedJson } from "@/features/company/parse";
@@ -33,7 +34,8 @@ export async function bindDemoCompany(companyId: string): Promise<{ seatsLinked:
   const row = await db.company.findUnique({ where: { id: companyId }, select: { seedJson: true } });
   if (!row || !isSeed(row.seedJson)) return { seatsLinked, seedBound: false };
   const bound = toSeedJson(contentOnly(bindDemoIds(parseSeed(row.seedJson), linked, users)));
-  const seedBound = JSON.stringify(bound) !== JSON.stringify(row.seedJson);
+  // By content: Postgres keeps the keys of a JSON column in an order of its own.
+  const seedBound = !isDeepStrictEqual(bound, row.seedJson);
   if (seedBound) await db.company.update({ where: { id: companyId }, data: { seedJson: bound as object } });
   return { seatsLinked, seedBound };
 }
