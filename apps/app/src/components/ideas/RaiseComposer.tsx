@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
-import { Icon, Mic, Solid } from "./raiseIcons";
+import { Icon, Mic } from "./raiseIcons";
 import { PersonButton } from "./RaisePerson";
 import { useDictation, type DictationProblem } from "./useDictation";
 import s from "./Raise.module.css";

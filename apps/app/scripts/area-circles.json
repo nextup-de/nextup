@@ -30,19 +30,9 @@
       "overload",
       "projects"
     ],
-    "demo": [
-      "ideas",
-      "knowledge"
-    ],
-    "ideas": [
-      "demo"
-    ],
     "integrations": [
       "cases",
       "projects"
-    ],
-    "knowledge": [
-      "ideas"
     ],
     "overload": [
       "approvals",
@@ -82,7 +72,6 @@
     ],
     "ideas": [
       "dashboard",
-      "demo",
       "projects",
       "shell",
       "workspace"

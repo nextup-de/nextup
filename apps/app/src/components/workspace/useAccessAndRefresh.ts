@@ -4,9 +4,9 @@
 import { useEffect, useRef } from "react";
 import type { useRouter } from "next/navigation";
 import { canAccess, ROLE_HOME, type Role } from "@/config/roles";
-import { hasOwnData } from "./ownData";
+import { changesUnseen, hasOwnData } from "./ownData";
 import type { Tab } from "./useCompanyLog";
-import { askForMark, changePoll, POLL_MS } from "./pollForChanges";
+import { askForChanges, changePoll, POLL_MS } from "./pollForChanges";
 
 type Args = { ready: boolean; role: Role; appPath: string; router: ReturnType<typeof useRouter>; prefix: string; slug: string; serverMode: boolean; tab: Tab };
 
@@ -29,15 +29,22 @@ export function useAccessAndRefresh({ ready, role, appPath, router, prefix, slug
 
   // Server mode: pick up what other people did. Without this, two testers each see only their
   // own writes until they reload by hand - which is the whole thing this change exists to fix.
-  // Paused while the tab is hidden so a forgotten tab does not poll all afternoon.
-  // The page is loaded anew only when the server's mark is another one than this tab stands at (pollForChanges.ts).
+  // A hidden tab does nothing at all, so a forgotten one costs nothing; it asks at once when it is looked at again.
+  // The page is loaded anew only when it is no longer what the server would send (pollForChanges.ts).
+  const path = useRef(appPath);
+  useEffect(() => { path.current = appPath; }, [appPath]);
   useEffect(() => {
     if (!serverMode) return;
-    const poll = changePoll({ ask: () => askForMark(slug), shown: () => tab.held()?.mark, refresh: router_refresh, now: Date.now });
-    const tick = () => { if (document.visibilityState === "visible") void poll(); };
-    const timer = setInterval(tick, POLL_MS);
-    document.addEventListener("visibilitychange", tick);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+    const poll = changePoll({
+      ask: (all) => askForChanges(slug, all), shown: tab.held, readsMore: () => changesUnseen(path.current), refresh: router_refresh, now: Date.now,
+    });
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const rest = () => { clearInterval(timer); timer = undefined; };
+    const wake = () => { rest(); if (document.visibilityState === "visible") timer = setInterval(() => void poll(), POLL_MS); };
+    const turned = () => { wake(); if (document.visibilityState === "visible") void poll(); };
+    wake();
+    document.addEventListener("visibilitychange", turned);
+    return () => { rest(); document.removeEventListener("visibilitychange", turned); };
   }, [serverMode, slug, router_refresh, tab]);
 
   // Going back shows a page as it was read then. One with data of its own is read again when this tab has written since.
