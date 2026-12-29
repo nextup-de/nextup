@@ -16,7 +16,7 @@
 .none { font-size: var(--nh-fs-xs); color: var(--nh-mute); margin-top: var(--nh-sp-6); }
 
 .points { display: flex; flex-wrap: wrap; gap: var(--nh-sp-6); margin-top: var(--nh-sp-8); }
-.point { padding: var(--nh-sp-6) var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm, 999px); background: var(--nh-surface); color: var(--nh-ink); font-family: inherit; font-size: var(--nh-fs-xs); font-weight: 700; cursor: pointer; }
+.point { composes: chipButton from "../ui/shared.module.css"; }
 .point[data-on="true"] { border-color: var(--nh-brand); background: var(--nh-brand); color: var(--nh-on-brand); }
 .draft { white-space: pre-wrap; min-height: 132px; }
 

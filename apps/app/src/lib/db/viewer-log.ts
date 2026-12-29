@@ -18,10 +18,11 @@ import { loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { memo } from "./company-memo";
 import { companySeed } from "./companies";
-import { companyDay, loadLog, loadLogAround } from "./events";
+import { companyDay, loadLogAround } from "./events";
 import { loadSeats as readSeats } from "./holders";
 import { loadKnowledge as readKnowledge, loadMembers as readMembers } from "./knowledge";
 import { namedProject } from "./log-walk";
+import { rebuildProjections } from "./projections/case-view";
 import { caseView, visibleCaseIds, windowAmong, type CaseWindow } from "./projections/readers";
 import { relabelRows } from "./pseudonymise";
 
@@ -41,8 +42,8 @@ const loadMembers = cache(readMembers);
 
 export type LogViewer = { userId: string; role: Role };
 
-/** The log a browser gets, with the ids it was cut to; `caseIds`/`projectIds` are null when it is the full log (no CaseView rows). */
-export type ViewerLog = { log: EventLog; caseIds: string[] | null; projectIds: string[] | null };
+/** The log a browser gets, with the ids it was cut to. */
+export type ViewerLog = { log: EventLog; caseIds: string[]; projectIds: string[] };
 
 /** The keys this viewer opens cases with. */
 export async function keysOf(companyId: string, viewer: LogViewer): Promise<string[]> {
@@ -238,20 +239,28 @@ async function sentOf(companyId: string, viewer: LogViewer, caseIds: string[], s
   return { rows: await withRelationsCut(companyId, viewer, await cutDrafts(companyId, viewer, rows, seed, day), new Set(caseIds)), projectIds };
 }
 
+/** One build of a company's rows at a time in this process, whoever asks. */
+const building = new Map<string, Promise<unknown>>();
+
 /**
- * The log for one viewer. A company without CaseView rows (not projected yet) gets the
- * full log but for other people's conversations, so nothing disappears before the first rebuild. A caller that already holds the company seed passes it,
- * so the structure is not read twice in one request.
+ * A company with cases but without a single CaseView row (imported, restored, or its first rows failed): they are built before
+ * anybody is answered. When that fails the error goes to the caller: nobody gets the log uncut.
  */
-export async function loadLogFor(companyId: string, viewer: LogViewer, now: Date = new Date(), seed?: Seed): Promise<ViewerLog> {
+async function withRows(companyId: string, seed: Seed, now: Date): Promise<void> {
   const db = getDb();
-  const [shipped, day, keys] = await Promise.all([db.caseView.count({ where: { companyId } }), dayOf(companyId, now), keysOf(companyId, viewer)]);
-  if (shipped === 0) {
-    const whole = await loadLog(companyId, now);
-    return { log: { ...whole, events: whole.events.filter((e) => mayReceive(e, viewer.userId)) }, caseIds: null, projectIds: null };
-  }
+  if ((await db.caseView.count({ where: { companyId } })) > 0) return;
+  if (seed.cases.length === 0 && (await db.caseEvent.findFirst({ where: { companyId, type: "case.raised" }, select: { id: true } })) === null) return;
+  const run = building.get(companyId) ?? rebuildProjections(companyId, now).finally(() => building.delete(companyId));
+  building.set(companyId, run);
+  await run;
+}
+
+/** The log for one viewer. A caller that already holds the company seed passes it, so the structure is not read twice in one request. */
+export async function loadLogFor(companyId: string, viewer: LogViewer, now: Date = new Date(), seed?: Seed): Promise<ViewerLog> {
+  const known = seed ?? (await seedOf(companyId));
+  const [day, keys] = await Promise.all([dayOf(companyId, now), keysOf(companyId, viewer), withRows(companyId, known, now)]);
   const caseIds = await visibleCaseIds(companyId, keys, windowOn(day));
-  const { rows, projectIds } = await sentOf(companyId, viewer, caseIds, seed ?? (await seedOf(companyId)), day);
+  const { rows, projectIds } = await sentOf(companyId, viewer, caseIds, known, day);
   return { log: logFromRows(rows, day), caseIds, projectIds };
 }
 

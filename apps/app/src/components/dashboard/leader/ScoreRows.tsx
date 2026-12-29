@@ -2,7 +2,8 @@
 import type { IdeaBrief } from "@/features/ideas/brief";
 import styles from "./IdeaDetail.module.css";
 import { useT } from "@/i18n/client";
-import { Blocks } from "./Blocks";
+import { BriefBlocks } from "../shared/BriefBlocks";
+import { BRIEF } from "./briefStyles";
 import { Sources } from "./Sources";
 
 // The five scores, one row each: the number on a bar, the row opens its reasoning and sources.
@@ -20,7 +21,8 @@ export function ScoreRows({ scores, srcId }: { scores: IdeaBrief["scores"]; srcI
             </summary>
             <div className={styles.scoreBody}>
               <p className={styles.para}>{s.note}</p>
-              <Blocks blocks={s.blocks} srcId={srcId + "-" + i} />
+              <BriefBlocks blocks={s.blocks} srcId={srcId + "-" + i} barRow={styles.barRowWide} upTitle={t("leader.pullingUp")}
+                downTitle={t("leader.holdingBack")} c={BRIEF} />
               <Sources id={srcId + "-" + i} list={s.sources} />
             </div>
           </details>

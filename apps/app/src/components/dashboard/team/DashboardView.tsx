@@ -56,15 +56,16 @@ function ProfilePop({ profile, onClose, sheet }: { profile: Profile; onClose: ()
   return (
     <>
       <div className={s.closeProfile} data-sheet={sheet ? "true" : undefined} onClick={onClose} aria-hidden="true" />
-      <div className={s.div113} data-sheet={sheet ? "true" : undefined} style={sheet ? undefined : { left: profile.x, top: profile.y }} role="dialog" aria-label={name}>
-        <div className={s.div114}>
-          <div className={s.div77}>
-            <span className={s.initials5} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>
-            <span className={s.span2}><span className={s.desk}>{name}</span></span>
+      <div className={s.profile} data-sheet={sheet ? "true" : undefined} style={sheet ? undefined : { left: profile.x, top: profile.y }}
+        role="dialog" aria-label={name}>
+        <div className={s.profileCard}>
+          <div className={s.faceRow}>
+            <span className={s.profileAvatar} data-avatar={avatarTone(name)}>{faceInitials(name)}</span>
+            <span className={s.fileText}><span className={s.desk}>{name}</span></span>
           </div>
-          <div className={s.div115}>
+          <div className={s.profileFacts}>
             <span className={s.department}>{t("overview.personSeats")}</span>
-            <span className={s.dept2}>{seats.length ? seats.join(", ") : t("overview.personNoSeat")}</span>
+            <span className={s.seatList}>{seats.length ? seats.join(", ") : t("overview.personNoSeat")}</span>
           </div>
           {link && <Link className={s.viewProfile} href={href(link)} onClick={onClose}>
             {t("team.dashViewProfile")}<svg width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 1l5 5-5 5" /></svg>
@@ -139,16 +140,16 @@ export function DashboardView({ caseId, linkCases = false, embedded = false, tit
 
   return (
     <div className={s.root} data-embedded={embedded ? "true" : undefined}>
-      <div className={s.div7}>
-        <div className={s.div8}>
-          <div className={s.div9}>
+      <div className={s.page}>
+        <div className={s.pageHead}>
+          <div className={s.pageTitles}>
             {/* On the Projects page the column brings its own heading. */}
             {embedded ? title : <h1 className={s.overview}>{t("team.dashOverview")}</h1>}
           </div>
           <DashboardMenus list={list} menu={menu} setMenu={setMenu} status={status} setStatus={setStatus} filter={filter} setFilter={setFilter} sort={sort} setSort={setSort} />
         </div>
-        <div className={s.div13} role="table" aria-label={t("team.dashTable")}>
-          <div className={s.div14} role="row">
+        <div className={s.table} role="table" aria-label={t("team.dashTable")}>
+          <div className={s.headRow} role="row">
             <span role="columnheader">{t("team.dashColWhat")}</span><span role="columnheader">{t("team.dashColOpenSince")}</span><span role="columnheader">{t("team.dashColStage")}</span><span role="columnheader">{t("team.dashColDesk")}</span>
             <span role="columnheader" className={s.status}>{t("team.dashColStatus")}</span>
           </div>

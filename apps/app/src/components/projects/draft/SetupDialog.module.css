@@ -1,5 +1,5 @@
 /* Set up project: one window over the draft (Paper, Set up row). */
-.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-24); background: rgb(0 0 0 / 18%); }
+.scrim { composes: scrimLight from "../../ui/shared.module.css"; }
 .dialog { display: flex; flex-direction: column; width: min(760px, 100%); max-height: 100%; overflow: hidden; border-radius: var(--radius-md, 12px); background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 20px 50px rgb(0 0 0 / 20%); font-size: var(--nh-fs-sm); }
 .dialog:focus { outline: none; }
 .head, .foot { display: flex; align-items: center; gap: var(--nh-sp-12); padding: var(--nh-sp-16) var(--nh-sp-24); flex-shrink: 0; }
@@ -39,7 +39,7 @@
 .quiet { border: 0; background: none; color: var(--nh-mute); font: inherit; cursor: pointer; }
 .dialog button:focus-visible { outline: 2px solid var(--nh-brand-focus); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .scrim { padding: 0; align-items: flex-end; bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
+  .scrim.scrim { padding: 0; align-items: flex-end; bottom: var(--nh-dock-h); } /* the demo controls' strip stays free */
   .dialog { border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0; }
   .body { padding: var(--nh-sp-20) var(--nh-sp-16); }
   .head, .foot { padding: var(--nh-sp-14) var(--nh-sp-16); }

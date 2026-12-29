@@ -530,6 +530,36 @@ function optionalCategory(v: unknown): CardNoCategory | undefined | null {
   return (CARD_NO_CATEGORIES as readonly unknown[]).includes(v) ? (v as CardNoCategory) : null;
 }
 
+/** Only the fields that were filled in. */
+function given<T extends Record<string, string | undefined>>(fields: T): Partial<T> {
+  return Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as Partial<T>;
+}
+
+type Sent = Record<string, unknown>;
+type Sender = Pick<Submit, "caseId" | "cardId">;
+
+function parseAnswer(value: Sent, on: Sender): Submit | null {
+  const answer = value.answer;
+  if (answer !== "yes" && answer !== "no" && answer !== "ask") return null;
+  const text = optionalText(value.text, ANSWER_TEXT_MAX);
+  const category = optionalCategory(value.category);
+  const changeIf = optionalText(value.changeIf, CHANGE_IF_MAX);
+  const revisitDay = optionalDate(value.revisitDay);
+  if (text === null || category === null || changeIf === null || revisitDay === null) return null;
+  // The fields of a no mean nothing on a yes or a question: they are not carried along.
+  const no = answer === "no" ? given({ category, changeIf, revisitDay }) : {};
+  return { kind: "answer", ...on, answer, ...given({ text }), ...no };
+}
+
+/** Exactly one conversation: a person or a step. */
+function parseMessage(value: Sent, on: Sender): Submit | null {
+  const text = optionalText(value.text, ANSWER_TEXT_MAX);
+  const withUserId = value.withUserId === undefined ? undefined : idOf(value.withUserId);
+  const stepId = value.stepId === undefined ? undefined : idOf(value.stepId);
+  if (!text || withUserId === null || stepId === null || (withUserId === undefined) === (stepId === undefined)) return null;
+  return { kind: "message", ...on, text, ...given({ withUserId, stepId }) };
+}
+
 /** The data a card sends back, checked; null when it is not one of ours. */
 export function parseSubmit(value: unknown): Submit | null {
   if (!isRecord(value)) return null;
@@ -537,37 +567,15 @@ export function parseSubmit(value: unknown): Submit | null {
   const caseId = idOf(value.caseId);
   const cardId = idOf(value.cardId);
   if (!kind || !caseId || !cardId) return null;
-  if (kind === "answer") {
-    const answer = value.answer;
-    if (answer !== "yes" && answer !== "no" && answer !== "ask") return null;
-    const text = optionalText(value.text, ANSWER_TEXT_MAX);
-    const category = optionalCategory(value.category);
-    const changeIf = optionalText(value.changeIf, CHANGE_IF_MAX);
-    const revisitDay = optionalDate(value.revisitDay);
-    if (text === null || category === null || changeIf === null || revisitDay === null) return null;
-    // The fields of a no mean nothing on a yes or a question: they are not carried along.
-    const no = answer === "no";
-    return {
-      kind, caseId, cardId, answer, ...(text !== undefined ? { text } : {}),
-      ...(no && category !== undefined ? { category } : {}),
-      ...(no && changeIf !== undefined ? { changeIf } : {}),
-      ...(no && revisitDay !== undefined ? { revisitDay } : {}),
-    };
-  }
+  const on = { caseId, cardId };
+  if (kind === "answer") return parseAnswer(value, on);
+  if (kind === "message") return parseMessage(value, on);
   if (kind === "reply") {
     const text = optionalText(value.text, ANSWER_TEXT_MAX);
-    return text ? { kind, caseId, cardId, text } : null;
-  }
-  if (kind === "message") {
-    const text = optionalText(value.text, ANSWER_TEXT_MAX);
-    const withUserId = value.withUserId === undefined ? undefined : idOf(value.withUserId);
-    const stepId = value.stepId === undefined ? undefined : idOf(value.stepId);
-    // Exactly one conversation: a person or a step.
-    if (!text || withUserId === null || stepId === null || (withUserId === undefined) === (stepId === undefined)) return null;
-    return { kind, caseId, cardId, text, ...(withUserId ? { withUserId } : {}), ...(stepId ? { stepId } : {}) };
+    return text ? { kind, ...on, text } : null;
   }
   const toSeatId = idOf(value.toSeatId);
   const why = optionalText(value.why, WHY_MAX);
   if (!toSeatId || why === null) return null;
-  return { kind, caseId, cardId, toSeatId, ...(why !== undefined ? { why } : {}) };
+  return { kind, ...on, toSeatId, ...given({ why }) };
 }

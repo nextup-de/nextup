@@ -31,7 +31,7 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { companyDay, loadLogAround } from "@/lib/db/events";
 import type { Tx } from "@/lib/db/integrations";
-import { projectCases } from "@/lib/db/projections/case-view";
+import { refreshViews } from "@/lib/db/projections/refresh";
 import { kickJira } from "@/server/jira-sync";
 import { prepareProjectAppend } from "@/server/actions/append/project";
 import { randomUUID } from "node:crypto";
@@ -123,11 +123,7 @@ async function write(tx: Tx, c: Ctx, actor: Actor, postAs: Parameters<typeof eve
 
 /** After the commit: the projections, the outside world and the pages. A failure here never undoes what was written. */
 async function afterwards(slug: string, companyId: string, projectId: string, events: readonly Written[], now: Date): Promise<void> {
-  try {
-    await projectCases(companyId, [projectId], now);
-  } catch (err) {
-    console.error("projectCases failed", err);
-  }
+  await refreshViews(companyId, [projectId], now);
   if (events.some((e) => e.type.startsWith("project."))) kickJira(slug);
   revalidatePath("/" + slug, "layout");
   revalidatePath("/", "layout");

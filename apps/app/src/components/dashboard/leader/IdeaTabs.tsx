@@ -6,9 +6,10 @@ import type { IdeaBrief } from "@/features/ideas/brief";
 import { useT } from "@/i18n/client";
 import { AiBrief } from "./AiBrief";
 import { DeptChip } from "./DeptChip";
-import { FileRows } from "./FileRows";
+import { BriefFacts } from "../shared/BriefFacts";
+import { BriefFiles } from "../shared/BriefFiles";
+import { BRIEF } from "./briefStyles";
 import { Sparkle } from "./ideaIcons";
-import { PanelRow } from "./PanelRow";
 import { PersonChip } from "./PersonChip";
 import { ScoreRows } from "./ScoreRows";
 import type { OpenCard } from "./useOpenCard";
@@ -103,7 +104,7 @@ function Context({ brief: { context, prompts } }: { brief: IdeaBrief }) {
     <div className={styles.section}>
       <span className={styles.label}>{t("leader.context")}</span>
       {context && <p className={styles.para}>{context}</p>}
-      {prompts.length > 0 && <dl className={styles.panel}>{prompts.map((p) => <PanelRow key={p.label} k={p.label}>{p.text}</PanelRow>)}</dl>}
+      {prompts.length > 0 && <BriefFacts rows={prompts.map((p) => ({ k: p.label, v: p.text }))} c={BRIEF} />}
     </div>
   );
 }
@@ -113,7 +114,7 @@ function Attachments({ files }: Pick<IdeaBrief, "files">) {
   return (
     <div className={styles.section}>
       <span className={styles.label}>{t("leader.attachments")}</span>
-      <FileRows files={files} />
+      <BriefFiles files={files.map((f) => ({ name: f.name, ext: f.ext, shown: f.short, meta: f.size }))} c={BRIEF} />
     </div>
   );
 }

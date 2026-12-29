@@ -7,21 +7,21 @@ import { Doc, Send } from "./chatIcons";
 export function AiThread() {
   const t = useT();
   return (
-    <div className={s.div103}>
-      <div className={s.div79} />
-      <div className={s.div106}>
-        <div className={s.div91} data-ai="true">
-          <textarea className={s.textarea5} disabled tabIndex={-1} placeholder={t("team.chatsAiPh")} rows={2} aria-hidden="true" />
-          <div className={s.div2}>
+    <div className={s.aiThread}>
+      <div className={s.threadBody} />
+      <div className={s.aiComposer}>
+        <div className={s.composerBox} data-ai="true">
+          <textarea className={s.aiInput} disabled tabIndex={-1} placeholder={t("team.chatsAiPh")} rows={2} aria-hidden="true" />
+          <div className={s.inlineRow}>
             <span className={s.attach}><Doc />{t("team.chatsAttach")}</span>
             <span className={s.label} />
             <span className={s.sendDesk}><Send /></span>
           </div>
         </div>
       </div>
-      <div className={s.div107}>
+      <div className={s.aiSoon}>
         <span className={s.comingSoon}>{t("team.chatsComingSoon")}</span>
-        <span className={s.span15}>{t("team.chatsAiSoon")}</span>
+        <span className={s.soonText}>{t("team.chatsAiSoon")}</span>
       </div>
     </div>
   );

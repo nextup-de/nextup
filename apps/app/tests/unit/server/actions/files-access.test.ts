@@ -56,7 +56,7 @@ const IDEA_UPLOAD: Record<string, Run> = {
   "idea access": ideaUploadAccessAction, "idea small": (id) => ideaUploadSmallAction(id, "", small()), "idea start": (id) => ideaStartUploadAction(id, "", "a.txt"), "idea chunk": (id) => ideaUploadChunkAction(id, chunk()),
 };
 
-const setLog = (caseIds: string[] | null, projectIds: string[] | null) => m.loadLogOn.mockResolvedValue({ log: "LOG", caseIds, projectIds });
+const setLog = (caseIds: string[], projectIds: string[]) => m.loadLogOn.mockResolvedValue({ log: "LOG", caseIds, projectIds });
 beforeEach(() => {
   vi.clearAllMocks();
   Object.assign(m, { db: true, viewer: VIEWER, seed: { seats: [] }, scopes: ["Files.ReadWrite.All"] });
@@ -93,11 +93,6 @@ describe("every file action", () => {
     expect(await run("x1")).toEqual({ state: "ok" });
     expect(m.loadLogOn).toHaveBeenCalledWith("c1", VIEWER, "x1", expect.any(Date), m.seed);
     expect(m.reduce).toHaveBeenCalledWith({ seats: [], cutTo: [["x1"], ["x1"]] }, "LOG");
-  });
-  it.each(each(ALL))("%s: a company that is not projected yet shows its whole log to every member", async (_name, run) => {
-    setLog(null, null);
-    expect(await run("x1")).toEqual({ state: "ok" });
-    expect(m.reduce).toHaveBeenCalledWith({ seats: [] }, "LOG");
   });
   it("a project is looked up among the projects, an idea among the cases", async () => {
     setLog(["x1"], []);
