@@ -9,20 +9,24 @@ import { orDemo } from "@/lib/db/client";
 import { dayOfCompany } from "@/lib/db/events";
 import { loadMembers } from "@/lib/db/knowledge";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
+import { leaversOf } from "@/lib/db/users";
+import { policyFor } from "@/config/stages";
+import { getLocale } from "@/i18n/server";
+import { buildId } from "@/server/build-id";
 import { flagsFor } from "@/server/flags";
-import { personLinksFor } from "@/server/read-models/people";
-import { findTenant } from "@/server/tenant";
+import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
+import { findTenant, peopleOf, personOf } from "@/server/tenant";
 import { veilFor } from "@/server/veil";
 import { loadLogFor, loadPartFor, membersOfViewer, seedForViewer, type LogPart, type LogViewer } from "@/lib/db/viewer-log";
 
 type ShellData = { log: EventLog | null; seed: Seed };
 
-/** Only what this viewer may open inside the window; the rest of a case loads on its own page. No CaseView rows yet = the full log and the full seed. */
+/** Only what this viewer may open inside the window; the rest of a case loads on its own page. */
 export async function shellDataFor(who: LogViewer & { companyId: string }, fullSeed: Seed): Promise<ShellData> {
   const viewer = { userId: who.userId, role: who.role };
   return orDemo<ShellData>(async () => {
     const [shipped, members] = await Promise.all([loadLogFor(who.companyId, viewer, new Date(), fullSeed), membersOfViewer(who.companyId, who.userId)]);
-    const cut = shipped.caseIds && shipped.projectIds ? seedForViewer(fullSeed, shipped.caseIds, shipped.projectIds) : fullSeed;
+    const cut = seedForViewer(fullSeed, shipped.caseIds, shipped.projectIds);
     const { events, seed, facts } = await veilFor(who.companyId, viewer, shipped.log.events, cut, fullSeed);
     return { log: { events, day: shipped.log.day }, seed: { ...seed, ...(members.length ? { members } : {}), viewerFacts: facts } };
   }, () => ({ log: null, seed: fullSeed }));
@@ -41,6 +45,8 @@ export async function shellPartFor(who: LogViewer & { companyId: string }, fullS
   return { events, cases: seed.cases, projects: seed.projects ?? [], facts, openable, shipped, full, seqs, day: part.log.day };
 }
 
+const sealed = (all: unknown[]): string => createHmac("sha256", process.env.AUTH_SECRET ?? "").update(JSON.stringify(all)).digest("base64url");
+
 /**
  * What the rest of the shell stands at: the seed with its seats, roles and rules, the people, the switches, the viewer and the company's day.
  * Another stamp means that more changed than the log. Keyed like the change mark, so it says nothing else.
@@ -50,6 +56,18 @@ export async function shellStampFor(who: Viewer, fullSeed: Seed): Promise<string
   const rest = await Promise.all([
     findTenant(companySlug), flagsFor(companySlug), loadMembers(companyId), personLinksFor(companyId), pseudonymLabelsFor(companyId), dayOfCompany(companyId),
   ]);
-  const all = JSON.stringify([companyId, userId, name, handle, role, fullSeed, rest]);
-  return createHmac("sha256", process.env.AUTH_SECRET ?? "").update(all).digest("base64url");
+  return sealed([companyId, userId, name, handle, role, fullSeed, rest]);
+}
+
+/**
+ * The shell's stamp together with what the layout and the pages drawn from the workspace show beside it: the viewer's own row (a demo company's
+ * dev panel lists everybody), the way to the console, who has left, the language, and the build that made the page. An open tab asks for it every
+ * minute instead of loading the page (components/workspace/pollForChanges.ts): what those show and is not in here would reach it late.
+ */
+export async function pageStampFor(who: Viewer, stamp: string): Promise<string> {
+  const { companyId, companySlug, userId } = who;
+  const tenant = await findTenant(companySlug);
+  const people = tenant && (policyFor(tenant.stage ?? "demo").switchPerson ? peopleOf(tenant) : personOf(tenant, userId));
+  const beside = await Promise.all([people, consoleHrefFor(companyId, userId), leaversOf(companyId), getLocale()]);
+  return sealed([stamp, beside, buildId()]);
 }

@@ -4,12 +4,12 @@
 import type { CaseEventType, EventLog, EventPayload } from "@/features/cases/events";
 import { logFromRows } from "@/features/cases/persist";
 import { DEFAULT_CALENDAR } from "@/features/clock/types";
-import { loadCalendar } from "./calendar";
+import { calendarIn } from "./calendar";
 import { getDb } from "./client";
 import { companyDay } from "./events";
 import type { Tx } from "./integrations";
 import { walkLog, type WalkSeed } from "./log-walk";
-import { projectCases } from "./projections/case-view";
+import { refreshViews } from "./projections/refresh";
 
 const lockCase = (tx: Tx, companyId: string, id: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${companyId + ":" + id}::text, 0::bigint))`;
@@ -17,14 +17,14 @@ const lockCase = (tx: Tx, companyId: string, id: string) =>
 /** The case's log and everything that decides it (walkLog), read inside the transaction. Labels are not relabelled: nothing here shows them. */
 async function loadAround(tx: Tx, companyId: string, seed: WalkSeed, caseId: string, now: Date): Promise<EventLog> {
   const company = await tx.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
-  const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await loadCalendar(companyId);
+  const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await calendarIn(tx, companyId);
   return logFromRows(await walkLog(tx, companyId, seed, [caseId]), companyDay(company, cal, now));
 }
 
 /**
  * Runs `fn` in one transaction under the case's lock: `pg_advisory_xact_lock` on the company and the case, then the case's log, read after the lock was
  * granted. What `fn` writes through insertEventRows is committed with it or, when it throws, not at all. After the commit the case's projection is
- * refreshed, as appendEventRow does; a projection error is logged and never fails the write.
+ * refreshed, as appendEventRow does; a projection error never fails the write.
  */
 export async function withCaseLock<T>(
   companyId: string, seed: WalkSeed, caseId: string, fn: (tx: Tx, log: EventLog) => Promise<T>, now: Date = new Date(),
@@ -33,11 +33,7 @@ export async function withCaseLock<T>(
     await lockCase(tx, companyId, caseId);
     return fn(tx, await loadAround(tx, companyId, seed, caseId, now));
   });
-  try {
-    await projectCases(companyId, [caseId], now);
-  } catch (err) {
-    console.error("projectCases failed", err);
-  }
+  await refreshViews(companyId, [caseId], now);
   return result;
 }
 
@@ -75,7 +71,7 @@ export type NewRow = {
 /** Inserts the rows in order, in the caller's transaction, each with the company's day now (as appendEventRow stamps it). */
 export async function insertEventRows(tx: Tx, companyId: string, rows: readonly NewRow[], now: Date = new Date()): Promise<void> {
   const company = await tx.company.findUniqueOrThrow({ where: { id: companyId }, select: { stage: true, demoDay: true } });
-  const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await loadCalendar(companyId);
+  const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await calendarIn(tx, companyId);
   const day = companyDay(company, cal, now);
   for (const r of rows) {
     await tx.caseEvent.create({

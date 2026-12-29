@@ -57,11 +57,6 @@
       "count": 1
     }
   },
-  "src/app/api/[company]/changes/route.ts": {
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/app/api/[company]/ideas/turn/route.ts": {
     "complexity": {
       "count": 1
@@ -3647,7 +3642,7 @@
   },
   "src/lib/db/projections/case-view.ts": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/lib/db/pseudonymise.ts": {
