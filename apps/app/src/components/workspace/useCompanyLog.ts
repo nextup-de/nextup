@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SeedProject } from "@/features/projects/types";
 import { emptyLog, type CaseEvent, type EventLog } from "@/features/cases/events";
-import { withNews, type ShellHeld, type ShellNews } from "@/features/cases/shell-news";
+import { withNews, type PageHeld, type ShellNews } from "@/features/cases/shell-news";
 import type { Seed, SeedCase, ViewerFacts } from "@/features/company/types";
 import { loadCaseLog } from "@/server/actions/case-log";
 
@@ -15,7 +15,7 @@ const withFacts = (a: ViewerFacts, b: ViewerFacts): ViewerFacts =>
   ({ lineCases: [...new Set([...a.lineCases, ...b.lineCases])], ruleApprovals: { ...a.ruleApprovals, ...b.ruleApprovals } });
 
 type Args = {
-  slug: string; serverMode: boolean; shippedSeed: Seed; initialLog?: EventLog; held?: ShellHeld;
+  slug: string; serverMode: boolean; shippedSeed: Seed; initialLog?: EventLog; held?: PageHeld;
   /** The log this browser keeps, and with a server which of its events count (sample data's). */
   localLog: EventLog; keepsHere: (e: CaseEvent) => boolean;
   /** The seed with the sample data in it, shown instead of the company's; null without. */
@@ -24,14 +24,14 @@ type Args = {
 
 /** What this tab has of the company, for whoever asks outside a render. */
 export type Tab = {
-  held: () => ShellHeld | undefined;
+  held: () => PageHeld | undefined;
   /** Has a write's news come since the last full load? Then a page read before it may show what was. */
   ahead: () => boolean;
   addNews: (news: ShellNews) => void;
 };
 
 /** The company's log and seed: as the last full load brought them, with the news of this tab's writes since. The next full load replaces both. */
-function useNews(shippedSeed: Seed, initialLog: EventLog | undefined, held: ShellHeld | undefined) {
+function useNews(shippedSeed: Seed, initialLog: EventLog | undefined, held: PageHeld | undefined) {
   const [news, setNews] = useState<{ on: EventLog; log: EventLog; seed: Seed } | null>(null);
   const at = useRef({ on: initialLog, seed: shippedSeed, held, ahead: false });
   useEffect(() => { at.current = { on: initialLog, seed: shippedSeed, held, ahead: false }; }, [initialLog, shippedSeed, held]);
