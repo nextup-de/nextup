@@ -11,7 +11,7 @@ import { DEFAULT_RULES } from "@/features/knowledge/rules";
 const counter = () => { let n = 0; return () => "id" + ++n; };
 const rows = () => rowsFromSeed(SEED, DEMO_GOALS, counter());
 // The routes also carry role and seat ids now (IDN-G1); the old fields must be unchanged.
-const noIds = (rs: Route[]) => rs.map(({ ownerRoleId, ownerSeatId, deputyRoleId, deputySeatId, ...r }) => r); // eslint-disable-line @typescript-eslint/no-unused-vars
+const noIds = (rs: Route[]) => rs.map(({ ownerRoleId, ownerSeatId, deputyRoleId, deputySeatId, ...r }) => r);
 
 describe("STR structure from the tables", () => {
   it("gives a seed with no rows no structure, goals or spend", () => {

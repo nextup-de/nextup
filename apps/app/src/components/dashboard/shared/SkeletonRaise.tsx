@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import styles from "./PageSkeleton.module.css";
 
 // Team member: one title and one box.
-// Raise (RaiseView): the greeting and the box (idea/problem switch + one line, Attach/Affected + send).
+// Raise (components/ideas/Raise.tsx): the greeting and the box (idea/problem switch + one line, Attach/Affected + send).
 export function SkeletonRaise() {
   return (
     <>

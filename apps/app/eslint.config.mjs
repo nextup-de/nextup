@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     // Collaborator drop-zone (gitignored): mockups, Figma exports, screenshots.
     "uploads/**",
   ]),
+  // An import or variable nobody uses fails the lint. Naming a field only to leave it out of the rest (`{ id: _id, ...rest }`) is a use.
+  { rules: { "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }] } },
   // What a reviewer can still follow: at most 20 paths through one function, at most 160 characters in a line. The files
   // that were over it when the limit came are in eslint-suppressions.json with their number of cases, and that number only
   // goes down: one case more fails the lint, one case fewer too, until `npx eslint --prune-suppressions` (in apps/app)

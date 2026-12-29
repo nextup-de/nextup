@@ -9,8 +9,7 @@ import { budgetShare, GRACE_PCT, monthLevel, monthOf, tokenShare, type AiBudget,
 export const AI_BUDGET_TEMPLATE = "ai.budget";
 
 /** The levels a mail goes out at, in percent of the cap. */
-const MAIL_LEVELS = [70, 90, 100, GRACE_PCT] as const;
-export type MailLevel = (typeof MAIL_LEVELS)[number];
+export type MailLevel = 70 | 90 | 100 | typeof GRACE_PCT;
 
 const PCT: Record<BudgetLevel, MailLevel | null> = { ok: null, warn70: 70, warn90: 90, reached: 100, stopped: GRACE_PCT };
 
