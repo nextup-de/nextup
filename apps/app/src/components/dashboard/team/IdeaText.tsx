@@ -7,6 +7,9 @@ import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { DeptChip, PersonFace } from "@/components/ui/elements";
+import { BriefFacts } from "../shared/BriefFacts";
+import { BriefFiles } from "../shared/BriefFiles";
+import { BRIEF } from "./briefStyles";
 import type { OverviewIdeaProps } from "./OverviewIdea";
 import type { IdeaDraft } from "./useIdeaDraft";
 
@@ -126,14 +129,13 @@ function Context({ context, prompts, d }: Pick<Brief, "context" | "prompts"> & {
         <textarea className={s.contextInput} value={draft?.context ?? ""} onChange={(e) => setDraft({ ...draft, context: e.target.value })} rows={3}
           aria-label={t("team.ideaContext")} placeholder={t("team.ideaContext")} autoFocus={first} onKeyDown={(e) => keys(e, false)} />
       ) : context && <p className={s.context}>{context}</p>}
-      {prompts.length > 0 && (
+      {prompts.length > 0 && !editing("prompts") && <BriefFacts rows={prompts.map((pr) => ({ k: pr.label, v: pr.text }))} c={BRIEF} />}
+      {prompts.length > 0 && editing("prompts") && (
         <div className={s.kv}>
           {prompts.map((pr, k) => (
             <Fragment key={pr.label + k}><span className={s.factLabel}>{pr.label}</span>
-              {editing("prompts")
-                ? <input className={s.editPrompt} value={draft?.prompts?.[pr.label] ?? pr.text} aria-label={pr.label} onKeyDown={(e) => keys(e, false)}
-                    onChange={(e) => setDraft({ ...draft, prompts: { ...(draft?.prompts ?? {}), [pr.label]: e.target.value } })} />
-                : <span className={s.text}>{pr.text}</span>}
+              <input className={s.editPrompt} value={draft?.prompts?.[pr.label] ?? pr.text} aria-label={pr.label} onKeyDown={(e) => keys(e, false)}
+                onChange={(e) => setDraft({ ...draft, prompts: { ...(draft?.prompts ?? {}), [pr.label]: e.target.value } })} />
             </Fragment>
           ))}
         </div>
@@ -148,17 +150,7 @@ function Attachments({ files }: Pick<OverviewIdeaProps, "files">) {
     <div className={s.sec}>
       <span className={s.dept}>{t("team.ideaAttachments")}</span>
       {files.length === 0 && <span className={s.noAttachments}>{t("team.ideaNoAttachments")}</span>}
-      {files.length > 0 && (
-        <ul className={s.list}>
-          {files.map((fl, k) => (
-            <li key={fl.name + k} className={s.li} title={fl.name}>
-              <span className={s.liExt} data-ext={fl.ext}>{fl.ext}</span>
-              <span className={s.liMain}><span className={s.liTitle}>{fl.name}</span></span>
-              <span className={s.liEnd}>{fl.meta}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {files.length > 0 && <BriefFiles files={files.map((f) => ({ ...f, shown: f.name }))} c={BRIEF} />}
     </div>
   );
 }

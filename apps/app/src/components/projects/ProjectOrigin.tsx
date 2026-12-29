@@ -3,7 +3,8 @@
 // the discussion and the archive line from the case, and a list of the files and links that belong to
 // it. All of it is read from the events that already exist; nothing here is stored twice.
 import { useWorkspace } from "@/components/workspace/contexts";
-import { ArchiveBanner, DiscussionPanel } from "@/components/dashboard/shared/CaseLoop";
+import { ArchiveBanner } from "@/components/dashboard/shared/ArchiveBanner";
+import { DiscussionPanel } from "@/components/dashboard/shared/DiscussionPanel";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { readableLines } from "@/features/ideas/prompts";
 import type { ReducedProject } from "@/features/projects/types";
