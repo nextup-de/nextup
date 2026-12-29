@@ -64,7 +64,8 @@ describe("DESIGN people", () => {
     });
 
     it("the case page draws the raiser's one label, and no component of the case page reads a handle", () => {
-      const pages = ["src/components/dashboard/shared/CaseDetailView.tsx", "src/components/dashboard/shared/CaseLoop.tsx", ...filesUnder("src/components/cases", ".tsx")];
+      const pages = ["src/components/dashboard/shared/CaseDetailView.tsx", "src/components/dashboard/shared/ArchiveBanner.tsx",
+        "src/components/dashboard/shared/DiscussionPanel.tsx", "src/components/dashboard/shared/VersionsPanel.tsx", ...filesUnder("src/components/cases", ".tsx")];
       for (const file of pages) {
         expect(read(file).replace(/\/\/.*$/gm, ""), file).not.toMatch(/\.handle\b|\bhandle:/);
       }

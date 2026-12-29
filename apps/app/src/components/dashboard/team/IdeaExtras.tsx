@@ -27,7 +27,7 @@ export function IdeaExtras({ p }: { p: Pick<OverviewIdeaProps, "versions" | "add
         <div className={s.sec}>
           <Fold summary={t("team.ideaAddedSince")} meta={String(p.added.length)} name="idea-added">
           {p.added.map((a, k) => (
-            <div key={k} className={s.div45}><span className={s.text2}>{a.text}</span><span className={s.when}>{a.when}</span></div>
+            <div key={k} className={s.activityRow}><span className={s.plainText}>{a.text}</span><span className={s.when}>{a.when}</span></div>
           ))}
           </Fold>
         </div>

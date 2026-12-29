@@ -74,7 +74,7 @@ export function OverviewChats(p: OverviewChatsProps) {
   );
 
   return (
-    <div className={s.div72}>
+    <div className={s.chatPane}>
       <ChatHead c={c} yourMove={p.yourMove} canStart={!!p.start} />
 
       {thread === "desk" && <DeskThread key="desk" p={p} bodyRef={c.bodyRef} composer={composer} mineBubble={mineBubble} />}

@@ -126,11 +126,8 @@
     }
   },
   "src/components/admin/connectors/AiBlock.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 9
+      "count": 8
     }
   },
   "src/components/admin/connectors/M365Block.tsx": {
@@ -314,16 +311,6 @@
       "count": 2
     }
   },
-  "src/components/dashboard/leader/AiBrief.tsx": {
-    "max-len": {
-      "count": 1
-    }
-  },
-  "src/components/dashboard/leader/Blocks.tsx": {
-    "max-len": {
-      "count": 6
-    }
-  },
   "src/components/dashboard/leader/Clamped.tsx": {
     "max-len": {
       "count": 1
@@ -382,20 +369,12 @@
       "count": 6
     }
   },
-  "src/components/dashboard/shared/CaseLoop.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-len": {
-      "count": 1
-    }
-  },
   "src/components/dashboard/shared/DashboardBoard.tsx": {
     "complexity": {
       "count": 1
     },
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/components/dashboard/shared/PageSkeleton.tsx": {
@@ -416,16 +395,6 @@
   "src/components/dashboard/shared/primitives.tsx": {
     "max-len": {
       "count": 2
-    }
-  },
-  "src/components/dashboard/team/AiFound.tsx": {
-    "max-len": {
-      "count": 3
-    }
-  },
-  "src/components/dashboard/team/Block.tsx": {
-    "max-len": {
-      "count": 5
     }
   },
   "src/components/dashboard/team/CaseChats.tsx": {
@@ -458,7 +427,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/dashboard/team/DashboardView.tsx": {
@@ -466,7 +435,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 10
+      "count": 9
     }
   },
   "src/components/dashboard/team/DeliveryLine.tsx": {
@@ -476,7 +445,7 @@
   },
   "src/components/dashboard/team/DeskThread.tsx": {
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/components/dashboard/team/EvalOrb.tsx": {
@@ -504,12 +473,12 @@
   },
   "src/components/dashboard/team/FeedThread.tsx": {
     "max-len": {
-      "count": 5
+      "count": 2
     }
   },
   "src/components/dashboard/team/FeedView.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/IdeaExtras.tsx": {
@@ -524,7 +493,7 @@
   },
   "src/components/dashboard/team/IdeaModeBar.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/MineBubble.tsx": {
@@ -539,7 +508,7 @@
   },
   "src/components/dashboard/team/OtherThread.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/OverviewChats.tsx": {
@@ -549,12 +518,12 @@
   },
   "src/components/dashboard/team/OverviewPhone.tsx": {
     "max-len": {
-      "count": 8
+      "count": 6
     }
   },
   "src/components/dashboard/team/ScoreDials.tsx": {
     "max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/dashboard/team/SentView.tsx": {
@@ -753,7 +722,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 7
+      "count": 4
     }
   },
   "src/components/ideas/RaiseActions.tsx": {
@@ -855,11 +824,8 @@
     }
   },
   "src/components/ideas/raiseAnalysis.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 7
+      "count": 4
     }
   },
   "src/components/ideas/raiseHandlers.ts": {
@@ -950,11 +916,8 @@
     }
   },
   "src/components/inbox/InboxRow.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 4
+      "count": 2
     }
   },
   "src/components/inbox/InboxToolbar.tsx": {
@@ -1306,11 +1269,8 @@
     }
   },
   "src/components/projects/collaboration/collabMap.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 6
+      "count": 1
     }
   },
   "src/components/projects/collaboration/collabModel.tsx": {
@@ -1444,11 +1404,6 @@
       "count": 9
     }
   },
-  "src/components/projects/files/FolderPanel.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/components/projects/files/FolderPicker.tsx": {
     "max-len": {
       "count": 4
@@ -1533,11 +1488,8 @@
     }
   },
   "src/components/projects/hub/overview/Overview.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/components/projects/hub/overview/RangeMenu.tsx": {
@@ -1979,11 +1931,8 @@
     }
   },
   "src/components/settings/MemberNotices.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/settings/MemberRemoveDialog.tsx": {
@@ -2127,7 +2076,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
+      "count": 1
     }
   },
   "src/components/settings/RoutingEditor.tsx": {
@@ -2400,11 +2349,8 @@
     }
   },
   "src/components/shell/AcceptSheet.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 11
+      "count": 4
     }
   },
   "src/components/shell/AreaFrame.tsx": {
@@ -2602,11 +2548,8 @@
     }
   },
   "src/features/agent/accept.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/agent/contract.ts": {
@@ -2649,7 +2592,7 @@
   },
   "src/features/api/structure-csv.ts": {
     "complexity": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/approvals/approvers.ts": {
@@ -2876,10 +2819,10 @@
   },
   "src/features/cases/sheets.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/cases/stamp.ts": {
@@ -2891,11 +2834,8 @@
     }
   },
   "src/features/cases/thread.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/cases/thumbs.ts": {
@@ -3020,11 +2960,6 @@
       "count": 1
     }
   },
-  "src/features/directory/successfactors.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/due/index.ts": {
     "max-len": {
       "count": 1
@@ -3051,11 +2986,8 @@
     }
   },
   "src/features/ideas/coach.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/features/ideas/desks.ts": {
@@ -3419,9 +3351,6 @@
     }
   },
   "src/features/projects/draft.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 1
     }
@@ -3612,9 +3541,6 @@
     }
   },
   "src/features/teams/cards.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
       "count": 5
     }
@@ -4148,11 +4074,8 @@
     }
   },
   "src/server/notify/digest.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/server/notify/dispatch.ts": {
@@ -4268,10 +4191,10 @@
   },
   "src/server/teams/channel.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/server/teams/extension.ts": {

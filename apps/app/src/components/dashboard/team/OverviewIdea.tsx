@@ -80,15 +80,15 @@ export function OverviewIdea(p: OverviewIdeaProps) {
   const extras = <IdeaExtras p={p} />;
 
   return (
-    <div className={s.div22}>
-      <div className={s.div23}>
+    <div className={s.ideaColumns}>
+      <div className={s.mainColumn}>
         <IdeaHead p={p} ed={ed} d={d} editable={editable} />
 
-        <div className={s.div31}>
+        <div className={s.textCard}>
           <IdeaModeBar p={p} ed={ed} d={d} />
 
           {view === "idea" && p.page ? (
-            <div className={s.div36}>
+            <div className={s.ideaBody}>
               <IdeaSections ed={ed} who={p.page.who} depts={p.page.depts} whyOf={whyOf} after={extras} />
             </div>
           ) : view === "idea" ? (

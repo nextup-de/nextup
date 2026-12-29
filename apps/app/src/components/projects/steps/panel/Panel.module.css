@@ -2,7 +2,7 @@
 .scrim { position: fixed; inset: var(--nh-bar-h) 0 0; z-index: 79; border: 0; background: transparent; cursor: default; }
 .head { display: flex; align-items: center; gap: var(--nh-sp-8); padding: var(--nh-sp-12) var(--nh-sp-18); border-bottom: 1px solid var(--nh-line-soft); position: relative; }
 .key { font-family: var(--nh-mono); font-size: var(--nh-fs-xs); background: var(--nh-fill); border-radius: var(--radius-xs); padding: var(--nh-sp-2) var(--nh-sp-6); }
-.project { flex: 1; min-width: 0; font-size: var(--nh-fs-sm); color: var(--nh-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project { composes: quietLine from "../../../ui/shared.module.css"; }
 .icon { flex: none; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--nh-ink-2); cursor: pointer; font: inherit; }
 .icon:hover { background: var(--nh-fill); }
 .body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--nh-pad-card); display: flex; flex-direction: column; gap: var(--nh-sp-20); }

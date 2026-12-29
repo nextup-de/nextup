@@ -151,50 +151,79 @@ function gained(found: string, locale: Locale): string {
 }
 const list = (xs: string[], locale: Locale = DEFAULT_LOCALE) => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " " + translate(locale, "ideas.listAnd") + " " + xs[xs.length - 1];
 
+type Look = { prev: Benchmark | null; now: Benchmark; threshold: number; said: string; offers: number; locale: Locale };
+
+/** The gaps the benchmarks still see, up to three, as one phrase. */
+const openGaps = (now: Benchmark, locale: Locale): string =>
+  list(now.parts.map((p) => p.missing[0]).filter((m): m is string => !!m && !isRaised(m, locale)).map((m) => gap(m, locale)).slice(0, 3), locale);
+
+/** The first look at an idea: the score, what is there and what is not. */
+function firstLook({ now, threshold, locale }: Look): string[] {
+  const t = sayIn(locale);
+  const facts = seen(now, locale);
+  const gaps = openGaps(now, locale);
+  return [
+    now.overall >= threshold ? t("ideas.coachFirstEnough", { n: now.overall })
+      : t("ideas.coachFirstNeeds", { n: now.overall, threshold, left: threshold - now.overall }),
+    facts && t("ideas.coachCanSee", { facts }),
+    gaps && t("ideas.coachCannotSee", { gaps }),
+  ];
+}
+
+/** The score went up: the bar that gained most, why, and what is left to the line. */
+function wentUp({ now, threshold, locale }: Look, prev: Benchmark, d: ReturnType<typeof deltas>): string[] {
+  const t = sayIn(locale);
+  const gaps = openGaps(now, locale);
+  const left = threshold - now.overall;
+  const best = now.parts.reduce((b, p) => (d[p.id] > d[b.id] ? p : b), now.parts[0]);
+  const was = new Set(prev.parts.find((p) => p.id === best.id)?.found ?? []);
+  const why = best.found.filter((f) => !was.has(f)).map((f) => gained(f, locale)).slice(0, 2);
+  return [
+    t("ideas.coachUp", {
+      delta: d.overall, n: now.overall, bar: locale === DEFAULT_LOCALE ? best.label.toLowerCase() : best.label,
+      why: why.length ? t("ideas.coachUpBecause", { why: list(why, locale) }) : "",
+    }),
+    left > 0 ? t("ideas.coachLeft", { count: left, gaps: gaps ? t("ideas.coachLeftOpen", { gaps }) : "" }) : t("ideas.coachOver"),
+  ];
+}
+
+/** The first paragraph: what the benchmarks can see now. */
+function readNow(look: Look): string[] {
+  const { prev, now, said, locale } = look;
+  const t = sayIn(locale);
+  if (said && isGibberish(said)) return [t("ideas.coachSlip", { n: now.overall })];
+  if (!prev) return firstLook(look);
+  const d = deltas(prev, now);
+  if (d.overall > 0) return wentUp(look, prev, d);
+  const gaps = openGaps(now, locale);
+  return [t("ideas.coachStill", { n: now.overall, gaps: gaps ? t("ideas.coachStillOpen", { gaps }) : "" })];
+}
+
+/** The second paragraph: the one question, or that the idea is ready. */
+function askNext({ prev, now, threshold, offers, locale }: Look): string[] {
+  const t = sayIn(locale);
+  const w = weakest(now);
+  if (!w) return now.overall >= threshold ? [t("ideas.coachReady", { site: SITE.name })] : [];
+  const question = w.missing[0];
+  const again = prev !== null && deltas(prev, now).overall <= 0 && weakest(prev)?.missing[0] === question;
+  // A German question keeps its capital after the colon; an English one reads on as a clause.
+  const asked = locale === DEFAULT_LOCALE ? lowerFirst(question) : question;
+  if (again) return [t("ideas.coachNeedAgain", { question: asked, offers: offers ? t("ideas.coachNeedOffers") : "" })];
+  return [
+    t("ideas.coachWeakest", { bar: w.label, value: w.value, question }),
+    whyAsk(question, locale) + (offers ? t(prev ? "ideas.coachOffersLater" : "ideas.coachOffersFirst") : ""),
+  ];
+}
+
 // `said` is the message just sent; `offers` is how many suggested answers the page shows under it; `locale` is the viewer's.
 // Two or three short paragraphs: what the benchmarks can see now, then the one question and why
 // the person who decides will ask it. The benchmarks must have been made in the same locale (scoreDraft takes it).
 export function coachMock(prev: Benchmark | null, now: Benchmark, threshold: number, said = "", offers = 0, locale: Locale = DEFAULT_LOCALE): string {
-  const t = sayIn(locale);
-  const d = deltas(prev, now);
-  const w = weakest(now);
-  const again = prev !== null && d.overall <= 0 && w !== null && weakest(prev)?.missing[0] === w.missing[0];
-  const left = threshold - now.overall;
-  const gaps = list(now.parts.map((p) => p.missing[0]).filter((m): m is string => !!m && !isRaised(m, locale)).map((m) => gap(m, locale)).slice(0, 3), locale);
-  const read: string[] = [];
-
-  if (said && isGibberish(said)) {
-    read.push(t("ideas.coachSlip", { n: now.overall }));
-  } else if (!prev) {
-    read.push(now.overall >= threshold ? t("ideas.coachFirstEnough", { n: now.overall }) : t("ideas.coachFirstNeeds", { n: now.overall, threshold, left }));
-    const s = seen(now, locale);
-    if (s) read.push(t("ideas.coachCanSee", { facts: s }));
-    if (gaps) read.push(t("ideas.coachCannotSee", { gaps }));
-  } else if (d.overall > 0) {
-    const best = now.parts.reduce((b, p) => (d[p.id] > d[b.id] ? p : b), now.parts[0]);
-    const was = new Set(prev.parts.find((p) => p.id === best.id)?.found ?? []);
-    const why = best.found.filter((f) => !was.has(f)).map((f) => gained(f, locale)).slice(0, 2);
-    read.push(t("ideas.coachUp", { delta: d.overall, n: now.overall, bar: locale === DEFAULT_LOCALE ? best.label.toLowerCase() : best.label, why: why.length ? t("ideas.coachUpBecause", { why: list(why, locale) }) : "" }));
-    if (left > 0) read.push(t("ideas.coachLeft", { count: left, gaps: gaps ? t("ideas.coachLeftOpen", { gaps }) : "" }));
-    else read.push(t("ideas.coachOver"));
-  } else {
-    read.push(t("ideas.coachStill", { n: now.overall, gaps: gaps ? t("ideas.coachStillOpen", { gaps }) : "" }));
-  }
+  const look: Look = { prev, now, threshold, said, offers, locale };
   // Said once, when the match first appears; the chip and the side panel keep showing it.
-  if (now.sameAs && !prev?.sameAs) read.push(t("ideas.coachClose", { title: now.sameAs.title }));
-
-  const ask: string[] = [];
-  // A German question keeps its capital after the colon; an English one reads on as a clause.
-  const asIs = (q: string) => (locale === DEFAULT_LOCALE ? lowerFirst(q) : q);
-  if (w && again) {
-    ask.push(t("ideas.coachNeedAgain", { question: asIs(w.missing[0]), offers: offers ? t("ideas.coachNeedOffers") : "" }));
-  } else if (w) {
-    ask.push(t("ideas.coachWeakest", { bar: w.label, value: w.value, question: w.missing[0] }));
-    ask.push(whyAsk(w.missing[0], locale) + (offers ? t(prev ? "ideas.coachOffersLater" : "ideas.coachOffersFirst") : ""));
-  } else if (now.overall >= threshold) {
-    ask.push(t("ideas.coachReady", { site: SITE.name }));
-  }
-  return [read.join(" "), ask.join(" ")].filter(Boolean).join("\n\n");
+  const close = now.sameAs && !prev?.sameAs ? sayIn(locale)("ideas.coachClose", { title: now.sameAs.title }) : "";
+  const read = [...readNow(look), close].filter(Boolean);
+  return [read.join(" "), askNext(look).join(" ")].filter(Boolean).join("\n\n");
 }
 
 // What a model is told in coach mode: the numbers it may not change and the one gap to ask about.

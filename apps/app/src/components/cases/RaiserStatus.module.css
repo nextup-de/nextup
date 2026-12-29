@@ -9,10 +9,7 @@
 .box[data-kind="project"] .title { color: var(--nh-ok); font-size: var(--nh-fs-md); line-height: var(--nh-lh-md); }
 .when { font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); color: var(--nh-mute); }
 .body { display: flex; align-items: flex-start; gap: var(--nh-sp-10); }
-.avatar {
-  flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--nh-avatar); color: var(--nh-avatar-ink);
-  display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600;
-}
+.avatar { composes: avatar from "../ui/shared.module.css"; }
 .main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-2); }
 .by { font-size: var(--nh-fs-sm); line-height: var(--nh-lh-sm); font-weight: 600; color: var(--nh-ink); }
 .text { margin: 0; font-size: var(--nh-fs-md); line-height: var(--nh-lh-md-text); color: var(--nh-ink); }
