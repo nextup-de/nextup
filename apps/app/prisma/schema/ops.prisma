@@ -49,7 +49,7 @@ model PilotReply {
   to      String
   subject String
   body    String
-  via     String // smtp | manual - features/admin/reply.ts
+  via     String // smtp | manual
   sentAt  DateTime @default(now())
 
   @@index([requestId, sentAt])
