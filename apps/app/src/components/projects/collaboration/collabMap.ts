@@ -10,24 +10,66 @@ import type { CollabState } from "./useCollaboration";
 
 type Satellite = { key: string; label: string; sub: string; stroke: string; dash: string; kind: "person" | "project"; hot: boolean; tag?: string; onClick: () => void };
 
-export function mapOf(look: Look, t: T, s: CollabState, x: {
+type Picked = {
   st: Initiative | null; sp: OrgPerson | null; stuck: Initiative["stuckOn"] | null; stMembers: ReturnType<typeof namedMembers>;
   spProjects: Initiative[]; spCoworkers: ReturnType<typeof coworkersOf>; spWaiting: Initiative[]; stuckHere: Initiative[];
   personOf: (name: string) => OrgPerson | null; pickProject: (id: string) => void; pickPerson: (name: string) => void;
-}) {
+};
+type Lit = { litNames: Set<string>; treeLines: { a: string; b: string; stroke: string; dash: string }[]; stuckAt: Map<string, string> };
+
+/** The line to somebody a project waits for. */
+const WAITS = { stroke: ACCENT, dash: "4 5" };
+
+/** A picked project: its people, the lines between them and to whoever it waits for. */
+function litByProject(st: Initiative, { stuck, stMembers }: Picked): Lit {
+  const names = stMembers.map((m) => m.name);
+  const treeLines = pairs(names).map(([a, b]) => ({ a, b, ...edgeLook(st.status) }));
+  if (!stuck) return { litNames: new Set(names), treeLines, stuckAt: new Map() };
+  for (const a of names) if (a !== stuck.name) treeLines.push({ a, b: stuck.name, ...WAITS });
+  return { litNames: new Set([...names, stuck.name]), treeLines, stuckAt: new Map([[stuck.name, st.stage]]) };
+}
+
+/** A picked person: who they work with, and the projects that wait for them. */
+function litByPerson(sp: OrgPerson, { spCoworkers, spWaiting, stuckHere }: Picked): Lit {
+  const waiting = spWaiting.flatMap((pr) => namedMembers(pr).map((m) => m.name));
+  return {
+    litNames: new Set([sp.name, ...spCoworkers.map((c) => c.name), ...waiting]),
+    treeLines: [
+      ...spCoworkers.map((c) => ({ a: sp.name, b: c.name, ...edgeLook(c.shared[0].status) })),
+      ...waiting.map((a) => ({ a, b: sp.name, ...WAITS })),
+    ],
+    stuckAt: new Map(stuckHere.map((pr) => [sp.name, pr.stage])),
+  };
+}
+
+/** The mind map around a project: its people, and whoever it waits for. */
+function aroundProject(st: Initiative, t: T, { stuck, stMembers, personOf, pickPerson }: Picked) {
+  const person = (name: string, sub: string, look: { stroke: string; dash: string }): Satellite => {
+    const hot = stuck?.name === name;
+    return { key: name, label: name, sub, ...look, kind: "person", hot, tag: hot ? st.stage : undefined, onClick: () => pickPerson(name) };
+  };
+  const sats = stMembers.map((m) => person(m.name, m.role, edgeLook(st.status)));
+  if (stuck && !stMembers.some((m) => m.name === stuck.name)) sats.push(person(stuck.name, personOf(stuck.name)?.role ?? "", WAITS));
+  const centreSub = stMembers.length ? t("dashboard.collabNPeople", { n: stMembers.length }) : t("dashboard.collabNobodyAssigned");
+  return { sats, centre: wrap2(st.name), centreR: 44, centreSub };
+}
+
+/** The mind map around a person: their projects, and those that wait for them. */
+function aroundPerson(sp: OrgPerson, t: T, { spProjects, spWaiting, pickProject }: Picked) {
+  const project = (pr: Initiative, look: { stroke: string; dash: string }, tag: string | undefined): Satellite =>
+    ({ key: pr.id, label: pr.name, sub: pr.stage, ...look, kind: "project", hot: tag !== undefined, tag, onClick: () => pickProject(pr.id) });
+  const sats = [
+    ...spProjects.map((pr) => project(pr, edgeLook(pr.status), pr.stuckOn?.name === sp.name ? t("dashboard.collabStuckHere") : undefined)),
+    ...spWaiting.map((pr) => project(pr, WAITS, t("dashboard.collabWaitingOnThem"))),
+  ];
+  return { sats, centre: [sp.name], centreR: 30, centreSub: sp.role };
+}
+
+export function mapOf(look: Look, t: T, s: CollabState, x: Picked) {
   const { D } = look;
   const { treeMode, collapsed, setCollapsed, fit, setFit, canvas: { fitBox } } = s;
-  const { st, sp, stuck, stMembers, spProjects, spCoworkers, spWaiting, stuckHere, personOf, pickProject, pickPerson } = x;
-  const litNames = new Set<string>(st ? stMembers.map((m) => m.name) : sp ? [sp.name, ...spCoworkers.map((c) => c.name)] : []);
-  if (stuck) litNames.add(stuck.name);
-  const treeLines: { a: string; b: string; stroke: string; dash: string }[] = st
-    ? pairs(stMembers.map((m) => m.name)).map(([a, b]) => ({ a, b, ...edgeLook(st.status) }))
-    : sp ? spCoworkers.map((c) => ({ a: sp.name, b: c.name, ...edgeLook(c.shared[0].status) })) : [];
-  if (st && stuck) stMembers.forEach((m) => { if (m.name !== stuck.name) treeLines.push({ a: m.name, b: stuck.name, stroke: ACCENT, dash: "4 5" }); });
-  if (sp) spWaiting.forEach((t) => namedMembers(t).forEach((m) => { litNames.add(m.name); treeLines.push({ a: m.name, b: sp.name, stroke: ACCENT, dash: "4 5" }); }));
-  const stuckAt = new Map<string, string>(); // person -> what is waiting there, for the tree marker
-  if (st && stuck) stuckAt.set(stuck.name, st.stage);
-  if (sp) stuckHere.forEach((t) => stuckAt.set(sp.name, t.stage));
+  const { st, sp, spCoworkers, stuckHere } = x;
+  const { litNames, treeLines, stuckAt }: Lit = st ? litByProject(st, x) : sp ? litByPerson(sp, x) : { litNames: new Set(), treeLines: [], stuckAt: new Map() };
 
   const shown = visiblePeople(D.people, collapsed, [...litNames]);
   const tree = layoutTree(shown.people);
@@ -50,23 +92,7 @@ export function mapOf(look: Look, t: T, s: CollabState, x: {
   const chain = treeMode === "chain" ? chainEdges(D.people, [...litNames]) : new Set<string>();
   const chainLook = st ? edgeLook(st.status) : edgeLook(stuckHere.length ? AWAITING : spCoworkers[0]?.shared[0].status ?? "Building");
 
-  // Satellites of the mind map.
-  const sats: Satellite[] = st
-    ? [
-      ...stMembers.map((m) => ({ key: m.name, label: m.name, sub: m.role, ...edgeLook(st.status), kind: "person" as const, hot: stuck?.name === m.name, tag: stuck?.name === m.name ? st.stage : undefined, onClick: () => pickPerson(m.name) })),
-      ...(stuck && !stMembers.some((m) => m.name === stuck.name)
-        ? [{ key: stuck.name, label: stuck.name, sub: personOf(stuck.name)?.role ?? "", stroke: ACCENT, dash: "4 5", kind: "person" as const, hot: true, tag: st.stage, onClick: () => pickPerson(stuck.name) }]
-        : []),
-    ]
-    : sp
-      ? [
-        ...spProjects.map((pr) => ({ key: pr.id, label: pr.name, sub: pr.stage, ...edgeLook(pr.status), kind: "project" as const, hot: pr.stuckOn?.name === sp.name, tag: pr.stuckOn?.name === sp.name ? t("dashboard.collabStuckHere") : undefined, onClick: () => pickProject(pr.id) })),
-        ...spWaiting.map((pr) => ({ key: pr.id, label: pr.name, sub: pr.stage, stroke: ACCENT, dash: "4 5", kind: "project" as const, hot: true, tag: t("dashboard.collabWaitingOnThem"), onClick: () => pickProject(pr.id) })),
-      ]
-      : [];
-  const centre = st ? wrap2(st.name) : sp ? [sp.name] : ["—"];
-  const centreR = sp ? 30 : 44;
-  const centreSub = st ? (stMembers.length ? t("dashboard.collabNPeople", { n: stMembers.length }) : t("dashboard.collabNobodyAssigned")) : sp ? sp.role : "";
+  const mind = st ? aroundProject(st, t, x) : sp ? aroundPerson(sp, t, x) : { sats: [] as Satellite[], centre: ["—"], centreR: 44, centreSub: "" };
 
-  return { litNames, treeLines, stuckAt, shown, tree, pos, fitAll, fitSelection, toggleFold, hasReports, chain, chainLook, sats, centre, centreR, centreSub };
+  return { litNames, treeLines, stuckAt, shown, tree, pos, fitAll, fitSelection, toggleFold, hasReports, chain, chainLook, ...mind };
 }

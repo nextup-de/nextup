@@ -93,32 +93,39 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   return <div className={styles.metaRow}><span className={styles.metaLabel}>{label}</span><span className={styles.metaValue}>{children}</span></div>;
 }
 
+/** What the panel describes: the selected folder's row, or the open folder's rows as loaded when nothing is selected. */
+function useDescribed({ p, folder, selected, loaded, path }: FilesPartProps["state"]) {
+  const t = useT();
+  const locale = useLocale();
+  const row: FileRow | null = selected?.isFolder ? selected : null;
+  const below = useRowsBelow(p.id, row ? [...path, row.name].join("/") : null);
+  if (row) {
+    return {
+      row, name: row.name, webUrl: row.webUrl, steps: linkedSteps(row, p),
+      inside: below, count: Math.max(row.childCount, below.length),
+      sub: t("projectFiles.folderMeta", { count: row.childCount, size: sizeText(row.size, locale) }),
+      changed: whoWhen(row.modifiedBy, row.modifiedAt, locale), created: whoWhen(row.createdBy, row.createdAt, locale),
+    };
+  }
+  const total = loaded.reduce((n, r) => n + r.size, 0);
+  // Who changed the open folder last: its first file.
+  const last = loaded[0];
+  return {
+    row, name: path[path.length - 1] ?? (folder?.key || t("projectFiles.sourceTitle")), webUrl: folder?.url ?? "", steps: stepsOf(loaded, p),
+    inside: loaded, count: loaded.length,
+    sub: t("projectFiles.folderThis", { count: loaded.length, size: sizeText(total, locale) }),
+    changed: last ? whoWhen(last.modifiedBy, last.modifiedAt, locale) : "", created: "",
+  };
+}
+
 /** The folder panel (frame A and the folder option of 'Files · 2 explorations'): the selected folder, or the open one when nothing is selected. */
 export function FolderPanel({ state, actions }: FilesPartProps) {
   const t = useT();
-  const locale = useLocale();
   const { seed } = useWorkspace();
-  const { p, folder, selected, loaded, path, editor } = state;
-  const folderRow: FileRow | null = selected?.isFolder ? selected : null;
-  const here = folderRow === null;
-  const below = useRowsBelow(p.id, folderRow ? [...path, folderRow.name].join("/") : null);
-  // What the panel describes: the selected folder's row, or the open folder's rows as loaded.
-  const inside = here ? loaded : below;
-  const total = inside.reduce((n, row) => n + row.size, 0);
-  const name = folderRow?.name ?? (path[path.length - 1] ?? (folder?.key || t("projectFiles.sourceTitle")));
-  const webUrl = folderRow?.webUrl ?? folder?.url ?? "";
-  const sub = here
-    ? t("projectFiles.folderThis", { count: loaded.length, size: sizeText(total, locale) })
-    : t("projectFiles.folderMeta", { count: folderRow.childCount, size: sizeText(folderRow.size, locale) });
-  const steps = here ? stepsOf(loaded, p) : linkedSteps(folderRow, p);
-  const insideFiles = inside.filter((row) => !row.isFolder);
-  const peek = insideFiles.slice(0, INSIDE);
-  const rest = (here ? loaded.length : Math.max(folderRow.childCount, inside.length)) - peek.length;
+  const { p, editor } = state;
+  const { row, name, webUrl, sub, inside, count, steps, changed, created } = useDescribed(state);
+  const peek = inside.filter((r) => !r.isFolder).slice(0, INSIDE);
   const team = teamOf(p, seed.seats);
-  // Who changed it last: the folder itself, or the first file of the open folder.
-  const last = folderRow ?? loaded[0];
-  const changed = whoWhen(last?.modifiedBy ?? "", last?.modifiedAt ?? "", locale);
-  const created = folderRow ? whoWhen(folderRow.createdBy, folderRow.createdAt, locale) : "";
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(webUrl); } catch { /* the browser refused the clipboard */ }
@@ -130,11 +137,10 @@ export function FolderPanel({ state, actions }: FilesPartProps) {
       <h2 className={styles.name}>{name}</h2>
       <span className={styles.sub}>{sub}</span>
     </div>
-    {here
-      ? editor && (
-        <button type="button" className={styles.primary} onClick={() => actions.openDialog({ kind: "upload-menu" })}>{t("projectFiles.uploadHere")}</button>
-      )
-      : <button type="button" className={styles.primary} onClick={() => actions.open(folderRow)}>{t("projectFiles.openFolder")}</button>}
+    {row && <button type="button" className={styles.primary} onClick={() => actions.open(row)}>{t("projectFiles.openFolder")}</button>}
+    {!row && editor && (
+      <button type="button" className={styles.primary} onClick={() => actions.openDialog({ kind: "upload-menu" })}>{t("projectFiles.uploadHere")}</button>
+    )}
     <div className={styles.row}>
       {editor && (
         <button type="button" className={styles.secondary} onClick={() => actions.openDialog({ kind: "request" })}>{t("projectFiles.requestFiles")}</button>
@@ -148,7 +154,7 @@ export function FolderPanel({ state, actions }: FilesPartProps) {
       </>}
     </div>
     {peek.length > 0 && (
-      <InsideStrip rows={peek} more={rest} onSelect={actions.select} onMore={() => (folderRow ? actions.open(folderRow) : actions.select(null))} />
+      <InsideStrip rows={peek} more={count - peek.length} onSelect={actions.select} onMore={() => (row ? actions.open(row) : actions.select(null))} />
     )}
     <div className={styles.meta}>
       {changed && <Fact label={t("projectFiles.changed")}>{changed}</Fact>}

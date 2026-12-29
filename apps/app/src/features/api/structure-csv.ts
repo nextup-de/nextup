@@ -212,73 +212,95 @@ function checkUnits(c: Check, table: Table | null): Set<string> {
   return unitKeys;
 }
 
-function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleIndex {
-  const { current, plan, errors, fail } = c;
-  const curUnitById = new Map(current.units.map((u) => [u.id, u]));
-  const curRoleByRef = new Map<string, Current["roles"][number]>();
-  const curRoleRefById = new Map<string, RoleRef>();
+type Row = Table["rows"][number];
+
+/** The roles as they are now: by reference, who each reports to, and how many people hold each. */
+function rolesNow(current: Current) {
+  const unitById = new Map(current.units.map((u) => [u.id, u]));
+  const byRef = new Map<string, Current["roles"][number]>();
+  const refById = new Map<string, RoleRef>();
   for (const r of current.roles) {
-    const u = curUnitById.get(r.orgUnitId);
+    const u = unitById.get(r.orgUnitId);
     if (!u) continue;
     const ref = { unitKey: u.key, title: r.title };
-    if (!curRoleByRef.has(roleId(ref))) curRoleByRef.set(roleId(ref), r);
-    curRoleRefById.set(r.id, ref);
+    if (!byRef.has(roleId(ref))) byRef.set(roleId(ref), r);
+    refById.set(r.id, ref);
   }
-  const roleRefs = new Set(curRoleByRef.keys());
-  const bossOf = new Map<string, string | null>(
-    [...curRoleByRef].map(([id, r]) => [id, r.reportsToId ? (curRoleRefById.get(r.reportsToId) ? roleId(curRoleRefById.get(r.reportsToId)!) : null) : null]),
-  );
+  const bossId = (r: Current["roles"][number]): string | null => {
+    const boss = r.reportsToId ? refById.get(r.reportsToId) : undefined;
+    return boss ? roleId(boss) : null;
+  };
   const holdersOf = new Map<string, number>();
   for (const h of current.holders) holdersOf.set(h.roleId, (holdersOf.get(h.roleId) ?? 0) + 1);
+  return { byRef, refById, bossId, holdersOf };
+}
+type RolesNow = ReturnType<typeof rolesNow>;
 
+const refOf = (r: Row): RoleRef => ({ unitKey: r.get("unit_key"), title: r.get("title") });
+
+/** The role a row reports to: both cells or none, and a role that exists. */
+function bossOfRow({ fail }: Check, r: Row, roleRefs: ReadonlySet<string>): RoleRef | null {
+  const unitKey = r.get("reports_to_unit_key"), title = r.get("reports_to_title");
+  if (!unitKey !== !title) fail("roles", r.line, unitKey ? "reports_to_title" : "reports_to_unit_key", "settingsImport.errReportsPair");
+  else if (unitKey && !roleRefs.has(roleId({ unitKey, title }))) {
+    fail("roles", r.line, "reports_to_title", "settingsImport.errReportsUnknown", { value: `${unitKey} / ${title}` });
+  }
+  return unitKey ? { unitKey, title } : null;
+}
+
+/** A whole number from an optional cell: null when it is empty; anything else that is no number is reported. */
+function optionalNumber({ fail }: Check, r: Row, cell: "seats" | "spend_limit_eur", max: number): number | null {
+  const value = r.get(cell);
+  if (value === "") return null;
+  const n = integer(value, max);
+  if (n === null) fail("roles", r.line, cell, "settingsImport.errNumber", { value });
+  return n;
+}
+
+/** One row of the roles file, or null when something in it is wrong; everything that is, is reported. */
+function rolePlan(c: Check, r: Row, now: RolesNow, unitKeys: ReadonlySet<string>, roleRefs: ReadonlySet<string>): RolePlan | null {
+  const { errors, fail } = c;
+  const before = errors.length;
+  const ref = refOf(r);
+  if (!unitKeys.has(ref.unitKey)) fail("roles", r.line, "unit_key", "settingsImport.errUnitUnknown", { key: ref.unitKey });
+  if (ref.title.length < 1 || ref.title.length > 120) fail("roles", r.line, "title", "settingsImport.errLength");
+  const reportsTo = bossOfRow(c, r, roleRefs);
+  const seats = optionalNumber(c, r, "seats", 1000);
+  const spendLimitEur = optionalNumber(c, r, "spend_limit_eur", 1_000_000_000);
+  if (errors.length > before) return null;
+  return { op: now.byRef.has(roleId(ref)) ? "change" : "add", line: r.line, ...ref, reportsTo, decides: list(r.get("decides")), spendLimitEur, seats };
+}
+
+/** True when the role is already as the row has it, with at least as many people in it. */
+function roleUnchanged(now: RolesNow, p: RolePlan): boolean {
+  const cur = now.byRef.get(roleId(p));
+  return !!cur
+    && now.bossId(cur) === (p.reportsTo ? roleId(p.reportsTo) : null)
+    && cur.spendLimitEur === p.spendLimitEur && same(cur.decides, p.decides)
+    && (p.seats === null || (now.holdersOf.get(cur.id) ?? 0) >= p.seats);
+}
+
+function checkRoles(c: Check, table: Table | null, unitKeys: Set<string>): RoleIndex {
+  const { plan, fail } = c;
+  const now = rolesNow(c.current);
+  const roleRefs = new Set(now.byRef.keys());
   if (table?.ok) {
     const rows = table.rows;
-    for (const r of rows) roleRefs.add(roleId({ unitKey: r.get("unit_key"), title: r.get("title") }));
-    const refOf = (r: Row): RoleRef => ({ unitKey: r.get("unit_key"), title: r.get("title") });
+    for (const r of rows) roleRefs.add(roleId(refOf(r)));
     unique(c, "roles", "title", rows, (r) => roleId(refOf(r)), (r) => `${r.get("unit_key")} / ${r.get("title")}`);
-    const valid: RolePlan[] = [];
-    for (const r of rows) {
-      const unitKey = r.get("unit_key");
-      const title = r.get("title");
-      const bu = r.get("reports_to_unit_key");
-      const bt = r.get("reports_to_title");
-      const seats = r.get("seats");
-      const spend = r.get("spend_limit_eur");
-      const before = errors.length;
-      if (!unitKeys.has(unitKey)) fail("roles", r.line, "unit_key", "settingsImport.errUnitUnknown", { key: unitKey });
-      if (title.length < 1 || title.length > 120) fail("roles", r.line, "title", "settingsImport.errLength");
-      if (!bu !== !bt) fail("roles", r.line, bu ? "reports_to_title" : "reports_to_unit_key", "settingsImport.errReportsPair");
-      else if (bu && !roleRefs.has(roleId({ unitKey: bu, title: bt }))) {
-        fail("roles", r.line, "reports_to_title", "settingsImport.errReportsUnknown", { value: `${bu} / ${bt}` });
-      }
-      const seatN = seats === "" ? null : integer(seats, 1000);
-      if (seats !== "" && seatN === null) fail("roles", r.line, "seats", "settingsImport.errNumber", { value: seats });
-      const spendN = spend === "" ? null : integer(spend, 1_000_000_000);
-      if (spend !== "" && spendN === null) fail("roles", r.line, "spend_limit_eur", "settingsImport.errNumber", { value: spend });
-      if (errors.length > before) continue;
-      const ref = { unitKey, title };
-      bossOf.set(roleId(ref), bu ? roleId({ unitKey: bu, title: bt }) : null);
-      valid.push({
-        op: curRoleByRef.has(roleId(ref)) ? "change" : "add", line: r.line, ...ref,
-        reportsTo: bu ? { unitKey: bu, title: bt } : null, decides: list(r.get("decides")), spendLimitEur: spendN, seats: seatN,
-      });
-    }
-    const tree: Tree<RolePlan> = { rows: valid, id: roleId, above: (p) => (p.reportsTo ? roleId(p.reportsTo) : null), aboveNow: bossOf };
+    const valid = rows.map((r) => rolePlan(c, r, now, unitKeys, roleRefs)).filter((p): p is RolePlan => p !== null);
+    const above = (p: RolePlan) => (p.reportsTo ? roleId(p.reportsTo) : null);
+    const aboveNow = new Map([...now.byRef].map(([id, r]) => [id, now.bossId(r)]));
+    for (const p of valid) aboveNow.set(roleId(p), above(p));
+    const tree: Tree<RolePlan> = { rows: valid, id: roleId, above, aboveNow };
     for (const p of parentsFirst(tree, (x) => fail("roles", x.line, "reports_to_title", "settingsImport.errReportsLoop"))) {
-      const cur = curRoleByRef.get(roleId(p));
-      const curBoss = cur?.reportsToId ? curRoleRefById.get(cur.reportsToId) : undefined;
-      const unchanged = cur
-        && (curBoss ? roleId(curBoss) : null) === (p.reportsTo ? roleId(p.reportsTo) : null)
-        && cur.spendLimitEur === p.spendLimitEur && same(cur.decides, p.decides)
-        && (p.seats === null || (holdersOf.get(cur.id) ?? 0) >= p.seats);
-      if (unchanged) plan.same.roles++;
+      if (roleUnchanged(now, p)) plan.same.roles++;
       else plan.roles.push(p);
     }
   }
-  return { roleRefs, curRoleRefById };
+  return { roleRefs, curRoleRefById: now.refById };
 }
 
-type Row = Table["rows"][number];
 type MemberCells = Omit<MemberPlan, "op" | "line" | "locale"> & { lang: string };
 
 /** One row of the members file. The email is compared in lower case; `seat` is null unless both of its cells are filled. */

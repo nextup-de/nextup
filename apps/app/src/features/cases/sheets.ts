@@ -138,6 +138,13 @@ export function seatAboveRole(seats: readonly SeatRow[], roles: readonly Pick<Se
   return null;
 }
 
+/** The seat the case was passed from, when the last pass went to a seat of this person and not from one of theirs. */
+function passedToMe(kase: Pick<ReducedCase, "handed">, me: Pick<Me, "seatIds">): PassSheet["notMine"] {
+  const last = kase.handed[kase.handed.length - 1];
+  if (!last || last.back || last.fromSeatId === null || last.toSeatId === null) return null;
+  return me.seatIds.includes(last.toSeatId) && !me.seatIds.includes(last.fromSeatId) ? { seatId: last.fromSeatId, from: last.from } : null;
+}
+
 /**
  * The Pass sheet of a case. Every pass needs a why of PASS_REASON_MIN characters. After PASS_LIMIT passes by people a
  * non-manager can only send up; a manager passes freely. Not mine goes back to the seat the case came from, once, and only for
@@ -152,26 +159,24 @@ export function passSheet(
   data: { seats: readonly SeatRow[]; routes: readonly Route[]; roles?: readonly Pick<SeedRole, "id" | "reportsToId">[] },
   input: PassInput = {},
 ): PassSheet {
-  const last = kase.handed[kase.handed.length - 1];
-  const notMine = last && !last.back && last.fromSeatId !== null && last.toSeatId !== null && me.seatIds.includes(last.toSeatId) && !me.seatIds.includes(last.fromSeatId)
-    ? { seatId: last.fromSeatId, from: last.from } : null;
+  const notMine = passedToMe(kase, me);
   const limit = !isManager && kase.passes >= PASS_LIMIT;
   const above = seatAboveRole(data.seats, data.roles ?? [], kase.assigneeRoleId);
   const upChoice = !limit && above !== null ? { seatId: above.id, label: above.label } : null;
   const mode: PassSheet["mode"] = limit || (input.up && upChoice !== null) ? "up" : input.back && notMine ? "back" : "pass";
-  const up = mode === "up" ? { seatId: above?.id ?? null, label: above?.label ?? "" } : null;
+  const target = { back: notMine?.seatId, up: above?.id, pass: input.seatId }[mode] ?? null;
+  const up = mode === "up" ? { seatId: target, label: above?.label ?? "" } : null;
   const why = (input.why ?? "").trim();
-  const target = mode === "back" ? notMine?.seatId ?? null : mode === "up" ? up?.seatId ?? null : input.seatId ?? null;
-  const dueDay = passDueDay(kase, today);
-  const ok = why.length >= PASS_REASON_MIN && (mode === "up" ? true : target !== null);
+  const ok = why.length >= PASS_REASON_MIN && (mode === "up" || target !== null);
   return {
     mode, notMine, up, upChoice, ok,
     payload: () => {
       if (!ok) return null;
+      const dueDay = passDueDay(kase, today);
       const extras = { ...(dueDay !== null ? { dueDay } : {}), ...(kase.status === "asked" ? { keepsQuestion: true } : {}) };
       if (mode === "up") {
         // The server sets the seat (it asks the knowledge for the seat above); a seat found here rides along for the demo, which has no server.
-        return up?.seatId ? passPayload(data.seats, up.seatId, why, { up: true, ...extras }) : { why, up: true, ...extras };
+        return target ? passPayload(data.seats, target, why, { up: true, ...extras }) : { why, up: true, ...extras };
       }
       if (mode === "back") return passPayload(data.seats, target ?? "", why, { back: true, ...extras });
       return passPayload(data.seats, target ?? "", why, { routeId: routeOfSeat([...data.routes], target ?? "")?.id, ...extras });
