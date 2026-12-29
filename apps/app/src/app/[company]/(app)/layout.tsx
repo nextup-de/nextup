@@ -14,7 +14,7 @@ import { findTenant, peopleOf, personOf } from "@/server/tenant";
 import { seedFor } from "@/server/company-seed";
 import { getViewerFor, type Viewer } from "@/features/auth/session";
 import { changeMarkFor } from "@/lib/db/viewer-changes";
-import { shellDataFor, shellStampFor } from "@/server/shell-data";
+import { pageStampFor, shellDataFor, shellStampFor } from "@/server/shell-data";
 import { hasDatabase, orDemo } from "@/lib/db/client";
 import { consoleHrefFor, personLinksFor } from "@/server/read-models/people";
 import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
@@ -55,7 +55,10 @@ export default async function AppLayout({
   // Server mode ships only what this viewer may open (server/shell-data.ts).
   const who = viewer;
   // Read before the log, never with it: what is written in between must look new to the tab's first poll.
-  const heldBy = async (v: Viewer) => ({ stamp: await shellStampFor(v, fullSeed), mark: await changeMarkFor(v.companyId, v.userId) });
+  const heldBy = async (v: Viewer) => {
+    const stamp = await shellStampFor(v, fullSeed);
+    return { stamp, page: await pageStampFor(v, stamp), mark: await changeMarkFor(v.companyId, v.userId) };
+  };
   const held = who ? await orDemo(() => heldBy(who), () => undefined) : undefined;
   const { log: initialLog, seed } = who ? await shellDataFor(who, fullSeed) : { log: null, seed: fullSeed };
   // Postgres went away between the checks above and this read: show the demo, not a 500.

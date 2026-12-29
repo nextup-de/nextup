@@ -29,7 +29,7 @@ import type { Role } from "@/config/roles";
 import { FLAGS, type FlagKey } from "@/config/flags";
 import type { EventLog } from "@/features/cases/events";
 import { reduce } from "@/features/cases/reducer";
-import type { ShellHeld } from "@/features/cases/shell-news";
+import type { PageHeld } from "@/features/cases/shell-news";
 import { dayFormatter, type DayFmt } from "@/features/cases/rows";
 import type { Seed } from "@/features/company/types";
 import { demoData } from "@/features/metrics";
@@ -61,7 +61,7 @@ export type WorkspaceProps = {
   /** Server mode: who is signed in. Absent means the localStorage demo. */
   viewer?: ViewerInfo | null;
   /** Server mode: what the log and the rest stood at when they were read (server/shell-news.ts); the poll refreshes on another mark. */
-  held?: ShellHeld;
+  held?: PageHeld;
   /** What a demo plugs in; a company with real people has none. The same one for as long as the provider stands. */
   parts?: DemoParts;
   children: React.ReactNode;
