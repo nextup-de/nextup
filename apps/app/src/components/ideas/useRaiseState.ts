@@ -23,7 +23,7 @@ export function useRaiseState(script: RaiseScript | null) {
   useCatalogs(LOCALES); // isExtraLine reads the old lines in every language
   const t = useT();
   const locale = useLocale();
-  const { seed, S, ready, href, tenant, serverMode, f, sampleData } = useWorkspace();
+  const { seed, S, ready, href, tenant, serverMode, f, sampleData, samples } = useWorkspace();
   const { persona, role, me } = useViewer();
   const act = useAct();
   const { showToast } = useShell();
@@ -75,16 +75,15 @@ export function useRaiseState(script: RaiseScript | null) {
   const startField = useRef<HTMLTextAreaElement>(null);
   const shownRouting = useRef<{ proposal: CaseProposal; hash: string } | null>(null); // the proposal the desk window showed, and the text it was made for
   const caretRef = useRef<Caret | null>(null); // where a block from the mini bar lands
-  const fillRef = useRef<(fixed?: boolean) => void>(() => {});
   const chatField = useRef<HTMLTextAreaElement>(null);
 
   return {
-    script, t, locale, seed, S, role, act, ready, href, tenant, showToast, serverMode, f, me, sampleData, router, story, studio, scope, preview,
+    script, t, locale, seed, S, role, act, ready, href, tenant, showToast, serverMode, f, me, sampleData, samples, router, story, studio, scope, preview,
     draft, live, threshold, sending, who, setAsName, postsByName, setStage, openId, setOpenId, ...nav,
     sb, setSb, query, setQuery, startText, setStartText, segs, setSegs, askHidden, setAskHidden, bodyFocus, setBodyFocus,
     startAff, setStartAff, files, setFiles, slot, setSlot, aliases, setAliases, topics, setTopics, text, setText, ask, setAsk,
     menu, setMenu, evalOn, setEvalOn, busy, setBusy, pubStep, setPubStep, pubWork, setPubWork, sent, setSent, looks, setLooks,
-    asked, setAsked, prepping, setPrepping, keepEdit, setKeepEdit, now, setNow, startField, shownRouting, caretRef, fillRef, chatField,
+    asked, setAsked, prepping, setPrepping, keepEdit, setKeepEdit, now, setNow, startField, shownRouting, caretRef, chatField,
   };
 }
 

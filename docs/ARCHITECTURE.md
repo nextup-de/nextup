@@ -126,7 +126,7 @@ The click-through demo and the dev panel live in three folders, and nothing of t
 
 - `app/demo/` its routes, on the app's own pages.
 - `components/demo/` its frame (`StaticDemo`), the dev panel and the demo controls, the raise page with its script
-  (`DemoRaise`), and `workspace.ts`, the one file `WorkspaceProvider` takes the demo's parts from.
+  (`DemoRaise`), what works that page from outside (`RaiseTools`), and `workspace.ts`, the one file `WorkspaceProvider` takes the demo's parts from.
 - `features/demo/` its content: the acme company, the sample data, the script, Musterwerk's working day.
 
 The product knows none of it; `scripts/check-layers.mjs` lists the few files that may import it, with the reason. The
