@@ -12,7 +12,7 @@ import {
   JIRA_SOURCE,
   MAX_LIMIT,
   mayAppend,
-  maySystemAppend,
+  mayAppendToCase, maySystemAppend,
   parseCursor,
   parseInbound,
   parseLimit,
@@ -250,8 +250,13 @@ describe("maySystemAppend: a connector mirrors a project, never makes one up", (
     expect(check("project.step.added", { stepId: "s_2", text: "x" }, "p_one", stopped)).toEqual({ ok: false, error: "This project is closed." });
   });
 
-  it("leaves case events as they were", () => {
-    expect(maySystemAppend({ type: "case.commented", target: "c_nope", payload: { text: "hi" } }, state()).ok).toBe(true);
+  it("a case event needs its case, and a hand-over a desk of the company", () => {
+    const cases = { cases: [{ id: "c_1" }] } as unknown as Parameters<typeof mayAppendToCase>[1];
+    const to = (target: string, payload: EventPayload, type: "case.commented" | "case.handed" = "case.handed") => mayAppendToCase({ type, target, payload }, cases, [{ id: "seat_1" }]);
+    expect(to("c_nope", { text: "hi" }, "case.commented")).toEqual({ ok: false, error: "No such case." });
+    expect(to("c_1", { text: "hi" }, "case.commented").ok).toBe(true);
+    expect(to("c_1", { to: "x", toRoleHolderId: "seat_other" })).toEqual({ ok: false, error: "No such desk." });
+    expect(to("c_1", { to: "x", toRoleHolderId: "seat_1" }).ok).toBe(true);
   });
 
   it("what it lets through lands on the board as Jira sent it", () => {

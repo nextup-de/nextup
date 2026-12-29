@@ -5,6 +5,7 @@ import { workdayOf, dateOfWorkday } from "@/features/clock/calendar";
 import type { CaseEventType, EventPayload } from "@/features/cases/events";
 import { templateWrites } from "@/features/demo/content";
 import { toSeedJson } from "@/features/company/parse";
+import { SEED } from "@/features/demo/seed";
 import { getDb } from "@/lib/db/client";
 import { loadCalendar } from "@/lib/db/calendar";
 import { loadSeed } from "@/lib/db/companies";
@@ -108,14 +109,22 @@ describe("VIS log per viewer", () => {
     }
   });
 
-  it("falls back to the full log for a company without CaseView rows", async () => {
-    const other = await db.company.create({ data: { slug: SLUG + "-bare", name: "Bare", seedJson: {} } });
+  it("builds the rows of a company that has none before it answers, so nobody gets more than the rule opens", async () => {
+    const other = await db.company.create({ data: { slug: SLUG + "-bare", name: "Bare", seedJson: toSeedJson({ ...SEED, cases: [], projects: [] }) as object } });
     try {
-      await appendEventRow(other.id, { id: crypto.randomUUID(), day: 0, type: "case.raised", actor: "x", targetId: "bare-1", payload: raised("t") }, { actorUserId: null });
-      await db.caseView.deleteMany({ where: { companyId: other.id } });
-      const got = await loadLogFor(other.id, { userId: ids.memberA, role: "member" });
-      expect(got.caseIds).toBeNull();
-      expect(got.log.events.map((e) => e.target)).toContain("bare-1");
+      const person = (name: string) => db.user.create({ data: { companyId: other.id, name, email: name + "@bare.example", role: "member", dept: "" } });
+      const [mine, else_] = [await person("raiser"), await person("other")];
+      const raise = (id: string, visibility: "private" | "everyone") => appendEventRow(
+        other.id, { id: crypto.randomUUID(), day: 0, type: "case.raised", actor: "x", targetId: id, payload: { ...raised("t"), visibility } }, { actorUserId: mine.id },
+      );
+      await raise("bare-private", "private");
+      await raise("bare-open", "everyone");
+      const targets = async (userId: string) => {
+        await db.caseView.deleteMany({ where: { companyId: other.id } });
+        return (await loadLogFor(other.id, { userId, role: "member" })).log.events.map((e) => e.target).sort();
+      };
+      expect(await targets(mine.id)).toEqual(["bare-open", "bare-private"]);
+      expect(await targets(else_.id)).toEqual(["bare-open"]);
     } finally {
       await db.company.deleteMany({ where: { id: other.id } });
     }

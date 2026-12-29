@@ -22,7 +22,7 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { appendEventRow, companyDay, loadLogAround } from "@/lib/db/events";
 import { loadMembers } from "@/lib/db/knowledge";
-import { projectCases } from "@/lib/db/projections/case-view";
+import { refreshViews } from "@/lib/db/projections/refresh";
 import { kickJira } from "@/server/jira-sync";
 import { prepareCaseAppend } from "./append/case";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
@@ -160,11 +160,7 @@ export async function stopProjectAction(input: StopProjectInput): Promise<StopPr
 
   // After the commit, for every appended event: the projections and the outside world.
   if (reopens.length > 0) {
-    try {
-      await projectCases(companyId, reopens.map((r) => r.target), now);
-    } catch (err) {
-      console.error("projectCases failed", err);
-    }
+    await refreshViews(companyId, reopens.map((r) => r.target), now);
   }
   kickJira(slug);
   revalidatePath("/" + slug, "layout");
