@@ -15,8 +15,7 @@ export type ContextStatus = "notUsed" | "idle" | "running" | "ready" | "failed";
 export type ContextRunStatus = "running" | "ready" | "failed";
 
 /** Why a run ended without a draft, or lost it. A code: a provider's own message could quote a file. */
-const CONTEXT_ERRORS = ["gate_closed", "no_source", "no_hits", "model_failed", "bad_answer", "interrupted", "expired"] as const;
-export type ContextError = (typeof CONTEXT_ERRORS)[number];
+export type ContextError = "gate_closed" | "no_source" | "no_hits" | "model_failed" | "bad_answer" | "interrupted" | "expired";
 
 export type ContextSource = { id: string; title: string; url: string };
 type ContextProposal = { text: string; sources: string[] };

@@ -5,7 +5,7 @@
 import type { CaseEvent } from "@/features/cases/events";
 import type { ReducedCase, State } from "@/features/cases/reducer";
 import type { ReducedProject } from "@/features/projects/types";
-import type { Locale, T } from "@/i18n";
+import type { T } from "@/i18n";
 
 /** The event the planner reads (the planner's own PlanEvent is this type). */
 export type PlanEvent = Pick<CaseEvent, "id" | "ts" | "type" | "actor" | "actorUserId" | "target" | "payload">;
