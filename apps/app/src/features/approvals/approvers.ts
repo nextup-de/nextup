@@ -40,7 +40,7 @@ export function nameApprovers(input: NameInput): ApprovalStepInput[] {
     if (head === null && holders.length > 0) continue;
     if (head !== null && seen.has(head)) continue;
     if (head !== null) seen.add(head);
-    const { userId: _client, ...rest } = step; // eslint-disable-line @typescript-eslint/no-unused-vars -- the person is the server's call, never the client's
+    const { userId: _client, ...rest } = step; // the person is the server's call, never the client's
     out.push(head === null ? rest : { ...rest, userId: head });
   }
   for (const userId of input.people ?? []) {

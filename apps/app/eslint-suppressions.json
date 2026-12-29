@@ -3994,6 +3994,11 @@
       "count": 3
     }
   },
+  "src/server/identity/finish.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
   "src/server/identity/saml.ts": {
     "complexity": {
       "count": 1
@@ -4058,7 +4063,7 @@
       "count": 1
     }
   },
-  "src/server/notify/ai-budget.ts": {
+  "src/server/ai/budget-warning.ts": {
     "max-len": {
       "count": 2
     }
@@ -4194,6 +4199,11 @@
   },
   "src/server/teams/extension.ts": {
     "max-len": {
+      "count": 1
+    }
+  },
+  "tests/e2e/db/visibility.spec.ts": {
+    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   }

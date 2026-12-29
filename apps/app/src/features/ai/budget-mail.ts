@@ -1,5 +1,5 @@
 // The AI budget warning mail. Pure: the month's budget in, the level to mail and the draft out. The
-// server side (server/notify/ai-budget.ts) decides who gets it and writes the rows. One mail per level and month: the
+// server side (server/ai/budget-warning.ts) decides who gets it and writes the rows. One mail per level and month: the
 // outbox key carries both, so a second crossing of a level in the same month writes nothing.
 import { formatDate, formatEuro, formatNumber } from "@/i18n/format";
 import { createT, type Locale } from "@/i18n";
@@ -9,8 +9,7 @@ import { budgetShare, GRACE_PCT, monthLevel, monthOf, tokenShare, type AiBudget,
 export const AI_BUDGET_TEMPLATE = "ai.budget";
 
 /** The levels a mail goes out at, in percent of the cap. */
-const MAIL_LEVELS = [70, 90, 100, GRACE_PCT] as const;
-export type MailLevel = (typeof MAIL_LEVELS)[number];
+export type MailLevel = 70 | 90 | 100 | typeof GRACE_PCT;
 
 const PCT: Record<BudgetLevel, MailLevel | null> = { ok: null, warn70: 70, warn90: 90, reached: 100, stopped: GRACE_PCT };
 

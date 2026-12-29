@@ -50,59 +50,6 @@
       "auth"
     ]
   },
-  "components": {
-    "dashboard": [
-      "overload"
-    ],
-    "overload": [
-      "shell"
-    ],
-    "projects": [
-      "dashboard",
-      "shell"
-    ],
-    "shell": [
-      "dashboard",
-      "projects"
-    ]
-  },
-  "server": {
-    "actions": [
-      "setup-overview.ts"
-    ],
-    "ai": [
-      "notify"
-    ],
-    "brain-transport.ts": [
-      "ai"
-    ],
-    "brain.ts": [
-      "ai",
-      "brain-transport.ts",
-      "ideas.ts"
-    ],
-    "ideas.ts": [
-      "read-models"
-    ],
-    "notify": [
-      "read-models",
-      "teams"
-    ],
-    "read-models": [
-      "ai"
-    ],
-    "routing.ts": [
-      "brain.ts"
-    ],
-    "setup-overview.ts": [
-      "actions",
-      "setup-page.ts"
-    ],
-    "setup-page.ts": [
-      "actions"
-    ],
-    "teams": [
-      "routing.ts"
-    ]
-  }
+  "components": {},
+  "server": {}
 }

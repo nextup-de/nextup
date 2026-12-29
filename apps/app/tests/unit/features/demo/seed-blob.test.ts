@@ -63,6 +63,23 @@ describe("parseSeed", () => {
     expect(() => parseSeed({ ...toSeedJson(SEED) as object, promiseDays: "5" })).toThrow(SeedShapeError);
   });
 
+  // What a company stored before 29 Dec 2026 also carries (a page that is gone read it).
+  const OLD = {
+    waitingOn: [{ title: "MES logins", owner: "L. Brandt", dept: "HR / IT", age: 1, promised: 5 }],
+    stall: [{ reason: "Not responsible", days: 17, share: 0.28, note: "nobody owns it" }],
+    ledger: { firstAnswer: "26 h", escalated: 9 }, metrics: { signals: 131 }, views: { inbox: { title: "Inbox", sub: "" } },
+  };
+
+  it("loads a seed stored with the fields nothing reads any more, and leaves them behind", () => {
+    const seed = parseSeed({ ...(toSeedJson(SEED) as object), ...OLD });
+    expect(Object.keys(seed).filter((key) => key in OLD)).toEqual([]);
+    expect(reduce(seed, emptyLog())).toEqual(reduce(roundTrip(), emptyLog()));
+  });
+
+  it("stores those fields empty, so the release before can still read it", () => {
+    expect(toSeedJson(SEED)).toMatchObject({ waitingOn: [], stall: [], ledger: {}, metrics: {}, views: {} });
+  });
+
   it("names the offending key so a bad company is findable", () => {
     expect(() => parseSeed({ ...(toSeedJson(SEED) as object), cases: undefined })).toThrow(/cases/);
   });

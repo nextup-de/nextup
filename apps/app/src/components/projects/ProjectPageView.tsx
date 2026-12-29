@@ -15,7 +15,6 @@ import { useAgentTab } from "./agent/useAgentTab";
 import { InvitePanel } from "./draft/DraftInvites";
 import { MoveBanner } from "./MoveBanner";
 import { ProjectHeader } from "./ProjectHeader";
-import { useRights } from "./parts";
 import styles from "./Projects.module.css";
 
 /** The project head (title, (i), start/stop) sits only on the page that carries the overview or the idea;

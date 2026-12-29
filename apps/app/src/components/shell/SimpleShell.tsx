@@ -50,7 +50,8 @@ export function SimpleShell({ children, notices, tools }: { children: React.Reac
 
       <main className={styles.content}>
         <div className={styles.contentInner}>
-          {inProjects ? <ProjectsFrame area={projectsArea} projectId={projectId}>{children}</ProjectsFrame>
+          {inProjects ? <ProjectsFrame area={projectsArea} projectId={projectId}
+              tabs={projectsArea && <SectionTabs section="projects" active={projectsArea} />}>{children}</ProjectsFrame>
             : sideArea ? <AreaFrame section={sideArea.section} active={sideArea.tab}>{children}</AreaFrame>
             : children}
         </div>

@@ -11,8 +11,7 @@ company. The first part (the tables) is built; the rest is the plan.
 - **Roles, not people.** Hierarchy, decision rights and skills belong to `OrgRole`. A person is
   only an `OrgRoleHolder` name. The model is handed the structure without names
   (`INTEGRATIONS.md`: "the model sees roles, not names"). Per-person profiles such as skills,
-  talent or motivation are out of scope because of BetrVG §87(1) Nr. 6 and GDPR
-  (`CONCEPT_CHECK_SEP13.md` §4).
+  talent or motivation are out of scope because of BetrVG §87(1) Nr. 6 and GDPR.
 - **Small input.** About 15 routing rows, a handful of goals and a short profile, filled in by a
   department head. No mailbox import and no full company map.
 - **AI proposes, never decides.** Whatever the model reads, it answers with a proposal plus its
@@ -60,7 +59,7 @@ default for that key (`DEFAULT_RULES`):
 | `posting` | `{ as: "handle" \| "name" }`: who a member's idea is preselected as on the last look (decision Q1.7) | `handle` |
 
 **What `seedJson` still holds:** demo content only - problems, ideas, initiatives, outcomes,
-cases, waitingOn, stall, ledger, metrics, views, briefs, projects, personas, leaders, buddies.
+cases, briefs, projects, personas, leaders, buddies.
 
 ### Layer 2: documents (next)
 
@@ -75,7 +74,7 @@ cases, waitingOn, stall, ledger, metrics, views, briefs, projects, personas, lea
 
 ### Layer 3: how the model reads it (next)
 
-1. **Brief.** `buildCompanyBrief(companyId)` renders the profile, the role tree, the routing
+1. **Brief.** `companyBrief(knowledge, profile)` (`features/knowledge`, built) renders the profile, the role tree, the routing
    table and the goals as 2–4k tokens of text, with no names.
    - It is rebuilt only when Layer 1 changes, and stored with its hash.
    - It is sent as a cached system block.
@@ -167,7 +166,7 @@ Nothing in the UI emits `case.override` yet. Until something does, "handed elsew
 2. An editor in `/admin` for profile, roles, routes and goals. `features/evaluate` reads goals
    from the `Goal` rows instead of its `GOALS` constant, and the spend rule from
    `OrgRole.spendLimitEur`.
-3. `buildCompanyBrief` plus `routing/llm.ts`, with an eval set at
+3. `companyBrief` plus the routing model (`features/routing/brain.ts`), with an eval set at
    `tests/eval/routing/<company>.jsonl`.
 4. Documents, pgvector, `search_documents`, and citations in `CaseDetailView`.
 

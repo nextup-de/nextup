@@ -5,7 +5,7 @@ import { SetupStepView } from "@/components/setup/SetupStepView";
 import type { SetupStep } from "@/features/settings/sections";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { SETUP_FORM_STEPS } from "@/server/actions/settings/setup";
+import { SETUP_FORM_STEPS } from "@/features/settings/sections";
 import { loadSetupPage } from "@/server/setup-page";
 
 export type SetupPageProps = { params: Promise<{ company: string }>; searchParams: Promise<{ resume?: string | string[] }> };

@@ -26,7 +26,6 @@ Phase 2 target (`apps/app/prisma/schema/`: `Company` in `core.prisma`, the rest 
 | - | `CompanyContextRun` | the latest background draft of the company profile, one row per company (`docs/COMPANY_KNOWLEDGE.md`, "The context draft"): `status` (running, ready, failed), `startedById`, `startedAt`, `finishedAt`, `error` (a code), `draft` (file names, links and proposed text), `reviewedAt`, `mailedAt`, and its lease `leaseUntil`, `attempts`; index `status`. The draft is emptied after review and after 30 days at most |
 | - | `FeatureFlag` | NextUp's rollout switches for the company, as admin.sellux.ch set them: `(companyId, key)`, `enabled`, `updatedAt`. A flag with no row gets its stage default from `src/config/flags.ts`. Not `CompanyConfig` - the company never sees these |
 | `PROBLEMS` / `IDEAS` / `INITIATIVES` | `Problem` / `Idea` / `Initiative` | |
-| `METRICS` | - | computed by `features/metrics`; baseline values become `Company.baseline` |
 
 **`IdeaTurn.reading`** (`Json?`, migration `idea_turn_reading`): the model's reading of the idea that
 the coach's reply was written from (`features/ideas/reading.ts`, docs/IDEAS.md "The reading"). Only on
@@ -95,7 +94,7 @@ After the routing (docs/plans/2026-10-15_idea-to-project.md, 15 Oct 2026), in th
   `project.request.stepped`, `.declined`, `.reopened`. Still no table: `reduce.ts` gives `ReducedProject.pages`,
   `removed`, `merges`, `milestones`, `forms`, `requests`, and `milestoneTombstones` for removed Jira versions.
 
-Pages render `reduceCases(seed, events)` from `features/cases/reducer.ts`. Rule carried over from the demo:
+Pages render `reduce(seed, log)` from `features/cases/reducer.ts`. Rule carried over from the demo:
 **never store display text as state.** Store who / which day / which route; build the sentence at
 render time. A case is one object seen from three sides: `from` = whose "My cases", `assignee` =
 whose Inbox (hand-over changes it), managers see all.

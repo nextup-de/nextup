@@ -1,11 +1,10 @@
 "use client";
 import { useSheet, useShell } from "@/components/workspace/contexts";
+import type { Option } from "@/features/cases/hand-candidates";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { useT } from "@/i18n/client";
 import { PersonFace } from "@/components/ui/elements";
 import styles from "./InputSheet.module.css";
-
-export type Option = { id: string; label: string; sub: string };
 
 /** `eyebrow` names the move and is the sheet's heading; `title` is shown only where it is what the sheet is about (the question to
  *  answer, an idea opened from elsewhere), never a case's title again; `sub` is one line of fact, or empty. */

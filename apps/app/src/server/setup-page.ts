@@ -5,7 +5,7 @@ import type { CompanyForm as CompanyValues } from "@/features/settings/company-f
 import type { Knowledge } from "@/features/knowledge";
 import type { MemberOption } from "@/features/settings/types";
 import { SAMPLE_COMPANY, SAMPLE_FREE_SEATS, SAMPLE_KNOWLEDGE, SAMPLE_ME, SAMPLE_MEMBER_ROWS, SAMPLE_MEMBERS } from "@/server/sample-company";
-import { setupStep, type SetupStep } from "@/features/settings/sections";
+import { SETUP_FORM_STEPS, setupStep, type SetupStep } from "@/features/settings/sections";
 import { setupDoneFacts, type SetupDoneFacts } from "@/features/settings/setup-done";
 import { DEFAULT_CALENDAR } from "@/features/clock";
 import { DEFAULT_RULES } from "@/features/knowledge/rules";
@@ -13,19 +13,17 @@ import { loadCalendar } from "@/lib/db/calendar";
 import { consoleHrefFor } from "@/server/read-models/people";
 import { loadCompanyRules } from "@/lib/db/rules";
 import { appHost, companyPrefix } from "@/features/tenant/urls";
-import { getDb, hasDatabase } from "@/lib/db/client";
+import { getDb } from "@/lib/db/client";
 import { byId, readAll } from "@/lib/db/paged";
 import { loadKnowledge } from "@/lib/db/knowledge";
+import { loadSetupCounts } from "@/lib/db/setup-counts";
 import { loadMembers, type MemberRow, type SeatLabel } from "@/server/actions/members";
 import { companyAdminOf } from "@/server/actions/settings/guard";
-import { SETUP_FORM_STEPS, setupCounts } from "@/server/actions/settings/setup";
+import { setupIsDemo } from "@/server/setup-mode";
 import { guardPage } from "@/server/page-guard";
 import { CONTEXT_NOT_USED, loadContextPanel, type ContextPanelData } from "@/server/setup-context";
 
 const ORDER: readonly SetupStep[] = [...SETUP_FORM_STEPS, "done"];
-
-/** True without a database or AUTH_SECRET: every step can be looked at with the sample company, nothing saves. */
-export const setupIsDemo = () => !hasDatabase() || !process.env.AUTH_SECRET;
 
 /** The address of a setup step. */
 export const setupHref = (slug: string, step: SetupStep) => `${companyPrefix(slug)}/setup/${step}`;
@@ -73,7 +71,7 @@ export async function loadSetupPage(slug: string, step: SetupStep): Promise<Setu
   await guardPage(slug, `/setup/${step}`);
   const admin = await companyAdminOf(slug);
   if (!admin) notFound();
-  const first = setupStep(await setupCounts(admin.companyId));
+  const first = setupStep(await loadSetupCounts(admin.companyId));
   if (ORDER.indexOf(step) > ORDER.indexOf(first)) redirect(setupHref(slug, first));
 
   const db = getDb();
