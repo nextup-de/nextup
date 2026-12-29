@@ -51,61 +51,19 @@
     ]
   },
   "components": {
-    "agent": [
-      "workspace"
-    ],
-    "cases": [
-      "workspace"
-    ],
     "dashboard": [
-      "agent",
-      "cases",
-      "overload",
-      "team-pages",
-      "workspace"
-    ],
-    "demo": [
-      "ideas",
-      "inbox",
-      "shell",
-      "workspace"
-    ],
-    "ideas": [
-      "dashboard",
-      "projects",
-      "shell",
-      "workspace"
-    ],
-    "inbox": [
-      "cases",
-      "dashboard",
-      "overload",
-      "shell",
-      "workspace"
+      "overload"
     ],
     "overload": [
-      "shell",
-      "workspace"
+      "shell"
     ],
     "projects": [
       "dashboard",
-      "shell",
-      "team-pages",
-      "workspace"
+      "shell"
     ],
     "shell": [
-      "agent",
-      "cases",
       "dashboard",
-      "demo",
-      "projects",
-      "workspace"
-    ],
-    "team-pages": [
-      "workspace"
-    ],
-    "workspace": [
-      "demo"
+      "projects"
     ]
   },
   "server": {

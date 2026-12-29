@@ -126,10 +126,12 @@ The click-through demo and the dev panel live in three folders, and nothing of t
 
 - `app/demo/` its routes, on the app's own pages.
 - `components/demo/` its frame (`StaticDemo`), the dev panel and the demo controls, the raise page with its script
-  (`DemoRaise`), what works that page from outside (`RaiseTools`), and `workspace.ts`, the one file `WorkspaceProvider` takes the demo's parts from.
+  (`DemoRaise`), what works that page from outside (`RaiseTools`), and `DemoWorkspace`,
+  the workspace with the demo's parts plugged in (`components/workspace/demoParts.ts` is the shape of the plug).
 - `features/demo/` its content: the acme company, the sample data, the script, Musterwerk's working day.
 
-The product knows none of it; `scripts/check-layers.mjs` lists the few files that may import it, with the reason. The
+The product knows none of it. One door leads in: `app/[company]/(app)/layout.tsx` gives a company in stage demo the
+`DemoWorkspace` and the dev panel, every other company the plain `WorkspaceProvider`. `scripts/check-layers.mjs` lists the few files that may import it, with the reason. The
 ids of sample data (`lib/utils/sample-id.ts`) and what a browser remembers (`lib/browser-prefs.ts`) are the product's.
 
 ### The old static dashboard

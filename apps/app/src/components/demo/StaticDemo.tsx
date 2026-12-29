@@ -10,7 +10,6 @@
 // dashboard keeps what was just published.
 import { useT } from "@/i18n/client";
 import type { TenantInfo } from "@/components/workspace/types";
-import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { staticDemoDrafts } from "@/features/demo/static-demo";
 import type { Seed } from "@/features/company/types";
@@ -19,6 +18,8 @@ import { resetLog } from "@/lib/local-log";
 import { draftScope, localDrafts } from "@/components/ideas/studio/localDrafts";
 import { clearShots } from "@/lib/shots";
 import { clearDemoSwitch } from "./demoSwitch";
+import { DemoWorkspace } from "./DemoWorkspace";
+import { DevPanel } from "./DevPanel";
 
 const SLUG = "demo";
 
@@ -45,8 +46,8 @@ export function StaticDemo({ seed, prefix, children }: { seed: Seed; prefix: str
     // interview stack (demo.sellux.ch) changes only when Kevin promotes it (deploy.sh promote demo).
   };
   return (
-    <WorkspaceProvider tenant={tenant} seed={seed}>
-      <SimpleShell>{children}</SimpleShell>
-    </WorkspaceProvider>
+    <DemoWorkspace tenant={tenant} seed={seed}>
+      <SimpleShell tools={<DevPanel />}>{children}</SimpleShell>
+    </DemoWorkspace>
   );
 }

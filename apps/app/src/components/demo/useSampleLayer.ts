@@ -1,8 +1,7 @@
 "use client";
 // The dev panel's Demo data switch over a company: sample cases, ideas and projects around whoever is looking, in this tab only.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { TenantInfo, ViewerInfo } from "@/components/workspace/types";
-import type { Role } from "@/config/roles";
+import type { SampleLayer, SampleLayerArgs } from "@/components/workspace/demoParts";
 import type { CaseEvent } from "@/features/cases/events";
 import type { State } from "@/features/cases/reducer";
 import type { Seed } from "@/features/company/types";
@@ -12,9 +11,7 @@ import { updateLog } from "@/lib/local-log";
 import { isSampleId } from "@/lib/utils/sample-id";
 import { demoSwitch } from "./demoSwitch";
 
-type Args = { tenant: TenantInfo; shippedSeed: Seed; day: number; viewer?: ViewerInfo | null; role: Role };
-
-export function useSampleLayer({ tenant, shippedSeed, day, viewer, role }: Args) {
+export function useSampleLayer({ tenant, shippedSeed, day, viewer, role }: SampleLayerArgs): SampleLayer {
   const switched = useSyncExternalStore(demoSwitch.subscribe, () => demoSwitch.get(tenant.slug), demoSwitch.getServer);
   const sampleData = sampleDataOn(tenant, switched);
   const [sampleDay] = useState(day); // fixed at load, so +1 day still ages the sample cases

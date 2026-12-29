@@ -1,10 +1,9 @@
 "use client";
 // The chrome for every role: the logo, two or three
 // places (NAV_SIMPLE[role], flagged ones while on), and a profile button. Search expands into the navigation pill.
-// Holds the overlays too (input sheet, toast, dev panel) so every action still works.
+// Holds the overlays too (input sheet, toast, a demo's tools) so every action still works.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DevPanel } from "@/components/demo/DevPanel";
 import { ProjectsFrame } from "@/components/projects/ProjectsFrame";
 import { useLook, useShell, useShellState } from "@/components/workspace/contexts";
 import { SITE } from "@/config/site";
@@ -20,8 +19,9 @@ import { SectionTabs } from "./SectionTabs";
 import { shellPlace } from "./shellPlace";
 import styles from "./SimpleShell.module.css";
 
-/** `notices`: the viewer's in-app notices for the bell, loaded by the layout; absent without a database (a demo company stores none). */
-export function SimpleShell({ children, notices }: { children: React.ReactNode; notices?: NoticeView[] }) {
+/** `notices`: the viewer's in-app notices for the bell, loaded by the layout; absent without a database (a demo company stores none).
+ *  `tools`: what a demo lays over the page (its dev panel). */
+export function SimpleShell({ children, notices, tools }: { children: React.ReactNode; notices?: NoticeView[]; tools?: React.ReactNode }) {
   const look = useLook();
   const { tenant } = look;
   const { setPop } = useShell();
@@ -59,7 +59,7 @@ export function SimpleShell({ children, notices }: { children: React.ReactNode; 
       {pop && <div className={styles.backdrop} onClick={() => setPop(null)} />}
       {sheetOpen && <InputSheet />}
       {toast && <div className={styles.toast} role="status">{toast}</div>}
-      <DevPanel />
+      {tools}
     </div>
   );
 }

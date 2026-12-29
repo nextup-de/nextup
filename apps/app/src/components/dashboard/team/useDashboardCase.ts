@@ -3,7 +3,7 @@
 // its project once it grew into one, and the pane rising in when it opens.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDemoTools, useLook } from "@/components/workspace/contexts";
+import { useLook } from "@/components/workspace/contexts";
 import { useIdInUrl, useUrlId } from "@/lib/use-url-id";
 import { ideaPagesId, useProjectPages } from "@/components/team-pages/projectPagesPreview";
 import { isOpenDraft, onDraft, visibleProjectsFor } from "@/features/projects/views";
@@ -22,8 +22,7 @@ type Opts = { caseId?: string; linkCases: boolean; inPage: boolean; menu: Menu; 
 
 export function useDashboardCase({ caseId, linkCases, inPage, menu, setMenu }: Opts) {
   const look = useLook();
-  const { D, href, tenant, flag } = look;
-  const { motion } = useDemoTools();
+  const { D, href, tenant, flag, motion } = look;
   const router = useRouter();
   // The open case: from /cases/<id> (linkCases) or from ?id=, which keeps it in the address after that.
   const urlId = useUrlId();

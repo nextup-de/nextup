@@ -50,8 +50,9 @@ const ALLOWED = {
   "lib/db/ai.ts": [AI, ["features/ai/settings.ts"]],
   "lib/db/ai-usage.ts": [AI, ["features/ai/budget.ts"]],
 
-  "components/workspace/WorkspaceProvider.tsx": ["the workspace's one door to the demo: sample data and the dev panel's tools", ["components/demo/workspace.ts"]],
-  "components/shell/SimpleShell.tsx": ["the dev panel's place in the shell; it shows nothing in a company with real people", ["components/demo/DevPanel.tsx"]],
+  "app/[company]/(app)/layout.tsx": ["where the demo is plugged in: the workspace of a company in stage demo", [
+    "components/demo/DemoWorkspace.tsx", "components/demo/DevPanel.tsx",
+  ]],
   "server/sample-company.ts": [NO_DATABASE, [
     "features/demo/admin.ts", "features/demo/companies.ts", "features/demo/index.ts", "features/demo/seed.ts", "features/demo/settings.ts",
     "features/demo/structure.ts",
