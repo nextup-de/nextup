@@ -24,7 +24,7 @@
 .menu { position: absolute; top: 100%; right: 0; z-index: 10; min-width: 180px; padding: var(--nh-sp-4); border: 1px solid var(--nh-line); border-radius: var(--radius-md); background: var(--nh-card); box-shadow: var(--nh-card-shadow); }
 .menu button { width: 100%; border: 0; border-radius: var(--radius-sm); padding: var(--nh-sp-8) var(--nh-sp-10); background: transparent; color: var(--nh-ink); font: inherit; text-align: left; cursor: pointer; }
 .menu button:hover { background: var(--nh-brand-tint); }
-.pill { padding: var(--nh-sp-2) var(--nh-sp-8); border-radius: var(--radius-xs); background: var(--nh-fill); color: var(--nh-ink-2); font-size: var(--nh-fs-xs); font-weight: 600; line-height: 16px; white-space: nowrap; }
+.pill { composes: pill from "../../../ui/shared.module.css"; }
 .hint { margin: 0; color: var(--nh-mute); font-size: var(--nh-fs-sm); }
 .hint { font-size: var(--nh-fs-xs); }
 .progressRow { display: flex; align-items: center; gap: var(--nh-sp-10); }
@@ -55,7 +55,7 @@
 .nudge { margin-left: auto; font-weight: 600; }
 .estimate[data-risk] { color: var(--nh-mute); }
 .info { cursor: help; color: var(--nh-mute); }
-.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-24); background: rgb(0 0 0 / 32%); }
+.scrim { composes: scrimDark from "../../../ui/shared.module.css"; }
 .dialog { display: flex; flex-direction: column; gap: var(--nh-sp-12); width: min(480px, 100%); max-height: 100%; overflow-y: auto; padding: var(--nh-sp-24); border-radius: var(--radius-lg, 16px); background: var(--nh-card); color: var(--nh-ink); box-shadow: 0 24px 64px -16px rgb(0 0 0 / 35%); font-size: var(--nh-fs-sm); }
 .dialogHead { display: flex; align-items: center; justify-content: space-between; }
 .dialog h2 { margin: 0; font-size: var(--nh-fs-lg); }

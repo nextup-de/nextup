@@ -24,31 +24,34 @@ export function DeskThread({ p, bodyRef, composer, mineBubble }: Props) {
   const t = useT();
   const pill = PILL[p.status];
   return (
-    <div className={s.div78}>
-      <div className={s.div79} ref={bodyRef}>
+    <div className={s.thread}>
+      <div className={s.threadBody} ref={bodyRef}>
         {pill && p.entries.length > 0 && (
-          <div className={s.div10}><span className={s.label} /><span className={s.label9} data-tone={pill.tone}>{t(pill.pill)}</span></div>
+          <div className={s.markRow}><span className={s.label} /><span className={s.talkStatus} data-tone={pill.tone}>{t(pill.pill)}</span></div>
         )}
         {p.entries.map((e) => {
           if (e.t === "handed" || e.t === "revised" || e.t === "step") return <span key={e.id} className={s.system}>{lineOf(t, e, p.me.userId)} · {p.f(e.day)}</span>;
           if (p.me.userId !== null && e.byUserId === p.me.userId) return mineBubble(e.id, lineOf(t, e), p.f(e.day) + ("via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""));
           const open = p.profileOf(e.byUserId, e.by);
           return (
-            <div key={e.id} className={s.div80}>
+            <div key={e.id} className={s.messageRow}>
               {open
-                ? <button type="button" className={s.deskProfile2} data-avatar={avatarTone(e.by)} onClick={open} title={t("team.chatsView", { name: e.by })}>{faceInitials(e.by)}</button>
-                : <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>}
-              <div className={s.div81}>
-                <div className={s.text3}>{lineOf(t, e)}</div>
+                ? <button type="button" className={s.speakerAvatar} data-avatar={avatarTone(e.by)} onClick={open}
+                  title={t("team.chatsView", { name: e.by })}>{faceInitials(e.by)}</button>
+                : <div className={s.speakerAvatar} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>}
+              <div className={s.messageBody}>
+                <div className={s.bubble}>{lineOf(t, e)}</div>
                 <span className={s.dept}>{p.f(e.day)}{"via" in e && e.via ? " · " + t("team.chatsViaTeams") : ""}</span>
               </div>
             </div>
           );
         })}
         {p.entries.length === 0 && (
-          <div className={s.div84}>
-            <span className={s.span13} />
-            <span className={s.span14}>{p.canAnswer ? t("team.chatsNoReplyYet", { name: p.talk.name }) : t("team.chatsNothingSaid", { name: p.talk.name })}</span>
+          <div className={s.emptyThread}>
+            <span className={s.emptyDot} />
+            <span className={s.emptyText}>
+              {p.canAnswer ? t("team.chatsNoReplyYet", { name: p.talk.name }) : t("team.chatsNothingSaid", { name: p.talk.name })}
+            </span>
           </div>
         )}
       </div>

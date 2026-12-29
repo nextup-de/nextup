@@ -1,0 +1,45 @@
+/* The looks that more than one screen draws. A style file takes one with `composes: name from "…/ui/shared.module.css"` and adds
+   only what is its own; a class there that only repeats these lines is one too many. This file may load after the one that takes from
+   it, so a rule that changes a line taken from here names its class twice: `.scrim.scrim { padding: 0; }`. */
+
+/* Pages and panels */
+.page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; min-width: 0; }
+.scrimLight { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-24); background: rgb(0 0 0 / 18%); }
+.scrimDark { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--nh-sp-24); background: rgb(0 0 0 / 32%); }
+.scrimFiles { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--nh-pad-card); background: rgb(0 0 0 / 0.3); }
+.floatingCard { display: flex; flex-direction: column; gap: var(--nh-space); padding: var(--nh-pad-card); border-radius: var(--nh-r-lg); background: var(--nh-card); box-shadow: var(--nh-card-shadow); }
+.clippedCard { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-md); background: var(--nh-card); box-shadow: var(--nh-card-shadow); }
+.inlineSheet { display: flex; flex-direction: column; gap: var(--nh-sp-12); margin-top: var(--nh-sp-10); max-width: 560px; padding: var(--nh-sp-14) var(--nh-sp-16); border: 1px solid var(--nh-line); border-radius: 12px; background: var(--nh-card); }
+.ruledBlock { padding: var(--nh-sp-16) 0 var(--nh-sp-18); border-top: 1px solid var(--nh-line); min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-10); }
+.quoteLines { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-8) var(--nh-sp-6) var(--nh-sp-8) var(--nh-sp-14); border-radius: var(--radius-sm, 12px); background: var(--nh-surface); }
+
+/* Lists and field groups */
+.plainList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.bareFieldset { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* Text */
+.cardTitle { font-size: var(--nh-fs-lg); font-weight: 600; line-height: 22px; color: var(--nh-ink); letter-spacing: -0.01em; margin: 0; }
+.sheetTitle { margin: 0; color: var(--nh-ink); font-size: var(--nh-fs-xl); font-weight: 600; line-height: 26px; letter-spacing: -0.01em; }
+.fileName { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quietLine { flex: 1; min-width: 0; font-size: var(--nh-fs-sm); color: var(--nh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quoted { margin: 0; padding: var(--nh-sp-10) var(--nh-sp-12); border-radius: var(--radius-sm, 8px); background: var(--nh-fill); color: var(--nh-ink-2); font-size: var(--nh-fs-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.backLink { display: inline-block; font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink-2); margin: 0 0 var(--nh-sp-12); text-decoration: none; }
+
+/* Small marks */
+.fileType { width: 34px; height: 34px; flex: none; border-radius: var(--radius-sm, 8px); display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); font-weight: 700; background: var(--nh-fill); color: var(--nh-ink-2); }
+.avatar { flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--nh-avatar); color: var(--nh-avatar-ink); display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); line-height: var(--nh-lh-xs); font-weight: 600; }
+.tag { flex-shrink: 0; padding: var(--nh-sp-2) var(--nh-sp-6); border-radius: 6px; color: var(--nh-ink-2); background: var(--nh-fill); font-size: var(--nh-fs-xs); }
+.pill { padding: var(--nh-sp-2) var(--nh-sp-8); border-radius: var(--radius-xs); background: var(--nh-fill); color: var(--nh-ink-2); font-size: var(--nh-fs-xs); font-weight: 600; line-height: 16px; white-space: nowrap; }
+
+/* Buttons and inputs */
+.quietButton { background: none; border: 0; padding: 0; font-family: inherit; font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-mute); cursor: pointer; }
+.softButton { height: 32px; padding-inline: var(--nh-sp-12); border: 0; border-radius: 8px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; }
+.linkButton { padding: 0; border: 0; background: transparent; color: var(--nh-brand-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.chipButton { border-radius: var(--radius-sm, 999px); padding: var(--nh-sp-6) var(--nh-sp-12); cursor: pointer; font-size: var(--nh-fs-xs); font-weight: 700; border: 1px solid var(--nh-line); background: var(--nh-surface); color: var(--nh-ink); font-family: inherit; }
+.filterChip { align-self: flex-start; background: var(--nh-brand-tint); color: var(--nh-brand-ink); border: 1px solid var(--nh-brand-line); border-radius: var(--radius-sm); padding: var(--nh-sp-12); font: inherit; font-size: var(--nh-fs-sm); cursor: pointer; }
+.filterControl { display: inline-flex; align-items: center; gap: var(--nh-sp-6); height: 32px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm); background: var(--nh-card); color: var(--nh-ink-2); cursor: pointer; font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; line-height: 16px; }
+.segmented { display: flex; gap: var(--nh-sp-2); height: 32px; padding: var(--nh-sp-2); border-radius: var(--radius-sm); background: var(--nh-fill); }
+.removeButton { width: 22px; height: 22px; flex: none; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--nh-mute-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.noteInput { display: block; width: 100%; margin-top: var(--nh-sp-8); background: var(--nh-surface); border: 1px solid var(--nh-line); border-radius: var(--radius-xs, 10px); padding: var(--nh-sp-10) var(--nh-sp-12); font-family: inherit; font-size: var(--nh-fs-sm); line-height: 1.5; color: var(--nh-ink); resize: vertical; outline: 0; }
+.plainInput { height: 34px; padding-inline: var(--nh-sp-10); border: 1px solid var(--nh-line); border-radius: 6px; background: #fff; font: inherit; font-size: var(--nh-fs-md); color: var(--nh-ink); }
+.searchInput { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: var(--nh-fs-sm); color: var(--nh-ink); }

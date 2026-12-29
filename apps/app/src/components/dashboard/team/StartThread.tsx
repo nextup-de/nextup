@@ -8,8 +8,8 @@ type Props = { people: { userId: string; name: string }[]; startWith: string; se
 export function StartThread({ people, startWith, setStartWith, composer }: Props) {
   const t = useT();
   return (
-    <div className={s.div78}>
-      <div className={s.div79}>
+    <div className={s.thread}>
+      <div className={s.threadBody}>
         <label className={s.chatsStartLabel} htmlFor="chats-start-with">{t("team.chatsStartWith")}</label>
         <select id="chats-start-with" className={s.chatsStartPick} value={startWith} onChange={(e) => setStartWith(e.target.value)} data-testid="chats-start-with">
           <option value="">{t("team.chatsStartPick")}</option>

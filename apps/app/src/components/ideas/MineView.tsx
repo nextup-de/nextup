@@ -79,7 +79,7 @@ export function MineView() {
   return (
     <div className={s.page}>
       <h1 className="nh-sr">{t("ideas.mineTitle")}</h1>
-      <div className={s.bar1}>
+      <div className={s.topBar}>
         <div className={s.filters} role="group" aria-label={t("ideas.progressShow")}>
           <button type="button" className={s.filter} aria-pressed={!only} onClick={() => setOnly(false)}>{t("ideas.progressAll")} <span className={s.n}>{all.length}</span></button>
           <button type="button" className={s.filter} aria-pressed={only} onClick={() => setOnly(true)}>{t("ideas.progressYourMove")} <span className={s.n}>{mine.length}</span></button>

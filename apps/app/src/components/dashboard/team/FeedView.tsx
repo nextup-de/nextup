@@ -27,19 +27,21 @@ export function FeedView({ initialId }: { initialId?: string } = {}) {
 
   return (
     <div className={s.root} ref={rootRef}>
-      <div className={s.div3}>
+      <div className={s.page}>
         {/* One row: the department chips are the filter that shows; site, sort and the archive sit quietly on the right. */}
         <h1 className="nh-sr">{t("team.feedTitle")}</h1>
-        <div className={s.div4}>
+        <div className={s.bar}>
           <FeedDeptChips f={f} />
           <FeedFilterMenu f={f} />
         </div>
 
-        <div className={s.div9}>
+        <div className={s.cards}>
           {cards.shown.map((x, k) => <FeedCard key={x.c.id} x={x} k={k} latest={f.latestLine(x.activity)} avatars={f.avatars(x)} open={f.open} support={f.support} />)}
         </div>
         <ShowAll list={cards} showAll={(count) => t("common.showAll", { count })} showLess={t("common.showLess")} />
-        {!list.length && <div className={s.div16}>{visible.length ? t("team.feedNoMatch") : split && view === "archive" ? t("team.feedNoArchive") : t("feed.emptyFeed")}</div>}
+        {!list.length && <div className={s.empty}>
+          {visible.length ? t("team.feedNoMatch") : split && view === "archive" ? t("team.feedNoArchive") : t("feed.emptyFeed")}
+        </div>}
       </div>
     </div>
   );

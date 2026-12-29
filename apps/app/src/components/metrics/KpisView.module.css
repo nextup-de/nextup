@@ -1,5 +1,5 @@
 /* The KPI report in the house look: a page header with the period and the export, then section cards. */
-.page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; padding-bottom: var(--nh-sp-32); min-width: 0; }
+.page { composes: page from "../ui/shared.module.css"; padding-bottom: var(--nh-sp-32); }
 .tools { display: flex; align-items: center; gap: var(--nh-sp-8); flex-wrap: wrap; }
 /* The period: one segmented control, the chosen segment white on grey. */
 .periods { display: inline-flex; padding: var(--nh-sp-2); border-radius: 8px; background: var(--nh-fill); }

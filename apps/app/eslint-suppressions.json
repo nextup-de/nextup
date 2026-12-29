@@ -420,7 +420,7 @@
   },
   "src/components/dashboard/team/AiFound.tsx": {
     "max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/dashboard/team/Block.tsx": {
@@ -458,7 +458,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/components/dashboard/team/DashboardView.tsx": {
@@ -466,7 +466,7 @@
       "count": 1
     },
     "max-len": {
-      "count": 10
+      "count": 9
     }
   },
   "src/components/dashboard/team/DeliveryLine.tsx": {
@@ -476,7 +476,7 @@
   },
   "src/components/dashboard/team/DeskThread.tsx": {
     "max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/components/dashboard/team/EvalOrb.tsx": {
@@ -504,12 +504,12 @@
   },
   "src/components/dashboard/team/FeedThread.tsx": {
     "max-len": {
-      "count": 5
+      "count": 2
     }
   },
   "src/components/dashboard/team/FeedView.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/IdeaExtras.tsx": {
@@ -524,7 +524,7 @@
   },
   "src/components/dashboard/team/IdeaModeBar.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/MineBubble.tsx": {
@@ -539,7 +539,7 @@
   },
   "src/components/dashboard/team/OtherThread.tsx": {
     "max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/dashboard/team/OverviewChats.tsx": {
@@ -549,12 +549,12 @@
   },
   "src/components/dashboard/team/OverviewPhone.tsx": {
     "max-len": {
-      "count": 8
+      "count": 6
     }
   },
   "src/components/dashboard/team/ScoreDials.tsx": {
     "max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/dashboard/team/SentView.tsx": {

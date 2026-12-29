@@ -17,8 +17,8 @@ type Props = {
 export function OtherThread({ other, me, f, bodyRef, composer, mineBubble }: Props) {
   const t = useT();
   return (
-    <div className={s.div78}>
-      <div className={s.div79} ref={bodyRef}>
+    <div className={s.thread}>
+      <div className={s.threadBody} ref={bodyRef}>
         {other.opening && <>
           <span className={s.system}>{f(other.opening.day)} · {other.opening.line}</span>
           <div className={s.ideaCard} data-testid="chat-idea-card">
@@ -31,14 +31,20 @@ export function OtherThread({ other, me, f, bodyRef, composer, mineBubble }: Pro
         {other.lines.map((e) => {
           if (me.userId !== null && e.byUserId === me.userId) return mineBubble(e.id, e.text, f(e.day) + (e.via ? " · " + t("team.chatsViaTeams") : ""));
           return (
-            <div key={e.id} className={s.div80}>
-              <div className={s.deskProfile2} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>
-              <div className={s.div81}><div className={s.text3}>{e.text}</div><span className={s.dept}>{f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span></div>
+            <div key={e.id} className={s.messageRow}>
+              <div className={s.speakerAvatar} data-avatar={avatarTone(e.by)}>{faceInitials(e.by)}</div>
+              <div className={s.messageBody}>
+                <div className={s.bubble}>{e.text}</div>
+                <span className={s.dept}>{f(e.day)}{e.via ? " · " + t("team.chatsViaTeams") : ""}</span>
+              </div>
             </div>
           );
         })}
         {other.lines.length === 0 && (
-          <div className={s.div84}><span className={s.span13} /><span className={s.span14}>{t("team.chatsNothingSaid", { name: other.name })}</span></div>
+          <div className={s.emptyThread}>
+            <span className={s.emptyDot} />
+            <span className={s.emptyText}>{t("team.chatsNothingSaid", { name: other.name })}</span>
+          </div>
         )}
       </div>
       {composer}

@@ -51,28 +51,30 @@ export function DashboardRow({ r, i, st, phone, pick }: Props) {
     </div>
   );
   return (
-    <div className={s.pick2} role="row" tabIndex={0} onClick={() => pick(r.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) pick(r.id); }} style={{ animationDelay: Math.min(i, 12) * 55 + "ms" }}>
-      <div className={s.div15} role="cell">
+    <div className={s.ideaRow} role="row" tabIndex={0} onClick={() => pick(r.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) pick(r.id); }} style={{ animationDelay: Math.min(i, 12) * 55 + "ms" }}>
+      <div className={s.titleCell} role="cell">
         <span className={s.title}>{r.title}</span>
-        <div className={s.div16}><span className={s.dept}>{r.mine ? null : r.from + " · "}{r.fromDept ? <DeptChip name={r.fromDept} /> : null}</span></div>
+        <div className={s.metaRow}><span className={s.dept}>{r.mine ? null : r.from + " · "}{r.fromDept ? <DeptChip name={r.fromDept} /> : null}</span></div>
       </div>
-      <div className={s.div17} role="cell" data-tone={late ? "late" : !running(r) ? "done" : undefined}>
+      <div className={s.dateCell} role="cell" data-tone={late ? "late" : !running(r) ? "done" : undefined}>
         <span className={s.wait}>{whenMain}</span>
         {whenSub && <span className={s.waitSub}>{whenSub}</span>}
       </div>
-      <div className={s.div18} role="cell">
+      <div className={s.scoreNote} role="cell">
         <span className={s.stage}>{stepLabel(t, r.step)}</span>
-        <div className={s.div19}>{overviewStepLabels().map((x, k) => <span key={x} className={s.span} data-tone={k < r.step ? "done" : k === r.step ? "now" : undefined} />)}</div>
+        <div className={s.stepBars}>
+          {overviewStepLabels().map((x, k) => <span key={x} className={s.span} data-tone={k < r.step ? "done" : k === r.step ? "now" : undefined} />)}
+        </div>
       </div>
       <div className={s.onProfile} role="cell">
         <PersonFace name={deskName} size="sm" />
-        <span className={s.span2}>
+        <span className={s.fileText}>
           <span className={s.desk}>{deskName}</span>
           {deskSub && <span className={s.role}>{deskSub}</span>}
           {desk.escalation && <span className={s.deskEsc}>{t("overview.deskMoved", { role: desk.escalation })}</span>}
         </span>
       </div>
-      <div className={s.div5} role="cell"><span className={s.badge} data-tone={badgeTone}>{statusLabel(t, r, st)}</span></div>
+      <div className={s.statusCell} role="cell"><span className={s.badge} data-tone={badgeTone}>{statusLabel(t, r, st)}</span></div>
     </div>
   );
 }
