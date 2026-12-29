@@ -21,12 +21,12 @@ import { loadLogFor, loadPartFor, membersOfViewer, seedForViewer, type LogPart, 
 
 type ShellData = { log: EventLog | null; seed: Seed };
 
-/** Only what this viewer may open inside the window; the rest of a case loads on its own page. No CaseView rows yet = the full log and the full seed. */
+/** Only what this viewer may open inside the window; the rest of a case loads on its own page. */
 export async function shellDataFor(who: LogViewer & { companyId: string }, fullSeed: Seed): Promise<ShellData> {
   const viewer = { userId: who.userId, role: who.role };
   return orDemo<ShellData>(async () => {
     const [shipped, members] = await Promise.all([loadLogFor(who.companyId, viewer, new Date(), fullSeed), membersOfViewer(who.companyId, who.userId)]);
-    const cut = shipped.caseIds && shipped.projectIds ? seedForViewer(fullSeed, shipped.caseIds, shipped.projectIds) : fullSeed;
+    const cut = seedForViewer(fullSeed, shipped.caseIds, shipped.projectIds);
     const { events, seed, facts } = await veilFor(who.companyId, viewer, shipped.log.events, cut, fullSeed);
     return { log: { events, day: shipped.log.day }, seed: { ...seed, ...(members.length ? { members } : {}), viewerFacts: facts } };
   }, () => ({ log: null, seed: fullSeed }));

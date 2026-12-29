@@ -12,7 +12,7 @@ const m = vi.hoisted(() => {
     seed: null as unknown,
     state: { projects: [] as unknown[], cases: [] as unknown[] },
     scopes: null as string[] | null,
-    loadLogFor: vi.fn(),
+    loadLogOn: vi.fn(),
     reduce: vi.fn(),
     mayProject: vi.fn(),
     mayCase: vi.fn(),
@@ -25,7 +25,7 @@ const m = vi.hoisted(() => {
 vi.mock("@/features/auth/session", () => ({ getViewer: async () => m.viewer, getViewerFor: async () => m.viewer }));
 vi.mock("@/lib/db/client", () => ({ hasDatabase: () => m.db, getDb: () => ({ connection: { findFirst: async (q: unknown) => { expect(q).toEqual({ where: { companyId: "c1", userId: "u1", provider: "m365" }, select: { scopes: true } }); return m.scopes && { scopes: m.scopes }; } } }) }));
 vi.mock("@/lib/db/companies", () => ({ loadSeed: async () => m.seed }));
-vi.mock("@/lib/db/viewer-log", () => ({ loadLogFor: m.loadLogFor, seedForViewer: (seed: object, caseIds: unknown, projectIds: unknown) => ({ ...seed, cutTo: [caseIds, projectIds] }) }));
+vi.mock("@/lib/db/viewer-log", () => ({ loadLogOn: m.loadLogOn, seedForViewer: (seed: object, caseIds: unknown, projectIds: unknown) => ({ ...seed, cutTo: [caseIds, projectIds] }) }));
 vi.mock("@/features/cases/reducer", () => ({ reduce: m.reduce }));
 vi.mock("@/features/projects/permissions", () => ({ mayAppendProject: m.mayProject }));
 vi.mock("@/features/cases/permissions", () => ({ mayAppend: m.mayCase }));
@@ -56,7 +56,7 @@ const IDEA_UPLOAD: Record<string, Run> = {
   "idea access": ideaUploadAccessAction, "idea small": (id) => ideaUploadSmallAction(id, "", small()), "idea start": (id) => ideaStartUploadAction(id, "", "a.txt"), "idea chunk": (id) => ideaUploadChunkAction(id, chunk()),
 };
 
-const setLog = (caseIds: string[] | null, projectIds: string[] | null) => m.loadLogFor.mockResolvedValue({ log: "LOG", caseIds, projectIds });
+const setLog = (caseIds: string[], projectIds: string[]) => m.loadLogOn.mockResolvedValue({ log: "LOG", caseIds, projectIds });
 beforeEach(() => {
   vi.clearAllMocks();
   Object.assign(m, { db: true, viewer: VIEWER, seed: { seats: [] }, scopes: ["Files.ReadWrite.All"] });
@@ -91,13 +91,8 @@ describe("every file action", () => {
   });
   it.each(each(ALL))("%s: open to a viewer who holds it all; read with the viewer's own cut of the seed", async (_name, run) => {
     expect(await run("x1")).toEqual({ state: "ok" });
-    expect(m.loadLogFor).toHaveBeenCalledWith("c1", VIEWER, expect.any(Date), m.seed);
+    expect(m.loadLogOn).toHaveBeenCalledWith("c1", VIEWER, "x1", expect.any(Date), m.seed);
     expect(m.reduce).toHaveBeenCalledWith({ seats: [], cutTo: [["x1"], ["x1"]] }, "LOG");
-  });
-  it.each(each(ALL))("%s: a company that is not projected yet shows its whole log to every member", async (_name, run) => {
-    setLog(null, null);
-    expect(await run("x1")).toEqual({ state: "ok" });
-    expect(m.reduce).toHaveBeenCalledWith({ seats: [] }, "LOG");
   });
   it("a project is looked up among the projects, an idea among the cases", async () => {
     setLog(["x1"], []);
@@ -159,7 +154,7 @@ describe("the right to write", () => {
 });
 
 describe("a check that fails", () => {
-  beforeEach(() => { m.loadLogFor.mockRejectedValue(new Error("db down")); });
+  beforeEach(() => { m.loadLogOn.mockRejectedValue(new Error("db down")); });
   it.each(each({ ...PROJECT_READ, ...IDEA_READ }))("%s: no access", async (_name, run) => {
     expect(await run("x1")).toEqual({ state: "no-access" });
   });
@@ -174,7 +169,7 @@ describe("an upload", () => {
     ["idea", ideaUploadChunkAction, ideaCancelUploadAction, ideaUploadSmallAction, ideaStartUploadAction],
   ])("%s: every chunk and the cancel check access again; a path or name outside the folder is refused before", async (_n, sendChunk, cancel, sendSmall, start) => {
     for (let i = 0; i < 3; i++) await sendChunk("x1", chunk());
-    expect(m.loadLogFor).toHaveBeenCalledTimes(3);
+    expect(m.loadLogOn).toHaveBeenCalledTimes(3);
     m.viewer = null;
     m.outside.mockClear();
     expect(await sendChunk("x1", chunk())).toEqual({ state: "no-access" });
@@ -183,7 +178,7 @@ describe("an upload", () => {
     m.viewer = VIEWER;
     await cancel("x1", "https://up");
     expect(m.outside).toHaveBeenCalledWith("https://up");
-    m.loadLogFor.mockClear();
+    m.loadLogOn.mockClear();
     for (const path of ["../other", "a/../../b", "a/./b", "a\\b", "a\nb", "x".repeat(401)]) {
       expect(await sendSmall("x1", path, small())).toEqual({ state: "no-access" });
       expect(await start("x1", path, "a.txt")).toEqual({ state: "no-access" });
@@ -195,6 +190,6 @@ describe("an upload", () => {
     expect(await sendChunk("x1", big)).toEqual({ state: "no-access" });
     const bad = chunk(); bad.set("start", "-1");
     expect(await sendChunk("x1", bad)).toEqual({ state: "no-access" });
-    expect(m.loadLogFor).not.toHaveBeenCalled();
+    expect(m.loadLogOn).not.toHaveBeenCalled();
   });
 });

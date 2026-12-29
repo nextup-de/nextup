@@ -25,11 +25,12 @@ const users: Record<string, string> = {};
 const as = (key: string, slug: string): Viewer => ({ userId: users[key], companyId: co[slug], companySlug: slug, name: key, handle: null, role: "manager", epoch: 0, issuedAt: 0 });
 let fakeA: FakeJira, fakeA2: FakeJira, fakeB: FakeJira, fakeOff: FakeJira;
 let n = 0;
-// An appended event projects the company's cases for who may see which; the test reads the whole log for every member, so the projection goes again.
-const emit = async (slug: string, type: string, payload: Record<string, unknown>, target = PROJECT) => {
-  const r = await appendEventRow(co[slug], { id: `e_jsy_${++n}_${crypto.randomUUID().slice(0, 6)}`, day: 0, type: type as "project.linked", actor: "Lead", targetId: target, payload });
-  await db.caseView.deleteMany({ where: { companyId: co[slug] } });
-  return r;
+const emit = (slug: string, type: string, payload: Record<string, unknown>, target = PROJECT) =>
+  appendEventRow(co[slug], { id: `e_jsy_${++n}_${crypto.randomUUID().slice(0, 6)}`, day: 0, type: type as "project.linked", actor: "Lead", targetId: target, payload });
+/** An open idea that the project came from: whoever may open the idea may open the project, managers included. */
+const source = async (slug: string) => {
+  await emit(slug, "case.raised", { title: "Source", body: "b", routeId: null, assignee: "Desk", kind: "idea" }, "c_jsy");
+  await emit(slug, "case.decided", { answer: "yes", projectId: PROJECT }, "c_jsy");
 };
 const settingsFor = (f: FakeJira) => ({ flavor: "cloud", siteUrl: f.url, email: f.email, projectKey: "JSY", epicTypeId: EPIC_TYPE.id, stepTypeId: TASK_TYPE.id, autoEpic: true, pullNewIssues: true, pullComments: true });
 const connect = async (slug: string, f: FakeJira) => {
@@ -60,6 +61,7 @@ beforeAll(async () => {
   fakeB.human.attach("JSY-1", { filename: "b-secret.pdf", size: 4 });
   fakeOff.human.attach("JSY-1", { filename: "off.pdf", size: 5 });
   await connect(A, fakeA); await connect(B, fakeB); await connect(OFF, fakeOff);
+  for (const slug of [A, B, OFF]) await source(slug);
   await link(A); await link(OFF);
 });
 beforeEach(() => { viewer = null; clearAttachmentCache(); });
