@@ -36,7 +36,7 @@ n8n ── POST /api/<company>/knowledge/documents (Bearer, knowledge:write) ─
   `streamingFor` (`server/ai/index.ts`, called by `app/api/[company]/assist/route.ts`). The mock has no model: it strings the tool results into
   an answer, and it is what the demo, e2e and local dev use and what answers when nothing is chosen (`LLM_PROVIDER`/`LLM_MODEL` unset). The
   pilot runs on Azure OpenAI.
-- **Gate** (`features/ai/gate.ts`; `features/assist/gate.ts` is its thin wrapper for the assistant), which fails closed:
+- **Gate** (`features/ai/gate.ts`), which fails closed:
 
   | Situation | What answers |
   |---|---|
@@ -132,8 +132,7 @@ to be sent to the brain with one request (`lib/db/ai.ts`, `server/brain.ts llmFo
 
 ### The gate
 
-One pure, fail-closed function decides every model call: `aiGate` in `features/ai/gate.ts`. `assistGate` is a thin
-wrapper over it for the assistant.
+One pure, fail-closed function decides every model call: `aiGate` in `features/ai/gate.ts`.
 
 | Situation | Answer |
 |---|---|

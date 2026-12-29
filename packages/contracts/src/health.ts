@@ -6,7 +6,7 @@
 //
 // Same bearer stack token as the tickets (./tickets.ts). Outbound only, like the tickets: a stack
 // behind a company firewall still reports, and admin never calls in. A stack that stops reporting
-// is the loudest signal of all - admin shows it as "not reporting" after STALE_AFTER_MS.
+// is the loudest signal of all - admin shows it as "not reporting" after HEALTH_STALE_AFTER_MS.
 //
 // No secrets, ever: environment rows say whether a secret is set and safe, never its value.
 //
