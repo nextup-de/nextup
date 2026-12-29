@@ -7,7 +7,7 @@
 #
 # Two tracks (the Track column of ports.md; RUNBOOK "Staging and the release track"):
 #
-#   stage <sha>     the stacks on track `main` (staging.sellux.ch) get the commit first
+#   stage <sha>     the stacks on track `main` (staging.sellux.ch) get the commit first - only a commit on main
 #   release <sha>   every other stack gets it - only a sha that `stage` moved before
 #   status          what runs where, and the last staged and released sha
 #
@@ -154,6 +154,13 @@ note() {  # list sha: append, keep the newest 200
 }
 passed() { listed "$staged_list" "$1" || listed "$released_list" "$1"; }
 
+# Whether a commit is on main, asked at GitHub: its stack/ runs here as the user who owns every stack, so a commit only
+# a PR has never may. No answer counts as no.
+on_main() {  # sha
+  curl -fsSL --max-time 30 "https://api.github.com/repos/$repo/compare/main...$1" 2>/dev/null \
+    | grep -E '"status": *"(identical|behind)"' >/dev/null
+}
+
 # One move at a time: two migrations, or a prune during another move's pull, must never overlap.
 # CI's stage and release, a promote by hand and the box agent all come through here.
 take_lock() {
@@ -200,7 +207,8 @@ move_main_track() {  # tag
   return "$failed"
 }
 
-# Track release: ~/nextup/stack to TAG, then every installed, unpinned release-track stack.
+# Track release: ~/nextup/stack to TAG, then every installed, unpinned release-track stack. A stack that does not come up
+# stops the release: the ones after it stay where they are. A failed backup only skips its own stack.
 move_release_track() {  # tag
   local s p st tr pin rc failed=0
   sync_stack "$1" || return 2
@@ -215,7 +223,7 @@ move_release_track() {  # tag
     grep -q '^TRACK=' "$NEXTUP_INSTANCES/$s/stack.conf" 2>/dev/null && set_conf "$s" "$p" "$st" TRACK
     rc=0
     "$here/add-stack.sh" "$s" "$p" "$st" --images "$1" </dev/null 2>&1 | hide_codes || rc=$?
-    [ "$rc" -eq 0 ] || { echo "!! $s failed"; failed=1; }
+    [ "$rc" -eq 0 ] || { echo "!! $s failed - the stacks after it are not moved"; return 1; }
   done < <(stacks)
   # automation.sellux.ch: apply compose changes (never its secrets or nginx site).
   if [ -f "${NEXTUP_AUTOMATION:-$HOME/nextup/automation}/.env" ]; then
@@ -223,24 +231,6 @@ move_release_track() {  # tag
     "$stack_root/automation/automation.sh" up -d --remove-orphans </dev/null 2>&1 | grep -vE '^ *Container .* (Running|Waiting)' || true
   fi
   return "$failed"
-}
-
-# Every deploy pulls a new app (~0.4 GB) and migrate (~2.8 GB) image; left alone they filled the
-# 75 GB disk in one day (28 Sep: Postgres of a new stack could not start). Keep :main and the two
-# newest sha tags of each (for a rollback); never one a container still uses. All are on GHCR.
-prune_images() {
-  local repo used t n
-  used="$(docker ps -a --format '{{.Image}}' | sort -u)"
-  for repo in nextup-app nextup-migrate; do
-    n=0
-    while read -r t; do
-      n=$((n + 1)); [ "$n" -le 2 ] && continue
-      grep -qx "${NEXTUP_REGISTRY:-ghcr.io/nextup-de}/$repo:$t" <<< "$used" && continue
-      docker rmi "${NEXTUP_REGISTRY:-ghcr.io/nextup-de}/$repo:$t" >/dev/null 2>&1 || true
-    done < <(docker images "${NEXTUP_REGISTRY:-ghcr.io/nextup-de}/$repo" --format '{{.Tag}}' | grep '^sha-')
-  done
-  docker image prune -f >/dev/null 2>&1 || true
-  echo "images pruned; disk: $(df -h / | awk 'NR==2 { print $4 " free" }')"
 }
 
 # ── PR previews (RUNBOOK "PR previews") ─────────────────────────────────────────────────────────
@@ -306,6 +296,10 @@ case "$action" in
       echo "$(date -u +%FT%TZ) stage $tag failed: no main-track stack" >> "$log"
       prune_images; exit 1
     fi
+    if ! on_main "$tag"; then
+      echo "!! $tag is not on main (or GitHub did not answer) - nothing changed"
+      echo "$(date -u +%FT%TZ) stage $tag failed: not on main" >> "$log"; exit 1
+    fi
     pull_images "sha-$tag" || { echo "$(date -u +%FT%TZ) stage $tag failed: no images" >> "$log"; prune_images; exit 1; }
     failed=0
     move_main_track "$tag" || failed=1
@@ -324,6 +318,10 @@ case "$action" in
     # the list, not on a running stack, so stopping staging can't switch the gate off.
     if [ -f "$staged_list" ] && ! passed "$tag"; then
       echo "release: $tag never reached staging - stage it first" >&2; exit 2
+    fi
+    # No staging stack yet: then at least a commit on main.
+    if ! passed "$tag" && ! on_main "$tag"; then
+      echo "release: $tag is not on main (or GitHub did not answer) - nothing changed" >&2; exit 2
     fi
     take_lock
     echo "$(date -u +%FT%TZ) release $tag by ${by%% *}" >> "$log"

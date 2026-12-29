@@ -90,6 +90,20 @@ test("everything else still needs the login", async () => {
   }
 });
 
+test("a user name or cookie with other characters is refused, and the gate keeps running", async () => {
+  // One character less than the real one, but as many characters after padding: "é" is two bytes.
+  const res = await fetch(`${base}/_gate/login`, {
+    method: "POST",
+    redirect: "manual",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ user: "nextué", password: PASSWORD, next: "/" }),
+  });
+  assert.equal(res.headers.getSetCookie().length, 0);
+  // A signature is 43 characters long; a header carries é as one byte, which node reads as one character.
+  assert.equal(await auth("GET", "/rest/login", `nextup_gate=9999999999.${"é".repeat(43)}`), 401);
+  assert.equal(await auth("POST", "/webhook/jira-acme"), 204);
+});
+
 test("the login still works, and a session opens everything", async () => {
   const login = (password) =>
     fetch(`${base}/_gate/login`, {

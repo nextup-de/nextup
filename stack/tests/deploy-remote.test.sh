@@ -80,6 +80,7 @@ t_ok "backup.sh pre-migrate came before install.sh (lines ${b:-none} < ${i:-none
 t_ok "stack.prev exists" host_exec 'test -d ~/nextup/stack.prev'
 t_ok "stack.new is gone" host_exec 'test ! -e ~/nextup/stack.new'
 t_eq "released ends with aaaaaaa" aaaaaaa "$(host_exec "tail -n 1 ~/nextup/released | cut -d' ' -f1")"
+t_ok "old images are removed at the end" grep -q '^images pruned' <<< "$out"
 t_ok "the output has no 'code:'" bash -c '! grep -q "code:" <<< "$1"' _ "$out"
 t_ok "the output has no login code" bash -c '! grep -q 0123abcd <<< "$1"' _ "$out"
 
@@ -91,6 +92,7 @@ out="$(host_ci "$client deploy@127.0.0.1 bbbbbbb" 2>&1)"; rc=$?
 t_eq "release bbbbbbb with a failing backup exits 1" 1 "$rc"
 t_ok "it says 'nothing changed'" bash -c '[[ "$1" == *"nothing changed"* ]]' _ "$out"
 t_eq "no new install.sh call" "$installs" "$(host_exec 'grep -c "^install.sh" /tmp/calls')"
+t_ok "no image is removed after a failure" bash -c '! grep -q "images pruned" <<< "$1"' _ "$out"
 t_ok "the marker in stack/ is still there" host_exec 'test -e ~/nextup/stack/MARKER'
 t_ok "stack.new is gone after the failure" host_exec 'test ! -e ~/nextup/stack.new'
 t_eq "released still ends with aaaaaaa" aaaaaaa "$(host_exec "tail -n 1 ~/nextup/released | cut -d' ' -f1")"

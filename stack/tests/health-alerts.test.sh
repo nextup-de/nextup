@@ -26,7 +26,8 @@ for a in "$@"; do
   [ "$a" = -w ] && wfmt=true
   prev="$a"
 done
-echo "ARGS: $* BODY: $(printf '%s' "$body" | tr '\n' '~')" >> "$CALLS"
+conf=""; case " $* " in *" -K - "*) conf="$(cat)" ;; esac
+echo "ARGS: $* CONF: $conf BODY: $(printf '%s' "$body" | tr '\n' '~')" >> "$CALLS"
 if $wfmt; then
   if [ -f "$HOME/stub/up" ]; then printf 200; else printf 500; fi
   exit 0
@@ -43,7 +44,7 @@ cat > ~/opsalert/health.env.full <<EOF
 NTFY_URL=https://n0.opsalert.test/topic-zero-secret
 NTFY_URLS=https://n1.opsalert.test/topic-one-secret https://n2.opsalert.test/topic-two-secret https://n0.opsalert.test/topic-zero-secret
 ALERT_EMAILS=a@opsalert.test b@opsalert.test
-ALERT_SMTP_URL=smtp://mail.opsalert.test:25
+ALERT_SMTP_URL=smtp://alerts:mail-pass-secret@mail.opsalert.test:25
 ALERT_MAIL_FROM=alerts@opsalert.test
 HEARTBEAT_URL=https://hc.opsalert.test/ping/x
 EOF
@@ -78,7 +79,8 @@ t_eq "run 2: topic 1 (failing) was tried once" 1 "$(count 'n1.opsalert.test/topi
 t_eq "run 2: topic 2 got one push" 1 "$(count 'n2.opsalert.test/topic-two-secret' "Title: $title")"
 t_eq "run 2: a@ got one mail" 1 "$(count '--mail-rcpt a@opsalert.test' "Subject: $title")"
 t_eq "run 2: b@ got one mail" 1 "$(count '--mail-rcpt b@opsalert.test' "Subject: $title")"
-t_eq "run 2: mail uses the smtp url and sender" 2 "$(count '--url smtp://mail.opsalert.test:25' '--mail-from alerts@opsalert.test' "Subject: $title")"
+t_eq "the mail password is never on curl's command line" 0 "$(host_exec 'sed "s/ CONF: .*//" ~/opsalert/all | grep -c mail-pass-secret; true')"
+t_eq "run 2: mail uses the smtp url and sender" 2 "$(count 'url = "smtp://alerts:mail-pass-secret@mail.opsalert.test:25"' '--mail-from alerts@opsalert.test' "Subject: $title")"
 t_eq "run 2: mail has From, To and a message body" 1 "$(count '--mail-rcpt a@opsalert.test' 'BODY: From: alerts@opsalert.test~To: a@opsalert.test~Subject: '"$title"'~Date: ')"
 t_eq "run 2: heartbeat called once" 1 "$(count 'https://hc.opsalert.test/ping/x')"
 log="$(host_exec "cat ~/opsalert/health.log")"

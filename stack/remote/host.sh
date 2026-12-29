@@ -9,7 +9,7 @@
 #   release <sha>   the sha is 7 lowercase hex chars; in this order, under a lock:
 #                   .env of the stack exists -> images pulled -> stack/ fetched into stack.new ->
 #                   backup.sh <slug> pre-migrate <sha> -> stack.new becomes stack (the old one stays as
-#                   stack.prev) -> install.sh -> sha appended to ~/nextup/released.
+#                   stack.prev) -> install.sh -> sha appended to ~/nextup/released -> old images removed.
 #                   Any failure before the swap changes nothing.
 #   status          the slug, its image, the state of each service, the last released sha
 #
@@ -123,6 +123,8 @@ release() {
   fi
   echo "$sha $(stamp)" >> "$released_list"
   step "install of $slug at $sha done"
+  # Only now: until the new images run, the old ones are the way back.
+  step "$(NEXTUP_REGISTRY="$registry" prune_images)"
   step "release $sha done"
 }
 

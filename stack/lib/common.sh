@@ -26,3 +26,21 @@ fetch_stack() {  # url dest file...
   chmod -R go+rX "$dest"
   for f in "$@"; do [ -f "$dest/$f" ] || { rm -rf "$dest"; return 1; }; done
 }
+
+# Every release pulls a new app (~0.4 GB) and migrate (~2.8 GB) image; left alone they filled a 75 GB disk in one day
+# (28 Sep: Postgres of a new stack could not start). Keep :main and the two newest sha tags of each (for a rollback);
+# never one a container still uses. All of them can be pulled again.
+prune_images() {
+  local registry="${NEXTUP_REGISTRY:-ghcr.io/nextup-de}" repo used t n
+  used="$(docker ps -a --format '{{.Image}}' | sort -u)"
+  for repo in nextup-app nextup-migrate nextup-brain; do
+    n=0
+    while read -r t; do
+      n=$((n + 1)); [ "$n" -le 2 ] && continue
+      grep -qxF "$registry/$repo:$t" <<< "$used" && continue
+      docker rmi "$registry/$repo:$t" >/dev/null 2>&1 || true
+    done < <(docker images "$registry/$repo" --format '{{.Tag}}' | grep '^sha-')
+  done
+  docker image prune -f >/dev/null 2>&1 || true
+  echo "images pruned; disk: $(df -h / | awk 'NR==2 { print $4 " free" }')"
+}

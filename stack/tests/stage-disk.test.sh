@@ -22,7 +22,8 @@ case "$1" in
 esac
 EOF
 printf '#!/usr/bin/env bash\nexit 0\n' > "$box/bin/flock"
-chmod +x "$box/bin/docker" "$box/bin/flock"
+printf '#!/usr/bin/env bash\necho "{\\"status\\": \\"behind\\"}"\n' > "$box/bin/curl"  # GitHub: the commit is on main
+chmod +x "$box/bin/docker" "$box/bin/flock" "$box/bin/curl"
 
 stage() {  # [VAR=value...]: runs `stage 5555555`, prints its output and its exit code
   : > "$box/calls"
@@ -40,6 +41,7 @@ t_eq "staging stopped: the stage fails" "rc=1" "$(tail -n 1 <<< "$out")"
 t_ok "staging stopped: it says so" grep -q "no main-track stack is running" <<< "$out"
 t_eq "staging stopped: nothing is pulled" 0 "$(calls pull)"
 t_ok "staging stopped: an old, unused tag goes" grep -qx "rmi ghcr.io/nextup-de/nextup-migrate:sha-2222222" "$box/calls"
+t_ok "staging stopped: the brain's old tags go too" grep -qx "rmi ghcr.io/nextup-de/nextup-brain:sha-2222222" "$box/calls"
 t_eq "staging stopped: a tag a container uses stays" 0 "$(calls "rmi ghcr.io/nextup-de/nextup-app:sha-1111111")"
 t_ok "staging stopped: nothing counts as staged" test ! -e "$box/staged"
 

@@ -63,7 +63,8 @@ Date: %s
 
 %s
 ' "$from" "$a" "$1"       "$(date -u '+%a, %d %b %Y %H:%M:%S +0000')" "$2" > "$f"
-    curl -fsS --max-time 20 --url "$smtp" --mail-from "$from" --mail-rcpt "$a" --upload-file "$f" >/dev/null       || echo "$(now) could not reach $a" >> "$log"
+    # The address holds the mail password: through curl's config on stdin, never on the command line, where ps shows it.
+    printf 'url = "%s"\n' "$(sed 's/[\\"]/\\&/g' <<< "$smtp")" | curl -fsS --max-time 20 -K - --mail-from "$from" --mail-rcpt "$a" --upload-file "$f" >/dev/null       || echo "$(now) could not reach $a" >> "$log"
     rm -f "$f"
   done
   return 0
