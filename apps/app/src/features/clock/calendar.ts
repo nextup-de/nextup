@@ -64,6 +64,22 @@ function tester(cal: CalendarSpec): (day: number) => boolean {
   return (day) => workdayAt(day, cal, extraHol, extraWork);
 }
 
+/** The working days of a calendar after CLOCK_EPOCH, as far as somebody asked, in order; `next` is the first day not looked at yet. */
+type Counted = { days: number[]; next: number; is: (day: number) => boolean };
+/** By the calendar object, which nobody changes once it is made: a page or a clock run asks the same one thousands of times. */
+const countedOf = new WeakMap<CalendarSpec, Counted>();
+
+/** The working days of cal, looked up until `enough` of them are known. */
+function counted(cal: CalendarSpec, enough: (c: Counted) => boolean): number[] {
+  let c = countedOf.get(cal);
+  if (!c) {
+    c = { days: [], next: EPOCH_DAY + 1, is: tester(cal) };
+    countedOf.set(cal, c);
+  }
+  for (; !enough(c); c.next++) if (c.is(c.next)) c.days.push(c.next);
+  return c.days;
+}
+
 /** Is this ISO date a working day of the calendar? */
 export function isWorkday(isoDate: string, cal: CalendarSpec): boolean {
   return tester(cal)(toDay(isoDate));
@@ -72,21 +88,22 @@ export function isWorkday(isoDate: string, cal: CalendarSpec): boolean {
 /** Working days of cal in (CLOCK_EPOCH, Berlin date of date]; a non-working date has the number before it. */
 export function workdayOf(date: Date, cal: CalendarSpec): number {
   const end = toDay(berlinDate(date));
-  const is = tester(cal);
-  let n = 0;
-  for (let d = EPOCH_DAY + 1; d <= end; d++) if (is(d)) n++;
-  return n;
+  const days = counted(cal, (c) => c.next > end);
+  // How many of them are not after `end`.
+  let [from, to] = [0, days.length];
+  while (from < to) {
+    const mid = (from + to) >> 1;
+    if (days[mid] <= end) from = mid + 1;
+    else to = mid;
+  }
+  return from;
 }
 
 /** ISO date of working day n (n >= 1). */
 export function dateOfWorkday(n: number, cal: CalendarSpec): string {
   if (!Number.isInteger(n) || n < 1) throw new RangeError(`working day must be an integer >= 1, got ${n}`);
   if (cal.workdays.length === 0 && cal.extraWorkdays.length === 0) throw new RangeError("calendar has no working days");
-  const is = tester(cal);
-  let count = 0;
-  for (let d = EPOCH_DAY + 1; ; d++) {
-    if (is(d) && ++count === n) return fromDay(d);
-  }
+  return fromDay(counted(cal, (c) => c.days.length >= n)[n - 1]);
 }
 
 /** The ISO date n working days after (n < 0: before) isoDate; the start date itself need not be a working day. */
