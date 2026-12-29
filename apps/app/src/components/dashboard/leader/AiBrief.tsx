@@ -6,52 +6,35 @@ import { useT } from "@/i18n/client";
 import { faceInitials } from "@/lib/utils/format";
 import { BriefQuestions } from "../shared/BriefQuestions";
 import { BriefSimilar } from "../shared/BriefSimilar";
-import type { BriefListStyles } from "../shared/briefListStyles";
-import { Bar } from "./Bar";
-import { Cites } from "./Cites";
-import { PanelRow } from "./PanelRow";
+import { BriefBars } from "../shared/BriefBars";
+import { BriefFacts } from "../shared/BriefFacts";
+import { BriefTimeline } from "../shared/BriefTimeline";
+import { Cites } from "../shared/Cites";
+import { BRIEF } from "./briefStyles";
 import { Sources } from "./Sources";
-
-const LIST: BriefListStyles = {
-  section: styles.section, label: styles.label, list: styles.group, row: styles.gRow, num: styles.gNum, main: styles.gMain,
-  text: styles.gText, title: styles.gTitle, sub: styles.gSub, end: styles.gEnd, status: styles.status,
-};
 
 // What the AI found, in a fixed order: the finding and its numbers (and `children`: the scores), the timeline, then
 // what to follow up on (questions, similar ideas, reviewers), the pattern, and the sources folded.
 // Every list is the same grouped list; sections are set apart by space, not lines.
 export function AiBrief({ brief, srcId, children }: { brief: IdeaBrief; srcId: string; children?: React.ReactNode }) {
   const t = useT();
+  const cites = (ns: readonly number[]) => <Cites ns={ns} to={srcId} className={BRIEF.cite} />;
   const questions = brief.lead ? brief.questions.slice(0, 2) : brief.questions;
   return (
     <div className={styles.found}>
       <div className={styles.foundBody}>
-        <p className={styles.leadPara}>{brief.summary}<Cites ns={brief.cites.summary} to={srcId} /></p>
-        {brief.lead && <p className={styles.para}>{brief.lead}<Cites ns={brief.cites.lead} to={srcId} /></p>}
+        <p className={styles.leadPara}>{brief.summary}{cites(brief.cites.summary)}</p>
+        {brief.lead && <p className={styles.para}>{brief.lead}{cites(brief.cites.lead)}</p>}
       </div>
       {children}
-      {brief.bars && (
-        <div className={`${styles.panel} ${styles.bars}`}>
-          <span className={styles.panelSub}>{brief.bars.title}</span>
-          {brief.bars.rows.map((r) => <Bar key={r.label} label={r.label} pct={r.pct} display={r.display} />)}
-          <span className={`${styles.panelSub} ${styles.barNote}`}>{brief.bars.note}<Cites ns={brief.cites.bars} to={srcId} /></span>
-        </div>
-      )}
-      {brief.after && <p className={styles.para}>{brief.after}<Cites ns={brief.cites.after} to={srcId} /></p>}
+      {brief.bars && <BriefBars title={<span className={styles.panelSub}>{brief.bars.title}</span>} rows={brief.bars.rows} rowClass={styles.barRow} c={BRIEF}
+        note={<span className={`${styles.panelSub} ${styles.barNote}`}>{brief.bars.note}{cites(brief.cites.bars)}</span>} />}
+      {brief.after && <p className={styles.para}>{brief.after}{cites(brief.cites.after)}</p>}
       {/* The recommended move and why are the advice line above the folds and the filled button in "Your move": not repeated here. */}
-      {brief.timeline && (
-        <div className={styles.section}>
-          <span className={styles.label}>{brief.timeline.title}</span>
-          <div className={styles.timeline}>
-            {brief.timeline.steps.map((t, i) => (
-              <div key={i} className={styles.step}><span className={styles.stepBar} data-now={t.now ? "true" : undefined} /><span className={styles.stepWhen}>{t.when}</span><span className={styles.stepWhat}>{t.what}</span></div>
-            ))}
-          </div>
-        </div>
-      )}
-      <BriefQuestions title={t("leader.worthAsking", { name: brief.author.name })} questions={questions} c={LIST} />
-      <BriefSimilar title={t("leader.similarIdeas")} ideas={brief.similar} matchText={(pct) => t("leader.matchPct", { pct })} c={LIST}
-        note={(m) => m.note && <span className={styles.gSub}>{m.note}<Cites ns={brief.cites.similar} to={srcId} /></span>} />
+      <BriefTimeline timeline={brief.timeline} c={BRIEF} />
+      <BriefQuestions title={t("leader.worthAsking", { name: brief.author.name })} questions={questions} c={BRIEF} />
+      <BriefSimilar title={t("leader.similarIdeas")} ideas={brief.similar} matchText={(pct) => t("leader.matchPct", { pct })} c={BRIEF}
+        note={(m) => m.note && <span className={styles.gSub}>{m.note}{cites(brief.cites.similar)}</span>} />
       {brief.routing.length > 0 && (
         <div className={styles.section}>
           <span className={styles.label}>{t("leader.suggestedReviewers")}</span>
@@ -68,10 +51,10 @@ export function AiBrief({ brief, srcId, children }: { brief: IdeaBrief; srcId: s
           </ul>
         </div>
       )}
-      <dl className={styles.panel}>
-        <PanelRow k={t("leader.pattern")}>{brief.pattern}<Cites ns={brief.cites.pattern} to={srcId} /></PanelRow>
-        {brief.categories.length > 0 && <PanelRow k={t("leader.categorisedAs")}>{brief.categories.join(" · ")}</PanelRow>}
-      </dl>
+      <BriefFacts c={BRIEF} rows={[
+        { k: t("leader.pattern"), v: <>{brief.pattern}{cites(brief.cites.pattern)}</> },
+        ...(brief.categories.length > 0 ? [{ k: t("leader.categorisedAs"), v: brief.categories.join(" · ") }] : []),
+      ]} />
       <Sources id={srcId} list={brief.sources} />
     </div>
   );

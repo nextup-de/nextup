@@ -49,88 +49,119 @@ async function readCompanies(ids: string[]) {
   };
 }
 
-/** One pass over every non-demo company. Returns how many digest rows were written. */
-export async function runDigests(now: Date = new Date()): Promise<number> {
-  if (berlinHour(now) < DIGEST_HOUR) return 0;
-  const db = getDb();
-  // small table: the companies of one stack
-  const companies = await db.company.findMany({ where: { stage: { not: "demo" } }, select: { id: true, slug: true, stage: true, seedJson: true, entraTenantId: true }, orderBy: { id: "asc" } });
-  const today: { company: (typeof companies)[number]; cal: Awaited<ReturnType<typeof loadCalendar>> }[] = [];
+type Company = { id: string; slug: string; stage: string; seedJson: unknown; entraTenantId: string | null };
+type Calendar = Awaited<ReturnType<typeof loadCalendar>>;
+type Read = Awaited<ReturnType<typeof readCompanies>>;
+type Prefs = NonNullable<ReturnType<Read["prefsOf"]["get"]>>;
+type Outside = "mail" | "teams";
+
+const warn = (e: unknown, slug?: string) => console.warn(`[notify] digest${slug ? " " + slug : ""}: ${errorText(e)}`);
+
+/** The companies whose calendar has a working day today. */
+async function workingToday(companies: Company[], now: Date) {
+  const today: { company: Company; cal: Calendar }[] = [];
   for (const company of companies) {
     try {
       const cal = await loadCalendar(company.id);
       if (isWorkday(berlinDate(now), cal)) today.push({ company, cal });
     } catch (e) {
-      console.warn(`[notify] digest ${company.slug}: ${errorText(e)}`);
+      warn(e, company.slug);
     }
   }
+  return today;
+}
+
+/** One pass over every non-demo company. Returns how many digest rows were written. */
+export async function runDigests(now: Date = new Date()): Promise<number> {
+  if (berlinHour(now) < DIGEST_HOUR) return 0;
+  // small table: the companies of one stack
+  const companies = await getDb().company.findMany({ where: { stage: { not: "demo" } }, select: { id: true, slug: true, stage: true, seedJson: true, entraTenantId: true }, orderBy: { id: "asc" } });
+  const today = await workingToday(companies, now);
   if (today.length === 0) return 0;
 
-  let read: Awaited<ReturnType<typeof readCompanies>>;
+  let read: Read;
   try {
     read = await readCompanies(today.map((t) => t.company.id));
   } catch (e) {
-    console.warn(`[notify] digest: ${errorText(e)}`);
+    warn(e);
     return 0;
   }
 
   let written = 0;
   for (const { company, cal } of today) {
     try {
-      const config = read.configOf.get(company.id) ?? null;
-      const gateCompany = { stage: company.stage, notifications: config?.notifications ?? false, n8n: config?.n8n ?? false };
-      const users = read.usersOf.get(company.id) ?? [];
-      const prefs = read.prefsOf.get(company.id) ?? [];
-      // Opt-in and the company's switch decide whether a person gets a digest at all; a sandbox is judged per channel below.
-      const wanting = users.filter((u) => gateOf({ ...gateCompany, stage: "pilot" }, "mail", DIGEST_TEMPLATE, prefOf(prefs, u.id, DIGEST_TEMPLATE)).send);
-      if (wanting.length === 0) continue;
-
-      // Teams works for the company: the app is set up, the switch is on, the tenant is known.
-      const integration = teamsApp() ? await getIntegration(company.id, TEAMS_SYSTEM) : null;
-      const teamsOn = !!integration?.on && !!company.entraTenantId;
-      const teamsIds = teamsOn ? await teamsUserIds(company.id) : new Set<string>();
-      const rule = noticeChannelFor(config, "digest");
-
-      const seed = await companySeed(company);
-      // sequential: one company's log in memory at a time
-      const rows = await readAll((page) => db.caseEvent.findMany({
-        where: { companyId: company.id },
-        orderBy: { seq: "asc" },
-        select: { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true },
-        ...page,
-      }), byId);
-      const log = logFromRows(await relabelRows(company.id, rows), workdayOf(now, cal));
-      const state = reduce(seed, log);
-      const baseUrl = companyBaseUrl(company.slug);
-      const flags = await flagsFor(company.slug);
-      const drafts: DigestRow[] = [];
-      for (const u of wanting) {
-        const role = ROLES.find((r): r is Role => r === u.role);
-        const locale = resolveRecipientLocale({ userLocale: u.locale, companyLocale: config?.defaultLocale });
-        const d = digestFor(u.id, state, seed.seats, locale, baseUrl, { flags: { projects: flags.projects, discussion: flags.discussion }, role, events: log.events });
-        if (!d) continue;
-        const email = u.email.trim() || null;
-        const viaTeams = teamsOn && teamsIds.has(u.id);
-        const addMail = prefs.some((r) => r.userId === u.id && r.template === `${ADD_MAIL_PREFIX}digest` && r.on);
-        const channels: ("mail" | "teams")[] = rule === "mail" ? ["mail"] : rule === "both" ? (viaTeams ? ["mail", "teams"] : ["mail"]) : !viaTeams ? ["mail"] : addMail ? ["teams", "mail"] : ["teams"];
-        const pref = prefOf(prefs, u.id, DIGEST_TEMPLATE);
-        channels.forEach((channel, i) => {
-          if (channel === "mail" && !email) return; // nothing to send to; the in-app copy still reaches the person
-          const gate = gateOf(gateCompany, channel, DIGEST_TEMPLATE, pref);
-          drafts.push({
-            ...d, channel, key: i === 0 ? d.key : `${d.key}:${channel}`, address: channel === "mail" ? email : null,
-            status: gate.send ? "pending" : "skipped", lastError: gate.send ? null : gate.reason,
-          });
-        });
-        // The in-app copy never leaves: written as sent, now. One per person and day, whatever the channels.
-        drafts.push({ ...d, channel: "inapp", key: `${d.key}:app`, address: null, status: "sent", sentAt: now });
-      }
-      // One whose (company, key) exists is left alone: a second run writes nothing.
-      // sequential: written per company, so a company that fails leaves the others' rows
-      written += drafts.length ? (await db.outboxMessage.createMany({ data: drafts.map((d) => ({ ...d, companyId: company.id })), skipDuplicates: true })).count : 0;
+      written += await digestsOf(company, cal, read, now);
     } catch (e) {
-      console.warn(`[notify] digest ${company.slug}: ${errorText(e)}`);
+      warn(e, company.slug);
     }
   }
   return written;
+}
+
+/** One company's digests of today. Returns how many rows were written. */
+async function digestsOf(company: Company, cal: Calendar, read: Read, now: Date): Promise<number> {
+  const config = read.configOf.get(company.id) ?? null;
+  const gateCompany = { stage: company.stage, notifications: config?.notifications ?? false, n8n: config?.n8n ?? false };
+  const users = read.usersOf.get(company.id) ?? [];
+  const prefs = read.prefsOf.get(company.id) ?? [];
+  // Opt-in and the company's switch decide whether a person gets a digest at all; a sandbox is judged per channel below.
+  const wanting = users.filter((u) => gateOf({ ...gateCompany, stage: "pilot" }, "mail", DIGEST_TEMPLATE, prefOf(prefs, u.id, DIGEST_TEMPLATE)).send);
+  if (wanting.length === 0) return 0;
+
+  const inTeams = await teamsPeople(company);
+  const rule = noticeChannelFor(config, "digest");
+  const { seed, log, state } = await companyState(company, cal, now);
+  const baseUrl = companyBaseUrl(company.slug);
+  const { projects, discussion } = await flagsFor(company.slug);
+  const drafts: DigestRow[] = [];
+  for (const u of wanting) {
+    const role = ROLES.find((r): r is Role => r === u.role);
+    const locale = resolveRecipientLocale({ userLocale: u.locale, companyLocale: config?.defaultLocale });
+    const d = digestFor(u.id, state, seed.seats, locale, baseUrl, { flags: { projects, discussion }, role, events: log.events });
+    if (!d) continue;
+    outsideChannels(rule, inTeams.has(u.id), alsoByMail(prefs, u.id)).forEach((channel, i) => {
+      const address = channel === "mail" ? u.email.trim() : null;
+      if (address === "") return; // nothing to send to; the in-app copy still reaches the person
+      const gate = gateOf(gateCompany, channel, DIGEST_TEMPLATE, prefOf(prefs, u.id, DIGEST_TEMPLATE));
+      drafts.push({
+        ...d, channel, key: i === 0 ? d.key : `${d.key}:${channel}`, address, status: gate.send ? "pending" : "skipped", lastError: gate.send ? null : gate.reason,
+      });
+    });
+    // The in-app copy never leaves: written as sent, now. One per person and day, whatever the channels.
+    drafts.push({ ...d, channel: "inapp", key: `${d.key}:app`, address: null, status: "sent", sentAt: now });
+  }
+  if (drafts.length === 0) return 0;
+  // One whose (company, key) exists is left alone: a second run writes nothing.
+  // sequential: written per company, so a company that fails leaves the others' rows
+  const { count } = await getDb().outboxMessage.createMany({ data: drafts.map((d) => ({ ...d, companyId: company.id })), skipDuplicates: true });
+  return count;
+}
+
+/** Whom Teams reaches; nobody unless it works for the company: the app is set up, the switch is on, the tenant is known. */
+async function teamsPeople(company: Company): Promise<ReadonlySet<string>> {
+  const integration = teamsApp() ? await getIntegration(company.id, TEAMS_SYSTEM) : null;
+  return integration?.on && company.entraTenantId ? teamsUserIds(company.id) : new Set();
+}
+
+/** The company as its log leaves it today. */
+async function companyState(company: Company, cal: Calendar, now: Date) {
+  const seed = await companySeed(company);
+  // sequential: one company's log in memory at a time
+  const rows = await readAll((page) => getDb().caseEvent.findMany({
+    where: { companyId: company.id },
+    orderBy: { seq: "asc" },
+    select: { id: true, seq: true, day: true, ts: true, type: true, actor: true, actorUserId: true, targetId: true, payload: true },
+    ...page,
+  }), byId);
+  const log = logFromRows(await relabelRows(company.id, rows), workdayOf(now, cal));
+  return { seed, log, state: reduce(seed, log) };
+}
+
+const alsoByMail = (prefs: Prefs, userId: string) => prefs.some((r) => r.userId === userId && r.template === `${ADD_MAIL_PREFIX}digest` && r.on);
+
+/** The outside channels of one person's digest, the first of them with the plain key. Teams only for one it reaches; everyone else gets mail. */
+function outsideChannels(rule: ReturnType<typeof noticeChannelFor>, viaTeams: boolean, addMail: boolean): Outside[] {
+  if (rule === "mail" || !viaTeams) return ["mail"];
+  if (rule === "both") return ["mail", "teams"];
+  return addMail ? ["teams", "mail"] : ["teams"];
 }

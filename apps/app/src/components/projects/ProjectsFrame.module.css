@@ -1,10 +1,6 @@
 /* The Projects area with its sidebar. The frame fills the shell below its bar edge to edge (the shell's
    content box is centred and padded, the same way the raise page breaks out of it). */
-.root {
-  position: relative; display: flex; align-items: stretch; min-width: 0;
-  width: var(--nh-screen-w); min-height: calc(var(--nh-screen-h) - var(--nh-bar-h));
-  margin: calc(-1 * var(--nh-sp-20)) 0 calc(-1 * var(--nh-sp-40)) calc((min(var(--nh-max), var(--nh-screen-w) - 2 * var(--nh-page-x)) - var(--nh-screen-w)) / 2);
-}
+.root { composes: root from "../shell/AreaFrame.module.css"; }
 .side {
   flex: none; width: 256px; overflow: hidden; z-index: 6;
   position: sticky; top: var(--nh-bar-h); height: calc(var(--nh-screen-h) - var(--nh-bar-h));
@@ -12,7 +8,7 @@
 }
 .root[data-psb="hidden"] .side { width: 0; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--nh-sp-14); padding: var(--nh-sp-20) var(--nh-sp-32) var(--nh-sp-40); }
-.show { position: absolute; top: 12px; left: 12px; z-index: 7; width: 32px; height: 32px; padding: 0; border: none; border-radius: var(--radius-xs, 6px); background: transparent; color: var(--nh-ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.show { composes: show from "../shell/AreaFrame.module.css"; }
 .show:hover { background: var(--nh-fill-2); color: var(--nh-ink); }
 .tabs { margin: calc(-1 * var(--nh-sp-20)) calc(-1 * var(--nh-sp-32)) 0; }
 
@@ -24,7 +20,7 @@
 }
 /* Phones keep the strips of tabs and the page gets the whole width. */
 @media (max-width: 760px) {
-  .side, .show { display: none; }
+  .side, .show.show { display: none; }
   .main { padding: var(--nh-sp-16) var(--nh-page-x) var(--nh-sp-32); }
   .tabs { margin: calc(-1 * var(--nh-sp-16)) calc(-1 * var(--nh-page-x)) 0; }
 }

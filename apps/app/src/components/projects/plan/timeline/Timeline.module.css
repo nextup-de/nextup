@@ -8,7 +8,7 @@
 .groupSelect { height: 30px; padding: 0 var(--nh-sp-4); border: 0; background: transparent; color: var(--nh-ink-2); font: inherit; font-weight: 500; cursor: pointer; }
 .group:focus-within { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 .groupSelect:focus { outline: none; }
-.scale { display: flex; gap: var(--nh-sp-2); height: 32px; padding: var(--nh-sp-2); border-radius: var(--radius-sm); background: var(--nh-fill); }
+.scale { composes: segmented from "../../../ui/shared.module.css"; }
 .scale button { height: 28px; padding: 0 var(--nh-sp-12); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--nh-ink-2); font: inherit; font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; }
 .scale button[data-on="true"] { background: var(--nh-card); color: var(--nh-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
 .scale button:focus-visible, .datesButton:focus-visible, .barOpen:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
@@ -55,7 +55,7 @@
 .handle[data-side="end"] { right: 0; }
 .bar:hover .handle, .bar[data-dragging="true"] .handle { opacity: 0.35; }
 .dragLabel { position: absolute; bottom: 100%; left: 0; padding: 0 var(--nh-space); border-radius: var(--nh-r-sm); background: var(--nh-card); color: var(--nh-ink); border: 1px solid var(--nh-line); font-size: var(--nh-fs-xs); white-space: nowrap; }
-.dates { display: flex; flex-direction: column; gap: var(--nh-space); padding: var(--nh-pad-card); border-radius: var(--nh-r-lg); background: var(--nh-card); box-shadow: var(--nh-card-shadow); }
+.dates { composes: floatingCard from "../../../ui/shared.module.css"; }
 .dates label { display: flex; align-items: center; flex-wrap: wrap; gap: var(--nh-space); font-size: var(--nh-fs-sm); }
 .dates input { width: calc(var(--nh-space) * 10); }
 .actions { display: flex; gap: var(--nh-space); }

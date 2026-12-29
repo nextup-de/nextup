@@ -1,6 +1,6 @@
 /* What stands under the idea's card on its one page: white section cards, one column as wide as the card (Kevin, 7 Dec 2026).
    Its parts in components/cases use these styles too. */
-.page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; min-width: 0; }
+.page { composes: page from "../../ui/shared.module.css"; }
 
 /* Buttons: soft grey, or ink for the one move that matters. */
 .soft, .primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--nh-sp-6); height: 36px; padding-inline: var(--nh-sp-14); border: 0; border-radius: 8px; font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }

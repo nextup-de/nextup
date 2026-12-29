@@ -26,7 +26,7 @@
 .chips { display: flex; flex-wrap: wrap; gap: var(--nh-sp-6); }
 
 
-.x { width: 22px; height: 22px; flex: none; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--nh-mute-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.x { composes: removeButton from "../ui/shared.module.css"; }
 .x:hover { background: var(--nh-line); color: var(--nh-ink); }
 .dashed { display: flex; align-items: center; gap: var(--nh-sp-6); height: 30px; padding: 0 var(--nh-sp-12); border: 1px dashed var(--nh-ghost); border-radius: var(--radius-sm, 999px); background: transparent; color: var(--nh-ink-2); font-family: inherit; font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; transition: background 160ms ease,border-color 160ms ease; }
 .dashed:hover { background: var(--nh-surface); border-color: var(--nh-mute-2); }
@@ -37,7 +37,7 @@
 .trayBtn { display: flex; align-items: center; gap: var(--nh-sp-6); height: 30px; padding: 0 var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: var(--radius-sm, 999px); background: var(--nh-card); color: var(--nh-ink); font-family: inherit; font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; transition: background 160ms ease; }
 .trayBtn:hover { background: var(--nh-fill-2); }
 
-.prompts { display: flex; flex-direction: column; gap: var(--nh-sp-2); padding: var(--nh-sp-8) var(--nh-sp-6) var(--nh-sp-8) var(--nh-sp-14); border-radius: var(--radius-sm, 12px); background: var(--nh-surface); }
+.prompts { composes: quoteLines from "../ui/shared.module.css"; }
 .prompt { display: grid; grid-template-columns: 110px minmax(0,1fr) 22px; align-items: start; gap: var(--nh-sp-8); }
 .promptLabel { padding-top: var(--nh-sp-6); font-size: var(--nh-fs-sm); color: var(--nh-mute-2); }
 .promptLabelEdit { width: 100%; box-sizing: border-box; margin-left: calc(-1 * var(--nh-sp-6)); padding: var(--nh-sp-6) var(--nh-sp-6); border: none; border-radius: var(--radius-sm, 8px); outline: none; background: transparent; font-family: inherit; font-size: var(--nh-fs-sm); color: var(--nh-mute); transition: background 160ms ease; }
@@ -50,11 +50,11 @@
 
 .files { display: flex; flex-wrap: wrap; gap: var(--nh-sp-8); }
 .file { display: flex; align-items: center; gap: var(--nh-sp-10); max-width: 240px; padding: var(--nh-sp-8) var(--nh-sp-6) var(--nh-sp-8) var(--nh-sp-8); border: 1px solid var(--nh-line); border-radius: var(--radius-sm, 12px); background: var(--nh-card); min-width: 0; }
-.ext { width: 34px; height: 34px; flex: none; border-radius: var(--radius-sm, 8px); display: flex; align-items: center; justify-content: center; font-size: var(--nh-fs-xs); font-weight: 700; background: var(--nh-fill); color: var(--nh-ink-2); }
+.ext { composes: fileType from "../ui/shared.module.css"; }
 .ext[data-tone="sheet"] { background: var(--nh-ok-tint); color: var(--nh-ok); }
 .ext[data-tone="pdf"] { background: var(--nh-danger-tint); color: var(--nh-danger); }
 .ext[data-tone="image"] { background: var(--nh-brand-tint); color: var(--nh-brand-ink); }
-.fileName { font-size: var(--nh-fs-sm); font-weight: 600; color: var(--nh-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fileName { composes: fileName from "../ui/shared.module.css"; }
 .fileSub { font-size: var(--nh-fs-xs); color: var(--nh-mute-2); }
 .addFile { display: flex; align-items: center; gap: var(--nh-sp-6); min-height: 52px; padding: 0 var(--nh-sp-16); border: 1px dashed var(--nh-ghost); border-radius: var(--radius-sm, 12px); color: var(--nh-ink-2); font-size: var(--nh-fs-sm); font-weight: 500; cursor: pointer; transition: background 160ms ease; }
 .addFile:hover { background: var(--nh-surface); }

@@ -7,6 +7,9 @@ import { useT } from "@/i18n/client";
 import s from "./Overview.module.css";
 import { avatarTone } from "@/lib/avatar";
 import { DeptChip, PersonFace } from "@/components/ui/elements";
+import { BriefFacts } from "../shared/BriefFacts";
+import { BriefFiles } from "../shared/BriefFiles";
+import { BRIEF } from "./briefStyles";
 import type { OverviewIdeaProps } from "./OverviewIdea";
 import type { IdeaDraft } from "./useIdeaDraft";
 
@@ -53,15 +56,15 @@ function Who({ author, routing }: Pick<Brief, "author" | "routing">) {
     <div className={s.sec} data-tone="who">
       <span className={s.dept}>{t("team.ideaWho")}</span>
       <div className={s.kv}>
-        <span className={s.label4}>{t("team.ideaRaisedBy")}</span>
+        <span className={s.factLabel}>{t("team.ideaRaisedBy")}</span>
         <span className={s.text}>{author.name}{role}</span>
-        {author.dept && <><span className={s.label4}>{t("team.ideaTeam")}</span><span className={s.text}><DeptChip name={author.dept} /></span></>}
+        {author.dept && <><span className={s.factLabel}>{t("team.ideaTeam")}</span><span className={s.text}><DeptChip name={author.dept} /></span></>}
         {routing.map((r, k) => (
           <Fragment key={r.name + k}>
-            <span className={s.label4}>{k === 0 ? t("team.ideaResponsible") : t("team.ideaNextInLine")}</span>
+            <span className={s.factLabel}>{k === 0 ? t("team.ideaResponsible") : t("team.ideaNextInLine")}</span>
             <span className={s.text}>
               <span className={s.person}>
-                <span className={s.initials2} data-avatar={avatarTone(r.name)} aria-hidden="true">{faceInitials(r.name)}</span>
+                <span className={s.smallAvatar} data-avatar={avatarTone(r.name)} aria-hidden="true">{faceInitials(r.name)}</span>
                 <span>{r.name}{r.role ? " · " + r.role : ""}<span className={s.why}>{r.why}</span></span>
               </span>
             </span>
@@ -123,17 +126,16 @@ function Context({ context, prompts, d }: Pick<Brief, "context" | "prompts"> & {
   return (
     <>
       {editing("context") ? (
-        <textarea className={s.textarea2} value={draft?.context ?? ""} onChange={(e) => setDraft({ ...draft, context: e.target.value })} rows={3}
+        <textarea className={s.contextInput} value={draft?.context ?? ""} onChange={(e) => setDraft({ ...draft, context: e.target.value })} rows={3}
           aria-label={t("team.ideaContext")} placeholder={t("team.ideaContext")} autoFocus={first} onKeyDown={(e) => keys(e, false)} />
       ) : context && <p className={s.context}>{context}</p>}
-      {prompts.length > 0 && (
+      {prompts.length > 0 && !editing("prompts") && <BriefFacts rows={prompts.map((pr) => ({ k: pr.label, v: pr.text }))} c={BRIEF} />}
+      {prompts.length > 0 && editing("prompts") && (
         <div className={s.kv}>
           {prompts.map((pr, k) => (
-            <Fragment key={pr.label + k}><span className={s.label4}>{pr.label}</span>
-              {editing("prompts")
-                ? <input className={s.editPrompt} value={draft?.prompts?.[pr.label] ?? pr.text} aria-label={pr.label} onKeyDown={(e) => keys(e, false)}
-                    onChange={(e) => setDraft({ ...draft, prompts: { ...(draft?.prompts ?? {}), [pr.label]: e.target.value } })} />
-                : <span className={s.text}>{pr.text}</span>}
+            <Fragment key={pr.label + k}><span className={s.factLabel}>{pr.label}</span>
+              <input className={s.editPrompt} value={draft?.prompts?.[pr.label] ?? pr.text} aria-label={pr.label} onKeyDown={(e) => keys(e, false)}
+                onChange={(e) => setDraft({ ...draft, prompts: { ...(draft?.prompts ?? {}), [pr.label]: e.target.value } })} />
             </Fragment>
           ))}
         </div>
@@ -148,17 +150,7 @@ function Attachments({ files }: Pick<OverviewIdeaProps, "files">) {
     <div className={s.sec}>
       <span className={s.dept}>{t("team.ideaAttachments")}</span>
       {files.length === 0 && <span className={s.noAttachments}>{t("team.ideaNoAttachments")}</span>}
-      {files.length > 0 && (
-        <ul className={s.list}>
-          {files.map((fl, k) => (
-            <li key={fl.name + k} className={s.li} title={fl.name}>
-              <span className={s.liExt} data-ext={fl.ext}>{fl.ext}</span>
-              <span className={s.liMain}><span className={s.liTitle}>{fl.name}</span></span>
-              <span className={s.liEnd}>{fl.meta}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {files.length > 0 && <BriefFiles files={files.map((f) => ({ ...f, shown: f.name }))} c={BRIEF} />}
     </div>
   );
 }
@@ -169,7 +161,7 @@ export function IdeaText({ p, d, editable, affects, whyOf, extras }: Props) {
   const { editing, open } = d;
   const teams = new Set(brief.depts.map((dept) => dept.name));
   return (
-    <div className={s.div36}>
+    <div className={s.ideaBody}>
       <Description text={brief.description} d={d} editable={editable} />
       <Who author={brief.author} routing={brief.routing} />
       <EditableSection tone="affects" title={t("team.ideaAffects")} writing={editing("affects")} editable={editable} onOpen={() => open("affects")}>

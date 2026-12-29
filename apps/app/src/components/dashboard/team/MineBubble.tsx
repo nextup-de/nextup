@@ -7,8 +7,8 @@ import type { Delivery } from "@/features/notify/delivery";
 // unless the writer chose to leave a failed one in NextUp only.
 export function MineBubble({ text, when, d, onRetry, onDismiss }: { text: React.ReactNode; when: string; d: Delivery | undefined; onRetry: () => void; onDismiss: () => void }) {
   return (
-    <div className={s.div83}><div className={s.text4}>{text}</div>
-      <span className={s.when3}>{d
+    <div className={s.mineRow}><div className={s.mineBubble}>{text}</div>
+      <span className={s.messageWhen}>{d
         ? <DeliveryLine when={when} d={d} onRetry={onRetry} onDismiss={onDismiss} />
         : when}</span>
     </div>

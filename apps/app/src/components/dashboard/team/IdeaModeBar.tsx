@@ -8,7 +8,9 @@ import type { OverviewIdeaProps } from "./OverviewIdea";
 import type { IdeaDraft } from "./useIdeaDraft";
 
 const Star = ({ size }: { size: number }) => (
-  <svg className={s.svg2} width={size} height={size} viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="var(--nh-brand)" /></svg>
+  <svg className={s.sparkle} width={size} height={size} viewBox="0 0 24 24">
+    <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="var(--nh-brand)" />
+  </svg>
 );
 
 export function IdeaModeBar({ p, ed, d }: { p: OverviewIdeaProps; ed: IdeaEditor; d: IdeaDraft }) {
@@ -18,20 +20,20 @@ export function IdeaModeBar({ p, ed, d }: { p: OverviewIdeaProps; ed: IdeaEditor
   const flip = () => p.onMode(p.mode === "idea" ? "ai" : "idea");
   const view = p.mode;
   return (
-    <div className={s.div32}>
-      <div className={s.div33} data-mode={p.mode} role="tablist" aria-label={t("team.ideaShow")}>
-        <span className={s.span5} />
+    <div className={s.modeRow}>
+      <div className={s.modeSwitch} data-mode={p.mode} role="tablist" aria-label={t("team.ideaShow")}>
+        <span className={s.modeThumb} />
         <button type="button" role="tab" aria-selected={p.mode === "idea"} className={s.setManual} onClick={flip}>{t("team.ideaTab")}</button>
         <button type="button" role="tab" aria-selected={p.mode === "ai"} className={s.setChat} onClick={flip}><Star size={11} />{t("team.ideaTabAi")}</button>
       </div>
       {p.page && view === "idea" && <EditControls ed={ed} nextVersion={p.page.nextVersion} />}
       {!p.page && draft && view === "idea" && (
-        <div className={s.div34}>
+        <div className={s.editButtons}>
           <button type="button" className={s.cancelEdit} onClick={cancel}>{t("team.ideaEditCancel")}</button>
           <button type="button" className={s.saveEdit} onClick={save} disabled={!dirty}>{t("team.ideaEditSave")}</button>
         </div>
       )}
-      <div className={s.div35}>
+      <div className={s.modeSide}>
         {!p.page && !draft && view === "idea" && p.edit && (
           <button type="button" className={s.startEdit} onClick={startEdit} title={t("team.ideaEdit")} aria-label={t("team.ideaEdit")}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>

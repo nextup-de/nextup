@@ -2,11 +2,7 @@
    (ideas/Raise.module.css): 256px on the grey app ground, 34px rows, a fixed 16px mark slot so every
    title starts in one lane, the grey highlight for the current row. */
 
-.sb {
-  width: 256px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0;
-  background: var(--nh-app-ground); border-right: 1px solid var(--nh-line);
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--nh-ink); -webkit-font-smoothing: antialiased;
-}
+.sb { composes: sb from "../shell/AreaFrame.module.css"; }
 .sb * { scrollbar-width: none; }
 .sb button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 .sb button:focus { outline: none; }
@@ -15,9 +11,9 @@
 .top { flex: none; display: flex; align-items: center; gap: var(--nh-sp-6); padding: var(--nh-sp-12) var(--nh-sp-10) var(--nh-sp-8); }
 .search { flex: 1; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--nh-sp-8); height: 32px; padding: 0 var(--nh-sp-10); background: var(--nh-card); border: 1px solid var(--nh-line); border-radius: var(--radius-xs, 6px); color: var(--nh-mute); }
 .search svg { flex-shrink: 0; }
-.searchInput { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: var(--nh-fs-sm); color: var(--nh-ink); }
+.searchInput { composes: searchInput from "../ui/shared.module.css"; }
 .searchInput::placeholder { color: var(--nh-mute); }
-.iconBtn { width: 32px; height: 32px; flex: none; padding: 0; border: none; border-radius: var(--radius-xs, 6px); background: transparent; color: var(--nh-ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 160ms ease; }
+.iconBtn { composes: iconBtn from "../shell/AreaFrame.module.css"; }
 .iconBtn:hover { background: var(--nh-fill-2); color: var(--nh-ink); }
 
 .area { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 0 var(--nh-sp-10) var(--nh-sp-8); }
@@ -26,11 +22,7 @@
 @keyframes sbIn { from { opacity: 0; transform: translateX(6px); } }
 
 /* One row: mark slot, title, then the trailing bits (count, late dot, chevron, ···). */
-.row {
-  display: flex; align-items: center; gap: var(--nh-sp-10); min-height: 34px; padding: 0 var(--nh-sp-8); box-sizing: border-box; width: 100%;
-  border: none; border-radius: var(--radius-xs, 6px); background: transparent; color: var(--nh-ink); text-decoration: none; text-align: left;
-  font-size: var(--nh-fs-sm); line-height: 18px; cursor: pointer; transition: background 160ms ease;
-}
+.row { composes: row from "../shell/AreaFrame.module.css"; }
 .row:hover { background: var(--nh-fill); }
 .row[aria-current="page"] { background: var(--nh-fill-2); font-weight: 600; }
 .row[aria-current="page"] .slot { color: var(--nh-ink); }
@@ -65,7 +57,8 @@
 .row[data-project][aria-current="page"] { font-weight: 400; }
 
 /* Layer 2: back, the project's head, its pages. */
-.back { composes: row; color: var(--nh-mute); min-height: 30px; }
+.back { composes: row from "../shell/AreaFrame.module.css"; composes: row; }
+.back.back { color: var(--nh-mute); min-height: 30px; }
 .back .slot { color: var(--nh-mute); }
 .head { display: flex; align-items: flex-start; gap: var(--nh-sp-10); padding: var(--nh-sp-8) var(--nh-sp-8) var(--nh-sp-12); }
 .headSlot { flex: none; width: 16px; height: 20px; display: flex; align-items: center; justify-content: center; }

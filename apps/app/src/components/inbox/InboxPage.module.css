@@ -68,7 +68,7 @@
   .tabs { flex-basis: 100%; }
   .tab { flex: 1; justify-content: center; }
 }
-.select { height: 32px; padding-inline: var(--nh-sp-12); border: 0; border-radius: 8px; background: var(--nh-brand-tint); color: var(--nh-brand-ink); font: inherit; font-size: var(--nh-fs-sm); font-weight: 600; cursor: pointer; }
+.select { composes: softButton from "../ui/shared.module.css"; }
 .select[aria-pressed="true"] { background: var(--nh-brand); color: var(--nh-on-brand); }
 .select:focus-visible { outline: 2px solid var(--nh-brand); outline-offset: 2px; }
 .bulk { margin: 0 0 var(--nh-sp-12); }

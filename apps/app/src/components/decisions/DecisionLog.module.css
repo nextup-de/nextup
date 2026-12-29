@@ -1,7 +1,7 @@
 /* The decision log in the house look: one section card holding the search, the folded filters and the table.
    The table is a real <table> (each row keeps its test id); it looks like the DataTable element, and on a
    phone every row becomes a small card. */
-.page { display: flex; flex-direction: column; gap: var(--nh-sp-16); width: 100%; max-width: var(--nh-max); margin: 0 auto; min-width: 0; }
+.page { composes: page from "../ui/shared.module.css"; }
 .filters { display: flex; flex-direction: column; gap: var(--nh-sp-8); }
 .selects { display: flex; flex-wrap: wrap; gap: var(--nh-sp-8); }
 .filters select, .search { box-sizing: border-box; height: 36px; padding-inline: var(--nh-sp-12); border: 1px solid var(--nh-line); border-radius: 8px; background: #fff; font: inherit; font-size: var(--nh-fs-md); color: var(--nh-ink); }
