@@ -101,7 +101,7 @@ test("a lead plans, runs and measures a project; no reward is due on unconfirmed
 
   await test.step("the lead finds P-4, in Planning, on the Overview", async () => {
     await page.getByRole("link", { name: "Projects", exact: true }).click();
-    // The Overview list (flag overviewList, on for demo companies): one row per project.
+    // The Overview list: one row per project.
     const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: /P-4 Second deburring bench/ }) });
     await expect(row).toContainText("Planning");
     await expect(row).toContainText("Your move");
@@ -270,8 +270,8 @@ test("RES demo: the lead finishes and drops open steps at done, and a stop retur
   });
 });
 
-// Projects shows projects only (Kevin and Sam, 16 Nov 2026, docs/DESIGN_RULES.md §8): the Overview list (flag overviewList,
-// on for demo companies) lists projects and no idea, and the old ideas table (/overview) moves on to the Inbox.
+// Projects shows projects only (Kevin and Sam, 16 Nov 2026, docs/DESIGN_RULES.md §8): the Overview list
+// lists projects and no idea, and the old ideas table (/overview) moves on to the Inbox.
 test("the Projects page lists projects only; the old ideas table moves to the Inbox", async ({ page }) => {
   await page.goto("/acme");
   await viewAs(page, "Team leader");

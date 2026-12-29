@@ -3,13 +3,13 @@ import type { CaseEventType, EventLog } from "@/features/cases/events";
 import { logFromRows, type NewEventRow } from "@/features/cases/persist";
 import { dateOfWorkday, workdayOf } from "@/features/clock/calendar";
 import { DEFAULT_CALENDAR, type CalendarSpec } from "@/features/clock/types";
-import { loadCalendar } from "./calendar";
+import { calendarIn, loadCalendar } from "./calendar";
 import { getDb } from "./client";
 import { isUniqueClash } from "./unique";
 import { companyBySlug } from "./companies";
 import type { Tx } from "./integrations";
 import { EVENT_SELECT, walkLog, type WalkSeed } from "./log-walk";
-import { projectCases } from "./projections/case-view";
+import { refreshViews } from "./projections/refresh";
 import { relabelRows } from "./pseudonymise";
 
 /**
@@ -140,7 +140,9 @@ export async function appendEventRow(
         where: { id: companyId },
         select: { stage: true, demoDay: true },
       });
-      const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await loadCalendar(companyId);
+      // Through `tx`: a read of its own would wait for a second connection, and as many writes at once as the pool has
+      // connections would then wait for each other until they time out.
+      const cal = company.stage === "demo" ? DEFAULT_CALENDAR : await calendarIn(tx, companyId);
       await tx.caseEvent.create({
         data: {
           id: event.id,
@@ -165,14 +167,8 @@ export async function appendEventRow(
     if (isUniqueClash(err)) return { ok: true, duplicate: true };
     return { ok: false, error: err instanceof Error ? err.message : "could not save" };
   }
-  // After the commit: a projection error is logged and never fails the append.
-  if (event.targetId !== null) {
-    try {
-      await projectCases(companyId, [event.targetId], opts.now);
-    } catch (err) {
-      console.error("projectCases failed", err);
-    }
-  }
+  // After the commit: a projection error never fails the append (refresh.ts tries again).
+  if (event.targetId !== null) await refreshViews(companyId, [event.targetId], opts.now);
   return { ok: true, duplicate: false };
 }
 
