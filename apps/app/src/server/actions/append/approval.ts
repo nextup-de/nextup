@@ -34,6 +34,6 @@ function prepareForward(c: AppendCtx, kase: ReducedCase): AppendHook {
   const heldSeat = route.ownerRoleId ? seatsOfRole(c.state.seats, route.ownerRoleId).find((s) => s.userId !== null)?.id : undefined;
   const seat = heldSeat ?? route.ownerSeatId ?? null;
   if (seat === null) return refuse(c, "cases.permOverrideRoute");
-  const { to: _to, ...rest } = c.payload; // eslint-disable-line @typescript-eslint/no-unused-vars -- the label is the seat's, not the client's
+  const { to: _to, ...rest } = c.payload; // the label is the seat's, not the client's
   return { ok: true, payload: { ...rest, routeId: route.id, toRoleHolderId: seat } };
 }
