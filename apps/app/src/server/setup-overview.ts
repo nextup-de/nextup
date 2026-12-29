@@ -20,9 +20,9 @@ import { loadOpenedAt } from "@/server/setup-open";
 import { consoleOverviewFacts } from "@/server/console-guard";
 import { mailStatus } from "@/server/mail";
 import { guardPage } from "@/server/page-guard";
-import { setupCounts } from "@/server/actions/settings/setup";
+import { loadSetupCounts } from "@/lib/db/setup-counts";
 import { loadContextStatus } from "@/server/setup-context";
-import { setupIsDemo } from "@/server/setup-page";
+import { setupIsDemo } from "@/server/setup-mode";
 
 /** A person who works on setup, and on which side. */
 export type SetupPerson = { viewer: Viewer; manager: boolean; stackAdmin: boolean };
@@ -86,7 +86,7 @@ async function overviewOf(company: { companyId: string; slug: string }, viewer: 
   try {
     const [goLive, counts, openedAt, context, handedOver] = await Promise.all([
       loadGoLiveInput(company.companyId, new Date(), { mailStatus, readBackupStatus }),
-      setupCounts(company.companyId),
+      loadSetupCounts(company.companyId),
       loadOpenedAt(company.companyId),
       loadContextStatus(company.companyId),
       loadHandOver(company.companyId),

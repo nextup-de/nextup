@@ -42,7 +42,7 @@ starts the cursor at its newest event, so history sends nothing.
 | public event (`case.raised`, `case.handed`, `case.answered`, `case.decided`, `project.started`, `project.done`, `project.stopped`) | `webhook` | `wh:<eventId>:<subscriptionId>` |
 | the daily digest | `digest` | `digest:<userId>:<workday number>` (the first outside channel), `…:<channel>` (the second), `…:app` (the in-app copy) |
 | the in-app copy of any notice to a person | the notice's own | the event and the person only: `notify:<eventId>:<userId>:app`, `loop:<eventId>:<userId>:app`, `rem:<eventId>:<userId>:app` |
-| the month's AI spend first at 70, 90, 100 or 120 % of the cap (decision Q7.6, `server/notify/ai-budget.ts`) | `ai.budget` | `ai.budget:<companyId>:<YYYY-MM>:<level>` for the first recipient, `…:<level>:<userId>` for the rest |
+| the month's AI spend first at 70, 90, 100 or 120 % of the cap (decision Q7.6, `server/ai/budget-warning.ts`) | `ai.budget` | `ai.budget:<companyId>:<YYYY-MM>:<level>` for the first recipient, `…:<level>:<userId>` for the rest |
 
 Reminder recipients: deadline, the users of the seat it escalates to and of the case's current seat; checkin, the users
 of the case's seat; start and measure, the project's lead; confirm, every manager and every holder of the route's deputy role, or for the second fact the holders of the seat above it names, never the lead or who typed the result; question, the raiser who has not answered; triage, the users of the desk a raise without a route sits on. The actor never gets a mail about their own event. A user
@@ -198,7 +198,7 @@ switch still apply as for any outside row; the in-app copy is always written.
 
 ## AI budget warning
 
-`warnAiBudget(companyId, now)` (`src/server/notify/ai-budget.ts`) runs after each `AiCall` is written, not awaited
+`warnAiBudget(companyId, now)` (`src/server/ai/budget-warning.ts`) runs after each `AiCall` is written, not awaited
 (`recordAiCall`, `src/lib/db/ai-usage.ts`), so a model call's request never waits for it. It reads the month's budget
 and, at 70, 90, 100 or 120 % of the euro cap or the token limit (`mailLevelOf`, `src/features/ai/budget-mail.ts`), writes
 one `ai.budget` mail per recipient unless the level's key exists for the month. Recipients: the active console admins

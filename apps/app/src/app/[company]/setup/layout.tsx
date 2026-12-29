@@ -6,7 +6,7 @@ import { getViewerFor } from "@/features/auth/session";
 import { initialsOf } from "@/features/tenant/create";
 import { companyPrefix } from "@/features/tenant/urls";
 import { getT } from "@/i18n/server";
-import { setupIsDemo } from "@/server/setup-page";
+import { setupIsDemo } from "@/server/setup-mode";
 
 export default async function SetupLayout({ children, params }: { children: React.ReactNode; params: Promise<{ company: string }> }) {
   const { company } = await params;

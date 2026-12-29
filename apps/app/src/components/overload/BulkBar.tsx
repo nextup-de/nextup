@@ -5,7 +5,7 @@
 // refused with its error. A no is never offered here: each needs its reason.
 import { useState, useTransition } from "react";
 import { useAct, useViewer, useWorkspace } from "@/components/workspace/contexts";
-import { handCandidates } from "@/components/shell/InputSheet";
+import { handCandidates } from "@/features/cases/hand-candidates";
 import { newId } from "@/features/cases/events";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { bulkEvents, type BulkAction } from "@/features/overload/bulk";

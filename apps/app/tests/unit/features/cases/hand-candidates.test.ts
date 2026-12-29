@@ -5,7 +5,7 @@ import { meFor, type Me } from "@/features/auth/identity";
 import { handPayload } from "@/features/cases/hand";
 import { reduce } from "@/features/cases/reducer";
 import { LOCAL_SEED } from "@/features/demo";
-import { handCandidates } from "@/components/shell/InputSheet";
+import { handCandidates } from "@/features/cases/hand-candidates";
 import { navbarIndex } from "@/components/shell/navbarIndex";
 import type { Look } from "@/components/workspace/types";
 import { demoData } from "@/features/metrics";

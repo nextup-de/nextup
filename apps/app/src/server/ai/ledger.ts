@@ -31,7 +31,7 @@ export type Ledger = {
 
 async function warnAfter(companyId: string): Promise<void> {
   try {
-    const { warnAiBudget } = await import("@/server/notify/ai-budget");
+    const { warnAiBudget } = await import("@/server/ai/budget-warning");
     await warnAiBudget(companyId);
   } catch (err) {
     console.warn("[ai] budget warning not checked", err instanceof Error ? err.name : "failed");

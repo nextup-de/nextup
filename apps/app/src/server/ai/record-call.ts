@@ -1,7 +1,7 @@
 // Stores what one brain call used (lib/db/ai-usage.ts reads it back), then checks the budget warning mail.
-// Here and not in lib/db: the warning is a server notice (server/notify/ai-budget.ts), which reads the budget.
+// Here and not in lib/db: the warning is a server notice (budget-warning.ts), which reads the budget.
 import { getDb } from "@/lib/db/client";
-import { warnAiBudget } from "@/server/notify/ai-budget";
+import { warnAiBudget } from "@/server/ai/budget-warning";
 
 type AiCallInput = {
   purpose: string; model: string; tokensIn: number; tokensOut: number; latencyMs: number;

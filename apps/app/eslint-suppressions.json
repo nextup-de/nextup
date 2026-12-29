@@ -4053,7 +4053,7 @@
       "count": 1
     }
   },
-  "src/server/notify/ai-budget.ts": {
+  "src/server/ai/budget-warning.ts": {
     "max-len": {
       "count": 2
     }

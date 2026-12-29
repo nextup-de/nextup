@@ -183,7 +183,7 @@ When the month first reaches 70, 90, 100 or 120 % of a cap, the company's consol
 template `ai.budget`, docs/NOTIFICATIONS.md): the level, spent against the cap, what pauses, and a link to
 `/admin/assistant`. Recipients are the active users with `isStackAdmin` and a mail address; a company without one
 mails its active managers. It is checked after each `AiCall` is written (`recordAiCall` in `lib/db/ai-usage.ts` runs
-`warnAiBudget` in `server/notify/ai-budget.ts`); neither is awaited, so the request that made the call does not wait
+`warnAiBudget` in `server/ai/budget-warning.ts`); neither is awaited, so the request that made the call does not wait
 for it. The outbox key `ai.budget:<companyId>:<YYYY-MM>:<level>` stops a second mail for the level in the month,
 also after the cap was raised and crossed again. A month that jumps past a level in one call gets the mail of the level
 it stands at. The euro budget and the token limit share the four levels: whichever is further used names the level.
