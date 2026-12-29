@@ -6,7 +6,7 @@ import { useAct, useSheet, useShell, useViewer, useWorkspace } from "@/component
 import type { Sheet } from "@/components/workspace/types";
 import type { ReducedCase } from "@/features/cases/reducer";
 import { askSheet, passSheet } from "@/features/cases/sheets";
-import { handCandidates, type Option } from "@/components/cases/handCandidates";
+import { handCandidates, type Option } from "@/features/cases/hand-candidates";
 import type { Idea } from "@/features/company/types";
 import { useT } from "@/i18n/client";
 import styles from "./InputSheet.module.css";

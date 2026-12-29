@@ -1,6 +1,6 @@
 "use client";
 import { useSheet, useShell } from "@/components/workspace/contexts";
-import type { Option } from "@/components/cases/handCandidates";
+import type { Option } from "@/features/cases/hand-candidates";
 import { Btn } from "@/components/dashboard/shared/primitives";
 import { useT } from "@/i18n/client";
 import { PersonFace } from "@/components/ui/elements";
