@@ -50,61 +50,6 @@
       "auth"
     ]
   },
-  "components": {
-    "agent": [
-      "workspace"
-    ],
-    "cases": [
-      "workspace"
-    ],
-    "dashboard": [
-      "agent",
-      "cases",
-      "overload",
-      "team-pages",
-      "workspace"
-    ],
-    "demo": [
-      "ideas",
-      "inbox",
-      "shell",
-      "workspace"
-    ],
-    "ideas": [
-      "dashboard",
-      "projects",
-      "shell",
-      "workspace"
-    ],
-    "inbox": [
-      "cases",
-      "dashboard",
-      "overload",
-      "shell",
-      "workspace"
-    ],
-    "overload": [
-      "workspace"
-    ],
-    "projects": [
-      "dashboard",
-      "team-pages",
-      "workspace"
-    ],
-    "shell": [
-      "agent",
-      "cases",
-      "dashboard",
-      "demo",
-      "projects",
-      "workspace"
-    ],
-    "team-pages": [
-      "workspace"
-    ],
-    "workspace": [
-      "demo"
-    ]
-  },
+  "components": {},
   "server": {}
 }

@@ -4,7 +4,8 @@
 // page, the design tweaks under review (animations on/off, old round corners, blue or black accent, the dot grid - which
 // localhost can save as the default for every device). It stays open
 // while settings change; a click anywhere else or Escape closes it. Demo only - sessions replace it.
-// On the static demo the demo controls sit right under it (DemoControls.tsx).
+// On the static demo the demo controls sit right under it (DemoControls.tsx). A company with real people
+// is never given the panel (app/[company]/(app)/layout.tsx), and the actions behind it refuse there.
 // Its state in useDevPanel.ts; the "Inbox of" seats in deskPicks.ts.
 import { useRouter } from "next/navigation";
 import { useAct, useDemoTools, useShell, useShellState, useViewer, useWorkspace } from "@/components/workspace/contexts";
@@ -17,7 +18,6 @@ import { DemoControls } from "./DemoControls";
 import { deskPicksOf } from "./deskPicks";
 import { useDevPanel } from "./useDevPanel";
 import styles from "./DevPanel.module.css";
-
 
 export function DevPanel() {
   const { tenant, seed, S, demo, flag, href } = useWorkspace();
@@ -41,9 +41,6 @@ export function DevPanel() {
   const deskPicks = deskPicksOf(seed, S);
   const newCount = S.cases.filter((c) => !c.seed).length;
   const status = (isLead && leadAs ? persona.who.name : persona.role.label) + " · demo " + (demo ? "on" : "off") + (day ? " · +" + day + " d" : "");
-
-  // A company with real people gets no demo controls; the actions refuse them anyway.
-  if (tenant.demoTools === false) return null;
 
   return (
     <div className={styles.dev} ref={box} data-demo-remote={tenant.slug === "demo" ? "true" : undefined}>

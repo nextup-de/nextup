@@ -63,7 +63,7 @@ export function IdeaAiPanel({ slug, caseId, idea }: { slug: string; caseId: stri
             disabled={!view.available} data-testid="idea-ai-input"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(draft); } }} />
-          <div className={`${p.tools} ${s.tools}`}>
+          <div className={p.tools}>
             <AiSend disabled={busy || draft.trim().length < 3 || !view.available} />
           </div>
         </div>

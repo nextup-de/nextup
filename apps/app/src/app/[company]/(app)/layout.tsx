@@ -21,6 +21,8 @@ import { pseudonymLabelsFor } from "@/lib/db/pseudonymise";
 import { policyFor } from "@/config/stages";
 import { flagsFor } from "@/server/flags";
 import type { ViewerInfo } from "@/components/workspace/types";
+import { DemoWorkspace } from "@/components/demo/DemoWorkspace";
+import { DevPanel } from "@/components/demo/DevPanel";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { SimpleShell } from "@/components/shell/SimpleShell";
 import { noticeView } from "@/features/notify/notices";
@@ -93,8 +95,10 @@ export default async function AppLayout({
   // The bell's notices (Paper "Notifications · interactions"): the viewer's in-app ones, newest first; none in a demo without a database.
   const notices = who && viewerCompanyId ? await orDemo(async () => (await listNotices(viewerCompanyId, who.userId, { limit: 30 })).map(noticeView), () => undefined) : undefined;
 
+  // The one place a company meets the demo: in stage demo its workspace has the demo plugged in. Everybody else's has none of it.
+  const Workspace = demoTools ? DemoWorkspace : WorkspaceProvider;
   return (
-    <WorkspaceProvider
+    <Workspace
       tenant={{
         slug: tenant.slug,
         prefix: prefixFor(tenant.slug),
@@ -112,13 +116,13 @@ export default async function AppLayout({
       viewer={viewerInfo}
       held={held}
     >
-      <SimpleShell notices={notices}>{children}</SimpleShell>
+      <SimpleShell notices={notices} tools={demoTools ? <DevPanel /> : null}>{children}</SimpleShell>
       {/* The bug icon (docs/plans/2026-09-27_platform.md, "Tickets"): only where a report can be stored. */}
       {hasDatabase() && viewer ? (
         <ReportButton submit={reportTicket.bind(null, tenant.slug)} reportsHref={prefixFor(tenant.slug) + "/reports"} team={demoTools}
           screenshotsAllowed={reportScreenshotsAllowed.bind(null, tenant.slug)} />
       ) : null}
-    </WorkspaceProvider>
+    </Workspace>
   );
 }
 

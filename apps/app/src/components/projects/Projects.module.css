@@ -326,7 +326,7 @@ a.key:hover { text-decoration: underline; }
 
 /* /progress: movement since baseline */
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--nh-sp-14); align-items: start; }
-.moves { margin-top: var(--nh-sp-8); gap: var(--nh-sp-8) var(--nh-sp-16); }
+.moves { margin-top: var(--nh-sp-8); }
 .move { display: inline-flex; align-items: center; gap: var(--nh-sp-8); flex-wrap: wrap; font-size: var(--nh-fs-sm); color: var(--nh-ink); font-weight: 600; }
 
 @media (max-width: 1100px) {

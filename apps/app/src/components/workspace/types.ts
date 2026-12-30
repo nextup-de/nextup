@@ -56,8 +56,9 @@ export type Workspace = {
   serverMode: boolean; // a session and Postgres behind the page; false = the localStorage demo
   S: State; D: DemoData; log: EventLog;
   demo: boolean; // the company's own demo content is shown
-  sampleData: boolean; // the Demo data switch is on and this tab shows the sample data (components/demo/workspace.ts)
+  sampleData: boolean; // the Demo data switch is on and this tab shows the sample data (demoParts.ts)
   samples: SampleContent | null; // what a screen shows for it, and for the files of a project no server knows; null in a workspace without a demo
+  motion: boolean; // animations on or off in this browser (html[data-motion])
   dept: string; matches: (depts: readonly string[]) => boolean; deptName: (id: string) => string;
   /** Server mode: fetch a case outside the shipped window and merge it into the log; false when the viewer may not open it. */
   loadCase: (id: string) => Promise<boolean>;
@@ -99,7 +100,7 @@ export type Shell = {
 /** The shell's passing state: the open popover, whether the input sheet is open, the toast, the dev panel. */
 export type ShellState = { pop: Pop | null; sheetOpen: boolean; toast: string | null; dev: boolean };
 
-/** useDemoTools(): the dev panel's switches. A company with real people has no dev panel. */
+/** useDemoTools(): the dev panel's switches, for the dev panel only. A company with real people has none, and the hook throws there. */
 export type DemoTools = {
   setRole: (r: Role) => void; setLeadAs: (seatId: string) => void;
   toggleDemo: () => void; setDept: (id: string) => void;
