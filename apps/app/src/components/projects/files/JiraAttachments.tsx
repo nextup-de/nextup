@@ -39,7 +39,7 @@ export function JiraAttachments({ p }: { p: ReducedProject }) {
 
   // The answer belongs to the project and the round it was asked for: another project starts over, and nothing stale shows.
   const answer: AttachmentsAnswer | "loading" | null = demo
-    ? (() => { const rows = samples.jiraAttachments(p); return rows.length ? { state: "ok", rows, more: 0, partial: false } : null; })()
+    ? (() => { const rows = samples?.jiraAttachments(p) ?? []; return rows.length ? { state: "ok", rows, more: 0, partial: false } : null; })()
     : !asks ? null : got && got.key === key ? got.answer : "loading";
   if (answer === null || (answer !== "loading" && (answer.state === "not-connected" || answer.state === "no-access"))) return null;
   return <AttachmentsGroup p={p} answer={answer} onRetry={() => setRound((n) => n + 1)} />;

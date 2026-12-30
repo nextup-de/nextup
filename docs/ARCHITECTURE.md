@@ -15,7 +15,7 @@ src/components/    React. Props in, JSX out. No fetching, no business rules. Als
                    the components that use it: hooks and stores that call server actions or keep something in
                    this browser (ideas/studio/, projects/files/uploadRun.ts, shell/navbarIndex.ts).
 src/features/      the domain, one folder per entity. Pure TypeScript: no React, no DOM, no Next imports.
-src/server/actions server actions: validate (zod) -> session + role -> features/*/actions.
+src/server/actions server actions: validate (zod) -> session + role -> the rules in features/ -> lib/db.
 src/server/read-models  reads that combine queries with feature logic (dashboard, pilot report, ...).
 src/lib/           infrastructure: db client, utils. lib/db holds the queries; a read that needs feature logic
                    goes to server/read-models. Outside lib/db only small helpers: no server action, no feature flow.
@@ -116,8 +116,8 @@ asks the database; layouts, pages and actions check again. The full list of rout
 
 `packages/contracts` (`@nextup/contracts`) holds the zod schemas two sides agree on. It has two export paths:
 `@nextup/contracts` (stack <-> admin.sellux.ch) and `@nextup/contracts/public` (PILOT's public contracts: the
-canonical model and the connector interfaces; nothing in the app imports it yet). Public contracts are only
-extended, never broken; see `packages/contracts/README.md`. Architecture decisions are recorded in `docs/adr/`
+canonical model, the connector interfaces, the events, the webhook and API v1; the connectors, the directory import,
+the public API and the webhooks in the app are written against it). Public contracts are only extended, never broken; see `packages/contracts/README.md`. Architecture decisions are recorded in `docs/adr/`
 (index: `docs/adr/README.md`).
 
 ## The demo
@@ -126,7 +126,7 @@ The click-through demo and the dev panel live in three folders, and nothing of t
 
 - `app/demo/` its routes, on the app's own pages.
 - `components/demo/` its frame (`StaticDemo`), the dev panel and the demo controls, the raise page with its script
-  (`DemoRaise`), and `workspace.ts`, the one file `WorkspaceProvider` takes the demo's parts from.
+  (`DemoRaise`), what works that page from outside (`RaiseTools`), and `workspace.ts`, the one file `WorkspaceProvider` takes the demo's parts from.
 - `features/demo/` its content: the acme company, the sample data, the script, Musterwerk's working day.
 
 The product knows none of it; `scripts/check-layers.mjs` lists the few files that may import it, with the reason. The

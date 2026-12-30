@@ -4,7 +4,7 @@
 import Link from "next/link";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
-import type { SetupFormStep } from "@/server/actions/settings/setup";
+import type { SetupFormStep } from "@/features/settings/sections";
 import s from "./Setup.module.css";
 
 const STEP_LABEL: Record<SetupFormStep, MessageKey> = {

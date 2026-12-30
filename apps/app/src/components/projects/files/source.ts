@@ -21,7 +21,7 @@ export type FilesSource = {
  */
 export function useFilesSource(projectId: string): FilesSource {
   const { serverMode, samples } = useWorkspace();
-  const demo = !serverMode || isSampleId(projectId) ? samples.files : null;
+  const demo = !serverMode || isSampleId(projectId) ? samples?.files ?? null : null;
   return useMemo<FilesSource>(() => (demo
     ? { demo, list: (path) => Promise.resolve(demo.list(path)), versions: (itemId) => Promise.resolve(demo.versions(itemId)) }
     : { demo, list: (path, next) => projectFolderAction(projectId, path, next), versions: (itemId) => fileVersionsAction(projectId, itemId) }), [demo, projectId]);

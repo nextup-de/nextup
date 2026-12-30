@@ -2,18 +2,16 @@
 // runtime: what happens in the browser is an event (features/cases/events.ts) and the page renders
 // reduce(seed, events). Rows may carry `seedEvents` - history that happened before day 0.
 //
-// Every count on the page is derived from these arrays; only figures with no underlying rows
-// (medians, EUR values, survey coverage) live in METRICS. Demo data off -> "measured in pilot".
+// Every count on the page is derived from these arrays.
 //
 // criteria: the three case-level criteria (board §17 - score the case, never the person).
 // Linking rules: idea.problem -> problem.id; problem.ideas -> [idea.id]; case.routeId -> route.id;
 // signal.by / proposedBy / members[].name are the names the contributors list counts.
 import { DEMO_CLOCK } from "@/features/clock";
-import { VIEWS } from "@/features/company/empty";
 import type { SeedProject } from "@/features/projects/types";
 import { DEMO_GOALS, DEMO_RULES } from "./structure";
 import type {
-  Buddy, Dept, Idea, Initiative, Ledger, Metrics, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase, Stall, WaitingOn,
+  Buddy, Dept, Idea, Initiative, Outcome, OrgPerson, Problem, RolePersona, Route, Seed, SeedCase,
 } from "@/features/company/types";
 
 // The two promises the whole page is built around: days to a first answer,
@@ -286,15 +284,6 @@ export const CASES: SeedCase[] = [
     ] }
 ];
 
-// What the team leader's own team is waiting on elsewhere — the other end of
-// the same asymmetry (§12): the cost is felt here, the authority sits there.
-const WAITING_ON: WaitingOn[] = [
-  { title: 'Team-level spend authority up to €5k', owner: 'CFO office', dept: 'Finance', age: 19, promised: PROMISE_DAYS },
-  { title: 'Reserved rig day for unscheduled trials', owner: 'M. Roth', dept: 'Engineering', age: 4, promised: PROMISE_DAYS },
-  { title: 'Gauge calibration ownership, station 7', owner: 'H. Sander', dept: 'Quality', age: 2, promised: PROMISE_DAYS },
-  { title: 'MES logins for two apprentices', owner: 'L. Brandt', dept: 'HR / IT', age: 1, promised: PROMISE_DAYS }
-];
-
 // Static buddy pairs for the Production team (§16): one lateral edge per
 // neighbouring department, set by two department heads, overridable per case.
 export const BUDDIES: Buddy[] = [
@@ -303,46 +292,6 @@ export const BUDDIES: Buddy[] = [
   { name: 'L. Brandt', ini: 'LB', dept: 'HR / IT', note: 'logins, devices, onboarding' },
   { name: 'C. Ilg', ini: 'CI', dept: 'Ops & Admin', note: 'orders, forms, the approval route' }
 ];
-
-// Where the waiting goes — every wait segment in the ledger carries one of
-// the four stall reasons (board 2). Days are the sum over all cases since launch.
-const STALL: Stall[] = [
-  { reason: 'Wrong department', days: 23, share: 0.38, note: 'the map was wrong — it went one level up instead of sideways' },
-  { reason: 'Not responsible', days: 17, share: 0.28, note: 'the map had no entry — nobody owns it' },
-  { reason: 'No time → returned', days: 12, share: 0.21, note: 'bounced back to the sender unread' },
-  { reason: 'Is it important', days: 8, share: 0.13, note: 'the receiver could not rank it against their own work' }
-];
-
-// The two December numbers.
-const LEDGER: Ledger = {
-  firstAnswer: '26 h', firstAnswerWas: 'was 9 d', withinPromise: '84%', withinPromiseWas: 'was 31%',
-  escalated: 9, handedOver: 7, overrides: '6 of 54', overridesNote: 'proposed owners were overruled — the map is right 9 times in 10'
-};
-
-// ── Aggregates with no underlying rows ──────────────────────────────────
-// Everything here is a measured (or, in the demo, invented) figure. When
-// demo data is off the page shows "measured in pilot" instead of these.
-const METRICS: Metrics = {
-  // Discovery interviews (the total is the sum of DEPTS.people).
-  discovery: { round: 2, interviewed: 320, note: 'Production and Field Service still under half' },
-  // Raw signals before clustering — more than the quotes kept per problem.
-  signals: 131,
-  // Manager overview KPIs and movement since the baseline survey.
-  ideaToDecision: { now: '4d', was: 'was 12d', spark: [0.95, 1, 0.9, 0.6, 0.45, 0.35, 0.3] },
-  valueBooked: { now: '€705k', delta: '+€435k', was: 'was €270k', sub: '€295k of it recurring', spark: [0.18, 0.2, 0.19, 0.45, 0.62, 0.82, 1] },
-  waitingDaysSaved: { now: '120 d', spark: [0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1] },
-  shippedWas: 'was 1', shippedSpark: [0.25, 0.3, 0.22, 0.5, 0.7, 0.85, 1],
-  noOwnerWas: 'was 4', noOwnerSpark: [0.4, 0.42, 0.5, 0.55, 0.62, 0.7, 0.8],
-  contributing: { now: '131', was: 'was 44', spark: [0.2, 0.22, 0.21, 0.4, 0.52, 0.6, 0.64] },
-  stoppedEarly: 3,
-  nextCall: 'Thursday 14:00 · 25 min',
-  // Progress → "Did anyone answer them".
-  answered: { replied: '119 of 131', median: '3d', credited: 64 },
-  // Employee → "Your contribution".
-  you: { medianWait: '2 d' },
-  // Team leader → inbox stats.
-  lead: { medianAnswer: '2 d', withinPromise: '10 / 12' }
-};
 
 // ── Projects (docs/plans/2026-10-15_idea-to-project.md) ─────────────────
 // What accepted ideas became, one in each state: P-1 recognised, P-2 running, P-3 measuring (its
@@ -433,6 +382,5 @@ export const SEED: Seed = {
   seats: [], goals: DEMO_GOALS, spend: DEMO_RULES.spend,
   promiseDays: PROMISE_DAYS, outcomeDays: OUTCOME_DAYS, hourCostEur: 45,
   depts: DEPTS, people: PEOPLE, problems: PROBLEMS, ideas: IDEAS, initiatives: INITIATIVES, outcomes: OUTCOMES,
-  personas: ROLES, leaders: LEADERS, routes: ROUTES, cases: [...CASES, ...PROJECT_CASES], waitingOn: WAITING_ON, buddies: BUDDIES,
-  stall: STALL, ledger: LEDGER, metrics: METRICS, views: VIEWS, projects: PROJECTS
+  personas: ROLES, leaders: LEADERS, routes: ROUTES, cases: [...CASES, ...PROJECT_CASES], buddies: BUDDIES, projects: PROJECTS
 };
