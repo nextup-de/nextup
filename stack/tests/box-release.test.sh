@@ -48,6 +48,7 @@ BOX="$(cat /tmp/box-path)"
 echo "$(basename "$0") $*" >> "$BOX/calls"
 echo "$0" >> "$BOX/call-paths"
 if [ "$(basename "$0")" = backup.sh ] && grep -qx "$1" "$BOX/fail"; then exit 1; fi
+if [ "$(basename "$0")" = add-stack.sh ] && grep -qx "$1 does not start" "$BOX/fail"; then exit 1; fi
 exit 0
 EOS
   chmod 755 "$BOX/build/stack/$f"
@@ -55,8 +56,14 @@ done
 tar czf "$BOX/stack.tgz" -C "$BOX/build" --transform 's,^stack,nextup-x/stack,' stack
 
 # curl hands out that tarball; docker pulls and prints nothing.
+# GitHub's compare: eeeeeee is a PR's commit (its file list says "modified", as GitHub does), 0000000 gets no answer.
 cat > "$BOX/bin/curl" <<'EOS'
 #!/usr/bin/env bash
+case "$*" in
+  *main...eeeeeee*) echo '{"status": "ahead", "files": [{"status": "modified", "patch": "\"status\": \"behind\""}]}'; exit ;;
+  *main...0000000*) exit 22 ;;
+  *main...*) echo '{"status": "behind"}'; exit ;;
+esac
 cat "$(cat /tmp/box-path)/stack.tgz"
 EOS
 cat > "$BOX/bin/docker" <<'EOS'
@@ -114,6 +121,26 @@ t_eq "globex: still moved" 1 "$(calls | grep -c '^add-stack.sh globex 3111 demo 
 t_ok "output names the failed backup" grep -q '!! acme: backup failed' <<< "$out"
 t_ok "deploy.log records the failure" host_exec 'grep -q "release ccccccc done (failed=1)" "$(cat /tmp/box-path)/deploy.log"'
 host_exec ': > "$(cat /tmp/box-path)/fail"'
+
+# --- a stack that does not come up stops the release: the ones after it stay on the version that works ---
+host_exec 'echo "acme does not start" > "$(cat /tmp/box-path)/fail"'
+reset_calls
+out="$(deploy release ccccccc)"; rc=$?
+t_eq "acme does not come up: the release fails" 1 "$rc"
+t_eq "globex, after it, is not moved" 0 "$(calls | grep -c '^add-stack.sh globex ')"
+t_ok "the output says so" grep -q '!! acme failed - the stacks after it are not moved' <<< "$out"
+t_ok "ccccccc does not count as released" host_exec '! grep -q "^ccccccc " "$(cat /tmp/box-path)/released"'
+host_exec ': > "$(cat /tmp/box-path)/fail"'
+
+# --- only a commit on main may be staged: its scripts run as the owner of every stack ---
+for sha in eeeeeee 0000000; do
+  reset_calls
+  out="$(deploy stage "$sha")"; rc=$?
+  t_eq "stage $sha (a PR's commit / no answer) fails" 1 "$rc"
+  t_ok "stage $sha says why" grep -q 'is not on main' <<< "$out"
+  t_ok "stage $sha runs nothing" test -z "$(calls)"
+  t_ok "stage $sha does not count as staged" host_exec "! grep -q '^$sha ' \"\$(cat /tmp/box-path)/staged\""
+done
 
 # --- promote with a failing backup: nothing moves, and deploy.log says so ---
 host_exec 'echo acme > "$(cat /tmp/box-path)/fail"'

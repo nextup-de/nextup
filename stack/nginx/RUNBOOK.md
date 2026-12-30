@@ -107,6 +107,10 @@ Which stack gets what is the **Track** column of `ports.md`:
 - **The gate is on the box as well.** `stage` writes each sha to `~/nextup/staged`, `release` to
   `~/nextup/released`. Once `staged` exists, `release` refuses a sha that is in neither list, and
   over ssh so does `promote`. Stopping staging does not switch the gate off.
+- **Only commits on main.** `stage` asks GitHub whether the commit is on `main` and refuses it otherwise, also when
+  GitHub does not answer: its scripts run here as the user who owns every stack.
+- **A stack that does not come up stops the release.** The stacks after it stay on their version. Fix it, then release
+  the fixed commit (or the older one) again; that moves all of them.
 - **A backup before every move.** `stage`, `release`, `deploy` and `promote` take a `pre-migrate` backup
   (`backup.sh <slug> pre-migrate <sha>`) of each stack they move, before its `migrate` runs. If that
   backup fails, that stack stays where it was and the move says so (a stack without backup settings

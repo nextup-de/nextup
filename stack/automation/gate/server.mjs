@@ -24,7 +24,11 @@ const page = fs.readFileSync(new URL("./login.html", import.meta.url), "utf8");
 const logo = fs.readFileSync(new URL("./logo.png", import.meta.url));
 
 const sign = (data) => crypto.createHmac("sha256", KEY).update(data).digest("base64url");
-const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+// Compared as bytes: "é" is one character and two bytes, and timingSafeEqual throws on two buffers of different length.
+const same = (a, b) => {
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
 
 function session(req) {
   const raw = (req.headers.cookie ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`));
